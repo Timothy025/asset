@@ -877,9 +877,9 @@ const ProjectDetail: React.FC = () => {
   ];
 
   const project1ChargerDataWithoutSerial: ChargerData[] = [
-    { key: 'p1-c1', cpid: '', make: 'ABB', model: 'Terra 184', type: 'DC', power: 150, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'not-requested' },
-    { key: 'p1-c2', cpid: '', make: 'Tesla', model: 'Supercharger V3', type: 'DC', power: 250, serialNumber: '', numberOfConnectors: 1, operatedBy: 'Company', requestStatus: 'not-requested' },
-    { key: 'p1-c3', cpid: '', make: 'Siemens', model: 'VersiCharge', type: 'AC', power: 22, serialNumber: 'SVC-77281', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'approved' }
+    { key: 'p1-c1', cpid: 'NED-31001', make: 'ABB', model: 'Terra 184', type: 'DC', power: 150, serialNumber: 'ABB-31001', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'not-requested' },
+    { key: 'p1-c2', cpid: 'NED-31002', make: 'Tesla', model: 'Supercharger V3', type: 'DC', power: 250, serialNumber: 'TSL-31002', numberOfConnectors: 1, operatedBy: 'Company', requestStatus: 'not-requested' },
+    { key: 'p1-c3', cpid: 'NED-31003', make: 'Siemens', model: 'VersiCharge', type: 'AC', power: 22, serialNumber: 'SVC-77281', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'approved' }
   ];
 
   const [chargerData, setChargerData] = useState<ChargerData[]>(defaultChargerData);
@@ -3029,7 +3029,7 @@ const ProjectDetail: React.FC = () => {
             </div>
           </div>
 
-          {/* Split Content */}
+          {/* Content */}
           <div style={{
             display: 'flex',
             flex: 1,
@@ -3037,11 +3037,10 @@ const ProjectDetail: React.FC = () => {
             maxWidth: '100%',
             minHeight: 0
           }}>
-            {/* Left Side - Project Details */}
+            {/* Project Details */}
             <div style={{
-              flex: '1.0',
+              flex: 1,
               padding: '8px 0',
-              borderRight: '1px solid #f0f0f0',
               overflowY: 'auto',
               overflowX: 'hidden',
               minHeight: 0
@@ -3351,7 +3350,7 @@ const ProjectDetail: React.FC = () => {
                 </div>
 
                 <div style={{ padding: '0 12px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '20px' }}>
 
                     {/* DSO Name & Application Number */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -3521,6 +3520,45 @@ const ProjectDetail: React.FC = () => {
                     </div>
 
                   </div>
+                </div>
+              </div>
+
+              {/* Attachments Section */}
+              <div style={{ marginBottom: '12px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '12px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                    Attachments
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Files</span>
+                    <span style={{ fontSize: '11px', color: '#faad14', fontWeight: 500 }}>
+                      {projectAttachments.length} total
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <AttachmentGallery
+                    attachments={convertedProjectAttachments}
+                    title=""
+                    emptyMessage="No attachments available"
+                    simpleMode={true}
+                    showDetails={false}
+                    wrap={true}
+                    onDelete={() => {
+                      message.success('Attachment deleted successfully');
+                    }}
+                  />
                 </div>
               </div>
 
@@ -3842,265 +3880,6 @@ const ProjectDetail: React.FC = () => {
                   </div>
                 </div>
               </div>
-
-              {/* Contractor Details Section */}
-              <div style={{ marginBottom: '12px' }}>
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '6px 12px',
-                  background: '#f8f9fa',
-                  borderRadius: '6px',
-                  marginBottom: '16px',
-                  marginRight: '12px',
-                  border: '1px solid #e9ecef'
-                }}>
-                  <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                    Contractor Details
-                  </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    {!editingSections.contractorDetails ? (
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<FontAwesomeIcon icon={faEdit} />}
-                        onClick={() => handleSectionEdit('contractorDetails')}
-                        style={{
-                          width: '24px',
-                          height: '24px',
-                          padding: '0',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: '#6b778c'
-                        }}
-                      />
-                    ) : (
-                      <div style={{ display: 'flex', gap: '4px' }}>
-                        <Button
-                          type="text"
-                          size="small"
-                          icon={<FontAwesomeIcon icon={faCheck} />}
-                          onClick={() => handleSectionSave('contractorDetails')}
-                          style={{
-                            width: '24px',
-                            height: '24px',
-                            padding: '0',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: '#52c41a'
-                          }}
-                        />
-                        <Button
-                          type="text"
-                          size="small"
-                          icon={<FontAwesomeIcon icon={faXmark} />}
-                          onClick={() => handleSectionCancel('contractorDetails')}
-                          style={{
-                            width: '24px',
-                            height: '24px',
-                            padding: '0',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: '#ff4d4f'
-                          }}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div style={{ padding: '0 12px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '20px' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Contractor Name</span>
-                      {editingSections.contractorDetails ? (
-                        <Select
-                          showSearch
-                          placeholder="Select Contractor"
-                          value={editableData.contractorName}
-                          onChange={val => {
-                            const supplier = mockSuppliers.find(s => s.name === val);
-                            if (supplier) {
-                              setEditableData(prev => ({
-                                ...prev,
-                                contractorName: val,
-                                contractorContact: supplier.contactPerson,
-                                contractorPhone: supplier.phone,
-                                contractorEmail: supplier.email
-                              }));
-                            }
-                          }}
-                          size="small"
-                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                        >
-                          {mockSuppliers.filter(s => s.type === 'Contractor').map(s => (
-                            <Option key={s.name} value={s.name}>{s.name}</Option>
-                          ))}
-                        </Select>
-                      ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contractorName || '-'}</span>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Contact Person</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contractorContact || '-'}</span>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Contact Email</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contractorEmail || '-'}</span>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Contact Phone</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contractorPhone || '-'}</span>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Region</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoRegion || '-'}</span>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Role</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Primary Contractor</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Sub Contractor Details Section */}
-              <div style={{ marginBottom: '12px' }}>
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '6px 12px',
-                  background: '#f8f9fa',
-                  borderRadius: '6px',
-                  marginBottom: '16px',
-                  marginRight: '12px',
-                  border: '1px solid #e9ecef'
-                }}>
-                  <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                    Sub Contractor Details
-                  </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    {!editingSections.subContractorDetails ? (
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<FontAwesomeIcon icon={faEdit} />}
-                        onClick={() => handleSectionEdit('subContractorDetails')}
-                        style={{
-                          width: '24px',
-                          height: '24px',
-                          padding: '0',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: '#6b778c'
-                        }}
-                      />
-                    ) : (
-                      <div style={{ display: 'flex', gap: '4px' }}>
-                        <Button
-                          type="text"
-                          size="small"
-                          icon={<FontAwesomeIcon icon={faCheck} />}
-                          onClick={() => handleSectionSave('subContractorDetails')}
-                          style={{
-                            width: '24px',
-                            height: '24px',
-                            padding: '0',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: '#52c41a'
-                          }}
-                        />
-                        <Button
-                          type="text"
-                          size="small"
-                          icon={<FontAwesomeIcon icon={faXmark} />}
-                          onClick={() => handleSectionCancel('subContractorDetails')}
-                          style={{
-                            width: '24px',
-                            height: '24px',
-                            padding: '0',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: '#ff4d4f'
-                          }}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div style={{ padding: '0 12px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '20px' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Sub Contractor Name</span>
-                      {editingSections.subContractorDetails ? (
-                        <Select
-                          showSearch
-                          placeholder="Select Sub Contractor"
-                          value={editableData.subContractorName}
-                          onChange={val => {
-                            const supplier = mockSuppliers.find(s => s.name === val);
-                            if (supplier) {
-                              setEditableData(prev => ({
-                                ...prev,
-                                subContractorName: val,
-                                subContractorContact: supplier.contactPerson,
-                                subContractorPhone: supplier.phone,
-                                subContractorEmail: supplier.email
-                              }));
-                            }
-                          }}
-                          size="small"
-                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                        >
-                          {mockSuppliers.filter(s => s.type === 'Sub Contractor').map(s => (
-                            <Option key={s.name} value={s.name}>{s.name}</Option>
-                          ))}
-                        </Select>
-                      ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.subContractorName || '-'}</span>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Contact Person</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.subContractorContact || '-'}</span>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Contact Email</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.subContractorEmail || '-'}</span>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Contact Phone</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.subContractorPhone || '-'}</span>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Municipality</span>
-                      {editingSections.subContractorDetails ? (
-                        <Input
-                          value={editableData.municipalityName}
-                          onChange={e => handleFieldChange('municipalityName', e.target.value)}
-                          placeholder="Enter municipality"
-                          size="small"
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                        />
-                      ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.municipalityName || '-'}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
 
               {/* Other Details Section */}
               <div style={{ marginBottom: '12px', marginTop: '12px' }}>
@@ -4584,68 +4363,6 @@ const ProjectDetail: React.FC = () => {
                   </div>
                 </div>
               ))}
-            </div>
-
-            {/* Right Side - Attachments */}
-            <div style={{
-              flex: '0.6',
-              padding: '8px 0',
-              minWidth: 0,
-              overflow: 'hidden',
-              display: 'flex',
-              flexDirection: 'column'
-            }}>
-              <div style={{
-                padding: '0 12px',
-                display: 'flex',
-                flexDirection: 'column',
-                height: '100%',
-                overflow: 'hidden'
-              }}>
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '6px 12px',
-                  background: '#f8f9fa',
-                  borderRadius: '6px',
-                  marginBottom: '12px',
-                  border: '1px solid #e9ecef',
-                  flexShrink: 0
-                }}>
-                  <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
-                    Attachments
-                  </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Files</span>
-                    <span style={{ fontSize: '11px', color: '#faad14', fontWeight: 500 }}>
-                      {projectAttachments.length} total
-                    </span>
-                  </div>
-                </div>
-
-                <div style={{
-                  flex: 1,
-                  overflow: 'hidden',
-                  minHeight: 0,
-                  maxWidth: '100%',
-                  width: '100%'
-                }}>
-                  <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
-                    <AttachmentGallery
-                      attachments={convertedProjectAttachments}
-                      title=""
-                      emptyMessage="No attachments available"
-                      simpleMode={true}
-                      showDetails={false}
-                      wrap={true}
-                      onDelete={(url) => {
-                        message.success('Attachment deleted successfully');
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -7310,6 +7027,7 @@ const ProjectDetail: React.FC = () => {
         projectName={project.name}
         chargerData={chargerData}
         projectPartners={projectPartnersForCompletion}
+        defaultLiveFromDate={project.liveFromDate}
       />
     </div>
   );

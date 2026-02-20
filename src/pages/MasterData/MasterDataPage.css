@@ -782,64 +782,6 @@
   display: none !important;
 }
 
-/* Hide empty first row specifically */
-.master-data-page .ant-table-tbody>tr:first-child:empty,
-.master-data-page .ant-table-tbody>tr:first-child:has(td:empty),
-.master-data-page .ant-table-tbody>tr:first-child:has(td:not(:empty):empty) {
-  display: none !important;
-  height: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: none !important;
-}
-
-/* Hide first row if all cells are empty or have no content */
-.master-data-page .ant-table-tbody>tr:first-child:has(td:not(:has(*))) {
-  display: none !important;
-}
-
-/* Alternative approach - hide first row if it doesn't have proper data */
-.master-data-page .ant-table-tbody>tr:first-child:not(:has(td[data-key])) {
-  display: none !important;
-}
-
-/* Force hide any row that appears to be empty or placeholder */
-.master-data-page .ant-table-tbody>tr:first-child td:only-child:empty,
-.master-data-page .ant-table-tbody>tr:first-child td:first-child:empty:last-child {
-  display: none !important;
-}
-
-/* Hide any row that doesn't have the expected structure */
-.master-data-page .ant-table-tbody>tr:first-child:has(td:empty:only-child) {
-  display: none !important;
-}
-
-/* More aggressive approach - hide any row that looks like a placeholder */
-.master-data-page .ant-table-tbody>tr:first-child:has(td:empty),
-.master-data-page .ant-table-tbody>tr:first-child:has(td:not(:has(*))),
-.master-data-page .ant-table-tbody>tr:first-child:has(td:only-child) {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  max-height: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  overflow: hidden !important;
-}
-
-/* Hide any row that doesn't have content in the first cell */
-.master-data-page .ant-table-tbody>tr:first-child:has(td:first-child:empty) {
-  display: none !important;
-}
-
-/* Hide any row that has only empty cells */
-.master-data-page .ant-table-tbody>tr:first-child:has(td:empty:only-child),
-.master-data-page .ant-table-tbody>tr:first-child:has(td:empty:last-child:first-child) {
-  display: none !important;
-}
 
 /* Responsive Design for Master Data Page Header */
 @media (max-width: 1024px) {
@@ -888,9 +830,4 @@
     flex-direction: column;
     gap: 8px;
   }
-}
-
-/* Nuclear option - hide the first row entirely if it seems problematic */
-.master-data-page .ant-table-tbody>tr:first-child:not(:has(td:has(*))) {
-  display: none !important;
 }

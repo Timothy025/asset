@@ -265,7 +265,12 @@ const RoleDetail: React.FC = () => {
               children: [
                 {
                   key: 'project_checklist_assigned',
-                  label: 'Project Checklist',
+                  label: 'Assigned Checklist',
+                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                },
+                {
+                  key: 'project_checklist_unassigned_assigned_projects',
+                  label: 'Unassigned Checklist',
                   permissions: ['View', 'Create', 'Edit', 'Delete']
                 }
               ]
@@ -277,7 +282,7 @@ const RoleDetail: React.FC = () => {
               children: [
                 {
                   key: 'project_checklist_unassigned',
-                  label: 'Project Checklist',
+                  label: 'Checklist',
                   permissions: ['View', 'Create', 'Edit', 'Delete']
                 }
               ]
@@ -948,7 +953,7 @@ const RoleDetail: React.FC = () => {
                                   ),
                                 },
                                 {
-                                  title: 'Allow',
+                                  title: 'Allow CRUD',
                                   key: 'allow',
                                   width: '20%',
                                   render: (_: any, record: any) => {
@@ -992,10 +997,6 @@ const RoleDetail: React.FC = () => {
                               dataSource={(() => {
                                 if (selectedCategory === 'installation') {
                                   const installationActions = [
-                                    {
-                                      key: 'action_create_project',
-                                      action: 'Create Project'
-                                    },
                                     {
                                       key: 'kanban_module',
                                       action: 'Kanban',

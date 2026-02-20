@@ -133,8 +133,7 @@ const STATIC_PARTNER_OPTIONS_BY_TYPE: Record<string, string[]> = {
   'dso': ['Wiener Netze', 'Enel Distribuzione', 'A2A Reti Elettriche'],
   'contractor': ['Rapid Logistics', 'EcoInstall Solutions'],
   'sub contractor': ['BrightBlu Charging', 'FastNet Electrical'],
-  'municipality': ['City of Milan', 'City of Rome', 'Municipality of Turin'],
-  'hse': ['SafeGrid HSE Services', 'Shield Compliance Group']
+  'municipality': ['City of Milan', 'City of Rome', 'Municipality of Turin']
 }
 
 interface EmailTemplate {
@@ -154,19 +153,42 @@ interface PartnerType {
   description: string
 }
 
+const DSO_PARTNER_TYPE: PartnerType = {
+  id: '1',
+  name: 'DSO',
+  description: 'Distribution System Operator'
+}
+
+const normalizePartnerTypes = (types: PartnerType[]): PartnerType[] => {
+  const withoutHse = types.filter((partnerType) => partnerType.name.trim().toLowerCase() !== 'hse')
+  const dsoPartner = withoutHse.find((partnerType) => partnerType.name.trim().toLowerCase() === 'dso')
+  const otherPartnerTypes = withoutHse.filter((partnerType) => partnerType.name.trim().toLowerCase() !== 'dso')
+
+  return [
+    dsoPartner
+      ? {
+        ...dsoPartner,
+        name: 'DSO',
+        description: dsoPartner.description || DSO_PARTNER_TYPE.description
+      }
+      : { ...DSO_PARTNER_TYPE },
+    ...otherPartnerTypes
+  ]
+}
+
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
   const [searchValue, setSearchValue] = useState<string>('')
   const [activeTab, setActiveTab] = useState<string>('templates')
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
-  const [partnerTypes, setPartnerTypes] = useState<PartnerType[]>([
+  const [partnerTypes, setPartnerTypes] = useState<PartnerType[]>(() => normalizePartnerTypes([
     { id: '1', name: 'DSO', description: 'Distribution System Operator' },
     { id: '2', name: 'Contractor', description: 'Main Contractor' },
     { id: '3', name: 'Sub Contractor', description: 'Secondary Contractor' },
-    { id: '4', name: 'Municipality', description: 'Local Government Body' },
-    { id: '5', name: 'HSE', description: 'Health, Safety, and Environment' }
-  ])
+    { id: '4', name: 'Municipality', description: 'Local Government Body' }
+  ]))
+  const normalizedPartnerTypes = useMemo(() => normalizePartnerTypes(partnerTypes), [partnerTypes])
   const [isAddPartnerTypeModalOpen, setIsAddPartnerTypeModalOpen] = useState(false)
   const [editingPartnerType, setEditingPartnerType] = useState<PartnerType | null>(null)
   const [partnerTypeForm] = Form.useForm()
@@ -201,6 +223,21 @@ const MasterDataPage: React.FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kpiData.length]) // Only check when length changes to avoid infinite loop
+
+  // Keep DSO available and pinned first in Partner Type list.
+  useEffect(() => {
+    setPartnerTypes((prev) => {
+      const normalized = normalizePartnerTypes(prev)
+      const isSame =
+        normalized.length === prev.length &&
+        normalized.every((partnerType, index) => (
+          partnerType.id === prev[index]?.id &&
+          partnerType.name === prev[index]?.name &&
+          partnerType.description === prev[index]?.description
+        ))
+      return isSame ? prev : normalized
+    })
+  }, [])
 
   const [isAddKpiModalOpen, setIsAddKpiModalOpen] = useState(false)
   const [editingKpi, setEditingKpi] = useState<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string } | null>(null)
@@ -2507,20 +2544,26 @@ const MasterDataPage: React.FC = () => {
   }
 
   const handleDeletePartnerType = (id: string) => {
-    setPartnerTypes(prev => prev.filter(p => p.id !== id))
+    const typeToDelete = normalizedPartnerTypes.find((partnerType) => partnerType.id === id)
+    if (typeToDelete?.name.trim().toLowerCase() === 'dso') {
+      message.warning('DSO partner type cannot be deleted')
+      return
+    }
+
+    setPartnerTypes(prev => normalizePartnerTypes(prev.filter(p => p.id !== id)))
     message.success('Partner type deleted successfully')
   }
 
   const handlePartnerTypeSubmit = (values: any) => {
     if (editingPartnerType) {
-      setPartnerTypes(prev => prev.map(p => p.id === editingPartnerType.id ? { ...p, ...values } : p))
+      setPartnerTypes(prev => normalizePartnerTypes(prev.map(p => p.id === editingPartnerType.id ? { ...p, ...values } : p)))
       message.success('Partner type updated successfully')
     } else {
       const newPartnerType = {
         id: String(Date.now()),
         ...values
       }
-      setPartnerTypes(prev => [...prev, newPartnerType])
+      setPartnerTypes(prev => normalizePartnerTypes([...prev, newPartnerType]))
       message.success('Partner type added successfully')
     }
     setIsAddPartnerTypeModalOpen(false)
@@ -3007,7 +3050,7 @@ const MasterDataPage: React.FC = () => {
                       )
                     }
                   ]}
-                  dataSource={partnerTypes}
+                  dataSource={normalizedPartnerTypes}
                   rowKey="id"
                   pagination={false}
                   size="small"
@@ -4697,7 +4740,7 @@ const MasterDataPage: React.FC = () => {
                           >
                             <Select
                               placeholder="Select partner type"
-                              options={partnerTypes.map((partnerType) => ({ label: partnerType.name, value: partnerType.name }))}
+                              options={normalizedPartnerTypes.map((partnerType) => ({ label: partnerType.name, value: partnerType.name }))}
                               allowClear
                             />
                           </Form.Item>
