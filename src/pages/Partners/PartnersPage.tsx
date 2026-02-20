@@ -595,15 +595,7 @@ const PartnersPage: React.FC = () => {
                             </Form.Item>
                         </div>
 
-                        {editingPartner && (
-                            <Form.Item name="status" label="Status" rules={[{ required: true }]}>
-                                <Select>
-                                    <Select.Option value="Active">Active</Select.Option>
-                                    <Select.Option value="Inactive">Inactive</Select.Option>
-                                    <Select.Option value="Suspended">Suspended</Select.Option>
-                                </Select>
-                            </Form.Item>
-                        )}
+
 
                         <Form.Item name="description" label="Description">
                             <Input placeholder="Enter description" />
@@ -649,6 +641,15 @@ const PartnersPage: React.FC = () => {
                                 <p className="ant-upload-text" style={{ fontSize: 12, margin: 0 }}>Click or drag file to upload</p>
                             </Upload.Dragger>
                         </div>
+
+                        {editingPartner && (
+                            <Form.Item name="status" label="Status" rules={[{ required: true }]}>
+                                <Select>
+                                    <Select.Option value="Active">Active</Select.Option>
+                                    <Select.Option value="Inactive">Inactive</Select.Option>
+                                </Select>
+                            </Form.Item>
+                        )}
 
                         <div style={{ marginBottom: 24 }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
