@@ -282,7 +282,7 @@ const RoleDetail: React.FC = () => {
               children: [
                 {
                   key: 'project_checklist_unassigned',
-                  label: 'Checklist',
+                  label: 'Unassigned Checklist',
                   permissions: ['View', 'Create', 'Edit', 'Delete']
                 }
               ]
