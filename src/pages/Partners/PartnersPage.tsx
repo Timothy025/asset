@@ -81,7 +81,7 @@ const PartnersPage: React.FC = () => {
     const [partnerContacts, setPartnerContacts] = useState<PartnerContact[]>([
         { contactPersonName: '', countryCode: '+39', contactNumber: '', email: '', reference: '' }
     ]);
-    const [partnerTypes] = useState<string[]>(['DSO', 'Spare', 'Equipment', 'Service', 'Logistics']);
+    const [partnerTypes] = useState<string[]>(['DSO', 'Contractor', 'Sub Contractor', 'Municipality']);
     const [partnerSearchValue, setPartnerSearchValue] = useState('');
     const [form] = Form.useForm();
 
@@ -90,7 +90,7 @@ const PartnersPage: React.FC = () => {
             key: '1',
             partnerId: 'SUP001',
             partnerName: 'ABB Italia SpA',
-            partnerType: 'Equipment',
+            partnerType: 'Contractor',
             description: 'Premier partner for EV charging hardware',
             contacts: [
                 { contactPersonName: 'Mario Rossi', countryCode: '+39', contactNumber: '3201234567', email: 'mario.rossi@it.abb.com' },
@@ -114,7 +114,7 @@ const PartnersPage: React.FC = () => {
             key: '2',
             partnerId: 'SUP002',
             partnerName: 'Enel X Way',
-            partnerType: 'Equipment',
+            partnerType: 'Contractor',
             description: 'Local manufacturer of AC chargers',
             contacts: [
                 { contactPersonName: 'Giulia Ferrari', countryCode: '+39', contactNumber: '3331122334', email: 'giulia.ferrari@enelx.com' },
@@ -138,7 +138,7 @@ const PartnersPage: React.FC = () => {
             key: '3',
             partnerId: 'SUP003',
             partnerName: 'Logistica Rapida',
-            partnerType: 'Logistics',
+            partnerType: 'Sub Contractor',
             description: 'Installation and equipment transport partner',
             contacts: [
                 { contactPersonName: 'Marco Colombo', countryCode: '+39', contactNumber: '3512233445', email: 'marco.colombo@logisticarapida.it' },
@@ -157,6 +157,30 @@ const PartnersPage: React.FC = () => {
             totalOrders: 65,
             paymentTerms: 'Net 45',
             ratings: { time: 95, cost: 65, quality: 88 }
+        },
+        {
+            key: '4',
+            partnerId: 'SUP004',
+            partnerName: 'E-Distribuzione',
+            partnerType: 'DSO',
+            description: 'Major Distribution System Operator in Italy',
+            contacts: [
+                { contactPersonName: 'Antonio Esposito', countryCode: '+39', contactNumber: '3351122334', email: 'antonio.esposito@e-distribuzione.com' },
+                { contactPersonName: 'Valentina Ricci', countryCode: '+39', contactNumber: '3209988776', email: 'valentina.ricci@e-distribuzione.com' }
+            ],
+            email: 'antonio.esposito@e-distribuzione.com',
+            phone: '+39 3351122334',
+            mainAddress: 'Via Ombrone 2',
+            city: 'Roma',
+            state: 'Lazio',
+            country: 'Italy',
+            gstNumber: 'IT05779711000',
+            status: 'Active',
+            rating: 4.1,
+            lastOrderDate: '2024-02-18',
+            totalOrders: 110,
+            paymentTerms: 'Net 60',
+            ratings: { time: 80, cost: 85, quality: 90 }
         }
     ]);
 
@@ -314,29 +338,11 @@ const PartnersPage: React.FC = () => {
                         </div>
                     )
                 },
-                {
-                    title: 'Overall',
-                    key: 'overall',
-                    width: 80,
-                    align: 'center',
-                    sorter: (a, b) => {
-                        const aOverall = Math.round((a.ratings.time + a.ratings.cost + a.ratings.quality) / 3);
-                        const bOverall = Math.round((b.ratings.time + b.ratings.cost + b.ratings.quality) / 3);
-                        return aOverall - bOverall;
-                    },
-                    render: (_, record) => {
-                        const overall = Math.round((record.ratings.time + record.ratings.cost + record.ratings.quality) / 3);
-                        return (
-                            <div style={{ textAlign: 'center', width: '100%' }}>
-                                <Tag color={getRatingColor(overall)} style={{ margin: 0 }}>{overall}%</Tag>
-                            </div>
-                        );
-                    }
-                }
+
             ]
         },
         {
-            title: 'Average',
+            title: 'Overall Average',
             key: 'overallRating',
             width: 150,
             align: 'center',
