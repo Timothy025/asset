@@ -340,9 +340,7 @@ const RoleDetail: React.FC = () => {
               ]
             }
           ]
-        },
-        { key: 'task_management', label: 'Task Management', permissions: ['View', 'Create', 'Edit', 'Delete'] },
-        { key: 'work_scheduling', label: 'Work Scheduling', permissions: ['View', 'Edit'] }
+        }
       ]
     },
     {
@@ -379,9 +377,7 @@ const RoleDetail: React.FC = () => {
               ]
             }
           ]
-        },
-        { key: 'maintenance_schedules', label: 'Maintenance Schedules', permissions: ['View', 'Create', 'Edit', 'Delete'] },
-        { key: 'maintenance_reports', label: 'Maintenance Reports', permissions: ['View', 'Create', 'Export'] }
+        }
       ]
     },
     {
@@ -1007,7 +1003,6 @@ const RoleDetail: React.FC = () => {
                                         { key: 'kanban_assignee', action: 'Assignee' },
                                         { key: 'kanban_approver', action: 'Approver' },
                                         { key: 'kanban_checklist_date', action: 'Checklist Date' },
-                                        { key: 'kanban_task', action: 'Task' },
                                         { key: 'kanban_dependency', action: 'Dependency' },
                                         { key: 'kanban_non_applicable', action: 'Non Applicable' },
                                         { key: 'kanban_drag_drop', action: 'Drag N Drop' },
@@ -1085,7 +1080,8 @@ const RoleDetail: React.FC = () => {
                                     { key: 'pm_change_lead', action: 'Change Lead' },
                                     { key: 'pm_change_member', action: 'Change Member' },
                                     { key: 'pm_change_status', action: 'Change Status' },
-                                    { key: 'pm_share_work', action: 'Share Work' }
+                                    { key: 'pm_share_work', action: 'Share Work' },
+                                    { key: 'pm_reports', action: 'Reports' }
                                   ];
                                 }
 
