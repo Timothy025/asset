@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     Typography,
@@ -8,7 +8,12 @@ import {
     Breadcrumb,
     Card,
     Row,
-    Col
+    Col,
+    Modal,
+    Form,
+    Input,
+    Select,
+    message
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -50,6 +55,8 @@ interface PartnerContact {
 const PartnerDetailsPage: React.FC = () => {
     const { partnerId } = useParams<{ partnerId: string }>();
     const navigate = useNavigate();
+    const [isAddContactModalOpen, setIsAddContactModalOpen] = useState(false);
+    const [form] = Form.useForm();
 
     const partnerInfo = {
         name: partnerId === '1' ? 'ABB Italia SpA' : partnerId === '2' ? 'Enel X Way' : 'Logistica Rapida',
@@ -65,8 +72,28 @@ const PartnerDetailsPage: React.FC = () => {
             { contactPersonName: 'Mario Rossi', countryCode: '+39', contactNumber: '3201234567', email: 'mario.rossi@it.abb.com', reference: 'Sales Manager' },
             { contactPersonName: 'Luigi Bianchi', countryCode: '+39', contactNumber: '3319876543', email: 'luigi.bianchi@it.abb.com', reference: 'Technical Lead' },
             { contactPersonName: 'Giulia Ferrari', countryCode: '+39', contactNumber: '3405566778', email: 'giulia.ferrari@it.abb.com', reference: 'Accounts' }
-        ]
+        ] // Initial data
     };
+
+    const [partnerContacts, setPartnerContacts] = useState<PartnerContact[]>(partnerInfo.contacts);
+
+    const handleCloseModal = () => {
+        setIsAddContactModalOpen(false);
+        form.resetFields();
+    };
+
+    const handleSaveContact = (values: any) => {
+        setPartnerContacts([...partnerContacts, {
+            contactPersonName: values.contactPersonName,
+            countryCode: values.countryCode,
+            contactNumber: values.contactNumber,
+            email: values.email,
+            reference: values.reference || ''
+        }]);
+        message.success('Contact added successfully');
+        handleCloseModal();
+    };
+
 
     // Mock projects data
     const projects: ProjectData[] = [
@@ -275,6 +302,7 @@ const PartnerDetailsPage: React.FC = () => {
                                         size="small"
                                         icon={<FontAwesomeIcon icon={faPlus} />}
                                         style={{ backgroundColor: colors.primary.main, borderColor: colors.primary.main, fontSize: 13 }}
+                                        onClick={() => setIsAddContactModalOpen(true)}
                                     >
                                         Add Contact
                                     </Button>
@@ -286,7 +314,7 @@ const PartnerDetailsPage: React.FC = () => {
                         >
                             <div style={{ overflowX: 'auto', paddingBottom: 4 }}>
                                 <div style={{ display: 'flex', gap: 12, minWidth: 'max-content', padding: '2px 2px 6px 2px' }}>
-                                    {partnerInfo.contacts.map((contact, index) => (
+                                    {partnerContacts.map((contact, index) => (
                                         <div
                                             key={`${contact.email}-${index}`}
                                             style={{
@@ -444,6 +472,51 @@ const PartnerDetailsPage: React.FC = () => {
                     />
                 </div>
             </div>
+            {/* Add Contact Modal */}
+            <Modal
+                title={<div style={{ fontSize: 18, fontWeight: 600 }}>Add New Contact</div>}
+                open={isAddContactModalOpen}
+                onCancel={handleCloseModal}
+                footer={null}
+                width={500}
+                destroyOnClose
+            >
+                <Form form={form} layout="vertical" onFinish={handleSaveContact} style={{ marginTop: 24 }} initialValues={{ countryCode: '+39' }}>
+                    <Form.Item name="contactPersonName" label="Name" rules={[{ required: true, message: 'Please enter name' }]}>
+                        <Input placeholder="Enter name" />
+                    </Form.Item>
+                    <Form.Item name="reference" label="Reference (e.g. Sales Mgr)">
+                        <Input placeholder="Enter reference role" />
+                    </Form.Item>
+                    <Row gutter={12}>
+                        <Col span={8}>
+                            <Form.Item name="countryCode" label="Code" rules={[{ required: true }]}>
+                                <Select>
+                                    <Select.Option value="+39">🇮🇹 +39</Select.Option>
+                                    <Select.Option value="+91">🇮🇳 +91</Select.Option>
+                                    <Select.Option value="+1">🇺🇸 +1</Select.Option>
+                                    <Select.Option value="+44">🇬🇧 +44</Select.Option>
+                                </Select>
+                            </Form.Item>
+                        </Col>
+                        <Col span={16}>
+                            <Form.Item name="contactNumber" label="Phone Number" rules={[{ required: true, message: 'Please enter phone number' }]}>
+                                <Input placeholder="Enter number" />
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                    <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', message: 'Please enter valid email' }]}>
+                        <Input placeholder="Enter email" />
+                    </Form.Item>
+
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
+                        <Button onClick={handleCloseModal}>Cancel</Button>
+                        <Button type="primary" htmlType="submit" style={{ backgroundColor: colors.primary.main, borderColor: colors.primary.main }}>
+                            Add Contact
+                        </Button>
+                    </div>
+                </Form>
+            </Modal>
         </div>
     );
 };
