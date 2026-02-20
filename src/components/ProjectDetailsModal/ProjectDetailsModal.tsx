@@ -41,10 +41,7 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         chargerDetails: false,
         teamDetails: false,
         dsoDetails: false,
-        sparesDetails: false,
-        contractorDetails: false,
-        subContractorDetails: false,
-        otherDetails: false
+        sparesDetails: false
     });
 
     const spareOptions = [
@@ -78,8 +75,6 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         dsoApplicationNumber: 'DSO-2024-001',
         dsoName: 'Wiener Netze',
         spares: [],
-        contractorName: 'Rapid Logistics',
-        subContractorName: 'BrightBlu Charging',
         municipalityName: project?.municipality || 'Vienna'
     });
 
@@ -301,6 +296,8 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                             ]} />
                         </div>
                     </div>
+
+
                 </div>
 
                 {/* Right Side - Media/Attachments */}
