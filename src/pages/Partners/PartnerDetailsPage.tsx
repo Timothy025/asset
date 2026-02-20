@@ -16,7 +16,8 @@ import {
     faHome,
     faEnvelope,
     faPhone,
-    faUser
+    faUser,
+    faPlus
 } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme';
 import '../MasterData/MasterDataPage.css';
@@ -266,7 +267,19 @@ const PartnerDetailsPage: React.FC = () => {
                 <Row gutter={[16, 16]} style={{ marginTop: 4 }}>
                     <Col xs={24}>
                         <Card
-                            title="Contact Persons"
+                            title={
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <span>Contact Persons</span>
+                                    <Button
+                                        type="primary"
+                                        size="small"
+                                        icon={<FontAwesomeIcon icon={faPlus} />}
+                                        style={{ backgroundColor: colors.primary.main, borderColor: colors.primary.main, fontSize: 13 }}
+                                    >
+                                        Add Contact
+                                    </Button>
+                                </div>
+                            }
                             size="small"
                             bodyStyle={{ padding: '12px' }}
                             style={{ width: '100%' }}
