@@ -22,7 +22,8 @@ import {
     faEnvelope,
     faPhone,
     faUser,
-    faPlus
+    faPlus,
+    faPaperclip
 } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme';
 import '../MasterData/MasterDataPage.css';
@@ -252,12 +253,12 @@ const PartnerDetailsPage: React.FC = () => {
 
             <div className="page-content">
                 <Row gutter={[16, 16]}>
-                    <Col xs={24}>
+                    <Col xs={24} lg={18}>
                         <Card
                             title="Partner Details"
                             size="small"
                             bodyStyle={{ padding: '10px 12px' }}
-                            style={{ width: '100%' }}
+                            style={{ width: '100%', height: '100%' }}
                         >
                             <div style={{ overflowX: 'auto' }}>
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 2fr 2fr', gap: '8px 16px', alignItems: 'start', minWidth: 980 }}>
@@ -286,6 +287,32 @@ const PartnerDetailsPage: React.FC = () => {
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        </Card>
+                    </Col>
+                    <Col xs={24} lg={6}>
+                        <Card
+                            title="Attachments"
+                            size="small"
+                            bodyStyle={{ padding: '10px 12px' }}
+                            style={{ width: '100%', height: '100%' }}
+                        >
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 6 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                        <FontAwesomeIcon icon={faPaperclip} style={{ color: colors.primary.main }} />
+                                        <Text style={{ fontSize: 13, color: '#1f1f1f' }}>Contract.pdf</Text>
+                                    </div>
+                                    <Text style={{ fontSize: 12, color: '#bfbfbf' }}>2.4 MB</Text>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 6 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                        <FontAwesomeIcon icon={faPaperclip} style={{ color: colors.primary.main }} />
+                                        <Text style={{ fontSize: 13, color: '#1f1f1f' }}>NDA_Signed.pdf</Text>
+                                    </div>
+                                    <Text style={{ fontSize: 12, color: '#bfbfbf' }}>1.1 MB</Text>
+                                </div>
+                                <Button type="dashed" style={{ marginTop: 8 }} icon={<FontAwesomeIcon icon={faPlus} />}>Add Attachment</Button>
                             </div>
                         </Card>
                     </Col>
