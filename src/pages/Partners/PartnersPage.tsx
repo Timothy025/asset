@@ -77,6 +77,7 @@ const PartnersPage: React.FC = () => {
     const navigate = useNavigate();
     const [searchText, setSearchText] = useState('');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [editingPartner, setEditingPartner] = useState<PartnerData | null>(null);
     const [partnerContacts, setPartnerContacts] = useState<PartnerContact[]>([
         { contactPersonName: '', countryCode: '+91', contactNumber: '', email: '', reference: '' }
     ]);
@@ -162,7 +163,7 @@ const PartnersPage: React.FC = () => {
         }
     ]);
 
-    const handleAddPartner = (values: any) => {
+    const handleSavePartner = (values: any) => {
         const filteredContacts = partnerContacts.filter(c => c.contactPersonName.trim() || c.contactNumber.trim());
 
         if (filteredContacts.length === 0) {
@@ -170,32 +171,49 @@ const PartnersPage: React.FC = () => {
             return;
         }
 
-        const newPartner: PartnerData = {
-            key: String(Date.now()),
-            partnerId: `SUP00${partners.length + 1}`,
-            partnerName: values.partnerName,
-            partnerType: values.partnerType,
-            description: values.description,
-            contacts: filteredContacts,
-            email: filteredContacts[0].email || '',
-            phone: `${filteredContacts[0].countryCode} ${filteredContacts[0].contactNumber}`,
-            mainAddress: values.mainAddress,
-            area: values.area,
-            city: values.city,
-            state: values.state,
-            country: values.country,
-            gstNumber: values.gstNumber,
-            status: 'Active',
-            rating: 0,
-            ratings: { time: 0, cost: 0, quality: 0 },
-            lastOrderDate: new Date().toISOString().split('T')[0],
-            totalOrders: 0,
-            paymentTerms: 'Net 30'
-        };
+        if (editingPartner) {
+            const updatedPartners = partners.map(p =>
+                p.key === editingPartner.key
+                    ? {
+                        ...p,
+                        ...values,
+                        contacts: filteredContacts,
+                        phone: `${filteredContacts[0].countryCode} ${filteredContacts[0].contactNumber}`,
+                        email: filteredContacts[0].email || ''
+                    }
+                    : p
+            );
+            setPartners(updatedPartners);
+            message.success('Partner updated successfully');
+        } else {
+            const newPartner: PartnerData = {
+                key: String(Date.now()),
+                partnerId: `SUP00${partners.length + 1}`,
+                partnerName: values.partnerName,
+                partnerType: values.partnerType,
+                description: values.description,
+                contacts: filteredContacts,
+                email: filteredContacts[0].email || '',
+                phone: `${filteredContacts[0].countryCode} ${filteredContacts[0].contactNumber}`,
+                mainAddress: values.mainAddress,
+                area: values.area,
+                city: values.city,
+                state: values.state,
+                country: values.country,
+                gstNumber: values.gstNumber,
+                status: 'Active',
+                rating: 0,
+                ratings: { time: 0, cost: 0, quality: 0 },
+                lastOrderDate: new Date().toISOString().split('T')[0],
+                totalOrders: 0,
+                paymentTerms: 'Net 30'
+            };
+            setPartners([newPartner, ...partners]);
+            message.success('Partner added successfully');
+        }
 
-        setPartners([newPartner, ...partners]);
-        message.success('Partner added successfully');
         setIsAddModalOpen(false);
+        setEditingPartner(null);
         form.resetFields();
         setPartnerContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '', email: '', reference: '' }]);
     };
@@ -431,14 +449,22 @@ const PartnersPage: React.FC = () => {
             title: 'Actions',
             key: 'actions',
             width: 100,
-            render: () => (
+            render: (_, record) => (
                 <Space>
                     <Tooltip title="Edit">
-                        <Button type="text" icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />} size="small" />
+                        <Button
+                            type="text"
+                            icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
+                            size="small"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingPartner(record);
+                                form.setFieldsValue(record);
+                                setPartnerContacts(record.contacts);
+                                setIsAddModalOpen(true);
+                            }}
+                        />
                     </Tooltip>
-                    <Popconfirm title="Are you sure you want to delete this partner?" okText="Yes" cancelText="No">
-                        <Button type="text" danger icon={<FontAwesomeIcon icon={faTrash} />} size="small" />
-                    </Popconfirm>
                 </Space>
             )
         }
@@ -538,10 +564,11 @@ const PartnersPage: React.FC = () => {
             </div>
 
             <Modal
-                title="Add New Partner"
+                title={editingPartner ? "Edit Partner" : "Add New Partner"}
                 open={isAddModalOpen}
                 onCancel={() => {
                     setIsAddModalOpen(false);
+                    setEditingPartner(null);
                     form.resetFields();
                     setPartnerContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '', email: '', reference: '' }]);
                 }}
@@ -549,7 +576,7 @@ const PartnersPage: React.FC = () => {
                 width={700}
                 destroyOnClose
             >
-                <Form form={form} layout="vertical" onFinish={handleAddPartner} style={{ marginTop: 24 }}>
+                <Form form={form} layout="vertical" onFinish={handleSavePartner} style={{ marginTop: 24 }}>
                     <div style={{ maxHeight: 'calc(100vh - 300px)', overflowY: 'auto', overflowX: 'hidden', padding: '0 8px' }}>
                         <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '16px' }}>
                             <Form.Item name="partnerName" label="Partner Name" rules={[{ required: true }]}>
@@ -567,6 +594,16 @@ const PartnersPage: React.FC = () => {
                                 />
                             </Form.Item>
                         </div>
+
+                        {editingPartner && (
+                            <Form.Item name="status" label="Status" rules={[{ required: true }]}>
+                                <Select>
+                                    <Select.Option value="Active">Active</Select.Option>
+                                    <Select.Option value="Inactive">Inactive</Select.Option>
+                                    <Select.Option value="Suspended">Suspended</Select.Option>
+                                </Select>
+                            </Form.Item>
+                        )}
 
                         <Form.Item name="description" label="Description">
                             <Input placeholder="Enter description" />
@@ -698,8 +735,13 @@ const PartnersPage: React.FC = () => {
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
-                        <Button onClick={() => setIsAddModalOpen(false)}>Cancel</Button>
-                        <Button type="primary" htmlType="submit" style={{ backgroundColor: colors.primary.main, borderColor: colors.primary.main }}>Add Partner</Button>
+                        <Button onClick={() => {
+                            setIsAddModalOpen(false);
+                            setEditingPartner(null);
+                        }}>Cancel</Button>
+                        <Button type="primary" htmlType="submit" style={{ backgroundColor: colors.primary.main, borderColor: colors.primary.main }}>
+                            {editingPartner ? "Update Partner" : "Add Partner"}
+                        </Button>
                     </div>
                 </Form>
             </Modal>
