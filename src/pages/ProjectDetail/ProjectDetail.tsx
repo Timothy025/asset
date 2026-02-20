@@ -172,6 +172,17 @@ export interface Task {
 
 export type ProjectStage = 'technical-site-survey' | 'preliminary-quotation' | 'executive-design' | 'quotation' | 'permitting' | 'installation-planning' | 'installation' | 'grid-connection-waiting' | 'commissioning';
 
+type ProjectAttachment = {
+  id: string;
+  name: string;
+  type: 'image' | 'video' | 'document';
+  url: string;
+  size: string;
+  uploadedBy: string;
+  uploadedAt: string;
+  thumbnail?: string;
+};
+
 export interface ProjectDetailData {
   id: string;
   name: string;
@@ -913,8 +924,39 @@ const ProjectDetail: React.FC = () => {
     dataType: 'string'
   });
 
+  const getAttachmentTypeFromFile = (file: File): 'image' | 'video' | 'document' => {
+    const fileName = file.name.toLowerCase();
+    const mimeType = (file.type || '').toLowerCase();
+
+    if (
+      mimeType.startsWith('image/') ||
+      /\.(jpg|jpeg|png|gif|bmp|webp|svg|tiff|ico)$/.test(fileName)
+    ) {
+      return 'image';
+    }
+
+    if (
+      mimeType.startsWith('video/') ||
+      /\.(mp4|mov|avi|wmv|flv|webm|mkv|m4v|3gp)$/.test(fileName)
+    ) {
+      return 'video';
+    }
+
+    return 'document';
+  };
+
+  const formatAttachmentSize = (sizeInBytes: number): string => {
+    if (sizeInBytes >= 1024 * 1024) {
+      return `${(sizeInBytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+    if (sizeInBytes >= 1024) {
+      return `${Math.max(1, Math.round(sizeInBytes / 1024))} KB`;
+    }
+    return `${sizeInBytes} B`;
+  };
+
   // Mock attachment data for the project
-  const projectAttachments = [
+  const initialProjectAttachments: ProjectAttachment[] = [
     {
       id: '1',
       name: 'Site Survey Report.pdf',
@@ -991,6 +1033,33 @@ const ProjectDetail: React.FC = () => {
       uploadedAt: '2024-01-17T12:00:00Z'
     }
   ];
+
+  const [projectAttachments, setProjectAttachments] = useState<ProjectAttachment[]>(initialProjectAttachments);
+
+  const handleProjectAttachmentUpload = (file: File) => {
+    const attachmentType = getAttachmentTypeFromFile(file);
+    const localUrl = URL.createObjectURL(file);
+
+    const newAttachment = {
+      id: `upload-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: file.name,
+      type: attachmentType,
+      url: localUrl,
+      size: formatAttachmentSize(file.size),
+      uploadedBy: project.manager || 'Current User',
+      uploadedAt: new Date().toISOString(),
+      thumbnail: attachmentType === 'image' ? localUrl : undefined
+    };
+
+    setProjectAttachments(prev => [...prev, newAttachment]);
+    message.success(`${file.name} uploaded successfully`);
+    return false;
+  };
+
+  const handleProjectAttachmentDelete = (fileUrl: string) => {
+    setProjectAttachments(prev => prev.filter(attachment => attachment.url !== fileUrl));
+    message.success('Attachment deleted successfully');
+  };
 
   // Convert projectAttachments to AttachmentGallery format
   const convertedProjectAttachments = projectAttachments.map(att => ({
@@ -3555,9 +3624,35 @@ const ProjectDetail: React.FC = () => {
                     simpleMode={true}
                     showDetails={false}
                     wrap={true}
-                    onDelete={() => {
-                      message.success('Attachment deleted successfully');
-                    }}
+                    appendItem={
+                      <Upload
+                        multiple
+                        showUploadList={false}
+                        beforeUpload={(file) => handleProjectAttachmentUpload(file as File)}
+                      >
+                        <Button
+                          type="dashed"
+                          icon={<FontAwesomeIcon icon={faPlus} />}
+                          style={{
+                            width: '5rem',
+                            height: '5rem',
+                            borderRadius: '6px',
+                            borderStyle: 'dashed',
+                            borderColor: '#d9d9d9',
+                            color: '#666',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexDirection: 'column',
+                            gap: '4px',
+                            background: '#fff'
+                          }}
+                        >
+                          <span style={{ fontSize: '11px', lineHeight: 1.1 }}>Add</span>
+                        </Button>
+                      </Upload>
+                    }
+                    onDelete={handleProjectAttachmentDelete}
                   />
                 </div>
               </div>
@@ -6581,6 +6676,7 @@ const ProjectDetail: React.FC = () => {
         onClose={() => setIsAttachmentModalVisible(false)}
         attachments={projectAttachments}
         taskName={project.name}
+        onDelete={handleProjectAttachmentDelete}
       />
 
       {/* Enhanced Activity Modal */}
