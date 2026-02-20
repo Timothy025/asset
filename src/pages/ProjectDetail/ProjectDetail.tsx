@@ -2978,7 +2978,7 @@ const ProjectDetail: React.FC = () => {
         open={isInfoModalVisible}
         onCancel={() => setIsInfoModalVisible(false)}
         footer={null}
-        width={1400}
+        width={1200}
         zIndex={1000}
         maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
         destroyOnClose={false}
