@@ -288,9 +288,8 @@ const PartnersPage: React.FC = () => {
             title: 'Location',
             key: 'location',
             render: (_, record) => (
-                <div>
-                    <div style={{ fontSize: '13px' }}>{record.city}</div>
-                    <div style={{ fontSize: '12px', color: '#666' }}>{record.country}</div>
+                <div style={{ fontSize: '13px' }}>
+                    {record.city}, {record.country}
                 </div>
             )
         },
