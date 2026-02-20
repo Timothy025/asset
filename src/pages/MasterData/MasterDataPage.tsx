@@ -12,6 +12,7 @@ import {
   Modal,
   Form,
   Tabs,
+  Collapse,
   Popconfirm,
   Space,
   Tooltip,
@@ -114,15 +115,66 @@ type CustomFieldOptionSource =
   | 'partner-list'
 
 const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields'
+const MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY = 'masterDataProjectDetailsSections'
 
 const DEFAULT_PROJECT_DETAIL_SECTIONS = [
-  'Station Details',
-  'Team Details',
   'DSO',
-  'Contractor Details',
-  'Sub Contractor Details',
+  'Partners',
   'Other Details'
 ] as const
+
+const HIDDEN_PROJECT_DETAIL_SECTIONS = [
+  'Chargers',
+  'Team Details',
+  'Station Details',
+  'Charger Details',
+  'Attachments'
+] as const
+
+const isHiddenProjectDetailSection = (sectionName: string): boolean =>
+  HIDDEN_PROJECT_DETAIL_SECTIONS.some(
+    hiddenSection => hiddenSection.toLowerCase() === sectionName.trim().toLowerCase()
+  )
+
+const getUniqueVisibleProjectDetailSections = (sections: string[]): string[] => {
+  const seen = new Set<string>()
+  const uniqueSections: string[] = []
+
+  sections.forEach((sectionName) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+    if (!normalizedSectionName || isHiddenProjectDetailSection(normalizedSectionName)) return
+
+    const sectionKey = normalizedSectionName.toLowerCase()
+    if (seen.has(sectionKey)) return
+
+    seen.add(sectionKey)
+    uniqueSections.push(normalizedSectionName)
+  })
+
+  return uniqueSections
+}
+
+const getNormalizedProjectDetailSectionName = (sectionName: string): string => {
+  const normalizedSectionName = sectionName.trim()
+  if (!normalizedSectionName) return 'Other Details'
+
+  const matchedDefaultSection = DEFAULT_PROJECT_DETAIL_SECTIONS.find(
+    defaultSection => defaultSection.toLowerCase() === normalizedSectionName.toLowerCase()
+  )
+
+  return matchedDefaultSection || normalizedSectionName
+}
+
+const resolveProjectDetailSectionName = (field: CustomField): string => {
+  const explicitSection = field.sectionName?.trim()
+  if (explicitSection) return getNormalizedProjectDetailSectionName(explicitSection)
+
+  if ((field.partnerType || '').trim().toLowerCase() === 'dso') {
+    return 'DSO'
+  }
+
+  return 'Other Details'
+}
 
 const LINKED_OPTION_SOURCE_OPTIONS: Array<{ value: CustomFieldOptionSource; label: string }> = [
   { value: 'spares-list', label: 'Spares' },
@@ -134,6 +186,55 @@ const STATIC_PARTNER_OPTIONS_BY_TYPE: Record<string, string[]> = {
   'contractor': ['Rapid Logistics', 'EcoInstall Solutions'],
   'sub contractor': ['BrightBlu Charging', 'FastNet Electrical'],
   'municipality': ['City of Milan', 'City of Rome', 'Municipality of Turin']
+}
+
+const MASTER_DATA_PARTNERS_SECTION_SEED_STORAGE_KEY = 'masterDataPartnersSectionSeededV1'
+
+const DEFAULT_PARTNERS_SECTION_FIELD_TITLES = [
+  'OWNER ENG',
+  'OWNER INST',
+  'OWNER HSE',
+  'OWNER FRAZIONAMENTO (SE DOVUTO)',
+  'OWNER NON AGGRAVIO (SE DOVUTO)'
+] as const
+
+const DEFAULT_PARTNERS_SECTION_FIELD_OPTIONS = Array.from(
+  new Set(Object.values(STATIC_PARTNER_OPTIONS_BY_TYPE).flat())
+)
+
+const DEFAULT_PARTNERS_SECTION_FIELDS: CustomField[] = DEFAULT_PARTNERS_SECTION_FIELD_TITLES.map((title, index) => ({
+  id: `field-partners-${index + 1}`,
+  title,
+  datatype: 'select',
+  value: undefined,
+  options: DEFAULT_PARTNERS_SECTION_FIELD_OPTIONS,
+  mandatory: false,
+  category: 'project-details',
+  sectionName: 'Partners'
+}))
+
+const withDefaultPartnersSectionFields = (fields: CustomField[]): CustomField[] => {
+  const normalizedValue = (value?: string): string => (value || '').trim().toLowerCase()
+
+  const missingDefaultFields = DEFAULT_PARTNERS_SECTION_FIELDS.filter((defaultField) => {
+    return !fields.some((field) =>
+      field.category === 'project-details' &&
+      normalizedValue(field.sectionName) === normalizedValue(defaultField.sectionName) &&
+      normalizedValue(field.title) === normalizedValue(defaultField.title)
+    )
+  })
+
+  if (missingDefaultFields.length === 0) {
+    return fields
+  }
+
+  return [
+    ...fields,
+    ...missingDefaultFields.map(defaultField => ({
+      ...defaultField,
+      options: defaultField.options ? [...defaultField.options] : undefined
+    }))
+  ]
 }
 
 interface EmailTemplate {
@@ -182,6 +283,7 @@ const MasterDataPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('templates')
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
+  const [projectDetailsActiveKeys, setProjectDetailsActiveKeys] = useState<string[]>([])
   const [partnerTypes, setPartnerTypes] = useState<PartnerType[]>(() => normalizePartnerTypes([
     { id: '1', name: 'DSO', description: 'Distribution System Operator' },
     { id: '2', name: 'Contractor', description: 'Main Contractor' },
@@ -247,7 +349,7 @@ const MasterDataPage: React.FC = () => {
   const [addSpareForm] = Form.useForm()
   const [addTemplateForm] = Form.useForm()
   const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
-  const [customFields, setCustomFields] = useState<CustomField[]>([
+  const [customFields, setCustomFields] = useState<CustomField[]>(withDefaultPartnersSectionFields([
     // Project Details fields
     { id: 'field-1', title: 'BD - INFORMAZIONI BASE', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
     { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', value: null, mandatory: true, category: 'project-details' },
@@ -275,11 +377,15 @@ const MasterDataPage: React.FC = () => {
     { id: 'field-23', title: 'Model', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
     { id: 'field-24', title: 'Power Rating', datatype: 'number', value: undefined, mandatory: false, category: 'charging-stations' },
     { id: 'field-25', title: 'Installation Date', datatype: 'date', value: null, mandatory: false, category: 'charging-stations' },
-  ])
+  ]))
   const [isAddCustomFieldModalOpen, setIsAddCustomFieldModalOpen] = useState(false)
   const [editingCustomField, setEditingCustomField] = useState<CustomField | null>(null)
   const [customFieldForm] = Form.useForm()
   const [showMasterDataLinkSelector, setShowMasterDataLinkSelector] = useState(false)
+  const [lockedProjectDetailsSection, setLockedProjectDetailsSection] = useState<string | null>(null)
+  const [manualProjectDetailSections, setManualProjectDetailSections] = useState<string[]>([])
+  const [isAddProjectDetailsSectionModalOpen, setIsAddProjectDetailsSectionModalOpen] = useState(false)
+  const [addProjectDetailsSectionForm] = Form.useForm()
 
   useEffect(() => {
     try {
@@ -287,7 +393,16 @@ const MasterDataPage: React.FC = () => {
       if (!storedCustomFields) return
       const parsedCustomFields = JSON.parse(storedCustomFields)
       if (Array.isArray(parsedCustomFields) && parsedCustomFields.length > 0) {
-        setCustomFields(parsedCustomFields as CustomField[])
+        const isPartnersSectionSeeded = localStorage.getItem(MASTER_DATA_PARTNERS_SECTION_SEED_STORAGE_KEY) === '1'
+        const mergedCustomFields = isPartnersSectionSeeded
+          ? (parsedCustomFields as CustomField[])
+          : withDefaultPartnersSectionFields(parsedCustomFields as CustomField[])
+
+        setCustomFields(mergedCustomFields)
+
+        if (!isPartnersSectionSeeded) {
+          localStorage.setItem(MASTER_DATA_PARTNERS_SECTION_SEED_STORAGE_KEY, '1')
+        }
       }
     } catch (error) {
       console.error('Failed to load custom fields from localStorage:', error)
@@ -301,6 +416,34 @@ const MasterDataPage: React.FC = () => {
       console.error('Failed to save custom fields to localStorage:', error)
     }
   }, [customFields])
+
+  useEffect(() => {
+    try {
+      const storedProjectDetailSections = localStorage.getItem(MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY)
+      if (!storedProjectDetailSections) return
+
+      const parsedProjectDetailSections = JSON.parse(storedProjectDetailSections)
+      if (!Array.isArray(parsedProjectDetailSections)) return
+
+      const normalizedSections = getUniqueVisibleProjectDetailSections(
+        parsedProjectDetailSections
+          .map((sectionName) => String(sectionName || '').trim())
+          .filter((sectionName) => sectionName !== '')
+      )
+
+      setManualProjectDetailSections(normalizedSections)
+    } catch (error) {
+      console.error('Failed to load project detail sections from localStorage:', error)
+    }
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY, JSON.stringify(manualProjectDetailSections))
+    } catch (error) {
+      console.error('Failed to save project detail sections to localStorage:', error)
+    }
+  }, [manualProjectDetailSections])
 
   // Milestone configuration state (matching Project Detail)
   const [templateNameInput, setTemplateNameInput] = useState<string>('')
@@ -2412,9 +2555,170 @@ const MasterDataPage: React.FC = () => {
       .filter(field => field.category === 'project-details' && field.sectionName && field.sectionName.trim() !== '')
       .map(field => field.sectionName!.trim())
 
-    const uniqueSections = Array.from(new Set([...DEFAULT_PROJECT_DETAIL_SECTIONS, ...existingSections]))
+    const uniqueSections = getUniqueVisibleProjectDetailSections([
+      ...DEFAULT_PROJECT_DETAIL_SECTIONS,
+      ...manualProjectDetailSections,
+      ...existingSections
+    ])
+
     return uniqueSections.map(section => ({ value: section }))
-  }, [customFields])
+  }, [customFields, manualProjectDetailSections])
+
+  const projectDetailsSectionData = useMemo(() => {
+    const groupedSections = new Map<string, CustomField[]>(
+      getUniqueVisibleProjectDetailSections([...DEFAULT_PROJECT_DETAIL_SECTIONS, ...manualProjectDetailSections])
+        .map(sectionName => [sectionName, []] as [string, CustomField[]])
+    )
+
+    customFields
+      .filter(field => field.category === 'project-details')
+      .forEach((field) => {
+        const sectionName = resolveProjectDetailSectionName(field)
+        if (isHiddenProjectDetailSection(sectionName)) return
+
+        if (!groupedSections.has(sectionName)) {
+          groupedSections.set(sectionName, [])
+        }
+        groupedSections.get(sectionName)!.push(field)
+      })
+
+    const customSections = Array.from(groupedSections.keys())
+      .filter(sectionName => !DEFAULT_PROJECT_DETAIL_SECTIONS.includes(sectionName as typeof DEFAULT_PROJECT_DETAIL_SECTIONS[number]))
+      .filter(sectionName => !isHiddenProjectDetailSection(sectionName))
+      .sort((a, b) => a.localeCompare(b))
+
+    const orderedSections = [...DEFAULT_PROJECT_DETAIL_SECTIONS, ...customSections]
+
+    return orderedSections.map(sectionName => ({
+      sectionName,
+      fields: groupedSections.get(sectionName) || []
+    }))
+  }, [customFields, manualProjectDetailSections])
+
+  const handleDeleteProjectDetailsSectionFields = (sectionName: string) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+    const isDefaultSection = DEFAULT_PROJECT_DETAIL_SECTIONS.some(
+      defaultSection => defaultSection.toLowerCase() === normalizedSectionName.toLowerCase()
+    )
+
+    setCustomFields((prev) =>
+      prev.filter((field) => {
+        if (field.category !== 'project-details') return true
+        return resolveProjectDetailSectionName(field) !== normalizedSectionName
+      })
+    )
+
+    setManualProjectDetailSections((prev) =>
+      prev.filter((existingSectionName) =>
+        getNormalizedProjectDetailSectionName(existingSectionName).toLowerCase() !== normalizedSectionName.toLowerCase()
+      )
+    )
+
+    if (!isDefaultSection) {
+      setProjectDetailsActiveKeys((prev) =>
+        prev.filter((activeKey) => activeKey.toLowerCase() !== normalizedSectionName.toLowerCase())
+      )
+    }
+
+    if (
+      editingCustomField &&
+      editingCustomField.category === 'project-details' &&
+      resolveProjectDetailSectionName(editingCustomField) === normalizedSectionName
+    ) {
+      setEditingCustomField(null)
+    }
+
+    message.success(isDefaultSection
+      ? `Deleted all fields in ${normalizedSectionName}`
+      : `Deleted section ${normalizedSectionName}`)
+  }
+
+  const handleOpenAddProjectDetailsSectionModal = () => {
+    addProjectDetailsSectionForm.resetFields()
+    setIsAddProjectDetailsSectionModalOpen(true)
+  }
+
+  const handleSaveProjectDetailsSection = (values: { sectionName: string }) => {
+    const rawSectionName = values.sectionName?.trim()
+    if (!rawSectionName) {
+      message.error('Please enter a section name')
+      return
+    }
+
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(rawSectionName)
+    if (isHiddenProjectDetailSection(normalizedSectionName)) {
+      message.warning(`${normalizedSectionName} section cannot be added here`)
+      return
+    }
+
+    const sectionAlreadyExists = projectDetailsSectionData.some(
+      (section) => section.sectionName.toLowerCase() === normalizedSectionName.toLowerCase()
+    )
+    if (sectionAlreadyExists) {
+      message.warning('Section already exists')
+      return
+    }
+
+    setManualProjectDetailSections((prev) =>
+      getUniqueVisibleProjectDetailSections([...prev, normalizedSectionName])
+    )
+    setProjectDetailsActiveKeys((prev) => (
+      prev.includes(normalizedSectionName) ? prev : [...prev, normalizedSectionName]
+    ))
+
+    setIsAddProjectDetailsSectionModalOpen(false)
+    addProjectDetailsSectionForm.resetFields()
+    message.success(`Section ${normalizedSectionName} added`)
+  }
+
+  const handleOpenAddProjectDetailsFieldModal = (sectionName: string) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+    setEditingCustomField(null)
+    setLockedProjectDetailsSection(normalizedSectionName)
+    setShowMasterDataLinkSelector(false)
+    customFieldForm.resetFields()
+    customFieldForm.setFieldsValue({
+      title: '',
+      category: 'project-details',
+      sectionName: normalizedSectionName,
+      datatype: 'text',
+      mandatory: false,
+      optionSource: undefined,
+      partnerType: undefined,
+      options: []
+    })
+    setIsAddCustomFieldModalOpen(true)
+  }
+
+  const projectDetailsSectionKeys = useMemo(
+    () => projectDetailsSectionData.map(section => section.sectionName),
+    [projectDetailsSectionData]
+  )
+
+  useEffect(() => {
+    setProjectDetailsActiveKeys((prev) => {
+      if (projectDetailsSectionKeys.length === 0) return []
+      if (prev.length === 0) return projectDetailsSectionKeys
+
+      const existingKeys = prev.filter(key => projectDetailsSectionKeys.includes(key))
+      const addedKeys = projectDetailsSectionKeys.filter(key => !existingKeys.includes(key))
+      return [...existingKeys, ...addedKeys]
+    })
+  }, [projectDetailsSectionKeys])
+
+  const areAllProjectDetailsSectionsCollapsed =
+    projectDetailsSectionKeys.length === 0 ||
+    projectDetailsSectionKeys.every((key) => !projectDetailsActiveKeys.includes(key))
+
+  const projectDetailsToggleAllLabel = areAllProjectDetailsSectionsCollapsed ? 'Expand all' : 'Collapse all'
+
+  const handleProjectDetailsToggleAll = () => {
+    if (areAllProjectDetailsSectionsCollapsed) {
+      setProjectDetailsActiveKeys(projectDetailsSectionKeys)
+      return
+    }
+    setProjectDetailsActiveKeys([])
+  }
 
   const getLinkedOptionValues = (source: CustomFieldOptionSource | undefined, selectedPartnerType?: string): string[] => {
     if (!source || source === 'manual') return []
@@ -2486,12 +2790,14 @@ const MasterDataPage: React.FC = () => {
     }
     setIsAddCustomFieldModalOpen(false)
     setEditingCustomField(null)
+    setLockedProjectDetailsSection(null)
     setShowMasterDataLinkSelector(false)
     customFieldForm.resetFields()
   }
 
   const handleEditCustomField = (field: CustomField) => {
     setEditingCustomField(field)
+    setLockedProjectDetailsSection(null)
     const formValues: any = {
       title: field.title,
       datatype: field.datatype,
@@ -2599,6 +2905,7 @@ const MasterDataPage: React.FC = () => {
       }
     } else if (activeTab === 'custom-fields') {
       setEditingCustomField(null)
+      setLockedProjectDetailsSection(null)
       setShowMasterDataLinkSelector(false)
       customFieldForm.resetFields()
       customFieldForm.setFieldsValue({
@@ -2705,6 +3012,119 @@ const MasterDataPage: React.FC = () => {
     setSequenceNumber(sequence)
     // Just update the sequence number, don't set part number
   }
+
+  const projectDetailsColumnCellStyle: React.CSSProperties = {
+    fontSize: '13px',
+    color: '#262626',
+    fontFamily: 'IBM Plex Sans, sans-serif'
+  }
+
+  const projectDetailsColumnHeaderStyle: React.CSSProperties = {
+    fontSize: '13px',
+    fontWeight: 600,
+    color: '#262626',
+    fontFamily: 'IBM Plex Sans, sans-serif'
+  }
+
+  const projectDetailsCustomFieldColumns: ColumnsType<CustomField> = [
+    {
+      title: 'Name',
+      key: 'name',
+      dataIndex: 'title',
+      width: '25%',
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      render: (text: string) => (
+        <Text style={projectDetailsColumnCellStyle}>{text || 'Untitled Field'}</Text>
+      )
+    },
+    {
+      title: 'Type',
+      key: 'type',
+      dataIndex: 'datatype',
+      width: '25%',
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      sorter: (a: CustomField, b: CustomField) => {
+        const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
+        const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
+        const aLabel = aOption ? aOption.label : a.datatype
+        const bLabel = bOption ? bOption.label : b.datatype
+        return aLabel.localeCompare(bLabel)
+      },
+      filters: getDataTypeOptions().map(opt => ({
+        text: opt.label,
+        value: opt.value
+      })),
+      onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
+      render: (datatype: string) => {
+        const option = getDataTypeOptions().find(opt => opt.value === datatype)
+        return (
+          <Tag color="blue" style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+            {option ? option.label : datatype}
+          </Tag>
+        )
+      }
+    },
+    {
+      title: 'Mandatory',
+      key: 'mandatory',
+      dataIndex: 'mandatory',
+      width: '25%',
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      filters: [
+        { text: 'Yes', value: true },
+        { text: 'No', value: false }
+      ],
+      onFilter: (value: boolean | React.Key, record: CustomField) => {
+        if (value === true) return record.mandatory === true
+        if (value === false) return record.mandatory !== true
+        return true
+      },
+      render: (mandatory: boolean | undefined) => (
+        <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
+          {mandatory ? 'Yes' : 'No'}
+        </Text>
+      )
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      width: '25%',
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      render: (_: any, record: CustomField) => (
+        <Space size="small">
+          <Tooltip title="Edit Field">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditCustomField(record)}
+              size="small"
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete Field">
+            <Popconfirm
+              title="Are you sure you want to delete this field?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={() => handleDeleteCustomField(record.id)}
+            >
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                size="small"
+                style={{ color: '#E23151' }}
+              />
+            </Popconfirm>
+          </Tooltip>
+        </Space>
+      )
+    }
+  ]
 
 
   return (
@@ -3181,109 +3601,86 @@ const MasterDataPage: React.FC = () => {
                         key: 'project-details',
                         label: 'Project Details',
                         children: (
-                          <Table
-                            columns={[
-                              {
-                                title: 'Name',
-                                key: 'name',
-                                dataIndex: 'title',
-                                render: (text: string) => (
-                                  <Text style={{ fontSize: '13px' }}>{text || 'Untitled Field'}</Text>
-                                )
-                              },
-                              {
-                                title: 'Type',
-                                key: 'type',
-                                dataIndex: 'datatype',
-                                sorter: (a: CustomField, b: CustomField) => {
-                                  const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
-                                  const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
-                                  const aLabel = aOption ? aOption.label : a.datatype
-                                  const bLabel = bOption ? bOption.label : b.datatype
-                                  return aLabel.localeCompare(bLabel)
-                                },
-                                filters: getDataTypeOptions().map(opt => ({
-                                  text: opt.label,
-                                  value: opt.value
-                                })),
-                                onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
-                                render: (datatype: string) => {
-                                  const option = getDataTypeOptions().find(opt => opt.value === datatype)
-                                  return (
-                                    <Tag color="blue" style={{ fontSize: '12px' }}>
-                                      {option ? option.label : datatype}
-                                    </Tag>
-                                  )
-                                }
-                              },
-                              {
-                                title: 'Mandatory',
-                                key: 'mandatory',
-                                dataIndex: 'mandatory',
-                                filters: [
-                                  { text: 'Yes', value: true },
-                                  { text: 'No', value: false }
-                                ],
-                                onFilter: (value: boolean | React.Key, record: CustomField) => {
-                                  if (value === true) return record.mandatory === true
-                                  if (value === false) return record.mandatory !== true
-                                  return true
-                                },
-                                render: (mandatory: boolean | undefined) => (
-                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
-                                    {mandatory ? 'Yes' : 'No'}
-                                  </Text>
-                                )
-                              },
-                              {
-                                title: 'Partner Type',
-                                key: 'partnerType',
-                                dataIndex: 'partnerType',
-                                render: (text: string) => (
-                                  text ? <Tag color="blue">{text}</Tag> : <Text type="secondary">-</Text>
-                                )
-                              },
-                              {
-                                title: 'Action',
-                                key: 'action',
-                                render: (_: any, record: CustomField) => (
-                                  <Space size="small">
-                                    <Tooltip title="Edit Field">
+                          <div>
+                            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                              <Button
+                                type="link"
+                                size="small"
+                                icon={<FontAwesomeIcon icon={faPlus} />}
+                                style={{ padding: 0, height: 'auto', color: colors.primary.main }}
+                                onClick={handleOpenAddProjectDetailsSectionModal}
+                              >
+                                Add Section
+                              </Button>
+                              <Button
+                                type="link"
+                                size="small"
+                                style={{ padding: 0, height: 'auto', color: colors.primary.main }}
+                                onClick={handleProjectDetailsToggleAll}
+                              >
+                                {projectDetailsToggleAllLabel}
+                              </Button>
+                            </div>
+                            <Collapse
+                              bordered={false}
+                              activeKey={projectDetailsActiveKeys}
+                              onChange={(keys) => {
+                                const normalizedKeys = Array.isArray(keys) ? keys.map(String) : [String(keys)]
+                                setProjectDetailsActiveKeys(normalizedKeys)
+                              }}
+                              items={projectDetailsSectionData.map((section) => ({
+                                key: section.sectionName,
+                                label: (
+                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                                    <span style={{ fontSize: '13px', fontWeight: 600, color: '#262626' }}>
+                                      {section.sectionName}
+                                    </span>
+                                    <Popconfirm
+                                      title={`Delete all fields in ${section.sectionName}?`}
+                                      okText="Yes"
+                                      cancelText="No"
+                                      onConfirm={() => handleDeleteProjectDetailsSectionFields(section.sectionName)}
+                                    >
                                       <Button
                                         type="text"
-                                        icon={<FontAwesomeIcon icon={faEdit} />}
-                                        onClick={() => handleEditCustomField(record)}
                                         size="small"
-                                        style={{ color: '#000000' }}
+                                        danger
+                                        icon={<FontAwesomeIcon icon={faTrash} />}
+                                        onMouseDown={(event) => event.stopPropagation()}
+                                        onClick={(event) => event.stopPropagation()}
+                                        style={{ color: '#E23151' }}
                                       />
-                                    </Tooltip>
-                                    <Tooltip title="Delete Field">
-                                      <Popconfirm
-                                        title="Are you sure you want to delete this field?"
-                                        okText="Yes"
-                                        cancelText="No"
-                                        onConfirm={() => handleDeleteCustomField(record.id)}
-                                      >
+                                    </Popconfirm>
+                                  </div>
+                                ),
+                                children: (
+                                  <Table
+                                    columns={projectDetailsCustomFieldColumns}
+                                    dataSource={section.fields}
+                                    rowKey="id"
+                                    pagination={false}
+                                    size="small"
+                                    tableLayout="fixed"
+                                    bordered={false}
+                                    locale={{ emptyText: `No custom fields in ${section.sectionName}.` }}
+                                    footer={() => (
+                                      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                                         <Button
-                                          type="text"
-                                          danger
-                                          icon={<FontAwesomeIcon icon={faTrash} />}
+                                          type="link"
                                           size="small"
-                                          style={{ color: '#E23151' }}
-                                        />
-                                      </Popconfirm>
-                                    </Tooltip>
-                                  </Space>
+                                          icon={<FontAwesomeIcon icon={faPlus} />}
+                                          style={{ padding: 0, height: 'auto', color: colors.primary.main }}
+                                          onClick={() => handleOpenAddProjectDetailsFieldModal(section.sectionName)}
+                                        >
+                                          Add Field
+                                        </Button>
+                                      </div>
+                                    )}
+                                  />
                                 )
-                              }
-                            ]}
-                            dataSource={customFields.filter(f => f.category === 'project-details')}
-                            rowKey="id"
-                            pagination={false}
-                            size="small"
-                            bordered={false}
-                            locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
-                          />
+                              }))}
+                            />
+                          </div>
                         )
                       },
                     ]}
@@ -4599,6 +4996,39 @@ const MasterDataPage: React.FC = () => {
         </div>
       </Modal>
 
+      <Modal
+        title="Add Section"
+        open={isAddProjectDetailsSectionModalOpen}
+        onCancel={() => {
+          setIsAddProjectDetailsSectionModalOpen(false)
+          addProjectDetailsSectionForm.resetFields()
+        }}
+        onOk={() => addProjectDetailsSectionForm.submit()}
+        okText="Add Section"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        destroyOnClose
+      >
+        <Form
+          form={addProjectDetailsSectionForm}
+          layout="vertical"
+          onFinish={handleSaveProjectDetailsSection}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="sectionName"
+            label="Section Name"
+            rules={[{ required: true, message: 'Please enter section name' }]}
+          >
+            <Input placeholder="Enter section name" />
+          </Form.Item>
+        </Form>
+      </Modal>
+
       {/* Add/Edit Custom Field Modal */}
       <Modal
         title={editingCustomField ? 'Edit Custom Field' : 'Add Custom Field'}
@@ -4606,6 +5036,7 @@ const MasterDataPage: React.FC = () => {
         onCancel={() => {
           setIsAddCustomFieldModalOpen(false)
           setEditingCustomField(null)
+          setLockedProjectDetailsSection(null)
           setShowMasterDataLinkSelector(false)
           customFieldForm.resetFields()
         }}
@@ -4643,7 +5074,7 @@ const MasterDataPage: React.FC = () => {
             shouldUpdate={(prevValues, currentValues) => prevValues.category !== currentValues.category}
           >
             {({ getFieldValue }) =>
-              getFieldValue('category') === 'project-details' ? (
+              getFieldValue('category') === 'project-details' && !lockedProjectDetailsSection ? (
                 <Form.Item
                   name="sectionName"
                   label="Section"
@@ -4808,6 +5239,7 @@ const MasterDataPage: React.FC = () => {
             <Button onClick={() => {
               setIsAddCustomFieldModalOpen(false)
               setEditingCustomField(null)
+              setLockedProjectDetailsSection(null)
               setShowMasterDataLinkSelector(false)
               customFieldForm.resetFields()
             }}>
