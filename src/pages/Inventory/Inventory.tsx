@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload, Badge, Tooltip, Popover, Typography } from 'antd';
+import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload, Badge, Tooltip, Popover, Typography, Checkbox } from 'antd';
 import { SearchableFilter, type SearchableFilterGroup } from '../../components/SearchableFilter/SearchableFilter';
 import dayjs from 'dayjs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -163,10 +163,14 @@ const Inventory: React.FC = () => {
   const [isSerialModalVisible, setIsSerialModalVisible] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<ChargerRequestNotification | null>(null);
   const [selectedSerial, setSelectedSerial] = useState<string | null>(null);
+  const [isSwappingModel, setIsSwappingModel] = useState<boolean>(false);
+  const [swapReason, setSwapReason] = useState<string>('');
 
   const handleOpenSerialModal = (request: ChargerRequestNotification) => {
     setSelectedRequest(request);
     setSelectedSerial(null);
+    setIsSwappingModel(false);
+    setSwapReason('');
     setIsSerialModalVisible(true);
     setIsRequestPopoverOpen(false);
   };
@@ -183,6 +187,8 @@ const Inventory: React.FC = () => {
     setIsSerialModalVisible(false);
     setSelectedRequest(null);
     setSelectedSerial(null);
+    setIsSwappingModel(false);
+    setSwapReason('');
   };
 
   // Handle table filter changes
@@ -3445,13 +3451,18 @@ const Inventory: React.FC = () => {
               </div>
             </div>
           </Card>
+          <div style={{ marginTop: 12 }}>
+            <Checkbox checked={isSwappingModel} onChange={(e) => setIsSwappingModel(e.target.checked)}>
+              Swap charger model
+            </Checkbox>
+          </div>
         </div>
 
         <div style={{ marginBottom: 8 }}>
           <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 8 }}>Available Units in Inventory:</Text>
           <Select
             showSearch
-            placeholder="Search serial number from warehouse"
+            placeholder={isSwappingModel ? "Search any model or serial" : "Search serial number from warehouse"}
             style={{ width: '100%' }}
             onChange={setSelectedSerial}
             value={selectedSerial}
@@ -3460,6 +3471,7 @@ const Inventory: React.FC = () => {
           >
             {warehouseData
               .filter(item => {
+                if (isSwappingModel) return item.status === 'New';
                 const requestedModel = selectedRequest?.requestedChargerModel?.toLowerCase() || '';
                 const currentModel = `${item.make} ${item.model}`.toLowerCase();
                 return currentModel === requestedModel && item.status === 'New';
@@ -3467,14 +3479,30 @@ const Inventory: React.FC = () => {
               .map(item => (
                 <Select.Option key={item.serialNumber} value={item.serialNumber} label={item.serialNumber}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                    <span style={{ fontFamily: 'IBM Plex Mono', fontSize: 12 }}>{item.serialNumber}</span>
+                    <span style={{ fontFamily: 'IBM Plex Mono', fontSize: 12 }}>
+                      {isSwappingModel ? `${item.make} ${item.model} - ${item.serialNumber}` : item.serialNumber}
+                    </span>
                     <Tag style={{ fontSize: 10, margin: 0 }}>{item.warehouseLocation}</Tag>
                   </div>
                 </Select.Option>
               ))}
           </Select>
 
-          {warehouseData.filter(item => {
+          {isSwappingModel && (
+            <div style={{ marginTop: 16 }}>
+              <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 8 }}>
+                Reason for swap:
+              </Text>
+              <Input.TextArea
+                rows={3}
+                placeholder="Add a comment to explain why this model is being swapped..."
+                value={swapReason}
+                onChange={(e) => setSwapReason(e.target.value)}
+              />
+            </div>
+          )}
+
+          {!isSwappingModel && warehouseData.filter(item => {
             const requestedModel = selectedRequest?.requestedChargerModel?.toLowerCase() || '';
             const currentModel = `${item.make} ${item.model}`.toLowerCase();
             return currentModel === requestedModel && item.status === 'New';
