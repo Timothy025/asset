@@ -568,7 +568,7 @@ const PartnersPage: React.FC = () => {
                             </Form.Item>
                         </div>
 
-                        <Form.Item name="description" label="Description" rules={[{ required: true }]}>
+                        <Form.Item name="description" label="Description">
                             <Input placeholder="Enter description" />
                         </Form.Item>
 
