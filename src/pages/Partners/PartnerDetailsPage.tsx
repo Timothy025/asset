@@ -512,26 +512,24 @@ const PartnerDetailsPage: React.FC = () => {
                     <Form.Item name="contactPersonName" label="Name" rules={[{ required: true, message: 'Please enter name' }]}>
                         <Input placeholder="Enter name" />
                     </Form.Item>
-                    <Form.Item name="reference" label="Reference (e.g. Sales Mgr)">
-                        <Input placeholder="Enter reference role" />
+                    <Form.Item name="reference" label="Reference">
+                        <Input placeholder="e.g. Sales Mgr" />
                     </Form.Item>
-                    <Row gutter={12}>
-                        <Col span={8}>
-                            <Form.Item name="countryCode" label="Code" rules={[{ required: true }]}>
-                                <Select>
-                                    <Select.Option value="+39">🇮🇹 +39</Select.Option>
-                                    <Select.Option value="+91">🇮🇳 +91</Select.Option>
-                                    <Select.Option value="+1">🇺🇸 +1</Select.Option>
-                                    <Select.Option value="+44">🇬🇧 +44</Select.Option>
-                                </Select>
-                            </Form.Item>
-                        </Col>
-                        <Col span={16}>
-                            <Form.Item name="contactNumber" label="Phone Number" rules={[{ required: true, message: 'Please enter phone number' }]}>
-                                <Input placeholder="Enter number" />
-                            </Form.Item>
-                        </Col>
-                    </Row>
+                    <Form.Item name="contactNumber" label="Phone Number" rules={[{ required: true, message: 'Please enter phone number' }]}>
+                        <Input
+                            placeholder="Enter number"
+                            addonBefore={
+                                <Form.Item name="countryCode" noStyle>
+                                    <Select style={{ width: 100 }}>
+                                        <Select.Option value="+39">🇮🇹 +39</Select.Option>
+                                        <Select.Option value="+91">🇮🇳 +91</Select.Option>
+                                        <Select.Option value="+1">🇺🇸 +1</Select.Option>
+                                        <Select.Option value="+44">🇬🇧 +44</Select.Option>
+                                    </Select>
+                                </Form.Item>
+                            }
+                        />
+                    </Form.Item>
                     <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', message: 'Please enter valid email' }]}>
                         <Input placeholder="Enter email" />
                     </Form.Item>
