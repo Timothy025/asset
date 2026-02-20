@@ -618,31 +618,31 @@ const PartnersPage: React.FC = () => {
                                                     />
                                                 </div>
                                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 8 }}>
-                                                    <div style={{ display: 'flex', gap: 8 }}>
-                                                        <Select
-                                                            value={contact.countryCode}
-                                                            onChange={val => {
-                                                                const newContacts = [...partnerContacts];
-                                                                newContacts[index].countryCode = val;
-                                                                setPartnerContacts(newContacts);
-                                                            }}
-                                                            style={{ width: 90 }}
-                                                        >
-                                                            <Select.Option value="+39">🇮🇹 +39</Select.Option>
-                                                            <Select.Option value="+91">🇮🇳 +91</Select.Option>
-                                                            <Select.Option value="+1">🇺🇸 +1</Select.Option>
-                                                            <Select.Option value="+44">🇬🇧 +44</Select.Option>
-                                                        </Select>
-                                                        <Input
-                                                            placeholder="Number"
-                                                            value={contact.contactNumber}
-                                                            onChange={e => {
-                                                                const newContacts = [...partnerContacts];
-                                                                newContacts[index].contactNumber = e.target.value;
-                                                                setPartnerContacts(newContacts);
-                                                            }}
-                                                        />
-                                                    </div>
+                                                    <Input
+                                                        placeholder="Enter number"
+                                                        value={contact.contactNumber}
+                                                        onChange={e => {
+                                                            const newContacts = [...partnerContacts];
+                                                            newContacts[index].contactNumber = e.target.value;
+                                                            setPartnerContacts(newContacts);
+                                                        }}
+                                                        addonBefore={
+                                                            <Select
+                                                                value={contact.countryCode}
+                                                                onChange={val => {
+                                                                    const newContacts = [...partnerContacts];
+                                                                    newContacts[index].countryCode = val;
+                                                                    setPartnerContacts(newContacts);
+                                                                }}
+                                                                style={{ width: 100 }}
+                                                            >
+                                                                <Select.Option value="+39">🇮🇹 +39</Select.Option>
+                                                                <Select.Option value="+91">🇮🇳 +91</Select.Option>
+                                                                <Select.Option value="+1">🇺🇸 +1</Select.Option>
+                                                                <Select.Option value="+44">🇬🇧 +44</Select.Option>
+                                                            </Select>
+                                                        }
+                                                    />
                                                     <Input
                                                         placeholder="Email"
                                                         value={contact.email}
