@@ -301,34 +301,6 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                             ]} />
                         </div>
                     </div>
-
-                    {/* Contractor Details */}
-                    <div style={{ background: '#fff', borderRadius: 8, padding: '16px', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                            <Space>
-                                <div style={{ width: 4, height: 16, background: '#722ed1', borderRadius: 2 }} />
-                                <Text strong style={{ fontSize: 13, color: '#262626', textTransform: 'uppercase', letterSpacing: '0.02em' }}>Partners & Contractor</Text>
-                            </Space>
-                            {!editingSections.contractorDetails ? (
-                                <Button type="text" size="small" icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#8c8c8c' }} />} onClick={() => handleSectionEdit('contractorDetails')} />
-                            ) : (
-                                <Space size={4}>
-                                    <Button type="text" size="small" icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />} onClick={() => handleSectionSave('contractorDetails')} />
-                                    <Button type="text" size="small" icon={<FontAwesomeIcon icon={faXmark} style={{ color: '#ff4d4f' }} />} onClick={() => handleSectionCancel('contractorDetails')} />
-                                </Space>
-                            )}
-                        </div>
-                        <Row gutter={[24, 20]}>
-                            <Col span={8}>
-                                <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 4, fontWeight: 500 }}>MAIN CONTRACTOR</Text>
-                                <Text style={{ fontSize: 13, color: '#262626' }}>{editableData.contractorName}</Text>
-                            </Col>
-                            <Col span={8}>
-                                <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 4, fontWeight: 500 }}>SUB CONTRACTOR</Text>
-                                <Text style={{ fontSize: 13, color: '#262626' }}>{editableData.subContractorName}</Text>
-                            </Col>
-                        </Row>
-                    </div>
                 </div>
 
                 {/* Right Side - Media/Attachments */}
