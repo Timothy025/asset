@@ -859,7 +859,8 @@ const ProjectDetail: React.FC = () => {
     status: []
   });
 
-  // Charger data: for project 1 we show 3 chargers without serial numbers (request assignment demo)
+  // Charger data setup for assignment flows:
+  // rows 1 and 2 -> serial assignment flow, last row -> CPID assignment flow.
   const defaultChargerData: ChargerData[] = [
     {
       key: '1',
@@ -868,10 +869,10 @@ const ProjectDetail: React.FC = () => {
       model: 'ModelA',
       type: 'DC',
       power: 120,
-      serialNumber: 'AES-32134',
+      serialNumber: '',
       numberOfConnectors: 2,
       operatedBy: 'Company',
-      requestStatus: 'approved'
+      requestStatus: 'not-requested'
     },
     {
       key: '2',
@@ -880,17 +881,29 @@ const ProjectDetail: React.FC = () => {
       model: 'ModelZ',
       type: 'AC',
       power: 30,
-      serialNumber: 'BFT-98765',
+      serialNumber: '',
       numberOfConnectors: 1,
       operatedBy: 'Client',
+      requestStatus: 'approved'
+    },
+    {
+      key: '3',
+      cpid: '',
+      make: 'Siemens',
+      model: 'VersiCharge',
+      type: 'AC',
+      power: 22,
+      serialNumber: 'SVC-77281',
+      numberOfConnectors: 2,
+      operatedBy: 'Company',
       requestStatus: 'approved'
     }
   ];
 
   const project1ChargerDataWithoutSerial: ChargerData[] = [
-    { key: 'p1-c1', cpid: 'NED-31001', make: 'ABB', model: 'Terra 184', type: 'DC', power: 150, serialNumber: 'ABB-31001', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'not-requested' },
-    { key: 'p1-c2', cpid: 'NED-31002', make: 'Tesla', model: 'Supercharger V3', type: 'DC', power: 250, serialNumber: 'TSL-31002', numberOfConnectors: 1, operatedBy: 'Company', requestStatus: 'not-requested' },
-    { key: 'p1-c3', cpid: 'NED-31003', make: 'Siemens', model: 'VersiCharge', type: 'AC', power: 22, serialNumber: 'SVC-77281', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'approved' }
+    { key: 'p1-c1', cpid: 'NED-31001', make: 'ABB', model: 'Terra 184', type: 'DC', power: 150, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'not-requested' },
+    { key: 'p1-c2', cpid: 'NED-31002', make: 'Tesla', model: 'Supercharger V3', type: 'DC', power: 250, serialNumber: '', numberOfConnectors: 1, operatedBy: 'Company', requestStatus: 'not-requested' },
+    { key: 'p1-c3', cpid: '', make: 'Siemens', model: 'VersiCharge', type: 'AC', power: 22, serialNumber: 'SVC-77281', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'approved' }
   ];
 
   const [chargerData, setChargerData] = useState<ChargerData[]>(defaultChargerData);

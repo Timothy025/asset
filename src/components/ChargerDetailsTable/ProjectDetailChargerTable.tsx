@@ -201,6 +201,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const hasChargersWithoutSerial = chargersWithoutSerialKeys.length > 0;
   const selectedWithoutSerial = selectedRowKeys.filter(k => chargersWithoutSerialKeys.includes(k as string));
   const canRequestAssignment = selectedWithoutSerial.length > 0;
+  const requestAssignmentLabel = canRequestAssignment
+    ? `Request charger assignment (${selectedWithoutSerial.length} selected)`
+    : 'Request charger assignment';
 
   const handleRequestAssignmentClick = () => {
     if (selectedWithoutSerial.length > 0) {
@@ -1007,7 +1010,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             color = '#faad14';
             background = '#fff7e6';
             text = 'Req';
-          } else if (status === 'approved' || record.serialNumber) {
+          } else if (status === 'approved') {
             color = '#52c41a';
             background = '#f6ffed';
             text = 'Appr';
@@ -1139,23 +1142,21 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         alignItems: 'center',
         gap: '8px'
       }}>
-        {hasChargersWithoutSerial && (
-          <Button
-            type="default"
-            onClick={handleRequestAssignmentClick}
-            style={{
-              fontSize: '12px',
-              padding: '4px 12px',
-              height: 'auto',
-              borderColor: colors.primary.main,
-              color: colors.primary.main,
-              borderRadius: '6px'
-            }}
-          >
-            Request charger assignment
-            {selectedWithoutSerial.length > 0 && ` (${selectedWithoutSerial.length} selected)`}
-          </Button>
-        )}
+        <Button
+          type="default"
+          onClick={handleRequestAssignmentClick}
+          disabled={!hasChargersWithoutSerial}
+          style={{
+            fontSize: '12px',
+            padding: '4px 12px',
+            height: 'auto',
+            borderColor: colors.primary.main,
+            color: colors.primary.main,
+            borderRadius: '6px'
+          }}
+        >
+          {requestAssignmentLabel}
+        </Button>
         <Popover
           trigger="click"
           placement="bottomRight"
