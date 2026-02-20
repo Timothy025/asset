@@ -262,6 +262,10 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   };
 
   const handleAssignCpidClick = (record: ChargerData) => {
+    if (hasNoSerial(record)) {
+      message.warning('Assign serial number first, then assign CPID.');
+      return;
+    }
     setAssignCpidRecord(record);
     setAssignCpidValue(record.cpid || '');
     setIsAssignCpidModalVisible(true);
@@ -270,6 +274,10 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const handleAssignCpidSave = () => {
     if (!assignCpidRecord || !assignCpidValue) {
       message.warning('Please enter a CPID.');
+      return;
+    }
+    if (hasNoSerial(assignCpidRecord)) {
+      message.warning('Assign serial number first, then assign CPID.');
       return;
     }
     const newData = displayData.map(item =>
@@ -979,6 +987,11 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         render: (text: string, record: ChargerData) => {
           const isApproved = record.requestStatus === 'approved';
           const noCpid = !record.cpid || record.cpid.trim() === '';
+          const noSerial = hasNoSerial(record);
+
+          if (noSerial) {
+            return <span style={{ fontSize: '11px' }} />;
+          }
 
           if (noCpid && isApproved) {
             return (
@@ -1233,7 +1246,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           else if (hasNoSerial(record)) classes.push('charger-row-no-serial');
           else classes.push('existing-charger-row');
 
-          if ((!record.cpid || String(record.cpid).trim() === '') && record.requestStatus === 'approved') {
+          if ((!record.cpid || String(record.cpid).trim() === '') && record.requestStatus === 'approved' && !hasNoSerial(record)) {
             classes.push('charger-row-no-cpid');
           }
           return classes.join(' ');
