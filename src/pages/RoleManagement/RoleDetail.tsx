@@ -223,6 +223,7 @@ const RoleDetail: React.FC = () => {
     label: string;
     permissions?: string[];
     appliesTo?: string[];
+    children?: PermissionItem[];
   }
 
   interface PermissionCategory {
@@ -238,10 +239,38 @@ const RoleDetail: React.FC = () => {
       key: 'installation',
       label: 'Installation',
       items: [
-        { key: 'projects', label: 'Projects', permissions: ['View', 'Create', 'Edit', 'Delete'] },
-        { key: 'project_details', label: 'Project Details', permissions: ['View', 'Edit'] },
-        { key: 'project_tasks', label: 'Project Tasks', permissions: ['View', 'Create', 'Edit', 'Delete'] },
-        { key: 'project_timeline', label: 'Project Timeline', permissions: ['View', 'Edit'] }
+        {
+          key: 'projects',
+          label: 'Projects',
+          permissions: ['View', 'Create', 'Edit', 'Delete'],
+          children: [
+            {
+              key: 'assigned_projects',
+              label: 'Assigned Projects',
+              permissions: ['View', 'Create', 'Edit', 'Delete'],
+              children: [
+                {
+                  key: 'project_checklist_assigned',
+                  label: 'Project Checklist',
+                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                }
+              ]
+            },
+            {
+              key: 'unassigned_projects',
+              label: 'Unassigned Projects',
+              permissions: ['View', 'Create', 'Edit', 'Delete'],
+              children: [
+                {
+                  key: 'project_checklist_unassigned',
+                  label: 'Project Checklist',
+                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                }
+              ]
+            }
+          ]
+        },
+        { key: 'finance', label: 'Finance', permissions: ['View', 'Create', 'Edit', 'Delete'] }
       ]
     },
     {
@@ -267,7 +296,37 @@ const RoleDetail: React.FC = () => {
       label: 'Work Management',
       description: 'Manage work orders, tasks, and maintenance activities across the charging infrastructure.',
       items: [
-        { key: 'work_orders', label: 'Work Orders', permissions: ['View', 'Create', 'Edit', 'Delete'] },
+        {
+          key: 'work_orders',
+          label: 'Work Orders',
+          permissions: ['View', 'Create', 'Edit', 'Delete'],
+          children: [
+            {
+              key: 'assigned_work_orders',
+              label: 'Assigned Work Orders',
+              permissions: ['View', 'Create', 'Edit', 'Delete'],
+              children: [
+                {
+                  key: 'work_checklist_assigned',
+                  label: 'Work Checklist',
+                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                }
+              ]
+            },
+            {
+              key: 'unassigned_work_orders',
+              label: 'Unassigned Work Orders',
+              permissions: ['View', 'Create', 'Edit', 'Delete'],
+              children: [
+                {
+                  key: 'work_checklist_unassigned',
+                  label: 'Work Checklist',
+                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                }
+              ]
+            }
+          ]
+        },
         { key: 'task_management', label: 'Task Management', permissions: ['View', 'Create', 'Edit', 'Delete'] },
         { key: 'work_scheduling', label: 'Work Scheduling', permissions: ['View', 'Edit'] }
       ]
@@ -276,8 +335,38 @@ const RoleDetail: React.FC = () => {
       key: 'preventive_maintenance',
       label: 'Preventive Maintenance',
       items: [
+        {
+          key: 'maintenance_tasks',
+          label: 'Maintenance Tasks',
+          permissions: ['View', 'Create', 'Edit', 'Delete'],
+          children: [
+            {
+              key: 'assigned_maintenance_tasks',
+              label: 'Assigned Tasks',
+              permissions: ['View', 'Create', 'Edit', 'Delete'],
+              children: [
+                {
+                  key: 'maintenance_checklist_assigned',
+                  label: 'Maintenance Checklist',
+                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                }
+              ]
+            },
+            {
+              key: 'unassigned_maintenance_tasks',
+              label: 'Unassigned Tasks',
+              permissions: ['View', 'Create', 'Edit', 'Delete'],
+              children: [
+                {
+                  key: 'maintenance_checklist_unassigned',
+                  label: 'Maintenance Checklist',
+                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                }
+              ]
+            }
+          ]
+        },
         { key: 'maintenance_schedules', label: 'Maintenance Schedules', permissions: ['View', 'Create', 'Edit', 'Delete'] },
-        { key: 'maintenance_tasks', label: 'Maintenance Tasks', permissions: ['View', 'Create', 'Edit', 'Delete'] },
         { key: 'maintenance_reports', label: 'Maintenance Reports', permissions: ['View', 'Create', 'Export'] }
       ]
     },
@@ -500,6 +589,45 @@ const RoleDetail: React.FC = () => {
     }
   }, [id, form, navigate]);
 
+  const updatePermissionRecursive = (record: PermissionItem, permissionField: string, value: boolean, currentAccessControl: any) => {
+    const fields = ['view', 'create', 'modify', 'delete'];
+
+    if (!currentAccessControl[record.key]) {
+      currentAccessControl[record.key] = { view: false, create: false, modify: false, delete: false };
+    }
+
+    if (permissionField === 'all') {
+      fields.forEach(f => {
+        currentAccessControl[record.key][f] = value;
+        form.setFieldValue(['accessControl', record.key, f], value);
+      });
+    } else {
+      const field = permissionField === 'edit' ? 'modify' : permissionField;
+      currentAccessControl[record.key][field] = value;
+      form.setFieldValue(['accessControl', record.key, field], value);
+
+      // Logic dependencies
+      if (value && (field === 'create' || field === 'modify' || field === 'delete')) {
+        currentAccessControl[record.key].view = true;
+        form.setFieldValue(['accessControl', record.key, 'view'], true);
+      }
+      if (!value && field === 'view') {
+        currentAccessControl[record.key].create = false;
+        currentAccessControl[record.key].modify = false;
+        currentAccessControl[record.key].delete = false;
+        form.setFieldValue(['accessControl', record.key, 'create'], false);
+        form.setFieldValue(['accessControl', record.key, 'modify'], false);
+        form.setFieldValue(['accessControl', record.key, 'delete'], false);
+      }
+    }
+
+    if (record.children) {
+      record.children.forEach(child => {
+        updatePermissionRecursive(child, permissionField, value, currentAccessControl);
+      });
+    }
+  };
+
   const handleSave = async (values: any) => {
     try {
       // Simulate API call
@@ -664,36 +792,19 @@ const RoleDetail: React.FC = () => {
                           width: 80,
                           render: (_: any, record: any) => {
                             const allChecked = record.permissions && role?.accessControl?.[record.key] ?
-                              record.permissions.every((perm: string) =>
-                                role.accessControl[record.key][perm.toLowerCase().replace(' ', '_') as keyof typeof role.accessControl[string]]
-                              ) : false;
+                              record.permissions.every((perm: string) => {
+                                const fieldName = perm.toLowerCase() === 'edit' ? 'modify' : perm.toLowerCase().replace(' ', '_');
+                                return role.accessControl[record.key][fieldName as keyof typeof role.accessControl[string]];
+                              }) : false;
 
                             return (
                               <Checkbox
                                 checked={allChecked}
                                 onChange={(e) => {
                                   const checked = e.target.checked;
-                                  if (record.permissions) {
-                                    record.permissions.forEach((permission: string) => {
-                                      const fieldName = permission.toLowerCase().replace(' ', '_');
-                                      form.setFieldValue(['accessControl', record.key, fieldName], checked);
-                                    });
-
-                                    // Update role state
-                                    setRole(prev => prev ? {
-                                      ...prev,
-                                      accessControl: {
-                                        ...prev.accessControl,
-                                        [record.key]: {
-                                          ...prev.accessControl[record.key],
-                                          view: checked,
-                                          create: checked,
-                                          modify: checked,
-                                          delete: checked
-                                        }
-                                      }
-                                    } : null);
-                                  }
+                                  const newAccessControl = { ...role?.accessControl };
+                                  updatePermissionRecursive(record, 'all', checked, newAccessControl);
+                                  setRole(prev => prev ? { ...prev, accessControl: newAccessControl } : null);
                                 }}
                               />
                             );
@@ -708,17 +819,9 @@ const RoleDetail: React.FC = () => {
                               checked={role?.accessControl?.[record.key]?.view || false}
                               onChange={(e) => {
                                 const newValue = e.target.checked;
-                                form.setFieldValue(['accessControl', record.key, 'view'], newValue);
-                                setRole(prev => prev ? {
-                                  ...prev,
-                                  accessControl: {
-                                    ...prev.accessControl,
-                                    [record.key]: {
-                                      ...prev.accessControl[record.key],
-                                      view: newValue
-                                    }
-                                  }
-                                } : null);
+                                const newAccessControl = { ...role?.accessControl };
+                                updatePermissionRecursive(record, 'view', newValue, newAccessControl);
+                                setRole(prev => prev ? { ...prev, accessControl: newAccessControl } : null);
                               }}
                             />
                           ),
@@ -735,17 +838,9 @@ const RoleDetail: React.FC = () => {
                                 disabled={isDisabled}
                                 onChange={(e) => {
                                   const newValue = e.target.checked;
-                                  form.setFieldValue(['accessControl', record.key, 'create'], newValue);
-                                  setRole(prev => prev ? {
-                                    ...prev,
-                                    accessControl: {
-                                      ...prev.accessControl,
-                                      [record.key]: {
-                                        ...prev.accessControl[record.key],
-                                        create: newValue
-                                      }
-                                    }
-                                  } : null);
+                                  const newAccessControl = { ...role?.accessControl };
+                                  updatePermissionRecursive(record, 'create', newValue, newAccessControl);
+                                  setRole(prev => prev ? { ...prev, accessControl: newAccessControl } : null);
                                 }}
                               />
                             );
@@ -763,17 +858,9 @@ const RoleDetail: React.FC = () => {
                                 disabled={isDisabled}
                                 onChange={(e) => {
                                   const newValue = e.target.checked;
-                                  form.setFieldValue(['accessControl', record.key, 'modify'], newValue);
-                                  setRole(prev => prev ? {
-                                    ...prev,
-                                    accessControl: {
-                                      ...prev.accessControl,
-                                      [record.key]: {
-                                        ...prev.accessControl[record.key],
-                                        modify: newValue
-                                      }
-                                    }
-                                  } : null);
+                                  const newAccessControl = { ...role?.accessControl };
+                                  updatePermissionRecursive(record, 'edit', newValue, newAccessControl);
+                                  setRole(prev => prev ? { ...prev, accessControl: newAccessControl } : null);
                                 }}
                               />
                             );
@@ -791,17 +878,9 @@ const RoleDetail: React.FC = () => {
                                 disabled={isDisabled}
                                 onChange={(e) => {
                                   const newValue = e.target.checked;
-                                  form.setFieldValue(['accessControl', record.key, 'delete'], newValue);
-                                  setRole(prev => prev ? {
-                                    ...prev,
-                                    accessControl: {
-                                      ...prev.accessControl,
-                                      [record.key]: {
-                                        ...prev.accessControl[record.key],
-                                        delete: newValue
-                                      }
-                                    }
-                                  } : null);
+                                  const newAccessControl = { ...role?.accessControl };
+                                  updatePermissionRecursive(record, 'delete', newValue, newAccessControl);
+                                  setRole(prev => prev ? { ...prev, accessControl: newAccessControl } : null);
                                 }}
                               />
                             );
@@ -828,6 +907,19 @@ const RoleDetail: React.FC = () => {
                             rowKey="key"
                             className="permission-table"
                             size="small"
+                            expandable={{
+                              defaultExpandAllRows: true,
+                              expandIcon: ({ expanded, onExpand, record }) =>
+                                record.children ? (
+                                  <FontAwesomeIcon
+                                    icon={expanded ? faChevronDown : faChevronRight}
+                                    onClick={e => onExpand(record, e as any)}
+                                    style={{ marginRight: 8, cursor: 'pointer', fontSize: '10px' }}
+                                  />
+                                ) : (
+                                  <span style={{ marginRight: 18 }} />
+                                )
+                            }}
                           />
 
                           {/* Actions Section */}
@@ -887,80 +979,101 @@ const RoleDetail: React.FC = () => {
                                   },
                                 },
                               ]}
-                              dataSource={[
-                                {
-                                  key: 'installation_module',
-                                  action: 'Installation',
-                                  children: [
-                                    { key: 'view_statistics', action: 'View Statistics' },
-                                    { key: 'assign_team', action: 'Assign Team Members' },
-                                    { key: 'bulk_move_projects', action: 'Bulk Move Projects' },
-                                    { key: 'generate_reports', action: 'Generate Reports' },
-                                    { key: 'export_installation_data', action: 'Export Data' },
-                                    { key: 'assign_spare_parts', action: 'Assign Spare Parts' },
-                                    { key: 'unassign_spare_parts', action: 'Unassign Spare Parts' },
-                                  ]
-                                },
-                                {
-                                  key: 'project_details_module',
-                                  action: 'Project Details',
-                                  children: [
-                                    { key: 'take_live', action: 'Take Live' },
-                                    { key: 'complete_project', action: 'Complete' },
-                                    { key: 'rebase_project', action: 'Rebase' },
-                                    { key: 'approve_project', action: 'Approve Project' },
-                                    { key: 'reject_project', action: 'Reject Project' },
-                                    { key: 'update_status', action: 'Update Project Status' },
-                                    { key: 'manage_budget', action: 'Manage Budget' },
-                                  ]
-                                },
-                                {
-                                  key: 'project_details_modal_module',
-                                  action: 'Project Details Modal',
-                                  children: [
-                                    { key: 'modal_station_details', action: 'Station Details' },
-                                    { key: 'modal_team_details', action: 'Team Details' },
-                                    { key: 'modal_charger_details', action: 'Charger Details' },
-                                    { key: 'modal_dso_details', action: 'DSO Details' },
-                                    { key: 'modal_contractor_details', action: 'Contractor Details' },
-                                    { key: 'modal_sub_contractor_details', action: 'Sub Contractor Details' },
-                                    { key: 'modal_attachments', action: 'Attachments' },
-                                    { key: 'modal_edit_details', action: 'Edit Details' },
-                                  ]
-                                },
-                                {
-                                  key: 'work_management_module',
-                                  action: 'Work Management',
-                                  children: [
-                                    { key: 'schedule_maintenance', action: 'Schedule Maintenance' },
-                                  ]
-                                },
-                                {
-                                  key: 'alerts_module',
-                                  action: 'Alerts',
-                                  children: [
-                                    { key: 'handle_alerts', action: 'Handle Alerts' },
-                                  ]
-                                },
-                                {
-                                  key: 'infrastructure_module',
-                                  action: 'Infrastructure',
-                                  children: [
-                                    { key: 'configure_stations', action: 'Configure Stations' },
-                                    { key: 'monitor_sessions', action: 'Monitor Sessions' },
-                                  ]
-                                },
-                                {
-                                  key: 'inventory_module',
-                                  action: 'Inventory',
-                                  children: [
-                                    { key: 'manage_inventory', action: 'Manage Inventory' },
-                                    { key: 'move_spare_parts', action: 'Move Spare Parts' },
-                                    { key: 'mark_spare_damaged', action: 'Mark Spare as Damaged' },
-                                    { key: 'export_stock', action: 'Export Stock Data' },
-                                  ]
+                              dataSource={(() => {
+                                if (selectedCategory === 'installation') {
+                                  return [
+                                    {
+                                      key: 'action_create_project',
+                                      action: 'Create Project'
+                                    },
+                                    {
+                                      key: 'kanban_module',
+                                      action: 'Kanban',
+                                      children: [
+                                        { key: 'kanban_assignee', action: 'Assignee' },
+                                        { key: 'kanban_approver', action: 'Approver' },
+                                        { key: 'kanban_checklist_date', action: 'Checklist Date' },
+                                        { key: 'kanban_task', action: 'Task' },
+                                        { key: 'kanban_dependency', action: 'Dependency' },
+                                        { key: 'kanban_non_applicable', action: 'Non Applicable' },
+                                        { key: 'kanban_drag_drop', action: 'Drag N Drop' },
+                                      ]
+                                    },
+                                    {
+                                      key: 'timeline_module',
+                                      action: 'Timeline',
+                                      children: [
+                                        { key: 'timeline_dependency', action: 'Dependency' },
+                                        { key: 'timeline_drag_drop', action: 'Drag N Drop' },
+                                      ]
+                                    },
+                                    {
+                                      key: 'project_details_module',
+                                      action: 'Project Details',
+                                      children: [
+                                        { key: 'modal_station_details', action: 'Station Details' },
+                                        { key: 'modal_team_details', action: 'Team Details' },
+                                        { key: 'modal_charger_details', action: 'Charger Details' },
+                                        { key: 'modal_dso_details', action: 'DSO Details' },
+                                        { key: 'modal_custom_sections', action: 'Custom Sections' },
+                                        { key: 'modal_attachments', action: 'Attachments' },
+                                        { key: 'modal_edit_details', action: 'Edit Details' },
+                                      ]
+                                    },
+                                    {
+                                      key: 'approvals_module',
+                                      action: 'Approvals',
+                                      children: [
+                                        { key: 'manage_approvals', action: 'Manage Approvals' },
+                                      ]
+                                    },
+                                    {
+                                      key: 'fc_module',
+                                      action: 'FC'
+                                    },
+                                    {
+                                      key: 'activity_module',
+                                      action: 'Activity',
+                                      children: [
+                                        { key: 'activity_comments', action: 'Comments' },
+                                        { key: 'activity_log', action: 'Activity' },
+                                      ]
+                                    },
+                                    {
+                                      key: 'actions_module',
+                                      action: 'Actions',
+                                      children: [
+                                        { key: 'action_completed', action: 'Completed' },
+                                        { key: 'action_archive', action: 'Archive' },
+                                        { key: 'action_baseline', action: 'Baseline' },
+                                        { key: 'action_take_live', action: 'Take Live' },
+                                      ]
+                                    }
+                                  ];
+                                } else if (selectedCategory === 'work_management') {
+                                  return [
+                                    { key: 'wm_change_lead', action: 'Change Lead' },
+                                    { key: 'wm_change_member', action: 'Change Member' },
+                                    { key: 'wm_change_status', action: 'Change Status' },
+                                    { key: 'wm_share_work', action: 'Share Work' },
+                                    { key: 'wm_export_report', action: 'Export Work Report' }
+                                  ];
+                                } else if (selectedCategory === 'preventive_maintenance') {
+                                  return [
+                                    { key: 'pm_issue_work', action: 'Issue Work' },
+                                    { key: 'pm_change_lead', action: 'Change Lead' },
+                                    { key: 'pm_change_member', action: 'Change Member' },
+                                    { key: 'pm_change_status', action: 'Change Status' },
+                                    { key: 'pm_share_work', action: 'Share Work' }
+                                  ];
                                 }
-                              ]}
+
+                                return [
+                                  { key: 'kanban', action: 'Kanban', children: [] },
+                                  { key: 'timeline', action: 'Timeline', children: [] },
+                                  { key: 'details', action: 'Details', children: [] }
+                                ];
+                              })()}
                               pagination={false}
                               rowKey="key"
                               className="actions-table"
