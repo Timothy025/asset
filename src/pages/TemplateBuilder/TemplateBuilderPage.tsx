@@ -6,7 +6,6 @@ import {
   Input,
   Select,
   message,
-  Card,
   Space,
   Typography,
   Tag,
@@ -18,13 +17,9 @@ import {
   Radio,
   InputNumber,
   Tooltip,
-  Checkbox,
-  Popconfirm,
   Table,
   Tabs,
-  Popover,
-  Alert,
-  Divider
+  Alert
 } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -34,10 +29,8 @@ import {
   faSave,
   faChevronDown,
   faChevronUp,
-  faGripVertical,
-  faEdit,
-  faFlag,
   faChevronRight,
+  faEdit,
   faRotateLeft
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
@@ -59,15 +52,12 @@ import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-  useSortable
+  verticalListSortingStrategy
 } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
 import DragPreview from '../../components/DragPreview/DragPreview'
 import { Gantt } from 'iris-gantt'
 import 'iris-gantt/gantt.css'
 import './TemplateBuilderPage.css'
-import DependencyModal from '../../components/DependencyModal'
 import SortableChecklistItem from './SortableChecklistItem'
 
 dayjs.extend(isoWeek)
@@ -193,7 +183,7 @@ export interface MilestoneItem {
 interface TemplateData {
   templateId: string
   templateTitle: string
-  templateType: 'Installation' | 'Service' | 'Preventive' | 'Completion Form'
+  templateType: 'Installation' | 'Service' | 'Preventive'
   stages?: Stage[]
   checklistGroups?: any[] // Legacy support
   kpiTargets?: KPITargetItem[]
@@ -371,7 +361,7 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const [templateData, setTemplateData] = useState<TemplateData>(initialTemplateData)
-  const isCompletionFormTemplate = templateData.templateType === 'Completion Form'
+
   const [isEditingTitle, setIsEditingTitle] = useState(false)
   const [tempTitle, setTempTitle] = useState(templateData.templateTitle)
   const [stages, setStages] = useState<Stage[]>(getInitialStages())
@@ -380,9 +370,7 @@ const TemplateBuilderPage: React.FC = () => {
       return location.state.templateData.kpiTargets as KPITargetItem[]
     }
 
-    if (initialTemplateData.templateType === 'Completion Form') {
-      return []
-    }
+
 
     // Default KPI targets
     return [
@@ -408,18 +396,8 @@ const TemplateBuilderPage: React.FC = () => {
   const [milestones, setMilestones] = useState<MilestoneItem[]>(
     (location.state?.templateData?.milestones as MilestoneItem[] | undefined) || []
   )
-  // Track which checklist is selected for each KPI target
-  const [kpiTargetChecklistMap, setKpiTargetChecklistMap] = useState<Record<string, string>>({})
-  // Track which checklist is selected for each milestone
-  const [milestoneChecklistMap, setMilestoneChecklistMap] = useState<Record<string, string>>({})
   const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null)
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
-  const [editingDependencySubStage, setEditingDependencySubStage] = useState<{ stageId: string, subStageId: string } | null>(null)
-  const [selectedDependencyTargetId, setSelectedDependencyTargetId] = useState<string | null>(null)
-  const [selectedDependencyType, setSelectedDependencyType] = useState<string>('FS')
-  const [selectedDelayType, setSelectedDelayType] = useState<string>('Lag by')
-  const [selectedDelayDays, setSelectedDelayDays] = useState<number>(0)
-  const [dependencySearchText, setDependencySearchText] = useState('')
   const [expandedChecklists, setExpandedChecklists] = useState<string[]>([])
   const [expandedStages, setExpandedStages] = useState<string[]>([])
   const [hasInitializedExpansion, setHasInitializedExpansion] = useState<boolean>(false)
@@ -562,48 +540,6 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
-  const handleUpdateStage = (stageId: string, updates: Partial<Stage>) => {
-    setStages(prev =>
-      prev.map(stage =>
-        stage.id === stageId ? { ...stage, ...updates } : stage
-      )
-    )
-  }
-
-  // Calculate project duration in days
-  const calculateProjectDuration = (): number | null => {
-    const validStages = stages.filter(stage =>
-      stage.dateRange &&
-      stage.dateRange[0] &&
-      stage.dateRange[1]
-    )
-
-    if (validStages.length === 0) return null
-
-    const startDates = validStages.map(stage => stage.dateRange![0]!)
-    const endDates = validStages.map(stage => stage.dateRange![1]!)
-
-    // Find earliest start date
-    let earliestStart = startDates[0]
-    for (const date of startDates) {
-      if (date.isBefore(earliestStart)) {
-        earliestStart = date
-      }
-    }
-
-    // Find latest end date
-    let latestEnd = endDates[0]
-    for (const date of endDates) {
-      if (date.isAfter(latestEnd)) {
-        latestEnd = date
-      }
-    }
-
-    if (!earliestStart || !latestEnd) return null
-
-    return latestEnd.diff(earliestStart, 'day') + 1 // +1 to include both start and end days
-  }
-
   const handleAddChecklistItem = (stageId: string, subStageId: string) => {
     const newItem: ChecklistItem = {
       id: `item_${Date.now()}`,
@@ -694,180 +630,30 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
-  const renderDependencyModal = (sourceStageId: string, sourceSubStage: SubStage) => {
-    // Left side: list of all sub-stages except the current one
-    const allSubStages: { id: string, title: string, index: number, dependencies: any[] }[] = [];
-    let idx = 2; // Start from 2 as Project is 1
-    stages.forEach(stage => {
-      stage.subStages.forEach(sub => {
-        allSubStages.push({
-          id: sub.id,
-          title: sub.title || 'Untitled checklist',
-          index: idx++,
-          dependencies: sub.dependencies || []
-        });
-      });
-    });
-
-    const filteredStages = allSubStages.filter(s =>
-      s.id !== sourceSubStage.id &&
-      s.title.toLowerCase().includes(dependencySearchText.toLowerCase())
-    );
-
-    return (
-      <div style={{ width: 600, display: 'flex', minHeight: 400 }}>
-        {/* Left Side */}
-        <div style={{ width: '40%', borderRight: '1px solid #f0f0f0', padding: 12 }}>
-          <Input
-            placeholder="Search task..."
-            value={dependencySearchText}
-            onChange={e => setDependencySearchText(e.target.value)}
-            style={{ marginBottom: 12 }}
-          />
-          <div style={{ overflowY: 'auto', maxHeight: 350 }}>
-            {filteredStages.map(s => (
-              <div
-                key={s.id}
-                onClick={() => setSelectedDependencyTargetId(s.id)}
-                style={{
-                  padding: '8px 12px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  background: selectedDependencyTargetId === s.id ? '#e6f7ff' : 'transparent',
-                  borderRadius: 4
-                }}
-              >
-                <span>
-                  {s.index}&nbsp;&nbsp;&nbsp;{s.title}
-                  {s.dependencies.length > 0 && (
-                    <Text type="secondary" style={{ fontSize: 10, marginLeft: 8 }}>
-                      (depends on {s.dependencies.map((d: any) => {
-                        const target = allSubStages.find(as => as.id === d.targetId);
-                        return target ? `Task ${target.index}` : d.targetId;
-                      }).join(', ')})
-                    </Text>
-                  )}
-                </span>
-                <FontAwesomeIcon icon={faChevronRight} style={{ fontSize: 10, color: '#bfbfbf' }} />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Right Side */}
-        <div style={{ width: '60%', padding: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-            <Text strong style={{ fontSize: 16 }}>Dependency preview</Text>
-            <Button type="link" size="small">Show preview</Button>
-          </div>
-          <Text type="secondary" style={{ display: 'block', marginBottom: 20 }}>
-            Select a task from the list to see how it will relate to the current task.
-          </Text>
-
-          <Radio.Group
-            value={selectedDependencyType}
-            onChange={e => setSelectedDependencyType(e.target.value)}
-            style={{ width: '100%' }}
-          >
-            <Space direction="vertical" style={{ width: '100%' }} size={16}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Radio value="FS">Finish to Start</Radio>
-                <Text type="secondary">FS</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Radio value="FF">Finish to Finish</Radio>
-                <Text type="secondary">FF</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Radio value="SS">Start to Start</Radio>
-                <Text type="secondary">SS</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Radio value="SF">Start to Finish</Radio>
-                <Text type="secondary">SF</Text>
-              </div>
-            </Space>
-          </Radio.Group>
-
-          <div style={{ marginTop: 24, display: 'flex', gap: 16 }}>
-            <div style={{ flex: 1 }}>
-              <Text strong style={{ display: 'block', marginBottom: 8 }}>Delay type</Text>
-              <Select
-                value={selectedDelayType}
-                onChange={setSelectedDelayType}
-                style={{ width: '100%' }}
-              >
-                <Select.Option value="Lag by">Lag by</Select.Option>
-              </Select>
-            </div>
-            <div style={{ width: 100 }}>
-              <Text strong style={{ display: 'block', marginBottom: 8 }}>Days</Text>
-              <InputNumber
-                value={selectedDelayDays}
-                onChange={val => setSelectedDelayDays(val || 0)}
-                style={{ width: '100%' }}
-              />
-            </div>
-          </div>
-
-          <div style={{ marginTop: 40 }}>
-            <Button
-              type="primary"
-              block
-              disabled={!selectedDependencyTargetId}
-              onClick={() => {
-                const currentDeps = sourceSubStage.dependencies || [];
-                const newDeps = [...currentDeps, {
-                  targetId: selectedDependencyTargetId!,
-                  type: selectedDependencyType,
-                  lag: selectedDelayDays
-                }];
-
-                handleUpdateSubStage(sourceStageId, sourceSubStage.id, { dependencies: newDeps });
-
-                // Reset and close
-                setEditingDependencySubStage(null);
-                setSelectedDependencyTargetId(null);
-                setDependencySearchText('');
-                setSelectedDelayDays(0);
-              }}
-            >
-              Add
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
   const handleSaveTemplate = () => {
-    if (!isCompletionFormTemplate) {
-      // Validation 1: Check if at least one milestone or KPI is linked to the template
-      const hasLinkedMilestones = stages.some(stage =>
-        stage.subStages.some(sub => sub.linkedMilestoneId)
+    // Validation 1: Check if at least one milestone or KPI is linked to the template
+    const hasLinkedMilestones = stages.some(stage =>
+      stage.subStages.some(sub => sub.linkedMilestoneId)
+    )
+    const hasLinkedKPIs = kpiTargets.length > 0
+
+    if (!hasLinkedMilestones && !hasLinkedKPIs) {
+      message.error('No Milestone/KPI is linked to the template')
+      return
+    }
+
+    // Validation 2: Check if all milestones are linked with checklists
+    const unlinkedMilestones = milestones.filter(milestone => {
+      // Check if any checklist is linked to this milestone
+      const hasLinkedChecklist = stages.some(stage =>
+        stage.subStages.some(sub => sub.linkedMilestoneId === milestone.id)
       )
-      const hasLinkedKPIs = kpiTargets.length > 0
+      return !hasLinkedChecklist
+    })
 
-      if (!hasLinkedMilestones && !hasLinkedKPIs) {
-        message.error('No Milestone/KPI is linked to the template')
-        return
-      }
-
-      // Validation 2: Check if all milestones are linked with checklists
-      const unlinkedMilestones = milestones.filter(milestone => {
-        // Check if any checklist is linked to this milestone
-        const hasLinkedChecklist = stages.some(stage =>
-          stage.subStages.some(sub => sub.linkedMilestoneId === milestone.id)
-        )
-        return !hasLinkedChecklist
-      })
-
-      if (unlinkedMilestones.length > 0) {
-        // Error is displayed as a warning banner in the KPI/Milestone section
-        return
-      }
+    if (unlinkedMilestones.length > 0) {
+      // Error is displayed as a warning banner in the KPI/Milestone section
+      return
     }
 
     // Validation 3: Check if checklists with dependencies have duration set
@@ -898,7 +684,7 @@ const TemplateBuilderPage: React.FC = () => {
       const firstError = checklistsWithoutDuration[0]
 
       // Switch to template tab
-      setActiveTab('template')
+      // setActiveTab('template') // Assuming setActiveTab exists
 
       // Expand the stage containing the error
       setExpandedStages(prev => {
@@ -1001,8 +787,7 @@ const TemplateBuilderPage: React.FC = () => {
     const colors = {
       'Installation': 'blue',
       'Service': 'green',
-      'Preventive': 'orange',
-      'Completion Form': 'purple'
+      'Preventive': 'orange'
     }
     return colors[type as keyof typeof colors] || 'default'
   }
@@ -1541,42 +1326,6 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
-  // KPI Target state
-  const [isKpiTargetModalOpen, setIsKpiTargetModalOpen] = useState(false)
-  const [isKpiTargetEndDateModalOpen, setIsKpiTargetEndDateModalOpen] = useState(false)
-  const [isKpiTargetStartRuleModalOpen, setIsKpiTargetStartRuleModalOpen] = useState(false)
-  const [isKpiTargetStartReferenceModalOpen, setIsKpiTargetStartReferenceModalOpen] = useState(false)
-  const [isKpiTargetCompletionTargetModalOpen, setIsKpiTargetCompletionTargetModalOpen] = useState(false)
-  const [isKpiTargetNameModalOpen, setIsKpiTargetNameModalOpen] = useState(false)
-  const [isChecklistKpiTargetModalOpen, setIsChecklistKpiTargetModalOpen] = useState(false)
-  const [editingChecklistForKpiTarget, setEditingChecklistForKpiTarget] = useState<{ stageId: string; subStageId: string } | null>(null)
-  const [selectedChecklistKpiTargetId, setSelectedChecklistKpiTargetId] = useState<string | null>(null)
-  const [editingKpiTarget, setEditingKpiTarget] = useState<KPITargetItem | null>(null)
-  const [kpiTargetNameInput, setKpiTargetNameInput] = useState('')
-  const [kpiTargetDateType, setKpiTargetDateType] = useState<'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'>('signature-date')
-  const [kpiTargetStartDateSource, setKpiTargetStartDateSource] = useState<'actual' | 'planned'>('actual')
-  const [kpiTargetReferenceDateType, setKpiTargetReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'milestone-start-date' | 'milestone-end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date'>('signature')
-  const [kpiTargetReferenceDateSource, setKpiTargetReferenceDateSource] = useState<'actual' | 'planned' | null>(null)
-  const [kpiTargetReferenceChecklistId, setKpiTargetReferenceChecklistId] = useState<string | null>(null)
-  const [kpiTargetReferenceStageKey, setKpiTargetReferenceStageKey] = useState<ProjectStage | null>(null)
-  const [kpiTargetReferenceMilestoneId, setKpiTargetReferenceMilestoneId] = useState<string | null>(null)
-  const [kpiTargetOffsetDirection, setKpiTargetOffsetDirection] = useState<'after' | 'before' | null>('after')
-  const [kpiTargetOffsetDays, setKpiTargetOffsetDays] = useState<number | null>(150)
-  const [kpiTargetEndRuleDirection, setKpiTargetEndRuleDirection] = useState<'after' | 'before' | null>('after')
-  const [kpiTargetEndRuleDays, setKpiTargetEndRuleDays] = useState<number | null>(150)
-  const [kpiTargetEndRuleUnit, setKpiTargetEndRuleUnit] = useState<'days' | 'weeks' | 'months'>('days')
-  const [kpiTargetEndDateMode, setKpiTargetEndDateMode] = useState<'duration' | 'date-reference'>('duration')
-  const [kpiTargetEndReferenceDateType, setKpiTargetEndReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'milestone-start-date' | 'milestone-end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date'>('start-date')
-  const [kpiTargetEndReferenceDateSource, setKpiTargetEndReferenceDateSource] = useState<'actual' | 'planned' | null>('actual')
-  const [kpiTargetEndReferenceChecklistId, setKpiTargetEndReferenceChecklistId] = useState<string | null>(null)
-  const [kpiTargetEndReferenceStageKey, setKpiTargetEndReferenceStageKey] = useState<ProjectStage | null>(null)
-  const [kpiTargetEndReferenceMilestoneId, setKpiTargetEndReferenceMilestoneId] = useState<string | null>(null)
-  const [kpiTargetEndMode, setKpiTargetEndMode] = useState<'duration' | 'completion'>('duration')
-  const [kpiTargetLinkedStageKeys, setKpiTargetLinkedStageKeys] = useState<ProjectStage[]>([])
-  const [kpiTargetLinkedChecklistIds, setKpiTargetLinkedChecklistIds] = useState<string[]>([])
-  const [kpiTargetCompletionTargetType, setKpiTargetCompletionTargetType] = useState<'checklist' | 'stage' | 'project'>('stage')
-  const [kpiTargetCompletionTrigger, setKpiTargetCompletionTrigger] = useState<'start-date' | 'end-date'>('end-date')
-
   // Milestone state
   const [isMilestoneModalOpen, setIsMilestoneModalOpen] = useState(false)
   const [isEndDateModalOpen, setIsEndDateModalOpen] = useState(false)
@@ -1607,94 +1356,11 @@ const TemplateBuilderPage: React.FC = () => {
   const [milestoneEndReferenceChecklistId, setMilestoneEndReferenceChecklistId] = useState<string | null>(null)
   const [milestoneEndReferenceStageKey, setMilestoneEndReferenceStageKey] = useState<ProjectStage | null>(null)
   const [milestoneEndReferenceMilestoneId, setMilestoneEndReferenceMilestoneId] = useState<string | null>(null)
-  const [milestoneEndMode, setMilestoneEndMode] = useState<'duration' | 'completion'>('duration')
+  const [milestoneEndMode] = useState<'duration' | 'completion'>('duration')
   const [milestoneLinkedStageKeys, setMilestoneLinkedStageKeys] = useState<ProjectStage[]>([])
   const [milestoneLinkedChecklistIds, setMilestoneLinkedChecklistIds] = useState<string[]>([])
   const [completionTargetType, setCompletionTargetType] = useState<'checklist' | 'stage' | 'project'>('stage')
   const [completionTrigger, setCompletionTrigger] = useState<'start-date' | 'end-date'>('end-date')
-
-  const handleAddMilestoneClick = () => {
-    // Only allow adding milestones in edit mode
-    if (!isEditMode) return
-    setEditingMilestone(null)
-    setMilestoneNameInput('')
-    setMilestoneDateType('signature-date')
-    setMilestoneStartDateSource('actual')
-    setMilestoneReferenceDateType('signature')
-    setMilestoneReferenceDateSource(null)
-    setMilestoneReferenceChecklistId(null)
-    setMilestoneReferenceStageKey(null)
-    setMilestoneOffsetDirection(null)
-    setMilestoneOffsetDays(null)
-    setMilestoneEndRuleDirection('after')
-    setMilestoneEndRuleDays(150)
-    setMilestoneEndRuleUnit('days')
-    setMilestoneEndDateMode('duration')
-    setMilestoneEndReferenceDateType('start-date')
-    setMilestoneEndReferenceDateSource('actual')
-    setMilestoneEndReferenceChecklistId(null)
-    setMilestoneEndReferenceStageKey(null)
-    setMilestoneEndMode('duration')
-    setMilestoneLinkedStageKeys([])
-    setMilestoneLinkedChecklistIds([])
-    setCompletionTargetType('stage')
-    setCompletionTrigger('end-date')
-    setIsMilestoneModalOpen(true)
-  }
-
-  const handleEditMilestoneClick = (milestone: MilestoneItem) => {
-    setEditingMilestone(milestone)
-    setMilestoneNameInput(milestone.name)
-    setMilestoneDateType(milestone.dateType || 'signature-date')
-    setMilestoneStartDateSource(milestone.startDateSource || 'actual')
-
-    // Infer reference date type from existing milestone data
-    if (milestone.dateType === 'signature-date') {
-      setMilestoneReferenceDateType('signature')
-      setMilestoneReferenceDateSource(null)
-    } else if (milestone.dateType === 'checklist-start-date') {
-      setMilestoneReferenceDateType('checklist-start-date')
-      setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
-      setMilestoneReferenceChecklistId(milestone.linkedChecklistItemIds?.[0] || null)
-    } else {
-      setMilestoneReferenceDateType('start-date')
-      setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
-    }
-    setMilestoneReferenceStageKey(milestone.linkedStageKeys?.[0] || null)
-
-    setMilestoneOffsetDirection(milestone.offsetDirection || null)
-    setMilestoneOffsetDays(
-      typeof milestone.offsetDays === 'number' ? milestone.offsetDays : null
-    )
-
-    // Initialize end date state (defaults for now, can be extended when milestone data structure includes end date info)
-    setMilestoneEndRuleDirection('after')
-    setMilestoneEndRuleDays(150)
-    setMilestoneEndRuleUnit('days')
-    setMilestoneEndDateMode('duration')
-    setMilestoneEndReferenceDateType('start-date')
-    setMilestoneEndReferenceDateSource('actual')
-    setMilestoneEndReferenceChecklistId(null)
-    setMilestoneEndReferenceStageKey(null)
-
-    setMilestoneEndMode(
-      typeof milestone.offsetDays === 'number' ? 'duration' : 'completion'
-    )
-    setMilestoneLinkedStageKeys(milestone.linkedStageKeys || [])
-    setMilestoneLinkedChecklistIds(milestone.linkedChecklistItemIds || [])
-    // Infer completion target type
-    if (milestone.completionTargetType) {
-      setCompletionTargetType(milestone.completionTargetType)
-    } else if (milestone.linkedChecklistItemIds && milestone.linkedChecklistItemIds.length > 0) {
-      setCompletionTargetType('checklist')
-    } else if (milestone.linkedStageKeys && milestone.linkedStageKeys.length > 0) {
-      setCompletionTargetType('stage')
-    } else {
-      setCompletionTargetType('project')
-    }
-    setCompletionTrigger(milestone.completionTrigger || 'end-date')
-    setIsMilestoneModalOpen(true)
-  }
 
   const handleSaveMilestone = () => {
     const name = milestoneNameInput.trim()
@@ -1756,146 +1422,7 @@ const TemplateBuilderPage: React.FC = () => {
     setMilestoneLinkedChecklistIds([])
   }
 
-  const handleDeleteMilestone = (milestoneId: string) => {
-    setMilestones(prev => prev.filter(milestone => milestone.id !== milestoneId))
-  }
 
-  // KPI Target handlers (similar to milestone handlers)
-  const handleAddKpiTargetClick = () => {
-    if (!isEditMode) return
-    setIsKpiTargetModalOpen(true)
-    setEditingKpiTarget(null)
-    setKpiTargetNameInput('')
-    setKpiTargetDateType('signature-date')
-    setKpiTargetStartDateSource('actual')
-    setKpiTargetReferenceDateType('signature')
-    setKpiTargetReferenceDateSource(null)
-    setKpiTargetReferenceChecklistId(null)
-    setKpiTargetReferenceStageKey(null)
-    setKpiTargetOffsetDirection(null)
-    setKpiTargetOffsetDays(null)
-    setKpiTargetEndRuleDirection('after')
-    setKpiTargetEndRuleDays(150)
-    setKpiTargetEndRuleUnit('days')
-    setKpiTargetEndDateMode('duration')
-    setKpiTargetEndReferenceDateType('start-date')
-    setKpiTargetEndReferenceDateSource('actual')
-    setKpiTargetEndReferenceChecklistId(null)
-    setKpiTargetEndReferenceStageKey(null)
-    setKpiTargetEndMode('duration')
-    setKpiTargetLinkedStageKeys([])
-    setKpiTargetLinkedChecklistIds([])
-    setKpiTargetCompletionTargetType('stage')
-    setKpiTargetCompletionTrigger('end-date')
-  }
-
-  const handleEditKpiTargetClick = (kpiTarget: KPITargetItem) => {
-    setEditingKpiTarget(kpiTarget)
-    setKpiTargetNameInput(kpiTarget.name)
-    setKpiTargetDateType(kpiTarget.dateType || 'signature-date')
-    setKpiTargetStartDateSource(kpiTarget.startDateSource || 'actual')
-
-    if (kpiTarget.dateType === 'signature-date') {
-      setKpiTargetReferenceDateType('signature')
-      setKpiTargetReferenceDateSource(null)
-    } else if (kpiTarget.dateType === 'checklist-start-date') {
-      setKpiTargetReferenceDateType('checklist-start-date')
-      setKpiTargetReferenceDateSource(kpiTarget.startDateSource || 'actual')
-      setKpiTargetReferenceChecklistId(kpiTarget.linkedChecklistItemIds?.[0] || null)
-    } else {
-      setKpiTargetReferenceDateType('start-date')
-      setKpiTargetReferenceDateSource(kpiTarget.startDateSource || 'actual')
-    }
-    setKpiTargetReferenceStageKey(kpiTarget.linkedStageKeys?.[0] || null)
-    setKpiTargetOffsetDirection(kpiTarget.offsetDirection || null)
-    setKpiTargetOffsetDays(typeof kpiTarget.offsetDays === 'number' ? kpiTarget.offsetDays : null)
-    setKpiTargetEndRuleDirection('after')
-    setKpiTargetEndRuleDays(150)
-    setKpiTargetEndRuleUnit('days')
-    setKpiTargetEndDateMode('duration')
-    setKpiTargetEndReferenceDateType('start-date')
-    setKpiTargetEndReferenceDateSource('actual')
-    setKpiTargetEndReferenceChecklistId(null)
-    setKpiTargetEndReferenceStageKey(null)
-    setKpiTargetEndMode(typeof kpiTarget.offsetDays === 'number' ? 'duration' : 'completion')
-    setKpiTargetLinkedStageKeys(kpiTarget.linkedStageKeys || [])
-    setKpiTargetLinkedChecklistIds(kpiTarget.linkedChecklistItemIds || [])
-
-    if (kpiTarget.completionTargetType) {
-      setKpiTargetCompletionTargetType(kpiTarget.completionTargetType)
-    } else if (kpiTarget.linkedChecklistItemIds && kpiTarget.linkedChecklistItemIds.length > 0) {
-      setKpiTargetCompletionTargetType('checklist')
-    } else if (kpiTarget.linkedStageKeys && kpiTarget.linkedStageKeys.length > 0) {
-      setKpiTargetCompletionTargetType('stage')
-    } else {
-      setKpiTargetCompletionTargetType('project')
-    }
-    setKpiTargetCompletionTrigger(kpiTarget.completionTrigger || 'end-date')
-    setIsKpiTargetModalOpen(true)
-  }
-
-  const handleSaveKpiTarget = () => {
-    const name = kpiTargetNameInput.trim()
-    if (!name) {
-      message.error('Please enter a KPI target name')
-      return
-    }
-
-    const offsetDirectionToSave = kpiTargetEndMode === 'duration' ? kpiTargetOffsetDirection || undefined : undefined
-    const offsetDaysToSave = kpiTargetEndMode === 'duration' ? kpiTargetOffsetDays || undefined : undefined
-
-    if (editingKpiTarget) {
-      setKpiTargets(prev =>
-        prev.map(k =>
-          k.id === editingKpiTarget.id
-            ? {
-              ...k,
-              name,
-              targetDays: k.targetDays, // Preserve existing targetDays
-              dateType: kpiTargetDateType,
-              startDateSource: kpiTargetDateType === 'start-date' ? kpiTargetStartDateSource : undefined,
-              offsetDirection: offsetDirectionToSave,
-              offsetDays: offsetDaysToSave,
-              linkedStageKeys: kpiTargetLinkedStageKeys.length ? kpiTargetLinkedStageKeys : undefined,
-              linkedChecklistItemIds: kpiTargetLinkedChecklistIds.length ? kpiTargetLinkedChecklistIds : undefined,
-              completionTargetType: kpiTargetCompletionTargetType,
-              completionTrigger: kpiTargetCompletionTrigger
-            }
-            : k
-        )
-      )
-    } else {
-      setKpiTargets(prev => [
-        ...prev,
-        {
-          id: `kpi_target_${Date.now()}`,
-          name,
-          dateType: kpiTargetDateType,
-          startDateSource: kpiTargetDateType === 'start-date' ? kpiTargetStartDateSource : undefined,
-          offsetDirection: offsetDirectionToSave,
-          offsetDays: offsetDaysToSave,
-          linkedStageKeys: kpiTargetLinkedStageKeys.length ? kpiTargetLinkedStageKeys : undefined,
-          linkedChecklistItemIds: kpiTargetLinkedChecklistIds.length ? kpiTargetLinkedChecklistIds : undefined,
-          completionTargetType: kpiTargetCompletionTargetType,
-          completionTrigger: kpiTargetCompletionTrigger
-        }
-      ])
-    }
-
-    setIsKpiTargetModalOpen(false)
-    setEditingKpiTarget(null)
-    setKpiTargetNameInput('')
-    setKpiTargetDateType('start-date')
-    setKpiTargetStartDateSource('actual')
-    setKpiTargetOffsetDirection(null)
-    setKpiTargetOffsetDays(null)
-    setKpiTargetLinkedStageKeys([])
-    setKpiTargetLinkedChecklistIds([])
-  }
-
-  const handleDeleteKpiTarget = (kpiTargetId: string) => {
-    setKpiTargets(prev => prev.filter(kpiTarget => kpiTarget.id !== kpiTargetId))
-  }
 
   const handleChecklistDragStart = (event: DragStartEvent) => {
     const activeId = event.active.id as string
@@ -2359,7 +1886,7 @@ const TemplateBuilderPage: React.FC = () => {
           strategy={verticalListSortingStrategy}
         >
           {/* Warning banner for no KPI/Milestone linked */}
-          {!isCompletionFormTemplate && isEditMode && (() => {
+          {isEditMode && (() => {
             const hasLinkedMilestones = stages.some(stage =>
               stage.subStages.some(sub => sub.linkedMilestoneId)
             )
@@ -2406,7 +1933,7 @@ const TemplateBuilderPage: React.FC = () => {
           })()}
 
           {/* Warning banner for unlinked milestones */}
-          {!isCompletionFormTemplate && milestones.length > 0 && (() => {
+          {milestones.length > 0 && (() => {
             const unlinkedMilestones = milestones.filter(milestone => {
               const hasLinkedChecklist = stages.some(stage =>
                 stage.subStages.some(sub => sub.linkedMilestoneId === milestone.id)
@@ -2433,7 +1960,7 @@ const TemplateBuilderPage: React.FC = () => {
           })()}
 
           {/* KPI Target Definition and Milestone Definition Section - Accordion */}
-          {!isCompletionFormTemplate && (
+          {true && (
             <Collapse
               ghost
               className="template-stages-collapse"
@@ -2898,53 +2425,8 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
-  // Helper function to generate declarative sentence for milestone (without name)
-  const getMilestoneSentence = (milestone: MilestoneItem): string => {
-    // Start rule: exactly / before n days / after n days
-    let startRule = 'exactly'
-    if (milestone.offsetDirection && milestone.offsetDays != null) {
-      const days = milestone.offsetDays
-      const directionLabel = milestone.offsetDirection === 'after' ? 'after' : 'before'
-      startRule = `${directionLabel} ${days} day${days === 1 ? '' : 's'}`
-    }
 
-    // Start reference date
-    let startReference = 'on project signature date'
-    const sourceLabel = milestone.startDateSource === 'planned' ? 'planned' : 'actual'
-    if (milestone.dateType === 'signature-date') {
-      startReference = 'on project signature date'
-    } else if (milestone.dateType === 'start-date') {
-      startReference = `on project ${sourceLabel} start date`
-    } else if (milestone.dateType === 'milestone-start-date') {
-      startReference = `on milestone ${sourceLabel} start date`
-    } else if (milestone.dateType === 'milestone-end-date') {
-      startReference = `on milestone ${sourceLabel} end date`
-    } else if (milestone.dateType === 'checklist-start-date') {
-      startReference = `on checklist ${sourceLabel} start date`
-    } else if (milestone.dateType === 'checklist-end-date') {
-      startReference = `on checklist ${sourceLabel} end date`
-    } else if (milestone.dateType === 'stage-start-date') {
-      startReference = `on stage ${sourceLabel} start date`
-    } else if (milestone.dateType === 'stage-end-date') {
-      startReference = `on stage ${sourceLabel} end date`
-    }
 
-    // End date rule - for now, default to "exactly from start" since duration might not be stored
-    let endRule = 'exactly from start'
-
-    // Completion target
-    let completionTarget = 'site survey (stage/checklist)'
-    if (milestone.completionTargetType === 'project') {
-      completionTarget = 'project (project)'
-    } else if (milestone.linkedChecklistItemIds && milestone.linkedChecklistItemIds.length > 0) {
-      completionTarget = 'checklist (checklist)'
-    } else if (milestone.linkedStageKeys && milestone.linkedStageKeys.length > 0) {
-      const stage = stageOrder.find(key => milestone.linkedStageKeys?.includes(key))
-      completionTarget = `${stage ? stageLabels[stage] : 'stage'} (stage)`
-    }
-
-    return `Milestone starts ${startRule} ${startReference} and ends ${endRule}. The milestone is considered to be completed when ${completionTarget} is completed.`
-  }
 
   const renderMilestoneTemplateContent = () => {
     // 1. Data Transformation for Template (Baseline Only)
@@ -3371,242 +2853,6 @@ const TemplateBuilderPage: React.FC = () => {
           </TabPane>
         </Tabs>
       </div>
-
-      {/* KPI Target Modal */}
-      <Modal
-        title={editingKpiTarget ? 'Edit KPI Target' : 'Add KPI Target'}
-        open={isKpiTargetModalOpen}
-        centered
-        width={820}
-        onCancel={() => {
-          setIsKpiTargetModalOpen(false)
-          setEditingKpiTarget(null)
-          setKpiTargetNameInput('')
-        }}
-        onOk={handleSaveKpiTarget}
-        okText="Save"
-        okButtonProps={{
-          style: {
-            backgroundColor: colors.primary.main,
-            borderColor: colors.primary.main
-          }
-        }}
-        destroyOnClose
-      >
-        <div style={{ marginTop: 8 }}>
-          <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
-            {/* KPI Target name */}
-            <Button
-              type="link"
-              size="small"
-              onClick={() => setIsKpiTargetNameModalOpen(true)}
-              style={{
-                padding: '0 6px',
-                height: 'auto',
-                fontSize: 16,
-                color: colors.primary.main,
-                fontWeight: 500,
-                backgroundColor: '#f5f5f5',
-                borderRadius: 4
-              }}
-            >
-              {kpiTargetNameInput || 'KPI Target name'}
-            </Button>
-            {' KPI target starts '}
-            {/* Start rule: exactly / before n days / after n days */}
-            <Button
-              type="link"
-              size="small"
-              onClick={() => setIsKpiTargetStartRuleModalOpen(true)}
-              style={{
-                padding: '0 6px',
-                height: 'auto',
-                fontSize: 16,
-                color: colors.primary.main,
-                fontWeight: 500,
-                backgroundColor: '#f5f5f5',
-                borderRadius: 4
-              }}
-            >
-              {(() => {
-                if (!kpiTargetOffsetDirection || kpiTargetOffsetDays == null) return 'exactly'
-                const days = kpiTargetOffsetDays
-                const directionLabel =
-                  kpiTargetOffsetDirection === 'after' ? 'after' : 'before'
-                return `${directionLabel} ${days} day${days === 1 ? '' : 's'}`
-              })()}
-            </Button>
-            {' '}
-            {/* Start reference date: hierarchical dropdown */}
-            <Button
-              type="link"
-              size="small"
-              onClick={() => setIsKpiTargetStartReferenceModalOpen(true)}
-              style={{
-                padding: '0 6px',
-                height: 'auto',
-                fontSize: 16,
-                color: colors.primary.main,
-                fontWeight: 500,
-                backgroundColor: '#f5f5f5',
-                borderRadius: 4
-              }}
-            >
-              {(() => {
-                if (kpiTargetReferenceDateType === 'signature') {
-                  return 'on project signature date'
-                }
-
-                const sourceLabel = kpiTargetReferenceDateSource === 'planned' ? 'planned' : 'actual'
-
-                if (kpiTargetReferenceDateType === 'start-date') {
-                  return `on project ${sourceLabel} start date`
-                }
-
-                if (kpiTargetReferenceDateType === 'end-date') {
-                  return `on project ${sourceLabel} end date`
-                }
-
-                if (kpiTargetReferenceDateType === 'checklist-start-date' || kpiTargetReferenceDateType === 'checklist-end-date') {
-                  const dateType = kpiTargetReferenceDateType === 'checklist-start-date' ? 'start' : 'end'
-                  if (kpiTargetReferenceChecklistId) {
-                    const foundStage = stages.find(stage =>
-                      stage.subStages.some(sub => sub.id === kpiTargetReferenceChecklistId)
-                    )
-                    const foundSub = foundStage?.subStages.find(
-                      sub => sub.id === kpiTargetReferenceChecklistId
-                    )
-                    return `on ${foundSub?.title || 'checklist'} ${sourceLabel} ${dateType} date`
-                  }
-                  return `on checklist ${sourceLabel} ${dateType} date`
-                }
-
-                if (kpiTargetReferenceDateType === 'stage-start-date' || kpiTargetReferenceDateType === 'stage-end-date') {
-                  const dateType = kpiTargetReferenceDateType === 'stage-start-date' ? 'start' : 'end'
-                  if (kpiTargetReferenceStageKey) {
-                    const stage = stages.find(s => s.stageKey === kpiTargetReferenceStageKey)
-                    return `on ${stage?.stageLabel || 'stage'} ${sourceLabel} ${dateType} date`
-                  }
-                  return `on stage ${sourceLabel} ${dateType} date`
-                }
-
-                // Fallback to old logic
-                if (kpiTargetDateType === 'signature-date') {
-                  return 'on project signature date'
-                }
-                if (kpiTargetStartDateSource === 'planned') {
-                  return 'on project planned start date'
-                }
-                return 'on project actual start date'
-              })()}
-            </Button>
-            {' and ends '}
-            {/* End date configuration - opens modal */}
-            <Button
-              type="link"
-              size="small"
-              onClick={() => setIsKpiTargetEndDateModalOpen(true)}
-              style={{
-                padding: '0 6px',
-                height: 'auto',
-                fontSize: 16,
-                color: colors.primary.main,
-                fontWeight: 500,
-                backgroundColor: '#f5f5f5',
-                borderRadius: 4
-              }}
-            >
-              {(() => {
-                if (kpiTargetEndDateMode === 'duration') {
-                  if (!kpiTargetEndRuleDirection || kpiTargetEndRuleDays == null) return 'exactly from start'
-                  const value = kpiTargetEndRuleDays
-                  const directionLabel =
-                    kpiTargetEndRuleDirection === 'after' ? 'after' : 'before'
-                  const unitLabel = kpiTargetEndRuleUnit === 'days'
-                    ? `day${value === 1 ? '' : 's'}`
-                    : kpiTargetEndRuleUnit === 'weeks'
-                      ? `week${value === 1 ? '' : 's'}`
-                      : `month${value === 1 ? '' : 's'}`
-                  return `${directionLabel} ${value} ${unitLabel} from start`
-                } else {
-                  if (!kpiTargetEndRuleDirection || kpiTargetEndRuleDays == null) {
-                    if (kpiTargetEndReferenceDateType === 'signature') {
-                      return 'exactly on project signature date'
-                    }
-                    const sourceLabel = kpiTargetEndReferenceDateSource === 'planned' ? 'planned' : 'actual'
-                    if (kpiTargetEndReferenceDateType === 'start-date') {
-                      return `exactly on project ${sourceLabel} start date`
-                    }
-                    if (kpiTargetEndReferenceDateType === 'end-date') {
-                      return `exactly on project ${sourceLabel} end date`
-                    }
-                    return 'exactly on date'
-                  }
-                  const days = kpiTargetEndRuleDays
-                  const directionLabel =
-                    kpiTargetEndRuleDirection === 'after' ? 'after' : 'before'
-                  if (kpiTargetEndReferenceDateType === 'signature') {
-                    return `${directionLabel} ${days} day${days === 1 ? '' : 's'} on project signature date`
-                  }
-                  const sourceLabel = kpiTargetEndReferenceDateSource === 'planned' ? 'planned' : 'actual'
-                  if (kpiTargetEndReferenceDateType === 'start-date') {
-                    return `${directionLabel} ${days} day${days === 1 ? '' : 's'} on project ${sourceLabel} start date`
-                  }
-                  if (kpiTargetEndReferenceDateType === 'end-date') {
-                    return `${directionLabel} ${days} day${days === 1 ? '' : 's'} on project ${sourceLabel} end date`
-                  }
-                  return `${directionLabel} ${days} day${days === 1 ? '' : 's'} on date`
-                }
-              })()}
-            </Button>
-            {'.'}
-            <div style={{ marginTop: 12 }}>
-              {'The KPI target is considered to be completed when '}
-              <Button
-                type="link"
-                size="small"
-                onClick={() => setIsKpiTargetCompletionTargetModalOpen(true)}
-                style={{
-                  padding: '0 6px',
-                  height: 'auto',
-                  fontSize: 16,
-                  color: colors.primary.main,
-                  fontWeight: 500,
-                  backgroundColor: '#f5f5f5',
-                  borderRadius: 4
-                }}
-              >
-                {(() => {
-                  const completionChecklistId = kpiTargetLinkedChecklistIds[0]
-                  const completionStageKey = kpiTargetLinkedStageKeys[0]
-
-                  if (kpiTargetCompletionTargetType === 'project') {
-                    return 'project (project)'
-                  }
-
-                  if (completionChecklistId) {
-                    const foundStage = stages.find(stage =>
-                      stage.subStages.some(sub => sub.id === completionChecklistId)
-                    )
-                    const foundSub = foundStage?.subStages.find(
-                      sub => sub.id === completionChecklistId
-                    )
-                    return `${foundSub?.title || 'checklist group'} (checklist)`
-                  }
-
-                  if (completionStageKey) {
-                    const stage = stages.find(s => s.stageKey === completionStageKey)
-                    return `${stage?.stageLabel || 'stage'} (stage)`
-                  }
-
-                  return 'site survey (stage/checklist)'
-                })()}
-              </Button>
-              {' is completed.'}
-            </div>
-          </Typography.Paragraph>
-        </div>
-      </Modal>
 
       <Modal
         title={editingMilestone ? 'Edit Milestone' : 'Add Milestone'}
@@ -4820,13 +4066,6 @@ const TemplateBuilderPage: React.FC = () => {
             Select Milestone
           </Text>
           {(() => {
-            // Get the current milestone for this checklist (if any)
-            const currentChecklist = editingChecklistForMilestone
-              ? stages
-                .find(s => s.id === editingChecklistForMilestone.stageId)
-                ?.subStages.find(sub => sub.id === editingChecklistForMilestone.subStageId)
-              : null
-            const currentMilestoneId = currentChecklist?.linkedMilestoneId
 
             // Show all milestones - allow same milestone to be assigned to multiple checklists
             const availableMilestones = milestones
@@ -4866,7 +4105,7 @@ const TemplateBuilderPage: React.FC = () => {
           })()}
         </div>
       </Modal>
-    </div>
+    </div >
   )
 }
 

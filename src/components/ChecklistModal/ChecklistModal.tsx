@@ -21,7 +21,7 @@ import {
   Divider
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faComment, faHistory, faRightLeft, faCheckCircle, faTimesCircle, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan } from '@fortawesome/free-solid-svg-icons';
+import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faComment, faHistory, faCheckCircle, faTimesCircle, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -43,6 +43,7 @@ interface ChecklistModalProps {
   checklist: Checklist | null;
   onSave: (checklist: Checklist) => void;
   onTaskUpdate?: (taskId: string, updates: Partial<Task>) => void;
+  onMarkNotApplicable?: (task: Task) => void;
   reducedMargins?: boolean;
   hideSaveButton?: boolean;
   readOnly?: boolean;
@@ -61,6 +62,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   checklist,
   onSave,
   onTaskUpdate,
+  onMarkNotApplicable,
   reducedMargins = false,
   hideSaveButton = false,
   readOnly = false,
@@ -152,8 +154,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
-  const [isTemplateModalVisible, setIsTemplateModalVisible] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<string>('');
   const [commentText, setCommentText] = useState('');
   const [assignees, setAssignees] = useState<string[]>(task?.assignee ? [task.assignee] : []);
   const [isAssigneeDropdownVisible, setIsAssigneeDropdownVisible] = useState(false);
@@ -1167,40 +1167,29 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               </Space>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: '16px' }}>
-              {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working') && (
+              {!readOnly && !isCompletedState && (
                 <Space size="small">
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faBan} />}
-                    onClick={() => {
-                      message.info('Checklist marked as Not Applicable');
-                      onClose();
-                    }}
-                    style={{
-                      color: '#E23151',
-                      fontSize: '13px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                  >
-                    Not Applicable
-                  </Button>
-                  <Button
-                    type="primary"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faRightLeft} />}
-                    onClick={() => setIsTemplateModalVisible(true)}
-                    style={{
-                      backgroundColor: '#E23151',
-                      borderColor: '#E23151',
-                      color: '#fff',
-                      marginLeft: '0'
-                    }}
-                  >
-                    Swap Template
-                  </Button>
+                  {onMarkNotApplicable && (
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faBan} />}
+                      onClick={() => {
+                        if (task) {
+                          onMarkNotApplicable(task);
+                        }
+                      }}
+                      style={{
+                        color: '#E23151',
+                        fontSize: '13px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      Non Applicable
+                    </Button>
+                  )}
                 </Space>
               )}
             </div>
@@ -2056,81 +2045,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             />
           </Form.Item>
         </Form>
-      </Modal >
-
-      {/* Template Selection Modal */}
-      < Modal
-        title="Choose Template"
-        open={isTemplateModalVisible}
-        onCancel={() => {
-          setIsTemplateModalVisible(false);
-          setSelectedTemplate('');
-        }}
-        footer={
-          [
-            <Button key="cancel" onClick={() => {
-              setIsTemplateModalVisible(false);
-              setSelectedTemplate('');
-            }}>
-              Cancel
-            </Button>,
-            <Button
-              key="apply"
-              type="primary"
-              disabled={!selectedTemplate}
-              onClick={() => {
-                Modal.confirm({
-                  title: 'Confirm Template Application',
-                  content: (
-                    <div>
-                      <p>Are you sure you want to apply the template "{selectedTemplate}"?</p>
-                      <p style={{ color: '#ff4d4f', fontWeight: 'bold' }}>
-                        ⚠️ Warning: This will replace all existing checklist data and cannot be undone.
-                      </p>
-                    </div>
-                  ),
-                  okText: 'Yes, Apply Template',
-                  cancelText: 'Cancel',
-                  okType: 'danger',
-                  onOk() {
-                    message.success(`Template "${selectedTemplate}" applied successfully!`);
-                    setIsTemplateModalVisible(false);
-                    setSelectedTemplate('');
-                  },
-                  onCancel() {
-                    console.log('Template application cancelled');
-                  },
-                });
-              }}
-              style={{
-                backgroundColor: '#E23151',
-                borderColor: '#E23151',
-                color: '#fff',
-              }}
-            >
-              Apply Template
-            </Button>
-          ]}
-        width={500}
-      >
-        <div style={{ marginTop: 16 }}>
-          <div style={{ marginBottom: 16 }}>
-            <Text>Select a template to apply to this task:</Text>
-          </div>
-          <Select
-            placeholder="Choose a template"
-            value={selectedTemplate}
-            onChange={setSelectedTemplate}
-            style={{ width: '100%' }}
-            size="large"
-          >
-            <Option value="Standard Service Template">Standard Service Template</Option>
-            <Option value="Connector Service Template">Connector Service Template</Option>
-            <Option value="Software Update Template">Software Update Template</Option>
-            <Option value="Emergency Service Template">Emergency Service Template</Option>
-            <Option value="Preventive Maintenance Template">Preventive Maintenance Template</Option>
-          </Select>
-        </div>
       </Modal >
 
       {/* Attachment Modal */}

@@ -8,9 +8,7 @@ import {
     Breadcrumb,
     Card,
     Row,
-    Col,
-    Space,
-    Tabs
+    Col
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -18,9 +16,6 @@ import {
     faHome,
     faEnvelope,
     faPhone,
-    faMapMarkerAlt,
-    faBuilding,
-    faTag,
     faUser
 } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme';
@@ -208,6 +203,14 @@ const PartnerDetailsPage: React.FC = () => {
         }
     ];
 
+    const getContactInitials = (name: string) =>
+        name
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((word) => word.charAt(0).toUpperCase())
+            .join('') || 'NA';
+
     return (
         <div className="master-data-page">
             <div className="page-header">
@@ -239,92 +242,202 @@ const PartnerDetailsPage: React.FC = () => {
             </div>
 
             <div className="page-content">
-                <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-                    <Col xs={24} lg={12}>
+                <Row gutter={[16, 16]}>
+                    <Col xs={24}>
                         <Card
                             title="Partner Details"
                             size="small"
-                            bodyStyle={{ padding: '12px', display: 'flex', flexDirection: 'column' }}
-                            style={{ width: '100%', height: '100%' }}
+                            bodyStyle={{ padding: '10px 12px' }}
+                            style={{ width: '100%' }}
                         >
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
-                                <div>
-                                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                        Overview
+                            <div style={{ overflowX: 'auto' }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 2fr 2fr', gap: '8px 16px', alignItems: 'start', minWidth: 980 }}>
+                                    <div>
+                                        <Text style={{ fontSize: 11, color: '#8c8c8c', textTransform: 'uppercase', letterSpacing: 0.4 }}>Partner Type</Text>
+                                        <div style={{ fontSize: 13, fontWeight: 600, color: '#1f1f1f' }}>{partnerInfo.type}</div>
                                     </div>
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
-                                        <div>
-                                            <span style={{ color: '#8c8c8c' }}>Partner Type:</span>
-                                            <span style={{ marginLeft: '4px', color: '#262626', fontWeight: 500 }}>{partnerInfo.type}</span>
+                                    <div>
+                                        <Text style={{ fontSize: 11, color: '#8c8c8c', textTransform: 'uppercase', letterSpacing: 0.4 }}>TAX Number</Text>
+                                        <div style={{ fontSize: 13, color: '#1f1f1f' }}>{partnerInfo.gstNumber}</div>
+                                    </div>
+                                    <div>
+                                        <Text style={{ fontSize: 11, color: '#8c8c8c', textTransform: 'uppercase', letterSpacing: 0.4 }}>Status</Text>
+                                        <div style={{ fontSize: 13, color: '#1f1f1f' }}>{partnerInfo.status}</div>
+                                    </div>
+                                    <div>
+                                        <Text style={{ fontSize: 11, color: '#8c8c8c', textTransform: 'uppercase', letterSpacing: 0.4 }}>Address</Text>
+                                        <div style={{ fontSize: 13, color: '#1f1f1f' }}>
+                                            {partnerInfo.mainAddress}, {partnerInfo.city}, {partnerInfo.state}, {partnerInfo.country}
                                         </div>
-                                        <div>
-                                            <span style={{ color: '#8c8c8c' }}>TAX / GST:</span>
-                                            <span style={{ marginLeft: '4px', color: '#262626' }}>{partnerInfo.gstNumber}</span>
-                                        </div>
                                     </div>
-                                    <div style={{ marginTop: 8, fontSize: '12px', color: '#595959' }}>
-                                        {partnerInfo.description}
-                                    </div>
-                                </div>
-
-                                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
-                                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                        Address
-                                    </div>
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px' }}>
-                                        <div style={{ color: '#262626' }}>
-                                            <Space size={6} align="start">
-                                                <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '12px', color: '#666', marginTop: 2 }} />
-                                                <span>{partnerInfo.mainAddress}, {partnerInfo.city}, {partnerInfo.state}, {partnerInfo.country}</span>
-                                            </Space>
+                                    <div>
+                                        <Text style={{ fontSize: 11, color: '#8c8c8c', textTransform: 'uppercase', letterSpacing: 0.4 }}>Description</Text>
+                                        <div style={{ fontSize: 13, color: '#595959', lineHeight: 1.4 }}>
+                                            {partnerInfo.description}
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </Card>
-                    </Col>
-                    <Col xs={24} lg={12}>
-                        <Card
-                            title="Contact Persons"
-                            size="small"
-                            bodyStyle={{ padding: '12px', display: 'flex', flexDirection: 'column' }}
-                            style={{ width: '100%', height: '100%' }}
-                        >
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                                {partnerInfo.contacts.map((contact, index) => (
-                                    <div key={index} style={{
-                                        paddingBottom: index !== partnerInfo.contacts.length - 1 ? '12px' : 0,
-                                        borderBottom: index !== partnerInfo.contacts.length - 1 ? '1px solid #f0f0f0' : 'none'
-                                    }}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                                            <Space size={8}>
-                                                <FontAwesomeIcon icon={faUser} style={{ fontSize: '12px', color: colors.primary.main }} />
-                                                <Text strong style={{ fontSize: '13px' }}>{contact.contactPersonName}</Text>
-                                            </Space>
-                                            <Tag style={{ margin: 0, fontSize: '11px' }}>{contact.reference}</Tag>
-                                        </div>
-                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', paddingLeft: '20px', fontSize: '12px' }}>
-                                            <div style={{ color: '#262626' }}>
-                                                <Space size={6}>
-                                                    <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '11px', color: '#666' }} />
-                                                    <span>{contact.email}</span>
-                                                </Space>
-                                            </div>
-                                            <div style={{ color: '#262626' }}>
-                                                <Space size={6}>
-                                                    <FontAwesomeIcon icon={faPhone} style={{ fontSize: '11px', color: '#666' }} />
-                                                    <span>{contact.countryCode}-{contact.contactNumber}</span>
-                                                </Space>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
                             </div>
                         </Card>
                     </Col>
                 </Row>
 
-                <div style={{ marginTop: 24 }}>
+                <Row gutter={[16, 16]} style={{ marginTop: 4 }}>
+                    <Col xs={24}>
+                        <Card
+                            title="Contact Persons"
+                            size="small"
+                            bodyStyle={{ padding: '12px' }}
+                            style={{ width: '100%' }}
+                        >
+                            <div style={{ overflowX: 'auto', paddingBottom: 4 }}>
+                                <div style={{ display: 'flex', gap: 12, minWidth: 'max-content', padding: '2px 2px 6px 2px' }}>
+                                    {partnerInfo.contacts.map((contact, index) => (
+                                        <div
+                                            key={`${contact.email}-${index}`}
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: 10,
+                                                minWidth: 290,
+                                                maxWidth: 420,
+                                                flexShrink: 0,
+                                                border: '1px solid rgba(226, 49, 81, 0.16)',
+                                                background: 'linear-gradient(135deg, #ffffff 0%, #fff8fa 100%)',
+                                                borderRadius: 16,
+                                                padding: '10px 14px',
+                                                boxShadow: '0 4px 12px rgba(15, 23, 42, 0.06)'
+                                            }}
+                                        >
+                                            <div
+                                                style={{
+                                                    width: 34,
+                                                    height: 34,
+                                                    borderRadius: '50%',
+                                                    backgroundColor: 'rgba(226, 49, 81, 0.16)',
+                                                    color: colors.primary.main,
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    fontSize: 12,
+                                                    fontWeight: 700
+                                                }}
+                                            >
+                                                {getContactInitials(contact.contactPersonName)}
+                                            </div>
+
+                                            <div
+                                                style={{
+                                                    minWidth: 0,
+                                                    flex: 1,
+                                                    display: 'grid',
+                                                    gridTemplateColumns: 'minmax(120px, 1fr) minmax(150px, 1.1fr)',
+                                                    columnGap: 10,
+                                                    alignItems: 'start'
+                                                }}
+                                            >
+                                                <div style={{ minWidth: 0 }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                                        <FontAwesomeIcon icon={faUser} style={{ fontSize: 11, color: colors.primary.main }} />
+                                                        <Text
+                                                            strong
+                                                            style={{
+                                                                fontSize: 13,
+                                                                color: '#1f1f1f',
+                                                                overflow: 'hidden',
+                                                                textOverflow: 'ellipsis',
+                                                                whiteSpace: 'nowrap'
+                                                            }}
+                                                        >
+                                                            {contact.contactPersonName}
+                                                        </Text>
+                                                    </div>
+                                                    <div
+                                                        style={{
+                                                            marginTop: 4,
+                                                            fontSize: 10,
+                                                            color: '#6b7280',
+                                                            backgroundColor: '#f3f4f6',
+                                                            border: '1px solid #e5e7eb',
+                                                            borderRadius: 999,
+                                                            display: 'inline-flex',
+                                                            alignItems: 'center',
+                                                            padding: '2px 8px',
+                                                            lineHeight: 1.2
+                                                        }}
+                                                    >
+                                                        {contact.reference || 'Contact Person'}
+                                                    </div>
+                                                </div>
+
+                                                <div style={{ minWidth: 0 }}>
+                                                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 7 }}>
+                                                        <span
+                                                            style={{
+                                                                width: 18,
+                                                                height: 18,
+                                                                borderRadius: '50%',
+                                                                backgroundColor: '#f4f4f5',
+                                                                border: '1px solid #e5e7eb',
+                                                                display: 'inline-flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                marginTop: 1,
+                                                                flexShrink: 0
+                                                            }}
+                                                        >
+                                                            <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: 9, color: '#6b7280' }} />
+                                                        </span>
+                                                        <a
+                                                            href={`mailto:${contact.email}`}
+                                                            style={{
+                                                                color: '#4b5563',
+                                                                fontSize: 11,
+                                                                whiteSpace: 'normal',
+                                                                overflowWrap: 'anywhere',
+                                                                lineHeight: 1.3
+                                                            }}
+                                                            title={contact.email}
+                                                        >
+                                                            {contact.email}
+                                                        </a>
+                                                    </div>
+                                                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 7, marginTop: 4 }}>
+                                                        <span
+                                                            style={{
+                                                                width: 18,
+                                                                height: 18,
+                                                                borderRadius: '50%',
+                                                                backgroundColor: '#f4f4f5',
+                                                                border: '1px solid #e5e7eb',
+                                                                display: 'inline-flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                marginTop: 1,
+                                                                flexShrink: 0
+                                                            }}
+                                                        >
+                                                            <FontAwesomeIcon icon={faPhone} style={{ fontSize: 9, color: '#6b7280' }} />
+                                                        </span>
+                                                        <a
+                                                            href={`tel:${contact.countryCode}${contact.contactNumber}`}
+                                                            style={{ color: '#4b5563', fontSize: 11, whiteSpace: 'normal', lineHeight: 1.3 }}
+                                                            title={`${contact.countryCode}-${contact.contactNumber}`}
+                                                        >
+                                                            {contact.countryCode}-{contact.contactNumber}
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </Card>
+                    </Col>
+                </Row>
+
+                <div style={{ marginTop: 20 }}>
                     <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                         Projects History
                     </div>

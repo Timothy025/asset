@@ -233,6 +233,20 @@ const RoleDetail: React.FC = () => {
     items: PermissionItem[];
   }
 
+  const sanitizeFcActionChildren = (children?: Array<{ key: string; action: string }>) => {
+    if (!children) return undefined;
+
+    const excludedKeys = new Set(['fc_view_financials', 'fc_manage_budget']);
+    const excludedLabels = new Set(['view financials', 'manage budget']);
+
+    const filteredChildren = children.filter((child) => {
+      const normalizedLabel = String(child.action || '').trim().toLowerCase();
+      return !excludedKeys.has(child.key) && !excludedLabels.has(normalizedLabel);
+    });
+
+    return filteredChildren.length > 0 ? filteredChildren : undefined;
+  };
+
   // Permission categories matching the actual project modules
   const permissionCategories: PermissionCategory[] = [
     {
@@ -981,7 +995,7 @@ const RoleDetail: React.FC = () => {
                               ]}
                               dataSource={(() => {
                                 if (selectedCategory === 'installation') {
-                                  return [
+                                  const installationActions = [
                                     {
                                       key: 'action_create_project',
                                       action: 'Create Project'
@@ -1050,6 +1064,13 @@ const RoleDetail: React.FC = () => {
                                       ]
                                     }
                                   ];
+
+                                  return installationActions.map((item: any) => {
+                                    if (item.key !== 'fc_module') return item;
+
+                                    const sanitizedChildren = sanitizeFcActionChildren(item.children);
+                                    return sanitizedChildren ? { ...item, children: sanitizedChildren } : { key: item.key, action: item.action };
+                                  });
                                 } else if (selectedCategory === 'work_management') {
                                   return [
                                     { key: 'wm_change_lead', action: 'Change Lead' },

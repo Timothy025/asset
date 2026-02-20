@@ -80,7 +80,7 @@ interface Template {
   key: string
   templateId: string
   templateTitle: string
-  templateType: 'Installation' | 'Service' | 'Preventive' | 'Completion Form'
+  templateType: 'Installation' | 'Service' | 'Preventive'
   noOfChecklistGroups: number
   status: 'Active' | 'Inactive'
   createdDate: string
@@ -961,17 +961,6 @@ const MasterDataPage: React.FC = () => {
       createdDate: '2024-02-03',
       lastModified: '2024-02-03',
       createdBy: 'Mike Wilson'
-    },
-    {
-      key: '9',
-      templateId: 'TMP010',
-      templateTitle: 'Site Handover Completion Form',
-      templateType: 'Completion Form',
-      noOfChecklistGroups: 4,
-      status: 'Active',
-      createdDate: '2024-02-18',
-      lastModified: '2024-02-18',
-      createdBy: 'Tamizh vanan'
     }
   ], [])
 
@@ -982,7 +971,7 @@ const MasterDataPage: React.FC = () => {
   }, [templatesData])
 
   const buildMockTemplateData = (template: Template) => {
-    const isCompletionFormTemplate = template.templateType === 'Completion Form'
+
 
     // Mock project template with all 5 stages used in Draft Project
     const baseStages = [
@@ -1271,13 +1260,12 @@ const MasterDataPage: React.FC = () => {
       templateTitle: template.templateTitle,
       templateType: template.templateType,
       stages: baseStages,
-      milestones: isCompletionFormTemplate ? [] : baseMilestones,
-      kpiTargets: isCompletionFormTemplate ? [] : undefined
+      milestones: baseMilestones,
+      kpiTargets: undefined
     }
   }
 
-  const getTemplateEditorRoute = (template: Template) =>
-    template.templateType === 'Completion Form' ? '/template-completion' : '/template-builder'
+  const getTemplateEditorRoute = (template: Template) => '/template-builder'
 
   // Filtered data
 
@@ -1706,36 +1694,6 @@ const MasterDataPage: React.FC = () => {
                     </span>
                     Preventive
                   </div>
-                  <div
-                    style={{
-                      padding: '6px 12px',
-                      cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Completion Form') ? colors.primary.light : 'transparent',
-                      color: templateTypeFilter.includes('Completion Form') ? colors.primary.main : '#262626',
-                      borderRadius: '4px',
-                      fontSize: '12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                    onClick={() => handleTemplateTypeToggle('Completion Form')}
-                  >
-                    <span style={{
-                      width: '12px',
-                      height: '12px',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Completion Form') ? colors.primary.main : 'transparent',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '8px',
-                      color: 'white'
-                    }}>
-                      {templateTypeFilter.includes('Completion Form') && '✓'}
-                    </span>
-                    Completion Form
-                  </div>
                   {templateTypeFilter.length > 0 && (
                     <div
                       style={{
@@ -1769,8 +1727,7 @@ const MasterDataPage: React.FC = () => {
         const colors = {
           'Installation': 'blue',
           'Service': 'green',
-          'Preventive': 'orange',
-          'Completion Form': 'purple'
+          'Preventive': 'orange'
         }
         return <Tag color={colors[type as keyof typeof colors]}>{type}</Tag>
       }
@@ -3490,7 +3447,7 @@ const MasterDataPage: React.FC = () => {
               <Select.Option value="Installation">Installation</Select.Option>
               <Select.Option value="Service">Service</Select.Option>
               <Select.Option value="Preventive">Preventive</Select.Option>
-              <Select.Option value="Completion Form">Completion Form</Select.Option>
+
             </Select>
           </Form.Item>
 

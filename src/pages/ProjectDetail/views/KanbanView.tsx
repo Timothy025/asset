@@ -1235,6 +1235,18 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     setIsChecklistModalVisible(true);
   };
 
+  const handleMarkChecklistNotApplicable = (task: Task) => {
+    const currentStatus = getTaskStatus(task);
+
+    if (currentStatus !== 'unassigned') {
+      onTaskMove(task.id, task.stage, 'unassigned');
+    }
+
+    onTaskUpdate(task.id, { completed: false });
+    message.success('Checklist marked as Non Applicable and moved to Unassigned');
+    setIsChecklistModalVisible(false);
+  };
+
   const handleAddChecklistClick = (stage: ProjectStage) => {
     setSelectedStageForChecklist(stage);
     setChecklistTitle('');
@@ -1974,6 +1986,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         checklist={selectedChecklist}
         onSave={handleWorklistSave}
         onTaskUpdate={onTaskUpdate}
+        onMarkNotApplicable={handleMarkChecklistNotApplicable}
         reducedMargins={true}
         readOnly={false}
         isCompletedState={false}

@@ -1,12 +1,11 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
-import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, message } from 'antd';
+import { Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, message } from 'antd';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
-import update from 'immutability-helper';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faColumns, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag, faGear, faEye } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faCaretUp, faCaretDown, faColumns, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { FilterFilled } from '@ant-design/icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
@@ -628,40 +627,6 @@ const Installation: React.FC = () => {
     const [inlineEditingProject, setInlineEditingProject] = useState<string | null>(null);
     const stageNames = ['planning', 'design', 'procurement', 'installation', 'commissioning'];
 
-    // FC editing handlers
-    const handleFCEdit = (project: ProjectData) => {
-        setEditingProject(project);
-        setNewFCDate(project.fcDate || '');
-        setIsFCEditModalVisible(true);
-    };
-
-    const handleFCSave = () => {
-        if (editingProject && newFCDate) {
-            const updatedProjects = projectsData.map(project => {
-                if (project.key === editingProject.key) {
-                    return {
-                        ...project,
-                        fcDate: newFCDate,
-                        fcVersion: (project.fcVersion || 1) + 1
-                    };
-                }
-                return project;
-            });
-            setProjectsData(updatedProjects);
-            setIsFCEditModalVisible(false);
-            setEditingProject(null);
-            setNewFCDate('');
-            setTempSelectedFCDate('');
-        }
-    };
-
-    const handleFCCancel = () => {
-        setIsFCEditModalVisible(false);
-        setEditingProject(null);
-        setNewFCDate('');
-        setTempSelectedFCDate('');
-    };
-
     const handleFCConfirm = () => {
         if (editingProject && tempSelectedFCDate) {
             const updatedProjects = projectsData.map(project => {
@@ -682,39 +647,6 @@ const Installation: React.FC = () => {
         }
     };
 
-    const handleFCConfirmCancel = () => {
-        setIsFCEditModalVisible(false);
-        setEditingProject(null);
-        setNewFCDate('');
-        setTempSelectedFCDate('');
-    };
-
-    // Inline FC editing handlers
-    const handleInlineFCEdit = (projectKey: string) => {
-        setInlineEditingProject(projectKey);
-    };
-
-    const handleInlineFCSave = (projectKey: string, newDate: string) => {
-        if (newDate) {
-            const updatedProjects = projectsData.map(project => {
-                if (project.key === projectKey) {
-                    return {
-                        ...project,
-                        fcDate: newDate,
-                        fcVersion: (project.fcVersion || 1) + 1
-                    };
-                }
-                return project;
-            });
-            setProjectsData(updatedProjects);
-        }
-        setInlineEditingProject(null);
-    };
-
-    const handleInlineFCCancel = () => {
-        setInlineEditingProject(null);
-    };
-
     const handleProjectSelect = useCallback(({ projectKey, isSelected }: { projectKey: string; isSelected: boolean }) => {
         setSelectedProjectKeys(prev => {
             if (isSelected) {
@@ -729,10 +661,7 @@ const Installation: React.FC = () => {
         setSelectedProjectKeys([]);
     }, []);
 
-    const handleBulkMoveOpen = useCallback(() => {
-        if (selectedProjectKeys.length === 0) return;
-        setIsBulkMoveModalVisible(true);
-    }, [selectedProjectKeys.length]);
+
 
     const handleBulkMoveCancel = useCallback(() => {
         setIsBulkMoveModalVisible(false);

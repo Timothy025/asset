@@ -63,10 +63,7 @@ const DraftProjectDetail: React.FC = () => {
     isLive: false
   });
   const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
-  const [isFCModalVisible, setIsFCModalVisible] = useState(false);
-  const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
   const [selectedFCDate, setSelectedFCDate] = useState<string>('');
-  const [archiveReason, setArchiveReason] = useState<string>('');
   const [isTakeLiveModalVisible, setIsTakeLiveModalVisible] = useState(false);
   const [isRebaselineModalVisible, setIsRebaselineModalVisible] = useState(false);
   const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);

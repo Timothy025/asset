@@ -7,23 +7,18 @@ import {
     Row,
     Col,
     Space,
-    Divider,
     Input,
     Select,
-    DatePicker,
     message
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-    faInfoCircle,
-    faEdit,
     faCheck,
     faXmark,
     faImage,
-    faPaperclip,
-    faPlus
+    faPlus,
+    faEdit
 } from '@fortawesome/free-solid-svg-icons';
-import dayjs from 'dayjs';
 import AttachmentGallery from '../AttachmentGallery';
 import ProjectDetailChargerTable from '../ChargerDetailsTable/ProjectDetailChargerTable';
 
@@ -41,7 +36,6 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
     onClose,
     project
 }) => {
-    const [isEditing, setIsEditing] = useState(false);
     const [editingSections, setEditingSections] = useState({
         stationDetails: false,
         chargerDetails: false,
@@ -52,46 +46,6 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         subContractorDetails: false,
         otherDetails: false
     });
-
-    const [editableData, setEditableData] = useState({
-        stationName: project?.stationName || '',
-        scheduledDate: project?.scheduledDate || '12-10-2024',
-        signatureDate: project?.signatureDate || '',
-        dsoApplicationNumber: 'DSO-2024-001',
-        dsoName: 'Wiener Netze',
-        spares: [],
-        contractorName: 'Rapid Logistics',
-        subContractorName: 'BrightBlu Charging',
-        municipalityName: project?.municipality || 'Vienna'
-    });
-
-    const handleSectionEdit = (section: string) => {
-        setEditingSections(prev => ({ ...prev, [section]: true }));
-        setIsEditing(true);
-    };
-
-    const handleSectionSave = (section: string) => {
-        setEditingSections(prev => ({ ...prev, [section]: false }));
-        message.success(`${section.replace(/([A-Z])/g, ' $1').trim()} updated successfully`);
-
-        // Check if any other section is still being edited
-        const otherSectionsEditing = Object.entries(editingSections).some(([key, val]) => key !== section && val === true);
-        if (!otherSectionsEditing) {
-            setIsEditing(false);
-        }
-    };
-
-    const handleSectionCancel = (section: string) => {
-        setEditingSections(prev => ({ ...prev, [section]: false }));
-        const otherSectionsEditing = Object.entries(editingSections).some(([key, val]) => key !== section && val === true);
-        if (!otherSectionsEditing) {
-            setIsEditing(false);
-        }
-    };
-
-    const handleFieldChange = (field: string, value: any) => {
-        setEditableData(prev => ({ ...prev, [field]: value }));
-    };
 
     const spareOptions = [
         "AC-Socket type-2 22kW/32A with shutter",
@@ -116,6 +70,36 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         "OPT Stands (generic)",
         "Solar gateway"
     ];
+
+    const [editableData, setEditableData] = useState({
+        stationName: project?.stationName || '',
+        scheduledDate: project?.scheduledDate || '12-10-2024',
+        signatureDate: project?.signatureDate || '',
+        dsoApplicationNumber: 'DSO-2024-001',
+        dsoName: 'Wiener Netze',
+        spares: [],
+        contractorName: 'Rapid Logistics',
+        subContractorName: 'BrightBlu Charging',
+        municipalityName: project?.municipality || 'Vienna'
+    });
+
+    const handleSectionEdit = (section: string) => {
+        setEditingSections(prev => ({ ...prev, [section]: true }));
+    };
+
+    const handleSectionSave = (section: string) => {
+        setEditingSections(prev => ({ ...prev, [section]: false }));
+        message.success(`${section.replace(/([A-Z])/g, ' $1').trim()} updated successfully`);
+    };
+
+    const handleSectionCancel = (section: string) => {
+        setEditingSections(prev => ({ ...prev, [section]: false }));
+    };
+
+    const handleFieldChange = (field: string, value: any) => {
+        setEditableData(prev => ({ ...prev, [field]: value }));
+    };
+
 
     if (!project) return null;
 

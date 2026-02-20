@@ -1715,39 +1715,7 @@ const ProjectDetail: React.FC = () => {
     }));
     setIsCompleteProjectModalVisible(false);
 
-    let completionTemplateData: any | undefined;
-    try {
-      const templatesData = localStorage.getItem('templatesData');
-      if (templatesData) {
-        const templates = JSON.parse(templatesData);
-        if (Array.isArray(templates)) {
-          const completionTemplate = templates.find(
-            (template: any) => template?.templateType === 'Completion Form' && template?.status !== 'Inactive'
-          );
-
-          if (completionTemplate) {
-            completionTemplateData = {
-              templateId: completionTemplate.templateId || 'TMP-COMPLETION',
-              templateTitle: completionTemplate.templateTitle || 'Completion Form',
-              templateType: 'Completion Form',
-              ...(Array.isArray(completionTemplate.stages) ? { stages: completionTemplate.stages } : {})
-            };
-          }
-        }
-      }
-    } catch (error) {
-      console.error('Failed to load completion template data:', error);
-    }
-
-    navigate('/template-completion', {
-      state: {
-        ...(completionTemplateData ? { templateData: completionTemplateData } : {}),
-        isEditMode: true,
-        triggerSource: 'project-completed',
-        projectId: project.id,
-        completionData
-      }
-    });
+    navigate('/installation');
   };
 
   const handleActionClick = (key: string) => {
