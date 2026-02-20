@@ -50,21 +50,20 @@ const PartnerDetailsPage: React.FC = () => {
     const { partnerId } = useParams<{ partnerId: string }>();
     const navigate = useNavigate();
 
-    // Mock partner data
     const partnerInfo = {
-        name: partnerId === '1' ? 'ABB India Pvt Ltd' : partnerId === '2' ? 'BrightBlu Charging Solutions' : 'Rapid Logistics',
+        name: partnerId === '1' ? 'ABB Italia SpA' : partnerId === '2' ? 'Enel X Way' : 'Logistica Rapida',
         type: partnerId === '3' ? 'Logistics' : 'Equipment',
-        gstNumber: '29ABCDE1234F1Z5',
+        gstNumber: 'IT12345678901',
         status: 'Active',
         description: 'Quality hardware and installation partner with extensive experience in EV infrastructure.',
-        mainAddress: '123 Business Hub, Industrial Area',
-        city: 'Bangalore',
-        state: 'Karnataka',
-        country: 'India',
+        mainAddress: 'Via Luigi Illica',
+        city: 'Milano',
+        state: 'Lombardia',
+        country: 'Italy',
         contacts: [
-            { contactPersonName: 'Sanjay Kumar', countryCode: '+91', contactNumber: '9876543210', email: 'sanjay.kumar@in.abb.com', reference: 'Sales Manager' },
-            { contactPersonName: 'Emma Thompson', countryCode: '+44', contactNumber: '20-7946-0958', email: 'emma.t@abb.com', reference: 'Technical Lead' },
-            { contactPersonName: 'David Williams', countryCode: '+44', contactNumber: '20-7946-0959', email: 'david.w@abb.com', reference: 'Accounts' }
+            { contactPersonName: 'Mario Rossi', countryCode: '+39', contactNumber: '3201234567', email: 'mario.rossi@it.abb.com', reference: 'Sales Manager' },
+            { contactPersonName: 'Luigi Bianchi', countryCode: '+39', contactNumber: '3319876543', email: 'luigi.bianchi@it.abb.com', reference: 'Technical Lead' },
+            { contactPersonName: 'Giulia Ferrari', countryCode: '+39', contactNumber: '3405566778', email: 'giulia.ferrari@it.abb.com', reference: 'Accounts' }
         ]
     };
 
@@ -73,21 +72,21 @@ const PartnerDetailsPage: React.FC = () => {
         {
             key: '1',
             projectName: 'Downtown EV Hub Phase 1',
-            location: 'Bangalore',
+            location: 'Milano',
             completionDate: '2023-12-15',
             ratings: { time: 85, cost: 78, quality: 92, comments: "Excellent work on installation." }
         },
         {
             key: '2',
             projectName: 'Airport Fast Charging Station',
-            location: 'Mumbai',
+            location: 'Roma',
             completionDate: '2024-01-20',
             ratings: { time: 45, cost: 90, quality: 75, comments: "Delays in delivery." }
         },
         {
             key: '3',
-            projectName: 'Highway Corridor - NH44',
-            location: 'National Highway',
+            projectName: 'Highway Corridor - A4',
+            location: 'Autostrada',
             completionDate: '2023-11-10',
             ratings: { time: 95, cost: 65, quality: 88, comments: "High quality but over budget." }
         }
