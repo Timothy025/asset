@@ -79,7 +79,7 @@ const PartnersPage: React.FC = () => {
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [editingPartner, setEditingPartner] = useState<PartnerData | null>(null);
     const [partnerContacts, setPartnerContacts] = useState<PartnerContact[]>([
-        { contactPersonName: '', countryCode: '+91', contactNumber: '', email: '', reference: '' }
+        { contactPersonName: '', countryCode: '+39', contactNumber: '', email: '', reference: '' }
     ]);
     const [partnerTypes] = useState<string[]>(['DSO', 'Spare', 'Equipment', 'Service', 'Logistics']);
     const [partnerSearchValue, setPartnerSearchValue] = useState('');
@@ -89,21 +89,20 @@ const PartnersPage: React.FC = () => {
         {
             key: '1',
             partnerId: 'SUP001',
-            partnerName: 'ABB India Pvt Ltd',
+            partnerName: 'ABB Italia SpA',
             partnerType: 'Equipment',
             description: 'Premier partner for EV charging hardware',
             contacts: [
-                { contactPersonName: 'Sanjay Kumar', countryCode: '+91', contactNumber: '9876543210', email: 'sanjay.kumar@in.abb.com' },
-                { contactPersonName: 'Emma Thompson', countryCode: '+44', contactNumber: '20-7946-0958', email: 'emma.t@abb.com' },
-                { contactPersonName: 'David Williams', countryCode: '+44', contactNumber: '20-7946-0959', email: 'david.w@abb.com' }
+                { contactPersonName: 'Mario Rossi', countryCode: '+39', contactNumber: '3201234567', email: 'mario.rossi@it.abb.com' },
+                { contactPersonName: 'Luigi Bianchi', countryCode: '+39', contactNumber: '3319876543', email: 'luigi.bianchi@it.abb.com' }
             ],
-            email: 'sanjay.kumar@in.abb.com',
-            phone: '+91 98765 43210',
-            mainAddress: 'Peenya Industrial Area',
-            city: 'Bengaluru',
-            state: 'Karnataka',
-            country: 'India',
-            gstNumber: '29ABCDE1234F1Z5',
+            email: 'mario.rossi@it.abb.com',
+            phone: '+39 3201234567',
+            mainAddress: 'Via Luigi Illica',
+            city: 'Milano',
+            state: 'Lombardia',
+            country: 'Italy',
+            gstNumber: 'IT12345678901',
             status: 'Active',
             rating: 4.8,
             lastOrderDate: '2024-02-15',
@@ -114,20 +113,20 @@ const PartnersPage: React.FC = () => {
         {
             key: '2',
             partnerId: 'SUP002',
-            partnerName: 'BrightBlu Charging Solutions',
+            partnerName: 'Enel X Way',
             partnerType: 'Equipment',
             description: 'Local manufacturer of AC chargers',
             contacts: [
-                { contactPersonName: 'Aditi Sharma', countryCode: '+91', contactNumber: '9988776655', email: 'aditi.s@brightblu.com' },
-                { contactPersonName: 'Maria Silva', countryCode: '+55', contactNumber: '11-9876-5432', email: 'maria.s@brightblu.com' }
+                { contactPersonName: 'Giulia Ferrari', countryCode: '+39', contactNumber: '3331122334', email: 'giulia.ferrari@enelx.com' },
+                { contactPersonName: 'Alessandro Russo', countryCode: '+39', contactNumber: '3405566778', email: 'alessandro.russo@enelx.com' }
             ],
-            email: 'aditi.s@brightblu.com',
-            phone: '+91 99887 776655',
-            mainAddress: 'Andheri East',
-            city: 'Mumbai',
-            state: 'Maharashtra',
-            country: 'India',
-            gstNumber: '27FGHIJ5678K2L6',
+            email: 'giulia.ferrari@enelx.com',
+            phone: '+39 3331122334',
+            mainAddress: 'Viale Tor di Quinto',
+            city: 'Roma',
+            state: 'Lazio',
+            country: 'Italy',
+            gstNumber: 'IT09876543210',
             status: 'Active',
             rating: 4.2,
             lastOrderDate: '2024-02-10',
@@ -138,22 +137,20 @@ const PartnersPage: React.FC = () => {
         {
             key: '3',
             partnerId: 'SUP003',
-            partnerName: 'Rapid Logistics',
+            partnerName: 'Logistica Rapida',
             partnerType: 'Logistics',
             description: 'Installation and equipment transport partner',
             contacts: [
-                { contactPersonName: 'Rajesh Patel', countryCode: '+91', contactNumber: '9123456789', email: 'rajesh@rapidlogistics.in' },
-                { contactPersonName: 'Klaus Mueller', countryCode: '+49', contactNumber: '30-1234-5678', email: 'klaus.m@rapid.de' },
-                { contactPersonName: 'Hans Schmidt', countryCode: '+49', contactNumber: '30-1234-5679', email: 'hans.s@rapid.de' },
-                { contactPersonName: 'Greta Meyer', countryCode: '+49', contactNumber: '30-1234-5680', email: 'greta.m@rapid.de' }
+                { contactPersonName: 'Marco Colombo', countryCode: '+39', contactNumber: '3512233445', email: 'marco.colombo@logisticarapida.it' },
+                { contactPersonName: 'Francesca Romano', countryCode: '+39', contactNumber: '3284455667', email: 'francesca.romano@logisticarapida.it' }
             ],
-            email: 'rajesh@rapidlogistics.in',
-            phone: '+91 91234 56789',
-            mainAddress: 'Pimpri',
-            city: 'Pune',
-            state: 'Maharashtra',
-            country: 'India',
-            gstNumber: '27KLMNO9012P3Q7',
+            email: 'marco.colombo@logisticarapida.it',
+            phone: '+39 3512233445',
+            mainAddress: 'Via Roma 100',
+            city: 'Torino',
+            state: 'Piemonte',
+            country: 'Italy',
+            gstNumber: 'IT11223344556',
             status: 'Active',
             rating: 4.5,
             lastOrderDate: '2024-02-12',
@@ -215,7 +212,7 @@ const PartnersPage: React.FC = () => {
         setIsAddModalOpen(false);
         setEditingPartner(null);
         form.resetFields();
-        setPartnerContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '', email: '', reference: '' }]);
+        setPartnerContacts([{ contactPersonName: '', countryCode: '+39', contactNumber: '', email: '', reference: '' }]);
     };
 
     const getRatingColor = (value: number) => {
@@ -537,8 +534,8 @@ const PartnersPage: React.FC = () => {
                             </div>
                         </div>
 
-                        <Form.Item name="gstNumber" label="TAX Number">
-                            <Input placeholder="Enter TAX number" />
+                        <Form.Item name="gstNumber" label="Tax Number">
+                            <Input placeholder="Enter GST/VAT number" />
                         </Form.Item>
 
                         <div style={{ marginBottom: 16 }}>
@@ -581,7 +578,7 @@ const PartnersPage: React.FC = () => {
                                 <Text strong style={{ fontSize: '13px' }}>Contact Persons <span style={{ color: '#ff4d4f' }}>*</span></Text>
                                 <Button
                                     type="dashed"
-                                    onClick={() => setPartnerContacts([...partnerContacts, { contactPersonName: '', countryCode: '+91', contactNumber: '', email: '', reference: '' }])}
+                                    onClick={() => setPartnerContacts([...partnerContacts, { contactPersonName: '', countryCode: '+39', contactNumber: '', email: '', reference: '' }])}
                                     icon={<FontAwesomeIcon icon={faPlus} />}
                                     size="small"
                                 >
@@ -625,6 +622,7 @@ const PartnersPage: React.FC = () => {
                                                             }}
                                                             style={{ width: 90 }}
                                                         >
+                                                            <Select.Option value="+39">🇮🇹 +39</Select.Option>
                                                             <Select.Option value="+91">🇮🇳 +91</Select.Option>
                                                             <Select.Option value="+1">🇺🇸 +1</Select.Option>
                                                             <Select.Option value="+44">🇬🇧 +44</Select.Option>
