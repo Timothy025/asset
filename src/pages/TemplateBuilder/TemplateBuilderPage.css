@@ -577,6 +577,52 @@
   outline: none;
 }
 
+/* 3-phase voltage row */
+.template-builder-page .three-phase-voltage-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.template-builder-page .three-phase-voltage-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 240px;
+}
+
+.template-builder-page .three-phase-voltage-label {
+  font-size: 12px;
+  color: #434343;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.template-builder-page .three-phase-voltage-value {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.template-builder-page .three-phase-voltage-value .ant-input {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.template-builder-page .three-phase-voltage-unit .ant-select-selector {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+.template-builder-page .three-phase-voltage-unit.ant-select-disabled .ant-select-selector {
+  background: #f5f5f5 !important;
+}
+
 /* Button styling consistency */
 .template-builder-page .ant-btn-dashed {
   border-color: rgba(0,0,0,0.12);

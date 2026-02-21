@@ -74,7 +74,7 @@ export type EmailScheduleType = 'project-end' | 'checklist-end' | 'stage-end' | 
 export interface ChecklistItem {
   id: string
   description: string
-  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown' | 'email' | 'rating'
+  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown' | 'none' | 'three_phase_voltage' | 'email' | 'rating'
   required?: boolean
   options?: string[]
   /** Email data type: which email (template key or label) */
@@ -204,6 +204,8 @@ const KPI_MASTER_DATA: Record<string, { startMilestoneName: string; endMilestone
     endMilestoneName: 'Go-live'
   }
 }
+
+const THREE_PHASE_VOLTAGE_FIELDS = ['L-N', 'L-E', 'L-L', 'N-E'] as const
 
 const TemplateBuilderPage: React.FC = () => {
   const navigate = useNavigate()
@@ -751,14 +753,16 @@ const TemplateBuilderPage: React.FC = () => {
 
   const getDataTypeOptions = () => [
     { value: 'text', label: 'Text' },
-    { value: 'multiple_choice', label: 'Multiple Choice' },
-    { value: 'image', label: 'Image' },
     { value: 'number', label: 'Number' },
     { value: 'date', label: 'Date' },
-    { value: 'checkbox', label: 'Checkbox' },
-    { value: 'radio', label: 'Radio' },
-    { value: 'dropdown', label: 'Dropdown' },
     { value: 'textarea', label: 'Long Text' },
+    { value: 'image', label: 'Image' },
+    { value: 'multiple_choice', label: 'Multiple Choice' },
+    { value: 'radio', label: 'Radio' },
+    { value: 'checkbox', label: 'Checkbox' },
+    { value: 'dropdown', label: 'Dropdown' },
+    { value: 'none', label: 'None' },
+    { value: 'three_phase_voltage', label: '3 Phase Voltage' },
     { value: 'email', label: 'Email' }
   ]
 
@@ -776,6 +780,8 @@ const TemplateBuilderPage: React.FC = () => {
       'radio': 'purple',
       'checkbox': 'purple',
       'dropdown': 'purple',
+      'none': 'default',
+      'three_phase_voltage': 'geekblue',
       'image': 'green',
       'number': 'orange',
       'date': 'magenta'
@@ -1073,6 +1079,35 @@ const TemplateBuilderPage: React.FC = () => {
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {item.dataType === 'three_phase_voltage' && (
+          <div className="task-options-container">
+            <div className="three-phase-voltage-row">
+              {THREE_PHASE_VOLTAGE_FIELDS.map((fieldLabel) => (
+                <div key={fieldLabel} className="three-phase-voltage-field">
+                  <span className="three-phase-voltage-label">{fieldLabel}</span>
+                  <div className="three-phase-voltage-value">
+                    <Input
+                      type="number"
+                      placeholder="Enter value"
+                      size="small"
+                      disabled
+                      style={{ fontSize: '11px' }}
+                    />
+                    <Select
+                      value="V"
+                      size="small"
+                      disabled
+                      style={{ width: 56 }}
+                      className="three-phase-voltage-unit"
+                      options={[{ value: 'V', label: 'V' }]}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
