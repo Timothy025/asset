@@ -1,13 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { Row, Col, Card, Checkbox, Tag, Space, Typography, Avatar, Tooltip, Button, Badge, message, Progress, Modal, Input } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUser, faCalendar, faCircleCheck, faCamera, faPaperclip, faCircleXmark, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faUser, faCalendar, faCircleCheck, faCamera, faPaperclip, faCircleXmark, faPlus, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { CloseCircleTwoTone, CalendarOutlined } from '@ant-design/icons';
-import { Task, ProjectStage } from '../ProjectDetail';
+import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { colors, spacing } from '../../../styles/theme';
 import ChecklistModal from '../../../components/ChecklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
 import { mockChecklists, Checklist } from '../data/mockData';
+import dayjs from 'dayjs';
 
 const { Text } = Typography;
 
@@ -20,6 +21,7 @@ interface BoardViewProps {
   getPriorityColor: (priority: string) => string;
   onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
   onTaskMove: (taskId: string, newStage: ProjectStage) => void;
+  project?: ProjectDetailData;
 }
 
 type TaskStatus = 'unassigned' | 'accepted' | 'working' | 'under-review' | 'completed';
@@ -32,7 +34,8 @@ const BoardView: React.FC<BoardViewProps> = ({
   getStageColor,
   getPriorityColor,
   onTaskUpdate,
-  onTaskMove
+  onTaskMove,
+  project
 }) => {
 
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
@@ -53,11 +56,11 @@ const BoardView: React.FC<BoardViewProps> = ({
 
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
-    if (task.stage === 'executive-project') return 'unassigned';
+    if (task.stage === 'executive-design') return 'unassigned';
     if (task.stage === 'permitting') return 'accepted';
     if (task.stage === 'installation-planning') return 'working';
-    if (task.stage === 'in-installation') return 'under-review';
-    if (task.stage === 'operational') return 'completed';
+    if (task.stage === 'installation') return 'under-review';
+    if (task.stage === 'commissioning') return 'completed';
     return 'unassigned';
   };
 
@@ -88,21 +91,14 @@ const BoardView: React.FC<BoardViewProps> = ({
   };
 
   const formatDateRange = (startDate: string, endDate?: string) => {
-    const start = new Date(startDate);
-    const startDay = start.getDate();
-    const startMonth = start.toLocaleDateString('en-US', { month: 'short' });
-    const startYear = start.getFullYear().toString().slice(-2);
+    const start = dayjs(startDate);
     
     if (!endDate) {
-      return `${startDay} ${startMonth} '${startYear}`;
+      return start.format('D MMM YYYY');
     }
     
-    const end = new Date(endDate);
-    const endDay = end.getDate();
-    const endMonth = end.toLocaleDateString('en-US', { month: 'short' });
-    const endYear = end.getFullYear().toString().slice(-2);
-    
-    return `${startDay} ${startMonth} '${startYear} - ${endDay} ${endMonth} '${endYear}`;
+    const end = dayjs(endDate);
+    return `${start.format('D MMM YYYY')} - ${end.format('D MMM YYYY')}`;
   };
 
   const isOverdue = (dueDate: string) => {
@@ -180,7 +176,7 @@ const BoardView: React.FC<BoardViewProps> = ({
         let newStage: ProjectStage;
         switch (newStatus) {
           case 'unassigned':
-            newStage = 'executive-project';
+            newStage = 'executive-design';
             break;
           case 'accepted':
             newStage = 'permitting';
@@ -189,13 +185,13 @@ const BoardView: React.FC<BoardViewProps> = ({
             newStage = 'installation-planning';
             break;
           case 'under-review':
-            newStage = 'in-installation';
+            newStage = 'installation';
             break;
           case 'completed':
-            newStage = 'operational';
+            newStage = 'commissioning';
             break;
           default:
-            newStage = 'executive-project';
+            newStage = 'executive-design';
         }
         onTaskMove(taskId, newStage);
       }
@@ -264,6 +260,33 @@ const BoardView: React.FC<BoardViewProps> = ({
     );
   };
 
+  // Get the milestone linked to this task/checklist
+  const getLinkedMilestone = (taskId: string, taskStage: ProjectStage): { id: string; name: string; index: number } | null => {
+    if (!project?.milestoneHistory) return null;
+    
+    for (let index = 0; index < project.milestoneHistory.length; index++) {
+      const milestone = project.milestoneHistory[index];
+      // Check if milestone is linked to this task via linkedSubStageIds
+      if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(taskId)) {
+        return {
+          id: milestone.id,
+          name: milestone.name || milestone.condition,
+          index: index + 1
+        };
+      }
+      // Check if milestone is linked to this task's stage via linkedStageKeys
+      if (milestone.linkedStageKeys && milestone.linkedStageKeys.includes(taskStage)) {
+        return {
+          id: milestone.id,
+          name: milestone.name || milestone.condition,
+          index: index + 1
+        };
+      }
+    }
+    
+    return null;
+  };
+
   const renderTaskCard = (task: Task) => {
     const taskStatus = getTaskStatus(task);
     const isHovered = hoveredTaskId === task.id;
@@ -277,6 +300,10 @@ const BoardView: React.FC<BoardViewProps> = ({
       const delayedTaskIds = ['task-001', 'task-003', 'task-007', 'task-012', 'task-015', 'task-019', 'task-020'];
       return delayedTaskIds.includes(task.id);
     })();
+
+    // Check if this checklist has a linked milestone
+    const linkedMilestone = getLinkedMilestone(task.id, task.stage);
+    const hasMilestone = linkedMilestone !== null;
     
     return (
       <div
@@ -287,6 +314,7 @@ const BoardView: React.FC<BoardViewProps> = ({
           padding: '8px',
           background: isDelayed ? '#ffebee' : '#F6F6F6',
           borderRadius: '8px',
+          borderLeft: hasMilestone ? '3px solid #722ed1' : 'none',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'flex-start',
@@ -381,9 +409,39 @@ const BoardView: React.FC<BoardViewProps> = ({
               </div>
             )}
           </div>
+          {/* Milestone Flag Icon - Only show for milestone checklists, before the title */}
+          {linkedMilestone && (
+            <Tooltip
+              title={`Milestone ${linkedMilestone.index}: ${linkedMilestone.name}`}
+              placement="top"
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                  marginRight: '6px',
+                  color: '#722ed1',
+                  padding: '2px',
+                  minWidth: '16px'
+                }}
+              >
+                <FontAwesomeIcon 
+                  icon={faFlag} 
+                  style={{ 
+                    fontSize: '13px',
+                    fontWeight: 'bold',
+                    color: '#722ed1'
+                  }} 
+                />
+              </div>
+            </Tooltip>
+          )}
           <div style={{
             flex: '1 1 0',
-            color: 'black',
+            color: linkedMilestone ? '#722ed1' : 'black',
             fontSize: '12px',
             fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
             fontWeight: '700',
@@ -701,11 +759,11 @@ const BoardView: React.FC<BoardViewProps> = ({
                   }}>
                     <CalendarOutlined style={{ fontSize: '10px', color: '#8c8c8c' }} />
                     <Text style={{ fontSize: '10px', color: '#666', fontWeight: '500' }}>
-                      {stage === 'executive-project' && 'Jan 15 - Feb 28'}
+                      {stage === 'executive-design' && 'Jan 15 - Feb 28'}
                       {stage === 'permitting' && 'Mar 1 - May 15'}
                       {stage === 'installation-planning' && 'May 16 - Aug 31'}
-                      {stage === 'in-installation' && 'Jul 1 - Nov 30'}
-                      {stage === 'operational' && 'Dec 1 - Dec 31'}
+                      {stage === 'installation' && 'Jul 1 - Nov 30'}
+                      {stage === 'commissioning' && 'Dec 1 - Dec 31'}
                     </Text>
                   </div>
                   <Text strong style={{ fontSize: '12px', color: getStageColor(stage) }}>
@@ -755,18 +813,29 @@ const BoardView: React.FC<BoardViewProps> = ({
                     handleAddWorklistClick(stage);
                   }}
                   style={{
-                    color: '#666666',
-                    fontSize: '10px',
+                    color: '#E23151',
+                    fontSize: '11px',
                     height: '24px',
                     padding: '0 8px',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '4px',
-                    border: '1px dashed #666666',
+                    border: 'none',
                     borderRadius: '4px',
-                    backgroundColor: 'transparent',
+                    backgroundColor: 'rgba(226, 49, 81, 0.06)',
                     width: '100%',
-                    justifyContent: 'center'
+                    justifyContent: 'center',
+                    boxShadow: 'none',
+                    fontWeight: 500,
+                    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = 'rgba(226, 49, 81, 0.12)';
+                    e.currentTarget.style.transform = 'translateY(-1px)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'rgba(226, 49, 81, 0.06)';
+                    e.currentTarget.style.transform = 'translateY(0)';
                   }}
                 >
                   Add Checklist
@@ -786,6 +855,7 @@ const BoardView: React.FC<BoardViewProps> = ({
         onTaskUpdate={onTaskUpdate}
         reducedMargins={true}
         hideSaveButton={true}
+        project={project}
       />
 
       <AttachmentModal

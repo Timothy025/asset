@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import dayjs from 'dayjs'
-import { Breadcrumb, Button, Input, Form, DatePicker, Row, Col, Select, message } from 'antd'
+import { Breadcrumb, Button, Input, Form, DatePicker, Row, Col, Select, message, Tabs } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHome } from '@fortawesome/free-solid-svg-icons'
 import { HomeOutlined } from '@ant-design/icons'
@@ -271,6 +271,14 @@ function AddChargingStationPage() {
               layout="vertical"
               onFinish={handleFormSubmit}
             >
+              <Tabs
+                defaultActiveKey="general"
+                items={[
+                  {
+                    key: 'general',
+                    label: 'General',
+                    children: (
+                      <div>
             <Form.Item
               label="Charging Station Name"
               name="stationName"
@@ -320,24 +328,6 @@ function AddChargingStationPage() {
                 onBlur={handleCoordinateChange}
                 onPressEnter={handleCoordinateChange}
               />
-            </Form.Item>
-
-            {/* What3Words Location */}
-            <Form.Item
-              label="What3Words Location"
-              name="what3words"
-            >
-              <Row gutter={8}>
-                <Col span={8}>
-                  <Input placeholder="positions" />
-                </Col>
-                <Col span={8}>
-                  <Input placeholder="snooping" />
-                </Col>
-                <Col span={8}>
-                  <Input placeholder="lake" />
-                </Col>
-              </Row>
             </Form.Item>
 
             {/* Address Section */}
@@ -407,27 +397,6 @@ function AddChargingStationPage() {
             </Form.Item>
 
             <Form.Item
-              label="Commissioned Date"
-              name="commissionedDate"
-              rules={[{message: 'Please select commissioned date' }]}
-              getValueFromEvent={(value) => value}
-              normalize={(value) => {
-                if (!value) return null
-                if (dayjs.isDayjs(value)) return value
-                if (typeof value === 'string') {
-                  const date = dayjs(value)
-                  return date.isValid() ? date : null
-                }
-                return null
-              }}
-            >
-              <DatePicker 
-                placeholder="Commissioned Date" 
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
-
-            <Form.Item
               label="Contact Person Name"
               name="contactPersonName"
               rules={[{ required: true, message: 'Please enter contact person name' }]}
@@ -456,7 +425,68 @@ function AddChargingStationPage() {
                 placeholder="Site Capacity"
               />
             </Form.Item>
+                      </div>
+                    )
+                  },
+                  {
+                    key: 'otherDetails',
+                    label: 'Other Details',
+                    children: (
+                      <div>
+                        <Form.Item
+                          label="Codice Operation"
+                          name="codiceOperation"
+                        >
+                          <Input placeholder="Enter Codice Operation" />
+                        </Form.Item>
 
+                        <Form.Item
+                          label="Landlord Type"
+                          name="landlordType"
+                        >
+                          <Select placeholder="Select Landlord Type">
+                            <Select.Option value="individual">Individual</Select.Option>
+                            <Select.Option value="company">Company</Select.Option>
+                            <Select.Option value="government">Government</Select.Option>
+                            <Select.Option value="other">Other</Select.Option>
+                          </Select>
+                        </Form.Item>
+
+                        <Form.Item
+                          label="PNRR"
+                          name="pnrr"
+                        >
+                          <Input placeholder="Enter PNRR" />
+                        </Form.Item>
+
+                        <Form.Item
+                          label="LANDLORD"
+                          name="landlord"
+                        >
+                          <Input placeholder="Enter Landlord" />
+                        </Form.Item>
+
+                        <Form.Item
+                          label="CONTATTO LANDLORD"
+                          name="contattoLandlord"
+                        >
+                          <Input placeholder="Enter Contatto Landlord" />
+                        </Form.Item>
+
+                        <Form.Item
+                          label="MAIL LANDLORD"
+                          name="mailLandlord"
+                          rules={[
+                            { type: 'email', message: 'Please enter a valid email address' }
+                          ]}
+                        >
+                          <Input placeholder="Enter Mail Landlord" />
+                        </Form.Item>
+                      </div>
+                    )
+                  }
+                ]}
+              />
             </Form>
           </div>
           

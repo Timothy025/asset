@@ -1,0 +1,10 @@
+/* Consistent border radius (6px) for all fields in Create Project modal */
+.create-project-modal .ant-select-selector,
+.create-project-modal .ant-input,
+.create-project-modal .ant-picker {
+  border-radius: 6px !important;
+}
+
+.create-project-modal .ant-input-affix-wrapper {
+  border-radius: 6px !important;
+}

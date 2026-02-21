@@ -296,7 +296,7 @@ const BlankFinanceView: React.FC = () => {
         timelineData.forEach(item => {
             cumulativeAmount += item.amount;
             cumulativeData.push({
-                date: item.date.format('DD/MM/YYYY'),
+                date: item.date.format('D MMM YYYY'),
                 amount: item.amount,
                 cumulative: cumulativeAmount,
                 category: item.category
@@ -660,13 +660,13 @@ const BlankFinanceView: React.FC = () => {
                             value={newRowData.expenseDate ? dayjs(newRowData.expenseDate) : null}
                             onChange={(date) => handleNewRowChange('expenseDate', date ? date.format('YYYY-MM-DD') : '')}
                             style={{ width: '100%', fontSize: '13px' }}
-                            format="DD/MM/YYYY"
+                            format="D MMM YYYY"
                         />
                     );
                 }
                 return (
                     <div style={{ fontSize: '13px' }}>
-                        {dayjs(date).format('DD/MM/YYYY')}
+                        {dayjs(date).format('D MMM YYYY')}
                     </div>
                 );
             }

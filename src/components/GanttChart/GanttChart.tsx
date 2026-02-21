@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Typography, Tooltip } from 'antd';
 import { Task, ProjectStage } from '../../pages/ProjectDetail/ProjectDetail';
+import dayjs from 'dayjs';
 
 const { Text } = Typography;
 
@@ -33,11 +34,11 @@ const GanttChart: React.FC<GanttChartProps> = ({
 
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
-    if (task.stage === 'executive-project') return 'na';
+    if (task.stage === 'executive-design') return 'na';
     if (task.stage === 'permitting') return 'on-track';
     if (task.stage === 'installation-planning') return 'at-risk';
-    if (task.stage === 'in-installation') return 'delayed';
-    if (task.stage === 'operational') return 'waiting-for-approval';
+    if (task.stage === 'installation') return 'delayed';
+    if (task.stage === 'commissioning') return 'waiting-for-approval';
     return 'na';
   };
 
@@ -65,10 +66,7 @@ const GanttChart: React.FC<GanttChartProps> = ({
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric'
-    });
+    return dayjs(dateString).format('D MMM YYYY');
   };
 
   // Group tasks by stage

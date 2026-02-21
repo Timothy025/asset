@@ -10,7 +10,6 @@ import {
   Card,
   Row,
   Col,
-  Descriptions,
   Tabs,
   Modal,
   Form,
@@ -22,7 +21,7 @@ import {
 } from 'antd';
 import type { Key } from 'antd/es/table/interface';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faPlus, faSearch, faEdit } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faPlus, faSearch, faEdit, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import './ChargingStationsPage.css';
 import dayjs from 'dayjs';
 
@@ -40,6 +39,9 @@ function ChargingStationDetail() {
   const [unassignSpareForm] = Form.useForm();
   const selectedPartNumbers = Form.useWatch('selectedPartNumbers', assignSpareForm);
   const watchedUnassignSpareLocation = Form.useWatch('spareLocation', unassignSpareForm);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [deleteForm] = Form.useForm();
+  const deleteType = Form.useWatch('deleteType', deleteForm);
   const [searchText, setSearchText] = useState('');
 
   // Mock charger data based on the image
@@ -212,7 +214,23 @@ function ChargingStationDetail() {
     createdOn: '2023-12-15',
     businessUnit: 'North America Operations',
     landmark: 'Near Central Park',
-    hierarchyLevel: 'India > South > Tamil Nadu > Coimbatore'
+    hierarchyLevel: 'India > South > Tamil Nadu > Coimbatore',
+    // Other details
+    siteCapacity: '12',
+    ownership: 'Company',
+    operations: 'Company',
+    pincode: '12345',
+    area: 'Downtown Area',
+    city: 'City',
+    state: 'State',
+    country: 'United States',
+    coordinates: '40.7128, -74.0060',
+    codiceOperation: 'OP-12345',
+    landlordType: 'Company',
+    pnrr: 'PNRR-2024-001',
+    landlord: 'ABC Properties Ltd',
+    contattoLandlord: '+1 (555) 987-6543',
+    mailLandlord: 'contact@abcproperties.com'
   };
 
   // Map coordinates (example coordinates for downtown area)
@@ -251,7 +269,7 @@ function ChargingStationDetail() {
 
   const handleAssignSpareSubmit = (values: any) => {
     console.log('Assign spare part:', values);
-    const assignmentDate = values.assignmentDate ? dayjs(values.assignmentDate).format('DD MMM YYYY') : 'N/A';
+    const assignmentDate = values.assignmentDate ? dayjs(values.assignmentDate).format('D MMM YYYY') : 'N/A';
     const chargePoint = values.chargePoint || 'N/A';
     message.success(`Spare part assigned successfully to ${chargePoint} on ${assignmentDate}`);
     setIsAssignSpareModalOpen(false);
@@ -265,7 +283,7 @@ function ChargingStationDetail() {
       partId: 'SP001-01',
       name: 'DC Connector Type 2',
       category: 'Connectors',
-      supplier: 'ABB Ltd',
+      partner: 'ABB Ltd',
       batch: 'B-2024-01',
       assignmentDate: '2024-01-15'
     },
@@ -274,7 +292,7 @@ function ChargingStationDetail() {
       partId: 'SP002-01',
       name: 'Power Module 250kW',
       category: 'Power Modules',
-      supplier: 'Delta Electronics',
+      partner: 'Delta Electronics',
       batch: 'B-2024-02',
       assignmentDate: '2024-01-10'
     },
@@ -283,7 +301,7 @@ function ChargingStationDetail() {
       partId: 'SP003-01',
       name: 'Cooling System Fan',
       category: 'Cooling',
-      supplier: 'Noctua',
+      partner: 'Noctua',
       batch: 'B-2024-03',
       assignmentDate: '2024-01-12'
     },
@@ -292,7 +310,7 @@ function ChargingStationDetail() {
       partId: 'SP004-01',
       name: 'Communication Board',
       category: 'Communication',
-      supplier: 'Phoenix Contact',
+      partner: 'Phoenix Contact',
       batch: 'B-2024-04',
       assignmentDate: '2024-01-08'
     },
@@ -301,7 +319,7 @@ function ChargingStationDetail() {
       partId: 'SP005-01',
       name: 'Safety Relay Module',
       category: 'Safety',
-      supplier: 'Schneider Electric',
+      partner: 'Schneider Electric',
       batch: 'B-2023-12',
       assignmentDate: '2024-01-05'
     }
@@ -313,12 +331,12 @@ function ChargingStationDetail() {
   const filteredChargerData = useMemo(() => {
     if (!searchText) return chargerData;
     const searchLower = searchText.toLowerCase();
-    return chargerData.filter(charger => 
+    return chargerData.filter(charger =>
       charger.serialNumber.toLowerCase().includes(searchLower) ||
       charger.cpid.toLowerCase().includes(searchLower) ||
       charger.model.toLowerCase().includes(searchLower) ||
       charger.make.toLowerCase().includes(searchLower) ||
-      dayjs(charger.commissionedDate).format('DD MMM YYYY').toLowerCase().includes(searchLower)
+      dayjs(charger.commissionedDate).format('D MMM YYYY').toLowerCase().includes(searchLower)
     );
   }, [searchText, chargerData]);
 
@@ -334,7 +352,7 @@ function ChargingStationDetail() {
 
   // Get unique values for spare parts filters
   const uniqueSpareCategories = Array.from(new Set(sparePartsData.map(s => s.category))).sort();
-  const uniqueSpareSuppliers = Array.from(new Set(sparePartsData.map(s => s.supplier))).sort();
+  const uniqueSparePartners = Array.from(new Set(sparePartsData.map(s => s.partner))).sort();
 
   // Table columns
   const columns = [
@@ -344,7 +362,7 @@ function ChargingStationDetail() {
       key: 'serialNumber',
       sorter: (a: any, b: any) => a.serialNumber.localeCompare(b.serialNumber),
       render: (text: string) => (
-            <Button
+        <Button
           type="link"
           onClick={() => navigate(`/serial-numbers/${text}`)}
           style={{
@@ -364,7 +382,7 @@ function ChargingStationDetail() {
       key: 'cpid',
       sorter: (a: any, b: any) => a.cpid.localeCompare(b.cpid),
       render: (text: string) => (
-            <Button
+        <Button
           type="link"
           onClick={() => message.info(`Viewing details for CP ID: ${text}`)}
           style={{
@@ -399,7 +417,7 @@ function ChargingStationDetail() {
       dataIndex: 'commissionedDate',
       key: 'commissionedDate',
       sorter: (a: any, b: any) => new Date(a.commissionedDate).getTime() - new Date(b.commissionedDate).getTime(),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
     },
     {
       title: 'Type',
@@ -679,14 +697,14 @@ function ChargingStationDetail() {
       onFilter: (value: boolean | Key, record: any) => record.category === value,
     },
     {
-      title: 'Supplier',
-      dataIndex: 'supplier',
-      key: 'supplier',
+      title: 'Partner',
+      dataIndex: 'partner',
+      key: 'partner',
       width: 180,
       ellipsis: true,
-      sorter: (a: any, b: any) => a.supplier.localeCompare(b.supplier),
-      filters: uniqueSpareSuppliers.map(sup => ({ text: sup, value: sup })),
-      onFilter: (value: boolean | Key, record: any) => record.supplier === value,
+      sorter: (a: any, b: any) => a.partner.localeCompare(b.partner),
+      filters: uniqueSparePartners.map(sup => ({ text: sup, value: sup })),
+      onFilter: (value: boolean | Key, record: any) => record.partner === value,
     },
     {
       title: 'Batch',
@@ -768,9 +786,9 @@ function ChargingStationDetail() {
           </div>
         </div>
       ),
-      onFilter: (value: boolean | Key, record: any) => 
+      onFilter: (value: boolean | Key, record: any) =>
         dayjs(record.assignmentDate).format('YYYY-MM-DD') === String(value),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
     },
     {
       title: 'Actions',
@@ -778,9 +796,9 @@ function ChargingStationDetail() {
       width: 120,
       fixed: 'right' as const,
       render: (_: any, record: any) => (
-        <Button 
-          type="link" 
-          danger 
+        <Button
+          type="link"
+          danger
           size="small"
           onClick={() => handleUnassignSpare(record)}
           style={{ fontSize: '12px', padding: '4px 8px' }}
@@ -794,19 +812,19 @@ function ChargingStationDetail() {
   return (
     <div className="charging-stations-page">
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
-                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
+            {
+              title: <Button
+                type="text"
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
             },
-            { 
-              title: <Button 
-                type="text" 
+            {
+              title: <Button
+                type="text"
                 onClick={() => navigate('/charging-stations')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               >
@@ -818,140 +836,258 @@ function ChargingStationDetail() {
           style={{ color: '#666666' }}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <h1>{chargerData[0]?.station || `Station ${stationId}`}</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <h1 style={{ margin: 0 }}>{chargerData[0]?.station || `Station ${stationId}`}</h1>
+            <Tag color="green" style={{ fontSize: '12px', padding: '2px 8px' }}>
+              {stationDetails.status}
+            </Tag>
           </div>
-          <Button
-            type="primary"
-            icon={<FontAwesomeIcon icon={faEdit} style={{ fontSize: '14px' }} />}
-            onClick={() => {
-              // Parse address to extract components
-              const addressParts = stationDetails.address.split(',').map(part => part.trim());
-              const addressLength = addressParts.length;
-              
-              // Extract coordinates from mapCenter
-              const coordinates = `${mapCenter[0]}, ${mapCenter[1]}`;
-              
-              // Parse phone number - remove all non-digits
-              const phoneNumber = stationDetails.phone?.replace(/[^\d]/g, '') || '';
-              
-              // Navigate with state containing station data
-              navigate('/charging-stations/add', {
-                state: {
-                  editMode: true,
-                  stationId: stationId,
-                  formData: {
-                    stationName: stationDetails.name,
-                    businessUnit: stationDetails.businessUnit || '',
-                    hierarchyLevels: stationDetails.hierarchyLevel || '',
-                    coordinates: coordinates,
-                    mainAddress: stationDetails.address,
-                    area: addressLength > 3 ? addressParts[addressLength - 4] || '' : '',
-                    city: addressLength > 2 ? addressParts[addressLength - 3] || '' : '',
-                    state: addressLength > 1 ? addressParts[addressLength - 2] || '' : '',
-                    country: addressLength > 0 ? addressParts[addressLength - 1] || '' : '',
-                    pincode: addressParts.find(part => /^\d{5,6}$/.test(part)) || '',
-                    landmark: stationDetails.landmark || '',
-                    commissionedDate: stationDetails.operationalSince ? stationDetails.operationalSince : null,
-                    contactPersonName: stationDetails.contactPerson || '',
-                    contactPersonNumber: phoneNumber,
-                    siteCapacity: ''
-                  },
-                  markerPosition: mapCenter
+          <Space>
+            <Button
+              type="primary"
+              icon={<FontAwesomeIcon icon={faEdit} style={{ fontSize: '14px' }} />}
+              onClick={() => {
+                // Parse address to extract components
+                const addressParts = stationDetails.address.split(',').map(part => part.trim());
+                const addressLength = addressParts.length;
+
+                // Extract coordinates from mapCenter
+                const coordinates = `${mapCenter[0]}, ${mapCenter[1]}`;
+
+                // Parse phone number - remove all non-digits
+                const phoneNumber = stationDetails.phone?.replace(/[^\d]/g, '') || '';
+
+                // Navigate with state containing station data
+                navigate('/charging-stations/add', {
+                  state: {
+                    editMode: true,
+                    stationId: stationId,
+                    formData: {
+                      stationName: stationDetails.name,
+                      businessUnit: stationDetails.businessUnit || '',
+                      hierarchyLevels: stationDetails.hierarchyLevel || '',
+                      coordinates: coordinates,
+                      mainAddress: stationDetails.address,
+                      area: addressLength > 3 ? addressParts[addressLength - 4] || '' : '',
+                      city: addressLength > 2 ? addressParts[addressLength - 3] || '' : '',
+                      state: addressLength > 1 ? addressParts[addressLength - 2] || '' : '',
+                      country: addressLength > 0 ? addressParts[addressLength - 1] || '' : '',
+                      pincode: addressParts.find(part => /^\d{5,6}$/.test(part)) || '',
+                      landmark: stationDetails.landmark || '',
+                      commissionedDate: stationDetails.operationalSince ? stationDetails.operationalSince : null,
+                      contactPersonName: stationDetails.contactPerson || '',
+                      contactPersonNumber: phoneNumber,
+                      siteCapacity: ''
+                    },
+                    markerPosition: mapCenter
+                  }
+                });
+              }}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                color: '#fff',
+                height: 40,
+                borderRadius: 6,
+                fontWeight: 600,
+                fontSize: 14,
+                fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '0 16px'
+              }}
+            >
+              Edit Station
+            </Button>
+            <Button
+              danger
+              icon={<FontAwesomeIcon icon={faTrashAlt} style={{ fontSize: '14px' }} />}
+              onClick={() => {
+                if (chargerData.length > 0) {
+                  setIsDeleteModalOpen(true);
+                } else {
+                  Modal.confirm({
+                    title: 'Delete Station',
+                    content: 'Are you sure you want to delete this station? This action cannot be undone.',
+                    okText: 'Delete',
+                    okType: 'danger',
+                    cancelText: 'Cancel',
+                    onOk() {
+                      message.success('Station deleted successfully');
+                      navigate('/charging-stations');
+                    },
+                  });
                 }
-              });
-            }}
-            style={{
-              backgroundColor: '#E23151',
-              borderColor: '#E23151',
-              color: '#fff',
-              height: 40,
-              borderRadius: 6,
-              fontWeight: 600,
-              fontSize: 14,
-              fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif",
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '0 16px'
-            }}
-          >
-            Edit Station
-          </Button>
+              }}
+              style={{
+                height: 40,
+                borderRadius: 6,
+                fontWeight: 600,
+                fontSize: 14,
+                fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '0 16px'
+              }}
+            >
+              Delete Station
+            </Button>
+          </Space>
         </div>
       </div>
 
       <div className="page-content">
         {/* Station Details and Map Cards */}
-        <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-          <Col xs={24} lg={12}>
-            <Card 
-              title="Station Details" 
+        <Row gutter={[16, 16]} style={{ marginBottom: 16, display: 'flex' }}>
+          <Col xs={24} lg={12} style={{ display: 'flex' }}>
+            <Card
+              title="Station Details"
               size="small"
-              style={{ height: '220px' }}
-              bodyStyle={{ padding: '12px' }}
+              bodyStyle={{ padding: '12px', display: 'flex', flexDirection: 'column' }}
+              style={{ width: '100%', display: 'flex', flexDirection: 'column' }}
             >
-              <Descriptions column={2} size="small" labelStyle={{ fontSize: '12px' }} contentStyle={{ fontSize: '12px' }}>
-                <Descriptions.Item label="Station Name" span={2}>
-                  <strong style={{ fontSize: '13px' }}>{stationDetails.name}</strong>
-                </Descriptions.Item>
-                <Descriptions.Item label="Address" span={2}>
-                  <Space size={4}>
-                    <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '12px' }} />
-                    <span style={{ fontSize: '12px' }}>{stationDetails.address}</span>
-                  </Space>
-                </Descriptions.Item>
-                <Descriptions.Item label="Contact" span={2}>
-                  <Space size={16} wrap>
-                    <Space size={4}>
-                      <span style={{ fontSize: '12px' }}>{stationDetails.contactPerson}</span>
-                    </Space>
-                    <Space size={4}>
-                      <FontAwesomeIcon icon={faPhone} style={{ fontSize: '12px' }} />
-                      <span style={{ fontSize: '12px' }}>{stationDetails.phone}</span>
-                    </Space>
-                    <Space size={4}>
-                      <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '12px' }} />
-                      <span style={{ fontSize: '12px' }}>{stationDetails.email}</span>
-                    </Space>
-                  </Space>
-                </Descriptions.Item>
-                <Descriptions.Item label="Created On">
-                  <span style={{ fontSize: '12px' }}>{dayjs(stationDetails.createdOn).format('DD MMM YYYY')}</span>
-                </Descriptions.Item>
-                <Descriptions.Item label="Business Unit">
-                  <span style={{ fontSize: '12px' }}>{stationDetails.businessUnit}</span>
-                </Descriptions.Item>
-                <Descriptions.Item label="Landmark">
-                  <span style={{ fontSize: '12px' }}>{stationDetails.landmark}</span>
-                </Descriptions.Item>
-                <Descriptions.Item label="Hierarchy Level">
-                  <span style={{ fontSize: '12px' }}>{stationDetails.hierarchyLevel}</span>
-                </Descriptions.Item>
-                <Descriptions.Item label="Total Chargers" span={2}>
-                  <span style={{ fontSize: '12px' }}>{stationDetails.totalChargers}</span>
-                </Descriptions.Item>
-              </Descriptions>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
+                {/* Contact Information Section */}
+                <div style={{ paddingTop: '0px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Contact Information
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Contact Person:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.contactPerson}</span>
+                    </div>
+                    <div style={{ color: '#262626' }}>
+                      <Space size={4}>
+                        <FontAwesomeIcon icon={faPhone} style={{ fontSize: '11px', color: '#666' }} />
+                        <span>{stationDetails.phone}</span>
+                      </Space>
+                    </div>
+                    <div style={{ color: '#262626' }}>
+                      <Space size={4}>
+                        <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '11px', color: '#666' }} />
+                        <span>{stationDetails.email}</span>
+                      </Space>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Station Information Section */}
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Station Information
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Total Chargers:</span>
+                      <span style={{ marginLeft: '4px', fontWeight: 500, color: '#262626' }}>{stationDetails.totalChargers}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Site Capacity:</span>
+                      <span style={{ marginLeft: '4px', fontWeight: 500, color: '#262626' }}>{stationDetails.siteCapacity}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Operational Since:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetails.operationalSince).format('D MMM YYYY')}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Created On:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetails.createdOn).format('D MMM YYYY')}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Business Unit:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.businessUnit}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Other Details Section */}
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Other Details
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Codice Operation:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.codiceOperation}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Landlord Type:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.landlordType}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>PNRR:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.pnrr}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Landlord:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.landlord}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Contatto Landlord:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.contattoLandlord}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Mail Landlord:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.mailLandlord}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </Card>
           </Col>
-          <Col xs={24} lg={12}>
-            <Card 
-              title="Location" 
+          <Col xs={24} lg={12} style={{ display: 'flex' }}>
+            <Card
+              title="Location"
               size="small"
-              style={{ height: '220px' }}
-              bodyStyle={{ padding: '12px' }}
+              bodyStyle={{ padding: '12px', display: 'flex', flexDirection: 'column', flex: 1 }}
+              style={{ width: '100%', display: 'flex', flexDirection: 'column' }}
             >
-              <div style={{ height: '120px', width: '100%' }}>
-                <iframe
-                  title="Charging station location map"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0, borderRadius: '4px' }}
-                  src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${mapCenter[0]},${mapCenter[1]}&zoom=15`}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {/* Map Section */}
+                <div style={{ height: '120px', width: '100%' }}>
+                  <iframe
+                    title="Charging station location map"
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0, borderRadius: '4px' }}
+                    src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${mapCenter[0]},${mapCenter[1]}&zoom=15`}
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
+
+                {/* Location Details Section */}
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Location Details
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px' }}>
+                    <div style={{ color: '#262626' }}>
+                      <Space size={4}>
+                        <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '11px', color: '#666' }} />
+                        <span>{stationDetails.address}</span>
+                      </Space>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', fontSize: '12px' }}>
+                      {stationDetails.landmark && (
+                        <div style={{ color: '#262626' }}>
+                          <span style={{ color: '#8c8c8c' }}>Landmark:</span>
+                          <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.landmark}</span>
+                        </div>
+                      )}
+                      {stationDetails.hierarchyLevel && (
+                        <div style={{ color: '#262626' }}>
+                          <span style={{ color: '#8c8c8c' }}>Hierarchy Level:</span>
+                          <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.hierarchyLevel}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </div>
             </Card>
           </Col>
@@ -976,27 +1112,27 @@ function ChargingStationDetail() {
                       allowClear
                     />
                   </div>
-                <Table
-                  columns={columns}
+                  <Table
+                    columns={columns}
                     dataSource={filteredChargerData}
-                  rowKey="key"
-                  pagination={{
-                    pageSize: 20,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    style: { padding: '16px 24px 16px 0' },
-                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                  }}
-                  scroll={{ x: 'max-content' }}
-                  style={{ borderRadius: 4, overflow: 'hidden' }}
-                  locale={{
-                    emptyText: (
-                      <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
-                        No charger data found
-                      </div>
-                    )
-                  }}
-                />
+                    rowKey="key"
+                    pagination={{
+                      pageSize: 20,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      style: { padding: '16px 24px 16px 0' },
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    style={{ borderRadius: 4, overflow: 'hidden' }}
+                    locale={{
+                      emptyText: (
+                        <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                          No charger data found
+                        </div>
+                      )
+                    }}
+                  />
                 </div>
               )
             },
@@ -1006,8 +1142,8 @@ function ChargingStationDetail() {
               children: (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-                    <Button 
-                      type="primary" 
+                    <Button
+                      type="primary"
                       icon={<FontAwesomeIcon icon={faPlus} />}
                       onClick={handleAssignSpare}
                       style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
@@ -1063,12 +1199,12 @@ function ChargingStationDetail() {
             {(() => {
               // Shared spare parts data with stock and minimum quantity information
               const spareData = {
-                'SP001-01': { partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 15, minimumQuantity: 10, location: 'A-12-3', batch: 'B-2024-01' },
-                'SP001-02': { partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 12, minimumQuantity: 10, location: 'A-12-4', batch: 'B-2024-01' },
-                'SP002-01': { partName: 'AC Wallbox Controller', category: 'Controllers', supplier: 'Siemens', currentStock: 8, minimumQuantity: 10, location: 'B-03-7', batch: 'B-2024-02' },
-                'SP003-01': { partName: 'Power Module 50kW', category: 'Power Modules', supplier: 'Delta', currentStock: 4, minimumQuantity: 5, location: 'C-09-2', batch: 'B-2024-03' },
-                'SP004-01': { partName: 'Communication Board', category: 'Communication', supplier: 'Phoenix Contact', currentStock: 6, minimumQuantity: 8, location: 'D-05-1', batch: 'B-2024-04' },
-                'SP005-01': { partName: 'Display Screen 7"', category: 'Display Components', supplier: 'TechCorp', currentStock: 9, minimumQuantity: 10, location: 'E-08-4', batch: 'B-2024-05' }
+                'SP001-01': { partName: 'DC Connector Type 2', category: 'Connectors', partner: 'ABB Ltd', currentStock: 15, minimumQuantity: 10, location: 'A-12-3', batch: 'B-2024-01' },
+                'SP001-02': { partName: 'DC Connector Type 2', category: 'Connectors', partner: 'ABB Ltd', currentStock: 12, minimumQuantity: 10, location: 'A-12-4', batch: 'B-2024-01' },
+                'SP002-01': { partName: 'AC Wallbox Controller', category: 'Controllers', partner: 'Siemens', currentStock: 8, minimumQuantity: 10, location: 'B-03-7', batch: 'B-2024-02' },
+                'SP003-01': { partName: 'Power Module 50kW', category: 'Power Modules', partner: 'Delta', currentStock: 4, minimumQuantity: 5, location: 'C-09-2', batch: 'B-2024-03' },
+                'SP004-01': { partName: 'Communication Board', category: 'Communication', partner: 'Phoenix Contact', currentStock: 6, minimumQuantity: 8, location: 'D-05-1', batch: 'B-2024-04' },
+                'SP005-01': { partName: 'Display Screen 7"', category: 'Display Components', partner: 'TechCorp', currentStock: 9, minimumQuantity: 10, location: 'E-08-4', batch: 'B-2024-05' }
               };
 
               // Spare parts data for stock validation
@@ -1084,9 +1220,9 @@ function ChargingStationDetail() {
               // Check for low stock parts
               const lowStockParts = selectedPartNumbers && selectedPartNumbers.length > 0
                 ? selectedPartNumbers.filter((partNumber: string) => {
-                    const spare = validationSpareData[partNumber];
-                    return spare && spare.currentStock <= spare.minimumQuantity;
-                  })
+                  const spare = validationSpareData[partNumber];
+                  return spare && spare.currentStock <= spare.minimumQuantity;
+                })
                 : [];
 
               return (
@@ -1139,7 +1275,7 @@ function ChargingStationDetail() {
                           </div>
                           <div style={{ fontSize: 12, color: '#333' }}>{spare.partName}</div>
                           <div style={{ fontSize: 11, color: '#777' }}>
-                            {spare.category} • {spare.supplier} • Loc {spare.location} • Batch {spare.batch}
+                            {spare.category} • {spare.partner} • Loc {spare.location} • Batch {spare.batch}
                           </div>
                         </div>
                       );
@@ -1173,7 +1309,7 @@ function ChargingStationDetail() {
               <DatePicker
                 style={{ width: '100%' }}
                 placeholder="Select date of assigning"
-                format="DD MMM YYYY"
+                format="D MMM YYYY"
               />
             </Form.Item>
 
@@ -1209,8 +1345,8 @@ function ChargingStationDetail() {
               }}>
                 Cancel
               </Button>
-              <Button 
-                type="primary" 
+              <Button
+                type="primary"
                 htmlType="submit"
                 style={{
                   backgroundColor: '#E23151',
@@ -1326,8 +1462,8 @@ function ChargingStationDetail() {
               }}>
                 Cancel
               </Button>
-              <Button 
-                type="primary" 
+              <Button
+                type="primary"
                 htmlType="submit"
                 style={{
                   backgroundColor: '#E23151',
@@ -1335,6 +1471,120 @@ function ChargingStationDetail() {
                 }}
               >
                 Unassign Part
+              </Button>
+            </div>
+          </Form>
+        </Modal>
+
+        {/* Delete Station Modal */}
+        <Modal
+          title="Delete Station"
+          open={isDeleteModalOpen}
+          onCancel={() => {
+            setIsDeleteModalOpen(false);
+            deleteForm.resetFields();
+          }}
+          footer={null}
+          width={600}
+          destroyOnClose
+        >
+          <div style={{ marginBottom: 20 }}>
+            <p style={{ color: '#666', fontSize: 14 }}>
+              This station has <strong>{chargerData.length}</strong> active/assigned chargers.
+              Before deleting the station, you must either move them to a warehouse or transfer them to another station.
+            </p>
+          </div>
+
+          <Form
+            form={deleteForm}
+            layout="vertical"
+            onFinish={(values) => {
+              console.log('Delete station with action:', values);
+              let actionText = '';
+              if (values.deleteType === 'warehouse') actionText = 'moved to warehouse';
+              else if (values.deleteType === 'transfer') actionText = 'transferred';
+              else actionText = 'unassigned';
+
+              message.success(`Station deleted and chargers ${actionText}`);
+              setIsDeleteModalOpen(false);
+              navigate('/charging-stations');
+            }}
+          >
+            <Form.Item
+              name="deleteType"
+              label="What would you like to do with the chargers?"
+              rules={[{ required: true, message: 'Please select an option' }]}
+            >
+              <Select
+                placeholder="Select action"
+                options={[
+                  { value: 'warehouse', label: 'Move all chargers to warehouse' },
+                  { value: 'transfer', label: 'Transfer all chargers to another station' },
+                  { value: 'delete_all', label: 'Delete station and unassign all chargers' }
+                ]}
+              />
+            </Form.Item>
+
+            {deleteType === 'warehouse' && (
+              <Form.Item
+                name="warehouseLocation"
+                label="Select Warehouse"
+                rules={[{ required: true, message: 'Please select a warehouse' }]}
+              >
+                <Select
+                  placeholder="Select warehouse"
+                  options={[
+                    { value: 'main', label: 'Main Warehouse' },
+                    { value: 'regional', label: 'Regional Distribution Center' },
+                    { value: 'service', label: 'Service Hub' }
+                  ]}
+                />
+              </Form.Item>
+            )}
+
+            {deleteType === 'transfer' && (
+              <Form.Item
+                name="targetStation"
+                label="Select Target Station"
+                rules={[{ required: true, message: 'Please select a target station' }]}
+              >
+                <Select
+                  placeholder="Select target station"
+                  showSearch
+                  optionFilterProp="label"
+                  options={[
+                    { value: 'st-002', label: 'Airport Station' },
+                    { value: 'st-003', label: 'Business Park Station' },
+                    { value: 'st-004', label: 'Downtown Station' },
+                    { value: 'st-005', label: 'Westside Station' }
+                  ]}
+                />
+              </Form.Item>
+            )}
+
+            <div style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '12px',
+              marginTop: '24px',
+              paddingTop: '16px',
+              borderTop: '1px solid #f0f0f0'
+            }}>
+              <Button onClick={() => {
+                setIsDeleteModalOpen(false);
+                deleteForm.resetFields();
+              }}>
+                Cancel
+              </Button>
+              <Button
+                type="primary"
+                htmlType="submit"
+                danger
+                style={{
+                  fontWeight: 600
+                }}
+              >
+                Confirm Delete & {deleteType === 'transfer' ? 'Transfer' : deleteType === 'warehouse' ? 'Move' : 'Unassign'}
               </Button>
             </div>
           </Form>

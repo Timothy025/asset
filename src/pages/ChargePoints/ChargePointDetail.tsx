@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Typography,
@@ -13,24 +13,20 @@ import {
   Descriptions,
   Tabs,
   Progress,
-  Timeline,
   Statistic,
-  Badge,
-  Tooltip,
   Modal,
   Form,
-  Input,
   Select,
   DatePicker,
   message
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faGear, faTriangleExclamation, faCircleCheck, faClock, faCircleInfo, faEdit, faRotateRight, faDownload, faBell } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faMapMarkerAlt, faTriangleExclamation, faEdit, faRotateRight, faDownload } from '@fortawesome/free-solid-svg-icons';
 // Google Maps API integration
 import './ChargePointDetail.css';
 import dayjs from 'dayjs';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 const { TabPane } = Tabs;
 
 // Google Maps API configuration
@@ -210,7 +206,7 @@ function ChargePointDetail() {
     };
     
     fetchAddress();
-  }, []);
+  }, [chargePointData.location.coordinates]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -291,7 +287,7 @@ function ChargePointDetail() {
       title: 'Date',
       dataIndex: 'date',
       key: 'date',
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
       sorter: (a: any, b: any) => dayjs(a.date).unix() - dayjs(b.date).unix(),
     },
     {
@@ -343,7 +339,7 @@ function ChargePointDetail() {
       title: 'Timestamp',
       dataIndex: 'timestamp',
       key: 'timestamp',
-      render: (timestamp: string) => dayjs(timestamp).format('DD MMM YYYY HH:mm'),
+      render: (timestamp: string) => dayjs(timestamp).format('D MMM YYYY HH:mm'),
       sorter: (a: any, b: any) => dayjs(a.timestamp).unix() - dayjs(b.timestamp).unix(),
     },
     {
@@ -500,6 +496,7 @@ function ChargePointDetail() {
                     <iframe
                       width="100%"
                       height="100%"
+                      title="Google Maps Embed"
                       style={{ border: 0, borderRadius: '4px' }}
                       src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${chargePointData.location.coordinates[0]},${chargePointData.location.coordinates[1]}&zoom=15`}
                       allowFullScreen
@@ -585,19 +582,19 @@ function ChargePointDetail() {
                     <div>
                       <Text strong style={{ fontSize: '11px' }}>Last Maintenance:</Text>
                       <Text style={{ marginLeft: 8, fontSize: '12px' }}>
-                        {dayjs(chargePointData.lastMaintenance).format('DD MMM YYYY')}
+                        {dayjs(chargePointData.lastMaintenance).format('D MMM YYYY')}
                       </Text>
                     </div>
                     <div>
                       <Text strong style={{ fontSize: '11px' }}>Next Maintenance:</Text>
                       <Text style={{ marginLeft: 8, fontSize: '12px' }}>
-                        {dayjs(chargePointData.nextMaintenance).format('DD MMM YYYY')}
+                        {dayjs(chargePointData.nextMaintenance).format('D MMM YYYY')}
                       </Text>
                     </div>
                     <div>
                       <Text strong style={{ fontSize: '11px' }}>Warranty Expiry:</Text>
                       <Text style={{ marginLeft: 8, fontSize: '12px' }}>
-                        {dayjs(chargePointData.warrantyExpiry).format('DD MMM YYYY')}
+                        {dayjs(chargePointData.warrantyExpiry).format('D MMM YYYY')}
                       </Text>
                     </div>
                   </Space>

@@ -1,37 +1,644 @@
-import React, { useState } from 'react';
-import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
-  DragOverlay,
-  DragStartEvent
-} from '@dnd-kit/core';
+import React, { useState, useMemo } from 'react';
 import dayjs from 'dayjs';
 import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy
-} from '@dnd-kit/sortable';
-import {
-  useSortable
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col, Modal } from 'antd';
+  Typography,
+  Button,
+  Input,
+  message,
+  Select,
+  DatePicker,
+  Modal,
+  Tooltip,
+  Popconfirm,
+  Tag,
+  Avatar,
+  List,
+  Divider,
+  Card
+} from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilter, faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { PlusOutlined } from '@ant-design/icons';
-import { Task, ProjectStage } from '../ProjectDetail';
+import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { colors } from '../../../styles/theme';
 import ChecklistModal from '../../../components/ChecklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
-import { mockChecklists, Checklist } from '../data/mockData';
+import { mockChecklists, Checklist, ChecklistItem } from '../data/mockData';
+import { analyzeDependencyImpact, analyzeProjectDateImpact, ProjectDateImpact, DependencyImpact } from '../../../utils/dependencyUtils';
+import DateChangeConfirmationModal from '../../../components/DateChangeConfirmationModal/DateChangeConfirmationModal';
 
 const { Text } = Typography;
+
+// Sample checklist items (mixed types) used so modals are not empty
+const DEFAULT_KANBAN_CHECKLIST_ITEMS: Omit<ChecklistItem, 'id'>[] = [
+  { type: 'string', label: 'Title / Name', value: '', required: true, placeholder: 'Enter name' },
+  { type: 'textarea', label: 'Description', value: '', required: false, placeholder: 'Add description' },
+  { type: 'number', label: 'Quantity / Count', value: undefined, required: false, placeholder: 'Enter number' },
+  { type: 'date', label: 'Target Date', value: undefined, required: false },
+  { type: 'select', label: 'Status', value: 'Not started', required: true, options: ['Not started', 'In progress', 'Done', 'Blocked'] },
+  { type: 'select', label: 'Priority', value: 'Medium', required: false, options: ['Low', 'Medium', 'High', 'Urgent'] },
+  { type: 'string', label: 'Assignee', value: '', required: false, placeholder: 'Assign to' },
+  { type: 'document', label: 'Attachment', required: false, description: 'Upload supporting document' },
+];
+
+function getChecklistItemsForTask(taskId: string): ChecklistItem[] {
+  return DEFAULT_KANBAN_CHECKLIST_ITEMS.map((item, index) => ({
+    ...item,
+    id: `${taskId}-item-${index + 1}`,
+  }));
+}
+
+// Mock tasks data for all 9 stages
+export const mockKanbanTasks: Task[] = [
+  // Technical Site Survey Stage
+  {
+    id: 'task-kanban-001',
+    title: 'Site Survey - Location Assessment',
+    description: 'Conduct comprehensive site survey for all 50 charging station locations',
+    stage: 'technical-site-survey',
+    completed: true,
+    dueDate: '2024-02-15',
+    assignee: 'Sarah Johnson',
+    priority: 'high',
+    tags: ['survey', 'assessment'],
+    estimatedHours: 40,
+    actualHours: 38,
+    workgroup: 'Site Survey Team',
+    createdAt: '2024-01-15',
+    updatedAt: '2024-02-15'
+  },
+  {
+    id: 'task-kanban-002',
+    title: 'Electrical Infrastructure Review',
+    description: 'Review existing electrical infrastructure at each site',
+    stage: 'technical-site-survey',
+    completed: true,
+    dueDate: '2024-02-20',
+    assignee: 'Mike Chen',
+    priority: 'urgent',
+    tags: ['electrical', 'infrastructure'],
+    estimatedHours: 32,
+    actualHours: 35,
+    workgroup: 'Technical Team',
+    createdAt: '2024-01-20',
+    updatedAt: '2024-02-20'
+  },
+  {
+    id: 'task-kanban-003',
+    title: 'Site Accessibility Analysis',
+    description: 'Analyze accessibility and parking layout for each location',
+    stage: 'technical-site-survey',
+    completed: false,
+    dueDate: '2024-02-28',
+    assignee: 'Alex Rodriguez',
+    priority: 'medium',
+    tags: ['accessibility', 'layout'],
+    estimatedHours: 24,
+    actualHours: 15,
+    workgroup: 'Planning Team',
+    createdAt: '2024-01-25',
+    updatedAt: '2024-02-10'
+  },
+
+  // Preliminary Quotation Stage
+  {
+    id: 'task-kanban-004',
+    title: 'Initial Cost Estimation',
+    description: 'Prepare preliminary cost estimates for all sites',
+    stage: 'preliminary-quotation',
+    completed: true,
+    dueDate: '2024-03-15',
+    assignee: 'Emily Davis',
+    priority: 'high',
+    tags: ['cost', 'estimation'],
+    estimatedHours: 48,
+    actualHours: 45,
+    workgroup: 'Finance Team',
+    createdAt: '2024-03-01',
+    updatedAt: '2024-03-15'
+  },
+  {
+    id: 'task-kanban-005',
+    title: 'Equipment Specification Review',
+    description: 'Review and finalize equipment specifications for quotation',
+    stage: 'preliminary-quotation',
+    completed: false,
+    dueDate: '2024-03-31',
+    assignee: 'David Kim',
+    priority: 'medium',
+    tags: ['equipment', 'specifications'],
+    estimatedHours: 32,
+    actualHours: 20,
+    workgroup: 'Technical Team',
+    createdAt: '2024-03-10',
+    updatedAt: '2024-03-20'
+  },
+
+  // Executive Design Stage
+  {
+    id: 'task-kanban-006',
+    title: 'System Architecture Design',
+    description: 'Design overall system architecture for charging network',
+    stage: 'executive-design',
+    completed: true,
+    dueDate: '2024-04-15',
+    assignee: 'Lisa Chen',
+    priority: 'urgent',
+    tags: ['architecture', 'design'],
+    estimatedHours: 60,
+    actualHours: 65,
+    workgroup: 'Design Team',
+    createdAt: '2024-04-01',
+    updatedAt: '2024-04-15'
+  },
+  {
+    id: 'task-kanban-007',
+    title: 'Network Integration Planning',
+    description: 'Plan network integration and connectivity requirements',
+    stage: 'executive-design',
+    completed: false,
+    dueDate: '2024-04-30',
+    assignee: 'John Smith',
+    priority: 'high',
+    tags: ['network', 'integration'],
+    estimatedHours: 40,
+    actualHours: 25,
+    workgroup: 'IT Team',
+    createdAt: '2024-04-10',
+    updatedAt: '2024-04-20'
+  },
+
+  // Quotation Stage
+  {
+    id: 'task-kanban-008',
+    title: 'Final Quotation Preparation',
+    description: 'Prepare final detailed quotation for client approval',
+    stage: 'quotation',
+    completed: true,
+    dueDate: '2024-05-10',
+    assignee: 'Sarah Johnson',
+    priority: 'urgent',
+    tags: ['quotation', 'client'],
+    estimatedHours: 32,
+    actualHours: 30,
+    workgroup: 'Sales Team',
+    createdAt: '2024-05-01',
+    updatedAt: '2024-05-10'
+  },
+  {
+    id: 'task-kanban-009',
+    title: 'Client Presentation Materials',
+    description: 'Prepare presentation materials for client review',
+    stage: 'quotation',
+    completed: false,
+    dueDate: '2024-05-15',
+    assignee: 'Mike Chen',
+    priority: 'medium',
+    tags: ['presentation', 'client'],
+    estimatedHours: 24,
+    actualHours: 12,
+    workgroup: 'Sales Team',
+    createdAt: '2024-05-05',
+    updatedAt: '2024-05-12'
+  },
+
+  // Permitting Stage
+  {
+    id: 'task-kanban-010',
+    title: 'Building Permits Application',
+    description: 'Submit building permits for all 50 charging station locations',
+    stage: 'permitting',
+    completed: true,
+    dueDate: '2024-06-15',
+    assignee: 'Emily Davis',
+    priority: 'urgent',
+    tags: ['permits', 'legal'],
+    estimatedHours: 60,
+    actualHours: 65,
+    workgroup: 'Legal & Permits',
+    createdAt: '2024-05-16',
+    updatedAt: '2024-06-15'
+  },
+  {
+    id: 'task-kanban-011',
+    title: 'Environmental Impact Assessment',
+    description: 'Complete environmental impact assessment for all sites',
+    stage: 'permitting',
+    completed: false,
+    dueDate: '2024-06-30',
+    assignee: 'Alex Rodriguez',
+    priority: 'high',
+    tags: ['environmental', 'assessment'],
+    estimatedHours: 48,
+    actualHours: 30,
+    workgroup: 'Environmental Team',
+    createdAt: '2024-05-20',
+    updatedAt: '2024-06-10'
+  },
+
+  // Installation Planning Stage
+  {
+    id: 'task-kanban-012',
+    title: 'Installation Schedule Development',
+    description: 'Create detailed installation schedule for all sites',
+    stage: 'installation-planning',
+    completed: true,
+    dueDate: '2024-08-15',
+    assignee: 'David Kim',
+    priority: 'high',
+    tags: ['scheduling', 'planning'],
+    estimatedHours: 40,
+    actualHours: 38,
+    workgroup: 'Project Management',
+    createdAt: '2024-07-01',
+    updatedAt: '2024-08-15'
+  },
+  {
+    id: 'task-kanban-013',
+    title: 'Contractor Selection',
+    description: 'Select and contract installation contractors',
+    stage: 'installation-planning',
+    completed: false,
+    dueDate: '2024-08-31',
+    assignee: 'Sarah Johnson',
+    priority: 'urgent',
+    tags: ['contractors', 'selection'],
+    estimatedHours: 48,
+    actualHours: 25,
+    workgroup: 'Procurement Team',
+    createdAt: '2024-07-15',
+    updatedAt: '2024-08-10'
+  },
+
+  // Installation Stage
+  {
+    id: 'task-kanban-014',
+    title: 'Site 1-10 Installation',
+    description: 'Install charging stations at sites 1-10',
+    stage: 'installation',
+    completed: true,
+    dueDate: '2024-09-30',
+    assignee: 'Contractor Team A, Contractor Team B',
+    priority: 'high',
+    tags: ['installation', 'sites-1-10'],
+    estimatedHours: 200,
+    actualHours: 210,
+    workgroup: 'Installation Team',
+    createdAt: '2024-09-01',
+    updatedAt: '2024-09-30'
+  },
+  {
+    id: 'task-kanban-015',
+    title: 'Site 11-20 Installation',
+    description: 'Install charging stations at sites 11-20',
+    stage: 'installation',
+    completed: false,
+    dueDate: '2024-10-31',
+    assignee: 'Contractor Team B',
+    priority: 'high',
+    tags: ['installation', 'sites-11-20'],
+    estimatedHours: 200,
+    actualHours: 120,
+    workgroup: 'Installation Team',
+    createdAt: '2024-09-15',
+    updatedAt: '2024-10-10'
+  },
+
+  // Grid Connection Waiting Stage
+  {
+    id: 'task-kanban-016',
+    title: 'Grid Connection Application',
+    description: 'Submit grid connection applications for all sites',
+    stage: 'grid-connection-waiting',
+    completed: true,
+    dueDate: '2024-11-15',
+    assignee: 'Emily Davis',
+    priority: 'urgent',
+    tags: ['grid', 'connection'],
+    estimatedHours: 40,
+    actualHours: 42,
+    workgroup: 'Utilities Team',
+    createdAt: '2024-11-01',
+    updatedAt: '2024-11-15'
+  },
+  {
+    id: 'task-kanban-017',
+    title: 'Grid Connection Approval Follow-up',
+    description: 'Follow up on grid connection approvals',
+    stage: 'grid-connection-waiting',
+    completed: false,
+    dueDate: '2024-11-30',
+    assignee: 'Alex Rodriguez',
+    priority: 'high',
+    tags: ['grid', 'approval'],
+    estimatedHours: 24,
+    actualHours: 10,
+    workgroup: 'Utilities Team',
+    createdAt: '2024-11-10',
+    updatedAt: '2024-11-20'
+  },
+
+  // Commissioning Stage
+  {
+    id: 'task-kanban-018',
+    title: 'System Testing & Commissioning',
+    description: 'Test and commission all charging stations',
+    stage: 'commissioning',
+    completed: true,
+    dueDate: '2024-12-15',
+    assignee: 'David Kim',
+    priority: 'urgent',
+    tags: ['testing', 'commissioning'],
+    estimatedHours: 80,
+    actualHours: 85,
+    workgroup: 'Technical Team',
+    createdAt: '2024-12-01',
+    updatedAt: '2024-12-15'
+  },
+  {
+    id: 'task-kanban-019',
+    title: 'Final Inspection & Handover',
+    description: 'Conduct final inspection and handover to client',
+    stage: 'commissioning',
+    completed: false,
+    dueDate: '2024-12-31',
+    assignee: 'Sarah Johnson',
+    priority: 'high',
+    tags: ['inspection', 'handover'],
+    estimatedHours: 48,
+    actualHours: 20,
+    workgroup: 'Project Management',
+    createdAt: '2024-12-10',
+    updatedAt: '2024-12-20'
+  },
+
+  // Additional tasks for Unassigned status (IDs ending in 0, 5, 10, 15, 20, etc.)
+  {
+    id: 'task-kanban-020',
+    title: 'Site Documentation Review',
+    description: 'Review and organize all site documentation',
+    stage: 'technical-site-survey',
+    completed: false,
+    dueDate: '2024-02-25',
+    priority: 'medium',
+    tags: ['documentation', 'review'],
+    estimatedHours: 16,
+    workgroup: 'Documentation Team',
+    createdAt: '2024-02-01',
+    updatedAt: '2024-02-10'
+  },
+  {
+    id: 'task-kanban-025',
+    title: 'Vendor Qualification Process',
+    description: 'Qualify vendors for equipment supply',
+    stage: 'preliminary-quotation',
+    completed: false,
+    dueDate: '2024-03-25',
+    priority: 'high',
+    tags: ['vendor', 'qualification'],
+    estimatedHours: 24,
+    workgroup: 'Procurement Team',
+    createdAt: '2024-03-05',
+    updatedAt: '2024-03-15'
+  },
+  {
+    id: 'task-kanban-030',
+    title: 'Safety Protocol Development',
+    description: 'Develop safety protocols for installation',
+    stage: 'installation-planning',
+    completed: false,
+    dueDate: '2024-08-20',
+    priority: 'urgent',
+    tags: ['safety', 'protocols'],
+    estimatedHours: 32,
+    workgroup: 'Safety Team',
+    createdAt: '2024-07-20',
+    updatedAt: '2024-08-05'
+  },
+
+  // Additional tasks for Assigned status (IDs ending in 1, 6, 11, 16, 21, etc.)
+  {
+    id: 'task-kanban-021',
+    title: 'Site Visit Coordination',
+    description: 'Coordinate site visits for all locations',
+    stage: 'technical-site-survey',
+    completed: false,
+    dueDate: '2024-02-18',
+    assignee: 'Mike Chen',
+    priority: 'high',
+    tags: ['coordination', 'site-visit'],
+    estimatedHours: 20,
+    workgroup: 'Coordination Team',
+    createdAt: '2024-02-05',
+    updatedAt: '2024-02-12'
+  },
+  {
+    id: 'task-kanban-026',
+    title: 'Cost Breakdown Analysis',
+    description: 'Prepare detailed cost breakdown for quotation',
+    stage: 'preliminary-quotation',
+    completed: false,
+    dueDate: '2024-03-28',
+    assignee: 'Emily Davis',
+    priority: 'medium',
+    tags: ['cost', 'analysis'],
+    estimatedHours: 28,
+    workgroup: 'Finance Team',
+    createdAt: '2024-03-08',
+    updatedAt: '2024-03-18'
+  },
+  {
+    id: 'task-kanban-031',
+    title: 'Material Procurement Planning',
+    description: 'Plan material procurement for installation',
+    stage: 'installation-planning',
+    completed: false,
+    dueDate: '2024-08-25',
+    assignee: 'David Kim',
+    priority: 'high',
+    tags: ['procurement', 'materials'],
+    estimatedHours: 36,
+    workgroup: 'Procurement Team',
+    createdAt: '2024-07-25',
+    updatedAt: '2024-08-10'
+  },
+  {
+    id: 'task-kanban-036',
+    title: 'Quality Assurance Setup',
+    description: 'Setup quality assurance processes',
+    stage: 'installation',
+    completed: false,
+    dueDate: '2024-10-15',
+    assignee: 'Lisa Chen',
+    priority: 'urgent',
+    tags: ['quality', 'assurance'],
+    estimatedHours: 40,
+    workgroup: 'QA Team',
+    createdAt: '2024-09-20',
+    updatedAt: '2024-10-05'
+  },
+
+  // Additional tasks for Working status (IDs ending in 2, 7, 12, 17, 22, etc.)
+  {
+    id: 'task-kanban-022',
+    title: 'Technical Specifications Draft',
+    description: 'Draft technical specifications document',
+    stage: 'executive-design',
+    completed: false,
+    dueDate: '2024-04-20',
+    assignee: 'John Smith',
+    priority: 'high',
+    tags: ['specifications', 'technical'],
+    estimatedHours: 32,
+    actualHours: 18,
+    workgroup: 'Technical Team',
+    createdAt: '2024-04-05',
+    updatedAt: '2024-04-15'
+  },
+  {
+    id: 'task-kanban-027',
+    title: 'Client Requirements Gathering',
+    description: 'Gather and document client requirements',
+    stage: 'quotation',
+    completed: false,
+    dueDate: '2024-05-12',
+    assignee: 'Sarah Johnson',
+    priority: 'medium',
+    tags: ['requirements', 'client'],
+    estimatedHours: 24,
+    actualHours: 12,
+    workgroup: 'Business Analysis',
+    createdAt: '2024-05-02',
+    updatedAt: '2024-05-08'
+  },
+  {
+    id: 'task-kanban-032',
+    title: 'Permit Status Tracking',
+    description: 'Track status of all permit applications',
+    stage: 'permitting',
+    completed: false,
+    dueDate: '2024-06-25',
+    assignee: 'Emily Davis',
+    priority: 'high',
+    tags: ['permits', 'tracking'],
+    estimatedHours: 20,
+    actualHours: 10,
+    workgroup: 'Legal & Permits',
+    createdAt: '2024-06-05',
+    updatedAt: '2024-06-15'
+  },
+  {
+    id: 'task-kanban-037',
+    title: 'Installation Progress Monitoring',
+    description: 'Monitor installation progress across all sites',
+    stage: 'installation',
+    completed: false,
+    dueDate: '2024-10-20',
+    assignee: 'David Kim',
+    priority: 'high',
+    tags: ['monitoring', 'progress'],
+    estimatedHours: 48,
+    actualHours: 25,
+    workgroup: 'Project Management',
+    createdAt: '2024-09-25',
+    updatedAt: '2024-10-10'
+  },
+
+  // Additional tasks for Under Review status (IDs ending in 3, 8, 13, 18, 23, etc.)
+  {
+    id: 'task-kanban-023',
+    title: 'Design Review & Approval',
+    description: 'Review and approve system design documents',
+    stage: 'executive-design',
+    completed: false,
+    dueDate: '2024-04-25',
+    assignee: 'Lisa Chen',
+    priority: 'urgent',
+    tags: ['review', 'approval'],
+    estimatedHours: 16,
+    workgroup: 'Design Team',
+    createdAt: '2024-04-10',
+    updatedAt: '2024-04-20'
+  },
+  {
+    id: 'task-kanban-028',
+    title: 'Quotation Review Meeting',
+    description: 'Conduct review meeting for quotation details',
+    stage: 'quotation',
+    completed: false,
+    dueDate: '2024-05-14',
+    assignee: 'Mike Chen',
+    priority: 'high',
+    tags: ['review', 'meeting'],
+    estimatedHours: 8,
+    workgroup: 'Sales Team',
+    createdAt: '2024-05-06',
+    updatedAt: '2024-05-11'
+  },
+  {
+    id: 'task-kanban-033',
+    title: 'Environmental Compliance Review',
+    description: 'Review environmental compliance documentation',
+    stage: 'permitting',
+    completed: false,
+    dueDate: '2024-06-28',
+    assignee: 'Alex Rodriguez',
+    priority: 'medium',
+    tags: ['environmental', 'compliance'],
+    estimatedHours: 24,
+    workgroup: 'Environmental Team',
+    createdAt: '2024-06-10',
+    updatedAt: '2024-06-20'
+  },
+  {
+    id: 'task-kanban-038',
+    title: 'Installation Quality Review',
+    description: 'Review installation quality at completed sites',
+    stage: 'installation',
+    completed: false,
+    dueDate: '2024-10-25',
+    assignee: 'Sarah Johnson',
+    priority: 'high',
+    tags: ['quality', 'review'],
+    estimatedHours: 32,
+    workgroup: 'QA Team',
+    createdAt: '2024-10-01',
+    updatedAt: '2024-10-15'
+  },
+  {
+    id: 'task-kanban-043',
+    title: 'Grid Connection Documentation Review',
+    description: 'Review grid connection documentation',
+    stage: 'grid-connection-waiting',
+    completed: false,
+    dueDate: '2024-11-25',
+    assignee: 'Emily Davis',
+    priority: 'medium',
+    tags: ['documentation', 'review'],
+    estimatedHours: 16,
+    workgroup: 'Utilities Team',
+    createdAt: '2024-11-15',
+    updatedAt: '2024-11-22'
+  }
+];
+
+// Mock checklist data for all stages (with sample items so modals are not empty)
+const KANBAN_TASK_IDS = [
+  'task-kanban-001', 'task-kanban-002', 'task-kanban-003',
+  'task-kanban-004', 'task-kanban-005', 'task-kanban-006', 'task-kanban-007',
+  'task-kanban-008', 'task-kanban-009', 'task-kanban-010', 'task-kanban-011',
+  'task-kanban-012', 'task-kanban-013', 'task-kanban-014', 'task-kanban-015',
+  'task-kanban-016', 'task-kanban-017', 'task-kanban-018', 'task-kanban-019',
+  'task-kanban-020', 'task-kanban-021', 'task-kanban-022', 'task-kanban-023',
+  'task-kanban-025', 'task-kanban-026', 'task-kanban-027', 'task-kanban-028',
+  'task-kanban-030', 'task-kanban-031', 'task-kanban-032', 'task-kanban-033',
+  'task-kanban-036', 'task-kanban-037', 'task-kanban-038', 'task-kanban-043',
+];
+
+export const mockKanbanChecklists: Checklist[] = KANBAN_TASK_IDS.map((taskId) => ({
+  taskId,
+  items: getChecklistItemsForTask(taskId),
+}));
 
 type TaskStatus = 'unassigned' | 'accepted' | 'working' | 'under-review' | 'completed';
 
@@ -43,11 +650,14 @@ interface KanbanViewProps {
   getStageColor: (stage: ProjectStage) => string;
   getPriorityColor: (priority: string) => string;
   onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
-  onTaskMove: (taskId: string, newStage: ProjectStage) => void;
+  onTaskMove: (taskId: string, newStage: ProjectStage, newStatus?: string) => void;
   expandAll?: boolean;
+  project?: ProjectDetailData;
+  onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
+  onTaskAdd?: (stage: ProjectStage, task: Partial<Task>) => void;
 }
 
-interface SortableTaskItemProps {
+interface KanbanTaskCardProps {
   task: Task;
   taskStatus: TaskStatus;
   getPriorityColor: (priority: string) => string;
@@ -58,41 +668,25 @@ interface SortableTaskItemProps {
   onAttachmentClick: (task: Task, e: React.MouseEvent) => void;
   onTaskSelection: (taskId: string, checked: boolean) => void;
   isSelected: boolean;
+  project?: ProjectDetailData;
 }
 
-const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected }) => {
+const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected, project }) => {
   const [isHovered, setIsHovered] = useState(false);
-  
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({ id: task.id });
 
   const formatDateRange = (startDate: string, endDate?: string) => {
     const start = dayjs(startDate);
-    const startFormatted = start.format('DD MMM YYYY');
-    
+    const startFormatted = start.format('D MMM YYYY');
+
     if (!endDate) {
       return startFormatted;
     }
-    
+
     const end = dayjs(endDate);
-    const endFormatted = end.format('DD MMM YYYY');
-    
+    const endFormatted = end.format('D MMM YYYY');
+
     return `${startFormatted} - ${endFormatted}`;
   };
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1
-  };
-
-
 
   const getStatusColor = (status: TaskStatus) => {
     switch (status) {
@@ -121,7 +715,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
   // Check if task is delayed (limit to 4-5 specific tasks)
   const isDelayed = (() => {
     if (task.completed) return false;
-    
+
     // Only mark specific task IDs as delayed (5 tasks)
     const delayedTaskIds = ['task-001', 'task-003', 'task-007', 'task-012', 'task-015', 'task-019', 'task-020'];
     return delayedTaskIds.includes(task.id);
@@ -139,25 +733,67 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
 
   // Check if task has attachments in checklist
   const hasAttachments = (taskId: string): boolean => {
-    const checklist = mockChecklists.find((cl: Checklist) => cl.taskId === taskId);
+    const checklist = mockKanbanChecklists.find((cl: Checklist) => cl.taskId === taskId)
+      || mockChecklists.find((cl: Checklist) => cl.taskId === taskId);
     if (!checklist) return false;
-    
-    return checklist.items.some((item: any) => 
+
+    return checklist.items.some((item: any) =>
       item.type === 'image' || item.type === 'video' || item.type === 'document'
     );
   };
 
+  // Get the milestone linked to this task/checklist
+  const getLinkedMilestone = (taskId: string, taskStage: ProjectStage): { id: string; name: string; index: number } | null => {
+    if (!project?.milestoneHistory) return null;
+
+    for (let index = 0; index < project.milestoneHistory.length; index++) {
+      const milestone = project.milestoneHistory[index];
+      // Check if milestone is linked to this task via linkedSubStageIds
+      if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(taskId)) {
+        return {
+          id: milestone.id,
+          name: milestone.name || milestone.condition,
+          index: index + 1
+        };
+      }
+      // Check if milestone is linked to this task's stage via linkedStageKeys
+      if (milestone.linkedStageKeys && milestone.linkedStageKeys.includes(taskStage)) {
+        return {
+          id: milestone.id,
+          name: milestone.name || milestone.condition,
+          index: index + 1
+        };
+      }
+    }
+
+    return null;
+  };
+
+  // Check if this checklist has a linked milestone
+  const linkedMilestone = getLinkedMilestone(task.id, task.stage);
+  const hasMilestone = linkedMilestone !== null;
+
+  const openChecklist = (e: React.MouseEvent | React.KeyboardEvent) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('button') || target.closest('[data-card-no-open]')) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    onCardClick(task);
+  };
+
   return (
     <div
-      ref={setNodeRef}
+      role="button"
+      tabIndex={0}
       style={{
-        ...style,
         width: '100%',
         minHeight: '48px',
         padding: '6px',
         background: isDelayed ? '#ffebee' : '#F6F6F6',
         borderRadius: '8px',
-
+        borderLeft: hasMilestone ? '3px solid #722ed1' : 'none',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-start',
@@ -165,16 +801,18 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
         gap: '3px',
         cursor: 'pointer',
         position: 'relative',
-        boxSizing: 'border-box'
+        boxSizing: 'border-box',
+        pointerEvents: 'auto'
       }}
-      onClick={(e) => {
-        e.stopPropagation();
-        onCardClick(task);
+      onClick={openChecklist}
+      onMouseDown={openChecklist}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          openChecklist(e);
+        }
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      {...attributes}
-      {...listeners}
     >
       {/* Hover Actions: Approve / Reject */}
       {taskStatus === 'under-review' && isHovered && (
@@ -224,42 +862,73 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
         alignItems: 'center',
         gap: '3px'
       }}>
-                  <div 
-            style={{
-              width: 16,
-              height: 16,
-              background: isSelected ? '#ff4d4f' : 'white',
-              borderRadius: 2,
-              border: `1px solid ${isSelected ? '#ff4d4f' : '#D9D9D9'}`,
-              cursor: 'pointer',
+        <div
+          data-card-no-open
+          style={{
+            width: 16,
+            height: 16,
+            background: isSelected ? '#ff4d4f' : 'white',
+            borderRadius: 2,
+            border: `1px solid ${isSelected ? '#ff4d4f' : '#D9D9D9'}`,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            position: 'relative'
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onTaskSelection(task.id, !isSelected);
+          }}
+        >
+          {isSelected && (
+            <div style={{
+              width: 8,
+              height: 8,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              position: 'relative'
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onTaskSelection(task.id, !isSelected);
-            }}
+              color: 'white',
+              fontSize: '8px',
+              fontWeight: 'bold'
+            }}>
+              ✓
+            </div>
+          )}
+        </div>
+        {/* Milestone Flag Icon - Only show for milestone checklists, before the title */}
+        {linkedMilestone && (
+          <Tooltip
+            title={`Milestone ${linkedMilestone.index}: ${linkedMilestone.name}`}
+            placement="top"
           >
-            {isSelected && (
-              <div style={{
-                width: 8,
-                height: 8,
+            <div
+              style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'white',
-                fontSize: '8px',
-                fontWeight: 'bold'
-              }}>
-                ✓
-              </div>
-            )}
-          </div>
+                cursor: 'pointer',
+                flexShrink: 0,
+                marginRight: '6px',
+                color: '#722ed1',
+                padding: '2px',
+                minWidth: '16px'
+              }}
+            >
+              <FontAwesomeIcon
+                icon={faFlag}
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 'bold',
+                  color: '#722ed1'
+                }}
+              />
+            </div>
+          </Tooltip>
+        )}
         <div style={{
           flex: '1 1 0',
-          color: 'black',
+          color: linkedMilestone ? '#722ed1' : 'black',
           fontSize: '12px',
           fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
           fontWeight: '700',
@@ -283,22 +952,23 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           maxWidth: '80px',
           marginLeft: '6px'
         }}>
-          {task.assignee ? 
-            (task.assignee.includes(',') ? 
+          {task.assignee ?
+            (task.assignee.includes(',') ?
               (() => {
                 const assignees = task.assignee!.split(',').map((a: string) => a.trim());
                 if (assignees.length > 1) {
                   return `${assignees[0]} +${assignees.length - 1}`;
                 }
                 return assignees[0];
-              })() : 
+              })() :
               task.assignee
-            ) : 
+            ) :
             'Unassigned'
           }
         </div>
         {hasAttachments(task.id) && (
           <div
+            data-card-no-open
             style={{
               width: 16,
               height: 16,
@@ -311,7 +981,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
               cursor: 'pointer',
               flexShrink: 0
             }}
-            onClick={(e) => onAttachmentClick(task, e)}
+            onClick={(e) => { e.stopPropagation(); onAttachmentClick(task, e); }}
           >
             <FontAwesomeIcon icon={faPaperclip}
               style={{
@@ -361,13 +1031,13 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           alignItems: 'center',
           gap: '4px'
         }}>
-                      {(() => {
-              // Generate deterministic progress for each task based on task ID
-              const taskIdNum = parseInt(task.id.split('-')[1] || '1');
-              const maxItems = (taskIdNum % 8) + 3; // Deterministic max between 3-10
-              const completedItems = taskIdNum % (maxItems + 1); // Deterministic completed 0 to max
-              const progressPercent = maxItems > 0 ? (completedItems / maxItems) * 100 : 0;
-            
+          {(() => {
+            // Generate deterministic progress for each task based on task ID
+            const taskIdNum = parseInt(task.id.split('-')[1] || '1');
+            const maxItems = (taskIdNum % 8) + 3; // Deterministic max between 3-10
+            const completedItems = taskIdNum % (maxItems + 1); // Deterministic completed 0 to max
+            const progressPercent = maxItems > 0 ? (completedItems / maxItems) * 100 : 0;
+
             return (
               <>
                 <div style={{
@@ -414,36 +1084,51 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   getStageColor,
   getPriorityColor,
   onTaskUpdate,
+  onProjectUpdate,
   onTaskMove,
-  expandAll
+  expandAll,
+  project,
+  onTaskAdd
 }) => {
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [localTasksByStage, setLocalTasksByStage] = useState(tasksByStage);
-
+  const [kanbanChecklists, setKanbanChecklists] = useState<Checklist[]>(() => mockKanbanChecklists);
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
-  
+
   // New modal state for Add Checklist
   const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
   const [checklistTitle, setChecklistTitle] = useState('');
   const [selectedStageForChecklist, setSelectedStageForChecklist] = useState<ProjectStage | null>(null);
-  
+
   // Worklist modal state
   const [isAddWorklistModalVisible, setIsAddWorklistModalVisible] = useState(false);
   const [worklistTitle, setWorklistTitle] = useState('');
   const [selectedStageForWorklist, setSelectedStageForWorklist] = useState<ProjectStage | null>(null);
   const [selectedWorklist, setSelectedWorklist] = useState<any>(null);
+  const [worklistDateRange, setWorklistDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
+  const [worklistDependency, setWorklistDependency] = useState<{
+    targetId: string | null;
+    type: 'FS' | 'SS' | 'FF' | 'SF';
+    delayType: 'lag' | 'lead';
+    lagDays: number;
+    duration: number;
+  }>({
+    targetId: null,
+    type: 'FS',
+    delayType: 'lag',
+    lagDays: 0,
+    duration: 0
+  });
 
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
+  const [addConfirmVisible, setAddConfirmVisible] = useState(false);
+  const [pendingAddImpacts, setPendingAddImpacts] = useState<{
+    dependencyImpacts: DependencyImpact[];
+    projectDateImpact: ProjectDateImpact;
+    newTask: Task;
+  } | null>(null);
 
   // Define status columns for the Kanban board
   const statusOrder = ['unassigned', 'accepted', 'working', 'under-review', 'completed'];
@@ -454,7 +1139,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     'under-review': 'Under Review',
     'completed': 'Completed'
   };
-  
+
   const statusColors: Record<string, string> = {
     'unassigned': '#666666',
     'accepted': '#52c41a',
@@ -465,11 +1150,16 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
   // Function to determine task status
   const getTaskStatus = (task: Task): string => {
+    // If task has a specific status assigned, use it
+    if ((task as any).status) return (task as any).status;
+
     if (task.completed) return 'completed';
-    
-    const taskId = parseInt(task.id.split('-')[1]);
-    
-    // Distribute tasks across different statuses based on ID
+    const parts = task.id.split('-');
+    const taskIdString = parts[parts.length - 1];
+    const taskId = parseInt(taskIdString);
+    if (isNaN(taskId)) return 'unassigned';
+
+    // Distribute older mock tasks across different statuses based on ID
     if (taskId % 5 === 0) return 'unassigned';
     if (taskId % 5 === 1) return 'accepted';
     if (taskId % 5 === 2) return 'working';
@@ -525,44 +1215,36 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     setExpandedStages(newExpanded);
   };
 
-  const handleDragStart = (event: DragStartEvent) => {
-    setActiveId(event.active.id as string);
-  };
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    setActiveId(null);
-
-    if (over && active.id !== over.id) {
-      const activeTask = tasks.find(task => task.id === active.id);
-      const overStatus = over.id as TaskStatus;
-      
-      if (activeTask) {
-        // Update task status based on the new status column
-        const newStage = getStageFromStatus(overStatus);
-        if (activeTask.stage !== newStage) {
-          onTaskMove(activeTask.id, newStage);
-        }
-      }
-    }
-  };
-
-  const getStageFromStatus = (status: TaskStatus): ProjectStage => {
-    switch (status) {
-      case 'unassigned': return 'executive-project';
-      case 'accepted': return 'permitting';
-      case 'working': return 'installation-planning';
-      case 'under-review': return 'in-installation';
-      case 'completed': return 'operational';
-      default: return 'executive-project';
-    }
-  };
-
   const handleCardClick = (task: Task) => {
-    const checklist = mockChecklists.find((cl: Checklist) => cl.taskId === task.id);
-    setSelectedTask(task);
-    setSelectedChecklist(checklist || null);
+    // Prefer in-memory checklists (so "Not applicable" etc. persist while session lasts), then fallback to mock lists
+    const checklist = kanbanChecklists.find((cl: Checklist) => cl.taskId === task.id)
+      || mockChecklists.find((cl: Checklist) => cl.taskId === task.id)
+      || { taskId: task.id, items: getChecklistItemsForTask(task.id) };
+
+    // Enrich task with dateRange from checklist or task itself
+    const enrichedTask = {
+      ...task,
+      dateRange: (checklist as any).dateRange || (task as any).dateRange || [
+        task.startDate ? dayjs(task.startDate) : null,
+        task.dueDate ? dayjs(task.dueDate) : null
+      ]
+    };
+
+    setSelectedTask(enrichedTask);
+    setSelectedChecklist(checklist);
     setIsChecklistModalVisible(true);
+  };
+
+  const handleMarkChecklistNotApplicable = (task: Task) => {
+    const currentStatus = getTaskStatus(task);
+
+    if (currentStatus !== 'unassigned') {
+      onTaskMove(task.id, task.stage, 'unassigned');
+    }
+
+    onTaskUpdate(task.id, { completed: false });
+    message.success('Checklist marked as Non Applicable and moved to Unassigned');
+    setIsChecklistModalVisible(false);
   };
 
   const handleAddChecklistClick = (stage: ProjectStage) => {
@@ -579,25 +1261,156 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
   const handleAddWorklistSubmit = () => {
     if (!worklistTitle.trim()) {
-      message.error('Please enter a worklist title');
+      message.error('Please enter a checklist title');
       return;
     }
-    
-    message.success(`Worklist "${worklistTitle}" created successfully!`);
-    setIsAddWorklistModalVisible(false);
-    setWorklistTitle('');
-    setSelectedStageForWorklist(null);
+
+    if (!worklistDateRange || !worklistDateRange[0] || !worklistDateRange[1]) {
+      message.error('Please select start and end dates');
+      return;
+    }
+
+    if (onTaskAdd && selectedStageForWorklist) {
+      const dependencies = worklistDependency.targetId ? [{
+        targetId: worklistDependency.targetId,
+        type: worklistDependency.type,
+        lag: worklistDependency.delayType === 'lag' ? worklistDependency.lagDays : -worklistDependency.lagDays
+      }] : [];
+
+      const newTask: Task = {
+        id: `task-new-${Date.now()}`,
+        title: worklistTitle,
+        description: '',
+        completed: false,
+        status: 'unassigned',
+        dateRange: worklistDateRange,
+        startDate: worklistDateRange[0].format('YYYY-MM-DD'),
+        dueDate: worklistDateRange[1].format('YYYY-MM-DD'),
+        dependencies
+      } as any;
+
+      // Analyze impacts
+      const checklistDates = (tasks || []).map(t => {
+        const start = (t as any).dateRange?.[0] || t.startDate;
+        const end = (t as any).dateRange?.[1] || t.dueDate;
+        return {
+          id: t.id,
+          startDate: dayjs(start).format('YYYY-MM-DD'),
+          endDate: dayjs(end).format('YYYY-MM-DD'),
+          dependencies: (t as any).dependencies || []
+        };
+      });
+
+      // Temporary titles map for analysis
+      const checklistTitles = new Map((tasks || []).map(t => [t.id, t.title]));
+      checklistTitles.set(newTask.id, newTask.title);
+
+      // Add the new task to the collection for analysis
+      checklistDates.push({
+        id: newTask.id,
+        startDate: newTask.startDate!,
+        endDate: newTask.dueDate!,
+        dependencies: newTask.dependencies as any[]
+      });
+
+      const dependencyImpacts = analyzeDependencyImpact(
+        newTask.id,
+        newTask.startDate!,
+        newTask.dueDate!,
+        checklistDates,
+        checklistTitles
+      ).filter(impact =>
+        !dayjs(impact.currentStartDate).isSame(dayjs(impact.revisedStartDate), 'day') ||
+        !dayjs(impact.currentEndDate).isSame(dayjs(impact.revisedEndDate), 'day')
+      );
+
+      let projectDateImpact: ProjectDateImpact | undefined;
+      if (project?.endDate) {
+        projectDateImpact = analyzeProjectDateImpact(
+          project.endDate,
+          newTask.id,
+          newTask.startDate!,
+          newTask.dueDate!,
+          checklistDates,
+          checklistTitles
+        );
+      }
+
+      const hasImpacts = dependencyImpacts.length > 0 || (projectDateImpact?.isAffected === true);
+
+      if (hasImpacts) {
+        setPendingAddImpacts({
+          dependencyImpacts,
+          projectDateImpact: projectDateImpact!,
+          newTask
+        });
+        setAddConfirmVisible(true);
+      } else {
+        performAddWorklist(newTask, projectDateImpact);
+      }
+    } else {
+      console.log('onTaskAdd not provided or no stage selected');
+    }
+  };
+
+  const performAddWorklist = (newTask: Task, projectDateImpact?: ProjectDateImpact) => {
+    if (onTaskAdd && selectedStageForWorklist) {
+      onTaskAdd(selectedStageForWorklist, newTask);
+
+      if (projectDateImpact?.isAffected && onProjectUpdate) {
+        onProjectUpdate({ endDate: projectDateImpact.revisedEndDate });
+      }
+
+      message.success(`Checklist "${newTask.title}" created successfully!`);
+
+      setIsAddWorklistModalVisible(false);
+      setWorklistTitle('');
+      setWorklistDateRange(null);
+      setWorklistDependency({
+        targetId: null,
+        type: 'FS',
+        delayType: 'lag',
+        lagDays: 0,
+        duration: 0
+      });
+      setSelectedStageForWorklist(null);
+    }
+  };
+
+  const handleAddConfirm = () => {
+    if (pendingAddImpacts) {
+      performAddWorklist(pendingAddImpacts.newTask, pendingAddImpacts.projectDateImpact);
+      setAddConfirmVisible(false);
+      setPendingAddImpacts(null);
+    }
+  };
+
+  const handleAddCancel = () => {
+    setAddConfirmVisible(false);
+    setPendingAddImpacts(null);
   };
 
   const handleAddWorklistCancel = () => {
     setIsAddWorklistModalVisible(false);
     setWorklistTitle('');
+    setWorklistDateRange(null);
+    setWorklistDependency({
+      targetId: null,
+      type: 'FS',
+      delayType: 'lag',
+      lagDays: 0,
+      duration: 0
+    });
     setSelectedStageForWorklist(null);
   };
 
   const handleWorklistSave = (worklist: Checklist) => {
-    // Here you would typically save the worklist to your backend
-    console.log('Saving worklist:', worklist);
+    setKanbanChecklists((prev) => {
+      const idx = prev.findIndex((cl) => cl.taskId === worklist.taskId);
+      const next = idx >= 0 ? [...prev.slice(0, idx), worklist, ...prev.slice(idx + 1)] : [...prev, worklist];
+      return next;
+    });
+    setSelectedChecklist(worklist);
   };
 
   const handleAttachmentClick = (task: Task, e: React.MouseEvent) => {
@@ -635,22 +1448,22 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         let newStage: ProjectStage;
         switch (newStatus) {
           case 'unassigned':
-            newStage = 'executive-project';
+            newStage = 'technical-site-survey';
             break;
           case 'accepted':
-            newStage = 'permitting';
+            newStage = 'preliminary-quotation';
             break;
           case 'working':
-            newStage = 'installation-planning';
+            newStage = 'executive-design';
             break;
           case 'under-review':
-            newStage = 'in-installation';
+            newStage = 'quotation';
             break;
           case 'completed':
-            newStage = 'operational';
+            newStage = 'commissioning';
             break;
           default:
-            newStage = 'executive-project';
+            newStage = 'technical-site-survey';
         }
         onTaskMove(taskId, newStage);
       }
@@ -687,7 +1500,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       size: '2.4 MB',
       uploadedBy: 'John Smith',
       uploadedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-                thumbnail: '/images/image_1.jpg'
+      thumbnail: '/images/image_1.jpg'
     },
     {
       id: '2',
@@ -715,20 +1528,18 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       size: '3.1 MB',
       uploadedBy: 'David Lee',
       uploadedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-                thumbnail: '/images/image_2.jpg'
+      thumbnail: '/images/image_2.jpg'
     }
   ];
-
-  const activeTask = activeId ? tasks.find(task => task.id === activeId) : null;
 
   return (
     <>
 
       {/* Expand All Button */}
-      <div style={{ 
-        marginBottom: '0px', 
+      <div style={{
+        marginBottom: '0px',
         marginTop: '4px',
-        display: 'flex', 
+        display: 'flex',
         justifyContent: 'flex-end'
       }}>
         <div
@@ -748,8 +1559,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
       {/* Bulk Action Links */}
       {selectedTasks.size > 0 && (
-        <div style={{ 
-          marginBottom: '8px', 
+        <div style={{
+          marginBottom: '8px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -824,14 +1635,9 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         </div>
       )}
 
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
-      >
+      <>
         {/* Status Headers - Always Visible */}
-        <div style={{ 
+        <div style={{
           display: 'grid',
           gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
           gap: '8px',
@@ -851,8 +1657,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                 paddingBottom: '8px'
               }}
             >
-              <Text strong style={{ 
-                fontSize: '14px', 
+              <Text strong style={{
+                fontSize: '14px',
                 color: '#666666',
                 textTransform: 'uppercase'
               }}>
@@ -862,8 +1668,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
           ))}
         </div>
 
-          {/* Stages Container */}
-        <div style={{ 
+        {/* Stages Container */}
+        <div style={{
           display: 'flex',
           flexDirection: 'column',
           gap: '0px'
@@ -888,113 +1694,177 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                   onClick={() => toggleStage(stage)}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
-                    <FontAwesomeIcon icon={faChevronDown} 
-                      style={{ 
-                        fontSize: '12px', 
+                    <FontAwesomeIcon icon={faChevronDown}
+                      style={{
+                        fontSize: '12px',
                         color: '#666',
                         transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
                         transition: 'transform 0.2s'
-                      }} 
+                      }}
                     />
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '2px', flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
                       <Text strong style={{ fontSize: '14px' }}>
-                      {stageLabels[stage]}
+                        {stageLabels[stage]}
                       </Text>
                       <Text type="secondary" style={{ fontSize: '12px' }}>
                         ({stageTasks.length} work items)
                       </Text>
-                      <div style={{ 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        gap: '8px',
-                        marginLeft: '4px',
-                        padding: '1px 4px',
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: '3px'
-                      }}>
-                        <FontAwesomeIcon icon={faCalendar} style={{ fontSize: '12px', color: '#8c8c8c' }} />
-                        <Text style={{ fontSize: '12px', color: '#666', fontWeight: '500' }}>
-                          {stage === 'executive-project' && 'Jan 15 - Feb 28'}
-                          {stage === 'permitting' && 'Mar 1 - May 15'}
-                          {stage === 'installation-planning' && 'May 16 - Aug 31'}
-                          {stage === 'in-installation' && 'Jul 1 - Nov 30'}
-                          {stage === 'operational' && 'Dec 1 - Dec 31'}
-                        </Text>
-                        {(() => {
-                          const completionPercentage = stageTasks.length > 0 ? Math.round((stageTasks.filter(task => task.completed).length / stageTasks.length) * 100) : 0;
-                          
-                          // Determine stage progress color based on completion and stage
-                          let progressColor = '#52c41a'; // Default green for ongoing
-                          if (completionPercentage === 100) {
-                            progressColor = '#1890ff'; // Blue for completed
-                          } else {
-                            // Check if stage is delayed based on current date and stage timeline
-                            const currentDate = new Date();
-                            let isDelayed = false;
-                            
-                            switch (stage) {
-                              case 'executive-project':
-                                isDelayed = currentDate > new Date('2024-02-28');
-                                break;
-                              case 'permitting':
-                                isDelayed = currentDate > new Date('2024-05-15');
-                                break;
-                              case 'installation-planning':
-                                isDelayed = currentDate > new Date('2024-08-31');
-                                break;
-                              case 'in-installation':
-                                isDelayed = currentDate > new Date('2024-11-30');
-                                break;
-                              case 'operational':
-                                isDelayed = currentDate > new Date('2024-12-31');
-                                break;
-                            }
-                            
-                            if (isDelayed) {
-                              progressColor = '#ff4d4f'; // Red for delay
-                            }
+                      {(() => {
+                        const completionPercentage = stageTasks.length > 0 ? Math.round((stageTasks.filter(task => task.completed).length / stageTasks.length) * 100) : 0;
+
+                        // Determine stage status and color - distribute across different statuses
+                        let stageStatus: 'in-progress' | 'completed' | 'delayed' = 'in-progress';
+                        let statusColor = '#52c41a'; // Green for in-progress
+                        let statusLabel = 'In Progress';
+                        let statusBgColor = '#f6ffed'; // Light green background
+                        let statusTextColor = '#52c41a'; // Dark green text
+                        let statusBorderColor = '#52c41a'; // Green border
+
+                        // Make commissioning stage always completed, or if completion is 100%
+                        if (completionPercentage === 100 || stage === 'commissioning') {
+                          stageStatus = 'completed';
+                          statusColor = '#1890ff'; // Blue for completed
+                          statusLabel = 'Completed';
+                          statusBgColor = '#e6f7ff'; // Light blue background
+                          statusTextColor = '#1890ff'; // Dark blue text
+                          statusBorderColor = '#1890ff'; // Blue border
+                        } else {
+                          // Check if stage is delayed based on current date and stage timeline
+                          // Distribute statuses: some delayed, some in progress
+                          const currentDate = new Date();
+                          let isDelayed = false;
+
+                          switch (stage) {
+                            case 'technical-site-survey':
+                              // Completed or delayed based on date
+                              isDelayed = currentDate > new Date('2024-02-28');
+                              break;
+                            case 'preliminary-quotation':
+                              // In progress (not delayed)
+                              isDelayed = false;
+                              break;
+                            case 'executive-design':
+                              // Delayed if past end date
+                              isDelayed = currentDate > new Date('2024-04-30');
+                              break;
+                            case 'quotation':
+                              // In progress (not delayed)
+                              isDelayed = false;
+                              break;
+                            case 'permitting':
+                              // Delayed if past end date
+                              isDelayed = currentDate > new Date('2024-06-30');
+                              break;
+                            case 'installation-planning':
+                              // Delayed if past end date
+                              isDelayed = currentDate > new Date('2024-08-31');
+                              break;
+                            case 'installation':
+                              // Delayed if past end date
+                              isDelayed = currentDate > new Date('2024-10-31');
+                              break;
+                            case 'grid-connection-waiting':
+                              // Delayed if past end date
+                              isDelayed = currentDate > new Date('2024-11-30');
+                              break;
+                            // 'commissioning' is handled above as completed, so it won't reach here
+                            default:
+                              isDelayed = false;
+                              break;
                           }
-                          
-                          return (
-                            <>
-                              <div style={{ 
-                                width: '60px', 
-                                height: '6px', 
-                                backgroundColor: '#f0f0f0', 
+
+                          if (isDelayed) {
+                            stageStatus = 'delayed';
+                            statusColor = '#ff4d4f'; // Red for delayed
+                            statusLabel = 'Delayed';
+                            statusBgColor = '#fff1f0'; // Light red background
+                            statusTextColor = '#ff4d4f'; // Dark red text
+                            statusBorderColor = '#ff4d4f'; // Red border
+                          } else {
+                            // In progress - keep green colors
+                            statusBgColor = '#f6ffed'; // Light green background
+                            statusTextColor = '#52c41a'; // Dark green text
+                            statusBorderColor = '#52c41a'; // Green border
+                          }
+                        }
+
+                        return (
+                          <>
+                            <div style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '8px',
+                              marginLeft: '4px',
+                              padding: '1px 4px',
+                              backgroundColor: '#f5f5f5',
+                              borderRadius: '3px'
+                            }}>
+                              <FontAwesomeIcon icon={faCalendar} style={{ fontSize: '12px', color: '#8c8c8c' }} />
+                              <Text style={{ fontSize: '12px', color: '#666', fontWeight: '500' }}>
+                                {stage === 'technical-site-survey' && 'Jan 15 - Feb 28'}
+                                {stage === 'preliminary-quotation' && 'Mar 1 - Mar 31'}
+                                {stage === 'executive-design' && 'Apr 1 - Apr 30'}
+                                {stage === 'quotation' && 'May 1 - May 15'}
+                                {stage === 'permitting' && 'May 16 - Jun 30'}
+                                {stage === 'installation-planning' && 'Jul 1 - Aug 31'}
+                                {stage === 'installation' && 'Sep 1 - Oct 31'}
+                                {stage === 'grid-connection-waiting' && 'Nov 1 - Nov 30'}
+                                {stage === 'commissioning' && 'Dec 1 - Dec 31'}
+                              </Text>
+                              {/* Progress bar with status color */}
+                              <div style={{
+                                width: '60px',
+                                height: '6px',
+                                backgroundColor: '#f0f0f0',
                                 borderRadius: '3px',
                                 overflow: 'hidden'
                               }}>
                                 <div style={{
                                   width: `${completionPercentage}%`,
                                   height: '100%',
-                                  backgroundColor: progressColor,
+                                  backgroundColor: statusColor,
                                   borderRadius: '3px',
                                   transition: 'width 0.3s ease'
                                 }} />
                               </div>
-                              <Text style={{ 
-                                fontSize: '12px', 
+                              <Text style={{
+                                fontSize: '12px',
                                 fontWeight: '600',
-                                color: progressColor,
+                                color: statusColor,
                                 minWidth: '35px'
                               }}>
                                 {completionPercentage}%
                               </Text>
-                            </>
-                          );
-                        })()}
-                      </div>
+                            </div>
+                            {/* Status Chip - moved after progress bar */}
+                            <Tag
+                              style={{
+                                margin: 0,
+                                fontSize: '11px',
+                                fontWeight: '500',
+                                padding: '2px 8px',
+                                borderRadius: '4px',
+                                backgroundColor: statusBgColor,
+                                color: statusTextColor,
+                                border: `1px solid ${statusBorderColor}`
+                              }}
+                            >
+                              {statusLabel}
+                            </Tag>
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>
 
                 {/* Expanded Work Items */}
                 {isExpanded && (
-                  <div style={{ 
+                  <div style={{
                     marginTop: '2px',
                     padding: '2px'
                   }}>
-                    <div style={{ 
+                    <div style={{
                       display: 'grid',
                       gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
                       gap: '8px',
@@ -1002,12 +1872,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                     }}>
                       {statusOrder.map((status) => {
                         const statusTasks = stageTasks.filter((task) => getTaskStatus(task) === status);
-                        
+
                         return (
                           <div
                             key={status}
                             style={{
-                              backgroundColor: 'white',
                               borderRadius: '3px',
                               padding: '4px',
                               minHeight: '280px',
@@ -1015,78 +1884,89 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                               flexDirection: 'column',
                               width: '100%',
                               minWidth: '0',
-                              border: '1px solid #f0f0f0'
+                              border: '1px solid #f0f0f0',
+                              backgroundColor: 'white'
                             }}
                           >
-
-
-                            <SortableContext items={statusTasks.map((task: Task) => task.id)} strategy={verticalListSortingStrategy}>
-                              <div style={{ flex: 1, overflowY: 'auto', maxHeight: '400px' }}>
-                                {statusTasks.length === 0 ? (
-                                  <div style={{
-                                    textAlign: 'center',
-                                    padding: '6px 4px',
-                                    color: '#8c8c8c',
-                                    fontSize: '11px',
-                                    border: '1px dashed #f0f0f0',
-                                    borderRadius: '3px',
-                                    height: '24px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center'
-                                  }}>
-                                    No tasks
-                                  </div>
-                                ) : (
-                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                    {statusTasks.map((task: Task) => (
-                                      <SortableTaskItem
-                                        key={task.id}
-                                        task={task}
-                                        taskStatus={getTaskStatus(task) as TaskStatus}
-                                        getPriorityColor={getPriorityColor}
-                                        onTaskUpdate={onTaskUpdate}
-                                        getStageColor={getStageColor}
-                                        stageLabels={stageLabels}
-                                        onCardClick={handleCardClick}
-                                        onAttachmentClick={handleAttachmentClick}
-                                        onTaskSelection={handleTaskSelection}
-                                        isSelected={selectedTasks.has(task.id)}
-                                      />
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            </SortableContext>
-                            
-                            {/* Add Checklist Button - Only at the bottom of each status column */}
-                            <div style={{ marginTop: '8px' }}>
-                              <Button
-                                type="text"
-                                size="small"
-                                icon={<PlusOutlined />}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleAddWorklistClick(stage as ProjectStage);
-                                }}
-                                style={{
-                                  color: '#666666',
-                                  fontSize: '10px',
+                            <div style={{ flex: 1, overflowY: 'auto', maxHeight: '400px' }}>
+                              {statusTasks.length === 0 ? (
+                                <div style={{
+                                  textAlign: 'center',
+                                  padding: '6px 4px',
+                                  color: '#8c8c8c',
+                                  fontSize: '11px',
+                                  border: '1px dashed #f0f0f0',
+                                  borderRadius: '3px',
                                   height: '24px',
-                                  padding: '0 8px',
                                   display: 'flex',
                                   alignItems: 'center',
-                                  gap: '4px',
-                                  border: '1px dashed #666666',
-                                  borderRadius: '4px',
-                                  backgroundColor: 'transparent',
-                                  width: '100%',
                                   justifyContent: 'center'
-                                }}
-                              >
-                                Add Checklist
-                              </Button>
+                                }}>
+                                  No tasks
+                                </div>
+                              ) : (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                  {statusTasks.map((task: Task) => (
+                                    <KanbanTaskCard
+                                      key={task.id}
+                                      task={task}
+                                      taskStatus={getTaskStatus(task) as TaskStatus}
+                                      getPriorityColor={getPriorityColor}
+                                      onTaskUpdate={onTaskUpdate}
+                                      getStageColor={getStageColor}
+                                      stageLabels={stageLabels}
+                                      onCardClick={handleCardClick}
+                                      onAttachmentClick={handleAttachmentClick}
+                                      onTaskSelection={handleTaskSelection}
+                                      isSelected={selectedTasks.has(task.id)}
+                                      project={project}
+                                    />
+                                  ))}
+                                </div>
+                              )}
                             </div>
+
+                            {/* Add Checklist Button - Only in unassigned status column */}
+                            {status === 'unassigned' && (
+                              <div style={{ marginTop: '8px' }}>
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  icon={<PlusOutlined />}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleAddWorklistClick(stage as ProjectStage);
+                                  }}
+                                  style={{
+                                    color: '#E23151',
+                                    fontSize: '11px',
+                                    height: '24px',
+                                    padding: '0 8px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    border: 'none',
+                                    borderRadius: '4px',
+                                    backgroundColor: 'rgba(226, 49, 81, 0.06)',
+                                    width: '100%',
+                                    justifyContent: 'center',
+                                    boxShadow: 'none',
+                                    fontWeight: 500,
+                                    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.backgroundColor = 'rgba(226, 49, 81, 0.12)';
+                                    e.currentTarget.style.transform = 'translateY(-1px)';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.backgroundColor = 'rgba(226, 49, 81, 0.06)';
+                                    e.currentTarget.style.transform = 'translateY(0)';
+                                  }}
+                                >
+                                  Add Checklist
+                                </Button>
+                              </div>
+                            )}
                           </div>
                         );
                       })}
@@ -1097,55 +1977,22 @@ const KanbanView: React.FC<KanbanViewProps> = ({
             );
           })}
         </div>
-
-        <DragOverlay>
-          {activeTask ? (
-            <Card
-              style={{
-                marginBottom: '12px',
-                borderRadius: '8px',
-                backgroundColor: '#F6F6F6',
-                border: 'none',
-              padding: '12px',
-              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-              transform: 'rotate(5deg)',
-              opacity: 0.8
-              }}
-            >
-              <div style={{ marginBottom: '8px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-                  <Text strong style={{ 
-                    fontSize: '12px', 
-                    color: '#262626'
-                  }}>
-                    {activeTask.title.toUpperCase()}
-                  </Text>
-                </div>
-                
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                  <Text style={{ 
-                    fontSize: '12px', 
-                    fontWeight: 500,
-                    color: '#595959'
-                  }}>
-                    {activeTask.assignee || 'Unassigned'}
-                    </Text>
-                </div>
-              </div>
-            </Card>
-          ) : null}
-        </DragOverlay>
-      </DndContext>
+      </>
 
       <ChecklistModal
         visible={isChecklistModalVisible}
         onClose={() => setIsChecklistModalVisible(false)}
         task={selectedTask}
-        checklist={selectedWorklist}
+        checklist={selectedChecklist}
         onSave={handleWorklistSave}
         onTaskUpdate={onTaskUpdate}
+        onMarkNotApplicable={handleMarkChecklistNotApplicable}
         reducedMargins={true}
-        hideSaveButton={true}
+        readOnly={false}
+        isCompletedState={false}
+        project={project}
+        allTasks={tasks}
+        onProjectUpdate={onProjectUpdate}
       />
 
       <AttachmentModal
@@ -1155,29 +2002,42 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         taskName={selectedTaskForAttachments?.title}
       />
 
-              {/* Add Checklist Modal */}
+      {pendingAddImpacts && (
+        <DateChangeConfirmationModal
+          visible={addConfirmVisible}
+          onConfirm={handleAddConfirm}
+          onCancel={handleAddCancel}
+          checklistTitle={pendingAddImpacts.newTask.title}
+          newStartDate={pendingAddImpacts.newTask.startDate!}
+          newEndDate={pendingAddImpacts.newTask.dueDate!}
+          dependencyImpacts={pendingAddImpacts.dependencyImpacts}
+          projectDateImpact={pendingAddImpacts.projectDateImpact}
+        />
+      )}
+
+      {/* Add Checklist Modal */}
       <Modal
-                  title="Add New Checklist"
+        title="Add New Checklist"
         open={isAddWorklistModalVisible}
         onCancel={handleAddWorklistCancel}
         footer={[
           <Button key="cancel" onClick={handleAddWorklistCancel}>
             Cancel
           </Button>,
-          <Button 
-            key="submit" 
-            type="primary" 
-            onClick={handleAddWorklistSubmit} 
-            style={{ 
-              backgroundColor: colors.primary.main, 
+          <Button
+            key="submit"
+            type="primary"
+            onClick={handleAddWorklistSubmit}
+            style={{
+              backgroundColor: colors.primary.main,
               borderColor: colors.primary.main,
-              color: 'white' 
+              color: 'white'
             }}
           >
             Create Checklist
           </Button>
         ]}
-        width={400}
+        width={500}
         centered={true}
         destroyOnClose={true}
       >
@@ -1187,12 +2047,108 @@ const KanbanView: React.FC<KanbanViewProps> = ({
               Checklist Title *
             </Text>
             <Input
-                              placeholder="Enter checklist title"
+              placeholder="Enter checklist title"
               value={worklistTitle}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWorklistTitle(e.target.value)}
               onPressEnter={handleAddWorklistSubmit}
             />
           </div>
+
+          <div style={{ marginBottom: '16px' }}>
+            <Text strong style={{ display: 'block', marginBottom: '8px' }}>
+              Date Range *
+            </Text>
+            <DatePicker.RangePicker
+              style={{ width: '100%' }}
+              format="D MMM YYYY"
+              placeholder={['Start Date', 'End Date']}
+              value={worklistDateRange}
+              onChange={(dates) => setWorklistDateRange(dates)}
+            />
+          </div>
+
+          <div style={{ marginBottom: '16px' }}>
+            <Text strong style={{ display: 'block', marginBottom: '12px' }}>
+              Add Dependency
+            </Text>
+
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+              <Select
+                style={{ flex: 1 }}
+                placeholder="Select checklist"
+                options={tasks.map(t => ({ label: t.title, value: t.id }))}
+                value={worklistDependency.targetId}
+                onChange={(value) => setWorklistDependency({ ...worklistDependency, targetId: value })}
+              />
+              <Select
+                style={{ width: '80px' }}
+                value={worklistDependency.type}
+                onChange={(value) => setWorklistDependency({ ...worklistDependency, type: value })}
+                options={[
+                  { label: 'FS', value: 'FS' },
+                  { label: 'SS', value: 'SS' },
+                  { label: 'FF', value: 'FF' },
+                  { label: 'SF', value: 'SF' }
+                ]}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+              <div style={{ flex: 1 }}>
+                <Text style={{ fontSize: '12px', color: '#666', display: 'block', marginBottom: '4px' }}>
+                  Delay type
+                </Text>
+                <Select
+                  style={{ width: '100%' }}
+                  value={worklistDependency.delayType}
+                  onChange={(value) => setWorklistDependency({ ...worklistDependency, delayType: value })}
+                  options={[
+                    { label: 'Lag by', value: 'lag' },
+                    { label: 'Lead by', value: 'lead' }
+                  ]}
+                />
+              </div>
+              <div style={{ width: '120px' }}>
+                <Text style={{ fontSize: '12px', color: '#666', display: 'block', marginBottom: '4px' }}>
+                  Days
+                </Text>
+                <Input
+                  type="number"
+                  value={worklistDependency.lagDays}
+                  onChange={(e) => setWorklistDependency({ ...worklistDependency, lagDays: parseInt(e.target.value) || 0 })}
+                  min={0}
+                />
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '12px' }}>
+              <Text style={{ fontSize: '12px', color: '#666', display: 'block', marginBottom: '4px' }}>
+                Duration
+              </Text>
+              <Input
+                type="number"
+                value={worklistDependency.duration}
+                onChange={(e) => setWorklistDependency({ ...worklistDependency, duration: parseInt(e.target.value) || 0 })}
+                min={0}
+              />
+            </div>
+
+            <div style={{
+              backgroundColor: '#f5f5f5',
+              padding: '12px',
+              borderRadius: '4px',
+              fontSize: '12px',
+              color: '#666'
+            }}>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>FS:</strong> Finish to Start &nbsp;&nbsp;&nbsp;&nbsp; <strong>SS:</strong> Start to Start
+              </div>
+              <div>
+                <strong>FF:</strong> Finish to Finish &nbsp;&nbsp;&nbsp;&nbsp; <strong>SF:</strong> Start to Finish
+              </div>
+            </div>
+          </div>
+
           {selectedStageForWorklist && (
             <div style={{ marginBottom: '16px' }}>
               <Text type="secondary" style={{ fontSize: '12px' }}>

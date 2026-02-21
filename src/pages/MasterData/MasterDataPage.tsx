@@ -1,46 +1,47 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { 
-  Breadcrumb, 
-  Button, 
-  Input, 
+import {
+  Breadcrumb,
+  Button,
+  Input,
   InputNumber,
-  Table, 
-  Tag, 
-  message, 
-  Select, 
-  Modal, 
+  Table,
+  Tag,
+  message,
+  Select,
+  Modal,
   Form,
   Tabs,
+  Collapse,
   Popconfirm,
   Space,
   Tooltip,
   Typography,
   Popover,
   Radio,
-  Checkbox
+  Checkbox,
+  Upload,
+  Divider,
+  AutoComplete,
+  Input as AntInput
 } from 'antd'
+import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
+import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
 import './MasterDataPage.css'
 
+const { TextArea } = Input
 const { Text } = Typography
-
-// ProjectStage type definition
-export type ProjectStage =
-  | 'executive-project'
-  | 'permitting'
-  | 'installation-planning'
-  | 'in-installation'
-  | 'operational'
 
 // MilestoneTemplateMilestone interface (matching Project Detail structure)
 export interface MilestoneTemplateMilestone {
   id: string
   name: string
+  description?: string
   dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date'
   startDateSource?: 'actual' | 'planned'
   offsetDirection?: 'after' | 'before'
@@ -53,33 +54,15 @@ export interface MilestoneTemplateMilestone {
 }
 
 // Master Data Interfaces
-interface Supplier {
-  key: string
-  supplierId: string
-  supplierName: string
-  contactPerson: string
-  email: string
-  phone: string
-  mainAddress: string
-  area: string
-  city: string
-  state: string
-  country: string
-  gstNumber: string
-  status: 'Active' | 'Inactive' | 'Suspended'
-  rating: number
-  lastOrderDate: string
-  totalOrders: number
-  paymentTerms: string
-  notes?: string
-}
+
+
 
 interface SparePart {
   key: string
   partNumberSeries: string
   partName: string
   category: string
-  supplier: string
+  partner: string
   stock: number
   minStock: number
   skuUnits: string
@@ -113,27 +96,367 @@ interface MilestoneTemplate {
   linkedProjectCount: number
 }
 
+interface CustomField {
+  id: string
+  title: string
+  datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'multiselect' | 'image' | 'video' | 'document' | 'checkbox' | 'radio'
+  value?: any
+  options?: string[] // For select, checkbox, radio
+  mandatory?: boolean
+  category: 'charging-stations' | 'project-details'
+  partnerType?: string
+  sectionName?: string
+  optionSource?: CustomFieldOptionSource
+}
+
+type CustomFieldOptionSource =
+  | 'manual'
+  | 'spares-list'
+  | 'partner-list'
+
+const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields'
+const MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY = 'masterDataProjectDetailsSections'
+
+const DEFAULT_PROJECT_DETAIL_SECTIONS = [
+  'DSO',
+  'Partners',
+  'Other Details'
+] as const
+
+const HIDDEN_PROJECT_DETAIL_SECTIONS = [
+  'Chargers',
+  'Team Details',
+  'Station Details',
+  'Charger Details',
+  'Attachments'
+] as const
+
+const isHiddenProjectDetailSection = (sectionName: string): boolean =>
+  HIDDEN_PROJECT_DETAIL_SECTIONS.some(
+    hiddenSection => hiddenSection.toLowerCase() === sectionName.trim().toLowerCase()
+  )
+
+const getUniqueVisibleProjectDetailSections = (sections: string[]): string[] => {
+  const seen = new Set<string>()
+  const uniqueSections: string[] = []
+
+  sections.forEach((sectionName) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+    if (!normalizedSectionName || isHiddenProjectDetailSection(normalizedSectionName)) return
+
+    const sectionKey = normalizedSectionName.toLowerCase()
+    if (seen.has(sectionKey)) return
+
+    seen.add(sectionKey)
+    uniqueSections.push(normalizedSectionName)
+  })
+
+  return uniqueSections
+}
+
+const getNormalizedProjectDetailSectionName = (sectionName: string): string => {
+  const normalizedSectionName = sectionName.trim()
+  if (!normalizedSectionName) return 'Other Details'
+
+  const matchedDefaultSection = DEFAULT_PROJECT_DETAIL_SECTIONS.find(
+    defaultSection => defaultSection.toLowerCase() === normalizedSectionName.toLowerCase()
+  )
+
+  return matchedDefaultSection || normalizedSectionName
+}
+
+const resolveProjectDetailSectionName = (field: CustomField): string => {
+  const explicitSection = field.sectionName?.trim()
+  if (explicitSection) return getNormalizedProjectDetailSectionName(explicitSection)
+
+  if ((field.partnerType || '').trim().toLowerCase() === 'dso') {
+    return 'DSO'
+  }
+
+  return 'Other Details'
+}
+
+const LINKED_OPTION_SOURCE_OPTIONS: Array<{ value: CustomFieldOptionSource; label: string }> = [
+  { value: 'spares-list', label: 'Spares' },
+  { value: 'partner-list', label: 'Partner' }
+]
+
+const STATIC_PARTNER_OPTIONS_BY_TYPE: Record<string, string[]> = {
+  'dso': ['Wiener Netze', 'Enel Distribuzione', 'A2A Reti Elettriche'],
+  'contractor': ['Rapid Logistics', 'EcoInstall Solutions'],
+  'sub contractor': ['BrightBlu Charging', 'FastNet Electrical'],
+  'municipality': ['City of Milan', 'City of Rome', 'Municipality of Turin']
+}
+
+const MASTER_DATA_PARTNERS_SECTION_SEED_STORAGE_KEY = 'masterDataPartnersSectionSeededV1'
+
+const DEFAULT_PARTNERS_SECTION_FIELD_TITLES = [
+  'OWNER ENG',
+  'OWNER INST',
+  'OWNER HSE',
+  'OWNER FRAZIONAMENTO (SE DOVUTO)',
+  'OWNER NON AGGRAVIO (SE DOVUTO)'
+] as const
+
+const DEFAULT_PARTNERS_SECTION_FIELD_OPTIONS = Array.from(
+  new Set(Object.values(STATIC_PARTNER_OPTIONS_BY_TYPE).flat())
+)
+
+const DEFAULT_PARTNERS_SECTION_FIELDS: CustomField[] = DEFAULT_PARTNERS_SECTION_FIELD_TITLES.map((title, index) => ({
+  id: `field-partners-${index + 1}`,
+  title,
+  datatype: 'select',
+  value: undefined,
+  options: DEFAULT_PARTNERS_SECTION_FIELD_OPTIONS,
+  mandatory: false,
+  category: 'project-details',
+  sectionName: 'Partners'
+}))
+
+const withDefaultPartnersSectionFields = (fields: CustomField[]): CustomField[] => {
+  const normalizedValue = (value?: string): string => (value || '').trim().toLowerCase()
+
+  const missingDefaultFields = DEFAULT_PARTNERS_SECTION_FIELDS.filter((defaultField) => {
+    return !fields.some((field) =>
+      field.category === 'project-details' &&
+      normalizedValue(field.sectionName) === normalizedValue(defaultField.sectionName) &&
+      normalizedValue(field.title) === normalizedValue(defaultField.title)
+    )
+  })
+
+  if (missingDefaultFields.length === 0) {
+    return fields
+  }
+
+  return [
+    ...fields,
+    ...missingDefaultFields.map(defaultField => ({
+      ...defaultField,
+      options: defaultField.options ? [...defaultField.options] : undefined
+    }))
+  ]
+}
+
+interface EmailTemplate {
+  key: string
+  id: string
+  name: string
+  subject: string
+  category: 'Notification' | 'Alert' | 'Report' | 'Welcome' | 'Other'
+  lastModified: string
+  modifiedBy: string
+  status: 'Active' | 'Inactive'
+}
+
+interface PartnerType {
+  id: string
+  name: string
+  description: string
+}
+
+const DSO_PARTNER_TYPE: PartnerType = {
+  id: '1',
+  name: 'DSO',
+  description: 'Distribution System Operator'
+}
+
+const normalizePartnerTypes = (types: PartnerType[]): PartnerType[] => {
+  const withoutHse = types.filter((partnerType) => partnerType.name.trim().toLowerCase() !== 'hse')
+  const dsoPartner = withoutHse.find((partnerType) => partnerType.name.trim().toLowerCase() === 'dso')
+  const otherPartnerTypes = withoutHse.filter((partnerType) => partnerType.name.trim().toLowerCase() !== 'dso')
+
+  return [
+    dsoPartner
+      ? {
+        ...dsoPartner,
+        name: 'DSO',
+        description: dsoPartner.description || DSO_PARTNER_TYPE.description
+      }
+      : { ...DSO_PARTNER_TYPE },
+    ...otherPartnerTypes
+  ]
+}
+
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<string>('templates')
   const [searchValue, setSearchValue] = useState<string>('')
-  const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState<string>('templates')
+  const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
+  const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
+  const [projectDetailsActiveKeys, setProjectDetailsActiveKeys] = useState<string[]>([])
+  const [partnerTypes, setPartnerTypes] = useState<PartnerType[]>(() => normalizePartnerTypes([
+    { id: '1', name: 'DSO', description: 'Distribution System Operator' },
+    { id: '2', name: 'Contractor', description: 'Main Contractor' },
+    { id: '3', name: 'Sub Contractor', description: 'Secondary Contractor' },
+    { id: '4', name: 'Municipality', description: 'Local Government Body' }
+  ]))
+  const normalizedPartnerTypes = useMemo(() => normalizePartnerTypes(partnerTypes), [partnerTypes])
+  const [isAddPartnerTypeModalOpen, setIsAddPartnerTypeModalOpen] = useState(false)
+  const [editingPartnerType, setEditingPartnerType] = useState<PartnerType | null>(null)
+  const [partnerTypeForm] = Form.useForm()
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
   const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
   const [isMilestoneTemplateModalOpen, setIsMilestoneTemplateModalOpen] = useState(false)
-  const [addSupplierForm] = Form.useForm()
+  const [kpiData, setKpiData] = useState<Array<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }>>([
+    { key: '1', name: 'Time to ground', startMilestoneId: 'mt-1-m1', endMilestoneId: 'mt-1-m2' },
+    { key: '2', name: 'Awaiting connection', startMilestoneId: 'mt-1-m3', endMilestoneId: 'mt-1-m4' },
+    { key: '3', name: 'Time to market', startMilestoneId: 'mt-1-m2', endMilestoneId: 'mt-1-m2' }
+  ])
+
+  // Ensure "Time to ground" is always present - restore if missing
+  useEffect(() => {
+    const hasTimeToGround = kpiData.some(kpi => kpi.name === 'Time to ground' && kpi.key === '1')
+    if (!hasTimeToGround) {
+      const timeToGround = { key: '1', name: 'Time to ground', startMilestoneId: 'mt-1-m1', endMilestoneId: 'mt-1-m2' }
+      setKpiData(prev => {
+        const withoutKey1 = prev.filter(kpi => kpi.key !== '1')
+        return [timeToGround, ...withoutKey1]
+      })
+    } else {
+      // Ensure "Time to ground" is always first in the array
+      const timeToGroundIndex = kpiData.findIndex(kpi => kpi.key === '1')
+      if (timeToGroundIndex > 0) {
+        setKpiData(prev => {
+          const timeToGround = prev.find(kpi => kpi.key === '1')
+          const withoutKey1 = prev.filter(kpi => kpi.key !== '1')
+          return timeToGround ? [timeToGround, ...withoutKey1] : prev
+        })
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kpiData.length]) // Only check when length changes to avoid infinite loop
+
+  // Keep DSO available and pinned first in Partner Type list.
+  useEffect(() => {
+    setPartnerTypes((prev) => {
+      const normalized = normalizePartnerTypes(prev)
+      const isSame =
+        normalized.length === prev.length &&
+        normalized.every((partnerType, index) => (
+          partnerType.id === prev[index]?.id &&
+          partnerType.name === prev[index]?.name &&
+          partnerType.description === prev[index]?.description
+        ))
+      return isSame ? prev : normalized
+    })
+  }, [])
+
+  const [isAddKpiModalOpen, setIsAddKpiModalOpen] = useState(false)
+  const [editingKpi, setEditingKpi] = useState<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string } | null>(null)
+  const [kpiNameInput, setKpiNameInput] = useState('')
+  const [selectedStartMilestoneId, setSelectedStartMilestoneId] = useState<string | undefined>(undefined)
+  const [selectedEndMilestoneId, setSelectedEndMilestoneId] = useState<string | undefined>(undefined)
   const [addSpareForm] = Form.useForm()
   const [addTemplateForm] = Form.useForm()
-  const [milestoneTemplateForm] = Form.useForm()
   const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
-  
+  const [customFields, setCustomFields] = useState<CustomField[]>(withDefaultPartnersSectionFields([
+    // Project Details fields
+    { id: 'field-1', title: 'BD - INFORMAZIONI BASE', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', value: null, mandatory: true, category: 'project-details' },
+    { id: 'field-3', title: 'Landlord', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    { id: 'field-4', title: 'STELLANTIS', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
+    { id: 'field-5', title: 'ID Hubspot', datatype: 'number', value: undefined, mandatory: false, category: 'project-details' },
+    { id: 'field-6', title: 'PLANIMETRIA', datatype: 'document', value: null, mandatory: true, category: 'project-details' },
+    { id: 'field-7', title: 'CONVENZIONE', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
+    { id: 'field-8', title: 'PROGETTO ELETTRICO', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
+    { id: 'field-9', title: 'DICO', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details', partnerType: 'DSO' },
+    { id: 'field-10', title: 'Visura Catastale', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
+    { id: 'field-11', title: "PROPRIETA' PARCHEGGIO", datatype: 'select', value: undefined, options: ['PUBBLICO', 'PRIVATO'], mandatory: false, category: 'project-details', partnerType: 'Spare' },
+    { id: 'field-12', title: 'CPI', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
+    { id: 'field-13', title: 'POD', datatype: 'select', value: undefined, options: ['SHARED', 'DEDICATED'], mandatory: false, category: 'project-details', partnerType: 'DSO' },
+    { id: 'field-14', title: 'STATUS PROGETTO', datatype: 'text', value: '', mandatory: true, category: 'project-details' },
+    { id: 'field-15', title: 'ASSEGNAZIONE', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    { id: 'field-16', title: 'PM', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    { id: 'field-17', title: 'STATUS', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    { id: 'field-18', title: 'PROPOSTA KO', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    { id: 'field-19', title: 'DATA KO', datatype: 'date', value: null, mandatory: false, category: 'project-details' },
+    { id: 'field-20', title: 'MOTIVAZIONE KO', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    // Charging Stations fields
+    { id: 'field-21', title: 'Serial Number', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
+    { id: 'field-22', title: 'Manufacturer', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
+    { id: 'field-23', title: 'Model', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
+    { id: 'field-24', title: 'Power Rating', datatype: 'number', value: undefined, mandatory: false, category: 'charging-stations' },
+    { id: 'field-25', title: 'Installation Date', datatype: 'date', value: null, mandatory: false, category: 'charging-stations' },
+  ]))
+  const [isAddCustomFieldModalOpen, setIsAddCustomFieldModalOpen] = useState(false)
+  const [editingCustomField, setEditingCustomField] = useState<CustomField | null>(null)
+  const [customFieldForm] = Form.useForm()
+  const [showMasterDataLinkSelector, setShowMasterDataLinkSelector] = useState(false)
+  const [lockedProjectDetailsSection, setLockedProjectDetailsSection] = useState<string | null>(null)
+  const [manualProjectDetailSections, setManualProjectDetailSections] = useState<string[]>([])
+  const [isAddProjectDetailsSectionModalOpen, setIsAddProjectDetailsSectionModalOpen] = useState(false)
+  const [addProjectDetailsSectionForm] = Form.useForm()
+
+  useEffect(() => {
+    try {
+      const storedCustomFields = localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY)
+      if (!storedCustomFields) return
+      const parsedCustomFields = JSON.parse(storedCustomFields)
+      if (Array.isArray(parsedCustomFields) && parsedCustomFields.length > 0) {
+        const isPartnersSectionSeeded = localStorage.getItem(MASTER_DATA_PARTNERS_SECTION_SEED_STORAGE_KEY) === '1'
+        const mergedCustomFields = isPartnersSectionSeeded
+          ? (parsedCustomFields as CustomField[])
+          : withDefaultPartnersSectionFields(parsedCustomFields as CustomField[])
+
+        setCustomFields(mergedCustomFields)
+
+        if (!isPartnersSectionSeeded) {
+          localStorage.setItem(MASTER_DATA_PARTNERS_SECTION_SEED_STORAGE_KEY, '1')
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load custom fields from localStorage:', error)
+    }
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY, JSON.stringify(customFields))
+    } catch (error) {
+      console.error('Failed to save custom fields to localStorage:', error)
+    }
+  }, [customFields])
+
+  useEffect(() => {
+    try {
+      const storedProjectDetailSections = localStorage.getItem(MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY)
+      if (!storedProjectDetailSections) return
+
+      const parsedProjectDetailSections = JSON.parse(storedProjectDetailSections)
+      if (!Array.isArray(parsedProjectDetailSections)) return
+
+      const normalizedSections = getUniqueVisibleProjectDetailSections(
+        parsedProjectDetailSections
+          .map((sectionName) => String(sectionName || '').trim())
+          .filter((sectionName) => sectionName !== '')
+      )
+
+      setManualProjectDetailSections(normalizedSections)
+    } catch (error) {
+      console.error('Failed to load project detail sections from localStorage:', error)
+    }
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY, JSON.stringify(manualProjectDetailSections))
+    } catch (error) {
+      console.error('Failed to save project detail sections to localStorage:', error)
+    }
+  }, [manualProjectDetailSections])
+
   // Milestone configuration state (matching Project Detail)
   const [templateNameInput, setTemplateNameInput] = useState<string>('')
   const [templateMilestones, setTemplateMilestones] = useState<MilestoneTemplateMilestone[]>([])
   const [editingMilestoneIndex, setEditingMilestoneIndex] = useState<number | null>(null)
-  
+
   // Milestone form state
   const [milestoneNameInput, setMilestoneNameInput] = useState('')
+  const [milestoneDescriptionInput, setMilestoneDescriptionInput] = useState('')
+  // Standalone milestone form state (for milestone tab)
+  const [standaloneMilestoneName, setStandaloneMilestoneName] = useState('')
+  const [standaloneMilestoneDescription, setStandaloneMilestoneDescription] = useState('')
+  const [standaloneMilestoneTemplateId, setStandaloneMilestoneTemplateId] = useState<string | null>(null)
   const [milestoneOffsetDirection, setMilestoneOffsetDirection] = useState<'after' | 'before' | null>(null)
   const [milestoneOffsetDays, setMilestoneOffsetDays] = useState<number | null>(null)
   const [milestoneReferenceDateType, setMilestoneReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date'>('signature')
@@ -148,44 +471,75 @@ const MasterDataPage: React.FC = () => {
   const [milestoneLinkedStageKeys, setMilestoneLinkedStageKeys] = useState<ProjectStage[]>([])
   const [milestoneLinkedChecklistIds, setMilestoneLinkedChecklistIds] = useState<string[]>([])
   const [completionTargetType, setCompletionTargetType] = useState<'checklist' | 'stage' | 'project'>('stage')
-  
+
   // Modal visibility states
   const [isAddMilestoneModalVisible, setIsAddMilestoneModalVisible] = useState(false)
+  const [isStandaloneAddMilestoneModalVisible, setIsStandaloneAddMilestoneModalVisible] = useState(false)
   const [isMilestoneNameModalOpen, setIsMilestoneNameModalOpen] = useState(false)
   const [isStartRuleModalOpen, setIsStartRuleModalOpen] = useState(false)
   const [isStartReferenceModalOpen, setIsStartReferenceModalOpen] = useState(false)
   const [isEndDateModalOpen, setIsEndDateModalOpen] = useState(false)
   const [isCompletionTargetModalOpen, setIsCompletionTargetModalOpen] = useState(false)
-  
+
   // Filter states
   const [categoryFilter, setCategoryFilter] = useState<string>('')
   const [skuFilter, setSkuFilter] = useState<string>('')
   const [templateTypeFilter, setTemplateTypeFilter] = useState<string[]>([])
-  
+  const [createdByFilter, setCreatedByFilter] = useState<string[]>([])
+
   // Stage labels and order (matching Project Detail)
   const stageLabels: Record<ProjectStage, string> = {
-    'executive-project': 'Executive Project',
+    'technical-site-survey': 'Technical Site Survey',
+    'preliminary-quotation': 'Preliminary Quotation',
+    'executive-design': 'Executive Design',
+    'quotation': 'Quotation',
     'permitting': 'Permitting',
     'installation-planning': 'Installation Planning',
-    'in-installation': 'In Installation',
-    'operational': 'Operational'
+    'installation': 'Installation',
+    'grid-connection-waiting': 'Grid Connection Waiting',
+    'commissioning': 'Commissioning'
   }
-  
+
   const stageOrder: ProjectStage[] = [
-    'executive-project',
+    'technical-site-survey',
+    'preliminary-quotation',
+    'executive-design',
+    'quotation',
     'permitting',
     'installation-planning',
-    'in-installation',
-    'operational'
+    'installation',
+    'grid-connection-waiting',
+    'commissioning'
   ]
-  
+
   // Mock stages for checklist selection (similar to MilestoneTemplateModal)
   const mockStages = [
     {
-      key: 'executive-project' as ProjectStage,
-      label: 'Executive Project',
+      key: 'technical-site-survey' as ProjectStage,
+      label: 'Technical Site Survey',
+      subStages: [
+        { id: 'substage_site-survey', title: 'Site Survey' }
+      ]
+    },
+    {
+      key: 'preliminary-quotation' as ProjectStage,
+      label: 'Preliminary Quotation',
+      subStages: [
+        { id: 'substage_preliminary-quote', title: 'Preliminary Quote' }
+      ]
+    },
+    {
+      key: 'executive-design' as ProjectStage,
+      label: 'Executive Design',
       subStages: [
         { id: 'substage_executive-charter', title: 'Project Charter Development' }
+      ]
+    },
+    {
+      key: 'quotation' as ProjectStage,
+      label: 'Quotation',
+      subStages: [
+        { id: 'substage_quotation', title: 'Quotation' }
       ]
     },
     {
@@ -203,30 +557,55 @@ const MasterDataPage: React.FC = () => {
       ]
     },
     {
-      key: 'in-installation' as ProjectStage,
-      label: 'In Installation',
+      key: 'installation' as ProjectStage,
+      label: 'Installation',
       subStages: [
         { id: 'substage_installation-field', title: 'Field Installation Checklist' }
       ]
     },
     {
-      key: 'operational' as ProjectStage,
-      label: 'Operational',
+      key: 'grid-connection-waiting' as ProjectStage,
+      label: 'Grid Connection Waiting',
+      subStages: [
+        { id: 'substage_grid-connection', title: 'Grid Connection' }
+      ]
+    },
+    {
+      key: 'commissioning' as ProjectStage,
+      label: 'Commissioning',
       subStages: [
         { id: 'substage_operational-handover', title: 'Handover & Go-Live' }
       ]
     }
   ]
-  
+
   // Handle template type filter toggle
   const handleTemplateTypeToggle = (type: string) => {
-    setTemplateTypeFilter(prev => 
-      prev.includes(type) 
-        ? prev.filter(t => t !== type) 
+    setTemplateTypeFilter(prev =>
+      prev.includes(type)
+        ? prev.filter(t => t !== type)
         : [...prev, type]
     )
   }
-  
+
+  // Handle created by filter toggle
+  const handleCreatedByToggle = (createdBy: string) => {
+    setCreatedByFilter(prev =>
+      prev.includes(createdBy)
+        ? prev.filter(c => c !== createdBy)
+        : [...prev, createdBy]
+    )
+  }
+
+  const renderTableFilterIcon = (isActive: boolean) => (
+    <FilterFilled
+      style={{
+        color: isActive ? colors.primary.main : '#bfbfbf',
+        cursor: 'pointer'
+      }}
+    />
+  )
+
   // Series generation states
   const [sequenceNumber, setSequenceNumber] = useState<number>(1)
 
@@ -237,17 +616,19 @@ const MasterDataPage: React.FC = () => {
       milestones: [
         {
           id: 'mt-1-m1',
-          name: 'Project Kick-off',
+          name: 'Project Start',
+          description: 'Official start date of the project when all initial approvals are in place',
           dateType: 'start-date',
           startDateSource: 'planned',
           offsetDirection: 'after',
           offsetDays: 0,
-          linkedStageKeys: ['executive-project'],
+          linkedStageKeys: ['executive-design'],
           linkedSubStageIds: ['substage_executive-charter']
         },
         {
           id: 'mt-1-m2',
           name: 'Permits approved',
+          description: 'All necessary permits and approvals have been obtained from relevant authorities',
           dateType: 'signature-date',
           offsetDirection: 'before',
           offsetDays: 5,
@@ -257,15 +638,17 @@ const MasterDataPage: React.FC = () => {
         {
           id: 'mt-1-m3',
           name: 'Installation completed',
+          description: 'Physical installation of all charging equipment has been finished',
           dateType: 'checklist-start-date',
-          linkedStageKeys: ['in-installation'],
+          linkedStageKeys: ['installation'],
           linkedSubStageIds: ['substage_installation-field']
         },
         {
           id: 'mt-1-m4',
           name: 'Go-live',
+          description: 'Charging station is operational and ready for public use',
           dateType: 'checklist-start-date',
-          linkedStageKeys: ['operational'],
+          linkedStageKeys: ['commissioning'],
           linkedSubStageIds: ['substage_operational-handover']
         }
       ],
@@ -278,102 +661,98 @@ const MasterDataPage: React.FC = () => {
         {
           id: 'mt-2-m1',
           name: 'Site readiness confirmed',
+          description: 'Site preparation and infrastructure are ready for installation',
           dateType: 'start-date',
           startDateSource: 'planned',
           offsetDirection: 'after',
           offsetDays: 2,
-          linkedStageKeys: ['executive-project']
+          linkedStageKeys: ['executive-design']
         },
         {
           id: 'mt-2-m2',
           name: 'Charger installed',
+          description: 'Charging equipment has been physically installed at the site',
           dateType: 'checklist-start-date',
-          linkedStageKeys: ['in-installation'],
+          linkedStageKeys: ['installation'],
           linkedSubStageIds: ['substage_installation-field']
         },
         {
           id: 'mt-2-m3',
           name: 'Commissioning completed',
+          description: 'Final testing and commissioning of the charging station is complete',
           dateType: 'checklist-start-date',
-          linkedStageKeys: ['operational'],
+          linkedStageKeys: ['commissioning'],
           linkedSubStageIds: ['substage_operational-handover']
         }
       ],
       linkedProjectCount: 0
     }
   ])
-  
+
   // Mock data
-  const suppliersData: Supplier[] = [
+
+
+
+  const emailTemplatesData: EmailTemplate[] = [
     {
       key: '1',
-      supplierId: 'SUP001',
-      supplierName: 'TechCorp Solutions',
-      contactPerson: 'John Smith',
-      email: 'john@techcorp.com',
-      phone: '+1-555-0123',
-      mainAddress: '123 Tech Street',
-      area: 'Downtown',
-      city: 'San Francisco',
-      state: 'California',
-      country: 'USA',
-      gstNumber: '22ABCDE1234F1Z5',
-      status: 'Active',
-      rating: 4.5,
-      lastOrderDate: '2024-01-15',
-      totalOrders: 25,
-      paymentTerms: 'Net 30',
-      notes: 'Reliable supplier for electronic components'
+      id: 'et-001',
+      name: 'Welcome Email',
+      subject: 'Welcome to Iris Suite!',
+      category: 'Welcome',
+      lastModified: '2024-02-01',
+      modifiedBy: 'Sarah Johnson',
+      status: 'Active'
     },
     {
       key: '2',
-      supplierId: 'SUP002',
-      supplierName: 'Global Parts Ltd',
-      contactPerson: 'Sarah Johnson',
-      email: 'sarah@globalparts.com',
-      phone: '+1-555-0456',
-      mainAddress: '456 Industrial Ave',
-      area: 'Industrial District',
-      city: 'Chicago',
-      state: 'Illinois',
-      country: 'USA',
-      gstNumber: '22FGHIJ5678K2L6',
-      status: 'Active',
-      rating: 4.2,
-      lastOrderDate: '2024-01-10',
-      totalOrders: 18,
-      paymentTerms: 'Net 15',
-      notes: 'Specializes in mechanical components'
+      id: 'et-002',
+      name: 'Maintenance Alert',
+      subject: 'Scheduled Maintenance Notification',
+      category: 'Alert',
+      lastModified: '2024-01-28',
+      modifiedBy: 'Mike Wilson',
+      status: 'Active'
     },
     {
       key: '3',
-      supplierId: 'SUP003',
-      supplierName: 'ElectroMax Inc',
-      contactPerson: 'Mike Chen',
-      email: 'mike@electromax.com',
-      phone: '+1-555-0789',
-      mainAddress: '789 Electric Blvd',
-      area: 'Tech Hub',
-      city: 'Austin',
-      state: 'Texas',
-      country: 'USA',
-      gstNumber: '22MNOPQ9012R3S7',
-      status: 'Inactive',
-      rating: 3.8,
-      lastOrderDate: '2023-12-20',
-      totalOrders: 12,
-      paymentTerms: 'COD',
-      notes: 'Temporarily suspended due to quality issues'
+      id: 'et-003',
+      name: 'Monthly Report',
+      subject: 'Your Monthly Performance Report',
+      category: 'Report',
+      lastModified: '2024-01-15',
+      modifiedBy: 'Emily Davis',
+      status: 'Active'
+    },
+    {
+      key: '4',
+      id: 'et-004',
+      name: 'Password Reset',
+      subject: 'Reset Your Password',
+      category: 'Notification',
+      lastModified: '2023-12-10',
+      modifiedBy: 'System Admin',
+      status: 'Active'
+    },
+    {
+      key: '5',
+      id: 'et-005',
+      name: 'Charger Offline Alert',
+      subject: 'URGENT: Charger {{chargerId}} is Offline',
+      category: 'Alert',
+      lastModified: '2024-02-03',
+      modifiedBy: 'David Brown',
+      status: 'Inactive'
     }
   ]
 
-  const sparePartsData: SparePart[] = [
+  const sparePartsData: SparePart[] = useMemo(() => [
     {
       key: '1',
       partNumberSeries: 'CBL-SERIES-A',
       partName: 'Charging Cable Type 2',
       category: 'Cables',
-      supplier: 'TechCorp Solutions',
+      partner: 'TechCorp Solutions',
       stock: 45,
       minStock: 20,
       skuUnits: 'mts',
@@ -392,7 +771,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'PWR-SERIES-B',
       partName: 'Power Module 22kW',
       category: 'Power Components',
-      supplier: 'Global Parts Ltd',
+      partner: 'Global Parts Ltd',
       stock: 12,
       minStock: 15,
       skuUnits: 'Nos',
@@ -411,7 +790,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'DSP-SERIES-C',
       partName: 'Display Screen 7"',
       category: 'Display Components',
-      supplier: 'TechCorp Solutions',
+      partner: 'TechCorp Solutions',
       stock: 0,
       minStock: 5,
       skuUnits: 'Nos',
@@ -430,7 +809,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CON-SERIES-D',
       partName: 'Connector Type 2 Male',
       category: 'Connectors',
-      supplier: 'Global Parts Ltd',
+      partner: 'Global Parts Ltd',
       stock: 78,
       minStock: 30,
       skuUnits: 'Nos',
@@ -449,7 +828,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CTL-SERIES-E',
       partName: 'Control Board Main',
       category: 'Control Components',
-      supplier: 'ElectroMax Inc',
+      partner: 'ElectroMax Inc',
       stock: 8,
       minStock: 10,
       skuUnits: 'boards',
@@ -468,7 +847,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CHG-SERIES-A',
       partName: 'AC/DC Converter Module 22kW',
       category: 'Charging Modules',
-      supplier: 'ABB Ltd',
+      partner: 'ABB Ltd',
       stock: 15,
       minStock: 8,
       skuUnits: 'Nos',
@@ -487,7 +866,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CHG-SERIES-B',
       partName: 'DC Fast Charging Module 50kW',
       category: 'Charging Modules',
-      supplier: 'Tesla Energy',
+      partner: 'Tesla Energy',
       stock: 8,
       minStock: 5,
       skuUnits: 'Nos',
@@ -506,7 +885,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'COM-SERIES-A',
       partName: 'OCPP Communication Module',
       category: 'Communication Modules',
-      supplier: 'ChargePoint Technologies',
+      partner: 'ChargePoint Technologies',
       stock: 25,
       minStock: 12,
       skuUnits: 'Nos',
@@ -525,7 +904,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'COM-SERIES-B',
       partName: '4G/5G Communication Board',
       category: 'Communication Modules',
-      supplier: 'Siemens',
+      partner: 'Siemens',
       stock: 12,
       minStock: 8,
       skuUnits: 'Nos',
@@ -544,7 +923,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'COOL-SERIES-A',
       partName: 'Cooling Fan 12V DC',
       category: 'Cooling Systems',
-      supplier: 'Delta Electronics',
+      partner: 'Delta Electronics',
       stock: 35,
       minStock: 15,
       skuUnits: 'Nos',
@@ -563,7 +942,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'COOL-SERIES-B',
       partName: 'Heat Sink Aluminum 200x150mm',
       category: 'Cooling Systems',
-      supplier: 'Thermal Solutions Inc',
+      partner: 'Thermal Solutions Inc',
       stock: 20,
       minStock: 10,
       skuUnits: 'Nos',
@@ -582,7 +961,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'PROT-SERIES-A',
       partName: 'Ground Fault Circuit Interrupter (GFCI)',
       category: 'Protection Devices',
-      supplier: 'Schneider Electric',
+      partner: 'Schneider Electric',
       stock: 18,
       minStock: 8,
       skuUnits: 'Nos',
@@ -601,7 +980,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'PROT-SERIES-B',
       partName: 'Surge Protection Device (SPD)',
       category: 'Protection Devices',
-      supplier: 'Phoenix Contact',
+      partner: 'Phoenix Contact',
       stock: 22,
       minStock: 10,
       skuUnits: 'Nos',
@@ -620,7 +999,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'MTR-SERIES-A',
       partName: 'Energy Meter 3-Phase',
       category: 'Metering Components',
-      supplier: 'Landis+Gyr',
+      partner: 'Landis+Gyr',
       stock: 14,
       minStock: 8,
       skuUnits: 'Nos',
@@ -639,7 +1018,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'ENC-SERIES-A',
       partName: 'Charging Station Enclosure Door',
       category: 'Enclosure Components',
-      supplier: 'Rittal',
+      partner: 'Rittal',
       stock: 8,
       minStock: 5,
       skuUnits: 'Nos',
@@ -658,7 +1037,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'ENC-SERIES-B',
       partName: 'IP65 Gland Kit for Cable Entry',
       category: 'Enclosure Components',
-      supplier: 'Phoenix Contact',
+      partner: 'Phoenix Contact',
       stock: 30,
       minStock: 15,
       skuUnits: 'sets',
@@ -672,9 +1051,9 @@ const MasterDataPage: React.FC = () => {
       compatibleChargers: ['CP029', 'CP030'],
       nextDelivery: '2024-03-25'
     }
-  ]
+  ], [])
 
-  const templatesData: Template[] = [
+  const templatesData: Template[] = useMemo(() => [
     {
       key: '1',
       templateId: 'TMP002',
@@ -763,16 +1142,24 @@ const MasterDataPage: React.FC = () => {
       lastModified: '2024-02-03',
       createdBy: 'Mike Wilson'
     }
-  ]
+  ], [])
+
+  // Get unique created by values
+  const uniqueCreatedByValues = useMemo(() => {
+    const unique = new Set(templatesData.map(t => t.createdBy))
+    return Array.from(unique).sort()
+  }, [templatesData])
 
   const buildMockTemplateData = (template: Template) => {
+
+
     // Mock project template with all 5 stages used in Draft Project
     const baseStages = [
       // Executive Project
       {
-        id: 'stage_executive-project',
-        stageKey: 'executive-project',
-        stageLabel: 'Executive Project',
+        id: 'stage_executive-design',
+        stageKey: 'executive-design',
+        stageLabel: 'Executive Design',
         dateRange: null,
         subStages: [
           {
@@ -919,9 +1306,9 @@ const MasterDataPage: React.FC = () => {
       },
       // In Installation
       {
-        id: 'stage_in-installation',
-        stageKey: 'in-installation',
-        stageLabel: 'In Installation',
+        id: 'stage_installation',
+        stageKey: 'installation',
+        stageLabel: 'Installation',
         dateRange: null,
         subStages: [
           {
@@ -969,9 +1356,9 @@ const MasterDataPage: React.FC = () => {
       },
       // Operational
       {
-        id: 'stage_operational',
-        stageKey: 'operational',
-        stageLabel: 'Operational',
+        id: 'stage_commissioning',
+        stageKey: 'commissioning',
+        stageLabel: 'Commissioning',
         dateRange: null,
         subStages: [
           {
@@ -1015,12 +1402,12 @@ const MasterDataPage: React.FC = () => {
     const baseMilestones = [
       {
         id: 'ms-1',
-        name: 'Project Kick-off',
+        name: 'Project Start',
         dateType: 'start-date',
         startDateSource: 'planned',
         offsetDirection: 'after',
         offsetDays: 0,
-        linkedStageKeys: ['executive-project'],
+        linkedStageKeys: ['executive-design'],
         linkedChecklistItemIds: ['substage_executive-charter']
       },
       {
@@ -1036,14 +1423,14 @@ const MasterDataPage: React.FC = () => {
         id: 'ms-3',
         name: 'Installation completed',
         dateType: 'checklist-start-date',
-        linkedStageKeys: ['in-installation'],
+        linkedStageKeys: ['installation'],
         linkedChecklistItemIds: ['substage_installation-field']
       },
       {
         id: 'ms-4',
         name: 'Go-live',
         dateType: 'checklist-start-date',
-        linkedStageKeys: ['operational'],
+        linkedStageKeys: ['commissioning'],
         linkedChecklistItemIds: ['substage_operational-handover']
       }
     ]
@@ -1053,21 +1440,26 @@ const MasterDataPage: React.FC = () => {
       templateTitle: template.templateTitle,
       templateType: template.templateType,
       stages: baseStages,
-      milestones: baseMilestones
+      milestones: baseMilestones,
+      kpiTargets: undefined
     }
   }
 
+  const getTemplateEditorRoute = (template: Template) => '/template-builder'
+
   // Filtered data
-  const filteredSuppliers = useMemo(() => {
-    if (!searchValue) return suppliersData
-    return suppliersData.filter(supplier =>
-      supplier.supplierName.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.contactPerson.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.email.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.city.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.gstNumber.toLowerCase().includes(searchValue.toLowerCase())
+
+
+
+  const filteredEmailTemplates = useMemo(() => {
+    if (!searchValue) return emailTemplatesData
+    return emailTemplatesData.filter(template =>
+      template.name.toLowerCase().includes(searchValue.toLowerCase()) ||
+      template.subject.toLowerCase().includes(searchValue.toLowerCase()) ||
+      template.category.toLowerCase().includes(searchValue.toLowerCase()) ||
+      template.status.toLowerCase().includes(searchValue.toLowerCase())
     )
-  }, [searchValue, suppliersData])
+  }, [searchValue, emailTemplatesData])
 
   const filteredSpareParts = useMemo(() => {
     let filtered = sparePartsData
@@ -1077,7 +1469,7 @@ const MasterDataPage: React.FC = () => {
       filtered = filtered.filter(part =>
         part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
         part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
-        part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
+        part.partner.toLowerCase().includes(searchValue.toLowerCase()) ||
         part.skuUnits.toLowerCase().includes(searchValue.toLowerCase())
       )
     }
@@ -1112,15 +1504,55 @@ const MasterDataPage: React.FC = () => {
       filtered = filtered.filter(template => templateTypeFilter.includes(template.templateType))
     }
 
-    return filtered
-  }, [searchValue, templateTypeFilter, templatesData])
+    // Apply created by filter
+    if (createdByFilter.length > 0) {
+      filtered = filtered.filter(template => createdByFilter.includes(template.createdBy))
+    }
 
-  const filteredMilestoneTemplates = useMemo(() => {
-    if (!searchValue) return milestoneTemplates
-    return milestoneTemplates.filter(template =>
-      template.name.toLowerCase().includes(searchValue.toLowerCase())
+    return filtered
+  }, [searchValue, templateTypeFilter, createdByFilter, templatesData])
+
+  // Flatten all milestones from all templates into individual milestones
+  const allMilestones = useMemo(() => {
+    const flattened: Array<MilestoneTemplateMilestone & { templateId: string; templateName: string }> = []
+    milestoneTemplates.forEach(template => {
+      template.milestones.forEach(milestone => {
+        flattened.push({
+          ...milestone,
+          templateId: template.id,
+          templateName: template.name
+        })
+      })
+    })
+    return flattened
+  }, [milestoneTemplates])
+
+  const filteredMilestones = useMemo(() => {
+    if (!searchValue) return allMilestones
+    return allMilestones.filter(milestone =>
+      milestone.name.toLowerCase().includes(searchValue.toLowerCase())
     )
-  }, [searchValue, milestoneTemplates])
+  }, [searchValue, allMilestones])
+
+  const filteredKpiData = useMemo(() => {
+    // Always ensure we have a valid array
+    if (!kpiData || kpiData.length === 0) {
+      return []
+    }
+
+    if (!searchValue) {
+      // Ensure we always return an array, and ensure "Time to ground" is first
+      const sorted = [...kpiData].sort((a, b) => {
+        if (a.key === '1') return -1
+        if (b.key === '1') return 1
+        return 0
+      })
+      return sorted
+    }
+    return kpiData.filter(kpi =>
+      kpi.name.toLowerCase().includes(searchValue.toLowerCase())
+    )
+  }, [searchValue, kpiData])
 
   // Spare Parts columns
   const sparePartColumns: ColumnsType<SparePart> = [
@@ -1180,13 +1612,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter} 
-              style={{ 
-                color: categoryFilter ? '#1890ff' : '#999', 
-                cursor: 'pointer',
-                fontSize: '12px'
-              }} 
-            />
+            {renderTableFilterIcon(Boolean(categoryFilter))}
           </Popover>
         </div>
       ),
@@ -1229,13 +1655,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter} 
-              style={{ 
-                color: skuFilter ? '#1890ff' : '#999', 
-                cursor: 'pointer',
-                fontSize: '12px'
-              }} 
-            />
+            {renderTableFilterIcon(Boolean(skuFilter))}
           </Popover>
         </div>
       ),
@@ -1266,7 +1686,7 @@ const MasterDataPage: React.FC = () => {
           <Tooltip title="Edit">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />}
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
               size="small"
             />
           </Tooltip>
@@ -1288,81 +1708,62 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
-  // Supplier columns
-  const supplierColumns: ColumnsType<Supplier> = [
+  const emailTemplateColumns: ColumnsType<EmailTemplate> = [
     {
-      title: 'Supplier Name',
-      dataIndex: 'supplierName',
-      key: 'supplierName',
-      sorter: (a, b) => a.supplierName.localeCompare(b.supplierName),
-      render: (text: string, record: Supplier) => (
-        <div>
-          <div style={{ fontWeight: 500 }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.contactPerson}</div>
-        </div>
-      )
+      title: 'Name',
+      dataIndex: 'name',
+      key: 'name',
+      sorter: (a, b) => a.name.localeCompare(b.name),
+      render: (text: string) => <Text style={{ fontWeight: 500 }}>{text}</Text>
     },
     {
-      title: 'Contact',
-      dataIndex: 'email',
-      key: 'email',
-      render: (text: string, record: Supplier) => (
-        <div>
-          <div style={{ fontSize: '13px' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.phone}</div>
-        </div>
-      )
+      title: 'Subject',
+      dataIndex: 'subject',
+      key: 'subject',
+      ellipsis: true
     },
     {
-      title: 'Location',
-      dataIndex: 'city',
-      key: 'city',
-      render: (text: string, record: Supplier) => (
-        <div>
-          <div style={{ fontSize: '13px' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.country}</div>
-        </div>
-      )
+      title: 'Last Modified',
+      dataIndex: 'lastModified',
+      key: 'lastModified',
+      sorter: (a, b) => dayjs(a.lastModified).unix() - dayjs(b.lastModified).unix(),
+      render: (date: string) => <Text>{dayjs(date).format('D MMM YYYY')}</Text>
     },
     {
-      title: 'GST Number',
-      dataIndex: 'gstNumber',
-      key: 'gstNumber',
-      sorter: (a, b) => a.gstNumber.localeCompare(b.gstNumber),
-      render: (text: string) => (
-        <div style={{ fontSize: '13px', fontFamily: 'monospace' }}>{text || '-'}</div>
-      )
-    },
-    {
-      title: 'Actions',
-      key: 'actions',
-      width: 100,
+      title: 'Action',
+      key: 'action',
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Edit">
-          <Button 
-            type="text" 
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />}
-            size="small"
+          <Tooltip title="Edit Template">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
+              onClick={() => navigate('/master-data/email-template-editor', { state: { templateId: record.id } })}
+              size="small"
             />
           </Tooltip>
-          <Popconfirm
-            title="Delete this supplier?"
-            okText="Yes"
-            cancelText="No"
-          >
-            <Tooltip title="Delete">
-          <Button 
-            type="text" 
-                icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />}
-            size="small"
+          <Tooltip title="Delete Template">
+            <Popconfirm
+              title="Delete this template?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={() => message.success('Template deleted')}
+            >
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                size="small"
               />
-            </Tooltip>
-          </Popconfirm>
+            </Popconfirm>
+          </Tooltip>
         </Space>
       )
     }
   ]
+
+
+
 
   // Template columns
   const templateColumns: ColumnsType<Template> = [
@@ -1383,12 +1784,12 @@ const MasterDataPage: React.FC = () => {
             content={
               <div style={{ width: 150 }}>
                 <div style={{ padding: '4px 0' }}>
-                  <div 
-                    style={{ 
-                      padding: '6px 12px', 
+                  <div
+                    style={{
+                      padding: '6px 12px',
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Installation') ? '#e6f7ff' : 'transparent',
-                      color: templateTypeFilter.includes('Installation') ? '#1890ff' : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Installation') ? colors.primary.light : 'transparent',
+                      color: templateTypeFilter.includes('Installation') ? colors.primary.main : '#262626',
                       borderRadius: '4px',
                       fontSize: '12px',
                       display: 'flex',
@@ -1397,12 +1798,12 @@ const MasterDataPage: React.FC = () => {
                     }}
                     onClick={() => handleTemplateTypeToggle('Installation')}
                   >
-                    <span style={{ 
-                      width: '12px', 
-                      height: '12px', 
+                    <span style={{
+                      width: '12px',
+                      height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Installation') ? '#1890ff' : 'transparent',
+                      backgroundColor: templateTypeFilter.includes('Installation') ? colors.primary.main : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1413,12 +1814,12 @@ const MasterDataPage: React.FC = () => {
                     </span>
                     Installation
                   </div>
-                  <div 
-                    style={{ 
-                      padding: '6px 12px', 
+                  <div
+                    style={{
+                      padding: '6px 12px',
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Service') ? '#e6f7ff' : 'transparent',
-                      color: templateTypeFilter.includes('Service') ? '#1890ff' : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Service') ? colors.primary.light : 'transparent',
+                      color: templateTypeFilter.includes('Service') ? colors.primary.main : '#262626',
                       borderRadius: '4px',
                       fontSize: '12px',
                       display: 'flex',
@@ -1427,12 +1828,12 @@ const MasterDataPage: React.FC = () => {
                     }}
                     onClick={() => handleTemplateTypeToggle('Service')}
                   >
-                    <span style={{ 
-                      width: '12px', 
-                      height: '12px', 
+                    <span style={{
+                      width: '12px',
+                      height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Service') ? '#1890ff' : 'transparent',
+                      backgroundColor: templateTypeFilter.includes('Service') ? colors.primary.main : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1443,12 +1844,12 @@ const MasterDataPage: React.FC = () => {
                     </span>
                     Service
                   </div>
-                  <div 
-                    style={{ 
-                      padding: '6px 12px', 
+                  <div
+                    style={{
+                      padding: '6px 12px',
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Preventive') ? '#e6f7ff' : 'transparent',
-                      color: templateTypeFilter.includes('Preventive') ? '#1890ff' : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Preventive') ? colors.primary.light : 'transparent',
+                      color: templateTypeFilter.includes('Preventive') ? colors.primary.main : '#262626',
                       borderRadius: '4px',
                       fontSize: '12px',
                       display: 'flex',
@@ -1457,12 +1858,12 @@ const MasterDataPage: React.FC = () => {
                     }}
                     onClick={() => handleTemplateTypeToggle('Preventive')}
                   >
-                    <span style={{ 
-                      width: '12px', 
-                      height: '12px', 
+                    <span style={{
+                      width: '12px',
+                      height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Preventive') ? '#1890ff' : 'transparent',
+                      backgroundColor: templateTypeFilter.includes('Preventive') ? colors.primary.main : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1474,9 +1875,9 @@ const MasterDataPage: React.FC = () => {
                     Preventive
                   </div>
                   {templateTypeFilter.length > 0 && (
-                    <div 
-                      style={{ 
-                        padding: '6px 12px', 
+                    <div
+                      style={{
+                        padding: '6px 12px',
                         cursor: 'pointer',
                         color: '#ff4d4f',
                         fontSize: '12px',
@@ -1495,13 +1896,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter} 
-              style={{ 
-                color: templateTypeFilter.length > 0 ? '#1890ff' : '#999', 
-                cursor: 'pointer',
-                fontSize: '12px'
-              }} 
-            />
+            {renderTableFilterIcon(templateTypeFilter.length > 0)}
           </Popover>
         </div>
       ),
@@ -1525,22 +1920,103 @@ const MasterDataPage: React.FC = () => {
       align: 'center' as const
     },
     {
-      title: 'Created By',
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>Created By</span>
+          <Popover
+            content={
+              <div style={{ width: 200, maxHeight: 300, overflowY: 'auto' }}>
+                <div style={{ padding: '4px 0' }}>
+                  {uniqueCreatedByValues.map((createdBy) => (
+                    <div
+                      key={createdBy}
+                      style={{
+                        padding: '6px 12px',
+                        cursor: 'pointer',
+                        backgroundColor: createdByFilter.includes(createdBy) ? colors.primary.light : 'transparent',
+                        color: createdByFilter.includes(createdBy) ? colors.primary.main : '#262626',
+                        borderRadius: '4px',
+                        fontSize: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px'
+                      }}
+                      onClick={() => handleCreatedByToggle(createdBy)}
+                    >
+                      <span style={{
+                        width: '12px',
+                        height: '12px',
+                        border: '1px solid #d9d9d9',
+                        borderRadius: '2px',
+                        backgroundColor: createdByFilter.includes(createdBy) ? colors.primary.main : 'transparent',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '8px',
+                        color: 'white'
+                      }}>
+                        {createdByFilter.includes(createdBy) && '✓'}
+                      </span>
+                      {createdBy}
+                    </div>
+                  ))}
+                  {createdByFilter.length > 0 && (
+                    <div
+                      style={{
+                        padding: '6px 12px',
+                        cursor: 'pointer',
+                        color: '#ff4d4f',
+                        fontSize: '12px',
+                        borderTop: '1px solid #f0f0f0',
+                        marginTop: '4px'
+                      }}
+                      onClick={() => setCreatedByFilter([])}
+                    >
+                      Clear All Filters
+                    </div>
+                  )}
+                </div>
+              </div>
+            }
+            title="Filter by Created By"
+            trigger="click"
+            placement="bottomRight"
+          >
+            {renderTableFilterIcon(createdByFilter.length > 0)}
+          </Popover>
+        </div>
+      ),
       dataIndex: 'createdBy',
-      key: 'createdBy',
-      sorter: (a, b) => a.createdBy.localeCompare(b.createdBy)
+      key: 'createdBy'
     },
     {
       title: 'Created Date',
       dataIndex: 'createdDate',
       key: 'createdDate',
-      sorter: (a, b) => new Date(a.createdDate).getTime() - new Date(b.createdDate).getTime()
+      render: (date: string) => dayjs(date).format('D MMM YYYY')
     },
     {
       title: 'Action',
       key: 'action',
       render: (_, record: Template) => (
         <Space size="small">
+          <Tooltip title="Edit Template">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation()
+                console.log('Edit template:', record.templateId)
+                navigate(getTemplateEditorRoute(record), {
+                  state: {
+                    templateData: buildMockTemplateData(record),
+                    isEditMode: true
+                  }
+                })
+              }}
+            />
+          </Tooltip>
           <Tooltip title="Delete Template">
             <Popconfirm
               title="Are you sure you want to delete this template?"
@@ -1559,105 +2035,94 @@ const MasterDataPage: React.FC = () => {
               />
             </Popconfirm>
           </Tooltip>
-          <Tooltip title="Edit Template">
+        </Space>
+      )
+    }
+  ]
+
+  const milestoneColumns: ColumnsType<MilestoneTemplateMilestone & { templateId: string; templateName: string }> = [
+    {
+      title: '#',
+      key: 'sno',
+      width: 60,
+      render: (_: any, __: any, index: number) => (
+        <Text style={{ fontSize: '12px', color: '#262626' }}>
+          {index + 1}
+        </Text>
+      )
+    },
+    {
+      title: 'Milestone Name',
+      key: 'milestoneName',
+      render: (_: any, record: MilestoneTemplateMilestone) => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <Text style={{ fontWeight: 500, color: '#262626', fontSize: '13px' }}>
+            {record.name}
+          </Text>
+          {record.description && (
+            <Text style={{ color: '#8c8c8c', fontSize: '12px' }}>
+              {record.description}
+            </Text>
+          )}
+        </div>
+      )
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      render: (_: any, record: MilestoneTemplateMilestone & { templateId: string }) => (
+        <Space size="small">
+          <Tooltip title="Edit Milestone">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faEdit} />}
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
               size="small"
               onClick={(e) => {
                 e.stopPropagation()
-                console.log('Edit template:', record.templateId)
-                navigate('/template-builder', { 
-                  state: { 
-                    templateData: buildMockTemplateData(record),
-                    isEditMode: true
-                  } 
-                })
+                // TODO: Open edit milestone modal
+                message.info('Edit milestone functionality coming soon')
               }}
             />
+          </Tooltip>
+          <Tooltip title="Delete Milestone">
+            <Popconfirm
+              title="Are you sure you want to delete this milestone?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={(e) => {
+                e?.stopPropagation()
+                // Remove milestone from its template
+                setMilestoneTemplates(prev =>
+                  prev.map(template => {
+                    if (template.id === record.templateId) {
+                      return {
+                        ...template,
+                        milestones: template.milestones.filter(m => m.id !== record.id)
+                      }
+                    }
+                    return template
+                  })
+                )
+                message.success('Milestone deleted successfully.')
+              }}
+            >
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                size="small"
+                onClick={(e) => e.stopPropagation()}
+              />
+            </Popconfirm>
           </Tooltip>
         </Space>
       )
     }
   ]
 
-  const milestoneTemplateColumns: ColumnsType<MilestoneTemplate> = [
-    {
-      title: 'Template Name',
-      dataIndex: 'name',
-      key: 'name',
-      render: (text: string) => (
-        <div style={{ fontWeight: 500, color: '#262626' }}>{text}</div>
-      )
-    },
-    {
-      title: 'Milestones',
-      key: 'milestonesCount',
-      render: (_, record) => (
-        <span>{record.milestones.length}</span>
-      )
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record) => {
-        const canDelete = record.linkedProjectCount === 0
 
-        return (
-          <Space size="small">
-            <Tooltip title="Edit Milestone Template">
-              <Button
-                type="text"
-                icon={<FontAwesomeIcon icon={faEdit} />}
-                size="small"
-                onClick={() => {
-                  setEditingMilestoneTemplate(record)
-                  setIsMilestoneTemplateModalOpen(true)
-                }}
-              />
-            </Tooltip>
-            <Tooltip
-              title={
-                canDelete
-                  ? 'Delete Milestone Template'
-                  : 'This milestone template is already linked to a project and cannot be deleted.'
-              }
-            >
-              <span>
-                <Popconfirm
-                  title="Are you sure you want to delete this milestone template?"
-                  disabled={!canDelete}
-                  okText="Yes"
-                  cancelText="No"
-                  onConfirm={() => {
-                    setMilestoneTemplates(prev =>
-                      prev.filter(t => t.id !== record.id)
-                    )
-                    message.success('Milestone template deleted successfully.')
-                  }}
-                >
-                  <Button
-                    type="text"
-                    danger
-                    icon={<FontAwesomeIcon icon={faTrash} />}
-                    size="small"
-                    disabled={!canDelete}
-                  />
-                </Popconfirm>
-              </span>
-            </Tooltip>
-          </Space>
-        )
-      }
-    }
-  ]
 
-  const handleAddSupplier = (values: any) => {
-    console.log('Add supplier:', values)
-    message.success('Supplier added successfully')
-    setIsAddSupplierModalOpen(false)
-    addSupplierForm.resetFields()
-  }
 
 
   const handleAddSparePart = (values: any) => {
@@ -1665,7 +2130,7 @@ const MasterDataPage: React.FC = () => {
       ...values,
       sequenceStart: values.sequenceStart
     }
-    
+
     console.log('Add spare part:', sparePartData)
     message.success('Spare part added successfully')
     setIsAddSpareModalOpen(false)
@@ -1679,7 +2144,7 @@ const MasterDataPage: React.FC = () => {
     addTemplateForm.resetFields()
     // Redirect to the Template Builder page with template data
   }
-  
+
   // Helper function to generate declarative sentence for milestone (without name)
   const getMilestoneSentence = (milestone: MilestoneTemplateMilestone): string => {
     // Start rule: exactly / before n days / after n days
@@ -1689,7 +2154,7 @@ const MasterDataPage: React.FC = () => {
       const directionLabel = milestone.offsetDirection === 'after' ? 'after' : 'before'
       startRule = `${directionLabel} ${days} day${days === 1 ? '' : 's'}`
     }
-    
+
     // Start reference date
     let startReference = 'on project signature date'
     const sourceLabel = milestone.startDateSource === 'planned' ? 'planned' : 'actual'
@@ -1710,14 +2175,14 @@ const MasterDataPage: React.FC = () => {
     } else if (milestone.dateType === 'stage-end-date') {
       startReference = `on stage ${sourceLabel} end date`
     }
-    
+
     // End date rule
     let endRule = 'exactly from start'
     if (milestone.duration != null) {
       const days = milestone.duration
       endRule = `after ${days} day${days === 1 ? '' : 's'} from start`
     }
-    
+
     // Completion target
     let completionTarget = 'site survey (stage/checklist)'
     if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.length > 0) {
@@ -1726,13 +2191,14 @@ const MasterDataPage: React.FC = () => {
       const stage = stageOrder.find(key => milestone.linkedStageKeys?.includes(key))
       completionTarget = `${stage ? stageLabels[stage] : 'stage'} (stage)`
     }
-    
+
     return `Milestone starts ${startRule} ${startReference} and ends ${endRule}. The milestone is considered to be completed when ${completionTarget} is completed.`
   }
-  
+
   // Reset milestone form state
   const resetMilestoneForm = () => {
     setMilestoneNameInput('')
+    setMilestoneDescriptionInput('')
     setMilestoneOffsetDirection(null)
     setMilestoneOffsetDays(null)
     setMilestoneReferenceDateType('signature')
@@ -1749,7 +2215,7 @@ const MasterDataPage: React.FC = () => {
     setCompletionTargetType('stage')
     setEditingMilestoneIndex(null)
   }
-  
+
   // Initialize template modal when opened
   useEffect(() => {
     if (isMilestoneTemplateModalOpen) {
@@ -1763,7 +2229,7 @@ const MasterDataPage: React.FC = () => {
       resetMilestoneForm()
     }
   }, [isMilestoneTemplateModalOpen, editingMilestoneTemplate])
-  
+
   // Handle adding/editing milestone
   const handleAddMilestoneSave = () => {
     const name = milestoneNameInput.trim()
@@ -1771,7 +2237,7 @@ const MasterDataPage: React.FC = () => {
       message.warning('Please enter a milestone name')
       return
     }
-    
+
     // Build milestone rules object
     let dateType: string = 'signature-date'
     if (milestoneReferenceDateType === 'signature') {
@@ -1791,32 +2257,33 @@ const MasterDataPage: React.FC = () => {
     } else if (milestoneReferenceDateType === 'stage-end-date') {
       dateType = 'stage-end-date'
     }
-    
+
     const milestone: MilestoneTemplateMilestone = {
-      id: editingMilestoneIndex !== null 
-        ? templateMilestones[editingMilestoneIndex].id 
+      id: editingMilestoneIndex !== null
+        ? templateMilestones[editingMilestoneIndex].id
         : `mt-${Date.now()}-${templateMilestones.length + 1}`,
       name: name,
+      description: milestoneDescriptionInput.trim() || undefined,
       dateType: dateType as any,
       startDateSource: milestoneReferenceDateSource || 'actual',
       offsetDirection: milestoneOffsetDirection || undefined,
       offsetDays: milestoneOffsetDays || undefined,
-      linkedStageKeys: milestoneLinkedStageKeys.length > 0 
-        ? milestoneLinkedStageKeys 
+      linkedStageKeys: milestoneLinkedStageKeys.length > 0
+        ? milestoneLinkedStageKeys
         : (milestoneReferenceStageKey ? [milestoneReferenceStageKey] : undefined),
-      linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 
-        ? milestoneLinkedChecklistIds 
+      linkedSubStageIds: milestoneLinkedChecklistIds.length > 0
+        ? milestoneLinkedChecklistIds
         : (milestoneReferenceChecklistId ? [milestoneReferenceChecklistId] : undefined),
       linkedMilestoneId: milestoneReferenceMilestoneId || undefined,
       duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
-        ? (milestoneEndRuleUnit === 'days' 
-            ? milestoneEndRuleDays
-            : milestoneEndRuleUnit === 'weeks'
+        ? (milestoneEndRuleUnit === 'days'
+          ? milestoneEndRuleDays
+          : milestoneEndRuleUnit === 'weeks'
             ? milestoneEndRuleDays * 7
             : milestoneEndRuleDays * 30)
         : undefined,
     }
-    
+
     if (editingMilestoneIndex !== null) {
       // Update existing milestone
       const updated = [...templateMilestones]
@@ -1826,18 +2293,19 @@ const MasterDataPage: React.FC = () => {
       // Add new milestone
       setTemplateMilestones([...templateMilestones, milestone])
     }
-    
+
     setIsAddMilestoneModalVisible(false)
     resetMilestoneForm()
   }
-  
+
   // Handle editing milestone
   const handleEditMilestone = (index: number) => {
     const milestone = templateMilestones[index]
     setMilestoneNameInput(milestone.name || '')
+    setMilestoneDescriptionInput(milestone.description || '')
     setMilestoneOffsetDirection(milestone.offsetDirection || null)
     setMilestoneOffsetDays(milestone.offsetDays || null)
-    
+
     if (milestone.dateType === 'signature-date') {
       setMilestoneReferenceDateType('signature')
       setMilestoneReferenceDateSource(null)
@@ -1869,19 +2337,65 @@ const MasterDataPage: React.FC = () => {
       setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
       setMilestoneReferenceStageKey(milestone.linkedStageKeys?.[0] || null)
     }
-    
+
     setMilestoneLinkedStageKeys(milestone.linkedStageKeys || [])
     setMilestoneLinkedChecklistIds(milestone.linkedSubStageIds || [])
     setEditingMilestoneIndex(index)
     setIsAddMilestoneModalVisible(true)
   }
-  
+
   // Handle deleting milestone
   const handleDeleteMilestone = (index: number) => {
     const updated = templateMilestones.filter((_, i) => i !== index)
     setTemplateMilestones(updated)
   }
-  
+
+  // Handle saving standalone milestone (from milestone tab)
+  const handleStandaloneMilestoneSave = () => {
+    const name = standaloneMilestoneName.trim()
+    if (!name) {
+      message.warning('Please enter a milestone name')
+      return
+    }
+
+    // Use first available template or create a default one if none exists
+    let targetTemplateId = standaloneMilestoneTemplateId
+    if (!targetTemplateId && milestoneTemplates.length > 0) {
+      targetTemplateId = milestoneTemplates[0].id
+    }
+
+    if (!targetTemplateId) {
+      message.warning('No template available. Please create a milestone template first.')
+      return
+    }
+
+    const newMilestone: MilestoneTemplateMilestone = {
+      id: `mt-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      name: name,
+      description: standaloneMilestoneDescription.trim() || undefined,
+      dateType: 'signature-date',
+      startDateSource: 'actual'
+    }
+
+    // Add milestone to the template
+    setMilestoneTemplates(prev =>
+      prev.map(template => {
+        if (template.id === targetTemplateId) {
+          return {
+            ...template,
+            milestones: [...template.milestones, newMilestone]
+          }
+        }
+        return template
+      })
+    )
+
+    message.success('Milestone added successfully')
+    setIsStandaloneAddMilestoneModalVisible(false)
+    setStandaloneMilestoneName('')
+    setStandaloneMilestoneDescription('')
+  }
+
   // Handle saving template
   const handleSaveTemplate = () => {
     const trimmedName = templateNameInput.trim()
@@ -1889,16 +2403,16 @@ const MasterDataPage: React.FC = () => {
       message.error('Please enter a template name.')
       return
     }
-    
+
     if (templateMilestones.length === 0) {
       message.error('Please add at least one milestone.')
       return
     }
-    
+
     const existingWithSameName = milestoneTemplates.find(
       template => template.name.toLowerCase() === trimmedName.toLowerCase()
     )
-    
+
     if (
       existingWithSameName &&
       existingWithSameName.id !== editingMilestoneTemplate?.id
@@ -1906,16 +2420,16 @@ const MasterDataPage: React.FC = () => {
       message.error('Template name must be unique.')
       return
     }
-    
+
     if (editingMilestoneTemplate) {
       setMilestoneTemplates(previous =>
         previous.map(template =>
           template.id === editingMilestoneTemplate.id
             ? {
-                ...template,
-                name: trimmedName,
-                milestones: templateMilestones
-              }
+              ...template,
+              name: trimmedName,
+              milestones: templateMilestones
+            }
             : template
         )
       )
@@ -1928,7 +2442,7 @@ const MasterDataPage: React.FC = () => {
           id: milestone.id || `${newTemplateId}-m${index + 1}`
         })
       )
-      
+
       setMilestoneTemplates(previous => [
         ...previous,
         {
@@ -1940,7 +2454,7 @@ const MasterDataPage: React.FC = () => {
       ])
       message.success('Milestone template created successfully.')
     }
-    
+
     setIsMilestoneTemplateModalOpen(false)
     setEditingMilestoneTemplate(null)
     setTemplateNameInput('')
@@ -1966,7 +2480,7 @@ const MasterDataPage: React.FC = () => {
     }
 
     const prefix = categoryPrefixes[category] || 'GEN-SERIES-'
-    
+
     // Find existing series numbers for this category
     const existingSeries = sparePartsData
       .filter(part => part.partNumberSeries.startsWith(prefix))
@@ -2009,30 +2523,459 @@ const MasterDataPage: React.FC = () => {
     return prefix + nextNum.toString()
   }
 
-  // Function to generate series number from prefix and sequence
-  const generateSeriesFromPrefixAndSequence = (prefix: string, sequence: number) => {
-    if (!prefix.trim()) return ''
-    return `${prefix.trim()}-${sequence.toString().padStart(3, '0')}`
-  }
-
   const getAddButtonText = () => {
-    if (activeTab === 'suppliers') return 'Add Supplier'
     if (activeTab === 'templates') return 'Add Template'
     if (activeTab === 'milestone-templates') return 'Add Milestone Template'
+    if (activeTab === 'rules') {
+      if (rulesSubTab === 'milestone') return 'Add Milestone'
+      if (rulesSubTab === 'kpi') return 'Add KPI'
+    }
+    if (activeTab === 'custom-fields') return 'Add Field'
+    if (activeTab === 'partner-type') return 'Add Partner Type'
+    if (activeTab === 'email-templates') return 'Create Email Template'
     return 'Add Spare Part'
   }
 
+  const getDataTypeOptions = () => [
+    { value: 'text', label: 'Text' },
+    { value: 'number', label: 'Number' },
+    { value: 'textarea', label: 'Long Text' },
+    { value: 'date', label: 'Date' },
+    { value: 'select', label: 'Dropdown' },
+    { value: 'multiselect', label: 'Multiselect Dropdown' },
+    { value: 'image', label: 'Image' },
+    { value: 'video', label: 'Video' },
+    { value: 'document', label: 'Document' },
+    { value: 'checkbox', label: 'Checkbox' },
+    { value: 'radio', label: 'Radio' }
+  ]
+
+  const projectDetailSectionOptions = useMemo(() => {
+    const existingSections = customFields
+      .filter(field => field.category === 'project-details' && field.sectionName && field.sectionName.trim() !== '')
+      .map(field => field.sectionName!.trim())
+
+    const uniqueSections = getUniqueVisibleProjectDetailSections([
+      ...DEFAULT_PROJECT_DETAIL_SECTIONS,
+      ...manualProjectDetailSections,
+      ...existingSections
+    ])
+
+    return uniqueSections.map(section => ({ value: section }))
+  }, [customFields, manualProjectDetailSections])
+
+  const projectDetailsSectionData = useMemo(() => {
+    const groupedSections = new Map<string, CustomField[]>(
+      getUniqueVisibleProjectDetailSections([...DEFAULT_PROJECT_DETAIL_SECTIONS, ...manualProjectDetailSections])
+        .map(sectionName => [sectionName, []] as [string, CustomField[]])
+    )
+
+    customFields
+      .filter(field => field.category === 'project-details')
+      .forEach((field) => {
+        const sectionName = resolveProjectDetailSectionName(field)
+        if (isHiddenProjectDetailSection(sectionName)) return
+
+        if (!groupedSections.has(sectionName)) {
+          groupedSections.set(sectionName, [])
+        }
+        groupedSections.get(sectionName)!.push(field)
+      })
+
+    const customSections = Array.from(groupedSections.keys())
+      .filter(sectionName => !DEFAULT_PROJECT_DETAIL_SECTIONS.includes(sectionName as typeof DEFAULT_PROJECT_DETAIL_SECTIONS[number]))
+      .filter(sectionName => !isHiddenProjectDetailSection(sectionName))
+      .sort((a, b) => a.localeCompare(b))
+
+    const orderedSections = [...DEFAULT_PROJECT_DETAIL_SECTIONS, ...customSections]
+
+    return orderedSections.map(sectionName => ({
+      sectionName,
+      fields: groupedSections.get(sectionName) || []
+    }))
+  }, [customFields, manualProjectDetailSections])
+
+  const handleDeleteProjectDetailsSectionFields = (sectionName: string) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+    const isDefaultSection = DEFAULT_PROJECT_DETAIL_SECTIONS.some(
+      defaultSection => defaultSection.toLowerCase() === normalizedSectionName.toLowerCase()
+    )
+
+    setCustomFields((prev) =>
+      prev.filter((field) => {
+        if (field.category !== 'project-details') return true
+        return resolveProjectDetailSectionName(field) !== normalizedSectionName
+      })
+    )
+
+    setManualProjectDetailSections((prev) =>
+      prev.filter((existingSectionName) =>
+        getNormalizedProjectDetailSectionName(existingSectionName).toLowerCase() !== normalizedSectionName.toLowerCase()
+      )
+    )
+
+    if (!isDefaultSection) {
+      setProjectDetailsActiveKeys((prev) =>
+        prev.filter((activeKey) => activeKey.toLowerCase() !== normalizedSectionName.toLowerCase())
+      )
+    }
+
+    if (
+      editingCustomField &&
+      editingCustomField.category === 'project-details' &&
+      resolveProjectDetailSectionName(editingCustomField) === normalizedSectionName
+    ) {
+      setEditingCustomField(null)
+    }
+
+    message.success(isDefaultSection
+      ? `Deleted all fields in ${normalizedSectionName}`
+      : `Deleted section ${normalizedSectionName}`)
+  }
+
+  const handleOpenAddProjectDetailsSectionModal = () => {
+    addProjectDetailsSectionForm.resetFields()
+    setIsAddProjectDetailsSectionModalOpen(true)
+  }
+
+  const handleSaveProjectDetailsSection = (values: { sectionName: string }) => {
+    const rawSectionName = values.sectionName?.trim()
+    if (!rawSectionName) {
+      message.error('Please enter a section name')
+      return
+    }
+
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(rawSectionName)
+    if (isHiddenProjectDetailSection(normalizedSectionName)) {
+      message.warning(`${normalizedSectionName} section cannot be added here`)
+      return
+    }
+
+    const sectionAlreadyExists = projectDetailsSectionData.some(
+      (section) => section.sectionName.toLowerCase() === normalizedSectionName.toLowerCase()
+    )
+    if (sectionAlreadyExists) {
+      message.warning('Section already exists')
+      return
+    }
+
+    setManualProjectDetailSections((prev) =>
+      getUniqueVisibleProjectDetailSections([...prev, normalizedSectionName])
+    )
+    setProjectDetailsActiveKeys((prev) => (
+      prev.includes(normalizedSectionName) ? prev : [...prev, normalizedSectionName]
+    ))
+
+    setIsAddProjectDetailsSectionModalOpen(false)
+    addProjectDetailsSectionForm.resetFields()
+    message.success(`Section ${normalizedSectionName} added`)
+  }
+
+  const handleOpenAddProjectDetailsFieldModal = (sectionName: string) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+    setEditingCustomField(null)
+    setLockedProjectDetailsSection(normalizedSectionName)
+    setShowMasterDataLinkSelector(false)
+    customFieldForm.resetFields()
+    customFieldForm.setFieldsValue({
+      title: '',
+      category: 'project-details',
+      sectionName: normalizedSectionName,
+      datatype: 'text',
+      mandatory: false,
+      optionSource: undefined,
+      partnerType: undefined,
+      options: []
+    })
+    setIsAddCustomFieldModalOpen(true)
+  }
+
+  const projectDetailsSectionKeys = useMemo(
+    () => projectDetailsSectionData.map(section => section.sectionName),
+    [projectDetailsSectionData]
+  )
+
+  useEffect(() => {
+    setProjectDetailsActiveKeys((prev) => {
+      if (projectDetailsSectionKeys.length === 0) return []
+      if (prev.length === 0) return projectDetailsSectionKeys
+
+      const existingKeys = prev.filter(key => projectDetailsSectionKeys.includes(key))
+      const addedKeys = projectDetailsSectionKeys.filter(key => !existingKeys.includes(key))
+      return [...existingKeys, ...addedKeys]
+    })
+  }, [projectDetailsSectionKeys])
+
+  const areAllProjectDetailsSectionsCollapsed =
+    projectDetailsSectionKeys.length === 0 ||
+    projectDetailsSectionKeys.every((key) => !projectDetailsActiveKeys.includes(key))
+
+  const projectDetailsToggleAllLabel = areAllProjectDetailsSectionsCollapsed ? 'Expand all' : 'Collapse all'
+
+  const handleProjectDetailsToggleAll = () => {
+    if (areAllProjectDetailsSectionsCollapsed) {
+      setProjectDetailsActiveKeys(projectDetailsSectionKeys)
+      return
+    }
+    setProjectDetailsActiveKeys([])
+  }
+
+  const getLinkedOptionValues = (source: CustomFieldOptionSource | undefined, selectedPartnerType?: string): string[] => {
+    if (!source || source === 'manual') return []
+
+    if (source === 'spares-list') {
+      return Array.from(
+        new Set(
+          sparePartsData
+            .map(part => part.partName?.trim())
+            .filter((name): name is string => Boolean(name))
+        )
+      )
+    }
+
+    if (source === 'partner-list') {
+      const normalizedPartnerType = (selectedPartnerType || '').trim().toLowerCase()
+      if (!normalizedPartnerType) return []
+
+      return STATIC_PARTNER_OPTIONS_BY_TYPE[normalizedPartnerType] || []
+    }
+
+    return []
+  }
+
+  const handleSaveCustomField = (values: any) => {
+    const isOptionsDatatype = values.datatype === 'select' || values.datatype === 'multiselect' || values.datatype === 'checkbox' || values.datatype === 'radio'
+    const optionSource = isOptionsDatatype ? ((values.optionSource || 'manual') as CustomFieldOptionSource) : undefined
+    const isLinkedProjectDetailsSource = isOptionsDatatype && values.category === 'project-details' && optionSource !== 'manual'
+    const linkedOptions = isOptionsDatatype ? getLinkedOptionValues(optionSource, values.partnerType) : []
+    const manualOptions = !isLinkedProjectDetailsSource && values.options && Array.isArray(values.options)
+      ? values.options.filter((opt: string) => opt && opt.trim() !== '')
+      : []
+    const combinedOptions = isLinkedProjectDetailsSource
+      ? linkedOptions
+      : Array.from(new Set([...linkedOptions, ...manualOptions]))
+
+    if (isOptionsDatatype && combinedOptions.length === 0) {
+      message.error('Please add at least one option or link options from a list')
+      return
+    }
+
+    if (editingCustomField) {
+      // Update existing field
+      handleUpdateCustomField(editingCustomField.id, {
+        title: values.title,
+        datatype: values.datatype,
+        mandatory: values.mandatory || false,
+        category: values.category,
+        sectionName: values.category === 'project-details' ? values.sectionName?.trim() : undefined,
+        partnerType: optionSource === 'partner-list' ? values.partnerType : undefined,
+        optionSource,
+        options: isOptionsDatatype ? combinedOptions : undefined
+      })
+    } else {
+      // Create new field
+      const newField: CustomField = {
+        id: `field-${Date.now()}`,
+        title: values.title,
+        datatype: values.datatype,
+        value: '',
+        mandatory: values.mandatory || false,
+        category: values.category,
+        sectionName: values.category === 'project-details' ? values.sectionName?.trim() : undefined,
+        partnerType: optionSource === 'partner-list' ? values.partnerType : undefined,
+        optionSource,
+        options: isOptionsDatatype ? combinedOptions : undefined
+      }
+      setCustomFields([...customFields, newField])
+    }
+    setIsAddCustomFieldModalOpen(false)
+    setEditingCustomField(null)
+    setLockedProjectDetailsSection(null)
+    setShowMasterDataLinkSelector(false)
+    customFieldForm.resetFields()
+  }
+
+  const handleEditCustomField = (field: CustomField) => {
+    setEditingCustomField(field)
+    setLockedProjectDetailsSection(null)
+    const formValues: any = {
+      title: field.title,
+      datatype: field.datatype,
+      mandatory: field.mandatory || false,
+      category: field.category,
+      sectionName: field.category === 'project-details' ? (field.sectionName || 'Other Details') : undefined,
+      partnerType: field.partnerType,
+      optionSource: field.optionSource && field.optionSource !== 'manual' ? field.optionSource : undefined
+    }
+    // Only set options if the datatype requires them
+    if (field.datatype === 'select' || field.datatype === 'multiselect' || field.datatype === 'checkbox' || field.datatype === 'radio') {
+      formValues.options = field.options && field.options.length > 0 ? field.options : ['']
+    }
+    customFieldForm.setFieldsValue(formValues)
+    setShowMasterDataLinkSelector(Boolean(field.optionSource && field.optionSource !== 'manual'))
+    setIsAddCustomFieldModalOpen(true)
+  }
+
+  const handleUpdateCustomField = (id: string, updates: Partial<CustomField>) => {
+    setCustomFields(prev => prev.map(field => {
+      if (field.id === id) {
+        const updatedField = { ...field, ...updates }
+        // If datatype is being changed to select/checkbox/radio, initialize options if not present
+        if (updates.datatype && (updates.datatype === 'select' || updates.datatype === 'multiselect' || updates.datatype === 'checkbox' || updates.datatype === 'radio')) {
+          if (!updatedField.options || updatedField.options.length === 0) {
+            updatedField.options = ['']
+          }
+          if (!updatedField.optionSource) {
+            updatedField.optionSource = 'manual'
+          }
+        }
+        // If datatype is being changed away from select/checkbox/radio, clear options
+        if (updates.datatype && updates.datatype !== 'select' && updates.datatype !== 'multiselect' && updates.datatype !== 'checkbox' && updates.datatype !== 'radio') {
+          if (field.datatype === 'select' || field.datatype === 'multiselect' || field.datatype === 'checkbox' || field.datatype === 'radio') {
+            updatedField.options = undefined
+            updatedField.optionSource = undefined
+            updatedField.value = undefined
+          }
+        }
+        return updatedField
+      }
+      return field
+    }))
+  }
+
+  const handleEditPartnerType = (record: PartnerType) => {
+    setEditingPartnerType(record)
+    partnerTypeForm.setFieldsValue(record)
+    setIsAddPartnerTypeModalOpen(true)
+  }
+
+  const handleDeletePartnerType = (id: string) => {
+    const typeToDelete = normalizedPartnerTypes.find((partnerType) => partnerType.id === id)
+    if (typeToDelete?.name.trim().toLowerCase() === 'dso') {
+      message.warning('DSO partner type cannot be deleted')
+      return
+    }
+
+    setPartnerTypes(prev => normalizePartnerTypes(prev.filter(p => p.id !== id)))
+    message.success('Partner type deleted successfully')
+  }
+
+  const handlePartnerTypeSubmit = (values: any) => {
+    if (editingPartnerType) {
+      setPartnerTypes(prev => normalizePartnerTypes(prev.map(p => p.id === editingPartnerType.id ? { ...p, ...values } : p)))
+      message.success('Partner type updated successfully')
+    } else {
+      const newPartnerType = {
+        id: String(Date.now()),
+        ...values
+      }
+      setPartnerTypes(prev => normalizePartnerTypes([...prev, newPartnerType]))
+      message.success('Partner type added successfully')
+    }
+    setIsAddPartnerTypeModalOpen(false)
+    setEditingPartnerType(null)
+    partnerTypeForm.resetFields()
+  }
+
+  const handleDeleteCustomField = (id: string) => {
+    setCustomFields(prev => prev.filter(field => field.id !== id))
+    if (editingCustomField?.id === id) {
+      setEditingCustomField(null)
+    }
+  }
+
   const handleAddClick = () => {
-    if (activeTab === 'suppliers') {
-        setIsAddSupplierModalOpen(true)
-    } else if (activeTab === 'templates') {
-        setIsAddTemplateModalOpen(true)
+    if (activeTab === 'templates') {
+      setIsAddTemplateModalOpen(true)
     } else if (activeTab === 'milestone-templates') {
       setEditingMilestoneTemplate(null)
       setIsMilestoneTemplateModalOpen(true)
+    } else if (activeTab === 'rules') {
+      if (rulesSubTab === 'milestone') {
+        setStandaloneMilestoneName('')
+        setStandaloneMilestoneDescription('')
+        setStandaloneMilestoneTemplateId(milestoneTemplates.length > 0 ? milestoneTemplates[0].id : null)
+        setIsStandaloneAddMilestoneModalVisible(true)
+      } else if (rulesSubTab === 'kpi') {
+        setEditingKpi(null)
+        setKpiNameInput('')
+        setSelectedStartMilestoneId(undefined)
+        setSelectedEndMilestoneId(undefined)
+        setIsAddKpiModalOpen(true)
+      }
+    } else if (activeTab === 'custom-fields') {
+      setEditingCustomField(null)
+      setLockedProjectDetailsSection(null)
+      setShowMasterDataLinkSelector(false)
+      customFieldForm.resetFields()
+      customFieldForm.setFieldsValue({
+        category: customFieldsSubTab,
+        mandatory: false,
+        datatype: 'text',
+        sectionName: customFieldsSubTab === 'project-details' ? 'Other Details' : undefined,
+        optionSource: undefined,
+        options: []
+      })
+      setIsAddCustomFieldModalOpen(true)
+    } else if (activeTab === 'email-templates') {
+      navigate('/master-data/email-template-editor')
+    } else if (activeTab === 'partner-type') {
+      setEditingPartnerType(null)
+      partnerTypeForm.resetFields()
+      setIsAddPartnerTypeModalOpen(true)
     } else {
       setIsAddSpareModalOpen(true)
     }
+  }
+
+  const handleSaveKpi = () => {
+    const name = kpiNameInput.trim()
+    if (!name) {
+      message.error('Please enter a KPI name')
+      return
+    }
+
+    if (!selectedStartMilestoneId) {
+      message.error('Please select a start milestone')
+      return
+    }
+
+    if (!selectedEndMilestoneId) {
+      message.error('Please select an end milestone')
+      return
+    }
+
+    if (editingKpi) {
+      setKpiData(prev =>
+        prev.map(kpi =>
+          kpi.key === editingKpi.key
+            ? { ...kpi, name, startMilestoneId: selectedStartMilestoneId, endMilestoneId: selectedEndMilestoneId }
+            : kpi
+        )
+      )
+      message.success('KPI updated successfully')
+    } else {
+      const newKey = String(Date.now())
+      setKpiData(prev => [
+        ...prev,
+        { key: newKey, name, startMilestoneId: selectedStartMilestoneId, endMilestoneId: selectedEndMilestoneId }
+      ])
+      message.success('KPI added successfully')
+    }
+
+    setIsAddKpiModalOpen(false)
+    setEditingKpi(null)
+    setKpiNameInput('')
+    setSelectedStartMilestoneId(undefined)
+    setSelectedEndMilestoneId(undefined)
+  }
+
+  const handleEditKpi = (kpi: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
+    setEditingKpi(kpi)
+    setKpiNameInput(kpi.name)
+    setSelectedStartMilestoneId(kpi.startMilestoneId)
+    setSelectedEndMilestoneId(kpi.endMilestoneId)
+    setIsAddKpiModalOpen(true)
   }
 
   // Handle category change to auto-generate series number
@@ -2070,23 +3013,130 @@ const MasterDataPage: React.FC = () => {
     // Just update the sequence number, don't set part number
   }
 
-  // Clear all filters
-  const clearAllFilters = () => {
-    setSearchValue('')
-    setCategoryFilter('')
-    setSkuFilter('')
+  const projectDetailsColumnCellStyle: React.CSSProperties = {
+    fontSize: '13px',
+    color: '#262626',
+    fontFamily: 'IBM Plex Sans, sans-serif'
   }
+
+  const projectDetailsColumnHeaderStyle: React.CSSProperties = {
+    fontSize: '13px',
+    fontWeight: 600,
+    color: '#262626',
+    fontFamily: 'IBM Plex Sans, sans-serif'
+  }
+
+  const projectDetailsCustomFieldColumns: ColumnsType<CustomField> = [
+    {
+      title: 'Name',
+      key: 'name',
+      dataIndex: 'title',
+      width: '25%',
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      render: (text: string) => (
+        <Text style={projectDetailsColumnCellStyle}>{text || 'Untitled Field'}</Text>
+      )
+    },
+    {
+      title: 'Type',
+      key: 'type',
+      dataIndex: 'datatype',
+      width: '25%',
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      sorter: (a: CustomField, b: CustomField) => {
+        const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
+        const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
+        const aLabel = aOption ? aOption.label : a.datatype
+        const bLabel = bOption ? bOption.label : b.datatype
+        return aLabel.localeCompare(bLabel)
+      },
+      filters: getDataTypeOptions().map(opt => ({
+        text: opt.label,
+        value: opt.value
+      })),
+      onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
+      render: (datatype: string) => {
+        const option = getDataTypeOptions().find(opt => opt.value === datatype)
+        return (
+          <Tag color="blue" style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+            {option ? option.label : datatype}
+          </Tag>
+        )
+      }
+    },
+    {
+      title: 'Mandatory',
+      key: 'mandatory',
+      dataIndex: 'mandatory',
+      width: '25%',
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      filters: [
+        { text: 'Yes', value: true },
+        { text: 'No', value: false }
+      ],
+      onFilter: (value: boolean | React.Key, record: CustomField) => {
+        if (value === true) return record.mandatory === true
+        if (value === false) return record.mandatory !== true
+        return true
+      },
+      render: (mandatory: boolean | undefined) => (
+        <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
+          {mandatory ? 'Yes' : 'No'}
+        </Text>
+      )
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      width: '25%',
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      render: (_: any, record: CustomField) => (
+        <Space size="small">
+          <Tooltip title="Edit Field">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditCustomField(record)}
+              size="small"
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete Field">
+            <Popconfirm
+              title="Are you sure you want to delete this field?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={() => handleDeleteCustomField(record.id)}
+            >
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                size="small"
+                style={{ color: '#E23151' }}
+              />
+            </Popconfirm>
+          </Tooltip>
+        </Space>
+      )
+    }
+  ]
+
 
   return (
     <div className="master-data-page">
       {/* Page Header */}
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
-                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
+            {
+              title: <Button
+                type="text"
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -2099,11 +3149,11 @@ const MasterDataPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <h1>Master Data</h1>
           </div>
-          
+
           {/* Search Bar - Center aligned */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
             alignItems: 'center',
             flex: 1,
             margin: '0 24px'
@@ -2118,15 +3168,15 @@ const MasterDataPage: React.FC = () => {
               allowClear
             />
           </div>
-          
+
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             <Button
               type="primary"
               icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={handleAddClick}
-              style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+              style={{
+                backgroundColor: (activeTab === 'rules' || activeTab === 'partner-type') ? '#E23151' : colors.primary.main,
+                borderColor: (activeTab === 'rules' || activeTab === 'partner-type') ? '#E23151' : colors.primary.main
               }}
             >
               {getAddButtonText()}
@@ -2137,243 +3187,535 @@ const MasterDataPage: React.FC = () => {
 
       {/* Page Content with Tabs */}
       <div className="page-content">
-          <Tabs 
-            activeKey={activeTab} 
-            onChange={setActiveTab}
+        <Tabs
+          activeKey={activeTab}
+          onChange={setActiveTab}
           size="small"
-            items={[
-              {
+          items={[
+            {
               key: 'templates',
               label: 'Template',
-                children: (
-                  <Table
+              children: (
+                <Table
                   columns={templateColumns}
                   dataSource={filteredTemplates}
                   rowKey="key"
-                    pagination={{
+                  pagination={{
                     total: filteredTemplates.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
                     showLessItems: true
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                    onRow={(record) => ({
-                      onClick: () => {
-                        navigate('/template-builder', { 
-                          state: { 
-                            templateData: buildMockTemplateData(record),
-                            isEditMode: true
-                          } 
-                        })
-                      },
-                      style: { cursor: 'pointer' }
-                    })}
-                  />
-                )
-              },
-              {
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                  onRow={(record) => ({
+                    onClick: () => {
+                      navigate(getTemplateEditorRoute(record), {
+                        state: {
+                          templateData: buildMockTemplateData(record),
+                          // Open in preview mode first; user can click "Edit Template" to switch
+                          isEditMode: false
+                        }
+                      })
+                    },
+                    style: { cursor: 'pointer' }
+                  })}
+                />
+              )
+            },
+            {
               key: 'spares',
               label: 'Spares',
-                children: (
-                  <Table
+              children: (
+                <Table
                   columns={sparePartColumns}
                   dataSource={filteredSpareParts}
                   rowKey="key"
-                    pagination={{
+                  pagination={{
                     total: filteredSpareParts.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
                     showLessItems: true
-                    }}
-                    scroll={{ x: 'max-content' }}
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                />
+              )
+            },
+
+            {
+              key: 'rules',
+              label: 'Project Metrics',
+              children: (
+                <div style={{ marginTop: '-16px' }}>
+                  <Tabs
+                    activeKey={rulesSubTab}
+                    onChange={setRulesSubTab}
                     size="small"
-                    bordered={false}
-                    showHeader={true}
+                    items={[
+                      {
+                        key: 'milestone',
+                        label: 'Milestone',
+                        children: (
+                          <Table
+                            columns={milestoneColumns}
+                            dataSource={filteredMilestones}
+                            rowKey="id"
+                            pagination={{
+                              total: filteredMilestones.length,
+                              pageSize: 15,
+                              showSizeChanger: true,
+                              showQuickJumper: true,
+                              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                              size: 'small',
+                              showLessItems: true
+                            }}
+                            scroll={{ x: 'max-content' }}
+                            size="small"
+                            bordered={false}
+                            showHeader={true}
+                          />
+                        )
+                      },
+                      {
+                        key: 'kpi',
+                        label: 'KPI',
+                        children: (
+                          <Table
+                            columns={[
+                              {
+                                title: '#',
+                                key: 'sno',
+                                width: 60,
+                                render: (_: any, __: any, index: number) => (
+                                  <Text style={{ fontSize: '12px', color: '#262626' }}>
+                                    {index + 1}
+                                  </Text>
+                                )
+                              },
+                              {
+                                title: 'KPI Name',
+                                key: 'name',
+                                dataIndex: 'name',
+                                render: (text: string) => (
+                                  <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+                                    {text}
+                                  </Text>
+                                )
+                              },
+                              {
+                                title: 'Start Milestone',
+                                key: 'startMilestone',
+                                width: 200,
+                                render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
+                                  const startMilestone = record.startMilestoneId
+                                    ? allMilestones.find(m => m.id === record.startMilestoneId)
+                                    : null
+
+                                  if (!startMilestone) {
+                                    return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
+                                  }
+
+                                  return (
+                                    <Text style={{ fontSize: '12px', color: '#262626' }}>
+                                      {startMilestone.name}
+                                    </Text>
+                                  )
+                                }
+                              },
+                              {
+                                title: 'End Milestone',
+                                key: 'endMilestone',
+                                width: 200,
+                                render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
+                                  const endMilestone = record.endMilestoneId
+                                    ? allMilestones.find(m => m.id === record.endMilestoneId)
+                                    : null
+
+                                  if (!endMilestone) {
+                                    return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
+                                  }
+
+                                  return (
+                                    <Text style={{ fontSize: '12px', color: '#262626' }}>
+                                      {endMilestone.name}
+                                    </Text>
+                                  )
+                                }
+                              },
+                              {
+                                title: 'Actions',
+                                key: 'actions',
+                                width: 100,
+                                render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => (
+                                  <Space size="small">
+                                    <Tooltip title="Edit KPI">
+                                      <Button
+                                        type="text"
+                                        icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
+                                        size="small"
+                                        onClick={(e) => {
+                                          e.stopPropagation()
+                                          handleEditKpi(record)
+                                        }}
+                                      />
+                                    </Tooltip>
+                                    <Tooltip title="Delete KPI">
+                                      <Popconfirm
+                                        title="Are you sure you want to delete this KPI?"
+                                        okText="Yes"
+                                        cancelText="No"
+                                        onConfirm={(e) => {
+                                          e?.stopPropagation()
+                                          // Prevent deleting "Time to ground"
+                                          if (record.name === 'Time to ground' && record.key === '1') {
+                                            message.warning('Cannot delete "Time to ground" KPI')
+                                            return
+                                          }
+                                          setKpiData(prev => prev.filter(kpi => kpi.key !== record.key))
+                                          message.success('KPI deleted successfully.')
+                                        }}
+                                      >
+                                        <Button
+                                          type="text"
+                                          danger
+                                          icon={<FontAwesomeIcon icon={faTrash} />}
+                                          size="small"
+                                          onClick={(e) => e.stopPropagation()}
+                                        />
+                                      </Popconfirm>
+                                    </Tooltip>
+                                  </Space>
+                                )
+                              }
+                            ]}
+                            dataSource={filteredKpiData}
+                            rowKey={(record) => record.key}
+                            pagination={false}
+                            size="small"
+                            bordered={false}
+                            showHeader={true}
+                          />
+                        )
+                      }
+                    ]}
                   />
-                )
-              },
-              {
-              key: 'suppliers',
-              label: 'Suppliers',
-                children: (
-                  <Table
-                  columns={supplierColumns}
-                  dataSource={filteredSuppliers}
-                  rowKey="key"
-                    pagination={{
-                    total: filteredSuppliers.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
+                </div>
+              )
+            },
+            {
+              key: 'partner-type',
+              label: 'Partner Type',
+              children: (
+                <Table
+                  columns={[
+                    {
+                      title: 'Partner Type',
+                      key: 'name',
+                      dataIndex: 'name',
+                      render: (text: string) => (
+                        <Text style={{ fontSize: '13px', fontWeight: 500 }}>{text}</Text>
+                      )
+                    },
+                    {
+                      title: 'Description',
+                      key: 'description',
+                      dataIndex: 'description',
+                      render: (text: string) => (
+                        <Text style={{ fontSize: '13px', color: '#666' }}>{text || '-'}</Text>
+                      )
+                    },
+                    {
+                      title: 'Action',
+                      key: 'action',
+                      width: 100,
+                      render: (_: any, record: PartnerType) => (
+                        <Space size="small">
+                          <Tooltip title="Edit">
+                            <Button
+                              type="text"
+                              icon={<FontAwesomeIcon icon={faEdit} />}
+                              onClick={() => handleEditPartnerType(record)}
+                              size="small"
+                              style={{ color: '#000000' }}
+                            />
+                          </Tooltip>
+                          <Tooltip title="Delete">
+                            <Popconfirm
+                              title="Are you sure you want to delete this partner type?"
+                              onConfirm={() => handleDeletePartnerType(record.id)}
+                              okText="Yes"
+                              cancelText="No"
+                            >
+                              <Button
+                                type="text"
+                                danger
+                                icon={<FontAwesomeIcon icon={faTrash} />}
+                                size="small"
+                                style={{ color: '#E23151' }}
+                              />
+                            </Popconfirm>
+                          </Tooltip>
+                        </Space>
+                      )
+                    }
+                  ]}
+                  dataSource={normalizedPartnerTypes}
+                  rowKey="id"
+                  pagination={false}
+                  size="small"
+                  bordered={false}
+                />
+              )
+            },
+            {
+              key: 'custom-fields',
+              label: 'Custom Fields',
+              children: (
+                <div style={{ marginTop: '-16px' }}>
+                  <Tabs
+                    activeKey={customFieldsSubTab}
+                    onChange={setCustomFieldsSubTab}
+                    size="small"
+                    items={[
+                      {
+                        key: 'charging-stations',
+                        label: 'Charging Stations',
+                        children: (
+                          <Table
+                            columns={[
+                              {
+                                title: 'Name',
+                                key: 'name',
+                                dataIndex: 'title',
+                                render: (text: string) => (
+                                  <Text style={{ fontSize: '13px' }}>{text || 'Untitled Field'}</Text>
+                                )
+                              },
+                              {
+                                title: 'Type',
+                                key: 'type',
+                                dataIndex: 'datatype',
+                                sorter: (a: CustomField, b: CustomField) => {
+                                  const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
+                                  const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
+                                  const aLabel = aOption ? aOption.label : a.datatype
+                                  const bLabel = bOption ? bOption.label : b.datatype
+                                  return aLabel.localeCompare(bLabel)
+                                },
+                                filters: getDataTypeOptions().map(opt => ({
+                                  text: opt.label,
+                                  value: opt.value
+                                })),
+                                onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
+                                render: (datatype: string) => {
+                                  const option = getDataTypeOptions().find(opt => opt.value === datatype)
+                                  return (
+                                    <Tag color="blue" style={{ fontSize: '12px' }}>
+                                      {option ? option.label : datatype}
+                                    </Tag>
+                                  )
+                                }
+                              },
+                              {
+                                title: 'Section',
+                                key: 'sectionName',
+                                dataIndex: 'sectionName',
+                                render: (text: string) => (
+                                  text ? <Tag color="geekblue">{text}</Tag> : <Text type="secondary">-</Text>
+                                )
+                              },
+                              {
+                                title: 'Mandatory',
+                                key: 'mandatory',
+                                dataIndex: 'mandatory',
+                                filters: [
+                                  { text: 'Yes', value: true },
+                                  { text: 'No', value: false }
+                                ],
+                                onFilter: (value: boolean | React.Key, record: CustomField) => {
+                                  if (value === true) return record.mandatory === true
+                                  if (value === false) return record.mandatory !== true
+                                  return true
+                                },
+                                render: (mandatory: boolean | undefined) => (
+                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
+                                    {mandatory ? 'Yes' : 'No'}
+                                  </Text>
+                                )
+                              },
+                              {
+                                title: 'Action',
+                                key: 'action',
+                                render: (_: any, record: CustomField) => (
+                                  <Space size="small">
+                                    <Tooltip title="Edit Field">
+                                      <Button
+                                        type="text"
+                                        icon={<FontAwesomeIcon icon={faEdit} />}
+                                        onClick={() => handleEditCustomField(record)}
+                                        size="small"
+                                        style={{ color: '#000000' }}
+                                      />
+                                    </Tooltip>
+                                    <Tooltip title="Delete Field">
+                                      <Popconfirm
+                                        title="Are you sure you want to delete this field?"
+                                        okText="Yes"
+                                        cancelText="No"
+                                        onConfirm={() => handleDeleteCustomField(record.id)}
+                                      >
+                                        <Button
+                                          type="text"
+                                          danger
+                                          icon={<FontAwesomeIcon icon={faTrash} />}
+                                          size="small"
+                                          style={{ color: '#E23151' }}
+                                        />
+                                      </Popconfirm>
+                                    </Tooltip>
+                                  </Space>
+                                )
+                              }
+                            ]}
+                            dataSource={customFields.filter(f => f.category === 'charging-stations')}
+                            rowKey="id"
+                            pagination={false}
+                            size="small"
+                            bordered={false}
+                            locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
+                          />
+                        )
+                      },
+                      {
+                        key: 'project-details',
+                        label: 'Project Details',
+                        children: (
+                          <div>
+                            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                              <Button
+                                type="link"
+                                size="small"
+                                icon={<FontAwesomeIcon icon={faPlus} />}
+                                style={{ padding: 0, height: 'auto', color: colors.primary.main }}
+                                onClick={handleOpenAddProjectDetailsSectionModal}
+                              >
+                                Add Section
+                              </Button>
+                              <Button
+                                type="link"
+                                size="small"
+                                style={{ padding: 0, height: 'auto', color: colors.primary.main }}
+                                onClick={handleProjectDetailsToggleAll}
+                              >
+                                {projectDetailsToggleAllLabel}
+                              </Button>
+                            </div>
+                            <Collapse
+                              bordered={false}
+                              activeKey={projectDetailsActiveKeys}
+                              onChange={(keys) => {
+                                const normalizedKeys = Array.isArray(keys) ? keys.map(String) : [String(keys)]
+                                setProjectDetailsActiveKeys(normalizedKeys)
+                              }}
+                              items={projectDetailsSectionData.map((section) => ({
+                                key: section.sectionName,
+                                label: (
+                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                                    <span style={{ fontSize: '13px', fontWeight: 600, color: '#262626' }}>
+                                      {section.sectionName}
+                                    </span>
+                                    <Popconfirm
+                                      title={`Delete all fields in ${section.sectionName}?`}
+                                      okText="Yes"
+                                      cancelText="No"
+                                      onConfirm={() => handleDeleteProjectDetailsSectionFields(section.sectionName)}
+                                    >
+                                      <Button
+                                        type="text"
+                                        size="small"
+                                        danger
+                                        icon={<FontAwesomeIcon icon={faTrash} />}
+                                        onMouseDown={(event) => event.stopPropagation()}
+                                        onClick={(event) => event.stopPropagation()}
+                                        style={{ color: '#E23151' }}
+                                      />
+                                    </Popconfirm>
+                                  </div>
+                                ),
+                                children: (
+                                  <Table
+                                    columns={projectDetailsCustomFieldColumns}
+                                    dataSource={section.fields}
+                                    rowKey="id"
+                                    pagination={false}
+                                    size="small"
+                                    tableLayout="fixed"
+                                    bordered={false}
+                                    locale={{ emptyText: `No custom fields in ${section.sectionName}.` }}
+                                    footer={() => (
+                                      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                        <Button
+                                          type="link"
+                                          size="small"
+                                          icon={<FontAwesomeIcon icon={faPlus} />}
+                                          style={{ padding: 0, height: 'auto', color: colors.primary.main }}
+                                          onClick={() => handleOpenAddProjectDetailsFieldModal(section.sectionName)}
+                                        >
+                                          Add Field
+                                        </Button>
+                                      </div>
+                                    )}
+                                  />
+                                )
+                              }))}
+                            />
+                          </div>
+                        )
+                      },
+                    ]}
+                  />
+                </div>
+              )
+            },
+            {
+              key: 'email-templates',
+              label: 'Email Templates',
+              children: (
+                <Table
+                  columns={emailTemplateColumns}
+                  dataSource={filteredEmailTemplates}
+                  rowKey="id"
+                  pagination={{
+                    total: filteredEmailTemplates.length,
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
                     showLessItems: true
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                  />
-                )
-              }
-            ]}
-          />
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                  locale={{ emptyText: 'No email templates found' }}
+                />
+              )
+            }
+          ]}
+        />
       </div>
-
-      {/* Add Supplier Modal */}
-      <Modal
-        title="Add Supplier"
-        open={isAddSupplierModalOpen}
-        onCancel={() => {
-          setIsAddSupplierModalOpen(false)
-          addSupplierForm.resetFields()
-        }}
-        footer={null}
-        width={800}
-        destroyOnClose
-      >
-        <Form
-          form={addSupplierForm}
-          layout="vertical"
-          onFinish={handleAddSupplier}
-          style={{ marginTop: 16 }}
-        >
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '8px' }}>
-            <Form.Item
-              name="supplierName"
-              label="Supplier Name"
-              rules={[{ required: true, message: 'Please enter supplier name' }]}
-              style={{ marginBottom: '8px' }}
-            >
-              <Input placeholder="Enter supplier name" />
-            </Form.Item>
-
-            <Form.Item
-              name="contactPerson"
-              label="Contact Person"
-              rules={[{ required: true, message: 'Please enter contact person' }]}
-              style={{ marginBottom: '8px' }}
-            >
-              <Input placeholder="Enter contact person name" />
-            </Form.Item>
-
-            <Form.Item
-              name="email"
-              label="Email"
-              rules={[
-                { required: true, message: 'Please enter email' },
-                { type: 'email', message: 'Please enter valid email' }
-              ]}
-              style={{ marginBottom: '8px' }}
-            >
-              <Input placeholder="Enter email address" />
-            </Form.Item>
-
-            <Form.Item
-              name="phone"
-              label="Phone"
-              rules={[{ required: true, message: 'Please enter phone number' }]}
-              style={{ marginBottom: '8px' }}
-            >
-              <Input placeholder="Enter phone number" />
-            </Form.Item>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="mainAddress"
-              label="Address"
-              rules={[{ required: true, message: 'Please enter address' }]}
-            >
-              <Input placeholder="Enter address" />
-            </Form.Item>
-
-            <Form.Item
-              name="area"
-              label="Area"
-              rules={[{ required: true, message: 'Please enter area' }]}
-            >
-              <Input placeholder="Area" />
-            </Form.Item>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="city"
-              label="City"
-              rules={[{ required: true, message: 'Please enter city' }]}
-            >
-              <Input placeholder="City" />
-            </Form.Item>
-
-            <Form.Item
-              name="state"
-              label="State"
-              rules={[{ required: true, message: 'Please enter state' }]}
-            >
-              <Input placeholder="State" />
-            </Form.Item>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="country"
-              label="Country"
-              rules={[{ required: true, message: 'Please enter country' }]}
-            >
-              <Input placeholder="Country" />
-            </Form.Item>
-
-            <Form.Item
-              name="gstNumber"
-              label="GST Number"
-              rules={[
-                { 
-                  pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, 
-                  message: 'Please enter valid GST number format (e.g., 22ABCDE1234F1Z5)' 
-                }
-              ]}
-            >
-              <Input placeholder="Enter GST number" />
-            </Form.Item>
-          </div>
-
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
-            marginTop: '24px',
-            paddingTop: '16px',
-            borderTop: '1px solid #f0f0f0'
-          }}>
-            <Button onClick={() => {
-                setIsAddSupplierModalOpen(false)
-                addSupplierForm.resetFields()
-            }}>
-              Cancel
-            </Button>
-            <Button 
-              type="primary" 
-              htmlType="submit"
-              style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
-              }}
-            >
-              Add Supplier
-            </Button>
-          </div>
-        </Form>
-      </Modal>
 
       {/* Add Spare Part Modal */}
       <Modal
@@ -2393,95 +3735,95 @@ const MasterDataPage: React.FC = () => {
           onFinish={handleAddSparePart}
           style={{ marginTop: 16 }}
         >
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <Form.Item
-                name="partName"
-                label="Part Name"
-                rules={[{ required: true, message: 'Please enter part name' }]}
-              >
-                <Input placeholder="Enter part name" />
-              </Form.Item>
-
-              <Form.Item
-                name="category"
-                label="Category"
-                rules={[{ required: true, message: 'Please select category' }]}
-              >
-                <Select placeholder="Select category" onChange={handleCategoryChange}>
-                  <Select.Option value="Cables">Cables</Select.Option>
-                  <Select.Option value="Power Components">Power Components</Select.Option>
-                  <Select.Option value="Display Components">Display Components</Select.Option>
-                  <Select.Option value="Connectors">Connectors</Select.Option>
-                  <Select.Option value="Control Components">Control Components</Select.Option>
-                  <Select.Option value="Safety Systems">Safety Systems</Select.Option>
-                  <Select.Option value="Charging Modules">Charging Modules</Select.Option>
-                  <Select.Option value="Communication Modules">Communication Modules</Select.Option>
-                  <Select.Option value="Cooling Systems">Cooling Systems</Select.Option>
-                  <Select.Option value="Protection Devices">Protection Devices</Select.Option>
-                  <Select.Option value="Metering Components">Metering Components</Select.Option>
-                  <Select.Option value="Enclosure Components">Enclosure Components</Select.Option>
-                </Select>
-              </Form.Item>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <Form.Item label="Part Number" required>
-                <Input.Group compact>
-                  <Form.Item name="partPrefix" noStyle>
-                    <Input style={{ width: '30%' }} placeholder="Prefix" />
-                  </Form.Item>
-                  <Form.Item
-                    name="sequenceStart"
-                    noStyle
-                    rules={[{ required: true, message: 'Please enter sequence start' }]}
-                  >
-                    <InputNumber
-                      style={{ width: '70%' }}
-                      placeholder="Numeric part number"
-                      min={1}
-                      max={999}
-                      value={sequenceNumber}
-                      onChange={(value) => handleSequenceChange(value || 1)}
-                    />
-                  </Form.Item>
-                </Input.Group>
-              </Form.Item>
-
-              <Form.Item
-                name="skuUnits"
-                label="Stock Keeping Units"
-                rules={[{ required: true, message: 'Please select stock keeping units' }]}
-              >
-                <Select placeholder="Select stock keeping units">
-                  <Select.Option value="Nos">Nos</Select.Option>
-                  <Select.Option value="mts">Meters</Select.Option>
-                  <Select.Option value="units">Units</Select.Option>
-                  <Select.Option value="pieces">Pieces</Select.Option>
-                  <Select.Option value="boards">Boards</Select.Option>
-                  <Select.Option value="sets">Sets</Select.Option>
-                  <Select.Option value="pairs">Pairs</Select.Option>
-                  <Select.Option value="kg">Kilograms</Select.Option>
-                  <Select.Option value="liters">Liters</Select.Option>
-                </Select>
-              </Form.Item>
-            </div>
-
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <Form.Item
-              name="minStock"
-              label="Min Quantity"
-              rules={[{ required: true, message: 'Please enter minimum quantity' }]}
+              name="partName"
+              label="Part Name"
+              rules={[{ required: true, message: 'Please enter part name' }]}
             >
-              <InputNumber
-                placeholder="Enter minimum quantity"
-                min={0}
-                style={{ width: '100%' }}
-              />
+              <Input placeholder="Enter part name" />
             </Form.Item>
 
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
+            <Form.Item
+              name="category"
+              label="Category"
+              rules={[{ required: true, message: 'Please select category' }]}
+            >
+              <Select placeholder="Select category" onChange={handleCategoryChange}>
+                <Select.Option value="Cables">Cables</Select.Option>
+                <Select.Option value="Power Components">Power Components</Select.Option>
+                <Select.Option value="Display Components">Display Components</Select.Option>
+                <Select.Option value="Connectors">Connectors</Select.Option>
+                <Select.Option value="Control Components">Control Components</Select.Option>
+                <Select.Option value="Safety Systems">Safety Systems</Select.Option>
+                <Select.Option value="Charging Modules">Charging Modules</Select.Option>
+                <Select.Option value="Communication Modules">Communication Modules</Select.Option>
+                <Select.Option value="Cooling Systems">Cooling Systems</Select.Option>
+                <Select.Option value="Protection Devices">Protection Devices</Select.Option>
+                <Select.Option value="Metering Components">Metering Components</Select.Option>
+                <Select.Option value="Enclosure Components">Enclosure Components</Select.Option>
+              </Select>
+            </Form.Item>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <Form.Item label="Part Number" required>
+              <Input.Group compact>
+                <Form.Item name="partPrefix" noStyle>
+                  <Input style={{ width: '30%' }} placeholder="Prefix" />
+                </Form.Item>
+                <Form.Item
+                  name="sequenceStart"
+                  noStyle
+                  rules={[{ required: true, message: 'Please enter sequence start' }]}
+                >
+                  <InputNumber
+                    style={{ width: '70%' }}
+                    placeholder="Numeric part number"
+                    min={1}
+                    max={999}
+                    value={sequenceNumber}
+                    onChange={(value) => handleSequenceChange(value || 1)}
+                  />
+                </Form.Item>
+              </Input.Group>
+            </Form.Item>
+
+            <Form.Item
+              name="skuUnits"
+              label="Stock Keeping Units"
+              rules={[{ required: true, message: 'Please select stock keeping units' }]}
+            >
+              <Select placeholder="Select stock keeping units">
+                <Select.Option value="Nos">Nos</Select.Option>
+                <Select.Option value="mts">Meters</Select.Option>
+                <Select.Option value="units">Units</Select.Option>
+                <Select.Option value="pieces">Pieces</Select.Option>
+                <Select.Option value="boards">Boards</Select.Option>
+                <Select.Option value="sets">Sets</Select.Option>
+                <Select.Option value="pairs">Pairs</Select.Option>
+                <Select.Option value="kg">Kilograms</Select.Option>
+                <Select.Option value="liters">Liters</Select.Option>
+              </Select>
+            </Form.Item>
+          </div>
+
+          <Form.Item
+            name="minStock"
+            label="Min Quantity"
+            rules={[{ required: true, message: 'Please enter minimum quantity' }]}
+          >
+            <InputNumber
+              placeholder="Enter minimum quantity"
+              min={0}
+              style={{ width: '100%' }}
+            />
+          </Form.Item>
+
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
             marginTop: '24px',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
@@ -2492,12 +3834,12 @@ const MasterDataPage: React.FC = () => {
             }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
-              style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+              style={{
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Add Spare Part
@@ -2545,13 +3887,14 @@ const MasterDataPage: React.FC = () => {
               <Select.Option value="Installation">Installation</Select.Option>
               <Select.Option value="Service">Service</Select.Option>
               <Select.Option value="Preventive">Preventive</Select.Option>
+
             </Select>
           </Form.Item>
 
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
             marginTop: '24px',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
@@ -2562,12 +3905,12 @@ const MasterDataPage: React.FC = () => {
             }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
-              style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+              style={{
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Create
@@ -2610,7 +3953,7 @@ const MasterDataPage: React.FC = () => {
               onChange={(e) => setTemplateNameInput(e.target.value)}
             />
           </div>
-          
+
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <Text strong style={{ fontSize: 14 }}>
@@ -2632,12 +3975,12 @@ const MasterDataPage: React.FC = () => {
                 Add Milestone
               </Button>
             </div>
-            
+
             {templateMilestones.length === 0 ? (
-              <div style={{ 
-                padding: 24, 
-                textAlign: 'center', 
-                border: '1px dashed #d9d9d9', 
+              <div style={{
+                padding: 24,
+                textAlign: 'center',
+                border: '1px dashed #d9d9d9',
                 borderRadius: 4,
                 backgroundColor: '#fafafa'
               }}>
@@ -2657,11 +4000,8 @@ const MasterDataPage: React.FC = () => {
                     }}
                   >
                     <div style={{ flex: 1 }}>
-                      <Text strong style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>
+                      <Text strong style={{ fontSize: 12, display: 'block' }}>
                         {milestone.name}
-                      </Text>
-                      <Text type="secondary" style={{ fontSize: 12, lineHeight: 1.6 }}>
-                        {getMilestoneSentence(milestone)}
                       </Text>
                     </div>
                     <Space>
@@ -2669,7 +4009,7 @@ const MasterDataPage: React.FC = () => {
                         type="link"
                         size="small"
                         onClick={() => handleEditMilestone(index)}
-                        icon={<FontAwesomeIcon icon={faEdit} />}
+                        icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
                       />
                       <Popconfirm
                         title="Are you sure you want to delete this milestone?"
@@ -2717,6 +4057,37 @@ const MasterDataPage: React.FC = () => {
         destroyOnClose
       >
         <div style={{ marginTop: 8 }}>
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ marginBottom: 8 }}>
+              <Typography.Text strong style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>Milestone Name</Typography.Text>
+              <Button
+                type="link"
+                size="small"
+                onClick={() => setIsMilestoneNameModalOpen(true)}
+                style={{
+                  padding: '0 6px',
+                  height: 'auto',
+                  fontSize: 16,
+                  color: colors.primary.main,
+                  fontWeight: 500,
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: 4
+                }}
+              >
+                {milestoneNameInput || 'Milestone name'}
+              </Button>
+            </div>
+            <div>
+              <Typography.Text strong style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>Description</Typography.Text>
+              <TextArea
+                value={milestoneDescriptionInput}
+                onChange={(e) => setMilestoneDescriptionInput(e.target.value)}
+                placeholder="Enter milestone description"
+                rows={3}
+                style={{ fontSize: 13 }}
+              />
+            </div>
+          </div>
           <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
             {/* Milestone name */}
             <Button
@@ -2781,7 +4152,7 @@ const MasterDataPage: React.FC = () => {
                 }
                 const sourceLabel = milestoneReferenceDateSource === 'planned' ? 'planned' : 'actual'
                 if (milestoneReferenceDateType === 'start-date') {
-                  return `on project ${sourceLabel} start date`
+                  return `on project ${sourceLabel} start`
                 }
                 if (milestoneReferenceDateType === 'milestone-start-date') {
                   return `on milestone ${sourceLabel} start date`
@@ -2826,11 +4197,11 @@ const MasterDataPage: React.FC = () => {
                   const value = milestoneEndRuleDays
                   const directionLabel =
                     milestoneEndRuleDirection === 'after' ? 'after' : 'before'
-                  const unitLabel = milestoneEndRuleUnit === 'days' 
+                  const unitLabel = milestoneEndRuleUnit === 'days'
                     ? `day${value === 1 ? '' : 's'}`
                     : milestoneEndRuleUnit === 'weeks'
-                    ? `week${value === 1 ? '' : 's'}`
-                    : `month${value === 1 ? '' : 's'}`
+                      ? `week${value === 1 ? '' : 's'}`
+                      : `month${value === 1 ? '' : 's'}`
                   return `${directionLabel} ${value} ${unitLabel} from start`
                 }
                 return 'exactly from start'
@@ -2938,7 +4309,7 @@ const MasterDataPage: React.FC = () => {
                 if (nextRule === 'exactly') {
                   setMilestoneOffsetDirection(null)
                   setMilestoneOffsetDays(null)
-          } else {
+                } else {
                   setMilestoneOffsetDirection(nextRule)
                   if (milestoneOffsetDays == null) setMilestoneOffsetDays(150)
                 }
@@ -3004,20 +4375,20 @@ const MasterDataPage: React.FC = () => {
                 milestoneReferenceDateType === 'signature'
                   ? 'signature'
                   : milestoneReferenceDateType === 'start-date'
-                  ? `start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'milestone-start-date'
-                  ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'milestone-end-date'
-                  ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'checklist-start-date'
-                  ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'checklist-end-date'
-                  ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'stage-start-date'
-                  ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'stage-end-date'
-                  ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : undefined
+                    ? `start-date-${milestoneReferenceDateSource || 'actual'}`
+                    : milestoneReferenceDateType === 'milestone-start-date'
+                      ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
+                      : milestoneReferenceDateType === 'milestone-end-date'
+                        ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
+                        : milestoneReferenceDateType === 'checklist-start-date'
+                          ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
+                          : milestoneReferenceDateType === 'checklist-end-date'
+                            ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
+                            : milestoneReferenceDateType === 'stage-start-date'
+                              ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
+                              : milestoneReferenceDateType === 'stage-end-date'
+                                ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
+                                : undefined
               }
               onChange={(value) => {
                 if (value === 'signature') {
@@ -3028,7 +4399,7 @@ const MasterDataPage: React.FC = () => {
                   const source = parts[parts.length - 1]
                   const dateSource = source === 'planned' ? 'planned' : 'actual'
                   const typePart = parts.slice(0, -1).join('-')
-                  
+
                   if (typePart === 'start-date') {
                     setMilestoneReferenceDateType('start-date')
                     setMilestoneReferenceDateSource(dateSource)
@@ -3065,12 +4436,12 @@ const MasterDataPage: React.FC = () => {
               <Select.Option value="signature" label="Project signature date">
                 Project signature date
               </Select.Option>
-              <Select.OptGroup label="Project start date">
-                <Select.Option value="start-date-planned" label="Project start date - Planned">
-                  Project start date - Planned
+              <Select.OptGroup label="Project Start">
+                <Select.Option value="start-date-planned" label="Project Start - Planned">
+                  Project Start - Planned
                 </Select.Option>
-                <Select.Option value="start-date-actual" label="Project start date - Actual">
-                  Project start date - Actual
+                <Select.Option value="start-date-actual" label="Project Start - Actual">
+                  Project Start - Actual
                 </Select.Option>
               </Select.OptGroup>
               <Select.OptGroup label="Milestone start date">
@@ -3122,7 +4493,7 @@ const MasterDataPage: React.FC = () => {
                 </Select.Option>
               </Select.OptGroup>
             </Select>
-            
+
             {/* Dependent dropdown for checklist selection */}
             {(milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -3155,7 +4526,7 @@ const MasterDataPage: React.FC = () => {
                 </Select>
               </div>
             )}
-            
+
             {/* Dependent dropdown for stage selection */}
             {(milestoneReferenceDateType === 'stage-start-date' || milestoneReferenceDateType === 'stage-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -3184,7 +4555,7 @@ const MasterDataPage: React.FC = () => {
                 </Select>
               </div>
             )}
-            
+
             {/* Dependent dropdown for milestone selection */}
             {(milestoneReferenceDateType === 'milestone-start-date' || milestoneReferenceDateType === 'milestone-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -3204,14 +4575,14 @@ const MasterDataPage: React.FC = () => {
                   {templateMilestones
                     .filter((m, idx) => editingMilestoneIndex === null || idx !== editingMilestoneIndex)
                     .map(milestone => (
-                    <Select.Option
-                      key={milestone.id}
-                      value={milestone.id}
-                      label={milestone.name}
-                    >
-                      {milestone.name}
-                    </Select.Option>
-                  ))}
+                      <Select.Option
+                        key={milestone.id}
+                        value={milestone.id}
+                        label={milestone.name}
+                      >
+                        {milestone.name}
+                      </Select.Option>
+                    ))}
                 </Select>
               </div>
             )}
@@ -3368,7 +4739,7 @@ const MasterDataPage: React.FC = () => {
                         setMilestoneLinkedStageKeys(prev => prev.filter(key => key !== stageKey))
                       } else {
                         setMilestoneLinkedStageKeys(prev => [...prev, stageKey])
-          }
+                      }
                     }}
                     style={{ fontSize: 14 }}
                   >
@@ -3389,29 +4760,542 @@ const MasterDataPage: React.FC = () => {
                   <Text strong style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>
                     {stage.label}
                   </Text>
-                  {stage.subStages.map(subStage => (
-                    <div key={subStage.id} style={{ marginLeft: 16, marginBottom: 4 }}>
-                      <Checkbox
-                        checked={milestoneLinkedChecklistIds.includes(subStage.id)}
-                        onChange={() => {
-                          const exists = milestoneLinkedChecklistIds.includes(subStage.id)
-                          if (exists) {
-                            setMilestoneLinkedChecklistIds(prev => prev.filter(id => id !== subStage.id))
-                          } else {
-                            setMilestoneLinkedChecklistIds(prev => [...prev, subStage.id])
-                          }
+                  {stage.subStages.map(subStage => {
+                    const isSelected = milestoneLinkedChecklistIds.includes(subStage.id)
+                    const milestoneName = milestoneNameInput || (editingMilestoneIndex !== null && templateMilestones[editingMilestoneIndex]?.name) || 'this milestone'
+                    const currentMilestone = editingMilestoneIndex !== null ? templateMilestones[editingMilestoneIndex] : null
+                    const tooltipText = isSelected
+                      ? (
+                        <div>
+                          <div style={{ fontWeight: 600, marginBottom: 4 }}>Linked to milestone: {milestoneName}</div>
+                          {currentMilestone && (
+                            <div style={{ fontSize: '12px', color: '#666' }}>
+                              {getMilestoneSentence(currentMilestone)}
+                            </div>
+                          )}
+                        </div>
+                      )
+                      : `Click to link this checklist to ${milestoneName}`
+                    return (
+                      <div
+                        key={subStage.id}
+                        style={{
+                          marginLeft: 16,
+                          marginBottom: 4,
+                          borderLeft: isSelected ? '3px solid #722ed1' : 'none',
+                          paddingLeft: isSelected ? '8px' : '0',
+                          transition: 'all 0.2s',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px'
                         }}
-                        style={{ fontSize: 14 }}
                       >
-                        {subStage.title}
-                      </Checkbox>
-                    </div>
-                  ))}
+                        <Tooltip title={tooltipText}>
+                          <FontAwesomeIcon
+                            icon={faFlag}
+                            className="milestone-flag-icon"
+                            style={{
+                              fontSize: '12px',
+                              color: isSelected ? '#722ed1' : '#595959',
+                              background: isSelected ? 'rgba(114, 46, 209, 0.06)' : 'rgba(0, 0, 0, 0.06)',
+                              border: 'none',
+                              padding: '4px 6px',
+                              borderRadius: '4px',
+                              cursor: 'pointer',
+                              transition: 'all 0.2s'
+                            }}
+                            onClick={() => {
+                              const exists = milestoneLinkedChecklistIds.includes(subStage.id)
+                              if (exists) {
+                                setMilestoneLinkedChecklistIds(prev => prev.filter(id => id !== subStage.id))
+                              } else {
+                                setMilestoneLinkedChecklistIds(prev => [...prev, subStage.id])
+                              }
+                            }}
+                          />
+                        </Tooltip>
+                        <Checkbox
+                          checked={isSelected}
+                          onChange={() => {
+                            const exists = milestoneLinkedChecklistIds.includes(subStage.id)
+                            if (exists) {
+                              setMilestoneLinkedChecklistIds(prev => prev.filter(id => id !== subStage.id))
+                            } else {
+                              setMilestoneLinkedChecklistIds(prev => [...prev, subStage.id])
+                            }
+                          }}
+                          style={{ fontSize: 14, flex: 1 }}
+                        >
+                          {subStage.title}
+                        </Checkbox>
+                      </div>
+                    )
+                  })}
                 </div>
               ))}
             </div>
           )}
         </div>
+      </Modal>
+
+      {/* Add/Edit KPI Modal */}
+      <Modal
+        title={editingKpi ? 'Edit KPI' : 'Add KPI'}
+        open={isAddKpiModalOpen}
+        onCancel={() => {
+          setIsAddKpiModalOpen(false)
+          setEditingKpi(null)
+          setKpiNameInput('')
+          setSelectedStartMilestoneId(undefined)
+          setSelectedEndMilestoneId(undefined)
+        }}
+        onOk={handleSaveKpi}
+        okText="Save"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        width={600}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              KPI Name <span style={{ color: '#ff4d4f' }}>*</span>
+            </Text>
+            <Input
+              placeholder="Enter KPI name"
+              value={kpiNameInput}
+              onChange={(e) => setKpiNameInput(e.target.value)}
+              style={{ width: '100%' }}
+              autoFocus
+            />
+          </div>
+
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              The KPI starts when this selected milestone ends <span style={{ color: '#ff4d4f' }}>*</span>
+            </Text>
+            <Select
+              placeholder="Select start milestone"
+              value={selectedStartMilestoneId}
+              onChange={setSelectedStartMilestoneId}
+              style={{ width: '100%' }}
+              showSearch
+              filterOption={(input, option) =>
+                String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              optionLabelProp="label"
+              allowClear
+            >
+              {allMilestones.map(milestone => (
+                <Select.Option
+                  key={milestone.id}
+                  value={milestone.id}
+                  label={milestone.name}
+                >
+                  {milestone.name}
+                </Select.Option>
+              ))}
+            </Select>
+            {allMilestones.length === 0 && (
+              <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+                No milestones available. Please create milestones in the Milestone tab first.
+              </Text>
+            )}
+          </div>
+
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              The KPI ends when this selected milestone ends <span style={{ color: '#ff4d4f' }}>*</span>
+            </Text>
+            <Select
+              placeholder="Select end milestone"
+              value={selectedEndMilestoneId}
+              onChange={setSelectedEndMilestoneId}
+              style={{ width: '100%' }}
+              showSearch
+              filterOption={(input, option) =>
+                String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              optionLabelProp="label"
+              allowClear
+            >
+              {allMilestones.map(milestone => (
+                <Select.Option
+                  key={milestone.id}
+                  value={milestone.id}
+                  label={milestone.name}
+                >
+                  {milestone.name}
+                </Select.Option>
+              ))}
+            </Select>
+            {allMilestones.length === 0 && (
+              <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+                No milestones available. Please create milestones in the Milestone tab first.
+              </Text>
+            )}
+            {selectedStartMilestoneId && selectedEndMilestoneId && (
+              <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+                This KPI measures the duration from the start milestone to the end milestone.
+              </Text>
+            )}
+          </div>
+        </div>
+      </Modal>
+
+      {/* Standalone Add Milestone Modal (for Milestone tab) */}
+      <Modal
+        title="Add Milestone"
+        open={isStandaloneAddMilestoneModalVisible}
+        onCancel={() => {
+          setIsStandaloneAddMilestoneModalVisible(false)
+          setStandaloneMilestoneName('')
+          setStandaloneMilestoneDescription('')
+        }}
+        onOk={handleStandaloneMilestoneSave}
+        okText="Save"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        width={600}
+        centered
+        destroyOnClose
+      >
+        <div style={{ marginTop: 16 }}>
+          <div style={{ marginBottom: 16 }}>
+            <Typography.Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              Milestone Name <span style={{ color: '#ff4d4f' }}>*</span>
+            </Typography.Text>
+            <Input
+              value={standaloneMilestoneName}
+              onChange={(e) => setStandaloneMilestoneName(e.target.value)}
+              placeholder="Enter milestone name"
+              size="large"
+            />
+          </div>
+
+          <div>
+            <Typography.Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              Description
+            </Typography.Text>
+            <TextArea
+              value={standaloneMilestoneDescription}
+              onChange={(e) => setStandaloneMilestoneDescription(e.target.value)}
+              placeholder="Enter milestone description"
+              rows={4}
+              style={{ fontSize: 13 }}
+            />
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        title="Add Section"
+        open={isAddProjectDetailsSectionModalOpen}
+        onCancel={() => {
+          setIsAddProjectDetailsSectionModalOpen(false)
+          addProjectDetailsSectionForm.resetFields()
+        }}
+        onOk={() => addProjectDetailsSectionForm.submit()}
+        okText="Add Section"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        destroyOnClose
+      >
+        <Form
+          form={addProjectDetailsSectionForm}
+          layout="vertical"
+          onFinish={handleSaveProjectDetailsSection}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="sectionName"
+            label="Section Name"
+            rules={[{ required: true, message: 'Please enter section name' }]}
+          >
+            <Input placeholder="Enter section name" />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Add/Edit Custom Field Modal */}
+      <Modal
+        title={editingCustomField ? 'Edit Custom Field' : 'Add Custom Field'}
+        open={isAddCustomFieldModalOpen}
+        onCancel={() => {
+          setIsAddCustomFieldModalOpen(false)
+          setEditingCustomField(null)
+          setLockedProjectDetailsSection(null)
+          setShowMasterDataLinkSelector(false)
+          customFieldForm.resetFields()
+        }}
+        footer={null}
+        width={680}
+        destroyOnClose
+      >
+        <Form
+          form={customFieldForm}
+          layout="vertical"
+          onFinish={handleSaveCustomField}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="title"
+            label="Field Name"
+            rules={[{ required: true, message: 'Please enter field name' }]}
+          >
+            <Input placeholder="Enter field name" />
+          </Form.Item>
+
+          <Form.Item
+            name="category"
+            label="Category"
+            rules={[{ required: true, message: 'Please select category' }]}
+          >
+            <Select placeholder="Select category" disabled={!!editingCustomField}>
+              <Select.Option value="charging-stations">Charging Stations</Select.Option>
+              <Select.Option value="project-details">Project Details</Select.Option>
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            noStyle
+            shouldUpdate={(prevValues, currentValues) => prevValues.category !== currentValues.category}
+          >
+            {({ getFieldValue }) =>
+              getFieldValue('category') === 'project-details' && !lockedProjectDetailsSection ? (
+                <Form.Item
+                  name="sectionName"
+                  label="Section"
+                  rules={[{ required: true, message: 'Please select or enter a section' }]}
+                >
+                  <AutoComplete
+                    placeholder="Select default section or type a custom section"
+                    options={projectDetailSectionOptions}
+                    filterOption={(input, option) =>
+                      String(option?.value ?? '').toLowerCase().includes(input.toLowerCase())
+                    }
+                  />
+                </Form.Item>
+              ) : null
+            }
+          </Form.Item>
+
+          <Form.Item
+            name="datatype"
+            label="Data Type"
+            rules={[{ required: true, message: 'Please select data type' }]}
+          >
+            <Select placeholder="Select data type">
+              {getDataTypeOptions().map(opt => (
+                <Select.Option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            noStyle
+            shouldUpdate={(prevValues, currentValues) =>
+              prevValues.category !== currentValues.category ||
+              prevValues.datatype !== currentValues.datatype ||
+              prevValues.optionSource !== currentValues.optionSource ||
+              prevValues.partnerType !== currentValues.partnerType
+            }
+          >
+            {({ getFieldValue }) => {
+              const category = getFieldValue('category')
+              const datatype = getFieldValue('datatype')
+              if (datatype === 'select' || datatype === 'multiselect' || datatype === 'checkbox' || datatype === 'radio') {
+                const isProjectDetailsCategory = category === 'project-details'
+                const optionSource = (getFieldValue('optionSource') || 'manual') as CustomFieldOptionSource
+                const isLinkedToMasterData = isProjectDetailsCategory && optionSource !== 'manual'
+                const shouldShowLinkDropdown = isProjectDetailsCategory && (showMasterDataLinkSelector || isLinkedToMasterData)
+
+                return (
+                  <>
+                    {isProjectDetailsCategory && (
+                      <div style={{ marginBottom: 12 }}>
+                        <Button
+                          type="link"
+                          style={{ padding: 0, fontSize: 13, height: 'auto', color: colors.primary.main }}
+                          onClick={() => setShowMasterDataLinkSelector(true)}
+                        >
+                          link to existing data
+                        </Button>
+                      </div>
+                    )}
+
+                    {shouldShowLinkDropdown && (
+                      <>
+                        <Form.Item
+                          name="optionSource"
+                          label="Existing Data"
+                          tooltip="Options will be pulled from the selected existing data source."
+                        >
+                          <Select
+                            options={LINKED_OPTION_SOURCE_OPTIONS}
+                            placeholder="Choose master data heading"
+                            allowClear
+                            onChange={(value) => {
+                              if (value !== 'partner-list') {
+                                customFieldForm.setFieldsValue({ partnerType: undefined })
+                              }
+                              if (value) {
+                                customFieldForm.setFieldsValue({ options: [] })
+                              }
+                              if (!value) {
+                                setShowMasterDataLinkSelector(false)
+                              }
+                            }}
+                          />
+                        </Form.Item>
+
+                        {optionSource === 'partner-list' && (
+                          <Form.Item
+                            name="partnerType"
+                            label="Partner Type"
+                            rules={[{ required: true, message: 'Please select partner type' }]}
+                          >
+                            <Select
+                              placeholder="Select partner type"
+                              options={normalizedPartnerTypes.map((partnerType) => ({ label: partnerType.name, value: partnerType.name }))}
+                              allowClear
+                            />
+                          </Form.Item>
+                        )}
+                      </>
+                    )}
+
+                    {!isLinkedToMasterData && (
+                      <Form.Item name="options" label="Options">
+                        <Form.List name="options">
+                          {(fields, { add, remove }) => (
+                            <>
+                              {fields.map((field) => (
+                                <Space key={field.key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                                  <Form.Item
+                                    {...field}
+                                    rules={[{ required: true, message: 'Please enter option text' }]}
+                                  >
+                                    <Input placeholder="Option text" style={{ width: 360 }} />
+                                  </Form.Item>
+                                  <Button
+                                    type="text"
+                                    danger
+                                    icon={<FontAwesomeIcon icon={faTrash} />}
+                                    onClick={() => remove(field.name)}
+                                  />
+                                </Space>
+                              ))}
+                              <Button
+                                type="dashed"
+                                onClick={() => add('')}
+                                icon={<FontAwesomeIcon icon={faPlus} />}
+                                style={{ width: '100%' }}
+                              >
+                                Add Option
+                              </Button>
+                            </>
+                          )}
+                        </Form.List>
+                      </Form.Item>
+                    )}
+                  </>
+                )
+              }
+              return null
+            }}
+          </Form.Item>
+
+          <Form.Item
+            name="mandatory"
+            valuePropName="checked"
+            label="Mandatory"
+          >
+            <Checkbox>This field is mandatory</Checkbox>
+          </Form.Item>
+
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
+            marginTop: '24px',
+            paddingTop: '16px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button onClick={() => {
+              setIsAddCustomFieldModalOpen(false)
+              setEditingCustomField(null)
+              setLockedProjectDetailsSection(null)
+              setShowMasterDataLinkSelector(false)
+              customFieldForm.resetFields()
+            }}>
+              Cancel
+            </Button>
+            <Button
+              type="primary"
+              htmlType="submit"
+              style={{
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
+              }}
+            >
+              {editingCustomField ? 'Update Field' : 'Add Field'}
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+      {/* Add Partner Type Modal */}
+      <Modal
+        title={editingPartnerType ? 'Edit Partner Type' : 'Add Partner Type'}
+        open={isAddPartnerTypeModalOpen}
+        onCancel={() => {
+          setIsAddPartnerTypeModalOpen(false)
+          setEditingPartnerType(null)
+          partnerTypeForm.resetFields()
+        }}
+        onOk={() => partnerTypeForm.submit()}
+        okText={editingPartnerType ? 'Update' : 'Add'}
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+      >
+        <Form
+          form={partnerTypeForm}
+          layout="vertical"
+          onFinish={handlePartnerTypeSubmit}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="name"
+            label="Partner Type Name"
+            rules={[{ required: true, message: 'Please enter partner type name' }]}
+          >
+            <Input placeholder="e.g. DSO, Contractor, Sub Contractor" />
+          </Form.Item>
+          <Form.Item
+            name="description"
+            label="Description"
+          >
+            <TextArea rows={4} placeholder="Enter description" />
+          </Form.Item>
+        </Form>
       </Modal>
     </div>
   )

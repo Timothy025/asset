@@ -7,6 +7,7 @@ import { faDownload, faCircleCheck, faCircleXmark, faGear } from '@fortawesome/f
 import PageHeader from '../../components/PageHeader/PageHeader'
 import { primaryButtonStyle } from '../../styles/theme'
 import useLocalStorage from '../../hooks/useLocalStorage'
+import dayjs from 'dayjs'
 import './ChargingSessionsPage.css'
 
 interface SessionErrorDetail {
@@ -68,7 +69,7 @@ function ChargingSessionsPage() {
             
             setActiveFilters(initialFilters)
         }
-    }, [])
+    }, [defaultFilters.error, defaultFilters.reason])
     
     // Helper function to set default filter
     const setAsDefaultFilter = (filterType: 'reason' | 'error', values: string[]) => {
@@ -781,7 +782,7 @@ function ChargingSessionsPage() {
             dataIndex: 'date',
             key: 'date',
             sorter: (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-            render: (text) => new Date(text).toLocaleDateString(),
+            render: (text) => dayjs(text).format('D MMM YYYY'),
             filters: [
                 { text: 'Today', value: 'today' },
                 { text: 'Yesterday', value: 'yesterday' },

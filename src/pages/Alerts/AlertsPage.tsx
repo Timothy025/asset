@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faDownload, faGear, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faEllipsisVertical, faArrowLeft, faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faDownload, faGear, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faEllipsisVertical, faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import './AlertsPage.css'
 
-import { primaryButtonStyle } from '../../styles/theme'
+// import { primaryButtonStyle } from '../../styles/theme' // Unused
 
 const { RangePicker } = DatePicker
 
@@ -211,21 +211,21 @@ function AlertsPage() {
     })
   }
 
-  function getGlowColor(energyLevel: string, criticality: string) {
-    // Map each cell to its corresponding glow color based on background
-    const glowColors: { [key: string]: string } = {
-      'H-H': '#ff7875', // Red for H-H (#ffa39e background)
-      'H-M': '#ff4d4f', // Darker red for H-M (#ff7875 background)
-      'H-L': '#cf1322', // Darkest red for H-L (#ff4d4f background)
-      'M-H': '#faad14', // Orange for M-H (#ffd666 background)
-      'M-M': '#d48806', // Darker orange for M-M (#faad14 background)
-      'M-L': '#ff7875', // Red for M-L (#ff7875 background)
-      'L-H': '#52c41a', // Green for L-H (#a7e489 background)
-      'L-M': '#faad14', // Orange for L-M (#ffd666 background)
-      'L-L': '#ff7875', // Red for L-L (#ffa39e background)
-    }
-    return glowColors[`${energyLevel}-${criticality}`] || '#ff7875'
-  }
+  // function getGlowColor(energyLevel: string, criticality: string) { // Unused
+  //   // Map each cell to its corresponding glow color based on background
+  //   const glowColors: { [key: string]: string } = {
+  //     'H-H': '#ff7875', // Red for H-H (#ffa39e background)
+  //     'H-M': '#ff4d4f', // Darker red for H-M (#ff7875 background)
+  //     'H-L': '#cf1322', // Darkest red for H-L (#ff4d4f background)
+  //     'M-H': '#faad14', // Orange for M-H (#ffd666 background)
+  //     'M-M': '#d48806', // Darker orange for M-M (#faad14 background)
+  //     'M-L': '#ff7875', // Red for M-L (#ff7875 background)
+  //     'L-H': '#52c41a', // Green for L-H (#a7e489 background)
+  //     'L-M': '#faad14', // Orange for L-M (#ffd666 background)
+  //     'L-L': '#ff7875', // Red for L-L (#ffa39e background)
+  //   }
+  //   return glowColors[`${energyLevel}-${criticality}`] || '#ff7875'
+  // }
 
   function renderMatrixTooltip(cellData: any, energyLevel: string, criticality: string) {
     if (!cellData) {
@@ -1689,23 +1689,23 @@ function AlertsPage() {
     message.success(`Selected alert${count > 1 ? 's' : ''} acknowledged successfully.`)
   }
 
-  const handlePromote = (alertKeys: React.Key[]) => {
-    // Update alert states from acknowledged to active
-    setAlerts(prevAlerts => 
-      prevAlerts.map(alert => 
-        alertKeys.includes(alert.key) && alert.state === 'acknowledged'
-          ? { ...alert, state: 'active' }
-          : alert
-      )
-    )
-    
-    // Clear selections
-    setSelectedRowKeys([])
-    
-    // Show success message
-    const count = alertKeys.length
-    message.success(`Selected alert${count > 1 ? 's' : ''} promoted successfully.`)
-  }
+  // const handlePromote = (alertKeys: React.Key[]) => { // Unused
+  //   // Update alert states from acknowledged to active
+  //   setAlerts(prevAlerts => 
+  //     prevAlerts.map(alert => 
+  //       alertKeys.includes(alert.key) && alert.state === 'acknowledged'
+  //         ? { ...alert, state: 'active' }
+  //         : alert
+  //     )
+  //   )
+  //   
+  //   // Clear selections
+  //   setSelectedRowKeys([])
+  //   
+  //   // Show success message
+  //   const count = alertKeys.length
+  //   message.success(`Selected alert${count > 1 ? 's' : ''} promoted successfully.`)
+  // }
 
   // Handle table filter changes
   function handleTableFilterChange(filters: any) {
@@ -2758,7 +2758,7 @@ function AlertsPage() {
       sorter: (a: any, b: any) => new Date(a.received).getTime() - new Date(b.received).getTime(),
       render: (val: string) => {
         const date = new Date(val)
-        const dateStr = dayjs(val).format('DD MMM YYYY')
+        const dateStr = dayjs(val).format('D MMM YYYY')
         const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
         return (
           <div>

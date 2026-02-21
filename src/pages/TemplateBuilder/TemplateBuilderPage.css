@@ -166,11 +166,22 @@
 .template-builder-page .template-stages-collapse .ant-collapse-content {
   background: transparent;
   border-top: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
 }
 
 .template-builder-page .template-stages-collapse .ant-collapse-content-box {
   padding: 8px 18px 10px 18px !important;
   background: transparent;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.template-builder-page .template-stages-collapse .ant-collapse-item-active .ant-collapse-content-box {
+  animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.template-builder-page .template-stages-collapse .ant-collapse-item:not(.ant-collapse-item-active) .ant-collapse-content-box {
+  animation: fadeOut 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Stage Header */
@@ -259,6 +270,7 @@
 
 .template-builder-page .checklist-collapse .ant-collapse-item {
   border: 1px solid rgba(0, 0, 0, 0.06);
+  border-left: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 8px;
   background: #fafbfc;
   margin-bottom: 0;
@@ -287,6 +299,29 @@
   align-items: center !important;
 }
 
+/* Milestone checklist styling - purple left strip line */
+.template-builder-page .milestone-checklist-wrapper .checklist-collapse .ant-collapse-item {
+  position: relative !important;
+  border-left: 6px solid #722ed1 !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-right: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 8px !important;
+}
+
+/* Override default grey line with purple strip for milestone checklists */
+.template-builder-page .milestone-checklist-wrapper .checklist-collapse .ant-collapse-item::before {
+  display: none !important;
+}
+
+.template-builder-page .checklist-collapse .checklist-panel.milestone-checklist .ant-collapse-header {
+  padding-left: 14px !important; /* Keep original padding */
+}
+
+.template-builder-page .checklist-collapse .checklist-panel.milestone-checklist .ant-collapse-content {
+  padding-left: 14px !important; /* Keep original padding */
+}
+
 .template-builder-page .checklist-collapse .ant-collapse-expand-icon {
   padding: 0 !important;
   margin-left: 10px !important;
@@ -305,10 +340,13 @@
 .template-builder-page .checklist-collapse .ant-collapse-content {
   border-top: none;
   background: transparent;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
 }
 
 .template-builder-page .checklist-collapse .ant-collapse-content-box {
   padding: 0 !important;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Checklist Level - Medium elevation, modern card design */
@@ -539,6 +577,52 @@
   outline: none;
 }
 
+/* 3-phase voltage row */
+.template-builder-page .three-phase-voltage-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.template-builder-page .three-phase-voltage-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 240px;
+}
+
+.template-builder-page .three-phase-voltage-label {
+  font-size: 12px;
+  color: #434343;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.template-builder-page .three-phase-voltage-value {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.template-builder-page .three-phase-voltage-value .ant-input {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.template-builder-page .three-phase-voltage-unit .ant-select-selector {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+.template-builder-page .three-phase-voltage-unit.ant-select-disabled .ant-select-selector {
+  background: #f5f5f5 !important;
+}
+
 /* Button styling consistency */
 .template-builder-page .ant-btn-dashed {
   border-color: rgba(0,0,0,0.12);
@@ -562,6 +646,38 @@
   height: 26px;
   background: rgba(255, 255, 255, 0.9);
   transition: all 0.15s ease;
+}
+
+/* Email datatype: border, radius and height match other task-options inputs (3px radius, 26px height) */
+.template-builder-page .task-options-container-email .ant-select-filled .ant-select-selector,
+.template-builder-page .task-options-container-email .ant-select .ant-select-selector {
+  background: #f5f5f5 !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 3px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  line-height: 24px !important;
+}
+.template-builder-page .task-options-container-email .ant-select .ant-select-selection-item,
+.template-builder-page .task-options-container-email .ant-select .ant-select-selection-placeholder {
+  line-height: 24px !important;
+}
+.template-builder-page .task-options-container-email .ant-select-focused .ant-select-selector {
+  background: #f5f5f5 !important;
+  border-color: #E23151 !important;
+  border-width: 2px !important;
+}
+.template-builder-page .task-options-container-email .ant-input-filled,
+.template-builder-page .task-options-container-email .ant-input {
+  background: #f5f5f5 !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 3px !important;
+  height: 26px !important;
+  font-size: 12px !important;
+}
+.template-builder-page .task-options-container-email .ant-input[disabled] {
+  background: #f5f5f5 !important;
+  cursor: not-allowed;
 }
 
 /* Disabled inputs (preview placeholders) should have light grey background */
@@ -904,7 +1020,71 @@
 
 /* Animation for smooth transitions */
 .template-builder-page .ant-collapse-item {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Enhanced collapse/expand animations - subtle fade and slide */
+.template-builder-page .checklist-collapse .ant-collapse-content-box {
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item-active .ant-collapse-content-box {
+  animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:not(.ant-collapse-item-active) .ant-collapse-content-box {
+  animation: fadeOut 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Subtle staggered animation for multiple items expanding/collapsing */
+.template-builder-page .checklist-collapse .ant-collapse-item {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:nth-child(1) .ant-collapse-content {
+  transition-delay: 0s;
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:nth-child(2) .ant-collapse-content {
+  transition-delay: 0.03s;
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:nth-child(3) .ant-collapse-content {
+  transition-delay: 0.06s;
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:nth-child(4) .ant-collapse-content {
+  transition-delay: 0.09s;
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:nth-child(5) .ant-collapse-content {
+  transition-delay: 0.12s;
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:nth-child(n+6) .ant-collapse-content {
+  transition-delay: 0.15s;
 }
 
 .template-builder-page .ant-card {
@@ -972,4 +1152,33 @@
   border-color: #1890ff !important;
   border-width: 2px !important;
   outline: none !important;
+}
+
+/* Grid Pill/Tag Styling for Template Gantt */
+.template-gantt-container .gantt-duration-pill {
+  background: #FFF3E6;
+  color: #333;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.template-gantt-container .gantt-dependency-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+
+.template-gantt-container .gantt-dep-pill {
+  background: #E6F7FF;
+  color: #1890FF;
+  border: 1px solid #91D5FF;
+  padding: 0px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
 }

@@ -2,14 +2,20 @@ import { ProjectDetailData, Task } from '../ProjectDetail';
 
 export interface ChecklistItem {
   id: string;
-  type: 'string' | 'number' | 'image' | 'video' | 'document' | 'date' | 'select' | 'textarea';
+  type: 'string' | 'number' | 'image' | 'video' | 'document' | 'date' | 'select' | 'textarea' | 'email';
   label: string;
-  value?: string | number | Date;
+  value?: string | number | Date | any;
   required?: boolean;
   options?: string[];
   placeholder?: string;
   description?: string;
   assignee?: string;
+  /** Email data type: which email (template key or label) */
+  emailChoice?: string;
+  /** Email data type: when to send – project end, checklist end, stage end, or custom date/time */
+  emailScheduleType?: 'project-end' | 'checklist-end' | 'stage-end' | 'custom-date-time';
+  /** When true, item is shown in the "Not applicable" section at the bottom */
+  notApplicable?: boolean;
 }
 
 export interface Checklist {
@@ -68,7 +74,7 @@ export const mockProjectData: ProjectDetailData = {
       duration: 30,
       endDate: '2024-02-14',
       status: 'completed',
-      linkedStageKeys: ['executive-project'] // Linked to Executive Project stage
+      linkedStageKeys: ['executive-design'] // Linked to Executive Design stage
     },
     {
       id: 'milestone-2',
@@ -92,7 +98,7 @@ export const mockProjectData: ProjectDetailData = {
       duration: 90,
       endDate: '2025-02-28',
       status: 'delayed',
-      linkedStageKeys: ['in-installation'] // Linked to Installation stage
+      linkedStageKeys: ['installation'] // Linked to Installation stage
     },
     {
       id: 'milestone-4',
@@ -144,11 +150,29 @@ export const mockProjectData: ProjectDetailData = {
     }
   ],
   stages: {
-    'executive-project': {
+    'technical-site-survey': {
       status: 'completed',
       progress: 100,
       startDate: '2024-01-15',
+      endDate: '2024-01-30'
+    },
+    'preliminary-quotation': {
+      status: 'completed',
+      progress: 100,
+      startDate: '2024-01-31',
+      endDate: '2024-02-10'
+    },
+    'executive-design': {
+      status: 'completed',
+      progress: 100,
+      startDate: '2024-02-11',
       endDate: '2024-02-28'
+    },
+    'quotation': {
+      status: 'completed',
+      progress: 100,
+      startDate: '2024-02-28',
+      endDate: '2024-03-10'
     },
     'permitting': {
       status: 'completed',
@@ -162,13 +186,19 @@ export const mockProjectData: ProjectDetailData = {
       startDate: '2024-05-16',
       endDate: '2024-08-31'
     },
-    'in-installation': {
+    'installation': {
       status: 'in-progress',
       progress: 45,
       startDate: '2024-07-01',
       endDate: '2024-11-30'
     },
-    'operational': {
+    'grid-connection-waiting': {
+      status: 'not-started',
+      progress: 0,
+      startDate: '2024-11-15',
+      endDate: '2024-11-30'
+    },
+    'commissioning': {
       status: 'not-started',
       progress: 0,
       startDate: '2024-12-01',
@@ -183,9 +213,10 @@ export const mockTasksData: Task[] = [
     id: 'task-001',
     title: 'Project Charter Development',
     description: 'Create comprehensive project charter with scope, timeline, and budget',
-    stage: 'executive-project',
+    stage: 'executive-design',
     completed: true,
     dueDate: '2024-02-15',
+    startDate: '2024-01-15',
     assignee: 'Sarah Johnson',
     priority: 'high',
     tags: ['planning', 'documentation'],
@@ -193,15 +224,19 @@ export const mockTasksData: Task[] = [
     actualHours: 38,
     workgroup: 'Project Management',
     createdAt: '2024-01-15',
-    updatedAt: '2024-02-15'
+    updatedAt: '2024-02-15',
+    baselineStartDate: '2024-01-15',
+    baselineEndDate: '2024-02-15',
+    dataType: 'textarea'
   },
   {
     id: 'task-002',
     title: 'Stakeholder Analysis',
     description: 'Identify and analyze all project stakeholders',
-    stage: 'executive-project',
+    stage: 'executive-design',
     completed: true,
     dueDate: '2024-02-20',
+    startDate: '2024-02-16',
     assignee: 'Mike Chen',
     priority: 'medium',
     tags: ['analysis', 'stakeholders'],
@@ -209,15 +244,26 @@ export const mockTasksData: Task[] = [
     actualHours: 22,
     workgroup: 'Business Analysis',
     createdAt: '2024-01-20',
-    updatedAt: '2024-02-20'
+    updatedAt: '2024-02-20',
+    baselineStartDate: '2024-02-16',
+    baselineEndDate: '2024-02-20',
+    dependencies: [
+      {
+        taskId: 'task-001',
+        type: 'FS' // Finish-to-Start: Starts after task-001 finishes
+      }
+    ],
+    dataType: 'multiple_choice',
+    options: ['High Interest/High Power', 'High Interest/Low Power', 'Low Interest/High Power', 'Low Interest/Low Power']
   },
   {
     id: 'task-003',
     title: 'Risk Assessment',
     description: 'Conduct comprehensive risk assessment and mitigation planning',
-    stage: 'executive-project',
+    stage: 'executive-design',
     completed: true,
     dueDate: '2024-02-25',
+    startDate: '2024-02-16',
     assignee: 'Alex Rodriguez',
     priority: 'high',
     tags: ['risk', 'planning'],
@@ -225,7 +271,18 @@ export const mockTasksData: Task[] = [
     actualHours: 35,
     workgroup: 'Risk Management',
     createdAt: '2024-01-25',
-    updatedAt: '2024-02-25'
+    updatedAt: '2024-02-25',
+    baselineStartDate: '2024-02-16',
+    baselineEndDate: '2024-02-25',
+    dependencies: [
+      {
+        taskId: 'task-001',
+        type: 'SS', // Start-to-Start: Starts when task-001 starts
+        leadTime: 1,
+        leadLagUnit: 'days'
+      }
+    ],
+    dataType: 'date'
   },
 
   // Permitting Stage
@@ -236,6 +293,7 @@ export const mockTasksData: Task[] = [
     stage: 'permitting',
     completed: true,
     dueDate: '2024-04-15',
+    startDate: '2024-03-01',
     assignee: 'Emily Davis',
     priority: 'urgent',
     tags: ['permits', 'legal'],
@@ -243,7 +301,16 @@ export const mockTasksData: Task[] = [
     actualHours: 65,
     workgroup: 'Legal & Permits',
     createdAt: '2024-03-01',
-    updatedAt: '2024-04-15'
+    updatedAt: '2024-04-15',
+    baselineStartDate: '2024-03-01',
+    baselineEndDate: '2024-04-15',
+    dependencies: [
+      {
+        taskId: 'task-003',
+        type: 'FS' // Finish-to-Start: Starts after risk assessment finishes
+      }
+    ],
+    dataType: 'url'
   },
   {
     id: 'task-005',
@@ -292,7 +359,8 @@ export const mockTasksData: Task[] = [
     estimatedHours: 80,
     actualHours: 85,
     createdAt: '2024-05-16',
-    updatedAt: '2024-06-15'
+    updatedAt: '2024-06-15',
+    dataType: 'percentage'
   },
   {
     id: 'task-008',
@@ -307,7 +375,8 @@ export const mockTasksData: Task[] = [
     estimatedHours: 64,
     actualHours: 70,
     createdAt: '2024-06-01',
-    updatedAt: '2024-07-15'
+    updatedAt: '2024-07-15',
+    dataType: 'number'
   },
   {
     id: 'task-009',
@@ -341,7 +410,9 @@ export const mockTasksData: Task[] = [
     createdAt: '2024-07-15',
     updatedAt: '2024-07-25',
     rebaselinedStartDate: '2024-09-10',
-    rebaselinedEndDate: '2024-09-25'
+    rebaselinedEndDate: '2024-09-25',
+    dataType: 'radio',
+    options: ['Contractor A', 'Contractor B', 'Contractor C']
   },
 
   // In Installation Stage
@@ -349,39 +420,62 @@ export const mockTasksData: Task[] = [
     id: 'task-011',
     title: 'Site 1-10 Installation',
     description: 'Install charging stations at sites 1-10',
-    stage: 'in-installation',
+    stage: 'installation',
     completed: true,
     dueDate: '2024-08-31',
+    startDate: '2024-07-01',
     assignee: 'Contractor Team A, Contractor Team B',
     priority: 'high',
     tags: ['installation', 'sites-1-10'],
     estimatedHours: 200,
     actualHours: 210,
     createdAt: '2024-07-01',
-    updatedAt: '2024-08-31'
+    updatedAt: '2024-08-31',
+    baselineStartDate: '2024-07-01',
+    baselineEndDate: '2024-08-31',
+    dependencies: [
+      {
+        taskId: 'task-008',
+        type: 'FS' // Finish-to-Start: Starts after equipment procurement
+      }
+    ],
+    dataType: 'checkbox'
   },
   {
     id: 'task-012',
     title: 'Site 11-20 Installation',
     description: 'Install charging stations at sites 11-20',
-    stage: 'in-installation',
+    stage: 'installation',
     completed: true,
     dueDate: '2024-09-30',
+    startDate: '2024-09-01',
     assignee: 'Contractor Team B',
     priority: 'high',
     tags: ['installation', 'sites-11-20'],
     estimatedHours: 200,
     actualHours: 195,
     createdAt: '2024-08-01',
-    updatedAt: '2024-09-30'
+    updatedAt: '2024-09-30',
+    baselineStartDate: '2024-09-01',
+    baselineEndDate: '2024-09-30',
+    dependencies: [
+      {
+        taskId: 'task-011',
+        type: 'FS', // Finish-to-Start: Starts after sites 1-10 complete
+        lagTime: 1,
+        leadLagUnit: 'days'
+      }
+    ],
+    dataType: 'checkbox'
   },
   {
     id: 'task-013',
     title: 'Site 21-30 Installation',
     description: 'Install charging stations at sites 21-30',
-    stage: 'in-installation',
+    stage: 'installation',
     completed: false,
     dueDate: '2024-10-31',
+    startDate: '2024-10-01',
     assignee: 'Contractor Team A, Contractor Team B, Alex Rodriguez',
     priority: 'high',
     tags: ['installation', 'sites-21-30'],
@@ -390,13 +484,22 @@ export const mockTasksData: Task[] = [
     createdAt: '2024-09-01',
     updatedAt: '2024-09-15',
     rebaselinedStartDate: '2024-11-15',
-    rebaselinedEndDate: '2024-12-10'
+    rebaselinedEndDate: '2024-12-10',
+    baselineStartDate: '2024-10-01',
+    baselineEndDate: '2024-10-31',
+    dependencies: [
+      {
+        taskId: 'task-012',
+        type: 'FS' // Finish-to-Start: Starts after sites 11-20 complete
+      }
+    ],
+    dataType: 'percentage'
   },
   {
     id: 'task-014',
     title: 'Site 31-40 Installation',
     description: 'Install charging stations at sites 31-40',
-    stage: 'in-installation',
+    stage: 'installation',
     completed: false,
     dueDate: '2024-11-30',
     assignee: 'Contractor Team B',
@@ -407,13 +510,14 @@ export const mockTasksData: Task[] = [
     createdAt: '2024-10-01',
     updatedAt: '2024-10-10',
     rebaselinedStartDate: '2024-12-01',
-    rebaselinedEndDate: '2024-12-20'
+    rebaselinedEndDate: '2024-12-20',
+    dataType: 'percentage'
   },
   {
     id: 'task-015',
     title: 'Site 41-50 Installation',
     description: 'Install charging stations at sites 41-50',
-    stage: 'in-installation',
+    stage: 'installation',
     completed: false,
     dueDate: '2024-12-15',
     assignee: 'Contractor Team A, Contractor Team B, Sarah Johnson',
@@ -422,7 +526,8 @@ export const mockTasksData: Task[] = [
     estimatedHours: 200,
     actualHours: 0,
     createdAt: '2024-11-01',
-    updatedAt: '2024-11-01'
+    updatedAt: '2024-11-01',
+    dataType: 'checkbox'
   },
 
   // Operational Stage
@@ -430,9 +535,10 @@ export const mockTasksData: Task[] = [
     id: 'task-016',
     title: 'System Testing and Commissioning',
     description: 'Test all charging stations and commission the system',
-    stage: 'operational',
+    stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-20',
+    startDate: '2024-12-01',
     assignee: 'Alex Rodriguez',
     priority: 'urgent',
     tags: ['testing', 'commissioning'],
@@ -441,13 +547,25 @@ export const mockTasksData: Task[] = [
     createdAt: '2024-12-01',
     updatedAt: '2024-12-01',
     rebaselinedStartDate: '2024-12-25',
-    rebaselinedEndDate: '2025-01-10'
+    rebaselinedEndDate: '2025-01-10',
+    baselineStartDate: '2024-12-01',
+    baselineEndDate: '2024-12-20',
+    dependencies: [
+      {
+        taskId: 'task-015',
+        type: 'FF', // Finish-to-Finish: Finishes when site 41-50 installation finishes
+        lagTime: 5,
+        leadLagUnit: 'days'
+      }
+    ],
+    dataType: 'multiple_choice',
+    options: ['Pass', 'Fail', 'Conditional Pass']
   },
   {
     id: 'task-017',
-    title: 'Staff Training',
-    description: 'Train maintenance and operations staff',
-    stage: 'operational',
+    title: 'Send Training Invitations',
+    description: 'Send calendar invitations for staff training session',
+    stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-25',
     assignee: 'Emily Davis',
@@ -456,13 +574,14 @@ export const mockTasksData: Task[] = [
     estimatedHours: 48,
     actualHours: 0,
     createdAt: '2024-12-01',
-    updatedAt: '2024-12-01'
+    updatedAt: '2024-12-01',
+    dataType: 'email'
   },
   {
     id: 'task-018',
     title: 'Go-Live Preparation',
     description: 'Final preparations for system go-live',
-    stage: 'operational',
+    stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-30',
     assignee: 'Sarah Johnson',
@@ -479,7 +598,7 @@ export const mockTasksData: Task[] = [
     id: 'task-019',
     title: 'Budget Approval Process',
     description: 'Secure budget approval from stakeholders and finance team',
-    stage: 'executive-project',
+    stage: 'executive-design',
     completed: true,
     dueDate: '2024-02-10',
     assignee: 'Sarah Johnson, Mike Chen',
@@ -489,13 +608,14 @@ export const mockTasksData: Task[] = [
     actualHours: 18,
     workgroup: 'Finance',
     createdAt: '2024-01-10',
-    updatedAt: '2024-02-10'
+    updatedAt: '2024-02-10',
+    dataType: 'currency'
   },
   {
     id: 'task-020',
     title: 'Legal Framework Review',
     description: 'Review legal requirements and compliance framework',
-    stage: 'executive-project',
+    stage: 'executive-design',
     completed: true,
     dueDate: '2024-02-28',
     assignee: 'Alex Rodriguez',
@@ -511,7 +631,7 @@ export const mockTasksData: Task[] = [
     id: 'task-043',
     title: 'Executive Dashboard Setup',
     description: 'Set up executive dashboard for project monitoring',
-    stage: 'executive-project',
+    stage: 'executive-design',
     completed: false,
     dueDate: '2024-03-15',
     assignee: undefined, // Unassigned status
@@ -521,13 +641,14 @@ export const mockTasksData: Task[] = [
     actualHours: 0,
     workgroup: 'IT',
     createdAt: '2024-02-01',
-    updatedAt: '2024-02-01'
+    updatedAt: '2024-02-01',
+    dataType: 'email'
   },
   {
     id: 'task-044',
     title: 'Communication Plan Development',
     description: 'Develop comprehensive communication plan for stakeholders',
-    stage: 'executive-project',
+    stage: 'executive-design',
     completed: false,
     dueDate: '2024-03-20',
     assignee: 'Sarah Johnson', // Accepted status (assigned but not started)
@@ -543,7 +664,7 @@ export const mockTasksData: Task[] = [
     id: 'task-045',
     title: 'Resource Allocation Planning',
     description: 'Plan resource allocation across all project phases',
-    stage: 'executive-project',
+    stage: 'executive-design',
     completed: false,
     dueDate: '2024-03-25',
     assignee: 'Mike Chen', // Working status (in progress)
@@ -559,7 +680,7 @@ export const mockTasksData: Task[] = [
     id: 'task-046',
     title: 'Quality Standards Definition',
     description: 'Define quality standards and acceptance criteria',
-    stage: 'executive-project',
+    stage: 'executive-design',
     completed: false,
     dueDate: '2024-03-30',
     assignee: 'Alex Rodriguez', // Under review status
@@ -635,7 +756,8 @@ export const mockTasksData: Task[] = [
     actualHours: 0,
     workgroup: 'Compliance',
     createdAt: '2024-04-10',
-    updatedAt: '2024-04-10'
+    updatedAt: '2024-04-10',
+    dataType: 'checkbox'
   },
   {
     id: 'task-048',
@@ -667,7 +789,8 @@ export const mockTasksData: Task[] = [
     actualHours: 8,
     workgroup: 'Cultural Resources',
     createdAt: '2024-04-20',
-    updatedAt: '2024-05-01'
+    updatedAt: '2024-05-01',
+    dataType: 'image'
   },
   {
     id: 'task-050',
@@ -773,7 +896,7 @@ export const mockTasksData: Task[] = [
     id: 'task-028',
     title: 'Electrical Infrastructure Setup',
     description: 'Set up electrical infrastructure for sites 1-10',
-    stage: 'in-installation',
+    stage: 'installation',
     completed: true,
     dueDate: '2024-08-15',
     assignee: 'Contractor Team A',
@@ -789,7 +912,7 @@ export const mockTasksData: Task[] = [
     id: 'task-029',
     title: 'Network Connectivity Installation',
     description: 'Install network connectivity for sites 11-20',
-    stage: 'in-installation',
+    stage: 'installation',
     completed: true,
     dueDate: '2024-09-15',
     assignee: 'Contractor Team B',
@@ -805,7 +928,7 @@ export const mockTasksData: Task[] = [
     id: 'task-030',
     title: 'Safety System Installation',
     description: 'Install safety systems for sites 21-30',
-    stage: 'in-installation',
+    stage: 'installation',
     completed: false,
     dueDate: '2024-10-15',
     assignee: 'Contractor Team A, Alex Rodriguez',
@@ -821,7 +944,7 @@ export const mockTasksData: Task[] = [
     id: 'task-031',
     title: 'Charging Station Testing',
     description: 'Test charging stations at sites 31-40',
-    stage: 'in-installation',
+    stage: 'installation',
     completed: false,
     dueDate: '2024-11-15',
     assignee: 'Contractor Team B, David Kim',
@@ -837,7 +960,7 @@ export const mockTasksData: Task[] = [
     id: 'task-032',
     title: 'Documentation and Reporting',
     description: 'Complete installation documentation and reporting',
-    stage: 'in-installation',
+    stage: 'installation',
     completed: false,
     dueDate: '2024-12-10',
     assignee: 'Emily Davis',
@@ -855,7 +978,7 @@ export const mockTasksData: Task[] = [
     id: 'task-033',
     title: 'Performance Monitoring Setup',
     description: 'Set up performance monitoring systems',
-    stage: 'operational',
+    stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-15',
     assignee: 'Alex Rodriguez',
@@ -871,7 +994,7 @@ export const mockTasksData: Task[] = [
     id: 'task-034',
     title: 'Customer Support Training',
     description: 'Train customer support team for charging station operations',
-    stage: 'operational',
+    stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-22',
     assignee: 'Emily Davis',
@@ -887,7 +1010,7 @@ export const mockTasksData: Task[] = [
     id: 'task-035',
     title: 'Maintenance Schedule Creation',
     description: 'Create comprehensive maintenance schedule',
-    stage: 'operational',
+    stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-28',
     assignee: 'David Kim',
@@ -903,7 +1026,7 @@ export const mockTasksData: Task[] = [
     id: 'task-036',
     title: 'Launch Event Planning',
     description: 'Plan and coordinate launch event for the charging network',
-    stage: 'operational',
+    stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-31',
     assignee: 'Sarah Johnson',
@@ -921,7 +1044,7 @@ export const mockTasksData: Task[] = [
     id: 'task-037',
     title: 'Quality Assurance Review',
     description: 'Conduct quality assurance review of all installations',
-    stage: 'in-installation',
+    stage: 'installation',
     completed: false,
     dueDate: '2024-11-15',
     assignee: 'Emily Davis',
@@ -936,7 +1059,7 @@ export const mockTasksData: Task[] = [
     id: 'task-038',
     title: 'Safety Compliance Check',
     description: 'Verify all safety compliance requirements are met',
-    stage: 'in-installation',
+    stage: 'installation',
     completed: false,
     dueDate: '2024-11-20',
     assignee: 'David Kim',
@@ -951,7 +1074,7 @@ export const mockTasksData: Task[] = [
     id: 'task-039',
     title: 'Documentation Review',
     description: 'Review and finalize all project documentation',
-    stage: 'operational',
+    stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-28',
     assignee: 'Mike Chen',
@@ -966,7 +1089,7 @@ export const mockTasksData: Task[] = [
     id: 'task-040',
     title: 'Performance Testing',
     description: 'Conduct performance testing of charging stations',
-    stage: 'operational',
+    stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-22',
     assignee: 'Alex Rodriguez',
@@ -981,7 +1104,7 @@ export const mockTasksData: Task[] = [
     id: 'task-041',
     title: 'Customer Support Setup',
     description: 'Set up customer support system for charging stations',
-    stage: 'operational',
+    stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-26',
     assignee: 'Emily Davis',
@@ -996,7 +1119,7 @@ export const mockTasksData: Task[] = [
     id: 'task-042',
     title: 'Final System Integration',
     description: 'Complete final system integration and testing',
-    stage: 'operational',
+    stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-29',
     assignee: 'Alex Rodriguez, David Kim',
@@ -1059,6 +1182,14 @@ export const mockChecklists: Checklist[] = [
         label: 'Project Charter Document',
         required: true,
         description: 'Upload the signed project charter document'
+      },
+      {
+        id: 'wl-001-7',
+        type: 'email',
+        label: 'Send Project Kick-off Email',
+        required: true,
+        emailChoice: 'notification',
+        emailScheduleType: 'project-end'
       }
     ]
   },

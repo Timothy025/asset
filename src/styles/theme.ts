@@ -285,6 +285,9 @@ export const components = {
   },
 };
 
+// Date display format: d mmm yyyy (e.g. 15 Dec 2025)
+export const DATE_DISPLAY_FORMAT = 'D MMM YYYY';
+
 // Shared button styles
 export const primaryButtonStyle = {
   borderRadius: 4,

@@ -1257,7 +1257,7 @@ const WorkDetailsPage: React.FC = () => {
               <Text strong>Scheduled Date:</Text>
               <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <CalendarOutlined />
-                <span>{dayjs(workData.scheduledDate).format('DD MMM YYYY')}</span>
+                <span>{dayjs(workData.scheduledDate).format('D MMM YYYY')}</span>
               </div>
             </div>
           </Col>

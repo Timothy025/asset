@@ -576,6 +576,24 @@ function ChargePointsPage() {
     }
   }
 
+  // All possible failures
+  const allPossibleFailures = [
+    'Power Meter Failure',
+    'Reader Failure',
+    'Ground Failure',
+    'Under Voltage',
+    'Power Switch Failure',
+    'Over Current Failure',
+    'High Temperature',
+    'Connector Lock Failure'
+  ]
+
+  // Function to get random failures (max 3)
+  const getRandomFailures = (maxCount: number = 3): string[] => {
+    const shuffled = [...allPossibleFailures].sort(() => Math.random() - 0.5)
+    return shuffled.slice(0, Math.min(maxCount, shuffled.length))
+  }
+
   const getFailureProbabilityColor = (probability: 'High' | 'Medium' | 'Low') => {
     switch (probability) {
       case 'High':
@@ -782,7 +800,7 @@ function ChargePointsPage() {
                 title={
                   <div>
                     <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>Possible Failures:</div>
-                    {record.possibleFailures?.map((failure, index) => (
+                    {getRandomFailures(3).map((failure, index) => (
                       <div key={index} style={{ marginBottom: '4px' }}>• {failure}</div>
                     ))}
                   </div>
@@ -852,7 +870,7 @@ function ChargePointsPage() {
                 title={
                   <div>
                     <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>Possible Failures:</div>
-                    {record.possibleFailures?.map((failure, index) => (
+                    {getRandomFailures(3).map((failure, index) => (
                       <div key={index} style={{ marginBottom: '4px' }}>• {failure}</div>
                     ))}
                   </div>
@@ -1454,7 +1472,7 @@ function ChargePointsPage() {
               <DatePicker
                 value={selectedDate}
                 onChange={(date) => setSelectedDate(date || dayjs())}
-                format="DD MMM YYYY"
+                format="D MMM YYYY"
                 suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
                 style={{
                   width: 140,

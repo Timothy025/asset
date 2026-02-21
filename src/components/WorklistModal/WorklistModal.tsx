@@ -413,7 +413,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   style={{ width: '100%' }}
                   value={form.getFieldValue(item.id) ? dayjs(form.getFieldValue(item.id)) : null}
                   onChange={(date) => form.setFieldsValue({ [item.id]: date })}
-                  format="DD/MM/YYYY"
+                  format="D MMM YYYY"
                 />
               )}
               
@@ -463,7 +463,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           {isCompleted && value && (
             <div style={{ marginTop: '4px' }}>
               <Text type="success" style={{ fontSize: '11px' }}>
-                {type === 'date' && value ? dayjs(value).format('DD/MM/YYYY') :
+                {type === 'date' && value ? dayjs(value).format('D MMM YYYY') :
                  type === 'number' && value ? value.toString() :
                  typeof value === 'string' ? value : 'Completed'}
               </Text>
@@ -720,7 +720,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 </div>
                 <div>
                   <Text strong>Due Date: </Text>
-                  <Text>{dayjs(task.dueDate).format('DD MMM YYYY')}</Text>
+                  <Text>{dayjs(task.dueDate).format('D MMM YYYY')}</Text>
                 </div>
               </Space>
             </div>

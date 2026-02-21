@@ -80,7 +80,7 @@
     border-collapse: collapse !important;
 }
 
-.inventory-page .ant-table-thead > tr > th {
+.inventory-page .ant-table-thead>tr>th {
     background-color: #fafafa;
     font-weight: 600;
     color: #262626;
@@ -91,7 +91,7 @@
     border-bottom: 1px solid #f0f0f0 !important;
 }
 
-.inventory-page .ant-table-tbody > tr > td {
+.inventory-page .ant-table-tbody>tr>td {
     font-size: 13px !important;
     padding: 2px 8px !important;
     height: 36px !important;
@@ -101,16 +101,16 @@
     background: white !important;
 }
 
-.inventory-page .ant-table-tbody > tr {
+.inventory-page .ant-table-tbody>tr {
     height: 36px !important;
 }
 
 /* Remove gap between header and data rows */
-.inventory-page .ant-table-thead > tr:last-child > th {
+.inventory-page .ant-table-thead>tr:last-child>th {
     border-bottom: 1px solid #f0f0f0 !important;
 }
 
-.inventory-page .ant-table-tbody > tr:first-child > td {
+.inventory-page .ant-table-tbody>tr:first-child>td {
     border-top: none !important;
 }
 
@@ -301,13 +301,13 @@
 }
 
 /* Dual-line column styling - Scoped to inventory page */
-.inventory-page .ant-table-tbody > tr > td > div > div:first-child {
+.inventory-page .ant-table-tbody>tr>td>div>div:first-child {
     font-weight: 500;
     color: #262626;
     line-height: 18px;
 }
 
-.inventory-page .ant-table-tbody > tr > td > div > div:last-child {
+.inventory-page .ant-table-tbody>tr>td>div>div:last-child {
     font-size: 12px;
     color: #8c8c8c;
     line-height: 16px;
@@ -315,21 +315,49 @@
 }
 
 /* Specific column styling - Scoped to inventory page */
-.inventory-page .serial-number, .inventory-page .cp-id, .inventory-page .oem-name, .inventory-page .charger-type, .inventory-page .warehouse-location, .inventory-page .capacity-value, .inventory-page .available-value, .inventory-page .utilization-percentage, .inventory-page .client-name, .inventory-page .location-name, .inventory-page .update-date {
+.inventory-page .serial-number,
+.inventory-page .cp-id,
+.inventory-page .oem-name,
+.inventory-page .charger-type,
+.inventory-page .warehouse-location,
+.inventory-page .capacity-value,
+.inventory-page .available-value,
+.inventory-page .utilization-percentage,
+.inventory-page .client-name,
+.inventory-page .location-name,
+.inventory-page .update-date {
     font-weight: 500;
     color: #262626;
 }
 
-.inventory-page .invoice-number, .inventory-page .station-name, .inventory-page .model-name, .inventory-page .power-rating, .inventory-page .connector-count, .inventory-page .warehouse-address, .inventory-page .capacity-type, .inventory-page .available-status, .inventory-page .utilization-status, .inventory-page .serial-id, .inventory-page .client-type, .inventory-page .site-type, .inventory-page .update-age {
+.inventory-page .invoice-number,
+.inventory-page .station-name,
+.inventory-page .model-name,
+.inventory-page .power-rating,
+.inventory-page .connector-count,
+.inventory-page .warehouse-address,
+.inventory-page .capacity-type,
+.inventory-page .available-status,
+.inventory-page .utilization-status,
+.inventory-page .serial-id,
+.inventory-page .client-type,
+.inventory-page .site-type,
+.inventory-page .update-age {
     font-size: 12px;
     color: #8c8c8c;
 }
 
-.inventory-page .ownership-status, .inventory-page .warranty-date, .inventory-page .status-main, .inventory-page .action-button {
+.inventory-page .ownership-status,
+.inventory-page .warranty-date,
+.inventory-page .status-main,
+.inventory-page .action-button {
     margin-bottom: 2px;
 }
 
-.inventory-page .ownership-type, .inventory-page .warranty-status, .inventory-page .status-condition, .inventory-page .action-text {
+.inventory-page .ownership-type,
+.inventory-page .warranty-status,
+.inventory-page .status-condition,
+.inventory-page .action-text {
     font-size: 12px;
     color: #8c8c8c;
 }
@@ -340,7 +368,7 @@
     margin-bottom: 2px;
 }
 
-.inventory-page .connector-icons > div {
+.inventory-page .connector-icons>div {
     width: 12px;
     height: 12px;
     background-color: #1890ff;
@@ -377,34 +405,34 @@
 /* Filter Tags - Primary color with 25% opacity background and 100% opacity text */
 .inventory-page .ant-tag.filter-tag,
 .inventory-page .ant-tag.filter-tag[style] {
-  background: rgba(0, 0, 0, 0.10) !important;
-  color: #000000 !important;
-  border: none !important;
-  margin: 0 !important;
-  font-size: 12px !important;
-  padding: 1px 12px !important;
-  border-radius: 50px !important;
-  font-weight: 400 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 4px !important;
+    background: rgba(0, 0, 0, 0.10) !important;
+    color: #000000 !important;
+    border: none !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    padding: 1px 12px !important;
+    border-radius: 50px !important;
+    font-weight: 400 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
 }
 
 .inventory-page .ant-tag.filter-tag .ant-tag-close-icon,
 .inventory-page .ant-tag.filter-tag .ant-tag-close-icon[style] {
-  color: #000000 !important;
+    color: #000000 !important;
 }
 
 .inventory-page .ant-tag.filter-tag .ant-tag-close-icon:hover {
-  color: #E23151 !important;
+    color: #E23151 !important;
 }
 
 /* Reset table tags to original styling - but preserve Ant Design colors */
 .inventory-page .ant-table .ant-tag {
-  margin: 0 !important;
-  font-size: 12px !important;
-  padding: 2px 8px !important;
-  border-radius: 4px !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    padding: 2px 8px !important;
+    border-radius: 4px !important;
 }
 
 /* Responsive adjustments */
@@ -412,18 +440,122 @@
     .inventory-page {
         padding: 16px;
     }
-    
+
     .ant-table {
         font-size: 12px;
     }
-    
+
     .tab-header {
         flex-direction: column;
         gap: 12px;
         align-items: stretch;
     }
-    
+
     .actions-section {
         justify-content: center;
     }
+}
+
+/* Inventory Request Popover Styles */
+.inventory-request-popover .ant-popover-inner {
+    padding: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.12);
+}
+
+.inventory-request-popover .ant-popover-title {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    margin-bottom: 0;
+}
+
+.inventory-request-popover .ant-popover-inner-content {
+    padding: 0;
+}
+
+.request-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    transition: all 0.2s ease;
+    cursor: default;
+}
+
+.request-item:last-child {
+    border-bottom: none;
+}
+
+.request-item:hover {
+    background-color: #fafafa;
+}
+
+.request-item-projectName {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #262626;
+    margin-bottom: 2px;
+}
+
+.request-item-details {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    color: #666666;
+    margin-bottom: 4px;
+}
+
+.request-item-cpid {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #8c8c8c;
+    background: #f5f5f5;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.request-action-btn {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.2s ease !important;
+}
+
+.request-action-btn-accept {
+    color: #52c41a !important;
+    background: #f6ffed !important;
+}
+
+.request-action-btn-accept:hover {
+    background: #52c41a !important;
+    color: #fff !important;
+}
+
+.request-action-btn-reject {
+    color: #ff4d4f !important;
+    background: #fff1f0 !important;
+}
+
+.request-action-btn-reject:hover {
+    background: #ff4d4f !important;
+    color: #fff !important;
+}
+
+.inventory-notification-btn {
+    transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1) !important;
+}
+
+.inventory-notification-btn:hover {
+    border-color: #E23151 !important;
+    color: #E23151 !important;
+    background-color: #FFE6E9 !important;
+}
+
+.inventory-notification-btn.active {
+    border-color: #E23151 !important;
+    color: #E23151 !important;
+    background-color: #FFE6E9 !important;
 }

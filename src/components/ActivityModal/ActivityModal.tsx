@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown } from 'antd'
+import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown, Select } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faUser, faClock, faCircleCheck, faBell, faHistory, faSquareCheck, faComment, faEdit, faFileLines, faChevronDown, faCircleXmark, faEllipsisVertical, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs';
@@ -23,6 +23,8 @@ interface Activity {
   taskName?: string
   stage?: string
   approvalType?: 'task' | 'work' | 'baseline'
+  category?: 'milestone' | 'history' // Category to filter between milestone and history
+  checklistName?: string // Checklist name for filtering comments
   attachments?: Array<{
     id: string
     name: string
@@ -52,11 +54,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   onTaskMove
 }) => {
   const [activeTab, setActiveTab] = useState('approvals')
+  const [showMilestoneOnly, setShowMilestoneOnly] = useState<boolean>(false) // Toggle for showing only milestones
   const [commentText, setCommentText] = useState('')
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
   const [editingCommentText, setEditingCommentText] = useState('')
   const [checklistModalVisible, setChecklistModalVisible] = useState(false)
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+  const [selectedChecklistFilter, setSelectedChecklistFilter] = useState<string[]>([]) // Filter by checklist name (multiple select)
 
   // Mock data for different activity types using our project context
   const mockActivities: Activity[] = [
@@ -70,6 +74,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       status: 'Under Review',
       taskName: 'Site Survey and Analysis',
       stage: 'Installation Planning',
+      category: 'history',
       attachments: [
         {
           id: 'att1',
@@ -110,6 +115,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
       taskName: 'Environmental Impact Assessment',
       stage: 'Permitting',
+      checklistName: 'Environmental Compliance Checklist',
       attachments: [
         {
           id: 'att3',
@@ -158,6 +164,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       status: 'Updated',
       taskName: 'Project Timeline',
       stage: 'Executive Project',
+      category: 'history',
       attachments: [
         {
           id: 'att6',
@@ -193,6 +200,62 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           type: 'image',
           url: '#',
           thumbnail: '/images/image_4.webp'
+        }
+      ]
+    },
+    {
+      id: '3-milestone',
+      type: 'timeline',
+      title: 'Milestone Reached',
+      description: 'Milestone 4: Site Preparation Complete - All sites have been prepared and are ready for installation',
+      user: 'Project Manager',
+      timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+      status: 'Completed',
+      taskName: 'Milestone 4: Site Preparation Complete',
+      stage: 'Installation Planning',
+      category: 'milestone',
+      attachments: [
+        {
+          id: 'att-m1',
+          name: 'milestone_report.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att-m2',
+          name: 'milestone_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_1.jpg'
+        }
+      ]
+    },
+    {
+      id: 'milestone-2',
+      type: 'timeline',
+      title: 'Milestone Completed',
+      description: 'Milestone 2: Permitting Phase Complete - All required permits have been obtained and documentation is finalized',
+      user: 'Permit Coordinator',
+      timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
+      status: 'Completed',
+      taskName: 'Milestone 2: Permitting Phase Complete',
+      stage: 'Permitting',
+      category: 'milestone',
+      attachments: [
+        {
+          id: 'att-m3',
+          name: 'permits_collection.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att-m4',
+          name: 'permit_certificates.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_2.jpg'
         }
       ]
     },
@@ -300,6 +363,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
       taskName: 'Site 11-20 Installation',
       stage: 'In Installation',
+      checklistName: 'Installation Checklist',
       attachments: [
         {
           id: 'att15',
@@ -374,6 +438,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       timestamp: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString(),
       taskName: 'Site Preparation',
       stage: 'Installation Planning',
+      checklistName: 'Site Preparation Checklist',
       attachments: [
         {
           id: 'att22',
@@ -639,6 +704,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       approvalType: 'baseline',
       taskName: 'Project Timeline',
       stage: 'Executive Project',
+      category: 'history',
       attachments: [
         {
           id: 'att75',
@@ -808,6 +874,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
       taskName: 'Safety Inspection',
       stage: 'In Installation',
+      checklistName: 'Safety Inspection Checklist',
       attachments: [
         {
           id: 'att30',
@@ -848,6 +915,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
       taskName: 'Electrical Testing',
       stage: 'In Installation',
+      checklistName: 'Electrical Testing Checklist',
       attachments: [
         {
           id: 'att34',
@@ -888,6 +956,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
       taskName: 'Software Configuration',
       stage: 'In Installation',
+      checklistName: 'Software Configuration Checklist',
       attachments: [
         {
           id: 'att38',
@@ -928,6 +997,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
       taskName: 'Quality Assurance',
       stage: 'In Installation',
+      checklistName: 'Quality Assurance Checklist',
       attachments: [
         {
           id: 'att42',
@@ -968,6 +1038,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       timestamp: new Date(Date.now() - 7 * 60 * 60 * 1000).toISOString(),
       taskName: 'Customer Training',
       stage: 'Installation Planning',
+      checklistName: 'Training Materials Checklist',
       attachments: [
         {
           id: 'att46',
@@ -1103,8 +1174,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     }
   ]
 
-  const underReviewTasks = tasks.filter(task => task.stage === 'in-installation').length > 0 
-    ? tasks.filter(task => task.stage === 'in-installation') 
+  const underReviewTasks = tasks.filter(task => task.stage === 'installation').length > 0 
+    ? tasks.filter(task => task.stage === 'installation') 
     : mockUnderReviewTasks
 
   // Mock checklist data for approval tasks
@@ -1225,7 +1296,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp)
-    return dayjs(timestamp).format('DD MMM YYYY') + ' at ' + date.toLocaleTimeString('en-US', {
+    return dayjs(timestamp).format('D MMM YYYY') + ' at ' + date.toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true
@@ -1236,14 +1307,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   //   // Unused function - kept for potential future use
   // const formatDateRange = (startDate: string, endDate?: string) => {
   //   const start = dayjs(startDate)
-  //   const startFormatted = start.format('DD MMM YYYY')
+  //   const startFormatted = start.format('D MMM YYYY')
   //
   //   if (!endDate) {
   //     return startFormatted
   //   }
   //
   //   const end = dayjs(endDate)
-  //   const endFormatted = end.format('DD MMM YYYY')
+  //   const endFormatted = end.format('D MMM YYYY')
   //
   //   return `${startFormatted} - ${endFormatted}`
   // }
@@ -1254,10 +1325,33 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   const filterActivitiesByType = (type: string) => {
     if (type === 'all') return allActivities
-    if (type === 'comments') return allActivities.filter(activity => activity.type === 'comment')
-    if (type === 'timeline') return allActivities.filter(activity => ['timeline', 'baseline', 'status'].includes(activity.type))
+    if (type === 'comments') {
+      let filtered = allActivities.filter(activity => activity.type === 'comment')
+      // Apply checklist filter if selected
+      if (activeTab === 'comments' && selectedChecklistFilter.length > 0) {
+        filtered = filtered.filter(activity => 
+          activity.checklistName && selectedChecklistFilter.includes(activity.checklistName)
+        )
+      }
+      return filtered
+    }
+    if (type === 'timeline') {
+      let filtered = allActivities.filter(activity => ['timeline', 'baseline', 'status'].includes(activity.type))
+      // Apply milestone filter if in timeline tab and toggle is enabled
+      if (activeTab === 'timeline' && showMilestoneOnly) {
+        filtered = filtered.filter(activity => activity.category === 'milestone')
+      }
+      return filtered
+    }
     if (type === 'approvals') return allActivities.filter(activity => activity.type === 'approval')
     return allActivities
+  }
+
+  // Get unique checklist names from comment activities
+  const getUniqueChecklistNames = () => {
+    const commentActivities = allActivities.filter(activity => activity.type === 'comment' && activity.checklistName)
+    const checklistNames = commentActivities.map(activity => activity.checklistName).filter((name): name is string => !!name)
+    return Array.from(new Set(checklistNames)).sort()
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -1618,6 +1712,25 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           >
             {getActivityTypeLabel(activity.type)}
           </Tag>
+          {activity.category === 'milestone' && (
+            <Tag
+              style={{
+                fontSize: '10px',
+                padding: '2px 8px',
+                height: '20px',
+                lineHeight: '16px',
+                margin: 0,
+                backgroundColor: '#722ed1',
+                border: '1px solid #722ed1',
+                color: '#ffffff',
+                borderRadius: '4px',
+                textTransform: 'uppercase',
+                fontWeight: 600
+              }}
+            >
+              Milestone
+            </Tag>
+          )}
         </div>
 
         {/* Show edit input if editing, otherwise show description */}
@@ -1847,14 +1960,19 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       bodyStyle={{
         padding: '0',
         backgroundColor: '#ffffff',
-        borderRadius: '8px'
+        borderRadius: '8px',
+        maxHeight: 'calc(100vh - 200px)',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden'
       }}
     >
       {/* Tabs */}
       <div style={{
         backgroundColor: '#ffffff',
         borderBottom: '1px solid #e1e5e9',
-        padding: '0 20px'
+        padding: '0 20px',
+        flexShrink: 0
       }}>
         <div style={{
           display: 'flex',
@@ -1864,7 +1982,16 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         }}>
           <Tabs
             activeKey={activeTab}
-            onChange={setActiveTab}
+            onChange={(key) => {
+              setActiveTab(key)
+              // Reset filters when switching tabs
+              if (key !== 'timeline') {
+                setShowMilestoneOnly(false)
+              }
+              if (key !== 'comments') {
+                setSelectedChecklistFilter([])
+              }
+            }}
             size="small"
             style={{ margin: 0 }}
             tabBarStyle={{
@@ -1904,7 +2031,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                   fontWeight: 500,
                   color: activeTab === 'timeline' ? '#172b4d' : '#6b778c'
                 }}>
-                  Activity ({filterActivitiesByType('timeline').length})
+                  Activity ({(() => {
+                    const timelineActivities = allActivities.filter(activity => ['timeline', 'baseline', 'status'].includes(activity.type))
+                    if (showMilestoneOnly) {
+                      return timelineActivities.filter(activity => activity.category === 'milestone').length
+                    }
+                    return timelineActivities.length
+                  })()})
                 </span>
               }
               key="timeline"
@@ -1943,6 +2076,69 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           </Dropdown>
         </div>
       </div>
+
+      {/* Filter buttons for Activity tab */}
+      {activeTab === 'timeline' && (
+        <div style={{
+          backgroundColor: '#ffffff',
+          borderBottom: '1px solid #e1e5e9',
+          padding: '12px 20px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          flexShrink: 0
+        }}>
+          <Button
+            type={showMilestoneOnly ? 'primary' : 'default'}
+            size="small"
+            onClick={() => setShowMilestoneOnly(!showMilestoneOnly)}
+            style={{
+              fontSize: '12px',
+              height: '28px',
+              padding: '0 12px'
+            }}
+          >
+            Milestone
+          </Button>
+        </div>
+      )}
+
+      {/* Filter dropdown for Comments tab */}
+      {activeTab === 'comments' && (
+        <div style={{
+          backgroundColor: '#ffffff',
+          borderBottom: '1px solid #e1e5e9',
+          padding: '12px 20px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          flexShrink: 0
+        }}>
+          <Text style={{ fontSize: '12px', color: '#6b778c', fontWeight: 500 }}>
+            Filter by Checklist:
+          </Text>
+          <Select
+            mode="multiple"
+            placeholder="All Checklists"
+            value={selectedChecklistFilter}
+            onChange={(value) => setSelectedChecklistFilter(value)}
+            allowClear
+            maxTagCount="responsive"
+            style={{
+              minWidth: '200px',
+              fontSize: '12px',
+              flex: 1
+            }}
+            size="small"
+          >
+            {getUniqueChecklistNames().map(checklistName => (
+              <Select.Option key={checklistName} value={checklistName}>
+                {checklistName}
+              </Select.Option>
+            ))}
+          </Select>
+        </div>
+      )}
 
       {/* Comment Input Section (for Comments and All tabs) - COMMENTED OUT */}
       {/* 
@@ -2046,10 +2242,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       {/* Activities List */}
       <div style={{
-        maxHeight: '60vh',
+        flex: 1,
         overflowY: 'auto',
+        overflowX: 'hidden',
         padding: '12px 20px',
-        backgroundColor: '#ffffff'
+        backgroundColor: '#ffffff',
+        minHeight: 0
       }}>
         {renderTabContent(activeTab)}
       </div>

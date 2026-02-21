@@ -31,11 +31,11 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
-    if (task.stage === 'executive-project') return 'na';
+    if (task.stage === 'executive-design') return 'na';
     if (task.stage === 'permitting') return 'on-track';
     if (task.stage === 'installation-planning') return 'at-risk';
-    if (task.stage === 'in-installation') return 'delayed';
-    if (task.stage === 'operational') return 'waiting-for-approval';
+    if (task.stage === 'installation') return 'delayed';
+    if (task.stage === 'commissioning') return 'waiting-for-approval';
     return 'na';
   };
 
@@ -52,11 +52,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
+    return dayjs(dateString).format('D MMM YYYY');
   };
 
   // Get unique assignees for filter
@@ -276,7 +272,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         title={
           <div>
             <FontAwesomeIcon icon={faCalendar} style={{ marginRight: '8px' }} />
-            Tasks for {selectedDate?.format('MMMM D, YYYY')}
+            Tasks for {selectedDate?.format('D MMM YYYY')}
           </div>
         }
         open={isModalVisible}
