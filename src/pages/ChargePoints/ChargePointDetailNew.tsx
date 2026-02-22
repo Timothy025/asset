@@ -1449,17 +1449,17 @@ function ChargePointDetailNew() {
 
     // Header
     doc.setFontSize(18);
-    doc.setFont(undefined, 'bold');
+    doc.setFont('helvetica', 'bold');
     doc.text('Charger Health Report - Serial Number: ' + chargePointData.serialNumber, 14, 20);
 
     // Date Range
     doc.setFontSize(12);
-    doc.setFont(undefined, 'normal');
+    doc.setFont('helvetica', 'normal');
     doc.text(`Date Range: ${startDate.format('D MMM YYYY')} - ${endDate.format('D MMM YYYY')}`, 14, 30);
 
     // Summary Table
     doc.setFontSize(11);
-    doc.setFont(undefined, 'bold');
+    doc.setFont('helvetica', 'bold');
     doc.text('Data for the selected date range', 14, 45);
 
     const summaryData = [
@@ -1484,7 +1484,7 @@ function ChargePointDetailNew() {
     // Failed Transaction Details
     if (failedTransactions.length > 0) {
       doc.setFontSize(11);
-      doc.setFont(undefined, 'bold');
+      doc.setFont('helvetica', 'bold');
       const finalY = (doc as any).lastAutoTable?.finalY || 70;
       doc.text('Details of Failed Transaction IDs', 14, finalY + 15);
 

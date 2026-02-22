@@ -28,7 +28,7 @@ import {
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faCircleInfo, faCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
@@ -119,7 +119,6 @@ const MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY = 'masterDataProjectDetai
 
 const DEFAULT_PROJECT_DETAIL_SECTIONS = [
   'DSO',
-  'Partners',
   'Other Details'
 ] as const
 
@@ -164,6 +163,11 @@ const getNormalizedProjectDetailSectionName = (sectionName: string): string => {
 
   return matchedDefaultSection || normalizedSectionName
 }
+
+const isDefaultProjectDetailSection = (sectionName: string): boolean =>
+  DEFAULT_PROJECT_DETAIL_SECTIONS.some(
+    defaultSection => defaultSection.toLowerCase() === getNormalizedProjectDetailSectionName(sectionName).toLowerCase()
+  )
 
 const resolveProjectDetailSectionName = (field: CustomField): string => {
   const explicitSection = field.sectionName?.trim()
@@ -385,6 +389,8 @@ const MasterDataPage: React.FC = () => {
   const [lockedProjectDetailsSection, setLockedProjectDetailsSection] = useState<string | null>(null)
   const [manualProjectDetailSections, setManualProjectDetailSections] = useState<string[]>([])
   const [isAddProjectDetailsSectionModalOpen, setIsAddProjectDetailsSectionModalOpen] = useState(false)
+  const [editingProjectDetailsSectionName, setEditingProjectDetailsSectionName] = useState<string | null>(null)
+  const [projectDetailsSectionNameDraft, setProjectDetailsSectionNameDraft] = useState('')
   const [addProjectDetailsSectionForm] = Form.useForm()
 
   useEffect(() => {
@@ -2597,9 +2603,7 @@ const MasterDataPage: React.FC = () => {
 
   const handleDeleteProjectDetailsSectionFields = (sectionName: string) => {
     const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
-    const isDefaultSection = DEFAULT_PROJECT_DETAIL_SECTIONS.some(
-      defaultSection => defaultSection.toLowerCase() === normalizedSectionName.toLowerCase()
-    )
+    const isDefaultSection = isDefaultProjectDetailSection(normalizedSectionName)
 
     setCustomFields((prev) =>
       prev.filter((field) => {
@@ -2628,9 +2632,110 @@ const MasterDataPage: React.FC = () => {
       setEditingCustomField(null)
     }
 
+    if (editingProjectDetailsSectionName?.toLowerCase() === normalizedSectionName.toLowerCase()) {
+      handleCancelProjectDetailsSectionEdit()
+    }
+
     message.success(isDefaultSection
       ? `Deleted all fields in ${normalizedSectionName}`
       : `Deleted section ${normalizedSectionName}`)
+  }
+
+  const handleStartProjectDetailsSectionEdit = (sectionName: string) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+    if (isDefaultProjectDetailSection(normalizedSectionName)) {
+      message.warning('Default section names cannot be edited')
+      return
+    }
+
+    setEditingProjectDetailsSectionName(normalizedSectionName)
+    setProjectDetailsSectionNameDraft(normalizedSectionName)
+  }
+
+  const handleCancelProjectDetailsSectionEdit = () => {
+    setEditingProjectDetailsSectionName(null)
+    setProjectDetailsSectionNameDraft('')
+  }
+
+  const handleSaveProjectDetailsSectionEdit = (sectionName: string) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+
+    if (isDefaultProjectDetailSection(normalizedSectionName)) {
+      message.warning('Default section names cannot be edited')
+      return
+    }
+
+    const draftName = projectDetailsSectionNameDraft.trim()
+    if (!draftName) {
+      message.error('Please enter a section name')
+      return
+    }
+
+    const normalizedDraftName = getNormalizedProjectDetailSectionName(draftName)
+
+    if (isHiddenProjectDetailSection(normalizedDraftName)) {
+      message.warning(`${normalizedDraftName} section cannot be used here`)
+      return
+    }
+
+    const sectionAlreadyExists = projectDetailsSectionData.some(
+      section =>
+        section.sectionName.toLowerCase() === normalizedDraftName.toLowerCase() &&
+        section.sectionName.toLowerCase() !== normalizedSectionName.toLowerCase()
+    )
+    if (sectionAlreadyExists) {
+      message.warning('Section already exists')
+      return
+    }
+
+    if (normalizedDraftName.toLowerCase() === normalizedSectionName.toLowerCase()) {
+      handleCancelProjectDetailsSectionEdit()
+      return
+    }
+
+    setCustomFields((prev) =>
+      prev.map((field) => {
+        if (field.category !== 'project-details') return field
+        return resolveProjectDetailSectionName(field).toLowerCase() === normalizedSectionName.toLowerCase()
+          ? { ...field, sectionName: normalizedDraftName }
+          : field
+      })
+    )
+
+    setManualProjectDetailSections((prev) =>
+      getUniqueVisibleProjectDetailSections(
+        prev.map(existingSection =>
+          getNormalizedProjectDetailSectionName(existingSection).toLowerCase() === normalizedSectionName.toLowerCase()
+            ? normalizedDraftName
+            : existingSection
+        )
+      )
+    )
+
+    setProjectDetailsActiveKeys((prev) =>
+      Array.from(new Set(
+        prev.map(activeKey =>
+          activeKey.toLowerCase() === normalizedSectionName.toLowerCase()
+            ? normalizedDraftName
+            : activeKey
+        )
+      ))
+    )
+
+    if (lockedProjectDetailsSection?.toLowerCase() === normalizedSectionName.toLowerCase()) {
+      setLockedProjectDetailsSection(normalizedDraftName)
+    }
+
+    if (
+      editingCustomField &&
+      editingCustomField.category === 'project-details' &&
+      resolveProjectDetailSectionName(editingCustomField).toLowerCase() === normalizedSectionName.toLowerCase()
+    ) {
+      setEditingCustomField({ ...editingCustomField, sectionName: normalizedDraftName })
+    }
+
+    handleCancelProjectDetailsSectionEdit()
+    message.success(`Section renamed to ${normalizedDraftName}`)
   }
 
   const handleOpenAddProjectDetailsSectionModal = () => {
@@ -3628,57 +3733,112 @@ const MasterDataPage: React.FC = () => {
                                 const normalizedKeys = Array.isArray(keys) ? keys.map(String) : [String(keys)]
                                 setProjectDetailsActiveKeys(normalizedKeys)
                               }}
-                              items={projectDetailsSectionData.map((section) => ({
-                                key: section.sectionName,
-                                label: (
-                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                                    <span style={{ fontSize: '13px', fontWeight: 600, color: '#262626' }}>
-                                      {section.sectionName}
-                                    </span>
-                                    <Popconfirm
-                                      title={`Delete all fields in ${section.sectionName}?`}
-                                      okText="Yes"
-                                      cancelText="No"
-                                      onConfirm={() => handleDeleteProjectDetailsSectionFields(section.sectionName)}
-                                    >
-                                      <Button
-                                        type="text"
-                                        size="small"
-                                        danger
-                                        icon={<FontAwesomeIcon icon={faTrash} />}
-                                        onMouseDown={(event) => event.stopPropagation()}
-                                        onClick={(event) => event.stopPropagation()}
-                                        style={{ color: '#E23151' }}
-                                      />
-                                    </Popconfirm>
-                                  </div>
-                                ),
-                                children: (
-                                  <Table
-                                    columns={projectDetailsCustomFieldColumns}
-                                    dataSource={section.fields}
-                                    rowKey="id"
-                                    pagination={false}
-                                    size="small"
-                                    tableLayout="fixed"
-                                    bordered={false}
-                                    locale={{ emptyText: `No custom fields in ${section.sectionName}.` }}
-                                    footer={() => (
-                                      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                                        <Button
-                                          type="link"
-                                          size="small"
-                                          icon={<FontAwesomeIcon icon={faPlus} />}
-                                          style={{ padding: 0, height: 'auto', color: colors.primary.main }}
-                                          onClick={() => handleOpenAddProjectDetailsFieldModal(section.sectionName)}
+                              items={projectDetailsSectionData.map((section) => {
+                                const isEditingSectionName = editingProjectDetailsSectionName?.toLowerCase() === section.sectionName.toLowerCase()
+                                const isDefaultSection = isDefaultProjectDetailSection(section.sectionName)
+
+                                return {
+                                  key: section.sectionName,
+                                  label: (
+                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                                      {isEditingSectionName ? (
+                                        <Space
+                                          size={6}
+                                          onMouseDown={(event) => event.stopPropagation()}
+                                          onClick={(event) => event.stopPropagation()}
                                         >
-                                          Add Field
-                                        </Button>
-                                      </div>
-                                    )}
-                                  />
-                                )
-                              }))}
+                                          <Input
+                                            size="small"
+                                            autoFocus
+                                            value={projectDetailsSectionNameDraft}
+                                            onChange={(event) => setProjectDetailsSectionNameDraft(event.target.value)}
+                                            onPressEnter={() => handleSaveProjectDetailsSectionEdit(section.sectionName)}
+                                            onKeyDown={(event) => {
+                                              if (event.key === 'Escape') {
+                                                handleCancelProjectDetailsSectionEdit()
+                                              }
+                                            }}
+                                            style={{ width: 220 }}
+                                          />
+                                          <Button
+                                            type="text"
+                                            size="small"
+                                            icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />}
+                                            onClick={() => handleSaveProjectDetailsSectionEdit(section.sectionName)}
+                                          />
+                                          <Button
+                                            type="text"
+                                            size="small"
+                                            icon={<FontAwesomeIcon icon={faXmark} style={{ color: '#ff4d4f' }} />}
+                                            onClick={handleCancelProjectDetailsSectionEdit}
+                                          />
+                                        </Space>
+                                      ) : (
+                                        <span style={{ fontSize: '13px', fontWeight: 600, color: '#262626' }}>
+                                          {section.sectionName}
+                                        </span>
+                                      )}
+                                      <Space size={0}>
+                                        <Tooltip title={isDefaultSection ? 'Default section names cannot be edited' : 'Edit Section Name'}>
+                                          <Button
+                                            type="text"
+                                            size="small"
+                                            icon={<FontAwesomeIcon icon={faEdit} />}
+                                            disabled={isDefaultSection}
+                                            onMouseDown={(event) => event.stopPropagation()}
+                                            onClick={(event) => {
+                                              event.stopPropagation()
+                                              handleStartProjectDetailsSectionEdit(section.sectionName)
+                                            }}
+                                            style={{ color: '#000000' }}
+                                          />
+                                        </Tooltip>
+                                        <Popconfirm
+                                          title={`Delete all fields in ${section.sectionName}?`}
+                                          okText="Yes"
+                                          cancelText="No"
+                                          onConfirm={() => handleDeleteProjectDetailsSectionFields(section.sectionName)}
+                                        >
+                                          <Button
+                                            type="text"
+                                            size="small"
+                                            danger
+                                            icon={<FontAwesomeIcon icon={faTrash} />}
+                                            onMouseDown={(event) => event.stopPropagation()}
+                                            onClick={(event) => event.stopPropagation()}
+                                            style={{ color: '#E23151' }}
+                                          />
+                                        </Popconfirm>
+                                      </Space>
+                                    </div>
+                                  ),
+                                  children: (
+                                    <Table
+                                      columns={projectDetailsCustomFieldColumns}
+                                      dataSource={section.fields}
+                                      rowKey="id"
+                                      pagination={false}
+                                      size="small"
+                                      tableLayout="fixed"
+                                      bordered={false}
+                                      locale={{ emptyText: `No custom fields in ${section.sectionName}.` }}
+                                      footer={() => (
+                                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                          <Button
+                                            type="link"
+                                            size="small"
+                                            icon={<FontAwesomeIcon icon={faPlus} />}
+                                            style={{ padding: 0, height: 'auto', color: colors.primary.main }}
+                                            onClick={() => handleOpenAddProjectDetailsFieldModal(section.sectionName)}
+                                          >
+                                            Add Field
+                                          </Button>
+                                        </div>
+                                      )}
+                                    />
+                                  )
+                                }
+                              })}
                             />
                           </div>
                         )
@@ -5122,7 +5282,7 @@ const MasterDataPage: React.FC = () => {
                 const isProjectDetailsCategory = category === 'project-details'
                 const optionSource = (getFieldValue('optionSource') || 'manual') as CustomFieldOptionSource
                 const isLinkedToMasterData = isProjectDetailsCategory && optionSource !== 'manual'
-                const shouldShowLinkDropdown = isProjectDetailsCategory && (showMasterDataLinkSelector || isLinkedToMasterData)
+                const isExistingDataLinkMode = isProjectDetailsCategory && (showMasterDataLinkSelector || isLinkedToMasterData)
 
                 return (
                   <>
@@ -5131,14 +5291,25 @@ const MasterDataPage: React.FC = () => {
                         <Button
                           type="link"
                           style={{ padding: 0, fontSize: 13, height: 'auto', color: colors.primary.main }}
-                          onClick={() => setShowMasterDataLinkSelector(true)}
+                          onClick={() => {
+                            if (isExistingDataLinkMode) {
+                              setShowMasterDataLinkSelector(false)
+                              customFieldForm.setFieldsValue({
+                                optionSource: undefined,
+                                partnerType: undefined
+                              })
+                              return
+                            }
+
+                            setShowMasterDataLinkSelector(true)
+                          }}
                         >
-                          link to existing data
+                          {isExistingDataLinkMode ? 'unlink existing data' : 'link to existing data'}
                         </Button>
                       </div>
                     )}
 
-                    {shouldShowLinkDropdown && (
+                    {isExistingDataLinkMode && (
                       <>
                         <Form.Item
                           name="optionSource"
@@ -5179,7 +5350,7 @@ const MasterDataPage: React.FC = () => {
                       </>
                     )}
 
-                    {!isLinkedToMasterData && (
+                    {!isExistingDataLinkMode && (
                       <Form.Item name="options" label="Options">
                         <Form.List name="options">
                           {(fields, { add, remove }) => (

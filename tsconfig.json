@@ -15,6 +15,18 @@
     "noFallthroughCasesInSwitch": true,
     "module": "esnext",
     "moduleResolution": "node",
+    "baseUrl": ".",
+    "paths": {
+      "d3-dispatch": [
+        "src/types/d3-dispatch"
+      ]
+    },
+    "types": [
+      "node",
+      "react",
+      "react-dom",
+      "jest"
+    ],
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
