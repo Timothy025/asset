@@ -2442,8 +2442,59 @@ const ProjectDetail: React.FC = () => {
           </div>
           <Row gutter={[12, 12]}>
             {(() => {
+              type KPITargetCard = {
+                id: string;
+                name: string;
+                targetDays: number;
+                startMilestoneName?: string;
+                endMilestoneName?: string;
+                startChecklistName?: string;
+                endChecklistName?: string;
+              };
+
+              type KPILinkedMilestoneEntry = {
+                phase: 'Start' | 'End';
+                milestoneName: string;
+                checklistName: string;
+              };
+
+              const KPI_MILESTONE_FALLBACKS: Record<string, { startMilestoneName: string; endMilestoneName: string }> = {
+                kpi_time_to_ground: {
+                  startMilestoneName: 'Project Start',
+                  endMilestoneName: 'Permits approved'
+                },
+                kpi_time_to_market: {
+                  startMilestoneName: 'Project Start',
+                  endMilestoneName: 'Go-live'
+                },
+                kpi_awaiting_connection: {
+                  startMilestoneName: 'Installation completed',
+                  endMilestoneName: 'Go-live'
+                },
+                kpi_permitting_duration: {
+                  startMilestoneName: 'Permitting start',
+                  endMilestoneName: 'Permitting complete'
+                },
+                kpi_installation_time: {
+                  startMilestoneName: 'Installation start',
+                  endMilestoneName: 'Installation complete'
+                },
+                kpi_commissioning_time: {
+                  startMilestoneName: 'Commissioning start',
+                  endMilestoneName: 'Commissioning complete'
+                },
+                kpi_design_completion: {
+                  startMilestoneName: 'Design start',
+                  endMilestoneName: 'Design complete'
+                },
+                kpi_procurement_time: {
+                  startMilestoneName: 'Quotation start',
+                  endMilestoneName: 'Quotation complete'
+                }
+              };
+
               // Get KPI targets from master data (localStorage) or use defaults
-              const getKpiTargets = (): Array<{ id: string; name: string; targetDays: number }> => {
+              const getKpiTargets = (): KPITargetCard[] => {
                 try {
                   // Try to get templates from localStorage (where master data stores them)
                   const templatesData = localStorage.getItem('templatesData');
@@ -2454,10 +2505,32 @@ const ProjectDetail: React.FC = () => {
                       t.templateType === 'Installation' && t.kpiTargets && t.kpiTargets.length > 0
                     );
                     if (template && template.kpiTargets) {
+                      const checklistNameById = new Map<string, string>();
+                      (template.stages || []).forEach((stage: any) => {
+                        const stageLabel = stage?.stageLabel || stage?.stageKey || 'Stage';
+                        (stage?.subStages || []).forEach((subStage: any) => {
+                          if (!subStage?.id) return;
+                          const checklistTitle = subStage?.title || 'Untitled checklist';
+                          checklistNameById.set(subStage.id, `${stageLabel} - ${checklistTitle}`);
+                        });
+                      });
+
                       return template.kpiTargets.map((kpi: any) => ({
-                        id: kpi.id || `kpi_${kpi.name.toLowerCase().replace(/\s+/g, '_')}`,
+                        id: kpi.id || `kpi_${String(kpi.name || '').toLowerCase().replace(/\s+/g, '_')}`,
                         name: kpi.name,
-                        targetDays: kpi.targetDays || 0
+                        targetDays: kpi.targetDays || 0,
+                        startMilestoneName: kpi.startMilestoneName || KPI_MILESTONE_FALLBACKS[kpi.id]?.startMilestoneName,
+                        endMilestoneName: kpi.endMilestoneName || KPI_MILESTONE_FALLBACKS[kpi.id]?.endMilestoneName,
+                        startChecklistName: (() => {
+                          const linkedChecklistIds = Array.isArray(kpi.linkedChecklistItemIds) ? kpi.linkedChecklistItemIds : [];
+                          const startChecklistId = kpi.startChecklistId || linkedChecklistIds[0];
+                          return startChecklistId ? checklistNameById.get(startChecklistId) : undefined;
+                        })(),
+                        endChecklistName: (() => {
+                          const linkedChecklistIds = Array.isArray(kpi.linkedChecklistItemIds) ? kpi.linkedChecklistItemIds : [];
+                          const endChecklistId = kpi.endChecklistId || linkedChecklistIds[linkedChecklistIds.length - 1];
+                          return endChecklistId ? checklistNameById.get(endChecklistId) : undefined;
+                        })()
                       }));
                     }
                   }
@@ -2471,26 +2544,44 @@ const ProjectDetail: React.FC = () => {
 
                 if (isFirenzeNord) {
                   return [
-                    { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90 },
-                    { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 },
-                    { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30 },
-                    { id: 'kpi_permitting_duration', name: 'Permitting duration', targetDays: 45 },
-                    { id: 'kpi_installation_time', name: 'Installation time', targetDays: 60 },
-                    { id: 'kpi_commissioning_time', name: 'Commissioning time', targetDays: 15 },
-                    { id: 'kpi_design_completion', name: 'Design completion', targetDays: 30 },
-                    { id: 'kpi_procurement_time', name: 'Procurement time', targetDays: 40 }
+                    { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90, ...KPI_MILESTONE_FALLBACKS.kpi_time_to_ground },
+                    { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120, ...KPI_MILESTONE_FALLBACKS.kpi_time_to_market },
+                    { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30, ...KPI_MILESTONE_FALLBACKS.kpi_awaiting_connection },
+                    { id: 'kpi_permitting_duration', name: 'Permitting duration', targetDays: 45, ...KPI_MILESTONE_FALLBACKS.kpi_permitting_duration },
+                    { id: 'kpi_installation_time', name: 'Installation time', targetDays: 60, ...KPI_MILESTONE_FALLBACKS.kpi_installation_time },
+                    { id: 'kpi_commissioning_time', name: 'Commissioning time', targetDays: 15, ...KPI_MILESTONE_FALLBACKS.kpi_commissioning_time },
+                    { id: 'kpi_design_completion', name: 'Design completion', targetDays: 30, ...KPI_MILESTONE_FALLBACKS.kpi_design_completion },
+                    { id: 'kpi_procurement_time', name: 'Procurement time', targetDays: 40, ...KPI_MILESTONE_FALLBACKS.kpi_procurement_time }
                   ];
                 }
 
                 // Default 3 KPIs for all other projects
                 return [
-                  { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90 },
-                  { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 },
-                  { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30 }
+                  { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90, ...KPI_MILESTONE_FALLBACKS.kpi_time_to_ground },
+                  { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120, ...KPI_MILESTONE_FALLBACKS.kpi_time_to_market },
+                  { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30, ...KPI_MILESTONE_FALLBACKS.kpi_awaiting_connection }
                 ];
               };
 
               const kpiTargets = getKpiTargets();
+
+              const getKpiLinkedMilestones = (kpi: KPITargetCard): KPILinkedMilestoneEntry[] => {
+                const fallback = KPI_MILESTONE_FALLBACKS[kpi.id];
+                const startMilestoneName = kpi.startMilestoneName || fallback?.startMilestoneName || 'Start milestone';
+                const endMilestoneName = kpi.endMilestoneName || fallback?.endMilestoneName || 'End milestone';
+                return [
+                  {
+                    phase: 'Start',
+                    milestoneName: startMilestoneName,
+                    checklistName: kpi.startChecklistName || 'Not linked'
+                  },
+                  {
+                    phase: 'End',
+                    milestoneName: endMilestoneName,
+                    checklistName: kpi.endChecklistName || 'Not linked'
+                  }
+                ];
+              };
 
               // Calculate actual days for each KPI based on milestones
               const calculateKPIDays = (kpiId: string, targetDays: number): { actualDays: number | null; status: 'in-progress' | 'delayed' | 'not-started' } => {
@@ -2643,6 +2734,8 @@ const ProjectDetail: React.FC = () => {
               };
 
               return kpiTargets.map((kpi, index) => {
+                const linkedMilestones = getKpiLinkedMilestones(kpi);
+
                 // Force different statuses for demonstration across all 8 KPIs
                 let { actualDays, status } = calculateKPIDays(kpi.id, kpi.targetDays);
 
@@ -2740,10 +2833,61 @@ const ProjectDetail: React.FC = () => {
                       }}
                       bodyStyle={{ padding: '10px 12px' }}
                     >
-                      <div style={{ marginBottom: '4px' }}>
+                      <div style={{ marginBottom: '4px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
                         <Text style={{ fontSize: '13px', color: '#8c8c8c', fontWeight: 500 }}>
                           {kpi.name}
                         </Text>
+                        <Tooltip
+                          title={
+                            linkedMilestones.length > 0 ? (
+                              <div style={{ maxWidth: '320px' }}>
+                                <div style={{
+                                  color: '#666',
+                                  fontSize: '13px',
+                                  padding: '8px',
+                                  backgroundColor: '#f8f9fa',
+                                  borderRadius: '4px',
+                                  border: '1px solid #e9ecef'
+                                }}>
+                                  <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                                    Linked Milestones
+                                  </div>
+                                  {linkedMilestones.map((milestone, milestoneIndex) => (
+                                    <div
+                                      key={`${kpi.id}-milestone-${milestoneIndex}`}
+                                      style={{
+                                        marginBottom: milestoneIndex === linkedMilestones.length - 1 ? '0' : '4px',
+                                        padding: '6px',
+                                        backgroundColor: '#ffffff',
+                                        borderRadius: '3px',
+                                        border: '1px solid #e9ecef'
+                                      }}
+                                    >
+                                      <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
+                                        <div><strong>{milestone.phase} Milestone:</strong> {milestone.milestoneName}</div>
+                                        <div><strong>Checklist:</strong> {milestone.checklistName}</div>
+                                      </div>
+                                    </div>
+                                  ))}
+                                  <div style={{
+                                    marginTop: '6px',
+                                    paddingTop: '4px',
+                                    borderTop: '1px solid #e9ecef',
+                                    fontWeight: 'bold',
+                                    color: '#333',
+                                    fontSize: '13px'
+                                  }}>
+                                    Total: {linkedMilestones.filter(item => item.checklistName !== 'Not linked').length} linked checklists
+                                  </div>
+                                </div>
+                              </div>
+                            ) : 'No linked milestones'
+                          }
+                          placement="topRight"
+                          overlayStyle={{ maxWidth: '320px' }}
+                        >
+                          <FontAwesomeIcon icon={faInfoCircle} style={{ color: '#666666', cursor: 'pointer', fontSize: '16px' }} />
+                        </Tooltip>
                       </div>
                       {!isNotStarted && actualDays !== null && (
                         <div style={{ marginBottom: '8px', width: '100%' }}>
