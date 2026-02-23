@@ -2869,16 +2869,6 @@ const ProjectDetail: React.FC = () => {
                                       </div>
                                     </div>
                                   ))}
-                                  <div style={{
-                                    marginTop: '6px',
-                                    paddingTop: '4px',
-                                    borderTop: '1px solid #e9ecef',
-                                    fontWeight: 'bold',
-                                    color: '#333',
-                                    fontSize: '13px'
-                                  }}>
-                                    Total: {linkedMilestones.filter(item => item.checklistName !== 'Not linked').length} linked checklists
-                                  </div>
                                 </div>
                               </div>
                             ) : 'No linked milestones'
