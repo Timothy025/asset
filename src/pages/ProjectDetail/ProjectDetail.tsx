@@ -5705,6 +5705,7 @@ const ProjectDetail: React.FC = () => {
                   setMilestoneReferenceDateSource(null)
                   setNewMilestoneRules(prev => ({ ...prev, dateType: 'signature-date' }))
                 } else {
+                  if (!value) return;
                   const parts = value.split('-')
                   const source = parts[parts.length - 1]
                   const dateSource = source === 'planned' ? 'planned' : 'actual'

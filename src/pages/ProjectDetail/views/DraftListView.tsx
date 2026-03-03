@@ -717,7 +717,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
 
     // Parse checklist ID format: "stage-checklistId"
     const parseChecklistId = (id: string) => {
-      const parts = id.split('-checklist-');
+      const parts = (id || '').split('-checklist-');
       return { stage: parts[0] as ProjectStage, checklistId: parts[1] || id };
     };
 
@@ -776,9 +776,9 @@ const DraftListView: React.FC<DraftListViewProps> = ({
 
     // Parse task ID format: "stage-checklistId-itemId"
     const parseTaskId = (id: string) => {
-      if (id.includes('-item-')) {
+      if (id && id.includes('-item-')) {
         const parts = id.split('-item-');
-        const stageChecklistParts = parts[0].split('-checklist-');
+        const stageChecklistParts = (parts[0] || '').split('-checklist-');
         return {
           stage: stageChecklistParts[0] as ProjectStage,
           checklistId: stageChecklistParts[1],

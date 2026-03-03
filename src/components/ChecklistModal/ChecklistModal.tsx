@@ -21,7 +21,7 @@ import {
   Divider
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faComment, faHistory, faCheckCircle, faTimesCircle, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan } from '@fortawesome/free-solid-svg-icons';
+import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -599,13 +599,27 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     });
   };
 
+  const isMultiEntryType = (type: ChecklistItem['type']) => (
+    type === 'string' || type === 'number' || type === 'date'
+  );
+
+  const getMultiEntryOptions = (item: ChecklistItem): string[] => {
+    if (!isMultiEntryType(item.type)) {
+      return [];
+    }
+    return item.options && item.options.length > 0 ? item.options : [''];
+  };
+
   const handleChecklistItemTypeChange = (itemId: string, newType: ChecklistItem['type']) => {
     if (!effectiveChecklist) return;
     const updatedItems = effectiveChecklist.items.map(item => {
       if (item.id !== itemId) return item;
       const updated = { ...item, type: newType };
+      const wasMultiEntryType = isMultiEntryType(item.type);
       if (newType === 'select' && !updated.options?.length) {
         updated.options = ['Option 1', 'Option 2', 'Option 3'];
+      } else if (isMultiEntryType(newType) && (!wasMultiEntryType || !updated.options?.length)) {
+        updated.options = [''];
       }
       return updated;
     });
@@ -617,6 +631,38 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     const updatedItems = effectiveChecklist.items.map(item =>
       item.id === itemId ? { ...item, notApplicable } : item
     );
+    onSave({ ...effectiveChecklist, items: updatedItems });
+  };
+
+  const handleChecklistItemOptionChange = (itemId: string, optionIndex: number, value: string) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map(item => {
+      if (item.id !== itemId) return item;
+      const nextOptions = getMultiEntryOptions(item);
+      nextOptions[optionIndex] = value;
+      return { ...item, options: nextOptions };
+    });
+    onSave({ ...effectiveChecklist, items: updatedItems });
+  };
+
+  const handleChecklistItemAddAnother = (itemId: string) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map(item => {
+      if (item.id !== itemId || !isMultiEntryType(item.type)) return item;
+      const nextOptions = getMultiEntryOptions(item);
+      if (nextOptions.length >= 4) return item;
+      return { ...item, options: [...nextOptions, ''] };
+    });
+    onSave({ ...effectiveChecklist, items: updatedItems });
+  };
+
+  const handleChecklistItemRemoveOption = (itemId: string, optionIndex: number) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map(item => {
+      if (item.id !== itemId || !isMultiEntryType(item.type)) return item;
+      const nextOptions = getMultiEntryOptions(item).filter((_, index) => index !== optionIndex);
+      return { ...item, options: nextOptions.length > 0 ? nextOptions : [''] };
+    });
     onSave({ ...effectiveChecklist, items: updatedItems });
   };
 
@@ -662,6 +708,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     const { type, label, value, required, options, placeholder, description, notApplicable } = item;
     const isCompleted = Boolean(value && value !== '');
     const isNACard = Boolean(notApplicable);
+    const multiEntryOptions = getMultiEntryOptions(item);
 
     return (
       <div
@@ -769,30 +816,99 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
             {!isNACard && !isCompleted && !readOnly && (
               <div style={{ marginTop: '8px' }}>
-                {type === 'string' && (
-                  <Input
-                    placeholder={placeholder || 'Enter text'}
-                    size="small"
-                    style={{ fontSize: '12px' }}
-                    onChange={(e) => {
-                      if (onTaskUpdate && task) {
-                        onTaskUpdate(task.id, { [item.id]: e.target.value });
-                      }
-                    }}
-                  />
-                )}
+                {isMultiEntryType(type) && (
+                  <Space direction="vertical" style={{ width: '100%' }} size={6}>
+                    {multiEntryOptions.map((option, optionIndex) => (
+                      <div
+                        key={`${item.id}-option-${optionIndex}`}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px'
+                        }}
+                      >
+                        {multiEntryOptions.length > 1 && (
+                          <Input
+                            value={option}
+                            onChange={(e) => handleChecklistItemOptionChange(item.id, optionIndex, e.target.value)}
+                            placeholder={`Heading ${optionIndex + 1}`}
+                            size="small"
+                            style={{ width: 150, fontSize: '12px' }}
+                          />
+                        )}
 
-                {type === 'number' && (
-                  <InputNumber
-                    placeholder={placeholder || 'Enter number'}
-                    size="small"
-                    style={{ fontSize: '12px', width: '100%' }}
-                    onChange={(value) => {
-                      if (onTaskUpdate && task) {
-                        onTaskUpdate(task.id, { [item.id]: value });
-                      }
-                    }}
-                  />
+                        <div style={{ flex: 1 }}>
+                          {type === 'string' && (
+                            <Input
+                              placeholder={placeholder || 'Enter text'}
+                              size="small"
+                              style={{ fontSize: '12px' }}
+                              onChange={(e) => {
+                                if (onTaskUpdate && task) {
+                                  const key = optionIndex === 0 ? item.id : `${item.id}_${optionIndex}`;
+                                  onTaskUpdate(task.id, { [key]: e.target.value });
+                                }
+                              }}
+                            />
+                          )}
+
+                          {type === 'number' && (
+                            <InputNumber
+                              placeholder={placeholder || 'Enter number'}
+                              size="small"
+                              style={{ fontSize: '12px', width: '100%' }}
+                              onChange={(inputValue) => {
+                                if (onTaskUpdate && task) {
+                                  const key = optionIndex === 0 ? item.id : `${item.id}_${optionIndex}`;
+                                  onTaskUpdate(task.id, { [key]: inputValue });
+                                }
+                              }}
+                            />
+                          )}
+
+                          {type === 'date' && (
+                            <DatePicker
+                              placeholder={placeholder || 'Select date'}
+                              size="small"
+                              style={{ fontSize: '12px', width: '100%' }}
+                              onChange={(date) => {
+                                if (onTaskUpdate && task) {
+                                  const key = optionIndex === 0 ? item.id : `${item.id}_${optionIndex}`;
+                                  onTaskUpdate(task.id, { [key]: date?.toISOString() });
+                                }
+                              }}
+                            />
+                          )}
+                        </div>
+
+                        {multiEntryOptions.length > 1 && (
+                          <Button
+                            type="text"
+                            danger
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faTrash} />}
+                            onClick={() => handleChecklistItemRemoveOption(item.id, optionIndex)}
+                          />
+                        )}
+                      </div>
+                    ))}
+
+                    {multiEntryOptions.length < 4 && (
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => handleChecklistItemAddAnother(item.id)}
+                        style={{
+                          alignSelf: 'flex-start',
+                          padding: 0,
+                          color: '#E23151',
+                          fontSize: '12px'
+                        }}
+                      >
+                        + Add Another
+                      </Button>
+                    )}
+                  </Space>
                 )}
 
                 {type === 'textarea' && (
@@ -804,19 +920,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     onChange={(e) => {
                       if (onTaskUpdate && task) {
                         onTaskUpdate(task.id, { [item.id]: e.target.value });
-                      }
-                    }}
-                  />
-                )}
-
-                {type === 'date' && (
-                  <DatePicker
-                    placeholder={placeholder || 'Select date'}
-                    size="small"
-                    style={{ fontSize: '12px', width: '100%' }}
-                    onChange={(date) => {
-                      if (onTaskUpdate && task) {
-                        onTaskUpdate(task.id, { [item.id]: date?.toISOString() });
                       }
                     }}
                   />

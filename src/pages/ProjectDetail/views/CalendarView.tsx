@@ -77,7 +77,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
   const dateCellRender = (value: Dayjs) => {
     const tasksForDate = getTasksForDate(value);
-    
+
     if (tasksForDate.length === 0) {
       return null;
     }
@@ -301,7 +301,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
                     <div style={{ flex: 1 }}>
-                      <Title level={5} style={{ 
+                      <Title level={5} style={{
                         margin: 0,
                         textDecoration: task.completed ? 'line-through' : 'none',
                         color: task.completed ? '#8c8c8c' : '#262626',
@@ -317,7 +317,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Tag
-                        style={{ 
+                        style={{
                           fontSize: '10px',
                           backgroundColor: getStatusColor(taskStatus),
                           color: 'white',
@@ -331,32 +331,36 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                   </div>
 
                   <Space size="large" wrap>
-                    <Text style={{ 
-                      fontSize: '12px', 
+                    <Text style={{
+                      fontSize: '12px',
                       fontWeight: 500,
                       color: '#595959'
                     }}>
-                      {task.assignee ? 
-                        (task.assignee.includes(',') ? 
-                          task.assignee.split(',').map((assignee: string, index: number) => (
-                            <span key={index}>
-                              {assignee.trim()}
-                              {index < task.assignee!.split(',').length - 1 && ', '}
-                            </span>
-                          )) : 
+                      {task.assignee ?
+                        (task.assignee.includes(',') ?
+                          task.assignee.split(',').map((assignee: string, index: number) => {
+                            const trimmedAssignee = assignee.trim();
+                            const totalParts = task.assignee ? task.assignee.split(',').length : 0;
+                            return (
+                              <span key={index}>
+                                {trimmedAssignee}
+                                {index < totalParts - 1 && ', '}
+                              </span>
+                            );
+                          }) :
                           task.assignee
-                        ) : 
+                        ) :
                         'Unassigned'
                       }
                     </Text>
-                    
+
                     <Space size="small">
                       <FontAwesomeIcon icon={faCalendar} style={{ fontSize: '12px', color: '#8c8c8c' }} />
                       <Text style={{ fontSize: '12px' }}>Due: {formatDate(task.dueDate)}</Text>
                     </Space>
 
                     <Tag
-                      style={{ 
+                      style={{
                         fontSize: '10px',
                         backgroundColor: getStageColor(task.stage),
                         color: 'white',

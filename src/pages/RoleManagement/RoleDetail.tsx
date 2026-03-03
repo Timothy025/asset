@@ -1,29 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  Card,
   Typography,
   Button,
   Form,
   Input,
-  Select,
-  Divider,
   message,
   Breadcrumb,
   Row,
   Col,
   Checkbox,
-  Space,
   Table,
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faSearch, faUsers, faEdit, faUser, faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { ArrowLeftOutlined } from '@ant-design/icons';
-import { primaryButtonStyle, colors } from '../../styles/theme';
+import { colors } from '../../styles/theme';
 import HierarchicalCheckbox, { HierarchyNode } from '../../components/HierarchicalCheckbox/HierarchicalCheckbox';
 import './RoleManagement.css';
 
-const { Title, Text } = Typography;
+const { Title } = Typography;
 
 interface Role {
   id: string;
@@ -256,40 +252,40 @@ const RoleDetail: React.FC = () => {
         {
           key: 'projects',
           label: 'Projects',
-          permissions: ['View', 'Create', 'Edit', 'Delete'],
+          permissions: ['View', 'Create', 'Delete'],
           children: [
             {
               key: 'assigned_projects',
               label: 'Assigned Projects',
-              permissions: ['View', 'Create', 'Edit', 'Delete'],
+              permissions: ['View', 'Create', 'Delete'],
               children: [
                 {
                   key: 'project_checklist_assigned',
                   label: 'Assigned Checklist',
-                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                  permissions: ['View', 'Create', 'Delete']
                 },
                 {
                   key: 'project_checklist_unassigned_assigned_projects',
                   label: 'Unassigned Checklist',
-                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                  permissions: ['View', 'Create', 'Delete']
                 }
               ]
             },
             {
               key: 'unassigned_projects',
               label: 'Unassigned Projects',
-              permissions: ['View', 'Create', 'Edit', 'Delete'],
+              permissions: ['View', 'Create', 'Delete'],
               children: [
                 {
                   key: 'project_checklist_unassigned',
                   label: 'Unassigned Checklist',
-                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                  permissions: ['View', 'Create', 'Delete']
                 }
               ]
             }
           ]
         },
-        { key: 'finance', label: 'Finance', permissions: ['View', 'Create', 'Edit', 'Delete'] }
+        { key: 'finance', label: 'Finance', permissions: ['View', 'Create', 'Delete'] }
       ]
     },
     {
@@ -298,7 +294,7 @@ const RoleDetail: React.FC = () => {
       items: [
         { key: 'alert_dashboard', label: 'Alert Dashboard', permissions: ['View'] },
         { key: 'ocpp_alerts', label: 'OCPP Alerts', permissions: ['View', 'Manage'] },
-        { key: 'alert_settings', label: 'Alert Settings', permissions: ['View', 'Edit'] }
+        { key: 'alert_settings', label: 'Alert Settings', permissions: ['View'] }
       ]
     },
     {
@@ -318,29 +314,29 @@ const RoleDetail: React.FC = () => {
         {
           key: 'work_orders',
           label: 'Work Orders',
-          permissions: ['View', 'Create', 'Edit', 'Delete'],
+          permissions: ['View', 'Create', 'Delete'],
           children: [
             {
               key: 'assigned_work_orders',
               label: 'Assigned Work Orders',
-              permissions: ['View', 'Create', 'Edit', 'Delete'],
+              permissions: ['View', 'Create', 'Delete'],
               children: [
                 {
                   key: 'work_checklist_assigned',
                   label: 'Work Checklist',
-                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                  permissions: ['View', 'Create', 'Delete']
                 }
               ]
             },
             {
               key: 'unassigned_work_orders',
               label: 'Unassigned Work Orders',
-              permissions: ['View', 'Create', 'Edit', 'Delete'],
+              permissions: ['View', 'Create', 'Delete'],
               children: [
                 {
                   key: 'work_checklist_unassigned',
                   label: 'Work Checklist',
-                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                  permissions: ['View', 'Create', 'Delete']
                 }
               ]
             }
@@ -355,29 +351,29 @@ const RoleDetail: React.FC = () => {
         {
           key: 'maintenance_tasks',
           label: 'Maintenance Tasks',
-          permissions: ['View', 'Create', 'Edit', 'Delete'],
+          permissions: ['View', 'Create', 'Delete'],
           children: [
             {
               key: 'assigned_maintenance_tasks',
               label: 'Assigned Tasks',
-              permissions: ['View', 'Create', 'Edit', 'Delete'],
+              permissions: ['View', 'Create', 'Delete'],
               children: [
                 {
                   key: 'maintenance_checklist_assigned',
                   label: 'Maintenance Checklist',
-                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                  permissions: ['View', 'Create', 'Delete']
                 }
               ]
             },
             {
               key: 'unassigned_maintenance_tasks',
               label: 'Unassigned Tasks',
-              permissions: ['View', 'Create', 'Edit', 'Delete'],
+              permissions: ['View', 'Create', 'Delete'],
               children: [
                 {
                   key: 'maintenance_checklist_unassigned',
                   label: 'Maintenance Checklist',
-                  permissions: ['View', 'Create', 'Edit', 'Delete']
+                  permissions: ['View', 'Create', 'Delete']
                 }
               ]
             }
@@ -389,34 +385,34 @@ const RoleDetail: React.FC = () => {
       key: 'charging_stations',
       label: 'Charging Stations',
       items: [
-        { key: 'station_management', label: 'Station Management', permissions: ['View', 'Create', 'Edit', 'Delete'] },
+        { key: 'station_management', label: 'Station Management', permissions: ['View', 'Create', 'Delete'] },
         { key: 'station_monitoring', label: 'Station Monitoring', permissions: ['View'] },
-        { key: 'station_configuration', label: 'Station Configuration', permissions: ['View', 'Edit'] }
+        { key: 'station_configuration', label: 'Station Configuration', permissions: ['View'] }
       ]
     },
     {
       key: 'charge_points',
       label: 'Charge Points',
       items: [
-        { key: 'chargepoint_management', label: 'Charge Point Management', permissions: ['View', 'Create', 'Edit', 'Delete'] },
+        { key: 'chargepoint_management', label: 'Charge Point Management', permissions: ['View', 'Create', 'Delete'] },
         { key: 'chargepoint_monitoring', label: 'Charge Point Monitoring', permissions: ['View'] },
-        { key: 'chargepoint_configuration', label: 'Charge Point Configuration', permissions: ['View', 'Edit'] }
+        { key: 'chargepoint_configuration', label: 'Charge Point Configuration', permissions: ['View'] }
       ]
     },
     {
       key: 'clients',
       label: 'Clients',
       items: [
-        { key: 'client_management', label: 'Client Management', permissions: ['View', 'Create', 'Edit', 'Delete'] },
-        { key: 'client_details', label: 'Client Details', permissions: ['View', 'Edit'] },
-        { key: 'client_contracts', label: 'Client Contracts', permissions: ['View', 'Create', 'Edit', 'Delete'] }
+        { key: 'client_management', label: 'Client Management', permissions: ['View', 'Create', 'Delete'] },
+        { key: 'client_details', label: 'Client Details', permissions: ['View'] },
+        { key: 'client_contracts', label: 'Client Contracts', permissions: ['View', 'Create', 'Delete'] }
       ]
     },
     {
       key: 'inventory',
       label: 'Inventory',
       items: [
-        { key: 'inventory_management', label: 'Inventory Management', permissions: ['View', 'Create', 'Edit', 'Delete'] },
+        { key: 'inventory_management', label: 'Inventory Management', permissions: ['View', 'Create', 'Delete'] },
         { key: 'stock_monitoring', label: 'Stock Monitoring', permissions: ['View'] },
         { key: 'inventory_reports', label: 'Inventory Reports', permissions: ['View', 'Create', 'Export'] }
       ]
@@ -426,10 +422,10 @@ const RoleDetail: React.FC = () => {
       label: 'Spare Parts',
       description: 'Manage spare parts inventory, stock levels, assignments, and movement history.',
       items: [
-        { key: 'spare_parts_management', label: 'Spare Parts Management', permissions: ['View', 'Create', 'Edit', 'Delete'] },
-        { key: 'stock_management', label: 'Stock Management', permissions: ['View', 'Create', 'Edit'] },
-        { key: 'spare_assignment', label: 'Spare Assignment', permissions: ['View', 'Create', 'Edit', 'Delete'] },
-        { key: 'spare_movement', label: 'Spare Movement', permissions: ['View', 'Create', 'Edit'] },
+        { key: 'spare_parts_management', label: 'Spare Parts Management', permissions: ['View', 'Create', 'Delete'] },
+        { key: 'stock_management', label: 'Stock Management', permissions: ['View', 'Create'] },
+        { key: 'spare_assignment', label: 'Spare Assignment', permissions: ['View', 'Create', 'Delete'] },
+        { key: 'spare_movement', label: 'Spare Movement', permissions: ['View', 'Create'] },
         { key: 'spare_history', label: 'Movement History', permissions: ['View'] },
         { key: 'stock_export', label: 'Stock Export', permissions: ['View', 'Export'] }
       ]
@@ -438,18 +434,18 @@ const RoleDetail: React.FC = () => {
       key: 'role_management',
       label: 'Role Management',
       items: [
-        { key: 'role_administration', label: 'Role Administration', permissions: ['View', 'Create', 'Edit', 'Delete'] },
-        { key: 'user_management', label: 'User Management', permissions: ['View', 'Create', 'Edit', 'Delete'] },
-        { key: 'permission_management', label: 'Permission Management', permissions: ['View', 'Edit'] }
+        { key: 'role_administration', label: 'Role Administration', permissions: ['View', 'Create', 'Delete'] },
+        { key: 'user_management', label: 'User Management', permissions: ['View', 'Create', 'Delete'] },
+        { key: 'permission_management', label: 'Permission Management', permissions: ['View'] }
       ]
     },
     {
       key: 'master_data',
       label: 'Master Data',
       items: [
-        { key: 'data_management', label: 'Data Management', permissions: ['View', 'Create', 'Edit', 'Delete'] },
+        { key: 'data_management', label: 'Data Management', permissions: ['View', 'Create', 'Delete'] },
         { key: 'data_import_export', label: 'Data Import/Export', permissions: ['View', 'Create', 'Export'] },
-        { key: 'data_validation', label: 'Data Validation', permissions: ['View', 'Edit'] }
+        { key: 'data_validation', label: 'Data Validation', permissions: ['View'] }
       ]
     },
     {
@@ -467,7 +463,7 @@ const RoleDetail: React.FC = () => {
       label: 'Reports & Analytics',
       items: [
         { key: 'dashboard_analytics', label: 'Dashboard Analytics', permissions: ['View'] },
-        { key: 'custom_reports', label: 'Custom Reports', permissions: ['View', 'Create', 'Edit', 'Delete'] },
+        { key: 'custom_reports', label: 'Custom Reports', permissions: ['View', 'Create', 'Delete'] },
         { key: 'data_export', label: 'Data Export', permissions: ['View', 'Export'] }
       ]
     },
@@ -475,24 +471,24 @@ const RoleDetail: React.FC = () => {
       key: 'user_settings',
       label: 'User Settings',
       items: [
-        { key: 'profile_management', label: 'Profile Management', permissions: ['View', 'Edit'] },
-        { key: 'preferences', label: 'User Preferences', permissions: ['View', 'Edit'] },
-        { key: 'notifications', label: 'Notification Settings', permissions: ['View', 'Edit'] }
+        { key: 'profile_management', label: 'Profile Management', permissions: ['View'] },
+        { key: 'preferences', label: 'User Preferences', permissions: ['View'] },
+        { key: 'notifications', label: 'Notification Settings', permissions: ['View'] }
       ]
     },
     {
       key: 'admin_settings',
       label: 'Admin Settings',
       items: [
-        { key: 'system_configuration', label: 'System Configuration', permissions: ['View', 'Edit'] },
-        { key: 'security_settings', label: 'Security Settings', permissions: ['View', 'Edit'] },
+        { key: 'system_configuration', label: 'System Configuration', permissions: ['View'] },
+        { key: 'security_settings', label: 'Security Settings', permissions: ['View'] },
         { key: 'audit_logs', label: 'Audit Logs', permissions: ['View'] }
       ]
     }
   ];
 
   // Mock data - in real app, this would come from API
-  const mockRoles: Role[] = [
+  const mockRoles: Role[] = useMemo(() => [
     {
       id: '1',
       name: 'Business Admin',
@@ -561,7 +557,7 @@ const RoleDetail: React.FC = () => {
       updatedAt: '2024-01-18',
       createdBy: 'Business Admin'
     }
-  ];
+  ], []);
 
   useEffect(() => {
     // Simulate API call
@@ -602,10 +598,10 @@ const RoleDetail: React.FC = () => {
       form.resetFields();
       setLoading(false);
     }
-  }, [id, form, navigate]);
+  }, [id, form, navigate, mockRoles]);
 
   const updatePermissionRecursive = (record: PermissionItem, permissionField: string, value: boolean, currentAccessControl: any) => {
-    const fields = ['view', 'create', 'modify', 'delete'];
+    const fields = ['view', 'create', 'delete'];
 
     if (!currentAccessControl[record.key]) {
       currentAccessControl[record.key] = { view: false, create: false, modify: false, delete: false };
@@ -861,26 +857,7 @@ const RoleDetail: React.FC = () => {
                             );
                           },
                         },
-                        {
-                          title: 'Edit',
-                          key: 'edit',
-                          width: 80,
-                          render: (_: any, record: any) => {
-                            const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
-                            return (
-                              <Checkbox
-                                checked={role?.accessControl?.[record.key]?.modify || false}
-                                disabled={isDisabled}
-                                onChange={(e) => {
-                                  const newValue = e.target.checked;
-                                  const newAccessControl = { ...role?.accessControl };
-                                  updatePermissionRecursive(record, 'edit', newValue, newAccessControl);
-                                  setRole(prev => prev ? { ...prev, accessControl: newAccessControl } : null);
-                                }}
-                              />
-                            );
-                          },
-                        },
+
                         {
                           title: 'Delete',
                           key: 'delete',

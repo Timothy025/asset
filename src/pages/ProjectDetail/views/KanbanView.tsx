@@ -955,7 +955,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
           {task.assignee ?
             (task.assignee.includes(',') ?
               (() => {
-                const assignees = task.assignee!.split(',').map((a: string) => a.trim());
+                const assignees = (task.assignee || '').split(',').map((a: string) => a.trim());
                 if (assignees.length > 1) {
                   return `${assignees[0]} +${assignees.length - 1}`;
                 }
@@ -1021,7 +1021,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
               const startDate = new Date(task.dueDate);
               const endDate = new Date(startDate);
               endDate.setDate(startDate.getDate() + 14);
-              return formatDateRange(task.dueDate, endDate.toISOString().split('T')[0]);
+              return formatDateRange(task.dueDate, endDate.toISOString()?.split('T')?.[0] || '');
             })() : 'Unassigned'}
           </div>
         </div>
@@ -1033,7 +1033,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
         }}>
           {(() => {
             // Generate deterministic progress for each task based on task ID
-            const taskIdNum = parseInt(task.id.split('-')[1] || '1');
+            const taskIdNum = parseInt(task?.id?.split('-')?.[1] || '1');
             const maxItems = (taskIdNum % 8) + 3; // Deterministic max between 3-10
             const completedItems = taskIdNum % (maxItems + 1); // Deterministic completed 0 to max
             const progressPercent = maxItems > 0 ? (completedItems / maxItems) * 100 : 0;
@@ -1154,7 +1154,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     if ((task as any).status) return (task as any).status;
 
     if (task.completed) return 'completed';
-    const parts = task.id.split('-');
+    const parts = (task.id || '').split('-');
     const taskIdString = parts[parts.length - 1];
     const taskId = parseInt(taskIdString);
     if (isNaN(taskId)) return 'unassigned';

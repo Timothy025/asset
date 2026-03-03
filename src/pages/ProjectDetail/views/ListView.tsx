@@ -500,12 +500,15 @@ const ListView: React.FC<ListViewProps> = ({
           }}>
             {task.assignee ?
               (task.assignee.includes(',') ?
-                task.assignee.split(',').map((assignee: string, index: number) => (
-                  <span key={index}>
-                    {assignee.trim()}
-                    {index < task.assignee!.split(',').length - 1 && ', '}
-                  </span>
-                )) :
+                task.assignee.split(',').map((assignee: string, index: number) => {
+                  const assigneeParts = task.assignee?.split(',') || [];
+                  return (
+                    <span key={index}>
+                      {assignee.trim()}
+                      {index < assigneeParts.length - 1 && ', '}
+                    </span>
+                  );
+                }) :
                 task.assignee
               ) :
               'Unassigned'

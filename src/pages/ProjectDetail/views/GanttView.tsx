@@ -47,7 +47,7 @@ const getTaskStatus = (task: Task): 'completed' | 'delayed' | 'unassigned' | 'ac
   // Extract numeric ID for demo logic
   let numericId = 0;
   try {
-    const part = task.id.split('-')[1];
+    const part = task.id?.split('-')?.[1];
     numericId = part ? parseInt(part, 10) : 0;
   } catch {
     numericId = 0;
@@ -381,7 +381,9 @@ const GanttView: React.FC<GanttViewProps> = ({
           return (
             <div className="gantt-dependency-tags" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               {task.dependencies.map((d: any, idx: number) => (
-                <span key={idx} className="gantt-dep-pill">{d.taskId.split('-')[1]}{d.type}</span>
+                <span key={idx} className="gantt-dep-pill">
+                  {d?.taskId?.split('-')?.[1] || d?.taskId || '?'}{d?.type || ''}
+                </span>
               ))}
               {isEditable && (
                 <Button

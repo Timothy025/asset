@@ -3301,6 +3301,7 @@ const TemplateBuilderPage: React.FC = () => {
                       setMilestoneEndReferenceChecklistId(null)
                       setMilestoneEndReferenceStageKey(null)
                     } else {
+                      if (!value) return;
                       const parts = value.split('-')
                       const source = parts[parts.length - 1]
                       const dateSource = source === 'planned' ? 'planned' : 'actual'
@@ -3673,6 +3674,7 @@ const TemplateBuilderPage: React.FC = () => {
                   setMilestoneDateType('signature-date')
                   setMilestoneStartDateSource('actual')
                 } else {
+                  if (!value) return;
                   const parts = value.split('-')
                   const source = parts[parts.length - 1]
                   const dateSource = source === 'planned' ? 'planned' : 'actual'

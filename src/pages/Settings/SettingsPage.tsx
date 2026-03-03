@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { 
-  Breadcrumb, 
-  Button, 
-  Input, 
-  Select, 
+import {
+  Breadcrumb,
+  Button,
+  Input,
+  Select,
   Upload,
-  message, 
+  message,
   Card,
   Space,
   Typography,
@@ -47,45 +47,7 @@ const SettingsPage: React.FC = () => {
     'Denmark'
   ]
 
-  const countryCurrencyMap: Record<string, string> = {
-    'United States': 'USD',
-    'United Kingdom': 'GBP',
-    'Canada': 'CAD',
-    'Australia': 'AUD',
-    'Germany': 'EUR',
-    'France': 'EUR',
-    'Italy': 'EUR',
-    'Spain': 'EUR',
-    'Netherlands': 'EUR',
-    'Austria': 'EUR',
-    'Switzerland': 'CHF',
-    'Belgium': 'EUR',
-    'Sweden': 'SEK',
-    'Norway': 'NOK',
-    'Denmark': 'DKK'
-  }
 
-  const currencyOptions = Array.from(
-    new Set(Object.values(countryCurrencyMap))
-  )
-
-  const countryCodeMap: Record<string, string> = {
-    'United States': '+1',
-    'United Kingdom': '+44',
-    'Canada': '+1',
-    'Australia': '+61',
-    'Germany': '+49',
-    'France': '+33',
-    'Italy': '+39',
-    'Spain': '+34',
-    'Netherlands': '+31',
-    'Austria': '+43',
-    'Switzerland': '+41',
-    'Belgium': '+32',
-    'Sweden': '+46',
-    'Norway': '+47',
-    'Denmark': '+45'
-  }
 
   const handleLogoSelect: UploadProps['beforeUpload'] = (file) => {
     const reader = new FileReader()
@@ -132,12 +94,12 @@ const SettingsPage: React.FC = () => {
     <div className="settings-page">
       {/* Page Header */}
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+            {
+              title: <Button
+                type="text"
+                icon={<HomeOutlined style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -155,7 +117,7 @@ const SettingsPage: React.FC = () => {
       <div className="page-content">
         <Space direction="vertical" size="middle" style={{ width: '100%' }}>
           {/* Theme Section */}
-          <Card 
+          <Card
             className="settings-card"
           >
             <Space direction="vertical" size="middle" style={{ width: '100%' }}>
@@ -231,7 +193,7 @@ const SettingsPage: React.FC = () => {
           </Card>
 
           {/* Logo Section */}
-          <Card 
+          <Card
             className="settings-card"
           >
             <Space direction="vertical" size="middle" style={{ width: '100%' }}>
@@ -243,12 +205,12 @@ const SettingsPage: React.FC = () => {
                   <span className="logo-label">Upload Logo</span>
                   <Space size="middle">
                     <Upload {...uploadProps}>
-                      <Button 
-                        type="primary" 
+                      <Button
+                        type="primary"
                         size="large"
-                        style={{ 
-                          backgroundColor: colors.primary.main, 
-                          borderColor: colors.primary.main 
+                        style={{
+                          backgroundColor: colors.primary.main,
+                          borderColor: colors.primary.main
                         }}
                       >
                         Choose Image
@@ -287,7 +249,7 @@ const SettingsPage: React.FC = () => {
           </Card>
 
           {/* Country Section */}
-          <Card 
+          <Card
             className="settings-card"
           >
             <Space direction="vertical" size="middle" style={{ width: '100%' }}>
@@ -314,9 +276,9 @@ const SettingsPage: React.FC = () => {
           </Card>
 
           {/* Save Button */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
             gap: '12px',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
@@ -324,12 +286,12 @@ const SettingsPage: React.FC = () => {
             <Button onClick={() => navigate(-1)}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               onClick={handleSave}
-              style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+              style={{
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Save Settings
