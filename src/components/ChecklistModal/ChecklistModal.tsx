@@ -25,7 +25,6 @@ import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, 
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
-import DependencyPopoverContent from '../DependencyPopoverContent';
 import DateChangeConfirmationModal from '../DateChangeConfirmationModal';
 import { validateDateRange, analyzeDependencyImpact, analyzeProjectDateImpact } from '../../utils/dependencyUtils';
 import type { DependencyImpact, ProjectDateImpact } from '../../utils/dependencyUtils';
