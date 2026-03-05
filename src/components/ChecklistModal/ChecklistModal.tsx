@@ -43,6 +43,8 @@ interface ChecklistModalProps {
   onSave: (checklist: Checklist) => void;
   onTaskUpdate?: (taskId: string, updates: Partial<Task>) => void;
   onMarkNotApplicable?: (task: Task) => void;
+  onMarkApplicable?: (task: Task) => void;
+  isChecklistNotApplicable?: boolean;
   reducedMargins?: boolean;
   hideSaveButton?: boolean;
   readOnly?: boolean;
@@ -62,6 +64,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   onSave,
   onTaskUpdate,
   onMarkNotApplicable,
+  onMarkApplicable,
+  isChecklistNotApplicable = false,
   reducedMargins = false,
   hideSaveButton = false,
   readOnly = false,
@@ -779,7 +783,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       type="link"
                       size="small"
                       onClick={() => handleChecklistItemNotApplicable(item.id, false)}
-                      style={{ fontSize: '11px', padding: '0 4px' }}
+                      style={{ fontSize: '11px', padding: '0 4px', color: '#1677ff' }}
                     >
                       Mark as applicable
                     </Button>
@@ -1271,25 +1275,27 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: '16px' }}>
               {!readOnly && !isCompletedState && (
                 <Space size="small">
-                  {onMarkNotApplicable && (
+                  {task && (onMarkNotApplicable || onMarkApplicable) && (
                     <Button
                       type="text"
                       size="small"
-                      icon={<FontAwesomeIcon icon={faBan} />}
+                      icon={<FontAwesomeIcon icon={isChecklistNotApplicable ? faCheckCircle : faBan} />}
                       onClick={() => {
-                        if (task) {
+                        if (task && isChecklistNotApplicable && onMarkApplicable) {
+                          onMarkApplicable(task);
+                        } else if (task && onMarkNotApplicable) {
                           onMarkNotApplicable(task);
                         }
                       }}
                       style={{
-                        color: '#E23151',
+                        color: isChecklistNotApplicable ? '#1677ff' : '#E23151',
                         fontSize: '13px',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '6px'
                       }}
                     >
-                      Non Applicable
+                      {isChecklistNotApplicable ? 'Mark as applicable' : 'Non Applicable'}
                     </Button>
                   )}
                 </Space>

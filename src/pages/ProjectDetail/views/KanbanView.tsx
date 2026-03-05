@@ -669,9 +669,10 @@ interface KanbanTaskCardProps {
   onTaskSelection: (taskId: string, checked: boolean) => void;
   isSelected: boolean;
   project?: ProjectDetailData;
+  isChecklistNotApplicable?: boolean;
 }
 
-const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected, project }) => {
+const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected, project, isChecklistNotApplicable = false }) => {
   const [isHovered, setIsHovered] = useState(false);
 
   const formatDateRange = (startDate: string, endDate?: string) => {
@@ -791,9 +792,9 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
         width: '100%',
         minHeight: '48px',
         padding: '6px',
-        background: isDelayed ? '#ffebee' : '#F6F6F6',
+        background: isChecklistNotApplicable ? '#e8e8e8' : (isDelayed ? '#ffebee' : '#F6F6F6'),
         borderRadius: '8px',
-        borderLeft: hasMilestone ? '3px solid #722ed1' : 'none',
+        borderLeft: hasMilestone ? `3px solid ${isChecklistNotApplicable ? '#bfbfbf' : '#722ed1'}` : 'none',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-start',
@@ -867,9 +868,9 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
           style={{
             width: 16,
             height: 16,
-            background: isSelected ? '#ff4d4f' : 'white',
+            background: isSelected ? '#ff4d4f' : (isChecklistNotApplicable ? '#f5f5f5' : 'white'),
             borderRadius: 2,
-            border: `1px solid ${isSelected ? '#ff4d4f' : '#D9D9D9'}`,
+            border: `1px solid ${isSelected ? '#ff4d4f' : (isChecklistNotApplicable ? '#cfcfcf' : '#D9D9D9')}`,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -910,7 +911,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
                 cursor: 'pointer',
                 flexShrink: 0,
                 marginRight: '6px',
-                color: '#722ed1',
+                color: isChecklistNotApplicable ? '#bfbfbf' : '#722ed1',
                 padding: '2px',
                 minWidth: '16px'
               }}
@@ -920,7 +921,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
                 style={{
                   fontSize: '13px',
                   fontWeight: 'bold',
-                  color: '#722ed1'
+                  color: isChecklistNotApplicable ? '#bfbfbf' : '#722ed1'
                 }}
               />
             </div>
@@ -928,7 +929,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
         )}
         <div style={{
           flex: '1 1 0',
-          color: linkedMilestone ? '#722ed1' : 'black',
+          color: isChecklistNotApplicable ? '#8c8c8c' : (linkedMilestone ? '#722ed1' : 'black'),
           fontSize: '12px',
           fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
           fontWeight: '700',
@@ -941,7 +942,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
           {task.title}
         </div>
         <div style={{
-          color: 'black',
+          color: isChecklistNotApplicable ? '#8c8c8c' : 'black',
           fontSize: '11px',
           fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
           fontWeight: '400',
@@ -973,7 +974,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
               width: 16,
               height: 16,
               position: 'relative',
-              background: 'rgba(25, 144, 255, 0.10)',
+              background: isChecklistNotApplicable ? '#d9d9d9' : 'rgba(25, 144, 255, 0.10)',
               borderRadius: 4,
               display: 'flex',
               alignItems: 'center',
@@ -986,7 +987,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
             <FontAwesomeIcon icon={faPaperclip}
               style={{
                 fontSize: 10,
-                color: '#1990FF'
+                color: isChecklistNotApplicable ? '#8c8c8c' : '#1990FF'
               }}
             />
           </div>
@@ -1007,7 +1008,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
           gap: '2px'
         }}>
           <div style={{
-            color: 'black',
+            color: isChecklistNotApplicable ? '#8c8c8c' : 'black',
             fontSize: '10px',
             fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
             fontWeight: '400',
@@ -1054,12 +1055,12 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
                     position: 'absolute',
                     left: 0,
                     top: 0,
-                    background: '#1990FF',
+                    background: isChecklistNotApplicable ? '#bfbfbf' : '#1990FF',
                     borderRadius: '10px'
                   }} />
                 </div>
                 <div style={{
-                  color: '#1990FF',
+                  color: isChecklistNotApplicable ? '#8c8c8c' : '#1990FF',
                   fontSize: '10px',
                   fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
                   fontWeight: '400',
@@ -1097,6 +1098,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
+  const [notApplicableTaskIds, setNotApplicableTaskIds] = useState<Set<string>>(new Set());
 
   // New modal state for Add Checklist
   const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
@@ -1150,6 +1152,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
   // Function to determine task status
   const getTaskStatus = (task: Task): string => {
+    if (notApplicableTaskIds.has(task.id)) return 'unassigned';
+
     // If task has a specific status assigned, use it
     if ((task as any).status) return (task as any).status;
 
@@ -1236,15 +1240,19 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   };
 
   const handleMarkChecklistNotApplicable = (task: Task) => {
-    const currentStatus = getTaskStatus(task);
-
-    if (currentStatus !== 'unassigned') {
-      onTaskMove(task.id, task.stage, 'unassigned');
-    }
-
+    onTaskMove(task.id, task.stage, 'unassigned');
+    setNotApplicableTaskIds((prev) => new Set(prev).add(task.id));
     onTaskUpdate(task.id, { completed: false });
     message.success('Checklist marked as Non Applicable and moved to Unassigned');
-    setIsChecklistModalVisible(false);
+  };
+
+  const handleMarkChecklistApplicable = (task: Task) => {
+    setNotApplicableTaskIds((prev) => {
+      const next = new Set(prev);
+      next.delete(task.id);
+      return next;
+    });
+    message.success('Checklist marked as applicable');
   };
 
   const handleAddChecklistClick = (stage: ProjectStage) => {
@@ -1920,6 +1928,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                       onTaskSelection={handleTaskSelection}
                                       isSelected={selectedTasks.has(task.id)}
                                       project={project}
+                                      isChecklistNotApplicable={notApplicableTaskIds.has(task.id)}
                                     />
                                   ))}
                                 </div>
@@ -1987,6 +1996,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         onSave={handleWorklistSave}
         onTaskUpdate={onTaskUpdate}
         onMarkNotApplicable={handleMarkChecklistNotApplicable}
+        onMarkApplicable={handleMarkChecklistApplicable}
+        isChecklistNotApplicable={selectedTask ? notApplicableTaskIds.has(selectedTask.id) : false}
         reducedMargins={true}
         readOnly={false}
         isCompletedState={false}

@@ -10,13 +10,12 @@ import {
   message,
   Form,
   Modal,
-  Divider,
   Input,
   Select,
   DatePicker
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronDown, faGear, faRotateRight, faInbox, faCirclePlay, faCircleCheck, faPlus, faFlag, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faChevronDown, faGear, faRotateRight, faInbox, faCirclePlay, faCircleCheck, faPlus, faFlag, faTrash, faBan } from '@fortawesome/free-solid-svg-icons';
 import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { mockChecklists, Checklist } from '../data/mockData';
 import { colors } from '../../../styles/theme';
@@ -128,6 +127,7 @@ const ListView: React.FC<ListViewProps> = ({
     assignee: '',
     dataType: 'string'
   });
+  const [notApplicableChecklistItemKeys, setNotApplicableChecklistItemKeys] = useState<Set<string>>(new Set());
 
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
@@ -207,46 +207,109 @@ const ListView: React.FC<ListViewProps> = ({
     }
   };
 
-  const renderChecklistItemInListView = (item: any, isDraftMode: boolean) => {
+  const getChecklistItemKey = (taskId: string, itemId: string) => `${taskId}::${itemId}`;
+
+  const isChecklistItemNotApplicable = (taskId: string, itemId: string) =>
+    notApplicableChecklistItemKeys.has(getChecklistItemKey(taskId, itemId));
+
+  const toggleChecklistItemApplicability = (taskId: string, itemId: string, markNotApplicable: boolean) => {
+    setNotApplicableChecklistItemKeys((prev) => {
+      const next = new Set(prev);
+      const key = getChecklistItemKey(taskId, itemId);
+      if (markNotApplicable) {
+        next.add(key);
+      } else {
+        next.delete(key);
+      }
+      return next;
+    });
+  };
+
+  const isTaskChecklistFullyNotApplicable = (task: Task): boolean => {
+    const checklist = mockChecklists.find(cl => cl.taskId === task.id);
+    const checklistItems: any[] = checklist?.items || [];
+
+    if (checklistItems.length === 0) {
+      return false;
+    }
+
+    return checklistItems.every((item) => isChecklistItemNotApplicable(task.id, item.id));
+  };
+
+  const renderChecklistItemInListView = (item: any, isDraftMode: boolean, taskId: string) => {
+    const canToggleNotApplicable = isDraftMode && !item?.disableNotApplicable;
+    const isNotApplicable = canToggleNotApplicable && isChecklistItemNotApplicable(taskId, item.id);
+
     return (
-      <div key={item.id} style={{ marginBottom: '16px' }}>
+      <div
+        key={item.id}
+        style={{
+          marginBottom: '16px',
+          opacity: isNotApplicable ? 0.92 : 1
+        }}
+      >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-          <Text strong style={{ fontSize: '13px', color: '#262626' }}>{item.label}</Text>
-          <Tag
-            style={{
-              margin: 0,
-              borderRadius: '4px',
-              border: 'none',
-              fontSize: '11px',
-              backgroundColor: getTypeTagColor(item.type),
-              color: getTypeTagTextColor(item.type)
-            }}
-          >
-            {getTypeLabel(item.type)}
-          </Tag>
+          <Text strong style={{ fontSize: '13px', color: isNotApplicable ? '#8c8c8c' : '#262626' }}>{item.label}</Text>
+          <Space size={6}>
+            <Tag
+              style={{
+                margin: 0,
+                borderRadius: '4px',
+                border: 'none',
+                fontSize: '11px',
+                backgroundColor: isNotApplicable ? '#f0f0f0' : getTypeTagColor(item.type),
+                color: isNotApplicable ? '#8c8c8c' : getTypeTagTextColor(item.type)
+              }}
+            >
+              {getTypeLabel(item.type)}
+            </Tag>
+            {canToggleNotApplicable && (
+              <Button
+                type="text"
+                size="small"
+                icon={
+                  <FontAwesomeIcon
+                    icon={isNotApplicable ? faCircleCheck : faBan}
+                    style={{ color: isNotApplicable ? '#1677ff' : '#E23151' }}
+                  />
+                }
+                onClick={() => toggleChecklistItemApplicability(taskId, item.id, !isNotApplicable)}
+                style={{
+                  color: isNotApplicable ? '#1677ff' : '#E23151',
+                  fontSize: '11px',
+                  height: '22px',
+                  padding: '0 4px'
+                }}
+              >
+                {isNotApplicable ? 'Mark as applicable' : 'Not Applicable'}
+              </Button>
+            )}
+          </Space>
         </div>
-        <div>
-          {item.type === 'textarea' ? (
-            <TextArea
-              placeholder={item.placeholder || 'User will type a longer answer here'}
-              rows={3}
-              style={{ fontSize: '12px', backgroundColor: '#fcfcfc' }}
-              disabled={!isDraftMode}
-            />
-          ) : item.type === 'checkbox' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {(item.options || ['Signed', 'Pending']).map((opt: string, idx: number) => (
-                <Checkbox key={idx} disabled={!isDraftMode} style={{ fontSize: '12px' }}>{opt}</Checkbox>
-              ))}
-            </div>
-          ) : (
-            <Input
-              placeholder={item.placeholder || 'User will type an answer here'}
-              style={{ fontSize: '12px', backgroundColor: '#fcfcfc' }}
-              disabled={!isDraftMode}
-            />
-          )}
-        </div>
+        {!isNotApplicable && (
+          <div>
+            {item.type === 'textarea' ? (
+              <TextArea
+                placeholder={item.placeholder || 'User will type a longer answer here'}
+                rows={3}
+                style={{ fontSize: '12px', backgroundColor: '#fcfcfc' }}
+                disabled={!isDraftMode}
+              />
+            ) : item.type === 'checkbox' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {(item.options || ['Signed', 'Pending']).map((opt: string, idx: number) => (
+                  <Checkbox key={idx} disabled={!isDraftMode} style={{ fontSize: '12px' }}>{opt}</Checkbox>
+                ))}
+              </div>
+            ) : (
+              <Input
+                placeholder={item.placeholder || 'User will type an answer here'}
+                style={{ fontSize: '12px', backgroundColor: '#fcfcfc' }}
+                disabled={!isDraftMode}
+              />
+            )}
+          </div>
+        )}
       </div>
     );
   };
@@ -1165,8 +1228,19 @@ const ListView: React.FC<ListViewProps> = ({
                   <FontAwesomeIcon icon={faChevronDown} style={{ transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', fontSize: '12px' }} />
                 )}
               >
-                {stageTasks.map((task) => {
+                {[...stageTasks]
+                  .sort((a, b) => Number(isTaskChecklistFullyNotApplicable(a)) - Number(isTaskChecklistFullyNotApplicable(b)))
+                  .map((task) => {
                   const checklist = mockChecklists.find(cl => cl.taskId === task.id);
+                  const checklistItems: any[] = checklist?.items || [];
+                  const fallbackDraftItems = checklistItems.length === 0 && isDraft
+                    ? [{ id: task.id, label: task.description || task.title, type: task.dataType || 'string', disableNotApplicable: true }]
+                    : [];
+                  const allItems: any[] = checklistItems.length > 0 ? checklistItems : fallbackDraftItems;
+                  const applicableItems = allItems.filter(item => item?.disableNotApplicable || !isChecklistItemNotApplicable(task.id, item.id));
+                  const nonApplicableItems = allItems.filter(item => !item?.disableNotApplicable && isChecklistItemNotApplicable(task.id, item.id));
+                  const orderedItems = [...applicableItems, ...nonApplicableItems];
+
                   return (
                     <Panel
                       key={task.id}
@@ -1182,14 +1256,13 @@ const ListView: React.FC<ListViewProps> = ({
                         border: '1px solid #f0f0f0'
                       }}
                     >
-                      {checklist && checklist.items.length > 0 ? (
+                      {allItems.length > 0 ? (
                         <div style={{ padding: '8px 4px' }}>
-                          {checklist.items.map(item => renderChecklistItemInListView(item, isDraft))}
+                          {orderedItems.map(item => renderChecklistItemInListView(item, isDraft, task.id))}
                         </div>
                       ) : (
                         <div style={{ padding: '16px', textAlign: 'center' }}>
                           <Text type="secondary" style={{ fontSize: '12px' }}>No checklist items defined</Text>
-                          {isDraft && renderChecklistItemInListView({ id: task.id, label: task.description || task.title, type: task.dataType || 'string' }, true)}
                         </div>
                       )}
                     </Panel>

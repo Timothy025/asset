@@ -857,6 +857,26 @@ const RoleDetail: React.FC = () => {
                             );
                           },
                         },
+                        {
+                          title: 'Edit',
+                          key: 'modify',
+                          width: 80,
+                          render: (_: any, record: any) => {
+                            const isDisabled = record.key === 'audit_logs';
+                            return (
+                              <Checkbox
+                                checked={role?.accessControl?.[record.key]?.modify || false}
+                                disabled={isDisabled}
+                                onChange={(e) => {
+                                  const newValue = e.target.checked;
+                                  const newAccessControl = { ...role?.accessControl };
+                                  updatePermissionRecursive(record, 'modify', newValue, newAccessControl);
+                                  setRole(prev => prev ? { ...prev, accessControl: newAccessControl } : null);
+                                }}
+                              />
+                            );
+                          },
+                        },
 
                         {
                           title: 'Delete',
@@ -930,7 +950,7 @@ const RoleDetail: React.FC = () => {
                                   ),
                                 },
                                 {
-                                  title: 'Allow Edit',
+                                  title: 'Allow View/Edit',
                                   key: 'allow',
                                   width: '20%',
                                   render: (_: any, record: any) => {
@@ -982,7 +1002,6 @@ const RoleDetail: React.FC = () => {
                                         { key: 'kanban_approver', action: 'Approver' },
                                         { key: 'kanban_checklist_date', action: 'Checklist Date' },
                                         { key: 'kanban_dependency', action: 'Dependency' },
-                                        { key: 'kanban_non_applicable', action: 'Non Applicable' },
                                         { key: 'kanban_drag_drop', action: 'Drag N Drop' },
                                       ]
                                     },
