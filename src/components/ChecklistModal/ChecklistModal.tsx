@@ -830,20 +830,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           gap: '8px'
                         }}
                       >
-                        {multiEntryOptions.length > 1 && (
-                          <Input
-                            value={option}
-                            onChange={(e) => handleChecklistItemOptionChange(item.id, optionIndex, e.target.value)}
-                            placeholder={`Heading ${optionIndex + 1}`}
-                            size="small"
-                            style={{ width: 150, fontSize: '12px' }}
-                          />
-                        )}
-
                         <div style={{ flex: 1 }}>
                           {type === 'string' && (
                             <Input
-                              placeholder={placeholder || 'Enter text'}
+                              placeholder={placeholder || 'Response'}
                               size="small"
                               style={{ fontSize: '12px' }}
                               onChange={(e) => {
@@ -857,7 +847,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
                           {type === 'number' && (
                             <InputNumber
-                              placeholder={placeholder || 'Enter number'}
+                              placeholder={placeholder || 'Response'}
                               size="small"
                               style={{ fontSize: '12px', width: '100%' }}
                               onChange={(inputValue) => {
@@ -871,7 +861,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
                           {type === 'date' && (
                             <DatePicker
-                              placeholder={placeholder || 'Select date'}
+                              placeholder={placeholder || 'Response'}
                               size="small"
                               style={{ fontSize: '12px', width: '100%' }}
                               onChange={(date) => {
@@ -883,6 +873,16 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                             />
                           )}
                         </div>
+
+                        {multiEntryOptions.length > 1 && (
+                          <Input
+                            value={option}
+                            onChange={(e) => handleChecklistItemOptionChange(item.id, optionIndex, e.target.value)}
+                            placeholder={`Remarks ${optionIndex + 1}`}
+                            size="small"
+                            style={{ width: 150, fontSize: '12px', textAlign: 'right' }}
+                          />
+                        )}
 
                         {multiEntryOptions.length > 1 && (
                           <Button

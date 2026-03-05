@@ -1002,6 +1002,17 @@ const TemplateBuilderPage: React.FC = () => {
               <Space direction="vertical" style={{ width: '100%' }} size={4}>
                 {(item.options || ['']).map((option, optionIndex) => (
                   <div key={optionIndex} className="task-option-item">
+                    <div style={{ flex: 1 }}>
+                      {item.dataType === 'text' && (
+                        <Input placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
+                      )}
+                      {item.dataType === 'number' && (
+                        <Input type="number" placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
+                      )}
+                      {item.dataType === 'date' && (
+                        <DatePicker placeholder="Response" size="small" disabled style={{ width: '100%', fontSize: '11px' }} />
+                      )}
+                    </div>
                     {(item.options || []).length > 1 && (
                       <Input
                         value={option}
@@ -1010,23 +1021,12 @@ const TemplateBuilderPage: React.FC = () => {
                           newOptions[optionIndex] = e.target.value
                           handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
                         }}
-                        placeholder={`Heading ${optionIndex + 1}`}
+                        placeholder={`Remarks ${optionIndex + 1}`}
                         size="small"
                         bordered={false}
-                        style={{ flex: 1, fontSize: '12px', fontWeight: 500 }}
+                        style={{ width: 120, fontSize: '12px', fontWeight: 500, textAlign: 'right' }}
                       />
                     )}
-                    <div style={{ flex: 1 }}>
-                      {item.dataType === 'text' && (
-                        <Input placeholder="Text input placeholder" size="small" disabled style={{ fontSize: '11px' }} />
-                      )}
-                      {item.dataType === 'number' && (
-                        <Input type="number" placeholder="Number input placeholder" size="small" disabled style={{ fontSize: '11px' }} />
-                      )}
-                      {item.dataType === 'date' && (
-                        <DatePicker placeholder="Select date" size="small" disabled style={{ width: '100%', fontSize: '11px' }} />
-                      )}
-                    </div>
                     {(item.options || []).length > 1 && (
                       <Button
                         type="text"
@@ -1060,20 +1060,27 @@ const TemplateBuilderPage: React.FC = () => {
             ) : (
               <div style={{ padding: '4px 0' }}>
                 {(item.options || ['']).map((option, idx) => (
-                  <div key={idx} style={{ marginBottom: idx < (item.options || ['']).length - 1 ? '12px' : 0 }}>
+                  <div key={idx} style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    marginBottom: idx < (item.options || ['']).length - 1 ? '12px' : 0
+                  }}>
+                    <div style={{ flex: 1 }}>
+                      {item.dataType === 'text' && (
+                        <Input placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
+                      )}
+                      {item.dataType === 'number' && (
+                        <Input type="number" placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
+                      )}
+                      {item.dataType === 'date' && (
+                        <DatePicker placeholder="Response" size="small" disabled style={{ width: '100%', fontSize: '11px' }} />
+                      )}
+                    </div>
                     {(item.options || []).length > 1 && (
-                      <div style={{ fontSize: '12px', fontWeight: 500, color: '#666', marginBottom: '4px' }}>
-                        {option || `Heading ${idx + 1}`}
+                      <div style={{ fontSize: '12px', fontWeight: 500, color: '#666', minWidth: '80px', textAlign: 'right' }}>
+                        {option || `Remarks ${idx + 1}`}
                       </div>
-                    )}
-                    {item.dataType === 'text' && (
-                      <Input placeholder="User will enter text" size="small" disabled style={{ fontSize: '11px' }} />
-                    )}
-                    {item.dataType === 'number' && (
-                      <Input type="number" placeholder="User will enter a number" size="small" disabled style={{ fontSize: '11px' }} />
-                    )}
-                    {item.dataType === 'date' && (
-                      <DatePicker placeholder="User will select a date" size="small" disabled style={{ width: '100%', fontSize: '11px' }} />
                     )}
                   </div>
                 ))}
