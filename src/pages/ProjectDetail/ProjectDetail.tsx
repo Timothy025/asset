@@ -398,6 +398,7 @@ const ProjectDetail: React.FC = () => {
   const [isStartRuleModalOpen, setIsStartRuleModalOpen] = useState(false);
   const [isStartReferenceModalOpen, setIsStartReferenceModalOpen] = useState(false);
   const [isEndDateModalOpen, setIsEndDateModalOpen] = useState(false);
+  const [ganttExpandAll, setGanttExpandAll] = useState(true);
   const [isCompletionTargetModalOpen, setIsCompletionTargetModalOpen] = useState(false);
 
   // Calculate milestone status based on date (only completed or delayed)
@@ -2998,6 +2999,36 @@ const ProjectDetail: React.FC = () => {
             marginBottom: '4px',
             padding: '0 0 0 0'
           }}
+          tabBarExtraContent={activeTab === 'gantt' ? (
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <Button
+                size="small"
+                onClick={() => setGanttExpandAll(true)}
+                style={{
+                  backgroundColor: ganttExpandAll ? '#E23151' : 'transparent',
+                  color: ganttExpandAll ? 'white' : '#666',
+                  borderColor: ganttExpandAll ? '#E23151' : '#d9d9d9',
+                  fontSize: '11px',
+                  fontWeight: 500
+                }}
+              >
+                Expand All
+              </Button>
+              <Button
+                size="small"
+                onClick={() => setGanttExpandAll(false)}
+                style={{
+                  backgroundColor: !ganttExpandAll ? '#E23151' : 'transparent',
+                  color: !ganttExpandAll ? 'white' : '#666',
+                  borderColor: !ganttExpandAll ? '#E23151' : '#d9d9d9',
+                  fontSize: '11px',
+                  fontWeight: 500
+                }}
+              >
+                Collapse All
+              </Button>
+            </div>
+          ) : null}
         >
           <TabPane tab="Kanban" key="kanban">
             <KanbanView
@@ -3023,6 +3054,7 @@ const ProjectDetail: React.FC = () => {
               stageLabels={stageLabels}
               getStageColor={getStageColor}
               onTaskUpdate={handleTaskUpdate}
+              isAllExpanded={ganttExpandAll}
             />
           </TabPane>
           <TabPane tab="Finance" key="finance">

@@ -28,6 +28,7 @@ interface GanttViewProps {
   onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
   onLinkCreate?: (link: any) => void;
   onLinkDelete?: (linkId: string) => void;
+  isAllExpanded?: boolean;
 }
 
 // --- Helper Functions ---
@@ -86,12 +87,12 @@ const GanttView: React.FC<GanttViewProps> = ({
   onTaskUpdate,
   onProjectUpdate,
   onLinkCreate,
-  onLinkDelete
+  onLinkDelete,
+  isAllExpanded = true
 }) => {
   const [searchText, setSearchText] = useState('');
   const [dependencyModalVisible, setDependencyModalVisible] = useState(false);
   const [selectedTaskForDependency, setSelectedTaskForDependency] = useState<any>(null);
-  const [isAllExpanded, setIsAllExpanded] = useState(true);
 
   // 1. Transform Data for Iris Gantt
   const projectData = useMemo(() => {
@@ -456,34 +457,6 @@ const GanttView: React.FC<GanttViewProps> = ({
             className="gantt-search-input"
           />
         </div>
-        <div className="gantt-toolbar-right" style={{ display: 'flex', gap: '8px' }}>
-          <Button
-            size="small"
-            onClick={() => setIsAllExpanded(true)}
-            style={{
-              backgroundColor: isAllExpanded ? '#E23151' : 'transparent',
-              color: isAllExpanded ? 'white' : '#666',
-              borderColor: isAllExpanded ? '#E23151' : '#d9d9d9',
-              fontSize: '11px',
-              fontWeight: 500
-            }}
-          >
-            Expand All
-          </Button>
-          <Button
-            size="small"
-            onClick={() => setIsAllExpanded(false)}
-            style={{
-              backgroundColor: !isAllExpanded ? '#E23151' : 'transparent',
-              color: !isAllExpanded ? 'white' : '#666',
-              borderColor: !isAllExpanded ? '#E23151' : '#d9d9d9',
-              fontSize: '11px',
-              fontWeight: 500
-            }}
-          >
-            Collapse All
-          </Button>
-        </div>
       </div>
 
       <div className="gantt-chart-viewport">
@@ -533,49 +506,51 @@ const GanttView: React.FC<GanttViewProps> = ({
       </div>
 
       {/* Dependency Modal */}
-      {selectedTaskForDependency && (
-        <DependencyModal
-          visible={dependencyModalVisible}
-          taskId={selectedTaskForDependency.id}
-          taskName={selectedTaskForDependency.text}
-          allTasks={ganttTasks.filter(t => t.type !== 'project').map(t => ({ id: t.id, text: t.text }))}
-          currentDependencies={selectedTaskForDependency.dependencies || []}
-          onSave={(dependencies: any[]) => {
-            // Call onLinkCreate for new dependencies
-            const currentDepIds = (selectedTaskForDependency.dependencies || []).map((d: any) => d.taskId);
-            const newDeps = dependencies.filter((d: any) => !currentDepIds.includes(d.taskId));
-            newDeps.forEach((dep: any) => {
-              if (onLinkCreate) {
-                const typeMap: Record<string, string> = { 'FS': '0', 'SS': '1', 'FF': '2', 'SF': '3' };
-                onLinkCreate({
-                  source: selectedTaskForDependency.id,
-                  target: dep.taskId,
-                  type: typeMap[dep.type] || '0'
-                });
-              }
-            });
-
-            // Call onLinkDelete for removed dependencies
-            const newDepIds = dependencies.map((d: any) => d.taskId);
-            (selectedTaskForDependency.dependencies || []).forEach((dep: any, idx: number) => {
-              if (!newDepIds.includes(dep.taskId)) {
-                if (onLinkDelete) {
-                  onLinkDelete(`${selectedTaskForDependency.id}-dep-${idx}`);
+      {
+        selectedTaskForDependency && (
+          <DependencyModal
+            visible={dependencyModalVisible}
+            taskId={selectedTaskForDependency.id}
+            taskName={selectedTaskForDependency.text}
+            allTasks={ganttTasks.filter(t => t.type !== 'project').map(t => ({ id: t.id, text: t.text }))}
+            currentDependencies={selectedTaskForDependency.dependencies || []}
+            onSave={(dependencies: any[]) => {
+              // Call onLinkCreate for new dependencies
+              const currentDepIds = (selectedTaskForDependency.dependencies || []).map((d: any) => d.taskId);
+              const newDeps = dependencies.filter((d: any) => !currentDepIds.includes(d.taskId));
+              newDeps.forEach((dep: any) => {
+                if (onLinkCreate) {
+                  const typeMap: Record<string, string> = { 'FS': '0', 'SS': '1', 'FF': '2', 'SF': '3' };
+                  onLinkCreate({
+                    source: selectedTaskForDependency.id,
+                    target: dep.taskId,
+                    type: typeMap[dep.type] || '0'
+                  });
                 }
+              });
+
+              // Call onLinkDelete for removed dependencies
+              const newDepIds = dependencies.map((d: any) => d.taskId);
+              (selectedTaskForDependency.dependencies || []).forEach((dep: any, idx: number) => {
+                if (!newDepIds.includes(dep.taskId)) {
+                  if (onLinkDelete) {
+                    onLinkDelete(`${selectedTaskForDependency.id}-dep-${idx}`);
+                  }
+                }
+              });
+              if (onTaskUpdate) {
+                onTaskUpdate(selectedTaskForDependency.id, { dependencies });
               }
-            });
-            if (onTaskUpdate) {
-              onTaskUpdate(selectedTaskForDependency.id, { dependencies });
-            }
-            setDependencyModalVisible(false);
-          }}
-          onClose={() => {
-            setDependencyModalVisible(false);
-            setSelectedTaskForDependency(null);
-          }}
-        />
-      )}
-    </div>
+              setDependencyModalVisible(false);
+            }}
+            onClose={() => {
+              setDependencyModalVisible(false);
+              setSelectedTaskForDependency(null);
+            }}
+          />
+        )
+      }
+    </div >
   );
 };
 
