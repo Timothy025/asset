@@ -91,6 +91,7 @@ const GanttView: React.FC<GanttViewProps> = ({
   const [searchText, setSearchText] = useState('');
   const [dependencyModalVisible, setDependencyModalVisible] = useState(false);
   const [selectedTaskForDependency, setSelectedTaskForDependency] = useState<any>(null);
+  const [isAllExpanded, setIsAllExpanded] = useState(true);
 
   // 1. Transform Data for Iris Gantt
   const projectData = useMemo(() => {
@@ -137,7 +138,7 @@ const GanttView: React.FC<GanttViewProps> = ({
       end: windowEnd.toDate(),
       type: 'project',
       color: '#722ed1', // Purple for milestones group
-      open: true,
+      open: isAllExpanded,
       onHoldPeriods: projectOnHoldPeriods
     });
 
@@ -156,7 +157,7 @@ const GanttView: React.FC<GanttViewProps> = ({
             duration: 0,
             progress: m.status === 'completed' ? 100 : 0,
             parent: milestoneGroupId,
-            open: true,
+            open: isAllExpanded,
             color: '#722ed1', // Set explicit purple color
             onHoldPeriods: projectOnHoldPeriods
           });
@@ -175,7 +176,7 @@ const GanttView: React.FC<GanttViewProps> = ({
         end: windowEnd.toDate(),
         type: 'project',
         color: '#1890ff',
-        open: true,
+        open: isAllExpanded,
         onHoldPeriods: projectOnHoldPeriods
       });
 
@@ -317,7 +318,7 @@ const GanttView: React.FC<GanttViewProps> = ({
         end: stageEnd,
         type: 'project',
         color: color,
-        open: true,
+        open: isAllExpanded,
         onHoldPeriods: projectOnHoldPeriods
       });
 
@@ -335,7 +336,7 @@ const GanttView: React.FC<GanttViewProps> = ({
     });
 
     return { ganttTasks: irisTasks, ganttLinks: irisLinks, ganttBaselines: baselines };
-  }, [tasks, project, stageLabels, getStageColor]);
+  }, [tasks, project, stageLabels, getStageColor, isAllExpanded]);
 
   const { ganttTasks, ganttLinks, ganttBaselines } = projectData;
   const config = useMemo(() => ({
@@ -455,7 +456,34 @@ const GanttView: React.FC<GanttViewProps> = ({
             className="gantt-search-input"
           />
         </div>
-
+        <div className="gantt-toolbar-right" style={{ display: 'flex', gap: '8px' }}>
+          <Button
+            size="small"
+            onClick={() => setIsAllExpanded(true)}
+            style={{
+              backgroundColor: isAllExpanded ? '#E23151' : 'transparent',
+              color: isAllExpanded ? 'white' : '#666',
+              borderColor: isAllExpanded ? '#E23151' : '#d9d9d9',
+              fontSize: '11px',
+              fontWeight: 500
+            }}
+          >
+            Expand All
+          </Button>
+          <Button
+            size="small"
+            onClick={() => setIsAllExpanded(false)}
+            style={{
+              backgroundColor: !isAllExpanded ? '#E23151' : 'transparent',
+              color: !isAllExpanded ? 'white' : '#666',
+              borderColor: !isAllExpanded ? '#E23151' : '#d9d9d9',
+              fontSize: '11px',
+              fontWeight: 500
+            }}
+          >
+            Collapse All
+          </Button>
+        </div>
       </div>
 
       <div className="gantt-chart-viewport">
