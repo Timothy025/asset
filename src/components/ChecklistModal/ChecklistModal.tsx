@@ -880,7 +880,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                             onChange={(e) => handleChecklistItemOptionChange(item.id, optionIndex, e.target.value)}
                             placeholder={`Remarks ${optionIndex + 1}`}
                             size="small"
-                            style={{ flex: 1, fontSize: '12px', textAlign: 'right' }}
+                            style={{ flex: 1, fontSize: '12px', textAlign: 'left' }}
                           />
                         )}
 
@@ -1295,7 +1295,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         gap: '6px'
                       }}
                     >
-                      {isChecklistNotApplicable ? 'Mark as applicable' : 'Non Applicable'}
+                      {isChecklistNotApplicable ? 'Mark as applicable' : 'Not Applicable'}
                     </Button>
                   )}
                 </Space>
@@ -1721,7 +1721,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                               letterSpacing: '0.05em'
                             }}
                           >
-                            Non-Applicable Tasks
+                            Not Applicable Tasks
                           </Divider>
                         )}
                         {nonApplicableItems.map(item => renderChecklistItem(item))}

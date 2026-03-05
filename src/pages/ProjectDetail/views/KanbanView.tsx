@@ -1243,7 +1243,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     onTaskMove(task.id, task.stage, 'unassigned');
     setNotApplicableTaskIds((prev) => new Set(prev).add(task.id));
     onTaskUpdate(task.id, { completed: false });
-    message.success('Checklist marked as Non Applicable and moved to Unassigned');
+    message.success('Checklist marked as Not Applicable and moved to Unassigned');
   };
 
   const handleMarkChecklistApplicable = (task: Task) => {

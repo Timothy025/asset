@@ -1024,7 +1024,7 @@ const TemplateBuilderPage: React.FC = () => {
                         placeholder={`Remarks ${optionIndex + 1}`}
                         size="small"
                         bordered={false}
-                        style={{ flex: 1, fontSize: '12px', fontWeight: 500, textAlign: 'right' }}
+                        style={{ flex: 1, fontSize: '12px', fontWeight: 500, textAlign: 'left' }}
                       />
                     )}
                     {(item.options || []).length > 1 && (
@@ -1078,7 +1078,7 @@ const TemplateBuilderPage: React.FC = () => {
                       )}
                     </div>
                     {(item.options || []).length > 1 && (
-                      <div style={{ flex: 1, fontSize: '12px', fontWeight: 500, color: '#666', textAlign: 'right' }}>
+                      <div style={{ flex: 1, fontSize: '12px', fontWeight: 500, color: '#666', textAlign: 'left' }}>
                         {option || `Remarks ${idx + 1}`}
                       </div>
                     )}

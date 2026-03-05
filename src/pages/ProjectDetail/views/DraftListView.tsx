@@ -1317,7 +1317,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                     />
                   </div>
                 </div>
-                <Tooltip title={checklist.isMilestoneChecklist ? "Milestone checklists cannot be set to non-applicable" : (checklist.notApplicable ? "Mark as applicable" : "Mark as non-applicable")}>
+                <Tooltip title={checklist.isMilestoneChecklist ? "Milestone checklists cannot be set to not applicable" : (checklist.notApplicable ? "Mark as applicable" : "Mark as not applicable")}>
                   <Button
                     type="text"
                     icon={<FontAwesomeIcon icon={checklist.notApplicable ? faCircleCheck : faBan} />}
@@ -1569,7 +1569,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                           size="small"
                         />
                       </div>
-                      <div style={{ flex: 1, fontSize: '11px', color: '#666', fontWeight: 500, textAlign: 'right' }}>
+                      <div style={{ flex: 1, fontSize: '11px', color: '#666', fontWeight: 500, textAlign: 'left' }}>
                         {option || `Remarks ${idx + 1}`}
                       </div>
                     </div>
@@ -1609,7 +1609,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                           placeholder="Response"
                         />
                       </div>
-                      <div style={{ flex: 1, fontSize: '11px', color: '#666', fontWeight: 500, textAlign: 'right' }}>
+                      <div style={{ flex: 1, fontSize: '11px', color: '#666', fontWeight: 500, textAlign: 'left' }}>
                         {option || `Remarks ${idx + 1}`}
                       </div>
                     </div>
@@ -1780,7 +1780,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                           size="small"
                         />
                       </div>
-                      <div style={{ flex: 1, fontSize: '11px', color: '#666', fontWeight: 500, textAlign: 'right' }}>
+                      <div style={{ flex: 1, fontSize: '11px', color: '#666', fontWeight: 500, textAlign: 'left' }}>
                         {option || `Remarks ${idx + 1}`}
                       </div>
                     </div>
@@ -1853,7 +1853,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           </Col>
 
           <Col>
-            <Tooltip title={isMilestone ? "Milestone tasks cannot be set to non-applicable" : ((task as any).notApplicable ? "Mark as applicable" : "Mark as non-applicable")}>
+            <Tooltip title={isMilestone ? "Milestone tasks cannot be set to not applicable" : ((task as any).notApplicable ? "Mark as applicable" : "Mark as not applicable")}>
               <Button
                 type="text"
                 icon={<FontAwesomeIcon icon={(task as any).notApplicable ? faCircleCheck : faBan} />}
