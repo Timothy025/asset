@@ -1001,8 +1001,8 @@ const TemplateBuilderPage: React.FC = () => {
             {editMode ? (
               <Space direction="vertical" style={{ width: '100%' }} size={4}>
                 {(item.options || ['']).map((option, optionIndex) => (
-                  <div key={optionIndex} className="task-option-item">
-                    <div style={{ flex: 1 }}>
+                  <div key={optionIndex} className="task-option-item" style={{ display: 'flex', gap: '8px' }}>
+                    <div style={{ flex: 3 }}>
                       {item.dataType === 'text' && (
                         <Input placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
                       )}
@@ -1024,7 +1024,7 @@ const TemplateBuilderPage: React.FC = () => {
                         placeholder={`Remarks ${optionIndex + 1}`}
                         size="small"
                         bordered={false}
-                        style={{ width: 120, fontSize: '12px', fontWeight: 500, textAlign: 'right' }}
+                        style={{ flex: 1, fontSize: '12px', fontWeight: 500, textAlign: 'right' }}
                       />
                     )}
                     {(item.options || []).length > 1 && (
@@ -1066,7 +1066,7 @@ const TemplateBuilderPage: React.FC = () => {
                     gap: '8px',
                     marginBottom: idx < (item.options || ['']).length - 1 ? '12px' : 0
                   }}>
-                    <div style={{ flex: 1 }}>
+                    <div style={{ flex: 3 }}>
                       {item.dataType === 'text' && (
                         <Input placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
                       )}
@@ -1078,7 +1078,7 @@ const TemplateBuilderPage: React.FC = () => {
                       )}
                     </div>
                     {(item.options || []).length > 1 && (
-                      <div style={{ fontSize: '12px', fontWeight: 500, color: '#666', minWidth: '80px', textAlign: 'right' }}>
+                      <div style={{ flex: 1, fontSize: '12px', fontWeight: 500, color: '#666', textAlign: 'right' }}>
                         {option || `Remarks ${idx + 1}`}
                       </div>
                     )}

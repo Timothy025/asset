@@ -1555,7 +1555,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 {task.options.map((option, idx) => (
                   <Col key={idx} flex={1}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <div style={{ flex: 1 }}>
+                      <div style={{ flex: 3 }}>
                         <InputNumber
                           style={{ width: '100%', background: '#f5f5f5', borderRadius: 4 }}
                           value={Array.isArray(task.value) ? task.value[idx] : (idx === 0 ? task.value : undefined)}
@@ -1569,7 +1569,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                           size="small"
                         />
                       </div>
-                      <div style={{ fontSize: '11px', color: '#666', fontWeight: 500, minWidth: '80px', textAlign: 'right' }}>
+                      <div style={{ flex: 1, fontSize: '11px', color: '#666', fontWeight: 500, textAlign: 'right' }}>
                         {option || `Remarks ${idx + 1}`}
                       </div>
                     </div>
@@ -1595,7 +1595,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 {task.options.map((option, idx) => (
                   <Col key={idx} flex={1}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <div style={{ flex: 1 }}>
+                      <div style={{ flex: 3 }}>
                         <DatePicker
                           style={{ width: '100%', background: '#f5f5f5', borderRadius: 4 }}
                           value={Array.isArray(task.value) && task.value[idx] ? dayjs(task.value[idx]) : (!Array.isArray(task.value) && task.value ? dayjs(task.value) : null)}
@@ -1609,7 +1609,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                           placeholder="Response"
                         />
                       </div>
-                      <div style={{ fontSize: '11px', color: '#666', fontWeight: 500, minWidth: '80px', textAlign: 'right' }}>
+                      <div style={{ flex: 1, fontSize: '11px', color: '#666', fontWeight: 500, textAlign: 'right' }}>
                         {option || `Remarks ${idx + 1}`}
                       </div>
                     </div>
@@ -1766,7 +1766,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 {task.options.map((option, idx) => (
                   <Col key={idx} flex={1}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <div style={{ flex: 1 }}>
+                      <div style={{ flex: 3 }}>
                         <Input
                           value={Array.isArray(task.value) ? task.value[idx] : (idx === 0 ? task.value : '')}
                           onChange={(e) => {
@@ -1780,7 +1780,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                           size="small"
                         />
                       </div>
-                      <div style={{ fontSize: '11px', color: '#666', fontWeight: 500, minWidth: '80px', textAlign: 'right' }}>
+                      <div style={{ flex: 1, fontSize: '11px', color: '#666', fontWeight: 500, textAlign: 'right' }}>
                         {option || `Remarks ${idx + 1}`}
                       </div>
                     </div>

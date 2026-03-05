@@ -830,7 +830,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           gap: '8px'
                         }}
                       >
-                        <div style={{ flex: 1 }}>
+                        <div style={{ flex: 3 }}>
                           {type === 'string' && (
                             <Input
                               placeholder={placeholder || 'Response'}
@@ -880,7 +880,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                             onChange={(e) => handleChecklistItemOptionChange(item.id, optionIndex, e.target.value)}
                             placeholder={`Remarks ${optionIndex + 1}`}
                             size="small"
-                            style={{ width: 150, fontSize: '12px', textAlign: 'right' }}
+                            style={{ flex: 1, fontSize: '12px', textAlign: 'right' }}
                           />
                         )}
 
