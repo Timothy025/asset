@@ -100,6 +100,12 @@ const PARTNER_LIST_OPTIONS = [
   'SELEKTRA', 'LANDLORD'
 ];
 
+const dsoContacts = [
+  { id: '1', name: 'Christian Wagner', phone: '+43 664 1234567', email: 'c.wagner@wienernetze.at' },
+  { id: '2', name: 'Thomas Müller', phone: '+43 676 9876543', email: 't.mueller@evn.at' },
+  { id: '3', name: 'Stefan Leitner', phone: '+43 650 5551111', email: 's.leitner@netznoe.at' }
+];
+
 interface DsoValidationErrors {
   connectionOwnership?: string;
   voltageType?: string;
@@ -685,6 +691,9 @@ const ProjectDetail: React.FC = () => {
     voltageType: 'Low Voltage',
     requiredPower: 0,
     locationPower: 0,
+    dsoContactName: dsoContacts[0].name,
+    dsoContactPhone: dsoContacts[0].phone,
+    dsoContactEmail: dsoContacts[0].email,
     // Other Details fields
     baseInformation: '',
     landlord: '',
@@ -1857,6 +1866,40 @@ const ProjectDetail: React.FC = () => {
   };
 
   const handleFieldChange = (field: string, value: any) => {
+    if (field === 'dsoContactName') {
+      const contact = dsoContacts.find(c => c.name === value);
+      if (contact) {
+        setEditableData(prev => ({
+          ...prev,
+          dsoContactName: contact.name,
+          dsoContactPhone: contact.phone,
+          dsoContactEmail: contact.email
+        }));
+        return;
+      }
+    } else if (field === 'dsoContactPhone') {
+      const contact = dsoContacts.find(c => c.phone === value);
+      if (contact) {
+        setEditableData(prev => ({
+          ...prev,
+          dsoContactName: contact.name,
+          dsoContactPhone: contact.phone,
+          dsoContactEmail: contact.email
+        }));
+        return;
+      }
+    } else if (field === 'dsoContactEmail') {
+      const contact = dsoContacts.find(c => c.email === value);
+      if (contact) {
+        setEditableData(prev => ({
+          ...prev,
+          dsoContactName: contact.name,
+          dsoContactPhone: contact.phone,
+          dsoContactEmail: contact.email
+        }));
+        return;
+      }
+    }
     setEditableData(prev => ({
       ...prev,
       [field]: value
@@ -3598,7 +3641,7 @@ const ProjectDetail: React.FC = () => {
                 </div>
 
                 <div style={{ padding: '0 12px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '20px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '12px', marginBottom: '20px' }}>
 
                     {/* DSO Name & Application Number */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -3619,6 +3662,61 @@ const ProjectDetail: React.FC = () => {
                         <Input value={editableData.dsoApplicationNumber} onChange={e => handleFieldChange('dsoApplicationNumber', e.target.value)} size="small" style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }} />
                       ) : (
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoApplicationNumber || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* DSO Contact Person Fields */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Contact Person</span>
+                      {editingSections.partnerDetails ? (
+                        <Select
+                          value={editableData.dsoContactName}
+                          onChange={val => handleFieldChange('dsoContactName', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {dsoContacts.map(contact => (
+                            <Option key={contact.id} value={contact.name}>{contact.name}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoContactName || '-'}</span>
+                      )}
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Phone Number</span>
+                      {editingSections.partnerDetails ? (
+                        <Select
+                          value={editableData.dsoContactPhone}
+                          onChange={val => handleFieldChange('dsoContactPhone', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {dsoContacts.map(contact => (
+                            <Option key={`phone-${contact.id}`} value={contact.phone}>{contact.phone}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoContactPhone || '-'}</span>
+                      )}
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Email Address</span>
+                      {editingSections.partnerDetails ? (
+                        <Select
+                          value={editableData.dsoContactEmail}
+                          onChange={val => handleFieldChange('dsoContactEmail', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {dsoContacts.map(contact => (
+                            <Option key={`email-${contact.id}`} value={contact.email}>{contact.email}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoContactEmail || '-'}</span>
                       )}
                     </div>
 

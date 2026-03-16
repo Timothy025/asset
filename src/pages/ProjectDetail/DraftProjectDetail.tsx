@@ -42,6 +42,12 @@ import dayjs from 'dayjs';
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
 
+const dsoContacts = [
+  { id: '1', name: 'Christian Wagner', phone: '+43 664 1234567', email: 'c.wagner@wienernetze.at' },
+  { id: '2', name: 'Thomas Müller', phone: '+43 676 9876543', email: 't.mueller@evn.at' },
+  { id: '3', name: 'Stefan Leitner', phone: '+43 650 5551111', email: 's.leitner@netznoe.at' }
+];
+
 const DraftProjectDetail: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
@@ -123,7 +129,12 @@ const DraftProjectDetail: React.FC = () => {
     name: project.name,
     description: project.description,
     manager: project.manager,
-    budget: project.budget
+    budget: project.budget,
+    dsoName: 'Wiener Netze',
+    dsoApplicationNumber: 'DSO-2024-001',
+    dsoContactName: dsoContacts[0].name,
+    dsoContactPhone: dsoContacts[0].phone,
+    dsoContactEmail: dsoContacts[0].email,
   });
   const [filters, setFilters] = useState<FilterState>({
     keyword: '',
@@ -562,6 +573,40 @@ const DraftProjectDetail: React.FC = () => {
   };
 
   const handleFieldChange = (field: string, value: string | string[]) => {
+    if (field === 'dsoContactName') {
+      const contact = dsoContacts.find(c => c.name === value);
+      if (contact) {
+        setEditableData(prev => ({
+          ...prev,
+          dsoContactName: contact.name,
+          dsoContactPhone: contact.phone,
+          dsoContactEmail: contact.email
+        }));
+        return;
+      }
+    } else if (field === 'dsoContactPhone') {
+      const contact = dsoContacts.find(c => c.phone === value);
+      if (contact) {
+        setEditableData(prev => ({
+          ...prev,
+          dsoContactName: contact.name,
+          dsoContactPhone: contact.phone,
+          dsoContactEmail: contact.email
+        }));
+        return;
+      }
+    } else if (field === 'dsoContactEmail') {
+      const contact = dsoContacts.find(c => c.email === value);
+      if (contact) {
+        setEditableData(prev => ({
+          ...prev,
+          dsoContactName: contact.name,
+          dsoContactPhone: contact.phone,
+          dsoContactEmail: contact.email
+        }));
+        return;
+      }
+    }
     setEditableData(prev => ({
       ...prev,
       [field]: value

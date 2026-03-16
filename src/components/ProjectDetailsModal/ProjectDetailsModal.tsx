@@ -9,7 +9,9 @@ import {
     Space,
     Input,
     Select,
-    message
+    message,
+    DatePicker,
+    Upload
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -17,13 +19,21 @@ import {
     faXmark,
     faImage,
     faPlus,
-    faEdit
+    faEdit,
+    faUpload
 } from '@fortawesome/free-solid-svg-icons';
+import dayjs from 'dayjs';
 import AttachmentGallery from '../AttachmentGallery';
 import ProjectDetailChargerTable from '../ChargerDetailsTable/ProjectDetailChargerTable';
 
-const { Title, Text } = Typography;
 const { Option } = Select;
+const { Title, Text } = Typography;
+
+const dsoContacts = [
+    { id: '1', name: 'Christian Wagner', phone: '+43 664 1234567', email: 'c.wagner@wienernetze.at' },
+    { id: '2', name: 'Thomas Müller', phone: '+43 676 9876543', email: 't.mueller@evn.at' },
+    { id: '3', name: 'Stefan Leitner', phone: '+43 650 5551111', email: 's.leitner@netznoe.at' }
+];
 
 interface ProjectDetailsModalProps {
     visible: boolean;
@@ -74,6 +84,25 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         signatureDate: project?.signatureDate || '',
         dsoApplicationNumber: 'DSO-2024-001',
         dsoName: 'Wiener Netze',
+        dsoContactName: dsoContacts[0].name,
+        dsoContactPhone: dsoContacts[0].phone,
+        dsoContactEmail: dsoContacts[0].email,
+        dsoDataRichiestaDiAllaccio: '',
+        dsoRichiestaAllaccio: [] as any[],
+        dsoSpecificaTecnica: [] as any[],
+        dsoPreventivo: [] as any[],
+        dsoIstanzaUrbanistica: [] as any[],
+        dsoQuietanzaPagamento: [] as any[],
+        dsoCdr: '',
+        dsoScadenzaPreventivo: '',
+        dsoRichiestaConnessione: [] as any[],
+        dsoRichiestaConnessioneData: '',
+        dsoPreventivoRicevuto: [] as any[],
+        dsoPreventivoRicevutoData: '',
+        dsoPreventivoAccettato: [] as any[],
+        dsoPreventivoAccettatoData: '',
+        dsoPodPosatoData: '',
+        dsoPodAttivoData: '',
         spares: [],
         municipalityName: project?.municipality || 'Vienna'
     });
@@ -95,6 +124,17 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         setEditableData(prev => ({ ...prev, [field]: value }));
     };
 
+    const handleDsoContactChange = (field: 'name' | 'phone' | 'email', value: string) => {
+        const contact = dsoContacts.find(c => c[field] === value);
+        if (contact) {
+            setEditableData(prev => ({
+                ...prev,
+                dsoContactName: contact.name,
+                dsoContactPhone: contact.phone,
+                dsoContactEmail: contact.email
+            }));
+        }
+    };
 
     if (!project) return null;
 
@@ -183,10 +223,10 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                             )}
                         </div>
                         <Row gutter={[24, 20]}>
-                            <Col span={8}>
+                            <Col span={24}>
                                 <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 4, fontWeight: 500 }}>DSO NAME</Text>
                                 {editingSections.dsoDetails ? (
-                                    <Select size="small" style={{ width: '100%' }} value={editableData.dsoName} onChange={val => handleFieldChange('dsoName', val)}>
+                                    <Select size="small" style={{ width: '100%', maxWidth: '300px' }} value={editableData.dsoName} onChange={val => handleFieldChange('dsoName', val)}>
                                         <Option value="Wiener Netze">Wiener Netze</Option>
                                         <Option value="EVN">EVN</Option>
                                     </Select>
@@ -194,11 +234,94 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                                     <Text style={{ fontSize: 13, color: '#262626' }}>{editableData.dsoName}</Text>
                                 )}
                             </Col>
-                            <Col span={12}>
+                            <Col span={6}>
                                 <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 4, fontWeight: 500 }}>APPLICATION NUMBER</Text>
                                 <Text style={{ fontSize: 13, color: '#262626' }}>{editableData.dsoApplicationNumber}</Text>
                             </Col>
+                            <Col span={6}>
+                                <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 4, fontWeight: 500 }}>CONTACT PERSON</Text>
+                                {editingSections.dsoDetails ? (
+                                    <Select size="small" style={{ width: '100%' }} value={editableData.dsoContactName} onChange={val => handleDsoContactChange('name', val)}>
+                                        {dsoContacts.map(contact => (
+                                            <Option key={`name-${contact.id}`} value={contact.name}>{contact.name}</Option>
+                                        ))}
+                                    </Select>
+                                ) : (
+                                    <Text style={{ fontSize: 13, color: '#262626' }}>{editableData.dsoContactName}</Text>
+                                )}
+                            </Col>
+                            <Col span={6}>
+                                <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 4, fontWeight: 500 }}>PHONE NUMBER</Text>
+                                {editingSections.dsoDetails ? (
+                                    <Select size="small" style={{ width: '100%' }} value={editableData.dsoContactPhone} onChange={val => handleDsoContactChange('phone', val)}>
+                                        {dsoContacts.map(contact => (
+                                            <Option key={`phone-${contact.id}`} value={contact.phone}>{contact.phone}</Option>
+                                        ))}
+                                    </Select>
+                                ) : (
+                                    <Text style={{ fontSize: 13, color: '#262626' }}>{editableData.dsoContactPhone}</Text>
+                                )}
+                            </Col>
+                            <Col span={6}>
+                                <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 4, fontWeight: 500 }}>EMAIL ADDRESS</Text>
+                                {editingSections.dsoDetails ? (
+                                    <Select size="small" style={{ width: '100%' }} value={editableData.dsoContactEmail} onChange={val => handleDsoContactChange('email', val)}>
+                                        {dsoContacts.map(contact => (
+                                            <Option key={`email-${contact.id}`} value={contact.email}>{contact.email}</Option>
+                                        ))}
+                                    </Select>
+                                ) : (
+                                    <Text style={{ fontSize: 13, color: '#262626' }}>{editableData.dsoContactEmail}</Text>
+                                )}
+                            </Col>
                         </Row>
+
+                        <div style={{ borderTop: '1px solid #f0f0f0', margin: '20px 0', paddingTop: '16px' }}>
+                            <Text strong style={{ fontSize: 11, color: '#8c8c8c', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 16 }}>Technical Parameters</Text>
+                            <Row gutter={[24, 20]}>
+                                {[
+                                    { label: 'DATA RICHIESTA DI ALLACCIO', key: 'dsoDataRichiestaDiAllaccio', type: 'date' },
+                                    { label: 'RICHIESTA ALLACCIO', key: 'dsoRichiestaAllaccio', type: 'upload' },
+                                    { label: 'SPECIFICA TECNICA', key: 'dsoSpecificaTecnica', type: 'upload' },
+                                    { label: 'PREVENTIVO', key: 'dsoPreventivo', type: 'upload' },
+                                    { label: 'ISTANZA URBANISTICA', key: 'dsoIstanzaUrbanistica', type: 'upload' },
+                                    { label: 'QUIETANZA PAGAMENTO', key: 'dsoQuietanzaPagamento', type: 'upload' },
+                                    { label: 'CDR', key: 'dsoCdr', type: 'text' },
+                                    { label: 'SCADENZA PREVENTIVO', key: 'dsoScadenzaPreventivo', type: 'date' },
+                                    { label: 'RICHIESTA CONNESSIONE', key: 'dsoRichiestaConnessione', type: 'upload' },
+                                    { label: 'RICHIESTA CONNESSIONE DATA', key: 'dsoRichiestaConnessioneData', type: 'date' },
+                                    { label: 'PREVENTIVO RICEVUTO', key: 'dsoPreventivoRicevuto', type: 'upload' },
+                                    { label: 'PREVENTIVO RICEVUTO DATA', key: 'dsoPreventivoRicevutoData', type: 'date' },
+                                    { label: 'PREVENTIVO ACCETTATO', key: 'dsoPreventivoAccettato', type: 'upload' },
+                                    { label: 'PREVENTIVO ACCETTATO DATA', key: 'dsoPreventivoAccettatoData', type: 'date' },
+                                    { label: 'POD POSATO DATA', key: 'dsoPodPosatoData', type: 'date' },
+                                    { label: 'POD ATTIVO DATA', key: 'dsoPodAttivoData', type: 'date' }
+                                ].map(field => (
+                                    <Col span={6} key={field.key}>
+                                        <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 4, fontWeight: 500 }}>{field.label}</Text>
+                                        {editingSections.dsoDetails ? (
+                                            field.type === 'date' ? (
+                                                <DatePicker size="small" style={{ width: '100%' }} value={editableData[field.key as keyof typeof editableData] ? dayjs(editableData[field.key as keyof typeof editableData] as string) : null} onChange={(_, dateStr) => handleFieldChange(field.key, dateStr)} />
+                                            ) : field.type === 'upload' ? (
+                                                <Upload fileList={editableData[field.key as keyof typeof editableData] as any[]} onChange={({ fileList }) => handleFieldChange(field.key, fileList)} beforeUpload={() => false}>
+                                                    <Button size="small" icon={<FontAwesomeIcon icon={faUpload} />}>Upload</Button>
+                                                </Upload>
+                                            ) : (
+                                                <Input size="small" value={editableData[field.key as keyof typeof editableData] as string} onChange={e => handleFieldChange(field.key, e.target.value)} />
+                                            )
+                                        ) : (
+                                            field.type === 'upload' ? (
+                                                <Text style={{ fontSize: 13, color: (editableData[field.key as keyof typeof editableData] as any[]).length > 0 ? '#1890ff' : '#bfbfbf' }}>
+                                                    {(editableData[field.key as keyof typeof editableData] as any[]).length > 0 ? `${(editableData[field.key as keyof typeof editableData] as any[]).length} file(s)` : '-'}
+                                                </Text>
+                                            ) : (
+                                                <Text style={{ fontSize: 13, color: '#262626' }}>{(editableData[field.key as keyof typeof editableData] as string) || '-'}</Text>
+                                            )
+                                        )}
+                                    </Col>
+                                ))}
+                            </Row>
+                        </div>
                     </div>
 
                     {/* Spares Details */}
