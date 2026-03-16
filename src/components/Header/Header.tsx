@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Layout, Avatar, Space, Badge, Typography, Input, Popover, List } from 'antd';
-import { faBell, faSearch, faTimes, faBolt, faFileContract, faCalendarAlt, faKey } from '@fortawesome/free-solid-svg-icons';
+import { Layout, Avatar, Space, Badge, Typography, Input, Popover, List, Button } from 'antd';
+import { faBell, faSearch, faTimes, faBolt, faFileContract, faCalendarAlt, faKey, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import logo from '../../assets/logo.svg';
 import './Header.css';
@@ -70,14 +70,14 @@ const Header: React.FC<HeaderProps> = ({
     const navigate = useNavigate();
     const [popoverOpen, setPopoverOpen] = useState(false);
 
-    const alertsData = [
+    const initialAlertsData = [
         {
             category: "Charger Demand",
             icon: faBolt,
             color: "#faad14", // warning/orange
             items: [
-                { id: 1, text: "High demand in Downtown Project", time: "2h ago", path: "/installation" },
-                { id: 2, text: "Low supply in Northside", time: "5h ago", path: "/installation" }
+                { id: 1, text: "High demand in Downtown Project", time: "2h ago", path: "/installation", isRead: false },
+                { id: 2, text: "Low supply in Northside", time: "5h ago", path: "/installation", isRead: false }
             ]
         },
         {
@@ -85,7 +85,7 @@ const Header: React.FC<HeaderProps> = ({
             icon: faFileContract,
             color: "#ff4d4f", // error/red
             items: [
-                { id: 3, text: "Charger #12345 warranty expires in 5 days", time: "1d ago", path: "/charging-stations/12345" }
+                { id: 3, text: "Charger #12345 warranty expires in 5 days", time: "1d ago", path: "/charging-stations/12345", isRead: false }
             ]
         },
         {
@@ -93,7 +93,7 @@ const Header: React.FC<HeaderProps> = ({
             icon: faCalendarAlt,
             color: "#1890ff", // info/blue
             items: [
-                { id: 4, text: "Project Alpha DSO: 15 days remaining", time: "2d ago", path: "/installation" }
+                { id: 4, text: "Project Alpha DSO: 15 days remaining", time: "2d ago", path: "/installation", isRead: false }
             ]
         },
         {
@@ -101,13 +101,32 @@ const Header: React.FC<HeaderProps> = ({
             icon: faKey,
             color: "#52c41a", // success/green
             items: [
-                { id: 5, text: "Site 45 key installation due tomorrow", time: "3d ago", path: "/installation" },
-                { id: 6, text: "Site 12 master key renewal required", time: "4d ago", path: "/installation" }
+                { id: 5, text: "Site 45 key installation due tomorrow", time: "3d ago", path: "/installation", isRead: false },
+                { id: 6, text: "Site 12 master key renewal required", time: "4d ago", path: "/installation", isRead: false }
             ]
         }
     ];
 
-    const totalAlerts = alertsData.reduce((acc, cat) => acc + cat.items.length, 0);
+    const [alertsData, setAlertsData] = useState(initialAlertsData);
+
+    const markAllAsRead = () => {
+        const markedData = alertsData.map(cat => ({
+            ...cat,
+            items: cat.items.map(item => ({ ...item, isRead: true }))
+        }));
+        setAlertsData(markedData);
+    };
+
+    const markAsRead = (e: React.MouseEvent, id: number) => {
+        e.stopPropagation();
+        const markedData = alertsData.map(cat => ({
+            ...cat,
+            items: cat.items.map(item => item.id === id ? { ...item, isRead: true } : item)
+        }));
+        setAlertsData(markedData);
+    };
+
+    const totalAlerts = alertsData.reduce((acc, cat) => acc + cat.items.filter(item => !item.isRead).length, 0);
 
     const handleItemClick = (path: string) => {
         navigate(path);
@@ -127,12 +146,29 @@ const Header: React.FC<HeaderProps> = ({
                         dataSource={section.items}
                         renderItem={item => (
                             <List.Item
-                                style={{ padding: '8px 12px', borderBottom: '1px solid #f0f0f0', cursor: 'pointer' }}
+                                style={{
+                                    padding: '8px 12px',
+                                    borderBottom: '1px solid #f0f0f0',
+                                    cursor: 'pointer',
+                                    backgroundColor: item.isRead ? 'transparent' : '#f0f7ff',
+                                }}
                                 onClick={() => handleItemClick(item.path)}
                                 className="alert-item"
                             >
                                 <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
-                                    <Text style={{ fontSize: 13, lineHeight: 1.4, marginBottom: 2 }}>{item.text}</Text>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                        <Text style={{ fontSize: 13, lineHeight: 1.4, marginBottom: 2, fontWeight: item.isRead ? 'normal' : 500 }}>{item.text}</Text>
+                                        {!item.isRead && (
+                                            <div
+                                                onClick={(e) => markAsRead(e, item.id)}
+                                                style={{ marginLeft: 8, padding: '2px 4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                                                title="Mark as read"
+                                            >
+                                                <div style={{ minWidth: 8, height: 8, borderRadius: '50%', backgroundColor: '#1890ff', marginRight: 8 }} />
+                                                <FontAwesomeIcon icon={faCheck} style={{ fontSize: '12px', color: '#1890ff' }} />
+                                            </div>
+                                        )}
+                                    </div>
                                     <Text type="secondary" style={{ fontSize: 11 }}>{item.time}</Text>
                                 </div>
                             </List.Item>
@@ -197,7 +233,14 @@ const Header: React.FC<HeaderProps> = ({
                         title={
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 4 }}>
                                 <Text strong style={{ fontSize: '15px' }}>Notifications</Text>
-                                <Badge count={totalAlerts} style={{ backgroundColor: '#ff4d4f' }} />
+                                <Space size={12}>
+                                    {totalAlerts > 0 && (
+                                        <Button type="link" size="small" onClick={markAllAsRead} style={{ fontSize: '12px', padding: 0 }}>
+                                            Mark all as read
+                                        </Button>
+                                    )}
+                                    <Badge count={totalAlerts} style={{ backgroundColor: '#ff4d4f' }} />
+                                </Space>
                             </div>
                         }
                         trigger="click"

@@ -104,7 +104,7 @@ interface CustomField {
   options?: string[] // For select, checkbox, radio
   mandatory?: boolean
   category: 'charging-stations' | 'project-details'
-  partnerType?: string
+  partnerType?: string | string[]
   sectionName?: string
   optionSource?: CustomFieldOptionSource
 }
@@ -173,7 +173,8 @@ const resolveProjectDetailSectionName = (field: CustomField): string => {
   const explicitSection = field.sectionName?.trim()
   if (explicitSection) return getNormalizedProjectDetailSectionName(explicitSection)
 
-  if ((field.partnerType || '').trim().toLowerCase() === 'dso') {
+  const partnerTypes = Array.isArray(field.partnerType) ? field.partnerType : [field.partnerType || '']
+  if (partnerTypes.some(pt => (pt || '').trim().toLowerCase() === 'dso')) {
     return 'DSO'
   }
 
@@ -2825,7 +2826,7 @@ const MasterDataPage: React.FC = () => {
     setProjectDetailsActiveKeys([])
   }
 
-  const getLinkedOptionValues = (source: CustomFieldOptionSource | undefined, selectedPartnerType?: string): string[] => {
+  const getLinkedOptionValues = (source: CustomFieldOptionSource | undefined, selectedPartnerType?: string | string[]): string[] => {
     if (!source || source === 'manual') return []
 
     if (source === 'spares-list') {
@@ -2839,10 +2840,16 @@ const MasterDataPage: React.FC = () => {
     }
 
     if (source === 'partner-list') {
-      const normalizedPartnerType = (selectedPartnerType || '').trim().toLowerCase()
-      if (!normalizedPartnerType) return []
+      if (!selectedPartnerType || selectedPartnerType.length === 0) return []
 
-      return STATIC_PARTNER_OPTIONS_BY_TYPE[normalizedPartnerType] || []
+      const partnerTypes = Array.isArray(selectedPartnerType) ? selectedPartnerType : [selectedPartnerType]
+
+      const options = partnerTypes.flatMap(pt => {
+        const normalizedPartnerType = (pt || '').trim().toLowerCase()
+        return STATIC_PARTNER_OPTIONS_BY_TYPE[normalizedPartnerType] || []
+      })
+
+      return Array.from(new Set(options))
     }
 
     return []
@@ -5341,6 +5348,7 @@ const MasterDataPage: React.FC = () => {
                             rules={[{ required: true, message: 'Please select partner type' }]}
                           >
                             <Select
+                              mode={datatype === 'multiselect' ? 'multiple' : undefined}
                               placeholder="Select partner type"
                               options={normalizedPartnerTypes.map((partnerType) => ({ label: partnerType.name, value: partnerType.name }))}
                               allowClear

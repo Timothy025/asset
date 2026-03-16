@@ -29,7 +29,7 @@ import {
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip, faUpload } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip, faUpload, faPhone, faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import { ClockCircleOutlined, FlagFilled, PlusOutlined, MenuOutlined, InboxOutlined, PlayCircleOutlined, ArrowUpOutlined, ReloadOutlined, DownOutlined, UploadOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
@@ -2268,7 +2268,7 @@ const ProjectDetail: React.FC = () => {
                     }}
                   />
                 </Tooltip>
-                <Tooltip title="View Location">
+                <Tooltip title="Station Details">
                   <Button
                     type="text"
                     icon={<FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '16px' }} />}
@@ -6868,26 +6868,174 @@ const ProjectDetail: React.FC = () => {
 
       {/* Map Modal with Google Street View */}
       <Modal
-        title="Project Location - Street View"
+        title={null}
         open={isMapModalVisible}
         onCancel={() => setIsMapModalVisible(false)}
         footer={null}
         width={1000}
         centered={true}
         destroyOnClose={true}
+        bodyStyle={{ padding: 0 }}
       >
-        <div style={{ height: '600px', width: '100%' }}>
-          <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2659.1234567890123!2d16.3738!3d48.2082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476d079e5136ca9f%3A0xfdc2e58a51a25b46!2sVienna%2C%20Austria!5e0!3m2!1sen!2sus!4v1234567890123"
-            width="100%"
-            height="100%"
-            style={{ border: 0, borderRadius: '8px' }}
-            title="Project Location Map"
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
+        {(() => {
+          // Mock data matching the Charging Station Detail UI
+          const stationDetailsData = {
+            contactPerson: 'John Smith',
+            phone: '+1 (555) 123-4567',
+            email: 'john.smith@company.com',
+            totalChargers: 9,
+            siteCapacity: '12',
+            operationalSince: '2024-01-01',
+            createdOn: '2023-12-15',
+            businessUnit: 'North America Operations',
+            codiceOperation: 'OP-12345',
+            landlordType: 'Company',
+            pnrr: 'PNRR-2024-001',
+            landlord: 'ABC Properties Ltd',
+            contattoLandlord: '+1 (555) 987-6543',
+            mailLandlord: 'contact@abcproperties.com',
+            address: '123 Main Street, Downtown Area, City, State 12345',
+            landmark: 'Near Central Park',
+            hierarchyLevel: 'India > South > Tamil Nadu > Coimbatore'
+          };
+
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              {/* Modal header styling to match requested UI look */}
+              <div style={{ padding: '16px 20px', borderBottom: '1px solid #f0f0f0' }}>
+                <Text strong style={{ fontSize: '18px' }}>Station Details</Text>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'stretch' }}>
+                <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
+                  {/* Contact Information Section */}
+                  <div style={{ paddingTop: '0px' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Contact Information
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Contact Person:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.contactPerson}</span>
+                      </div>
+                      <div style={{ color: '#262626' }}>
+                        <Space size={4}>
+                          <FontAwesomeIcon icon={faPhone} style={{ fontSize: '11px', color: '#666' }} />
+                          <span>{stationDetailsData.phone}</span>
+                        </Space>
+                      </div>
+                      <div style={{ color: '#262626' }}>
+                        <Space size={4}>
+                          <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '11px', color: '#666' }} />
+                          <span>{stationDetailsData.email}</span>
+                        </Space>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Station Information Section */}
+                  <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Station Information
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Total Chargers:</span>
+                        <span style={{ marginLeft: '4px', fontWeight: 500, color: '#262626' }}>{stationDetailsData.totalChargers}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Site Capacity:</span>
+                        <span style={{ marginLeft: '4px', fontWeight: 500, color: '#262626' }}>{stationDetailsData.siteCapacity}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Operational Since:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetailsData.operationalSince).format('D MMM YYYY')}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Created On:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetailsData.createdOn).format('D MMM YYYY')}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Business Unit:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.businessUnit}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Other Details Section */}
+                  <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Other Details
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Codice Operation:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.codiceOperation}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Landlord Type:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.landlordType}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>PNRR:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.pnrr}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Landlord:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.landlord}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Contatto Landlord:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.contattoLandlord}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Mail Landlord:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.mailLandlord}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right side Map */}
+                <div style={{ width: '380px', backgroundColor: '#f5f5f5', borderLeft: '1px solid #f0f0f0', display: 'flex', flexDirection: 'column' }}>
+                  <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2659.1234567890123!2d16.3738!3d48.2082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476d079e5136ca9f%3A0xfdc2e58a51a25b46!2sVienna%2C%20Austria!5e0!3m2!1sen%2sus!4v1234567890123"
+                    width="100%"
+                    height="250px"
+                    style={{ border: 0 }}
+                    title="Project Location Map"
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                  <div style={{ padding: '12px 20px', flex: 1, borderTop: '1px solid #e8e8e8' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Location Details
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px' }}>
+                      <div style={{ color: '#262626' }}>
+                        <Space size={4} align="center">
+                          <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '11px', color: '#666' }} />
+                          <span>{stationDetailsData.address}</span>
+                        </Space>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', fontSize: '12px', marginTop: '4px' }}>
+                        <div style={{ color: '#262626', display: 'flex', alignItems: 'center' }}>
+                          <span style={{ color: '#8c8c8c' }}>Landmark:</span>
+                          <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.landmark}</span>
+                        </div>
+                        <div style={{ color: '#262626', display: 'flex', alignItems: 'center' }}>
+                          <span style={{ color: '#8c8c8c' }}>Hierarchy Level:</span>
+                          <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.hierarchyLevel}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </Modal>
 
       {/* Rebaseline Modal with List View */}
