@@ -72,37 +72,37 @@ const Header: React.FC<HeaderProps> = ({
 
     const initialAlertsData = [
         {
-            category: "Charger Demand",
+            category: "Projects",
             icon: faBolt,
             color: "#faad14", // warning/orange
             items: [
-                { id: 1, text: "High demand in Downtown Project", time: "2h ago", path: "/installation", isRead: false },
-                { id: 2, text: "Low supply in Northside", time: "5h ago", path: "/installation", isRead: false }
+                { id: 1, text: "High demand: Site 45 Project Created", time: "2h ago", path: "/installation", isRead: false },
+                { id: 2, text: "Baseline generated: Downtown Project Baselined", time: "5h ago", path: "/installation", isRead: false }
             ]
         },
         {
-            category: "Warranty Expiration",
+            category: "Other Alerts",
             icon: faFileContract,
             color: "#ff4d4f", // error/red
             items: [
-                { id: 3, text: "Charger #12345 warranty expires in 5 days", time: "1d ago", path: "/charging-stations/12345", isRead: false }
+                { id: 3, text: "Charger #12345: Warranty Expiration Alert", time: "1d ago", path: "/charging-stations/12345", isRead: false }
             ]
         },
         {
-            category: "DSO Remaining Days",
+            category: "Other Alerts",
             icon: faCalendarAlt,
             color: "#1890ff", // info/blue
             items: [
-                { id: 4, text: "Project Alpha DSO: 15 days remaining", time: "2d ago", path: "/installation", isRead: false }
+                { id: 4, text: "Project Alpha: DSO Days Left Alert (15 days)", time: "2d ago", path: "/installation", isRead: false }
             ]
         },
         {
-            category: "Installation Key Deadlines",
+            category: "Milestones",
             icon: faKey,
             color: "#52c41a", // success/green
             items: [
-                { id: 5, text: "Site 45 key installation due tomorrow", time: "3d ago", path: "/installation", isRead: false },
-                { id: 6, text: "Site 12 master key renewal required", time: "4d ago", path: "/installation", isRead: false }
+                { id: 5, text: "Site 45: Milestone Assigned - Key Installation", time: "3d ago", path: "/installation", isRead: false },
+                { id: 6, text: "Master key renewal: Milestone Completed", time: "4d ago", path: "/installation", isRead: false }
             ]
         }
     ];

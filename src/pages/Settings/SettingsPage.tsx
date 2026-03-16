@@ -108,13 +108,13 @@ const SettingsPage: React.FC = () => {
   const notificationData = [
     // Projects
     { key: '1', module: 'Projects', action: 'Create Project', daysParameter: 'No', notes: 'Alert when a new project is created' },
-    { key: '2', module: 'Projects', action: 'Project Baselined', daysParameter: 'No', notes: 'Trigger when baseline is generated' },
+    { key: '2', module: 'Projects', action: 'Project Baselined', daysParameter: 'No', notes: 'Alert when baseline is generated' },
     { key: '3', module: 'Projects', action: 'Charger Requesting', daysParameter: 'No', notes: 'Alert when a charger request is submitted' },
     { key: '4', module: 'Projects', action: 'Project Scheduled Dates Edited', daysParameter: 'No', notes: 'Alert when project scheduled dates are modified' },
     { key: '5', module: 'Projects', action: 'Project Signature Date Added', daysParameter: 'No', notes: 'Alert when a project signature date is added' },
     { key: '6', module: 'Projects', action: 'Project Signature Date Edited', daysParameter: 'No', notes: 'Alert when a project signature date is modified' },
     { key: '7', module: 'Projects', action: 'Project Deleted', daysParameter: 'No', notes: 'Alert when project is deleted' },
-    { key: '8', module: 'Projects', action: 'Project Archived', daysParameter: 'No', notes: 'Trigger when project is archived' },
+    { key: '8', module: 'Projects', action: 'Project Archived', daysParameter: 'No', notes: 'Alert when project is archived' },
     { key: '9', module: 'Projects', action: 'Project Taken Live', daysParameter: 'No', notes: 'Alert when project status moves to Live' },
     { key: '10', module: 'Projects', action: 'Project Completed', daysParameter: 'Yes', notes: 'Days offset relative to project completion date' },
     { key: '11', module: 'Projects', action: 'FC Added', daysParameter: 'No', notes: 'Alert when a Forecast entry is added' },
