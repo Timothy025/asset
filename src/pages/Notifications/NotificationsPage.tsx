@@ -36,8 +36,7 @@ import {
 } from '../../data/notificationCatalog';
 import {
   formatNotificationTime,
-  useNotificationInbox,
-  type NotificationTone
+  useNotificationInbox
 } from '../../hooks/useNotificationInbox';
 import { colors } from '../../styles/theme';
 import './NotificationsPage.css';
@@ -99,7 +98,6 @@ const NotificationsPage: React.FC = () => {
   const [searchValue, setSearchValue] = useState('');
   const [selectedModule, setSelectedModule] = useState<'all' | NotificationModule>('all');
   const [selectedAction, setSelectedAction] = useState<'all' | NotificationAction>('all');
-  const [selectedTone, setSelectedTone] = useState<'all' | NotificationTone>('all');
   const [selectedView, setSelectedView] = useState<InboxView>('all');
   const [dateRange, setDateRange] = useState<NotificationDateRange>(null);
 
@@ -128,8 +126,6 @@ const NotificationsPage: React.FC = () => {
           selectedModule === 'all' || notification.module === selectedModule;
         const matchesAction =
           selectedAction === 'all' || notification.event === selectedAction;
-        const matchesTone =
-          selectedTone === 'all' || notification.tone === selectedTone;
         const matchesView =
           selectedView === 'all' ||
           (selectedView === 'unread' && !notification.isRead) ||
@@ -139,7 +135,7 @@ const NotificationsPage: React.FC = () => {
             ? dayjs(notification.timestamp).isBetween(dateRange[0], dateRange[1], 'day', '[]')
             : true;
 
-        return matchesSearch && matchesModule && matchesAction && matchesTone && matchesView && matchesDate;
+        return matchesSearch && matchesModule && matchesAction && matchesView && matchesDate;
       })
       .sort((left, right) => dayjs(right.timestamp).valueOf() - dayjs(left.timestamp).valueOf());
   }, [
@@ -148,7 +144,6 @@ const NotificationsPage: React.FC = () => {
     searchValue,
     selectedAction,
     selectedModule,
-    selectedTone,
     selectedView
   ]);
 
@@ -156,7 +151,6 @@ const NotificationsPage: React.FC = () => {
     searchValue.trim().length > 0,
     selectedModule !== 'all',
     selectedAction !== 'all',
-    selectedTone !== 'all',
     selectedView !== 'all',
     Boolean(dateRange?.[0] && dateRange?.[1])
   ].filter(Boolean).length;
@@ -165,7 +159,6 @@ const NotificationsPage: React.FC = () => {
     setSearchValue('');
     setSelectedModule('all');
     setSelectedAction('all');
-    setSelectedTone('all');
     setSelectedView('all');
     setDateRange(null);
   };
@@ -184,6 +177,14 @@ const NotificationsPage: React.FC = () => {
         title="Notifications"
         breadcrumbs={[{ title: 'Notifications' }]}
       >
+        <Input
+          allowClear
+          value={searchValue}
+          onChange={(event) => setSearchValue(event.target.value)}
+          prefix={<FontAwesomeIcon icon={faMagnifyingGlass} />}
+          placeholder="Search alerts, references, types or areas"
+          style={{ width: 320 }}
+        />
         <Button
           type="default"
           onClick={markAllAsRead}
@@ -229,15 +230,6 @@ const NotificationsPage: React.FC = () => {
         </div>
 
         <div className="notifications-controls">
-          <Input
-            allowClear
-            value={searchValue}
-            onChange={(event) => setSearchValue(event.target.value)}
-            prefix={<FontAwesomeIcon icon={faMagnifyingGlass} />}
-            placeholder="Search alerts, references, types or areas"
-            className="notifications-search"
-          />
-
           <Select
             value={selectedModule}
             onChange={setSelectedModule}
@@ -263,19 +255,6 @@ const NotificationsPage: React.FC = () => {
                 value: action,
                 label: action
               }))
-            ]}
-          />
-
-          <Select
-            value={selectedTone}
-            onChange={setSelectedTone}
-            className="notifications-select"
-            options={[
-              { value: 'all', label: 'All priorities' },
-              { value: 'critical', label: 'Critical' },
-              { value: 'warning', label: 'Attention' },
-              { value: 'info', label: 'Updates' },
-              { value: 'success', label: 'Completed' }
             ]}
           />
 

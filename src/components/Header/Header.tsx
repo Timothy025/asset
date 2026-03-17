@@ -13,28 +13,18 @@ import {
   Typography
 } from 'antd';
 import {
-  faArrowUpRightFromSquare,
   faBell,
-  faBolt,
-  faCircleCheck,
-  faEnvelope,
-  faEnvelopeOpen,
-  faGaugeHigh,
-  faListCheck,
+  faCheck,
   faSearch,
-  faShieldHalved,
-  faStar,
   faTimes
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import type { NotificationModule } from '../../data/notificationCatalog';
+import dayjs from 'dayjs';
 import {
   formatNotificationTime,
   useNotificationInbox,
   type NotificationInboxItem
 } from '../../hooks/useNotificationInbox';
-import { colors } from '../../styles/theme';
 import logo from '../../assets/logo.svg';
 import './Header.css';
 
@@ -46,38 +36,35 @@ interface HeaderProps {
   userRole?: string;
 }
 
-interface ModuleMeta {
-  icon: IconDefinition;
-  accent: string;
-  surface: string;
+interface NotificationGroup {
+  key: string;
+  module: NotificationInboxItem['module'];
+  items: NotificationInboxItem[];
 }
 
-const MODULE_META: Record<NotificationModule, ModuleMeta> = {
-  Projects: {
-    icon: faBolt,
-    accent: colors.primary.main,
-    surface: colors.primary.light
-  },
-  Checklists: {
-    icon: faListCheck,
-    accent: colors.semantic.info.main,
-    surface: colors.semantic.info.light
-  },
-  Milestones: {
-    icon: faCircleCheck,
-    accent: colors.semantic.success.main,
-    surface: colors.semantic.success.light
-  },
-  KPIs: {
-    icon: faGaugeHigh,
-    accent: colors.semantic.warning.dark,
-    surface: colors.semantic.warning.light
-  },
-  'Other Alerts': {
-    icon: faShieldHalved,
-    accent: colors.semantic.error.main,
-    surface: colors.semantic.error.light
+const formatPopoverTime = (timestamp: string): string => {
+  const notificationDate = dayjs(timestamp);
+  if (!notificationDate.isValid()) {
+    return '--';
   }
+
+  const now = dayjs();
+  const minutesDiff = now.diff(notificationDate, 'minute');
+  if (minutesDiff < 60) {
+    return `${Math.max(minutesDiff, 1)}m ago`;
+  }
+
+  const hoursDiff = now.diff(notificationDate, 'hour');
+  if (hoursDiff < 24) {
+    return `${hoursDiff}h ago`;
+  }
+
+  const daysDiff = now.diff(notificationDate, 'day');
+  if (daysDiff < 7) {
+    return `${daysDiff}d ago`;
+  }
+
+  return formatNotificationTime(timestamp);
 };
 
 const getColorFromName = (name: string): string => {
@@ -127,8 +114,6 @@ const Header: React.FC<HeaderProps> = ({
     unreadCount,
     markAllAsRead,
     markAsRead,
-    toggleRead,
-    toggleStar
   } = useNotificationInbox();
 
   useEffect(() => {
@@ -154,6 +139,27 @@ const Header: React.FC<HeaderProps> = ({
     [notifications]
   );
 
+  const groupedNotifications = useMemo(() => {
+    const groups = new Map<string, NotificationGroup>();
+
+    visibleNotifications.forEach((notification) => {
+      const groupKey = notification.module;
+      const existingGroup = groups.get(groupKey);
+
+      if (existingGroup) {
+        existingGroup.items.push(notification);
+      } else {
+        groups.set(groupKey, {
+          key: groupKey,
+          module: notification.module,
+          items: [notification]
+        });
+      }
+    });
+
+    return Array.from(groups.values());
+  }, [visibleNotifications]);
+
   const handleSearch = (value: string) => {
     setSearchValue(value);
     setSearchOpen(false);
@@ -175,86 +181,51 @@ const Header: React.FC<HeaderProps> = ({
           <Empty description="No notifications in the inbox." />
         </div>
       ) : (
-        <>
-          <div className="header-notifications-list">
-            {visibleNotifications.map((notification) => {
-              const moduleMeta = MODULE_META[notification.module];
+        <div className="header-notifications-list">
+          {groupedNotifications.map((group) => {
+            return (
+              <section key={group.key} className="header-notification-group">
+                <div className="header-notification-group-header">
+                  <Text className="header-notification-group-title">{group.module}</Text>
+                </div>
 
-              return (
-                <article
-                  key={notification.id}
-                  className={`header-notification-item ${notification.isRead ? 'is-read' : 'is-unread'}`}
-                  onClick={() => handleNotificationOpen(notification)}
-                >
-                  <button
-                    type="button"
-                    className={`header-notification-star ${notification.isStarred ? 'is-active' : ''}`}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      toggleStar(notification.id);
-                    }}
-                    aria-label={notification.isStarred ? 'Remove star' : 'Star notification'}
-                  >
-                    <FontAwesomeIcon icon={faStar} />
-                  </button>
+                <div className="header-notification-group-list">
+                  {group.items.map((notification) => (
+                    <article
+                      key={notification.id}
+                      className={`header-notification-item ${notification.isRead ? 'is-read' : 'is-unread'}`}
+                      onClick={() => handleNotificationOpen(notification)}
+                    >
+                      <div className="header-notification-main">
+                        <Text className="header-notification-title">
+                          {notification.title}
+                        </Text>
+                        <Text className="header-notification-time">
+                          {formatPopoverTime(notification.timestamp)}
+                        </Text>
+                      </div>
 
-                  <div className="header-notification-main">
-                    <div className="header-notification-title-row">
-                      <span
-                        className="header-notification-module"
-                        style={{
-                          backgroundColor: moduleMeta.surface,
-                          color: moduleMeta.accent
-                        }}
-                      >
-                        <FontAwesomeIcon icon={moduleMeta.icon} />
-                      </span>
-                      <Text className="header-notification-title">
-                        {notification.title}
-                      </Text>
-                    </div>
-
-                    <Text className="header-notification-meta">
-                      {notification.event} · {notification.reference}
-                    </Text>
-                    <Text className="header-notification-time">
-                      {formatNotificationTime(notification.timestamp)}
-                    </Text>
-                  </div>
-
-                  <div className="header-notification-actions">
-                    <Tooltip title={notification.isRead ? 'Mark unread' : 'Mark read'}>
-                      <Button
-                        type="text"
-                        icon={
-                          <FontAwesomeIcon
-                            icon={notification.isRead ? faEnvelope : faEnvelopeOpen}
+                      <div className="header-notification-actions">
+                        <Tooltip title={notification.isRead ? 'Already read' : 'Mark as read'}>
+                          <Button
+                            type="text"
+                            icon={<FontAwesomeIcon icon={faCheck} />}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              if (!notification.isRead) {
+                                markAsRead(notification.id);
+                              }
+                            }}
                           />
-                        }
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          toggleRead(notification.id);
-                        }}
-                      />
-                    </Tooltip>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          <div className="header-notifications-footer">
-            <Button
-              type="link"
-              onClick={() => {
-                navigate('/notifications');
-                setPopoverOpen(false);
-              }}
-            >
-              Open notification inbox
-            </Button>
-          </div>
-        </>
+                        </Tooltip>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       )}
     </div>
   );
@@ -319,16 +290,6 @@ const Header: React.FC<HeaderProps> = ({
               <div className="header-notifications-popover-title">
                 <div className="header-notifications-popover-title-main">
                   <Text strong>Notifications</Text>
-                  <Tooltip title="Open notification inbox">
-                    <FontAwesomeIcon
-                      icon={faArrowUpRightFromSquare}
-                      className="header-notifications-open-icon"
-                      onClick={() => {
-                        navigate('/notifications');
-                        setPopoverOpen(false);
-                      }}
-                    />
-                  </Tooltip>
                 </div>
                 <div className="header-notifications-popover-title-actions">
                   {unreadCount > 0 && (

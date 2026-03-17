@@ -238,7 +238,7 @@ export const formatNotificationTime = (timestamp: string) => {
   if (!notificationDate.isValid()) {
     return '--';
   }
-  return notificationDate.format('DD MMM YYYY, HH:mm');
+  return notificationDate.format('DD MMM YYYY, hh:mm A');
 };
 
 export const useNotificationInbox = () => {
