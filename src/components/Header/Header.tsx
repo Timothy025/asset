@@ -248,7 +248,7 @@ const Header: React.FC<HeaderProps> = ({
                         <span role="button" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                             <Badge count={totalAlerts} size="small" offset={[2, -2]}>
                                 <FontAwesomeIcon
-                                    icon={faBullhorn}
+                                    icon={faBell}
                                     className="notification-icon"
                                     style={{ fontSize: '18px' }}
                                 />
