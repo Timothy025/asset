@@ -305,9 +305,10 @@ const NotificationsPage: React.FC = () => {
                             </Title>
                             {!notification.isRead && <span className="notifications-row-dot" />}
                           </div>
-                          <Text className="notifications-row-snippet">
-                            {notification.description}
-                          </Text>
+                          <Text
+                            className="notifications-row-snippet"
+                            dangerouslySetInnerHTML={{ __html: notification.description }}
+                          />
                         </div>
                       </div>
 
