@@ -196,42 +196,42 @@ const NotificationsPage: React.FC = () => {
         </Button>
       </PageHeader>
 
-      <Card bordered={false} className="notifications-toolbar-card">
-        <div className="notifications-toolbar-top">
-          <div className="notifications-inbox-tabs">
-            <button
-              type="button"
-              className={`notifications-tab-button ${selectedView === 'all' ? 'is-active' : ''}`}
-              onClick={() => setSelectedView('all')}
-            >
-              Notification
-              <span>{notifications.length}</span>
-            </button>
-            <button
-              type="button"
-              className={`notifications-tab-button ${selectedView === 'unread' ? 'is-active' : ''}`}
-              onClick={() => setSelectedView('unread')}
-            >
-              Unread
-              <span>{unreadCount}</span>
-            </button>
-            <button
-              type="button"
-              className={`notifications-tab-button ${selectedView === 'starred' ? 'is-active' : ''}`}
-              onClick={() => setSelectedView('starred')}
-            >
-              Starred
-              <span>{starredCount}</span>
-            </button>
-          </div>
-
-          <Text type="secondary">
-            {filteredNotifications.length} alert{filteredNotifications.length === 1 ? '' : 's'}
-            {activeFilterCount > 0 ? ` with ${activeFilterCount} active filter${activeFilterCount === 1 ? '' : 's'}` : ''}
-          </Text>
+      <div className="notifications-toolbar">
+        {/* Left Side: Inbox Tabs (Chips) */}
+        <div className="notifications-tabs-container">
+          <button
+            type="button"
+            className={`notifications-tab-chip ${selectedView === 'all' ? 'is-active' : ''}`}
+            onClick={() => setSelectedView('all')}
+          >
+            <span>Notification</span>
+            <span className="notifications-tab-badge">{notifications.length}</span>
+          </button>
+          <button
+            type="button"
+            className={`notifications-tab-chip ${selectedView === 'unread' ? 'is-active' : ''}`}
+            onClick={() => setSelectedView('unread')}
+          >
+            <span>Unread</span>
+            <span className="notifications-tab-badge">{unreadCount}</span>
+          </button>
+          <button
+            type="button"
+            className={`notifications-tab-chip ${selectedView === 'starred' ? 'is-active' : ''}`}
+            onClick={() => setSelectedView('starred')}
+          >
+            <span>Starred</span>
+            <span className="notifications-tab-badge">{starredCount}</span>
+          </button>
         </div>
 
-        <div className="notifications-controls">
+        {/* Right Side: Filters and Count */}
+        <div className="notifications-filters-right">
+          <span className="notifications-results-text" style={{marginRight: '12px'}}>
+            {filteredNotifications.length} alert{filteredNotifications.length === 1 ? '' : 's'}
+            {activeFilterCount > 0 ? ` with ${activeFilterCount} active filter${activeFilterCount === 1 ? '' : 's'}` : ''}
+          </span>
+
           <Select
             value={selectedModule}
             onChange={setSelectedModule}
@@ -255,7 +255,7 @@ const NotificationsPage: React.FC = () => {
             Clear filters
           </Button>
         </div>
-      </Card>
+      </div>
 
       <Card bordered={false} className="notifications-list-card">
         <div className="notifications-list-body">
