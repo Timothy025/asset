@@ -48,23 +48,7 @@ const formatPopoverTime = (timestamp: string): string => {
     return '--';
   }
 
-  const now = dayjs();
-  const minutesDiff = now.diff(notificationDate, 'minute');
-  if (minutesDiff < 60) {
-    return `${Math.max(minutesDiff, 1)}m ago`;
-  }
-
-  const hoursDiff = now.diff(notificationDate, 'hour');
-  if (hoursDiff < 24) {
-    return `${hoursDiff}h ago`;
-  }
-
-  const daysDiff = now.diff(notificationDate, 'day');
-  if (daysDiff < 7) {
-    return `${daysDiff}d ago`;
-  }
-
-  return formatNotificationTime(timestamp);
+  return notificationDate.format('D MMM YYYY, h:mm A');
 };
 
 const getColorFromName = (name: string): string => {

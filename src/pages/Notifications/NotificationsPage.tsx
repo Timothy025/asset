@@ -68,8 +68,8 @@ const MODULE_META: Record<NotificationModule, ModuleMeta> = {
   },
   Milestones: {
     icon: faCircleCheck,
-    accent: colors.semantic.success.main,
-    surface: colors.semantic.success.light
+    accent: '#722ed1',
+    surface: '#f9f0ff'
   },
   KPIs: {
     icon: faGaugeHigh,
