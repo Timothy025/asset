@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Typography, Space, Switch, Avatar, List, Badge, Button, Divider, Tooltip } from 'antd';
+import { Typography, Space, Switch, Avatar, List, Badge, Button, Divider, Tooltip, DatePicker } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
     faCheck, 
@@ -7,85 +7,100 @@ import {
     faFileLines, 
     faCircleCheck, 
     faClock, 
-    faArrowUpRightFromSquare 
+    faArrowUpRightFromSquare,
+    faBullhorn,
+    faBolt,
+    faChartLine,
+    faShieldHalved,
+    faInfoCircle
 } from '@fortawesome/free-solid-svg-icons';
+import dayjs from 'dayjs';
+import isBetween from 'dayjs/plugin/isBetween';
 import { colors } from '../../styles/theme';
 import './NotificationsPage.css';
 
+dayjs.extend(isBetween);
 const { Title, Text } = Typography;
+const { RangePicker } = DatePicker;
 
 interface NotificationItem {
     id: string;
     userName: string;
     action: string;
-    time: string;
+    date: string; // ISO string for filtering
+    timeLabel: string; // e.g., "1 hour ago"
     description: string;
     issueId: string;
     category: string;
     updatesSummary: string;
     isRead: boolean;
-    type: 'bug' | 'feature' | 'task';
+    type: 'project' | 'technical' | 'safety' | 'analytics';
     path: string;
 }
 
 const initialNotifications: NotificationItem[] = [
     {
         id: '1',
-        userName: 'RAJA SHREE',
-        action: 'updated a bug',
-        time: '1 hour ago',
-        description: 'Timeline UI for edit comment activity log is not as per design',
-        issueId: 'IRIS25-3276',
-        category: 'Not a Bug',
-        updatesSummary: '+12 updates from RAJA SHREE and others',
+        userName: 'Admin User',
+        action: 'created a new project',
+        date: dayjs().toISOString(),
+        timeLabel: '1 hour ago',
+        description: 'Site 45 Installation Project has been successfully created and assigned to Team Alpha',
+        issueId: 'PROJ-Site45',
+        category: 'Installation',
+        updatesSummary: '+5 updates from Planning Team',
         isRead: false,
-        type: 'bug',
-        path: '/installation/project/IRIS25-3276'
+        type: 'project',
+        path: '/installation/project/45'
     },
     {
         id: '2',
-        userName: 'RAJA SHREE',
-        action: 'updated a bug',
-        time: '1 hour ago',
-        description: 'Approval/rejection of review work comments should be displayed to the user in the checklist details page',
-        issueId: 'IRIS25-3278',
-        category: 'Not a Bug',
-        updatesSummary: '+12 updates from RAJA SHREE and others',
-        isRead: true,
-        type: 'bug',
-        path: '/installation/project/IRIS25-3278'
+        userName: 'System Bot',
+        action: 'triggered a DSO alert',
+        date: dayjs().subtract(2, 'hour').toISOString(),
+        timeLabel: '2 hours ago',
+        description: 'Critical DSO Deadline: Only 15 days remaining for technical parameter approval on Site 12',
+        issueId: 'DSO-Site12',
+        category: 'Technical',
+        updatesSummary: 'Automatic system escalation triggered',
+        isRead: false,
+        type: 'technical',
+        path: '/installation/project/12'
     },
     {
         id: '3',
-        userName: 'RAJA SHREE',
-        action: 'updated a bug',
-        time: '1 hour ago',
-        description: 'Checklist card should match the UI',
-        issueId: 'IRIS25-3279',
-        category: 'Not a Bug',
-        updatesSummary: '+12 updates from RAJA SHREE and others',
-        isRead: false,
-        type: 'bug',
-        path: '/installation/project/IRIS25-3279'
+        userName: 'John Doe',
+        action: 'baselined the project',
+        date: dayjs().subtract(1, 'day').toISOString(),
+        timeLabel: 'Yesterday',
+        description: 'Downtown Vienna Project has been baselined. Ready for procurement and site preparation.',
+        issueId: 'PROJ-Vienna-01',
+        category: 'Baselined',
+        updatesSummary: '+12 updates from Engineering and Finance',
+        isRead: true,
+        type: 'project',
+        path: '/installation/project/102'
     },
     {
         id: '4',
-        userName: 'RAJA SHREE',
-        action: 'updated a bug',
-        time: '1 hour ago',
-        description: 'RONE-WEB-STAGE-SPRINT19- Custom module-Unable to add multiple media files in the media custom fields',
-        issueId: 'IRIS25-4382',
-        category: 'To Do',
-        updatesSummary: '+3 updates from RAJA SHREE and others',
+        userName: 'Safety Monitor',
+        action: 'detected a warranty risk',
+        date: dayjs().subtract(2, 'day').toISOString(),
+        timeLabel: '2 days ago',
+        description: 'Charger #12345 warranty is expiring in 10 days. Renewal or maintenance check recommended.',
+        issueId: 'CHG-12345',
+        category: 'Maintenance',
+        updatesSummary: 'Maintenance ticket created automatically',
         isRead: false,
-        type: 'bug',
-        path: '/installation/project/IRIS25-4382'
+        type: 'safety',
+        path: '/charging-stations/12345'
     }
 ];
 
 const NotificationsPage: React.FC = () => {
     const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications);
     const [onlyUnread, setOnlyUnread] = useState(false);
+    const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(null);
 
     const markAllAsRead = () => {
         setNotifications(notifications.map(n => ({ ...n, isRead: true })));
@@ -97,12 +112,27 @@ const NotificationsPage: React.FC = () => {
         ));
     };
 
-    const filteredNotifications = onlyUnread 
-        ? notifications.filter(n => !n.isRead) 
-        : notifications;
+    const filteredNotifications = notifications.filter(n => {
+        const matchesUnread = onlyUnread ? !n.isRead : true;
+        const matchesDate = dateRange 
+            ? dayjs(n.date).isBetween(dateRange[0], dateRange[1], 'day', '[]')
+            : true;
+        return matchesUnread && matchesDate;
+    });
+
+    const getIconForType = (type: string) => {
+        switch(type) {
+            case 'project': return { icon: faBolt, color: '#faad14' };
+            case 'technical': return { icon: faBullhorn, color: '#0052CC' };
+            case 'safety': return { icon: faShieldHalved, color: '#ff4d4f' };
+            case 'analytics': return { icon: faChartLine, color: '#52c41a' };
+            default: return { icon: faInfoCircle, color: '#8c8c8c' };
+        }
+    };
 
     const renderNotificationItem = (item: NotificationItem) => {
         const initials = item.userName.split(' ').map(n => n[0]).join('');
+        const { icon, color } = getIconForType(item.type);
         
         return (
             <div 
@@ -113,7 +143,7 @@ const NotificationsPage: React.FC = () => {
                 <div className="notification-avatar-col">
                     <Avatar 
                         size={40} 
-                        style={{ backgroundColor: '#00875A', color: '#fff', fontSize: '14px', fontWeight: 600 }}
+                        style={{ backgroundColor: colors.primary.main, color: '#fff', fontSize: '14px', fontWeight: 600 }}
                     >
                         {initials}
                     </Avatar>
@@ -123,11 +153,11 @@ const NotificationsPage: React.FC = () => {
                     <div className="notification-header">
                         <Text strong className="user-name">{item.userName}</Text>
                         <Text className="action-text"> {item.action}</Text>
-                        <Text type="secondary" className="time-text"> {item.time}</Text>
+                        <Text type="secondary" className="time-text"> {item.timeLabel}</Text>
                     </div>
                     
                     <div className="notification-description">
-                        <FontAwesomeIcon icon={faBug} className="bug-icon" style={{ color: '#E23151', marginRight: 8 }} />
+                        <FontAwesomeIcon icon={icon} style={{ color, marginRight: 8, marginTop: 4 }} />
                         <a href={item.path} onClick={(e) => e.stopPropagation()} className="description-link">
                             {item.description}
                         </a>
@@ -141,10 +171,10 @@ const NotificationsPage: React.FC = () => {
                     
                     <div className="notification-updates">
                         <Space size={-8}>
-                            <Avatar size={20} style={{ backgroundColor: '#00875A', fontSize: '10px' }}>{initials}</Avatar>
+                            <Avatar size={20} style={{ backgroundColor: colors.primary.main, fontSize: '10px' }}>{initials}</Avatar>
                             <Avatar size={20} icon={<FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: '12px' }} />} />
                         </Space>
-                        <Text className="updates-text" style={{ color: '#0052CC', marginLeft: 12, cursor: 'pointer' }}>
+                        <Text className="updates-text" style={{ color: '#0052CC', marginLeft: 12, cursor: 'pointer', fontSize: '12px' }}>
                             {item.updatesSummary}
                         </Text>
                     </div>
@@ -160,13 +190,20 @@ const NotificationsPage: React.FC = () => {
     return (
         <div className="notifications-page-container">
             <div className="notifications-header-bar">
-                <Title level={4} style={{ margin: 0 }}>Today</Title>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+                    <Title level={4} style={{ margin: 0 }}>System Notifications</Title>
+                    <RangePicker 
+                        onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
+                        placeholder={['From Date', 'To Date']}
+                        style={{ borderRadius: '4px' }}
+                    />
+                </div>
                 <div className="header-actions">
-                    <Button type="link" onClick={markAllAsRead} style={{ color: '#444' }}>
+                    <Button type="link" onClick={markAllAsRead} style={{ color: '#666', fontSize: '13px' }}>
                         Mark all as read
                     </Button>
                     <Space size={8}>
-                        <Text style={{ fontSize: '14px' }}>Only show unread</Text>
+                        <Text style={{ fontSize: '13px' }}>Only show unread</Text>
                         <Switch 
                             checked={onlyUnread} 
                             onChange={setOnlyUnread} 
@@ -179,12 +216,12 @@ const NotificationsPage: React.FC = () => {
             <Divider style={{ margin: '12px 0 0 0' }} />
 
             <div className="notifications-list">
-                <div className="date-group-label">Today</div>
+                <div className="date-group-label">Recent Updates</div>
                 {filteredNotifications.length > 0 ? (
                     filteredNotifications.map(renderNotificationItem)
                 ) : (
                     <div className="empty-notifications">
-                        <Text type="secondary">No notifications to show</Text>
+                        <Text type="secondary">No notifications found for the selected criteria</Text>
                     </div>
                 )}
             </div>

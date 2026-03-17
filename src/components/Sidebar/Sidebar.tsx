@@ -20,7 +20,7 @@ import {
     faCog,
     faGears,
     faTruck,
-    faMicrophone,
+    faBullhorn,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -47,7 +47,7 @@ const Sidebar: React.FC = () => {
         },
         {
             key: '1.1',
-            icon: <FontAwesomeIcon icon={faMicrophone} />,
+            icon: <FontAwesomeIcon icon={faBullhorn} />,
             label: 'Notifications',
             path: '/notifications',
         },

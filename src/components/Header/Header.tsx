@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout, Avatar, Space, Badge, Typography, Input, Popover, List, Button } from 'antd';
-import { faBell, faSearch, faTimes, faBolt, faFileContract, faCalendarAlt, faKey, faCheck, faMicrophone, faBug, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
+import { faBell, faSearch, faTimes, faBolt, faFileContract, faCalendarAlt, faKey, faCheck, faBullhorn, faBug, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import logo from '../../assets/logo.svg';
 import './Header.css';
@@ -72,21 +72,21 @@ const Header: React.FC<HeaderProps> = ({
 
     const initialAlertsData = [
         {
-            category: "Updates",
-            icon: faBug,
-            color: "#E23151",
+            category: "Projects",
+            icon: faBolt,
+            color: "#faad14", 
             items: [
-                { id: 1, text: "RAJA SHREE updated a bug: Timeline UI issue", time: "1h ago", path: "/notifications", isRead: false },
-                { id: 2, text: "RAJA SHREE updated a bug: Checklist card mismatch", time: "1h ago", path: "/notifications", isRead: false }
+                { id: 1, text: "New Project: Site 45 created by Admin", time: "2h ago", path: "/installation/project/45", isRead: false },
+                { id: 2, text: "Project Baselined: Downtown Project ready for review", time: "5h ago", path: "/installation/project/102", isRead: false }
             ]
         },
         {
-            category: "Projects",
-            icon: faInfoCircle,
-            color: "#1890ff",
+            category: "Technical",
+            icon: faBullhorn,
+            color: "#0052CC",
             items: [
-                { id: 3, text: "High demand: Site 45 Project Created", time: "2h ago", path: "/installation", isRead: false },
-                { id: 4, text: "Baseline generated: Downtown Project", time: "5h ago", path: "/installation", isRead: false }
+                { id: 3, text: "DSO Alert: 15 days remaining for Site 12", time: "1d ago", path: "/installation/project/12", isRead: false },
+                { id: 4, text: "Warranty Alert: Charger #12345 expiring soon", time: "2d ago", path: "/charging-stations/12345", isRead: false }
             ]
         }
     ];
@@ -248,7 +248,7 @@ const Header: React.FC<HeaderProps> = ({
                         <span role="button" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                             <Badge count={totalAlerts} size="small" offset={[2, -2]}>
                                 <FontAwesomeIcon
-                                    icon={faMicrophone}
+                                    icon={faBullhorn}
                                     className="notification-icon"
                                     style={{ fontSize: '18px' }}
                                 />
