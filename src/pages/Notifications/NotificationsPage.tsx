@@ -176,15 +176,17 @@ const NotificationsPage: React.FC = () => {
       <PageHeader
         title="Notifications"
         breadcrumbs={[{ title: 'Notifications' }]}
+        centerContent={
+          <Input
+            allowClear
+            value={searchValue}
+            onChange={(event) => setSearchValue(event.target.value)}
+            prefix={<FontAwesomeIcon icon={faMagnifyingGlass} />}
+            placeholder="Search alerts, references, types or areas"
+            style={{ width: 400 }}
+          />
+        }
       >
-        <Input
-          allowClear
-          value={searchValue}
-          onChange={(event) => setSearchValue(event.target.value)}
-          prefix={<FontAwesomeIcon icon={faMagnifyingGlass} />}
-          placeholder="Search alerts, references, types or areas"
-          style={{ width: 320 }}
-        />
         <Button
           type="default"
           onClick={markAllAsRead}
@@ -202,7 +204,7 @@ const NotificationsPage: React.FC = () => {
               className={`notifications-tab-button ${selectedView === 'all' ? 'is-active' : ''}`}
               onClick={() => setSelectedView('all')}
             >
-              Inbox
+              Notification
               <span>{notifications.length}</span>
             </button>
             <button
@@ -239,21 +241,6 @@ const NotificationsPage: React.FC = () => {
               ...Object.keys(MODULE_META).map((module) => ({
                 value: module,
                 label: module
-              }))
-            ]}
-          />
-
-          <Select
-            showSearch
-            optionFilterProp="label"
-            value={selectedAction}
-            onChange={setSelectedAction}
-            className="notifications-type-select"
-            options={[
-              { value: 'all', label: 'All types' },
-              ...notificationActions.map((action) => ({
-                value: action,
-                label: action
               }))
             ]}
           />

@@ -17,6 +17,7 @@ export interface PageHeaderProps {
   breadcrumbs?: BreadcrumbItem[];
   showBackButton?: boolean;
   onBackClick?: () => void;
+  centerContent?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
 }
@@ -26,6 +27,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({
   breadcrumbs = [],
   showBackButton = false,
   onBackClick,
+  centerContent,
   children,
   className = ''
 }) => {
@@ -99,6 +101,11 @@ const PageHeader: React.FC<PageHeaderProps> = ({
         <Title level={1} className="page-header-title">
           {title}
         </Title>
+        {centerContent && (
+          <div className="page-header-center-content">
+            {centerContent}
+          </div>
+        )}
         {children && (
           <div className="page-header-actions">
             {children}
