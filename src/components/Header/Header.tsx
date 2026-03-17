@@ -99,6 +99,7 @@ const Header: React.FC<HeaderProps> = ({
     unreadCount,
     markAllAsRead,
     markAsRead,
+    toggleRead,
   } = useNotificationInbox();
 
   useEffect(() => {
@@ -191,15 +192,14 @@ const Header: React.FC<HeaderProps> = ({
                       </div>
 
                       <div className="header-notification-actions">
-                        <Tooltip title={notification.isRead ? 'Already read' : 'Mark as read'}>
+                        <Tooltip title={notification.isRead ? 'Mark unread' : 'Mark read'}>
                           <Button
                             type="text"
+                            className={notification.isRead ? 'is-active' : ''}
                             icon={<FontAwesomeIcon icon={faCheck} />}
                             onClick={(event) => {
                               event.stopPropagation();
-                              if (!notification.isRead) {
-                                markAsRead(notification.id);
-                              }
+                              toggleRead(notification.id);
                             }}
                           />
                         </Tooltip>

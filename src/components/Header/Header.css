@@ -330,8 +330,9 @@
 }
 
 .header-notification-actions .ant-btn {
-  color: #2f8df9;
-  padding: 0 !important;
+  color: #737373;
+  padding: 4px 6px !important;
+  border-radius: 4px;
   width: auto;
   min-width: auto;
   height: auto;
@@ -339,12 +340,17 @@
 }
 
 .header-notification-actions .ant-btn:hover {
-  color: #1677ff !important;
-  background: transparent !important;
+  color: var(--primary-color, #e23151) !important;
+  background: rgba(226, 49, 81, 0.06) !important;
+}
+
+.header-notification-actions .ant-btn.is-active {
+  color: var(--primary-color, #e23151) !important;
+  background: rgba(226, 49, 81, 0.12) !important;
 }
 
 .header-notification-actions .ant-btn:disabled {
-  color: #9fb3cc !important;
+  color: #c9c9c9 !important;
   background: transparent !important;
 }
 
