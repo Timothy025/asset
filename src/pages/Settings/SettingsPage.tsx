@@ -21,6 +21,7 @@ import {
 import { HomeOutlined, RightOutlined } from '@ant-design/icons'
 import type { UploadProps } from 'antd'
 import { colors } from '../../styles/theme'
+import { notificationCatalog, notificationModules } from '../../data/notificationCatalog'
 import './SettingsPage.css'
 
 const { Panel } = Collapse
@@ -104,43 +105,6 @@ const SettingsPage: React.FC = () => {
   const toggleRow = (key: string) => {
     setExpandedRows(prev => ({ ...prev, [key]: !prev[key] }))
   }
-
-  const notificationData = [
-    // Projects
-    { key: '1', module: 'Projects', action: 'Create Project', daysParameter: 'No', notes: 'Alert when a new project is created' },
-    { key: '2', module: 'Projects', action: 'Project Baselined', daysParameter: 'No', notes: 'Alert when baseline is generated' },
-    { key: '3', module: 'Projects', action: 'Charger Requesting', daysParameter: 'No', notes: 'Alert when a charger request is submitted' },
-    { key: '4', module: 'Projects', action: 'Project Scheduled Dates Edited', daysParameter: 'No', notes: 'Alert when project scheduled dates are modified' },
-    { key: '5', module: 'Projects', action: 'Project Signature Date Added', daysParameter: 'No', notes: 'Alert when a project signature date is added' },
-    { key: '6', module: 'Projects', action: 'Project Signature Date Edited', daysParameter: 'No', notes: 'Alert when a project signature date is modified' },
-    { key: '7', module: 'Projects', action: 'Project Deleted', daysParameter: 'No', notes: 'Alert when project is deleted' },
-    { key: '8', module: 'Projects', action: 'Project Archived', daysParameter: 'No', notes: 'Alert when project is archived' },
-    { key: '9', module: 'Projects', action: 'Project Taken Live', daysParameter: 'No', notes: 'Alert when project status moves to Live' },
-    { key: '10', module: 'Projects', action: 'Project Completed', daysParameter: 'Yes', notes: 'Days offset relative to project completion date' },
-    { key: '11', module: 'Projects', action: 'FC Added', daysParameter: 'No', notes: 'Alert when a Forecast entry is added' },
-    { key: '12', module: 'Projects', action: 'FC Edited', daysParameter: 'No', notes: 'Alert when a Forecast entry is modified' },
-    // Checklists
-    { key: '13', module: 'Checklists', action: 'Checklist Created', daysParameter: 'No', notes: 'Alert when a checklist is created' },
-    { key: '14', module: 'Checklists', action: 'Checklist Assigned', daysParameter: 'No', notes: 'Alert when checklist is assigned to a user' },
-    { key: '15', module: 'Checklists', action: 'Checklist Moved to Working', daysParameter: 'No', notes: 'Status change notification' },
-    { key: '16', module: 'Checklists', action: 'Checklist Moved to Under Review', daysParameter: 'Yes', notes: 'Relative to checklist review due date' },
-    { key: '17', module: 'Checklists', action: 'Checklist Completed', daysParameter: 'Yes', notes: 'Relative to checklist completion due date' },
-    { key: '18', module: 'Checklists', action: 'Checklist Marked as Not Applicable', daysParameter: 'No', notes: 'Alert when checklist or task is marked as not applicable' },
-    // Milestones
-    { key: '19', module: 'Milestones', action: 'Milestone Assigned', daysParameter: 'No', notes: 'Alert when a milestone is assigned' },
-    { key: '20', module: 'Milestones', action: 'Milestone Moved to Working', daysParameter: 'No', notes: 'Status change notification' },
-    { key: '21', module: 'Milestones', action: 'Milestone Moved to Under Review', daysParameter: 'Yes', notes: 'Relative to milestone review due date' },
-    { key: '22', module: 'Milestones', action: 'Milestone Completed', daysParameter: 'Yes', notes: 'Relative to milestone completion date' },
-    // KPIs
-    { key: '23', module: 'KPIs', action: 'KPI Not Started', daysParameter: 'Yes', notes: 'Alert when KPI start date is reached but status is still not started' },
-    { key: '24', module: 'KPIs', action: 'KPI Delayed', daysParameter: 'Yes', notes: 'Alert when KPI due date is exceeded' },
-    { key: '25', module: 'KPIs', action: 'KPI Completion', daysParameter: 'Yes', notes: 'Relative to KPI completion date' },
-    // Other Alerts
-    { key: '26', module: 'Other Alerts', action: 'DSO Days Left', daysParameter: 'Yes', notes: 'Based on remaining DSO days' },
-    { key: '27', module: 'Other Alerts', action: 'Charger Warranty Expiration', daysParameter: 'Yes', notes: 'Relative to charger warranty end date' },
-  ];
-
-  const modules = Array.from(new Set(notificationData.map(d => d.module)));
 
   return (
     <div className="settings-page">
@@ -360,7 +324,7 @@ const SettingsPage: React.FC = () => {
           <TabPane tab="Notifications" key="notifications">
             <div style={{ paddingBottom: '24px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {modules.map(moduleName => (
+                {notificationModules.map(moduleName => (
                   <div key={moduleName} style={{ border: '1px solid #f0f0f0', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#fff' }}>
                     <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
                       <Text strong style={{ fontSize: '15px' }}>{moduleName}</Text>
@@ -369,7 +333,7 @@ const SettingsPage: React.FC = () => {
                       </div>
                     </div>
                     <div style={{ padding: '0 20px' }}>
-                      {notificationData.filter(d => d.module === moduleName).map((item, idx, arr) => {
+                      {notificationCatalog.filter(d => d.module === moduleName).map((item, idx, arr) => {
                         const isExpandable = item.daysParameter === 'Yes';
                         const isExpanded = expandedRows[item.key];
 
@@ -475,4 +439,3 @@ const SettingsPage: React.FC = () => {
 }
 
 export default SettingsPage
-

@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Avatar,
   Button,
   Card,
   Col,
@@ -29,6 +28,12 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import dayjs, { Dayjs } from 'dayjs';
 import isBetween from 'dayjs/plugin/isBetween';
 import PageHeader from '../../components/PageHeader';
+import {
+  getNotificationCatalogItem,
+  notificationActions,
+  type NotificationAction,
+  type NotificationModule
+} from '../../data/notificationCatalog';
 import { colors } from '../../styles/theme';
 import './NotificationsPage.css';
 
@@ -37,25 +42,22 @@ dayjs.extend(isBetween);
 const { RangePicker } = DatePicker;
 const { Text, Title } = Typography;
 
-type NotificationModule = 'Projects' | 'Checklists' | 'Milestones' | 'KPIs' | 'Other Alerts';
 type NotificationTone = 'critical' | 'warning' | 'info' | 'success';
 type NotificationDateRange = [Dayjs | null, Dayjs | null] | null;
 
 interface NotificationItem {
   id: string;
   module: NotificationModule;
-  event: string;
+  event: NotificationAction;
   title: string;
   description: string;
   reference: string;
-  actor: string;
-  owner: string;
+  area: string;
   timestamp: string;
   timeLabel: string;
   isRead: boolean;
   tone: NotificationTone;
   path: string;
-  automated: boolean;
 }
 
 interface ModuleMeta {
@@ -107,14 +109,12 @@ const initialNotifications: NotificationItem[] = [
     title: 'North Loop Fast Charging Hub created',
     description: 'The delivery pod was assigned and kickoff dates were added for the installation workflow.',
     reference: 'PROJ-NLFH-045',
-    actor: 'Andrea Meuschke',
-    owner: 'Installation Team',
+    area: 'Installation',
     timestamp: dayjs().subtract(35, 'minute').toISOString(),
     timeLabel: '35 min ago',
     isRead: false,
     tone: 'info',
-    path: '/installation/project/45',
-    automated: false
+    path: '/installation/project/45'
   },
   {
     id: '2',
@@ -123,14 +123,12 @@ const initialNotifications: NotificationItem[] = [
     title: 'Pre-site readiness checklist assigned',
     description: 'Civil works checklist moved to working and was assigned to the field execution squad.',
     reference: 'CHK-SITE-112',
-    actor: 'System Bot',
-    owner: 'Field Execution',
+    area: 'Field Execution',
     timestamp: dayjs().subtract(2, 'hour').toISOString(),
     timeLabel: '2 hr ago',
     isRead: false,
     tone: 'info',
-    path: '/work-management',
-    automated: true
+    path: '/work-management'
   },
   {
     id: '3',
@@ -139,14 +137,12 @@ const initialNotifications: NotificationItem[] = [
     title: 'Grid approval KPI is delayed',
     description: 'The DSO approval milestone missed its expected completion date and needs escalation.',
     reference: 'KPI-DSO-014',
-    actor: 'System Bot',
-    owner: 'Permitting Team',
+    area: 'Permitting',
     timestamp: dayjs().subtract(4, 'hour').toISOString(),
     timeLabel: '4 hr ago',
     isRead: false,
     tone: 'critical',
-    path: '/alerts',
-    automated: true
+    path: '/alerts'
   },
   {
     id: '4',
@@ -155,14 +151,12 @@ const initialNotifications: NotificationItem[] = [
     title: 'Only 14 DSO days remain for Vienna West',
     description: 'Technical parameter approval is approaching the cut-off window and requires action this week.',
     reference: 'DSO-VIE-014',
-    actor: 'System Bot',
-    owner: 'Engineering',
+    area: 'Engineering',
     timestamp: dayjs().subtract(1, 'day').add(1, 'hour').toISOString(),
     timeLabel: 'Yesterday',
     isRead: false,
     tone: 'warning',
-    path: '/alerts',
-    automated: true
+    path: '/alerts'
   },
   {
     id: '5',
@@ -171,14 +165,12 @@ const initialNotifications: NotificationItem[] = [
     title: 'Utility trenching milestone moved to under review',
     description: 'Supporting photos and civil completion notes were submitted for final review.',
     reference: 'MIL-CIV-203',
-    actor: 'John Doe',
-    owner: 'Project Controls',
+    area: 'Project Controls',
     timestamp: dayjs().subtract(1, 'day').subtract(3, 'hour').toISOString(),
     timeLabel: 'Yesterday',
     isRead: true,
     tone: 'success',
-    path: '/installation/project/102',
-    automated: false
+    path: '/installation/project/102'
   },
   {
     id: '6',
@@ -187,14 +179,12 @@ const initialNotifications: NotificationItem[] = [
     title: 'Forecast version 3 uploaded for Downtown Vienna',
     description: 'Finance added a new forecast with updated energization and revenue assumptions.',
     reference: 'FC-VIE-003',
-    actor: 'Finance Ops',
-    owner: 'Commercial Team',
+    area: 'Commercial Planning',
     timestamp: dayjs().subtract(2, 'day').toISOString(),
     timeLabel: '2 days ago',
     isRead: true,
     tone: 'info',
-    path: '/installation/project/102',
-    automated: false
+    path: '/installation/project/102'
   },
   {
     id: '7',
@@ -203,14 +193,12 @@ const initialNotifications: NotificationItem[] = [
     title: 'Warranty expires for charger CP-12345 in 10 days',
     description: 'Service review is due before the warranty period ends for the network-operated unit.',
     reference: 'WAR-CP-12345',
-    actor: 'Safety Monitor',
-    owner: 'Service Team',
+    area: 'Service Operations',
     timestamp: dayjs().subtract(3, 'day').toISOString(),
     timeLabel: '3 days ago',
     isRead: false,
     tone: 'critical',
-    path: '/charging-stations/12345',
-    automated: true
+    path: '/charging-stations/12345'
   },
   {
     id: '8',
@@ -219,30 +207,21 @@ const initialNotifications: NotificationItem[] = [
     title: 'Commissioning checklist completed for Site 18',
     description: 'All required handover documents were uploaded and the checklist closed successfully.',
     reference: 'CHK-COM-018',
-    actor: 'Sarah Johnson',
-    owner: 'Commissioning',
+    area: 'Commissioning',
     timestamp: dayjs().subtract(5, 'day').toISOString(),
     timeLabel: '5 days ago',
     isRead: true,
     tone: 'success',
-    path: '/work-details/SW001',
-    automated: false
+    path: '/work-details/SW001'
   }
 ];
-
-const getInitials = (name: string) =>
-  name
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
 
 const NotificationsPage: React.FC = () => {
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications);
   const [searchValue, setSearchValue] = useState('');
   const [selectedModule, setSelectedModule] = useState<'all' | NotificationModule>('all');
+  const [selectedAction, setSelectedAction] = useState<'all' | NotificationAction>('all');
   const [selectedTone, setSelectedTone] = useState<'all' | NotificationTone>('all');
   const [onlyUnread, setOnlyUnread] = useState(false);
   const [dateRange, setDateRange] = useState<NotificationDateRange>(null);
@@ -256,9 +235,9 @@ const NotificationsPage: React.FC = () => {
     () => [
       {
         key: 'total',
-        label: 'Total notifications',
+        label: 'System alerts',
         value: notifications.length,
-        hint: 'Across projects, work, milestones and alerts',
+        hint: 'Generated from notification rules in the platform',
         accent: colors.primary.main
       },
       {
@@ -276,10 +255,10 @@ const NotificationsPage: React.FC = () => {
         accent: colors.semantic.error.main
       },
       {
-        key: 'automated',
-        label: 'Automated triggers',
-        value: notifications.filter((notification) => notification.automated).length,
-        hint: 'Generated from rules, KPIs and monitoring',
+        key: 'types',
+        label: 'Alert types',
+        value: new Set(notifications.map((notification) => notification.event)).size,
+        hint: 'Distinct settings-based notification types in the feed',
         accent: colors.semantic.success.main
       }
     ],
@@ -291,16 +270,17 @@ const NotificationsPage: React.FC = () => {
 
     return notifications
       .filter((notification) => {
+        const notificationType = getNotificationCatalogItem(notification.event);
         const matchesSearch =
           normalizedSearch.length === 0 ||
           [
             notification.title,
             notification.description,
             notification.reference,
-            notification.actor,
-            notification.owner,
+            notification.area,
             notification.module,
-            notification.event
+            notification.event,
+            notificationType?.notes ?? ''
           ]
             .join(' ')
             .toLowerCase()
@@ -308,6 +288,8 @@ const NotificationsPage: React.FC = () => {
 
         const matchesModule =
           selectedModule === 'all' || notification.module === selectedModule;
+        const matchesAction =
+          selectedAction === 'all' || notification.event === selectedAction;
         const matchesTone = selectedTone === 'all' || notification.tone === selectedTone;
         const matchesUnread = onlyUnread ? !notification.isRead : true;
 
@@ -316,10 +298,10 @@ const NotificationsPage: React.FC = () => {
             ? dayjs(notification.timestamp).isBetween(dateRange[0], dateRange[1], 'day', '[]')
             : true;
 
-        return matchesSearch && matchesModule && matchesTone && matchesUnread && matchesDate;
+        return matchesSearch && matchesModule && matchesAction && matchesTone && matchesUnread && matchesDate;
       })
       .sort((left, right) => dayjs(right.timestamp).valueOf() - dayjs(left.timestamp).valueOf());
-  }, [dateRange, notifications, onlyUnread, searchValue, selectedModule, selectedTone]);
+  }, [dateRange, notifications, onlyUnread, searchValue, selectedAction, selectedModule, selectedTone]);
 
   const groupedNotifications = useMemo(() => {
     const groups: Record<string, NotificationItem[]> = {
@@ -371,6 +353,7 @@ const NotificationsPage: React.FC = () => {
   const clearFilters = () => {
     setSearchValue('');
     setSelectedModule('all');
+    setSelectedAction('all');
     setSelectedTone('all');
     setOnlyUnread(false);
     setDateRange(null);
@@ -379,6 +362,7 @@ const NotificationsPage: React.FC = () => {
   const activeFilterCount = [
     searchValue.trim().length > 0,
     selectedModule !== 'all',
+    selectedAction !== 'all',
     selectedTone !== 'all',
     onlyUnread,
     Boolean(dateRange?.[0] && dateRange?.[1])
@@ -424,7 +408,7 @@ const NotificationsPage: React.FC = () => {
             value={searchValue}
             onChange={(event) => setSearchValue(event.target.value)}
             prefix={<SearchOutlined />}
-            placeholder="Search notifications, references, actors or owners"
+            placeholder="Search notifications, references, types or areas"
             className="notifications-search"
           />
 
@@ -437,6 +421,21 @@ const NotificationsPage: React.FC = () => {
               ...Object.keys(MODULE_META).map((module) => ({
                 value: module,
                 label: module
+              }))
+            ]}
+          />
+
+          <Select
+            showSearch
+            optionFilterProp="label"
+            value={selectedAction}
+            onChange={setSelectedAction}
+            className="notifications-type-select"
+            options={[
+              { value: 'all', label: 'All types' },
+              ...notificationActions.map((action) => ({
+                value: action,
+                label: action
               }))
             ]}
           />
@@ -482,10 +481,10 @@ const NotificationsPage: React.FC = () => {
         <div className="notifications-feed-header">
           <div>
             <Title level={5} className="notifications-feed-title">
-              Application notification activity
+              System alert notifications
             </Title>
             <Text type="secondary">
-              Project, checklist, milestone, KPI and alert updates aligned with the rest of the platform.
+              Notifications here are generated from system alert rules configured in Settings.
             </Text>
           </div>
           <Text className="notifications-feed-unread">
@@ -505,6 +504,7 @@ const NotificationsPage: React.FC = () => {
               <div className="notifications-group-list">
                 {items.map((notification) => {
                   const moduleMeta = MODULE_META[notification.module];
+                  const notificationType = getNotificationCatalogItem(notification.event);
 
                   return (
                     <article
@@ -512,26 +512,14 @@ const NotificationsPage: React.FC = () => {
                       className={`notifications-item ${notification.isRead ? 'is-read' : 'is-unread'}`}
                     >
                       <div className="notifications-item-leading">
-                        <div className="notifications-item-avatar-wrap">
-                          <Avatar
-                            size={46}
-                            style={{
-                              backgroundColor: moduleMeta.surface,
-                              color: moduleMeta.accent,
-                              fontWeight: 600
-                            }}
-                          >
-                            {getInitials(notification.actor)}
-                          </Avatar>
-                          <span
-                            className="notifications-item-module-icon"
-                            style={{
-                              backgroundColor: moduleMeta.accent,
-                              color: '#ffffff'
-                            }}
-                          >
-                            <FontAwesomeIcon icon={moduleMeta.icon} />
-                          </span>
+                        <div
+                          className="notifications-item-icon-shell"
+                          style={{
+                            backgroundColor: moduleMeta.surface,
+                            color: moduleMeta.accent
+                          }}
+                        >
+                          <FontAwesomeIcon icon={moduleMeta.icon} />
                         </div>
                       </div>
 
@@ -550,6 +538,9 @@ const NotificationsPage: React.FC = () => {
                             </Tag>
                             <Tag className={`notifications-tone-tag tone-${notification.tone}`}>
                               {TONE_LABELS[notification.tone]}
+                            </Tag>
+                            <Tag className="notifications-source-tag">
+                              System alert
                             </Tag>
                             {!notification.isRead && (
                               <span className="notifications-new-pill">New</span>
@@ -570,18 +561,22 @@ const NotificationsPage: React.FC = () => {
 
                         <div className="notifications-item-meta">
                           <span>
-                            <strong>Action:</strong> {notification.event}
+                            <strong>Type:</strong> {notification.event}
                           </span>
                           <span>
                             <strong>Reference:</strong> {notification.reference}
                           </span>
                           <span>
-                            <strong>Owner:</strong> {notification.owner}
+                            <strong>Area:</strong> {notification.area}
                           </span>
                           <span>
-                            <strong>Source:</strong>{' '}
-                            {notification.automated ? 'Automated rule' : notification.actor}
+                            <strong>Source:</strong> Alert engine
                           </span>
+                          {notificationType && (
+                            <span>
+                              <strong>Rule:</strong> {notificationType.notes}
+                            </span>
+                          )}
                         </div>
                       </div>
 

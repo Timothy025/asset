@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Layout, Avatar, Space, Badge, Typography, Input, Popover, List, Button, Tooltip } from 'antd';
 import { faBell, faSearch, faTimes, faBolt, faFileContract, faCalendarAlt, faKey, faCheck, faBullhorn, faBug, faInfoCircle, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import dayjs from 'dayjs';
 import logo from '../../assets/logo.svg';
 import './Header.css';
 
@@ -76,8 +77,8 @@ const Header: React.FC<HeaderProps> = ({
             icon: faBolt,
             color: "#faad14", 
             items: [
-                { id: 1, text: "New Project: Site 45 created by Admin", time: "2h ago", path: "/installation/project/45", isRead: false },
-                { id: 2, text: "Project Baselined: Downtown Project ready for review", time: "5h ago", path: "/installation/project/102", isRead: false }
+                { id: 1, text: "New Project: Site 45 created by Admin", timestamp: dayjs().subtract(2, 'hour').toISOString(), path: "/installation/project/45", isRead: false },
+                { id: 2, text: "Project Baselined: Downtown Project ready for review", timestamp: dayjs().subtract(5, 'hour').toISOString(), path: "/installation/project/102", isRead: false }
             ]
         },
         {
@@ -85,8 +86,8 @@ const Header: React.FC<HeaderProps> = ({
             icon: faBullhorn,
             color: "#0052CC",
             items: [
-                { id: 3, text: "DSO Alert: 15 days remaining for Site 12", time: "1d ago", path: "/installation/project/12", isRead: false },
-                { id: 4, text: "Warranty Alert: Charger #12345 expiring soon", time: "2d ago", path: "/charging-stations/12345", isRead: false }
+                { id: 3, text: "DSO Alert: 15 days remaining for Site 12", timestamp: dayjs().subtract(1, 'day').toISOString(), path: "/installation/project/12", isRead: false },
+                { id: 4, text: "Warranty Alert: Charger #12345 expiring soon", timestamp: dayjs().subtract(2, 'day').toISOString(), path: "/charging-stations/12345", isRead: false }
             ]
         }
     ];
@@ -152,7 +153,7 @@ const Header: React.FC<HeaderProps> = ({
                                             </div>
                                         )}
                                     </div>
-                                    <Text type="secondary" style={{ fontSize: 11 }}>{item.time}</Text>
+                                    <Text type="secondary" style={{ fontSize: 11 }}>{dayjs(item.timestamp).format('MMM D, YYYY h:mm A')}</Text>
                                 </div>
                             </List.Item>
                         )}
