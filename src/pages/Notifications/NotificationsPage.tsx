@@ -289,7 +289,7 @@ const NotificationsPage: React.FC = () => {
                     <div className="notifications-row-topline">
                       <div className="notifications-row-title-wrap">
                         <div className="notifications-row-copy">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                             <Tag
                               className="notifications-module-tag"
                               style={{
@@ -300,11 +300,11 @@ const NotificationsPage: React.FC = () => {
                             >
                               {notification.module}
                             </Tag>
+                            <Title level={5} className="notifications-row-title">
+                              {notification.title}
+                            </Title>
                             {!notification.isRead && <span className="notifications-row-dot" />}
                           </div>
-                          <Title level={5} className="notifications-row-title">
-                            {notification.title}
-                          </Title>
                           <Text className="notifications-row-snippet">
                             {notification.description}
                           </Text>
