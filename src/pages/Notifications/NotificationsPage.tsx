@@ -289,6 +289,19 @@ const NotificationsPage: React.FC = () => {
                     <div className="notifications-row-topline">
                       <div className="notifications-row-title-wrap">
                         <div className="notifications-row-copy">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                            <Tag
+                              className="notifications-module-tag"
+                              style={{
+                                backgroundColor: moduleMeta.surface,
+                                color: moduleMeta.accent,
+                                borderColor: 'transparent'
+                              }}
+                            >
+                              {notification.module}
+                            </Tag>
+                            {!notification.isRead && <span className="notifications-row-dot" />}
+                          </div>
                           <Title level={5} className="notifications-row-title">
                             {notification.title}
                           </Title>
@@ -301,24 +314,6 @@ const NotificationsPage: React.FC = () => {
                       <Text className="notifications-row-time">
                         {formatNotificationTime(notification.timestamp)}
                       </Text>
-                    </div>
-
-                    <div className="notifications-row-meta">
-                      <Tag
-                        className="notifications-module-tag"
-                        style={{
-                          backgroundColor: moduleMeta.surface,
-                          color: moduleMeta.accent,
-                          borderColor: 'transparent'
-                        }}
-                      >
-                        {notification.module}
-                      </Tag>
-                      <span>{notification.event}</span>
-                      <span>{notification.reference}</span>
-                      <span>{notification.area}</span>
-                      {notificationType && <span>{notificationType.notes}</span>}
-                      {!notification.isRead && <span className="notifications-row-dot" />}
                     </div>
                   </div>
 
