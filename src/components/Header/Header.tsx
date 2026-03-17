@@ -13,6 +13,7 @@ import {
   Typography
 } from 'antd';
 import {
+  faArrowUpRightFromSquare,
   faBell,
   faCheck,
   faSearch,
@@ -274,6 +275,18 @@ const Header: React.FC<HeaderProps> = ({
               <div className="header-notifications-popover-title">
                 <div className="header-notifications-popover-title-main">
                   <Text strong>Notifications</Text>
+                  <Tooltip title="Open notification inbox">
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faArrowUpRightFromSquare} style={{ fontSize: '12px' }} />}
+                      onClick={() => {
+                        navigate('/notifications');
+                        setPopoverOpen(false);
+                      }}
+                      style={{ color: '#8c8c8c', marginLeft: 8 }}
+                    />
+                  </Tooltip>
                 </div>
                 <div className="header-notifications-popover-title-actions">
                   {unreadCount > 0 && (
