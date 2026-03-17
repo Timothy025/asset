@@ -22,8 +22,7 @@ import {
   faListCheck,
   faMagnifyingGlass,
   faShieldHalved,
-  faStar,
-  faTrashCan
+  faStar
 } from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import dayjs, { Dayjs } from 'dayjs';
@@ -94,8 +93,7 @@ const NotificationsPage: React.FC = () => {
     markAllAsRead,
     markAsRead,
     toggleRead,
-    toggleStar,
-    deleteNotification
+    toggleStar
   } = useNotificationInbox();
 
   const [searchValue, setSearchValue] = useState('');
@@ -170,10 +168,6 @@ const NotificationsPage: React.FC = () => {
     setSelectedTone('all');
     setSelectedView('all');
     setDateRange(null);
-  };
-
-  const handleDelete = (id: string) => {
-    deleteNotification(id);
   };
 
   const handleOpenRecord = (notification: (typeof notifications)[number]) => {
@@ -298,15 +292,6 @@ const NotificationsPage: React.FC = () => {
       </Card>
 
       <Card bordered={false} className="notifications-list-card">
-        <div className="notifications-list-header">
-          <div>
-            <Title level={5} className="notifications-list-title">
-              Alert inbox
-            </Title>
-            <Text type="secondary">High-level mail style list with quick actions for each alert.</Text>
-          </div>
-        </div>
-
         <div className="notifications-list-body">
           {filteredNotifications.length === 0 ? (
             <div className="notifications-empty-state">
@@ -393,16 +378,6 @@ const NotificationsPage: React.FC = () => {
                         onClick={(event) => {
                           event.stopPropagation();
                           toggleRead(notification.id);
-                        }}
-                      />
-                    </Tooltip>
-                    <Tooltip title="Delete">
-                      <Button
-                        type="text"
-                        icon={<FontAwesomeIcon icon={faTrashCan} />}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          handleDelete(notification.id);
                         }}
                       />
                     </Tooltip>

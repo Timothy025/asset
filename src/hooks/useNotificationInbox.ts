@@ -95,9 +95,9 @@ const seedNotifications: NotificationInboxItem[] = [
   {
     id: '6',
     module: 'Projects',
-    event: 'FC Added',
-    title: 'Forecast version 3 uploaded for Downtown Vienna',
-    description: 'Finance added a new forecast with updated energization and revenue assumptions.',
+    event: 'FC Reached Alert',
+    title: 'FC target reached for Downtown Vienna rollout',
+    description: 'Forecast crossed the configured FC threshold and requires acknowledgement from commercial planning.',
     reference: 'FC-VIE-003',
     area: 'Commercial Planning',
     timestamp: dayjs().subtract(2, 'day').toISOString(),
@@ -235,28 +235,10 @@ const subscribe = (listener: () => void) => {
 
 export const formatNotificationTime = (timestamp: string) => {
   const notificationDate = dayjs(timestamp);
-  const now = dayjs();
-  const minutesDiff = now.diff(notificationDate, 'minute');
-
-  if (minutesDiff < 60) {
-    return `${Math.max(minutesDiff, 1)} min ago`;
+  if (!notificationDate.isValid()) {
+    return '--';
   }
-
-  const hoursDiff = now.diff(notificationDate, 'hour');
-
-  if (hoursDiff < 24) {
-    return `${hoursDiff} hr ago`;
-  }
-
-  if (notificationDate.isSame(now.subtract(1, 'day'), 'day')) {
-    return 'Yesterday';
-  }
-
-  if (notificationDate.isSame(now, 'year')) {
-    return notificationDate.format('DD MMM');
-  }
-
-  return notificationDate.format('DD MMM YYYY');
+  return notificationDate.format('DD MMM YYYY, HH:mm');
 };
 
 export const useNotificationInbox = () => {

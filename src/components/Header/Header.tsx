@@ -24,8 +24,7 @@ import {
   faSearch,
   faShieldHalved,
   faStar,
-  faTimes,
-  faTrashCan
+  faTimes
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -129,8 +128,7 @@ const Header: React.FC<HeaderProps> = ({
     markAllAsRead,
     markAsRead,
     toggleRead,
-    toggleStar,
-    deleteNotification
+    toggleStar
   } = useNotificationInbox();
 
   useEffect(() => {
@@ -236,16 +234,6 @@ const Header: React.FC<HeaderProps> = ({
                         onClick={(event) => {
                           event.stopPropagation();
                           toggleRead(notification.id);
-                        }}
-                      />
-                    </Tooltip>
-                    <Tooltip title="Delete">
-                      <Button
-                        type="text"
-                        icon={<FontAwesomeIcon icon={faTrashCan} />}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          deleteNotification(notification.id);
                         }}
                       />
                     </Tooltip>

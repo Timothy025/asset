@@ -238,21 +238,26 @@
 }
 
 .header-notifications-list {
-  padding: 8px;
+  padding: 0;
 }
 
 .header-notification-item {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 28px minmax(0, 1fr) 32px;
   gap: 10px;
-  padding: 10px;
-  border-radius: 10px;
+  padding: 12px 16px;
+  border-radius: 0;
+  border-bottom: 1px solid #f0f0f0;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
 .header-notification-item + .header-notification-item {
-  margin-top: 4px;
+  margin-top: 0;
+}
+
+.header-notification-item:last-child {
+  border-bottom: none;
 }
 
 .header-notification-item:hover {
@@ -260,7 +265,8 @@
 }
 
 .header-notification-item.is-unread {
-  background: rgba(226, 49, 81, 0.04);
+  background: rgba(226, 49, 81, 0.03);
+  box-shadow: inset 2px 0 0 rgba(226, 49, 81, 0.55);
 }
 
 .header-notification-star {
@@ -337,8 +343,8 @@
 
 .header-notification-actions {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  justify-content: center;
 }
 
 .header-notification-actions .ant-btn {
