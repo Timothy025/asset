@@ -334,7 +334,7 @@ const SettingsPage: React.FC = () => {
                     </div>
                     <div style={{ padding: '0 20px' }}>
                       {notificationCatalog.filter(d => d.module === moduleName).map((item, idx, arr) => {
-                        const isExpandable = item.daysParameter === 'Yes';
+                        const isExpandable = item.daysParameter?.toLowerCase() === 'yes';
                         const isExpanded = expandedRows[item.key];
 
                         return (

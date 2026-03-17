@@ -1,9 +1,41 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Layout, Avatar, Space, Badge, Typography, Input, Popover, List, Button, Tooltip } from 'antd';
-import { faBell, faSearch, faTimes, faBolt, faFileContract, faCalendarAlt, faKey, faCheck, faBullhorn, faBug, faInfoCircle, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Empty,
+  Input,
+  Layout,
+  Popover,
+  Space,
+  Tooltip,
+  Typography
+} from 'antd';
+import {
+  faArrowUpRightFromSquare,
+  faBell,
+  faBolt,
+  faCircleCheck,
+  faEnvelope,
+  faEnvelopeOpen,
+  faGaugeHigh,
+  faListCheck,
+  faSearch,
+  faShieldHalved,
+  faStar,
+  faTimes,
+  faTrashCan
+} from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import dayjs from 'dayjs';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import type { NotificationModule } from '../../data/notificationCatalog';
+import {
+  formatNotificationTime,
+  useNotificationInbox,
+  type NotificationInboxItem
+} from '../../hooks/useNotificationInbox';
+import { colors } from '../../styles/theme';
 import logo from '../../assets/logo.svg';
 import './Header.css';
 
@@ -11,284 +43,353 @@ const { Header: AntHeader } = Layout;
 const { Text } = Typography;
 
 interface HeaderProps {
-    userName?: string;
-    userRole?: string;
+  userName?: string;
+  userRole?: string;
 }
 
-// Function to generate a color based on the name
+interface ModuleMeta {
+  icon: IconDefinition;
+  accent: string;
+  surface: string;
+}
+
+const MODULE_META: Record<NotificationModule, ModuleMeta> = {
+  Projects: {
+    icon: faBolt,
+    accent: colors.primary.main,
+    surface: colors.primary.light
+  },
+  Checklists: {
+    icon: faListCheck,
+    accent: colors.semantic.info.main,
+    surface: colors.semantic.info.light
+  },
+  Milestones: {
+    icon: faCircleCheck,
+    accent: colors.semantic.success.main,
+    surface: colors.semantic.success.light
+  },
+  KPIs: {
+    icon: faGaugeHigh,
+    accent: colors.semantic.warning.dark,
+    surface: colors.semantic.warning.light
+  },
+  'Other Alerts': {
+    icon: faShieldHalved,
+    accent: colors.semantic.error.main,
+    surface: colors.semantic.error.light
+  }
+};
+
 const getColorFromName = (name: string): string => {
-    const colors = [
-        '#f56a00', '#7265e6', '#ffbf00', '#00a2ae', // Ant Design's default avatar colors
-        '#E23151', '#1890ff', '#52c41a', '#faad14', // Additional colors including our primary
-        '#722ed1', '#13c2c2', '#eb2f96', '#fa8c16'
-    ];
+  const avatarColors = [
+    '#f56a00',
+    '#7265e6',
+    '#ffbf00',
+    '#00a2ae',
+    '#E23151',
+    '#1890ff',
+    '#52c41a',
+    '#faad14',
+    '#722ed1',
+    '#13c2c2',
+    '#eb2f96',
+    '#fa8c16'
+  ];
 
-    // Create a simple hash from the name
-    const hash = name.split('').reduce((acc, char) => {
-        return char.charCodeAt(0) + ((acc << 5) - acc);
-    }, 0);
+  const hash = name.split('').reduce((accumulator, character) => {
+    return character.charCodeAt(0) + ((accumulator << 5) - accumulator);
+  }, 0);
 
-    // Use the hash to select a color
-    return colors[Math.abs(hash) % colors.length];
+  return avatarColors[Math.abs(hash) % avatarColors.length];
 };
 
-// Function to get initials from name
-const getInitials = (name: string): string => {
-    return name
-        .split(' ')
-        .map(part => part[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2);
-};
+const getInitials = (name: string): string =>
+  name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
 
 const Header: React.FC<HeaderProps> = ({
-    userName = "Andrea Meuschke",
-    userRole = "Asset Manager"
+  userName = 'Andrea Meuschke',
+  userRole = 'Asset Manager'
 }) => {
-    const avatarColor = getColorFromName(userName);
-    const initials = getInitials(userName);
-    const [searchOpen, setSearchOpen] = useState(false);
-    const [searchValue, setSearchValue] = useState('');
-    const searchRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const avatarColor = getColorFromName(userName);
+  const initials = getInitials(userName);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
+  const [popoverOpen, setPopoverOpen] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const {
+    notifications,
+    unreadCount,
+    markAllAsRead,
+    markAsRead,
+    toggleRead,
+    toggleStar,
+    deleteNotification
+  } = useNotificationInbox();
 
-    useEffect(() => {
-        if (!searchOpen) return;
-        function handleClickOutside(event: MouseEvent) {
-            if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
-                setSearchOpen(false);
-            }
-        }
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [searchOpen]);
-
-    function handleSearch(value: string) {
-        setSearchValue(value);
-        setSearchOpen(false);
+  useEffect(() => {
+    if (!searchOpen) {
+      return;
     }
 
-    const navigate = useNavigate();
-    const [popoverOpen, setPopoverOpen] = useState(false);
-
-    const initialAlertsData = [
-        {
-            category: "Projects",
-            icon: faBolt,
-            color: "#faad14", 
-            items: [
-                { id: 1, text: "New Project: Site 45 created by Admin", timestamp: dayjs().subtract(2, 'hour').toISOString(), path: "/installation/project/45", isRead: false },
-                { id: 2, text: "Project Baselined: Downtown Project ready for review", timestamp: dayjs().subtract(5, 'hour').toISOString(), path: "/installation/project/102", isRead: false }
-            ]
-        },
-        {
-            category: "Technical",
-            icon: faBullhorn,
-            color: "#0052CC",
-            items: [
-                { id: 3, text: "DSO Alert: 15 days remaining for Site 12", timestamp: dayjs().subtract(1, 'day').toISOString(), path: "/installation/project/12", isRead: false },
-                { id: 4, text: "Warranty Alert: Charger #12345 expiring soon", timestamp: dayjs().subtract(2, 'day').toISOString(), path: "/charging-stations/12345", isRead: false }
-            ]
-        }
-    ];
-
-    const [alertsData, setAlertsData] = useState(initialAlertsData);
-
-    const markAllAsRead = () => {
-        const markedData = alertsData.map(cat => ({
-            ...cat,
-            items: cat.items.map(item => ({ ...item, isRead: true }))
-        }));
-        setAlertsData(markedData);
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setSearchOpen(false);
+      }
     };
 
-    const markAsRead = (e: React.MouseEvent, id: number) => {
-        e.stopPropagation();
-        const markedData = alertsData.map(cat => ({
-            ...cat,
-            items: cat.items.map(item => item.id === id ? { ...item, isRead: true } : item)
-        }));
-        setAlertsData(markedData);
-    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [searchOpen]);
 
-    const totalAlerts = alertsData.reduce((acc, cat) => acc + cat.items.filter(item => !item.isRead).length, 0);
+  const visibleNotifications = useMemo(
+    () =>
+      [...notifications]
+        .sort((left, right) => new Date(right.timestamp).getTime() - new Date(left.timestamp).getTime())
+        .slice(0, 6),
+    [notifications]
+  );
 
-    const handleItemClick = (path: string) => {
-        navigate(path);
-        setPopoverOpen(false);
-    };
+  const handleSearch = (value: string) => {
+    setSearchValue(value);
+    setSearchOpen(false);
+  };
 
-    const alertsContent = (
-        <div style={{ width: 350, maxHeight: 400, overflowY: 'auto' }}>
-            {alertsData.map((section, idx) => (
-                <div key={idx} style={{ marginBottom: 12 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', marginBottom: 4, background: '#f5f5f5', padding: '6px 12px', borderRadius: 4 }}>
-                        <FontAwesomeIcon icon={section.icon} style={{ color: section.color, marginRight: 8, fontSize: '14px' }} />
-                        <Text strong style={{ fontSize: 13 }}>{section.category}</Text>
+  const handleNotificationOpen = (notification: NotificationInboxItem) => {
+    if (!notification.isRead) {
+      markAsRead(notification.id);
+    }
+
+    navigate(notification.path);
+    setPopoverOpen(false);
+  };
+
+  const notificationsContent = (
+    <div className="header-notifications-popover-body">
+      {visibleNotifications.length === 0 ? (
+        <div className="header-notifications-empty">
+          <Empty description="No notifications in the inbox." />
+        </div>
+      ) : (
+        <>
+          <div className="header-notifications-list">
+            {visibleNotifications.map((notification) => {
+              const moduleMeta = MODULE_META[notification.module];
+
+              return (
+                <article
+                  key={notification.id}
+                  className={`header-notification-item ${notification.isRead ? 'is-read' : 'is-unread'}`}
+                  onClick={() => handleNotificationOpen(notification)}
+                >
+                  <button
+                    type="button"
+                    className={`header-notification-star ${notification.isStarred ? 'is-active' : ''}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      toggleStar(notification.id);
+                    }}
+                    aria-label={notification.isStarred ? 'Remove star' : 'Star notification'}
+                  >
+                    <FontAwesomeIcon icon={faStar} />
+                  </button>
+
+                  <div className="header-notification-main">
+                    <div className="header-notification-title-row">
+                      <span
+                        className="header-notification-module"
+                        style={{
+                          backgroundColor: moduleMeta.surface,
+                          color: moduleMeta.accent
+                        }}
+                      >
+                        <FontAwesomeIcon icon={moduleMeta.icon} />
+                      </span>
+                      <Text className="header-notification-title">
+                        {notification.title}
+                      </Text>
                     </div>
-                    <List
-                        size="small"
-                        dataSource={section.items}
-                        renderItem={item => (
-                            <List.Item
-                                style={{
-                                    padding: '8px 12px',
-                                    borderBottom: '1px solid #f0f0f0',
-                                    cursor: 'pointer',
-                                    backgroundColor: item.isRead ? 'transparent' : '#f0f7ff',
-                                }}
-                                onClick={() => handleItemClick(item.path)}
-                                className="alert-item"
-                            >
-                                <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                        <Text style={{ fontSize: 13, lineHeight: 1.4, marginBottom: 2, fontWeight: item.isRead ? 'normal' : 500 }}>{item.text}</Text>
-                                        {!item.isRead && (
-                                            <div
-                                                onClick={(e) => markAsRead(e, item.id)}
-                                                style={{ marginLeft: 8, padding: '2px 4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-                                                title="Mark as read"
-                                            >
-                                                <FontAwesomeIcon icon={faCheck} style={{ fontSize: '12px', color: '#1890ff' }} />
-                                            </div>
-                                        )}
-                                    </div>
-                                    <Text type="secondary" style={{ fontSize: 11 }}>{dayjs(item.timestamp).format('MMM D, YYYY h:mm A')}</Text>
-                                </div>
-                            </List.Item>
-                        )}
-                    />
-                </div>
-            ))}
-            <div style={{ padding: '8px 12px', textAlign: 'center', borderTop: '1px solid #f0f0f0' }}>
-                <Button 
-                    type="link" 
-                    onClick={() => {
+
+                    <Text className="header-notification-meta">
+                      {notification.event} · {notification.reference}
+                    </Text>
+                    <Text className="header-notification-time">
+                      {formatNotificationTime(notification.timestamp)}
+                    </Text>
+                  </div>
+
+                  <div className="header-notification-actions">
+                    <Tooltip title={notification.isRead ? 'Mark unread' : 'Mark read'}>
+                      <Button
+                        type="text"
+                        icon={
+                          <FontAwesomeIcon
+                            icon={notification.isRead ? faEnvelope : faEnvelopeOpen}
+                          />
+                        }
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggleRead(notification.id);
+                        }}
+                      />
+                    </Tooltip>
+                    <Tooltip title="Delete">
+                      <Button
+                        type="text"
+                        icon={<FontAwesomeIcon icon={faTrashCan} />}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          deleteNotification(notification.id);
+                        }}
+                      />
+                    </Tooltip>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="header-notifications-footer">
+            <Button
+              type="link"
+              onClick={() => {
+                navigate('/notifications');
+                setPopoverOpen(false);
+              }}
+            >
+              Open notification inbox
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+
+  return (
+    <AntHeader className="app-header">
+      <div className="logo">
+        <img src={logo} alt="r-one logo" className="logo-image" />
+      </div>
+
+      <div className="header-right">
+        <Space size={24}>
+          <div ref={searchRef} className="header-global-search-wrap">
+            {searchOpen ? (
+              <div className="header-global-search-inner">
+                <Input
+                  variant="filled"
+                  placeholder="Search..."
+                  allowClear
+                  value={searchValue}
+                  onChange={(event) => setSearchValue(event.target.value)}
+                  onPressEnter={() => handleSearch(searchValue)}
+                  className="header-global-search-input"
+                  autoFocus
+                />
+                <span
+                  role="button"
+                  tabIndex={0}
+                  className="header-search-close"
+                  onClick={() => {
+                    setSearchOpen(false);
+                    setSearchValue('');
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      setSearchOpen(false);
+                      setSearchValue('');
+                    }
+                  }}
+                  aria-label="Close search"
+                >
+                  <FontAwesomeIcon icon={faTimes} style={{ fontSize: '14px' }} />
+                </span>
+              </div>
+            ) : (
+              <span
+                role="button"
+                tabIndex={0}
+                className="header-search-trigger"
+                onClick={() => setSearchOpen(true)}
+                onKeyDown={(event) => event.key === 'Enter' && setSearchOpen(true)}
+                aria-label="Open global search"
+              >
+                <FontAwesomeIcon icon={faSearch} style={{ fontSize: '18px' }} />
+              </span>
+            )}
+          </div>
+
+          <Popover
+            content={notificationsContent}
+            title={
+              <div className="header-notifications-popover-title">
+                <div className="header-notifications-popover-title-main">
+                  <Text strong>Notifications</Text>
+                  <Tooltip title="Open notification inbox">
+                    <FontAwesomeIcon
+                      icon={faArrowUpRightFromSquare}
+                      className="header-notifications-open-icon"
+                      onClick={() => {
                         navigate('/notifications');
                         setPopoverOpen(false);
-                    }}
-                    style={{ fontSize: '13px', fontWeight: 500 }}
-                >
-                    See all notifications
-                </Button>
+                      }}
+                    />
+                  </Tooltip>
+                </div>
+                <div className="header-notifications-popover-title-actions">
+                  {unreadCount > 0 && (
+                    <Button type="link" size="small" onClick={markAllAsRead}>
+                      Mark all as read
+                    </Button>
+                  )}
+                  <Badge count={unreadCount} style={{ backgroundColor: '#ff4d4f' }} />
+                </div>
+              </div>
+            }
+            trigger="click"
+            placement="bottomRight"
+            overlayClassName="header-notifications-popover"
+            open={popoverOpen}
+            onOpenChange={setPopoverOpen}
+          >
+            <span role="button" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+              <Badge count={unreadCount} size="small" offset={[2, -2]}>
+                <FontAwesomeIcon
+                  icon={faBell}
+                  className="notification-icon"
+                  style={{ fontSize: '18px' }}
+                />
+              </Badge>
+            </span>
+          </Popover>
+
+          <Space size={12}>
+            <Avatar
+              size={40}
+              style={{
+                backgroundColor: avatarColor,
+                color: '#fff',
+                fontSize: '16px',
+                fontWeight: 500
+              }}
+            >
+              {initials}
+            </Avatar>
+            <div className="user-info">
+              <Text strong>{userName}</Text>
+              <Text type="secondary" className="user-role">{userRole}</Text>
             </div>
-        </div>
-    );
-
-    return (
-        <AntHeader className="app-header">
-            <div className="logo">
-                <img src={logo} alt="r-one logo" className="logo-image" />
-            </div>
-
-            <div className="header-right">
-                <Space size={24}>
-                    <div ref={searchRef} className="header-global-search-wrap">
-                        {searchOpen ? (
-                            <div className="header-global-search-inner">
-                                <Input
-                                    variant="filled"
-                                    placeholder="Search..."
-                                    allowClear
-                                    value={searchValue}
-                                    onChange={(e) => setSearchValue(e.target.value)}
-                                    onPressEnter={() => handleSearch(searchValue)}
-                                    className="header-global-search-input"
-                                    autoFocus
-                                />
-                                <span
-                                    role="button"
-                                    tabIndex={0}
-                                    className="header-search-close"
-                                    onClick={() => {
-                                        setSearchOpen(false);
-                                        setSearchValue('');
-                                    }}
-                                    onKeyDown={(e) => e.key === 'Enter' && (setSearchOpen(false), setSearchValue(''))}
-                                    aria-label="Close search"
-                                >
-                                    <FontAwesomeIcon icon={faTimes} style={{ fontSize: '14px' }} />
-                                </span>
-                            </div>
-                        ) : (
-                            <span
-                                role="button"
-                                tabIndex={0}
-                                className="header-search-trigger"
-                                onClick={() => setSearchOpen(true)}
-                                onKeyDown={(e) => e.key === 'Enter' && setSearchOpen(true)}
-                                aria-label="Open global search"
-                            >
-                                <FontAwesomeIcon icon={faSearch} style={{ fontSize: '18px' }} />
-                            </span>
-                        )}
-                    </div>
-
-                    <Popover
-                        content={alertsContent}
-                        title={
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 4 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                    <Text strong style={{ fontSize: '15px' }}>Notifications</Text>
-                                    <Tooltip title="Go to Notifications Module">
-                                        <FontAwesomeIcon 
-                                            icon={faArrowUpRightFromSquare} 
-                                            style={{ fontSize: 12, color: '#8c8c8c', cursor: 'pointer' }}
-                                            onClick={() => {
-                                                navigate('/notifications');
-                                                setPopoverOpen(false);
-                                            }}
-                                        />
-                                    </Tooltip>
-                                </div>
-                                <Space size={12}>
-                                    {totalAlerts > 0 && (
-                                        <Button type="link" size="small" onClick={markAllAsRead} style={{ fontSize: '12px', padding: 0 }}>
-                                            Mark all as read
-                                        </Button>
-                                    )}
-                                    <Badge count={totalAlerts} style={{ backgroundColor: '#ff4d4f' }} />
-                                </Space>
-                            </div>
-                        }
-                        trigger="click"
-                        placement="bottomRight"
-                        overlayClassName="header-alerts-popover"
-                        open={popoverOpen}
-                        onOpenChange={setPopoverOpen}
-                    >
-                        <span role="button" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-                            <Badge count={totalAlerts} size="small" offset={[2, -2]}>
-                                <FontAwesomeIcon
-                                    icon={faBell}
-                                    className="notification-icon"
-                                    style={{ fontSize: '18px' }}
-                                />
-                            </Badge>
-                        </span>
-                    </Popover>
-
-                    <Space size={12}>
-                        <Avatar
-                            size={40}
-                            style={{
-                                backgroundColor: avatarColor,
-                                color: '#fff',
-                                fontSize: '16px',
-                                fontWeight: 500
-                            }}
-                        >
-                            {initials}
-                        </Avatar>
-                        <div className="user-info">
-                            <Text strong>{userName}</Text>
-                            <Text type="secondary" className="user-role">{userRole}</Text>
-                        </div>
-                    </Space>
-                </Space>
-            </div>
-        </AntHeader>
-    );
+          </Space>
+        </Space>
+      </div>
+    </AntHeader>
+  );
 };
 
 export default Header;
