@@ -794,7 +794,7 @@ const WorkManagementPage: React.FC = () => {
     }
 
     return filtered;
-  }, [searchValue, serviceWorksData]);
+  }, [searchValue]);
 
   // Stage configuration for Kanban view
   const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'in-review', 'completed'];

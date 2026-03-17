@@ -17,8 +17,11 @@ import {
   Card
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faFlag, faGripVertical } from '@fortawesome/free-solid-svg-icons';
 import { PlusOutlined } from '@ant-design/icons';
+import { DndContext, closestCenter, DragEndEvent, KeyboardSensor, PointerSensor, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { colors } from '../../../styles/theme';
 import ChecklistModal from '../../../components/ChecklistModal';
@@ -642,6 +645,28 @@ export const mockKanbanChecklists: Checklist[] = KANBAN_TASK_IDS.map((taskId) =>
 
 type TaskStatus = 'unassigned' | 'accepted' | 'working' | 'under-review' | 'completed';
 
+const KANBAN_STATUS_COLUMN_PREFIX = 'kanban-status-column';
+
+const getStatusColumnId = (stage: ProjectStage, status: TaskStatus) => {
+  return `${KANBAN_STATUS_COLUMN_PREFIX}:${stage}:${status}`;
+};
+
+const parseStatusColumnId = (value: string): { stage: ProjectStage; status: TaskStatus } | null => {
+  if (!value.startsWith(`${KANBAN_STATUS_COLUMN_PREFIX}:`)) {
+    return null;
+  }
+
+  const [, stage, status] = value.split(':');
+  if (!stage || !status) {
+    return null;
+  }
+
+  return {
+    stage: stage as ProjectStage,
+    status: status as TaskStatus
+  };
+};
+
 interface KanbanViewProps {
   tasks: Task[];
   tasksByStage: Record<ProjectStage, Task[]>;
@@ -672,8 +697,50 @@ interface KanbanTaskCardProps {
   isChecklistNotApplicable?: boolean;
 }
 
+interface KanbanDropLaneProps {
+  columnId: string;
+  children: React.ReactNode;
+}
+
+const KanbanDropLane: React.FC<KanbanDropLaneProps> = ({ columnId, children }) => {
+  const { isOver, setNodeRef } = useDroppable({
+    id: columnId
+  });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        borderRadius: '3px',
+        padding: '4px',
+        minHeight: '280px',
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        minWidth: '0',
+        border: `1px solid ${isOver ? '#91caff' : '#f0f0f0'}`,
+        backgroundColor: isOver ? '#f0f7ff' : 'white',
+        boxShadow: isOver ? '0 0 0 1px rgba(24, 144, 255, 0.08)' : 'none',
+        transition: 'background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease'
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+
 const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected, project, isChecklistNotApplicable = false }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({
+    id: task.id
+  });
 
   const formatDateRange = (startDate: string, endDate?: string) => {
     const start = dayjs(startDate);
@@ -786,9 +853,12 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
 
   return (
     <div
+      ref={setNodeRef}
       role="button"
       tabIndex={0}
       style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
         width: '100%',
         minHeight: '48px',
         padding: '6px',
@@ -800,10 +870,13 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
         justifyContent: 'flex-start',
         alignItems: 'flex-start',
         gap: '3px',
-        cursor: 'pointer',
+        cursor: isDragging ? 'grabbing' : 'pointer',
         position: 'relative',
         boxSizing: 'border-box',
-        pointerEvents: 'auto'
+        pointerEvents: 'auto',
+        opacity: isDragging ? 0.72 : 1,
+        boxShadow: isDragging ? '0 10px 22px rgba(0, 0, 0, 0.18)' : 'none',
+        zIndex: isDragging ? 3 : 1
       }}
       onClick={openChecklist}
       onMouseDown={openChecklist}
@@ -863,6 +936,35 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
         alignItems: 'center',
         gap: '3px'
       }}>
+        <div
+          data-card-no-open
+          style={{
+            width: 16,
+            height: 16,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 4,
+            flexShrink: 0,
+            color: isChecklistNotApplicable ? '#bfbfbf' : '#8c8c8c',
+            opacity: isHovered || isDragging ? 1 : 0,
+            pointerEvents: isHovered || isDragging ? 'auto' : 'none',
+            cursor: isDragging ? 'grabbing' : 'grab',
+            backgroundColor: isHovered || isDragging ? 'rgba(0, 0, 0, 0.04)' : 'transparent',
+            transition: 'opacity 0.2s ease, background-color 0.2s ease',
+            touchAction: 'none'
+          }}
+          onClick={(e) => e.stopPropagation()}
+          {...attributes}
+          {...listeners}
+        >
+          <FontAwesomeIcon
+            icon={faGripVertical}
+            style={{
+              fontSize: '11px'
+            }}
+          />
+        </div>
         <div
           data-card-no-open
           style={{
@@ -1154,10 +1256,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const getTaskStatus = (task: Task): string => {
     if (notApplicableTaskIds.has(task.id)) return 'unassigned';
 
+    if (task.completed || (task as any).status === 'completed') return 'completed';
+
     // If task has a specific status assigned, use it
     if ((task as any).status) return (task as any).status;
 
-    if (task.completed) return 'completed';
     const parts = (task.id || '').split('-');
     const taskIdString = parts[parts.length - 1];
     const taskId = parseInt(taskIdString);
@@ -1189,6 +1292,67 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     acc[status] = tasks.filter(task => getTaskStatus(task) === status);
     return acc;
   }, {} as Record<string, Task[]>);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 4
+      }
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates
+    })
+  );
+
+  const resolveDropDestination = (overId: string | null | undefined) => {
+    if (!overId) {
+      return null;
+    }
+
+    const parsedColumn = parseStatusColumnId(overId);
+    if (parsedColumn) {
+      return parsedColumn;
+    }
+
+    const overTask = tasks.find((task) => task.id === overId);
+    if (!overTask) {
+      return null;
+    }
+
+    return {
+      stage: overTask.stage,
+      status: getTaskStatus(overTask) as TaskStatus
+    };
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const activeTaskId = String(event.active.id);
+    const activeTask = tasks.find((task) => task.id === activeTaskId);
+    const destination = resolveDropDestination(event.over ? String(event.over.id) : null);
+
+    if (!activeTask || !destination) {
+      return;
+    }
+
+    const currentStatus = getTaskStatus(activeTask) as TaskStatus;
+    const hasStageChanged = activeTask.stage !== destination.stage;
+    const hasStatusChanged = currentStatus !== destination.status;
+
+    if (!hasStageChanged && !hasStatusChanged) {
+      return;
+    }
+
+    if (notApplicableTaskIds.has(activeTask.id) && destination.status !== 'unassigned') {
+      setNotApplicableTaskIds((prev) => {
+        const next = new Set(prev);
+        next.delete(activeTask.id);
+        return next;
+      });
+    }
+
+    onTaskMove(activeTask.id, destination.stage, destination.status);
+    onTaskUpdate(activeTask.id, { completed: destination.status === 'completed' });
+  };
 
   // Use the filtered tasks by stage passed from parent
   const tasksByStageGrouped = tasksByStage;
@@ -1643,7 +1807,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         </div>
       )}
 
-      <>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
         {/* Status Headers - Always Visible */}
         <div style={{
           display: 'grid',
@@ -1880,59 +2048,53 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                     }}>
                       {statusOrder.map((status) => {
                         const statusTasks = stageTasks.filter((task) => getTaskStatus(task) === status);
+                        const columnId = getStatusColumnId(stage as ProjectStage, status as TaskStatus);
 
                         return (
-                          <div
+                          <KanbanDropLane
                             key={status}
-                            style={{
-                              borderRadius: '3px',
-                              padding: '4px',
-                              minHeight: '280px',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              width: '100%',
-                              minWidth: '0',
-                              border: '1px solid #f0f0f0',
-                              backgroundColor: 'white'
-                            }}
+                            columnId={columnId}
                           >
                             <div style={{ flex: 1, overflowY: 'auto', maxHeight: '400px' }}>
-                              {statusTasks.length === 0 ? (
-                                <div style={{
-                                  textAlign: 'center',
-                                  padding: '6px 4px',
-                                  color: '#8c8c8c',
-                                  fontSize: '11px',
-                                  border: '1px dashed #f0f0f0',
-                                  borderRadius: '3px',
-                                  height: '24px',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center'
-                                }}>
-                                  No tasks
-                                </div>
-                              ) : (
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                  {statusTasks.map((task: Task) => (
-                                    <KanbanTaskCard
-                                      key={task.id}
-                                      task={task}
-                                      taskStatus={getTaskStatus(task) as TaskStatus}
-                                      getPriorityColor={getPriorityColor}
-                                      onTaskUpdate={onTaskUpdate}
-                                      getStageColor={getStageColor}
-                                      stageLabels={stageLabels}
-                                      onCardClick={handleCardClick}
-                                      onAttachmentClick={handleAttachmentClick}
-                                      onTaskSelection={handleTaskSelection}
-                                      isSelected={selectedTasks.has(task.id)}
-                                      project={project}
-                                      isChecklistNotApplicable={notApplicableTaskIds.has(task.id)}
-                                    />
-                                  ))}
-                                </div>
-                              )}
+                              <SortableContext
+                                items={statusTasks.map((task) => task.id)}
+                                strategy={verticalListSortingStrategy}
+                              >
+                                {statusTasks.length === 0 ? (
+                                  <div style={{
+                                    textAlign: 'center',
+                                    padding: '6px 4px',
+                                    color: '#8c8c8c',
+                                    fontSize: '11px',
+                                    border: '1px dashed #f0f0f0',
+                                    borderRadius: '3px',
+                                    height: '24px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center'
+                                  }} />
+                                ) : (
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                    {statusTasks.map((task: Task) => (
+                                      <KanbanTaskCard
+                                        key={task.id}
+                                        task={task}
+                                        taskStatus={getTaskStatus(task) as TaskStatus}
+                                        getPriorityColor={getPriorityColor}
+                                        onTaskUpdate={onTaskUpdate}
+                                        getStageColor={getStageColor}
+                                        stageLabels={stageLabels}
+                                        onCardClick={handleCardClick}
+                                        onAttachmentClick={handleAttachmentClick}
+                                        onTaskSelection={handleTaskSelection}
+                                        isSelected={selectedTasks.has(task.id)}
+                                        project={project}
+                                        isChecklistNotApplicable={notApplicableTaskIds.has(task.id)}
+                                      />
+                                    ))}
+                                  </div>
+                                )}
+                              </SortableContext>
                             </div>
 
                             {/* Add Checklist Button - Only in unassigned status column */}
@@ -1976,7 +2138,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                 </Button>
                               </div>
                             )}
-                          </div>
+                          </KanbanDropLane>
                         );
                       })}
                     </div>
@@ -1986,7 +2148,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
             );
           })}
         </div>
-      </>
+      </DndContext>
 
       <ChecklistModal
         visible={isChecklistModalVisible}
