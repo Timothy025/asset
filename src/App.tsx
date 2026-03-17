@@ -31,6 +31,7 @@ import ActivityModalDemo from './components/ActivityModal/ActivityModalDemo';
 import { ChargePointsPage } from './pages/ChargePoints';
 import ChargePointDetailNew from './pages/ChargePoints/ChargePointDetailNew';
 import ClientOperatedSerial from './pages/ClientSerial/ClientOperatedSerial';
+import NotificationsPage from './pages/Notifications/NotificationsPage';
 import { colors } from './styles/theme';
 import './App.css';
 
@@ -110,6 +111,7 @@ const App = () => {
                     <Route path="/work-details/:workId" element={<WorkDetailsPage />} />
                     <Route path="/work/:workId" element={<WorkDetail />} />
                     <Route path="/alerts" element={<AlertsPage />} />
+                    <Route path="/notifications" element={<NotificationsPage />} />
                     <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />
                     <Route path="/charging-sessions" element={<ChargingSessionsPage />} />
                     <Route path="/charging-stations" element={<ChargingStationsPage />} />

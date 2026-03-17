@@ -20,6 +20,7 @@ import {
     faCog,
     faGears,
     faTruck,
+    faMicrophone,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -43,6 +44,12 @@ const Sidebar: React.FC = () => {
             icon: <FontAwesomeIcon icon={faGlobe} />,
             label: 'Installation',
             path: '/installation',
+        },
+        {
+            key: '1.1',
+            icon: <FontAwesomeIcon icon={faMicrophone} />,
+            label: 'Notifications',
+            path: '/notifications',
         },
         {
             key: '2',
@@ -152,18 +159,21 @@ const Sidebar: React.FC = () => {
                     mode="inline"
                     selectedKeys={[
                         location.pathname === '/dashboard' ? '0' :
-                            location.pathname === '/alerts' ? '2' :
-                                location.pathname === '/installation' ? '1' :
-                                    location.pathname === '/charging-sessions' ? '3' :
-                                        location.pathname === '/preventive-maintenance' ? '4.1' :
-                                            location.pathname === '/charging-stations' ? '5' :
-                                                location.pathname === '/clients' ? '7' :
-                                                    location.pathname === '/inventory' ? '8' :
-                                                        location.pathname === '/spare-management' ? '8.1' :
-                                                            location.pathname === '/partners' ? '8.2' :
-                                                                location.pathname === '/role-management' ? '9' :
-                                                                    location.pathname === '/master-data' ? '10' :
-                                                                        location.pathname === '/settings' ? '11' : ''
+                            location.pathname === '/installation' ? '1' :
+                                location.pathname === '/notifications' ? '1.1' :
+                                    location.pathname === '/alerts' ? '2' :
+                                        location.pathname === '/charging-sessions' ? '3' :
+                                            location.pathname === '/work-management' ? '4' :
+                                                location.pathname === '/preventive-maintenance' ? '4.1' :
+                                                    location.pathname === '/charging-stations' ? '5' :
+                                                        location.pathname === '/charge-points' ? '6' :
+                                                            location.pathname === '/clients' ? '7' :
+                                                                location.pathname === '/inventory' ? '8' :
+                                                                    location.pathname === '/spare-management' ? '8.1' :
+                                                                        location.pathname === '/partners' ? '8.2' :
+                                                                            location.pathname === '/role-management' ? '9' :
+                                                                                location.pathname === '/master-data' ? '10' :
+                                                                                    location.pathname === '/settings' ? '11' : ''
                     ]}
                     items={menuItems}
                     className="sidebar-menu"

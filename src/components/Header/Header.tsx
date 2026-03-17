@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout, Avatar, Space, Badge, Typography, Input, Popover, List, Button } from 'antd';
-import { faBell, faSearch, faTimes, faBolt, faFileContract, faCalendarAlt, faKey, faCheck } from '@fortawesome/free-solid-svg-icons';
+import { faBell, faSearch, faTimes, faBolt, faFileContract, faCalendarAlt, faKey, faCheck, faMicrophone, faBug, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import logo from '../../assets/logo.svg';
 import './Header.css';
@@ -72,37 +72,21 @@ const Header: React.FC<HeaderProps> = ({
 
     const initialAlertsData = [
         {
+            category: "Updates",
+            icon: faBug,
+            color: "#E23151",
+            items: [
+                { id: 1, text: "RAJA SHREE updated a bug: Timeline UI issue", time: "1h ago", path: "/notifications", isRead: false },
+                { id: 2, text: "RAJA SHREE updated a bug: Checklist card mismatch", time: "1h ago", path: "/notifications", isRead: false }
+            ]
+        },
+        {
             category: "Projects",
-            icon: faBolt,
-            color: "#faad14", // warning/orange
+            icon: faInfoCircle,
+            color: "#1890ff",
             items: [
-                { id: 1, text: "High demand: Site 45 Project Created", time: "2h ago", path: "/installation", isRead: false },
-                { id: 2, text: "Baseline generated: Downtown Project Baselined", time: "5h ago", path: "/installation", isRead: false }
-            ]
-        },
-        {
-            category: "Other Alerts",
-            icon: faFileContract,
-            color: "#ff4d4f", // error/red
-            items: [
-                { id: 3, text: "Charger #12345: Warranty Expiration Alert", time: "1d ago", path: "/charging-stations/12345", isRead: false }
-            ]
-        },
-        {
-            category: "Other Alerts",
-            icon: faCalendarAlt,
-            color: "#1890ff", // info/blue
-            items: [
-                { id: 4, text: "Project Alpha: DSO Days Left Alert (15 days)", time: "2d ago", path: "/installation", isRead: false }
-            ]
-        },
-        {
-            category: "Milestones",
-            icon: faKey,
-            color: "#52c41a", // success/green
-            items: [
-                { id: 5, text: "Site 45: Milestone Assigned - Key Installation", time: "3d ago", path: "/installation", isRead: false },
-                { id: 6, text: "Master key renewal: Milestone Completed", time: "4d ago", path: "/installation", isRead: false }
+                { id: 3, text: "High demand: Site 45 Project Created", time: "2h ago", path: "/installation", isRead: false },
+                { id: 4, text: "Baseline generated: Downtown Project", time: "5h ago", path: "/installation", isRead: false }
             ]
         }
     ];
@@ -176,6 +160,18 @@ const Header: React.FC<HeaderProps> = ({
                     />
                 </div>
             ))}
+            <div style={{ padding: '8px 12px', textAlign: 'center', borderTop: '1px solid #f0f0f0' }}>
+                <Button 
+                    type="link" 
+                    onClick={() => {
+                        navigate('/notifications');
+                        setPopoverOpen(false);
+                    }}
+                    style={{ fontSize: '13px', fontWeight: 500 }}
+                >
+                    See all notifications
+                </Button>
+            </div>
         </div>
     );
 
@@ -252,7 +248,7 @@ const Header: React.FC<HeaderProps> = ({
                         <span role="button" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                             <Badge count={totalAlerts} size="small" offset={[2, -2]}>
                                 <FontAwesomeIcon
-                                    icon={faBell}
+                                    icon={faMicrophone}
                                     className="notification-icon"
                                     style={{ fontSize: '18px' }}
                                 />
