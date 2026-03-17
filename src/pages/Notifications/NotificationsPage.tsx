@@ -16,8 +16,7 @@ import {
   faArrowUpRightFromSquare,
   faBolt,
   faCircleCheck,
-  faEnvelope,
-  faEnvelopeOpen,
+  faCheck,
   faGaugeHigh,
   faListCheck,
   faMagnifyingGlass,
@@ -327,11 +326,7 @@ const NotificationsPage: React.FC = () => {
                     <Tooltip title={notification.isRead ? 'Mark unread' : 'Mark read'}>
                       <Button
                         type="text"
-                        icon={
-                          <FontAwesomeIcon
-                            icon={notification.isRead ? faEnvelope : faEnvelopeOpen}
-                          />
-                        }
+                        icon={<FontAwesomeIcon icon={faCheck} />}
                         onClick={(event) => {
                           event.stopPropagation();
                           toggleRead(notification.id);
