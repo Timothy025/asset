@@ -289,15 +289,6 @@ const NotificationsPage: React.FC = () => {
                   <div className="notifications-row-main">
                     <div className="notifications-row-topline">
                       <div className="notifications-row-title-wrap">
-                        <span
-                          className="notifications-row-module-icon"
-                          style={{
-                            backgroundColor: moduleMeta.surface,
-                            color: moduleMeta.accent
-                          }}
-                        >
-                          <FontAwesomeIcon icon={moduleMeta.icon} />
-                        </span>
                         <div className="notifications-row-copy">
                           <Title level={5} className="notifications-row-title">
                             {notification.title}
