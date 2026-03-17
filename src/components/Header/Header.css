@@ -183,22 +183,22 @@
 }
 
 .header-notifications-popover .ant-popover-inner {
-  width: 360px;
+  width: 350px;
   padding: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   overflow: hidden;
   background: #f3f3f3;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .header-notifications-popover .ant-popover-title {
-  padding: 14px 12px 10px;
+  padding: 12px 12px 8px;
   border-bottom: none;
   background: #f3f3f3;
 }
 
 .header-notifications-popover .ant-popover-inner-content {
-  padding: 0 0 10px;
+  padding: 0 0 8px;
   background: #f3f3f3;
 }
 
@@ -240,7 +240,7 @@
 }
 
 .header-notifications-popover-body {
-  max-height: 520px;
+  max-height: 400px;
   overflow-y: auto;
 }
 
@@ -255,8 +255,8 @@
 .header-notification-group-header {
   display: flex;
   align-items: center;
-  padding: 9px 12px;
-  border-radius: 10px;
+  padding: 6px 12px;
+  border-radius: 4px;
   background: #ebebec;
 }
 
@@ -269,7 +269,7 @@
 
 .header-notification-group-list {
   margin-top: 8px;
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
   border: 1px solid #dde5ef;
 }
@@ -278,7 +278,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   cursor: pointer;
   background: #edf3fb;
   transition: background-color 0.2s ease;
