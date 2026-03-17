@@ -1,232 +1,616 @@
-import React, { useState } from 'react';
-import { Typography, Space, Switch, Avatar, List, Badge, Button, Divider, Tooltip, DatePicker } from 'antd';
+import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Avatar,
+  Button,
+  Card,
+  Col,
+  DatePicker,
+  Empty,
+  Input,
+  Row,
+  Select,
+  Space,
+  Switch,
+  Tag,
+  Typography
+} from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-    faCheck, 
-    faBug, 
-    faFileLines, 
-    faCircleCheck, 
-    faClock, 
-    faArrowUpRightFromSquare,
-    faBullhorn,
-    faBolt,
-    faChartLine,
-    faShieldHalved,
-    faInfoCircle
+import {
+  faArrowUpRightFromSquare,
+  faBolt,
+  faCircleCheck,
+  faGaugeHigh,
+  faListCheck,
+  faShieldHalved
 } from '@fortawesome/free-solid-svg-icons';
-import dayjs from 'dayjs';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import dayjs, { Dayjs } from 'dayjs';
 import isBetween from 'dayjs/plugin/isBetween';
+import PageHeader from '../../components/PageHeader';
 import { colors } from '../../styles/theme';
 import './NotificationsPage.css';
 
 dayjs.extend(isBetween);
-const { Title, Text } = Typography;
+
 const { RangePicker } = DatePicker;
+const { Text, Title } = Typography;
+
+type NotificationModule = 'Projects' | 'Checklists' | 'Milestones' | 'KPIs' | 'Other Alerts';
+type NotificationTone = 'critical' | 'warning' | 'info' | 'success';
+type NotificationDateRange = [Dayjs | null, Dayjs | null] | null;
 
 interface NotificationItem {
-    id: string;
-    userName: string;
-    action: string;
-    date: string; // ISO string for filtering
-    timeLabel: string; // e.g., "1 hour ago"
-    description: string;
-    issueId: string;
-    category: string;
-    updatesSummary: string;
-    isRead: boolean;
-    type: 'project' | 'technical' | 'safety' | 'analytics';
-    path: string;
+  id: string;
+  module: NotificationModule;
+  event: string;
+  title: string;
+  description: string;
+  reference: string;
+  actor: string;
+  owner: string;
+  timestamp: string;
+  timeLabel: string;
+  isRead: boolean;
+  tone: NotificationTone;
+  path: string;
+  automated: boolean;
 }
 
+interface ModuleMeta {
+  icon: IconDefinition;
+  accent: string;
+  surface: string;
+}
+
+const MODULE_META: Record<NotificationModule, ModuleMeta> = {
+  Projects: {
+    icon: faBolt,
+    accent: colors.primary.main,
+    surface: colors.primary.light
+  },
+  Checklists: {
+    icon: faListCheck,
+    accent: colors.semantic.info.main,
+    surface: colors.semantic.info.light
+  },
+  Milestones: {
+    icon: faCircleCheck,
+    accent: colors.semantic.success.main,
+    surface: colors.semantic.success.light
+  },
+  KPIs: {
+    icon: faGaugeHigh,
+    accent: colors.semantic.warning.dark,
+    surface: colors.semantic.warning.light
+  },
+  'Other Alerts': {
+    icon: faShieldHalved,
+    accent: colors.semantic.error.main,
+    surface: colors.semantic.error.light
+  }
+};
+
+const TONE_LABELS: Record<NotificationTone, string> = {
+  critical: 'Critical',
+  warning: 'Attention',
+  info: 'Update',
+  success: 'Completed'
+};
+
 const initialNotifications: NotificationItem[] = [
-    {
-        id: '1',
-        userName: 'Admin User',
-        action: 'created a new project',
-        date: dayjs().toISOString(),
-        timeLabel: '1 hour ago',
-        description: 'Site 45 Installation Project has been successfully created and assigned to Team Alpha',
-        issueId: 'PROJ-Site45',
-        category: 'Installation',
-        updatesSummary: '+5 updates from Planning Team',
-        isRead: false,
-        type: 'project',
-        path: '/installation/project/45'
-    },
-    {
-        id: '2',
-        userName: 'System Bot',
-        action: 'triggered a DSO alert',
-        date: dayjs().subtract(2, 'hour').toISOString(),
-        timeLabel: '2 hours ago',
-        description: 'Critical DSO Deadline: Only 15 days remaining for technical parameter approval on Site 12',
-        issueId: 'DSO-Site12',
-        category: 'Technical',
-        updatesSummary: 'Automatic system escalation triggered',
-        isRead: false,
-        type: 'technical',
-        path: '/installation/project/12'
-    },
-    {
-        id: '3',
-        userName: 'John Doe',
-        action: 'baselined the project',
-        date: dayjs().subtract(1, 'day').toISOString(),
-        timeLabel: 'Yesterday',
-        description: 'Downtown Vienna Project has been baselined. Ready for procurement and site preparation.',
-        issueId: 'PROJ-Vienna-01',
-        category: 'Baselined',
-        updatesSummary: '+12 updates from Engineering and Finance',
-        isRead: true,
-        type: 'project',
-        path: '/installation/project/102'
-    },
-    {
-        id: '4',
-        userName: 'Safety Monitor',
-        action: 'detected a warranty risk',
-        date: dayjs().subtract(2, 'day').toISOString(),
-        timeLabel: '2 days ago',
-        description: 'Charger #12345 warranty is expiring in 10 days. Renewal or maintenance check recommended.',
-        issueId: 'CHG-12345',
-        category: 'Maintenance',
-        updatesSummary: 'Maintenance ticket created automatically',
-        isRead: false,
-        type: 'safety',
-        path: '/charging-stations/12345'
-    }
+  {
+    id: '1',
+    module: 'Projects',
+    event: 'Create Project',
+    title: 'North Loop Fast Charging Hub created',
+    description: 'The delivery pod was assigned and kickoff dates were added for the installation workflow.',
+    reference: 'PROJ-NLFH-045',
+    actor: 'Andrea Meuschke',
+    owner: 'Installation Team',
+    timestamp: dayjs().subtract(35, 'minute').toISOString(),
+    timeLabel: '35 min ago',
+    isRead: false,
+    tone: 'info',
+    path: '/installation/project/45',
+    automated: false
+  },
+  {
+    id: '2',
+    module: 'Checklists',
+    event: 'Checklist Assigned',
+    title: 'Pre-site readiness checklist assigned',
+    description: 'Civil works checklist moved to working and was assigned to the field execution squad.',
+    reference: 'CHK-SITE-112',
+    actor: 'System Bot',
+    owner: 'Field Execution',
+    timestamp: dayjs().subtract(2, 'hour').toISOString(),
+    timeLabel: '2 hr ago',
+    isRead: false,
+    tone: 'info',
+    path: '/work-management',
+    automated: true
+  },
+  {
+    id: '3',
+    module: 'KPIs',
+    event: 'KPI Delayed',
+    title: 'Grid approval KPI is delayed',
+    description: 'The DSO approval milestone missed its expected completion date and needs escalation.',
+    reference: 'KPI-DSO-014',
+    actor: 'System Bot',
+    owner: 'Permitting Team',
+    timestamp: dayjs().subtract(4, 'hour').toISOString(),
+    timeLabel: '4 hr ago',
+    isRead: false,
+    tone: 'critical',
+    path: '/alerts',
+    automated: true
+  },
+  {
+    id: '4',
+    module: 'Other Alerts',
+    event: 'DSO Days Left',
+    title: 'Only 14 DSO days remain for Vienna West',
+    description: 'Technical parameter approval is approaching the cut-off window and requires action this week.',
+    reference: 'DSO-VIE-014',
+    actor: 'System Bot',
+    owner: 'Engineering',
+    timestamp: dayjs().subtract(1, 'day').add(1, 'hour').toISOString(),
+    timeLabel: 'Yesterday',
+    isRead: false,
+    tone: 'warning',
+    path: '/alerts',
+    automated: true
+  },
+  {
+    id: '5',
+    module: 'Milestones',
+    event: 'Milestone Moved to Under Review',
+    title: 'Utility trenching milestone moved to under review',
+    description: 'Supporting photos and civil completion notes were submitted for final review.',
+    reference: 'MIL-CIV-203',
+    actor: 'John Doe',
+    owner: 'Project Controls',
+    timestamp: dayjs().subtract(1, 'day').subtract(3, 'hour').toISOString(),
+    timeLabel: 'Yesterday',
+    isRead: true,
+    tone: 'success',
+    path: '/installation/project/102',
+    automated: false
+  },
+  {
+    id: '6',
+    module: 'Projects',
+    event: 'FC Added',
+    title: 'Forecast version 3 uploaded for Downtown Vienna',
+    description: 'Finance added a new forecast with updated energization and revenue assumptions.',
+    reference: 'FC-VIE-003',
+    actor: 'Finance Ops',
+    owner: 'Commercial Team',
+    timestamp: dayjs().subtract(2, 'day').toISOString(),
+    timeLabel: '2 days ago',
+    isRead: true,
+    tone: 'info',
+    path: '/installation/project/102',
+    automated: false
+  },
+  {
+    id: '7',
+    module: 'Other Alerts',
+    event: 'Charger Warranty Expiration',
+    title: 'Warranty expires for charger CP-12345 in 10 days',
+    description: 'Service review is due before the warranty period ends for the network-operated unit.',
+    reference: 'WAR-CP-12345',
+    actor: 'Safety Monitor',
+    owner: 'Service Team',
+    timestamp: dayjs().subtract(3, 'day').toISOString(),
+    timeLabel: '3 days ago',
+    isRead: false,
+    tone: 'critical',
+    path: '/charging-stations/12345',
+    automated: true
+  },
+  {
+    id: '8',
+    module: 'Checklists',
+    event: 'Checklist Completed',
+    title: 'Commissioning checklist completed for Site 18',
+    description: 'All required handover documents were uploaded and the checklist closed successfully.',
+    reference: 'CHK-COM-018',
+    actor: 'Sarah Johnson',
+    owner: 'Commissioning',
+    timestamp: dayjs().subtract(5, 'day').toISOString(),
+    timeLabel: '5 days ago',
+    isRead: true,
+    tone: 'success',
+    path: '/work-details/SW001',
+    automated: false
+  }
 ];
 
+const getInitials = (name: string) =>
+  name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
 const NotificationsPage: React.FC = () => {
-    const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications);
-    const [onlyUnread, setOnlyUnread] = useState(false);
-    const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(null);
+  const navigate = useNavigate();
+  const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications);
+  const [searchValue, setSearchValue] = useState('');
+  const [selectedModule, setSelectedModule] = useState<'all' | NotificationModule>('all');
+  const [selectedTone, setSelectedTone] = useState<'all' | NotificationTone>('all');
+  const [onlyUnread, setOnlyUnread] = useState(false);
+  const [dateRange, setDateRange] = useState<NotificationDateRange>(null);
 
-    const markAllAsRead = () => {
-        setNotifications(notifications.map(n => ({ ...n, isRead: true })));
-    };
+  const unreadCount = useMemo(
+    () => notifications.filter((notification) => !notification.isRead).length,
+    [notifications]
+  );
 
-    const toggleRead = (id: string) => {
-        setNotifications(notifications.map(n => 
-            n.id === id ? { ...n, isRead: !n.isRead } : n
-        ));
-    };
+  const summaryCards = useMemo(
+    () => [
+      {
+        key: 'total',
+        label: 'Total notifications',
+        value: notifications.length,
+        hint: 'Across projects, work, milestones and alerts',
+        accent: colors.primary.main
+      },
+      {
+        key: 'unread',
+        label: 'Unread',
+        value: unreadCount,
+        hint: 'Pending review in the notification inbox',
+        accent: colors.semantic.info.main
+      },
+      {
+        key: 'critical',
+        label: 'Critical attention',
+        value: notifications.filter((notification) => notification.tone === 'critical').length,
+        hint: 'Escalations and expiring operational risks',
+        accent: colors.semantic.error.main
+      },
+      {
+        key: 'automated',
+        label: 'Automated triggers',
+        value: notifications.filter((notification) => notification.automated).length,
+        hint: 'Generated from rules, KPIs and monitoring',
+        accent: colors.semantic.success.main
+      }
+    ],
+    [notifications, unreadCount]
+  );
 
-    const filteredNotifications = notifications.filter(n => {
-        const matchesUnread = onlyUnread ? !n.isRead : true;
-        const matchesDate = dateRange 
-            ? dayjs(n.date).isBetween(dateRange[0], dateRange[1], 'day', '[]')
+  const filteredNotifications = useMemo(() => {
+    const normalizedSearch = searchValue.trim().toLowerCase();
+
+    return notifications
+      .filter((notification) => {
+        const matchesSearch =
+          normalizedSearch.length === 0 ||
+          [
+            notification.title,
+            notification.description,
+            notification.reference,
+            notification.actor,
+            notification.owner,
+            notification.module,
+            notification.event
+          ]
+            .join(' ')
+            .toLowerCase()
+            .includes(normalizedSearch);
+
+        const matchesModule =
+          selectedModule === 'all' || notification.module === selectedModule;
+        const matchesTone = selectedTone === 'all' || notification.tone === selectedTone;
+        const matchesUnread = onlyUnread ? !notification.isRead : true;
+
+        const matchesDate =
+          dateRange?.[0] && dateRange?.[1]
+            ? dayjs(notification.timestamp).isBetween(dateRange[0], dateRange[1], 'day', '[]')
             : true;
-        return matchesUnread && matchesDate;
+
+        return matchesSearch && matchesModule && matchesTone && matchesUnread && matchesDate;
+      })
+      .sort((left, right) => dayjs(right.timestamp).valueOf() - dayjs(left.timestamp).valueOf());
+  }, [dateRange, notifications, onlyUnread, searchValue, selectedModule, selectedTone]);
+
+  const groupedNotifications = useMemo(() => {
+    const groups: Record<string, NotificationItem[]> = {
+      Today: [],
+      Yesterday: [],
+      'Earlier this week': [],
+      Older: []
+    };
+
+    filteredNotifications.forEach((notification) => {
+      const notificationDate = dayjs(notification.timestamp);
+
+      if (notificationDate.isSame(dayjs(), 'day')) {
+        groups.Today.push(notification);
+      } else if (notificationDate.isSame(dayjs().subtract(1, 'day'), 'day')) {
+        groups.Yesterday.push(notification);
+      } else if (notificationDate.isAfter(dayjs().startOf('week'))) {
+        groups['Earlier this week'].push(notification);
+      } else {
+        groups.Older.push(notification);
+      }
     });
 
-    const getIconForType = (type: string) => {
-        switch(type) {
-            case 'project': return { icon: faBolt, color: '#faad14' };
-            case 'technical': return { icon: faBullhorn, color: '#0052CC' };
-            case 'safety': return { icon: faShieldHalved, color: '#ff4d4f' };
-            case 'analytics': return { icon: faChartLine, color: '#52c41a' };
-            default: return { icon: faInfoCircle, color: '#8c8c8c' };
-        }
-    };
+    return Object.entries(groups).filter(([, items]) => items.length > 0);
+  }, [filteredNotifications]);
 
-    const renderNotificationItem = (item: NotificationItem) => {
-        const initials = item.userName.split(' ').map(n => n[0]).join('');
-        const { icon, color } = getIconForType(item.type);
-        
-        return (
-            <div 
-                key={item.id} 
-                className={`notification-card ${item.isRead ? 'read' : 'unread'}`}
-                onClick={() => toggleRead(item.id)}
-            >
-                <div className="notification-avatar-col">
-                    <Avatar 
-                        size={40} 
-                        style={{ backgroundColor: colors.primary.main, color: '#fff', fontSize: '14px', fontWeight: 600 }}
-                    >
-                        {initials}
-                    </Avatar>
-                </div>
-                
-                <div className="notification-content-col">
-                    <div className="notification-header">
-                        <Text strong className="user-name">{item.userName}</Text>
-                        <Text className="action-text"> {item.action}</Text>
-                        <Text type="secondary" className="time-text"> {item.timeLabel}</Text>
-                    </div>
-                    
-                    <div className="notification-description">
-                        <FontAwesomeIcon icon={icon} style={{ color, marginRight: 8, marginTop: 4 }} />
-                        <a href={item.path} onClick={(e) => e.stopPropagation()} className="description-link">
-                            {item.description}
-                        </a>
-                    </div>
-                    
-                    <div className="notification-meta">
-                        <Text type="secondary" style={{ fontSize: '12px' }}>
-                            {item.issueId} • {item.category}
-                        </Text>
-                    </div>
-                    
-                    <div className="notification-updates">
-                        <Space size={-8}>
-                            <Avatar size={20} style={{ backgroundColor: colors.primary.main, fontSize: '10px' }}>{initials}</Avatar>
-                            <Avatar size={20} icon={<FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: '12px' }} />} />
-                        </Space>
-                        <Text className="updates-text" style={{ color: '#0052CC', marginLeft: 12, cursor: 'pointer', fontSize: '12px' }}>
-                            {item.updatesSummary}
-                        </Text>
-                    </div>
-                </div>
-
-                <div className="notification-status-col">
-                    {!item.isRead && <div className="unread-dot" />}
-                </div>
-            </div>
-        );
-    };
-
-    return (
-        <div className="notifications-page-container">
-            <div className="notifications-header-bar">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
-                    <Title level={4} style={{ margin: 0 }}>System Notifications</Title>
-                    <RangePicker 
-                        onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
-                        placeholder={['From Date', 'To Date']}
-                        style={{ borderRadius: '4px' }}
-                    />
-                </div>
-                <div className="header-actions">
-                    <Button type="link" onClick={markAllAsRead} style={{ color: '#666', fontSize: '13px' }}>
-                        Mark all as read
-                    </Button>
-                    <Space size={8}>
-                        <Text style={{ fontSize: '13px' }}>Only show unread</Text>
-                        <Switch 
-                            checked={onlyUnread} 
-                            onChange={setOnlyUnread} 
-                            size="small"
-                        />
-                    </Space>
-                </div>
-            </div>
-
-            <Divider style={{ margin: '12px 0 0 0' }} />
-
-            <div className="notifications-list">
-                <div className="date-group-label">Recent Updates</div>
-                {filteredNotifications.length > 0 ? (
-                    filteredNotifications.map(renderNotificationItem)
-                ) : (
-                    <div className="empty-notifications">
-                        <Text type="secondary">No notifications found for the selected criteria</Text>
-                    </div>
-                )}
-            </div>
-        </div>
+  const markAllAsRead = () => {
+    setNotifications((currentNotifications) =>
+      currentNotifications.map((notification) => ({ ...notification, isRead: true }))
     );
+  };
+
+  const updateReadState = (id: string, isRead: boolean) => {
+    setNotifications((currentNotifications) =>
+      currentNotifications.map((notification) =>
+        notification.id === id ? { ...notification, isRead } : notification
+      )
+    );
+  };
+
+  const handleNotificationOpen = (notification: NotificationItem) => {
+    if (!notification.isRead) {
+      updateReadState(notification.id, true);
+    }
+
+    navigate(notification.path);
+  };
+
+  const clearFilters = () => {
+    setSearchValue('');
+    setSelectedModule('all');
+    setSelectedTone('all');
+    setOnlyUnread(false);
+    setDateRange(null);
+  };
+
+  const activeFilterCount = [
+    searchValue.trim().length > 0,
+    selectedModule !== 'all',
+    selectedTone !== 'all',
+    onlyUnread,
+    Boolean(dateRange?.[0] && dateRange?.[1])
+  ].filter(Boolean).length;
+
+  return (
+    <div className="notifications-page">
+      <PageHeader
+        title="Notifications"
+        breadcrumbs={[{ title: 'Notifications' }]}
+      >
+        <Button
+          type="default"
+          onClick={markAllAsRead}
+          disabled={unreadCount === 0}
+        >
+          Mark all as read
+        </Button>
+      </PageHeader>
+
+      <Row gutter={[16, 16]} className="notifications-summary-row">
+        {summaryCards.map((card) => (
+          <Col xs={24} sm={12} xl={6} key={card.key}>
+            <Card bordered={false} className="notifications-summary-card">
+              <div
+                className="notifications-summary-accent"
+                style={{ backgroundColor: card.accent }}
+              />
+              <Text className="notifications-summary-label">{card.label}</Text>
+              <Title level={3} className="notifications-summary-value">
+                {card.value}
+              </Title>
+              <Text className="notifications-summary-hint">{card.hint}</Text>
+            </Card>
+          </Col>
+        ))}
+      </Row>
+
+      <Card bordered={false} className="notifications-controls-card">
+        <div className="notifications-controls">
+          <Input
+            allowClear
+            value={searchValue}
+            onChange={(event) => setSearchValue(event.target.value)}
+            prefix={<SearchOutlined />}
+            placeholder="Search notifications, references, actors or owners"
+            className="notifications-search"
+          />
+
+          <Select
+            value={selectedModule}
+            onChange={setSelectedModule}
+            className="notifications-select"
+            options={[
+              { value: 'all', label: 'All modules' },
+              ...Object.keys(MODULE_META).map((module) => ({
+                value: module,
+                label: module
+              }))
+            ]}
+          />
+
+          <Select
+            value={selectedTone}
+            onChange={setSelectedTone}
+            className="notifications-select"
+            options={[
+              { value: 'all', label: 'All priorities' },
+              { value: 'critical', label: 'Critical' },
+              { value: 'warning', label: 'Attention' },
+              { value: 'info', label: 'Updates' },
+              { value: 'success', label: 'Completed' }
+            ]}
+          />
+
+          <RangePicker
+            value={dateRange}
+            onChange={setDateRange}
+            className="notifications-range"
+          />
+
+          <div className="notifications-unread-toggle">
+            <Text className="notifications-unread-label">Unread only</Text>
+            <Switch checked={onlyUnread} onChange={setOnlyUnread} />
+          </div>
+
+          <Button type="text" onClick={clearFilters} className="notifications-clear-button">
+            Clear filters
+          </Button>
+        </div>
+
+        <div className="notifications-controls-footer">
+          <Text type="secondary">
+            {filteredNotifications.length} notification{filteredNotifications.length === 1 ? '' : 's'}
+            {activeFilterCount > 0 ? ` matched with ${activeFilterCount} active filter${activeFilterCount === 1 ? '' : 's'}` : ' in the inbox'}
+          </Text>
+        </div>
+      </Card>
+
+      <Card bordered={false} className="notifications-feed-card">
+        <div className="notifications-feed-header">
+          <div>
+            <Title level={5} className="notifications-feed-title">
+              Application notification activity
+            </Title>
+            <Text type="secondary">
+              Project, checklist, milestone, KPI and alert updates aligned with the rest of the platform.
+            </Text>
+          </div>
+          <Text className="notifications-feed-unread">
+            {filteredNotifications.filter((notification) => !notification.isRead).length} unread in view
+          </Text>
+        </div>
+
+        {groupedNotifications.length === 0 ? (
+          <div className="notifications-empty-state">
+            <Empty description="No notifications match the selected filters." />
+          </div>
+        ) : (
+          groupedNotifications.map(([groupLabel, items]) => (
+            <section key={groupLabel} className="notifications-group">
+              <div className="notifications-group-label">{groupLabel}</div>
+
+              <div className="notifications-group-list">
+                {items.map((notification) => {
+                  const moduleMeta = MODULE_META[notification.module];
+
+                  return (
+                    <article
+                      key={notification.id}
+                      className={`notifications-item ${notification.isRead ? 'is-read' : 'is-unread'}`}
+                    >
+                      <div className="notifications-item-leading">
+                        <div className="notifications-item-avatar-wrap">
+                          <Avatar
+                            size={46}
+                            style={{
+                              backgroundColor: moduleMeta.surface,
+                              color: moduleMeta.accent,
+                              fontWeight: 600
+                            }}
+                          >
+                            {getInitials(notification.actor)}
+                          </Avatar>
+                          <span
+                            className="notifications-item-module-icon"
+                            style={{
+                              backgroundColor: moduleMeta.accent,
+                              color: '#ffffff'
+                            }}
+                          >
+                            <FontAwesomeIcon icon={moduleMeta.icon} />
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="notifications-item-body">
+                        <div className="notifications-item-header">
+                          <Space size={[8, 8]} wrap>
+                            <Tag
+                              className="notifications-module-tag"
+                              style={{
+                                backgroundColor: moduleMeta.surface,
+                                color: moduleMeta.accent,
+                                borderColor: 'transparent'
+                              }}
+                            >
+                              {notification.module}
+                            </Tag>
+                            <Tag className={`notifications-tone-tag tone-${notification.tone}`}>
+                              {TONE_LABELS[notification.tone]}
+                            </Tag>
+                            {!notification.isRead && (
+                              <span className="notifications-new-pill">New</span>
+                            )}
+                          </Space>
+                          <Text type="secondary" className="notifications-item-time">
+                            {notification.timeLabel}
+                          </Text>
+                        </div>
+
+                        <Title level={5} className="notifications-item-title">
+                          {notification.title}
+                        </Title>
+
+                        <Text className="notifications-item-description">
+                          {notification.description}
+                        </Text>
+
+                        <div className="notifications-item-meta">
+                          <span>
+                            <strong>Action:</strong> {notification.event}
+                          </span>
+                          <span>
+                            <strong>Reference:</strong> {notification.reference}
+                          </span>
+                          <span>
+                            <strong>Owner:</strong> {notification.owner}
+                          </span>
+                          <span>
+                            <strong>Source:</strong>{' '}
+                            {notification.automated ? 'Automated rule' : notification.actor}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="notifications-item-actions">
+                        <Button
+                          type="link"
+                          onClick={() => handleNotificationOpen(notification)}
+                          className="notifications-link-button"
+                        >
+                          View details <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
+                        </Button>
+                        <Button
+                          type="text"
+                          onClick={() => updateReadState(notification.id, !notification.isRead)}
+                          className="notifications-mark-button"
+                        >
+                          {notification.isRead ? 'Mark unread' : 'Mark read'}
+                        </Button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ))
+        )}
+      </Card>
+    </div>
+  );
 };
 
 export default NotificationsPage;

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Layout, Avatar, Space, Badge, Typography, Input, Popover, List, Button } from 'antd';
-import { faBell, faSearch, faTimes, faBolt, faFileContract, faCalendarAlt, faKey, faCheck, faBullhorn, faBug, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
+import { Layout, Avatar, Space, Badge, Typography, Input, Popover, List, Button, Tooltip } from 'antd';
+import { faBell, faSearch, faTimes, faBolt, faFileContract, faCalendarAlt, faKey, faCheck, faBullhorn, faBug, faInfoCircle, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import logo from '../../assets/logo.svg';
 import './Header.css';
@@ -148,7 +148,6 @@ const Header: React.FC<HeaderProps> = ({
                                                 style={{ marginLeft: 8, padding: '2px 4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
                                                 title="Mark as read"
                                             >
-                                                <div style={{ minWidth: 8, height: 8, borderRadius: '50%', backgroundColor: '#1890ff', marginRight: 8 }} />
                                                 <FontAwesomeIcon icon={faCheck} style={{ fontSize: '12px', color: '#1890ff' }} />
                                             </div>
                                         )}
@@ -228,7 +227,19 @@ const Header: React.FC<HeaderProps> = ({
                         content={alertsContent}
                         title={
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 4 }}>
-                                <Text strong style={{ fontSize: '15px' }}>Notifications</Text>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                    <Text strong style={{ fontSize: '15px' }}>Notifications</Text>
+                                    <Tooltip title="Go to Notifications Module">
+                                        <FontAwesomeIcon 
+                                            icon={faArrowUpRightFromSquare} 
+                                            style={{ fontSize: 12, color: '#8c8c8c', cursor: 'pointer' }}
+                                            onClick={() => {
+                                                navigate('/notifications');
+                                                setPopoverOpen(false);
+                                            }}
+                                        />
+                                    </Tooltip>
+                                </div>
                                 <Space size={12}>
                                     {totalAlerts > 0 && (
                                         <Button type="link" size="small" onClick={markAllAsRead} style={{ fontSize: '12px', padding: 0 }}>
