@@ -237,6 +237,11 @@
   background: rgba(226, 49, 81, 0.06) !important;
 }
 
+.notifications-row-actions .ant-btn.is-active {
+  color: var(--primary-color, #e23151) !important;
+  background: rgba(226, 49, 81, 0.12) !important;
+}
+
 .notifications-module-tag {
   margin-inline-end: 0 !important;
   border-radius: 999px;

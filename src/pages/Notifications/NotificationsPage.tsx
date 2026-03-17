@@ -326,6 +326,7 @@ const NotificationsPage: React.FC = () => {
                     <Tooltip title={notification.isRead ? 'Mark unread' : 'Mark read'}>
                       <Button
                         type="text"
+                        className={notification.isRead ? 'is-active' : ''}
                         icon={<FontAwesomeIcon icon={faCheck} />}
                         onClick={(event) => {
                           event.stopPropagation();
