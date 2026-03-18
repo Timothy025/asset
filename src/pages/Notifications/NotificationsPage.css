@@ -139,6 +139,17 @@
   border-color: #f0f0f0;
 }
 
+.notifications-row.is-unread {
+  background: #fff3f5;
+  border-color: #ffd7df;
+  box-shadow: 0 1px 3px rgba(226, 49, 81, 0.08);
+}
+
+.notifications-row.is-unread:hover {
+  background: #ffeef2;
+  border-color: #ffc2cf;
+}
+
 .notifications-row.is-unread .notifications-row-title {
   font-weight: 700 !important;
 }
