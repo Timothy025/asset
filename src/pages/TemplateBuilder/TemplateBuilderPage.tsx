@@ -2125,12 +2125,16 @@ const TemplateBuilderPage: React.FC = () => {
 
                               // For Start Milestone
                               if (record.type === 'start') {
-                                const isSignatureDate = !val || val === signatureDateOptionValue;
+                                const isSignatureDate = val === signatureDateOptionValue;
                                 return {
                                   ...k,
-                                  dateType: isSignatureDate ? 'signature-date' : 'checklist-start-date',
-                                  startDateSource: 'actual',
-                                  startChecklistId: isSignatureDate ? undefined : val
+                                  dateType: isSignatureDate
+                                    ? 'signature-date'
+                                    : val
+                                      ? 'checklist-start-date'
+                                      : undefined,
+                                  startDateSource: val && !isSignatureDate ? 'actual' : undefined,
+                                  startChecklistId: val && !isSignatureDate ? val : undefined
                                 };
                               }
 
@@ -2149,13 +2153,16 @@ const TemplateBuilderPage: React.FC = () => {
                           // Determine current value
                           let currentValue: string | undefined = undefined;
                           if (record.type === 'start') {
-                            currentValue = kpi.startChecklistId || kpi.linkedChecklistItemIds?.[0] || signatureDateOptionValue;
+                            currentValue =
+                              kpi.dateType === 'signature-date'
+                                ? signatureDateOptionValue
+                                : kpi.startChecklistId || kpi.linkedChecklistItemIds?.[0];
                           } else if (record.type === 'end') {
                             currentValue = kpi.endChecklistId || kpi.linkedChecklistItemIds?.[0];
                           }
 
                           if (!isEditMode) {
-                            if (record.type === 'start' && currentValue === signatureDateOptionValue) {
+                            if (record.type === 'start' && kpi.dateType === 'signature-date') {
                               return <Text style={{ fontSize: 13 }}>Signature Date</Text>;
                             }
                             const found = allChecklists.find(c => c.id === currentValue);
