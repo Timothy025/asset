@@ -20,10 +20,14 @@ import {
     faCog,
     faGears,
     faTruck,
-    faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
-import './Sidebar.css';
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom';
+
+const SirenOnIcon: React.FC = () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: '1.2em', height: '1.2em' }}>
+        <path d="M11 7.05V1h2v6.05c3.37.47 6 3.36 6 6.85V18H5v-4.1c0-3.49 2.63-6.38 6-6.85zM5 20h14v2H5v-2zM4.22 5.64l-1.42-1.42 2.83-2.83 1.42 1.42L4.22 5.64zm15.56-1.42l-1.42 1.42-2.83-2.83 1.42-1.42 2.83 2.83zM1 11h4v2H1v-2zm18 0h4v2h-4v-2z" />
+    </svg>
+);
 
 const { Sider } = Layout;
 
@@ -53,7 +57,7 @@ const Sidebar: React.FC = () => {
         },
         {
             key: '2',
-            icon: <FontAwesomeIcon icon={faTriangleExclamation} />,
+            icon: <SirenOnIcon />,
             label: 'Alerts',
             path: '/alerts',
         },
