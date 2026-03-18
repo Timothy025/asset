@@ -277,10 +277,10 @@ const NotificationsPage: React.FC = () => {
                   <div className="notifications-row-main">
                     <div className="notifications-row-copy">
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                        {!notification.isRead && <span className="notifications-row-dot" />}
                         <Title level={5} className="notifications-row-title">
                           {notification.title}
                         </Title>
-                        {!notification.isRead && <span className="notifications-row-dot" />}
                       </div>
                       <div
                         className="notifications-row-snippet"
