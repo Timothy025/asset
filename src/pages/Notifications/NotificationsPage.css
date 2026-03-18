@@ -250,6 +250,11 @@
   background: rgba(226, 49, 81, 0.12) !important;
 }
 
+.notifications-row-actions .ant-btn.notifications-row-star-inline.is-active {
+  color: #faad14 !important;
+  background: rgba(250, 173, 20, 0.1) !important;
+}
+
 .notifications-module-tag {
   margin-inline-end: 0 !important;
   border-radius: 4px;
