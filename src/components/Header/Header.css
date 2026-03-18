@@ -349,7 +349,7 @@
   background: rgba(226, 49, 81, 0.12) !important;
 }
 
-.header-notification-actions .ant-btn.is-active[style*="faad14"] {
+.header-notification-actions .ant-btn.is-starred {
   color: #faad14 !important;
   background: rgba(250, 173, 20, 0.1) !important;
 }

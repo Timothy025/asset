@@ -197,7 +197,7 @@ const Header: React.FC<HeaderProps> = ({
                         <Tooltip title={notification.isStarred ? 'Remove star' : 'Star notification'}>
                           <Button
                             type="text"
-                            className={notification.isStarred ? 'is-active' : ''}
+                            className={notification.isStarred ? 'is-starred' : ''}
                             icon={<FontAwesomeIcon icon={faStar} />}
                             onClick={(event) => {
                               event.stopPropagation();
