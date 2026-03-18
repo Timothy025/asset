@@ -24,7 +24,6 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import dayjs from 'dayjs';
 import {
-  formatNotificationTime,
   useNotificationInbox,
   type NotificationInboxItem
 } from '../../hooks/useNotificationInbox';

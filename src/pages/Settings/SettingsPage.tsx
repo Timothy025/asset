@@ -18,7 +18,7 @@ import {
   Radio
 } from 'antd'
 
-import { HomeOutlined, RightOutlined } from '@ant-design/icons'
+import { HomeOutlined } from '@ant-design/icons'
 import type { UploadProps } from 'antd'
 import { colors } from '../../styles/theme'
 import { notificationCatalog, notificationModules } from '../../data/notificationCatalog'
@@ -100,11 +100,13 @@ const SettingsPage: React.FC = () => {
   }
 
   const [activeTab, setActiveTab] = useState('general')
-  const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({})
+  const [expandedModules, setExpandedModules] = useState<string[]>(notificationModules)
 
-  const toggleRow = (key: string) => {
-    setExpandedRows(prev => ({ ...prev, [key]: !prev[key] }))
+  const handleModulePanelChange = (keys: string | string[]) => {
+    setExpandedModules(Array.isArray(keys) ? keys : [keys])
   }
+
+  const areAllModulesExpanded = expandedModules.length === notificationModules.length
 
   return (
     <div className="settings-page">
@@ -126,6 +128,16 @@ const SettingsPage: React.FC = () => {
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h1>Settings</h1>
+          <Button
+            type="primary"
+            onClick={handleSave}
+            style={{
+              backgroundColor: colors.primary.main,
+              borderColor: colors.primary.main
+            }}
+          >
+            Save Settings
+          </Button>
         </div>
       </div>
 
@@ -308,105 +320,79 @@ const SettingsPage: React.FC = () => {
                 <Button onClick={() => navigate(-1)}>
                   Cancel
                 </Button>
-                <Button
-                  type="primary"
-                  onClick={handleSave}
-                  style={{
-                    backgroundColor: colors.primary.main,
-                    borderColor: colors.primary.main
-                  }}
-                >
-                  Save Settings
-                </Button>
               </div>
             </Space>
           </TabPane>
           <TabPane tab="Notifications" key="notifications">
             <div style={{ paddingBottom: '24px' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="settings-notification-toolbar">
+                <Button
+                  type="link"
+                  className="settings-notification-toolbar-link"
+                  onClick={() => setExpandedModules(areAllModulesExpanded ? [] : notificationModules)}
+                  style={{ color: colors.primary.main }}
+                >
+                  {areAllModulesExpanded ? 'Collapse all' : 'Expand all'}
+                </Button>
+              </div>
+              <Collapse
+                activeKey={expandedModules}
+                onChange={handleModulePanelChange}
+                expandIconPosition="start"
+                ghost
+                className="settings-notification-accordion"
+              >
                 {notificationModules.map(moduleName => (
-                  <div key={moduleName} style={{ border: '1px solid #f0f0f0', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#fff' }}>
-                    <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
-                      <Text strong style={{ fontSize: '15px' }}>{moduleName}</Text>
-                      <div style={{ display: 'flex', gap: '40px', paddingRight: '10px' }}>
-                        <Text style={{ color: '#8c8c8c', fontSize: '13px', width: '80px', textAlign: 'center' }}>In product</Text>
+                  <Panel
+                    key={moduleName}
+                    header={
+                      <div className="settings-notification-module-header">
+                        <Text strong className="settings-notification-module-title">{moduleName}</Text>
+                        <div className="settings-notification-module-columns">
+                          <Text className="settings-notification-column-label settings-notification-column-label-offset">Offset</Text>
+                          <Text className="settings-notification-column-label">In product</Text>
+                        </div>
                       </div>
-                    </div>
+                    }
+                    className="settings-notification-module-panel"
+                  >
                     <div style={{ padding: '0 20px' }}>
                       {notificationCatalog.filter(d => d.module === moduleName).map((item, idx, arr) => {
-                        const isExpandable = item.daysParameter?.toLowerCase() === 'yes';
-                        const isExpanded = expandedRows[item.key];
+                        const hasOffset = item.daysParameter?.toLowerCase() === 'yes';
 
                         return (
                           <div key={item.key} style={{ borderBottom: idx === arr.length - 1 ? 'none' : '1px solid #f5f5f5' }}>
-                            <div
-                              style={{
-                                padding: '16px 0',
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center'
-                              }}
-                            >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
-                                {isExpandable ? (
-                                  <div
-                                    onClick={() => toggleRow(item.key)}
-                                    style={{ width: '16px', display: 'flex', justifyContent: 'center', cursor: 'pointer' }}
-                                  >
-                                    <RightOutlined
-                                      rotate={isExpanded ? 90 : 0}
-                                      style={{ fontSize: '10px', color: '#8c8c8c', transition: 'transform 0.3s' }}
-                                    />
+                            <div className="settings-notification-row">
+                              <div className="settings-notification-row-title">
+                                <Text style={{ fontSize: '14px', color: '#262626' }}>{item.action}</Text>
+                              </div>
+                              <div className="settings-notification-row-actions">
+                                {hasOffset ? (
+                                  <div className="settings-notification-offset-controls">
+                                    <Radio.Group defaultValue="after" size="small" className="timing-radio-group">
+                                      <Radio.Button value="before">Before</Radio.Button>
+                                      <Radio.Button value="after">After</Radio.Button>
+                                    </Radio.Group>
+                                    <div className="settings-notification-offset-days">
+                                      <InputNumber min={1} defaultValue={1} size="small" style={{ width: '60px' }} />
+                                      <Text style={{ fontSize: '13px' }}>Days</Text>
+                                    </div>
                                   </div>
                                 ) : (
-                                  <div style={{ width: '16px' }} />
+                                  <div className="settings-notification-offset-placeholder" />
                                 )}
-                                <div
-                                  style={{ display: 'flex', flexDirection: 'column', gap: '2px', cursor: isExpandable ? 'pointer' : 'default' }}
-                                  onClick={() => isExpandable && toggleRow(item.key)}
-                                >
-                                  <Text style={{ fontSize: '14px', color: '#262626' }}>{item.action}</Text>
-                                  <Text type="secondary" style={{ fontSize: '12px' }}>{item.notes}</Text>
-                                </div>
-                              </div>
-                              <div style={{ display: 'flex', gap: '40px', paddingRight: '10px' }}>
-                                <div style={{ width: '80px', display: 'flex', justifyContent: 'center' }}>
+                                <div className="settings-notification-checkbox-cell">
                                   <Checkbox defaultChecked />
                                 </div>
                               </div>
                             </div>
-
-                            {isExpandable && isExpanded && (
-                              <div style={{ padding: '0 0 16px 28px' }}>
-                                <div style={{
-                                  backgroundColor: '#fafafa',
-                                  borderRadius: '6px',
-                                  padding: '12px 16px',
-                                  border: '1px solid #f0f0f0'
-                                }}>
-                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                    <Text type="secondary" style={{ fontSize: '12px', fontWeight: 500, marginBottom: '4px' }}>Set timing parameters</Text>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                                      <Radio.Group defaultValue="after" size="small" className="timing-radio-group">
-                                        <Radio.Button value="before">Before</Radio.Button>
-                                        <Radio.Button value="after">After</Radio.Button>
-                                      </Radio.Group>
-                                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                        <InputNumber min={1} defaultValue={1} size="small" style={{ width: '60px' }} />
-                                        <Text style={{ fontSize: '13px' }}>Days</Text>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
                           </div>
                         );
                       })}
                     </div>
-                  </div>
+                  </Panel>
                 ))}
-              </div>
+              </Collapse>
 
               <div style={{
                 display: 'flex',
@@ -418,16 +404,6 @@ const SettingsPage: React.FC = () => {
               }}>
                 <Button onClick={() => navigate(-1)}>
                   Cancel
-                </Button>
-                <Button
-                  type="primary"
-                  onClick={handleSave}
-                  style={{
-                    backgroundColor: colors.primary.main,
-                    borderColor: colors.primary.main
-                  }}
-                >
-                  Save Settings
                 </Button>
               </div>
             </div>
