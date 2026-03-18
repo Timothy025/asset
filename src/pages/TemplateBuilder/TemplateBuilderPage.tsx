@@ -2108,6 +2108,7 @@ const TemplateBuilderPage: React.FC = () => {
                         render: (_: any, record: any) => {
                           if (record.type === 'kpi') return null;
                           const kpi = record.original as KPITargetItem;
+                          const signatureDateOptionValue = '__signature-date__';
 
                           // Get all checklists
                           const allChecklists = stages.flatMap(stage =>
@@ -2118,17 +2119,18 @@ const TemplateBuilderPage: React.FC = () => {
                             }))
                           );
 
-                          const handleChange = (val: string) => {
+                          const handleChange = (val: string | undefined) => {
                             setKpiTargets(prev => prev.map(k => {
                               if (k.id !== kpi.id) return k;
 
                               // For Start Milestone
                               if (record.type === 'start') {
+                                const isSignatureDate = !val || val === signatureDateOptionValue;
                                 return {
                                   ...k,
-                                  dateType: val ? 'checklist-start-date' : 'signature-date',
+                                  dateType: isSignatureDate ? 'signature-date' : 'checklist-start-date',
                                   startDateSource: 'actual',
-                                  startChecklistId: val || undefined
+                                  startChecklistId: isSignatureDate ? undefined : val
                                 };
                               }
 
@@ -2147,12 +2149,15 @@ const TemplateBuilderPage: React.FC = () => {
                           // Determine current value
                           let currentValue: string | undefined = undefined;
                           if (record.type === 'start') {
-                            currentValue = kpi.startChecklistId || kpi.linkedChecklistItemIds?.[0];
+                            currentValue = kpi.startChecklistId || kpi.linkedChecklistItemIds?.[0] || signatureDateOptionValue;
                           } else if (record.type === 'end') {
                             currentValue = kpi.endChecklistId || kpi.linkedChecklistItemIds?.[0];
                           }
 
                           if (!isEditMode) {
+                            if (record.type === 'start' && currentValue === signatureDateOptionValue) {
+                              return <Text style={{ fontSize: 13 }}>Signature Date</Text>;
+                            }
                             const found = allChecklists.find(c => c.id === currentValue);
                             return found ? <Text style={{ fontSize: 13 }}>{found.stageLabel} - {found.title}</Text> : <Text type="secondary">-</Text>;
                           }
@@ -2171,6 +2176,11 @@ const TemplateBuilderPage: React.FC = () => {
                                 String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                               }
                             >
+                              {record.type === 'start' && (
+                                <Select.Option value={signatureDateOptionValue} label="Signature Date">
+                                  Signature Date
+                                </Select.Option>
+                              )}
                               {allChecklists.map((c: any) => (
                                 <Select.Option key={c.id} value={c.id} label={`${c.stageLabel} - ${c.title}`}>
                                   {c.stageLabel} - {c.title}
