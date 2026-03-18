@@ -1625,64 +1625,110 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: 0 }}>
             <Text strong style={{
               fontSize: '14px',
               color: '#172b4d',
-              textTransform: 'uppercase'
+              textTransform: 'uppercase',
+              whiteSpace: 'nowrap'
             }}>
               {activity.user}
             </Text>
             <Text style={{
               fontSize: '13px',
               color: '#6b778c',
-              textTransform: 'lowercase'
+              textTransform: 'lowercase',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              flex: 1
             }}>
               {activity.title.toLowerCase()}
             </Text>
           </div>
 
-          {/* 3 Dots Menu for Comments */}
-          {activity.type === 'comment' && (
-            <Dropdown
-              menu={{
-                items: [
-                  {
-                    key: 'edit',
-                    label: 'Edit',
-                    icon: <FontAwesomeIcon icon={faEdit} />,
-                    onClick: () => handleEditComment(activity.id, activity.description)
-                  },
-                  {
-                    key: 'delete',
-                    label: 'Delete',
-                    icon: <FontAwesomeIcon icon={faCircleXmark} style={{ color: '#EB2139' }} />,
-                    onClick: () => handleDeleteComment(activity.id),
-                    danger: true
-                  }
-                ]
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Tag
+              style={{
+                fontSize: '10px',
+                padding: '0 8px',
+                height: '18px',
+                lineHeight: '16px',
+                margin: 0,
+                backgroundColor: 'transparent',
+                border: '1px solid #e1e5e9',
+                color: '#6b778c',
+                borderRadius: '4px',
+                textTransform: 'uppercase',
+                fontWeight: 600,
+                flexShrink: 0
               }}
-              trigger={['click']}
-              placement="bottomRight"
             >
-              <Button
-                type="text"
-                size="small"
-                icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+              {getActivityTypeLabel(activity.type)}
+            </Tag>
+            {activity.category === 'milestone' && (
+              <Tag
                 style={{
-                  width: '24px',
-                  height: '24px',
-                  padding: '0',
-                  border: 'none',
-                  backgroundColor: 'transparent',
-                  color: '#6b778c',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
+                  fontSize: '10px',
+                  padding: '0 8px',
+                  height: '18px',
+                  lineHeight: '16px',
+                  margin: 0,
+                  backgroundColor: '#722ed1',
+                  border: '1px solid #722ed1',
+                  color: '#ffffff',
+                  borderRadius: '4px',
+                  textTransform: 'uppercase',
+                  fontWeight: 600,
+                  flexShrink: 0
                 }}
-              />
-            </Dropdown>
-          )}
+              >
+                Milestone
+              </Tag>
+            )}
+
+            {/* 3 Dots Menu for Comments */}
+            {activity.type === 'comment' && (
+              <Dropdown
+                menu={{
+                  items: [
+                    {
+                      key: 'edit',
+                      label: 'Edit',
+                      icon: <FontAwesomeIcon icon={faEdit} />,
+                      onClick: () => handleEditComment(activity.id, activity.description)
+                    },
+                    {
+                      key: 'delete',
+                      label: 'Delete',
+                      icon: <FontAwesomeIcon icon={faCircleXmark} style={{ color: '#EB2139' }} />,
+                      onClick: () => handleDeleteComment(activity.id),
+                      danger: true
+                    }
+                  ]
+                }}
+                trigger={['click']}
+                placement="bottomRight"
+              >
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+                  style={{
+                    width: '24px',
+                    height: '24px',
+                    padding: '0',
+                    border: 'none',
+                    backgroundColor: 'transparent',
+                    color: '#6b778c',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                />
+              </Dropdown>
+            )}
+          </div>
         </div>
 
         <Text style={{
@@ -1694,44 +1740,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           {formatTimestamp(activity.timestamp)}
         </Text>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-          <Tag
-            style={{
-              fontSize: '10px',
-              padding: '2px 8px',
-              height: '20px',
-              lineHeight: '16px',
-              margin: 0,
-              backgroundColor: 'transparent',
-              border: '1px solid #e1e5e9',
-              color: '#6b778c',
-              borderRadius: '4px',
-              textTransform: 'uppercase',
-              fontWeight: 600
-            }}
-          >
-            {getActivityTypeLabel(activity.type)}
-          </Tag>
-          {activity.category === 'milestone' && (
-            <Tag
-              style={{
-                fontSize: '10px',
-                padding: '2px 8px',
-                height: '20px',
-                lineHeight: '16px',
-                margin: 0,
-                backgroundColor: '#722ed1',
-                border: '1px solid #722ed1',
-                color: '#ffffff',
-                borderRadius: '4px',
-                textTransform: 'uppercase',
-                fontWeight: 600
-              }}
-            >
-              Milestone
-            </Tag>
-          )}
-        </div>
+
 
         {/* Show edit input if editing, otherwise show description */}
         {editingCommentId === activity.id ? (
