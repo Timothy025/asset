@@ -16,7 +16,8 @@ import {
   faArrowUpRightFromSquare,
   faBolt,
   faCircleCheck,
-  faCheck,
+  faEnvelope,
+  faEnvelopeOpen,
   faGaugeHigh,
   faListCheck,
   faMagnifyingGlass,
@@ -273,62 +274,68 @@ const NotificationsPage: React.FC = () => {
                   className={`notifications-row ${notification.isRead ? 'is-read' : 'is-unread'}`}
                   onClick={() => handleOpenRecord(notification)}
                 >
-                  <button
-                    type="button"
-                    className={`notifications-row-star ${notification.isStarred ? 'is-active' : ''}`}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      toggleStar(notification.id);
-                    }}
-                    aria-label={notification.isStarred ? 'Remove star' : 'Star notification'}
-                  >
-                    <FontAwesomeIcon icon={faStar} />
-                  </button>
-
                   <div className="notifications-row-main">
-                    <div className="notifications-row-topline">
-                      <div className="notifications-row-title-wrap">
-                        <div className="notifications-row-copy">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', width: '100%' }}>
-                            <Title level={5} className="notifications-row-title">
-                              {notification.title}
-                            </Title>
-                            {!notification.isRead && <span className="notifications-row-dot" />}
-                            <div style={{ flex: 1 }} />
-                            <Tag
-                              className="notifications-module-tag"
-                              style={{
-                                backgroundColor: moduleMeta.surface,
-                                color: moduleMeta.accent,
-                                borderColor: 'transparent',
-                                marginInlineEnd: 0
-                              }}
-                            >
-                              {notification.module}
-                            </Tag>
-                          </div>
-                          <div
-                            className="notifications-row-snippet"
-                            dangerouslySetInnerHTML={{ __html: notification.description }}
-                          />
-                        </div>
+                    <div className="notifications-row-copy">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                        <Title level={5} className="notifications-row-title">
+                          {notification.title}
+                        </Title>
+                        {!notification.isRead && <span className="notifications-row-dot" />}
                       </div>
-
-                      <Text className="notifications-row-time">
-                        {formatNotificationTime(notification.timestamp)}
-                      </Text>
+                      <div
+                        className="notifications-row-snippet"
+                        dangerouslySetInnerHTML={{ __html: notification.description }}
+                      />
                     </div>
                   </div>
 
+                  <div className="notifications-row-module-col">
+                    <Tag
+                      className="notifications-module-tag"
+                      style={{
+                        backgroundColor: moduleMeta.surface,
+                        color: moduleMeta.accent,
+                        borderColor: 'transparent',
+                        margin: 0
+                      }}
+                    >
+                      {notification.module}
+                    </Tag>
+                  </div>
+
+                  <div className="notifications-row-time-col">
+                    <Text className="notifications-row-time">
+                      {formatNotificationTime(notification.timestamp)}
+                    </Text>
+                  </div>
+
                   <div className="notifications-row-actions">
-                    <Tooltip title={notification.isRead ? 'Mark unread' : 'Mark read'}>
+                    <Tooltip title={notification.isStarred ? 'Remove star' : 'Star notification'}>
+                      <Button
+                        type="text"
+                        className={`notifications-row-star-inline ${notification.isStarred ? 'is-active' : ''}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggleStar(notification.id);
+                        }}
+                        style={{
+                          color: notification.isStarred ? '#faad14' : '#d9d9d9',
+                        }}
+                        icon={<FontAwesomeIcon icon={faStar} />}
+                      />
+                    </Tooltip>
+                    
+                    <Tooltip title={notification.isRead ? 'Mark as unread' : 'Mark as read'}>
                       <Button
                         type="text"
                         className={notification.isRead ? 'is-active' : ''}
-                        icon={<FontAwesomeIcon icon={faCheck} />}
+                        icon={<FontAwesomeIcon icon={notification.isRead ? faEnvelopeOpen : faEnvelope} />}
                         onClick={(event) => {
                           event.stopPropagation();
                           toggleRead(notification.id);
+                        }}
+                        style={{
+                          color: notification.isRead ? '#1890ff' : '#8c8c8c'
                         }}
                       />
                     </Tooltip>

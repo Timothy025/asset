@@ -15,8 +15,10 @@ import {
 import {
   faArrowUpRightFromSquare,
   faBell,
-  faCheck,
+  faEnvelope,
+  faEnvelopeOpen,
   faSearch,
+  faStar,
   faTimes
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -100,6 +102,7 @@ const Header: React.FC<HeaderProps> = ({
     markAllAsRead,
     markAsRead,
     toggleRead,
+    toggleStar,
   } = useNotificationInbox();
 
   useEffect(() => {
@@ -192,14 +195,32 @@ const Header: React.FC<HeaderProps> = ({
                       </div>
 
                       <div className="header-notification-actions">
+                        <Tooltip title={notification.isStarred ? 'Remove star' : 'Star notification'}>
+                          <Button
+                            type="text"
+                            className={notification.isStarred ? 'is-active' : ''}
+                            icon={<FontAwesomeIcon icon={faStar} />}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              toggleStar(notification.id);
+                            }}
+                            style={{ 
+                              color: notification.isStarred ? '#faad14' : '#d9d9d9',
+                              marginRight: 4
+                            }}
+                          />
+                        </Tooltip>
                         <Tooltip title={notification.isRead ? 'Mark unread' : 'Mark read'}>
                           <Button
                             type="text"
                             className={notification.isRead ? 'is-active' : ''}
-                            icon={<FontAwesomeIcon icon={faCheck} />}
+                            icon={<FontAwesomeIcon icon={notification.isRead ? faEnvelopeOpen : faEnvelope} />}
                             onClick={(event) => {
                               event.stopPropagation();
                               toggleRead(notification.id);
+                            }}
+                            style={{
+                              color: notification.isRead ? '#1890ff' : '#8c8c8c'
                             }}
                           />
                         </Tooltip>

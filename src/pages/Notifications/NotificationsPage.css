@@ -102,14 +102,32 @@
 
 .notifications-row {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: start;
-  padding: 14px 12px;
+  grid-template-columns: minmax(0, 1fr) 120px 180px auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
   border-radius: 10px;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   border: 1px solid transparent;
+}
+
+.notifications-row-module-col {
+  display: flex;
+  justify-content: flex-start;
+  min-width: 120px;
+}
+
+.notifications-row-time-col {
+  display: flex;
+  justify-content: flex-start;
+  min-width: 180px;
+}
+
+.notifications-row-time {
+  white-space: nowrap;
+  font-size: 12px;
+  color: #8c8c8c;
 }
 
 .notifications-row + .notifications-row {
