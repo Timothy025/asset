@@ -57,6 +57,8 @@ dayjs.extend(customParseFormat);
 const { Title, Text } = Typography;
 
 const DATE_DISPLAY_FORMAT = 'D MMM YYYY';
+const PROJECT_END_DATE_FC_FILTER = 'project-completion';
+const MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY = 'masterDataMilestoneTemplates';
 function formatDateDisplay(value: string | undefined): string {
   if (!value || !value.trim()) return value || '-';
   const parsed = dayjs(value, ['DD/MM/YYYY', 'YYYY-MM-DD', 'D MMM YYYY'], true);
@@ -220,6 +222,13 @@ export interface ProjectDetailData {
     date: string;
     changedAt: string;
     changedBy: string;
+    isPromotedToFC?: boolean;
+    fcHistory?: Array<{
+      version: number;
+      date: string;
+      changedAt: string;
+      changedBy: string;
+    }>;
     status?: 'completed' | 'delayed';
     dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date';
     startDateSource?: 'actual' | 'planned';
@@ -278,6 +287,23 @@ interface ProjectPartnerForCompletion {
   name: string;
   role: string;
 }
+
+interface MasterDataMilestoneTemplateSnapshot {
+  id: string;
+  name: string;
+  milestones: Array<{
+    id: string;
+    name: string;
+    description?: string;
+    isPromotedToFC?: boolean;
+  }>;
+}
+
+type MilestoneFCEntry = NonNullable<ProjectDetailData['milestoneHistory']>[number] & {
+  linkedProjectMilestoneId?: string;
+  templateMilestoneName?: string;
+  templateMilestoneDescription?: string;
+};
 
 const ProjectDetail: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -343,6 +369,8 @@ const ProjectDetail: React.FC = () => {
   const [project, setProject] = useState<ProjectDetailData>(getInitialProjectData());
   const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
   const [isFCModalVisible, setIsFCModalVisible] = useState(false);
+  const [masterDataMilestoneTemplates, setMasterDataMilestoneTemplates] = useState<MasterDataMilestoneTemplateSnapshot[]>([]);
+  const [selectedFCFilterKey, setSelectedFCFilterKey] = useState<string>(PROJECT_END_DATE_FC_FILTER);
   const [isMilestoneModalVisible, setIsMilestoneModalVisible] = useState(false);
   const [isAddMilestoneModalVisible, setIsAddMilestoneModalVisible] = useState(false);
   const [isMilestoneCalendarModalVisible, setIsMilestoneCalendarModalVisible] = useState(false);
@@ -519,6 +547,120 @@ const ProjectDetail: React.FC = () => {
     setEditingDateValue(currentDate ? dayjs(currentDate) : null);
   };
 
+  const updateMilestoneFCDate = (
+    milestoneId: string,
+    newDate: string,
+    entrySeed?: MilestoneFCEntry,
+    forcePromote?: boolean
+  ) => {
+    const changedAt = dayjs().format('YYYY-MM-DD');
+    const projectMilestones = project.milestoneHistory || [];
+    const existingMilestoneIndex = projectMilestones.findIndex(m => m.id === milestoneId);
+    const existingMilestone = existingMilestoneIndex >= 0 ? projectMilestones[existingMilestoneIndex] : null;
+    const shouldTrackAsFC = Boolean(forcePromote || entrySeed?.isPromotedToFC || existingMilestone?.isPromotedToFC);
+
+    const buildHistory = (milestone?: NonNullable<ProjectDetailData['milestoneHistory']>[number] | null) => {
+      if (milestone?.fcHistory && milestone.fcHistory.length > 0) {
+        return [...milestone.fcHistory];
+      }
+
+      if (milestone?.date) {
+        return [{
+          version: 1,
+          date: milestone.date,
+          changedAt: milestone.changedAt,
+          changedBy: milestone.changedBy
+        }];
+      }
+
+      return [] as Array<{
+        version: number;
+        date: string;
+        changedAt: string;
+        changedBy: string;
+      }>;
+    };
+
+    const updatedHistory = existingMilestoneIndex >= 0
+      ? projectMilestones.map(m => {
+        if (m.id !== milestoneId) return m;
+
+        if (!shouldTrackAsFC) {
+          return {
+            ...m,
+            date: newDate,
+            changedAt,
+            changedBy: currentUserName,
+            status: calculateMilestoneStatus({ ...m, date: newDate })
+          };
+        }
+
+        const existingFCHistory = buildHistory(m);
+        const latestEntry = existingFCHistory[existingFCHistory.length - 1];
+        const nextFCHistory =
+          latestEntry?.date === newDate
+            ? existingFCHistory
+            : [
+              ...existingFCHistory,
+              {
+                version: (latestEntry?.version || 0) + 1,
+                date: newDate,
+                changedAt,
+                changedBy: currentUserName
+              }
+            ];
+        const currentFCEntry = nextFCHistory[nextFCHistory.length - 1];
+
+        return {
+          ...m,
+          date: newDate,
+          changedAt: currentFCEntry?.changedAt || changedAt,
+          changedBy: currentFCEntry?.changedBy || currentUserName,
+          isPromotedToFC: true,
+          fcHistory: nextFCHistory,
+          status: calculateMilestoneStatus({ ...m, date: newDate })
+        };
+      })
+      : [
+        ...projectMilestones,
+        {
+          id: milestoneId,
+          name: (entrySeed?.templateMilestoneName || entrySeed?.name || entrySeed?.condition || 'Milestone FC').trim(),
+          condition: (entrySeed?.templateMilestoneDescription || entrySeed?.condition || entrySeed?.templateMilestoneName || entrySeed?.name || 'Milestone FC').trim(),
+          date: newDate,
+          changedAt,
+          changedBy: currentUserName,
+          isPromotedToFC: shouldTrackAsFC,
+          fcHistory: shouldTrackAsFC ? [{
+            version: 1,
+            date: newDate,
+            changedAt,
+            changedBy: currentUserName
+          }] : undefined,
+          status: calculateMilestoneStatus({ date: newDate })
+        }
+      ];
+
+    setProject(prevProject => ({
+      ...prevProject,
+      milestoneHistory: updatedHistory
+    }));
+
+    setMilestoneData(
+      [...updatedHistory]
+        .map(m => ({
+          ...m,
+          status: m.status || calculateMilestoneStatus(m),
+          duration: m.duration || 30
+        }))
+        .sort((a, b) => {
+          const dateA = a.date ? dayjs(a.date).valueOf() : 0;
+          const dateB = b.date ? dayjs(b.date).valueOf() : 0;
+          return dateB - dateA;
+        })
+    );
+  };
+
   const handleMilestoneDateSave = (milestoneId: string) => {
     if (!editingDateValue) {
       message.warning('Please select a date');
@@ -526,23 +668,10 @@ const ProjectDetail: React.FC = () => {
     }
 
     const newDate = editingDateValue.format('YYYY-MM-DD');
-
-    // Update milestone data
-    setMilestoneData(prev => prev.map(m =>
-      m.id === milestoneId
-        ? { ...m, date: newDate, changedAt: new Date().toISOString(), changedBy: 'Current User' }
-        : m
-    ));
-
-    // Update project milestone history if it exists
-    if (project.milestoneHistory) {
-      const updatedHistory = project.milestoneHistory.map(m =>
-        m.id === milestoneId
-          ? { ...m, date: newDate, changedAt: new Date().toISOString(), changedBy: 'Current User' }
-          : m
-      );
-      // Note: In a real app, you'd update the project state here
-    }
+    const entrySeed = promotedMilestoneFCEntries.find(entry =>
+      entry.id === milestoneId || entry.linkedProjectMilestoneId === milestoneId
+    );
+    updateMilestoneFCDate(milestoneId, newDate, entrySeed, false);
 
     message.success('Milestone date updated successfully');
     setEditingDateMilestoneId(null);
@@ -555,16 +684,14 @@ const ProjectDetail: React.FC = () => {
   };
 
   const handleMilestoneDelete = (id: string) => {
-    setMilestoneData(prev => {
-      const updated = prev.filter(milestone => milestone.id !== id);
+    const updatedHistory = (project.milestoneHistory || []).filter(milestone => milestone.id !== id);
 
-      setProject(prevProject => ({
-        ...prevProject,
-        milestoneHistory: updated
-      }));
+    setProject(prevProject => ({
+      ...prevProject,
+      milestoneHistory: updatedHistory
+    }));
 
-      return updated;
-    });
+    setMilestoneData(prev => prev.filter(milestone => milestone.id !== id));
     message.success('Milestone deleted successfully');
   };
 
@@ -1144,6 +1271,28 @@ const ProjectDetail: React.FC = () => {
     }
   };
 
+  const loadMasterDataMilestoneTemplates = () => {
+    try {
+      const storedMilestoneTemplates = localStorage.getItem(MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY);
+      if (!storedMilestoneTemplates) {
+        setMasterDataMilestoneTemplates([]);
+        return;
+      }
+
+      const parsedMilestoneTemplates = JSON.parse(storedMilestoneTemplates);
+      if (Array.isArray(parsedMilestoneTemplates)) {
+        setMasterDataMilestoneTemplates(parsedMilestoneTemplates as MasterDataMilestoneTemplateSnapshot[]);
+      }
+    } catch (error) {
+      console.error('Failed to load milestone templates from localStorage:', error);
+      setMasterDataMilestoneTemplates([]);
+    }
+  };
+
+  useEffect(() => {
+    loadMasterDataMilestoneTemplates();
+  }, []);
+
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case 'urgent': return colors.semantic.error.main;
@@ -1171,7 +1320,13 @@ const ProjectDetail: React.FC = () => {
   };
 
   const handleFCClick = () => {
+    loadMasterDataMilestoneTemplates();
+    setSelectedFCFilterKey(PROJECT_END_DATE_FC_FILTER);
     setSelectedFCDate(project.fcDate);
+    setTempSelectedFCDate('');
+    setEditingDateMilestoneId(null);
+    setEditingDateValue(null);
+    setIsCalendarModalVisible(false);
     setIsFCModalVisible(true);
   };
 
@@ -1651,10 +1806,31 @@ const ProjectDetail: React.FC = () => {
 
   const handleFCConfirm = () => {
     if (selectedFCDate && selectedFCDate !== project.fcDate) {
-      message.success(`FC updated to ${selectedFCDate}`);
+      const newVersion = project.fcVersion + 1;
+      const changedAt = dayjs().format('YYYY-MM-DD');
+
+      setProject(prevProject => ({
+        ...prevProject,
+        fcDate: selectedFCDate,
+        fcVersion: newVersion,
+        fcHistory: [
+          ...(prevProject.fcHistory || []),
+          {
+            version: newVersion,
+            date: selectedFCDate,
+            changedAt,
+            changedBy: currentUserName
+          }
+        ]
+      }));
+
+      message.success(`Project completion FC updated to ${selectedFCDate}`);
       setIsFCConfirmModalVisible(false);
       setIsFCModalVisible(false);
+      setSelectedFCFilterKey(PROJECT_END_DATE_FC_FILTER);
+      setIsCalendarModalVisible(false);
       setSelectedFCDate('');
+      setTempSelectedFCDate('');
     } else {
       message.warning('Please select a different date');
     }
@@ -1665,6 +1841,132 @@ const ProjectDetail: React.FC = () => {
     setSelectedFCDate('');
     setTempSelectedFCDate('');
   };
+
+  const sortedProjectFCHistory = useMemo(
+    () => [...(project.fcHistory || [])].sort((a, b) => b.version - a.version),
+    [project.fcHistory]
+  );
+
+  const getMilestoneFCLabel = (entry: MilestoneFCEntry) => {
+    const milestoneName = (entry.templateMilestoneName || entry.name || '').trim();
+    const milestoneCondition = (entry.templateMilestoneDescription || entry.condition || '').trim();
+    const hasGenericName = /^milestone\s+\d+$/i.test(milestoneName);
+
+    if (milestoneCondition && (hasGenericName || !milestoneName)) {
+      return milestoneCondition;
+    }
+
+    return milestoneName || milestoneCondition || 'Milestone FC';
+  };
+
+  const promotedMilestoneFCEntries = useMemo<MilestoneFCEntry[]>(() => {
+    const milestoneEntries = project.milestoneHistory || [];
+    const normalizeMilestoneText = (value?: string) => (value || '').trim().toLowerCase();
+
+    const promotedMasterDataMilestones = masterDataMilestoneTemplates.flatMap(template =>
+      (template.milestones || [])
+        .filter(milestone => milestone.isPromotedToFC)
+        .map(milestone => ({
+          templateId: template.id,
+          templateName: template.name,
+          ...milestone
+        }))
+    );
+
+    if (promotedMasterDataMilestones.length > 0) {
+      return promotedMasterDataMilestones.map((templateMilestone) => {
+        const templateTexts = [templateMilestone.name, templateMilestone.description]
+          .map(normalizeMilestoneText)
+          .filter(Boolean);
+
+        const matchedProjectMilestone = milestoneEntries.find(entry => {
+          const projectTexts = [entry.name, entry.condition]
+            .map(normalizeMilestoneText)
+            .filter(Boolean);
+
+          return templateTexts.some(text => projectTexts.includes(text));
+        });
+
+        if (matchedProjectMilestone) {
+          return {
+            ...matchedProjectMilestone,
+            isPromotedToFC: true,
+            linkedProjectMilestoneId: matchedProjectMilestone.id,
+            templateMilestoneName: templateMilestone.name,
+            templateMilestoneDescription: templateMilestone.description
+          };
+        }
+
+        return {
+          id: `master-data-${templateMilestone.id}`,
+          name: templateMilestone.name,
+          condition: templateMilestone.description || templateMilestone.name,
+          date: '',
+          changedAt: '',
+          changedBy: '',
+          isPromotedToFC: true,
+          linkedProjectMilestoneId: undefined,
+          templateMilestoneName: templateMilestone.name,
+          templateMilestoneDescription: templateMilestone.description
+        };
+      }).sort((a, b) => {
+        const dateA = a.date ? dayjs(a.date).valueOf() : 0;
+        const dateB = b.date ? dayjs(b.date).valueOf() : 0;
+        return dateB - dateA;
+      });
+    }
+
+    const explicitlyPromotedEntries = milestoneEntries.filter(entry => entry.isPromotedToFC);
+    const fcEntries = explicitlyPromotedEntries.length > 0 ? explicitlyPromotedEntries : milestoneEntries;
+
+    return [...fcEntries].map(entry => ({
+      ...entry,
+      linkedProjectMilestoneId: entry.id
+    })).sort((a, b) => {
+      const dateA = a.date ? dayjs(a.date).valueOf() : 0;
+      const dateB = b.date ? dayjs(b.date).valueOf() : 0;
+      return dateB - dateA;
+    });
+  }, [masterDataMilestoneTemplates, project.milestoneHistory]);
+
+  const fcFilterOptions = useMemo(
+    () => [
+      { value: PROJECT_END_DATE_FC_FILTER, label: 'Project End Date FC' },
+      ...promotedMilestoneFCEntries.map(entry => ({
+        value: `milestone:${entry.id}`,
+        label: getMilestoneFCLabel(entry)
+      }))
+    ],
+    [promotedMilestoneFCEntries, getMilestoneFCLabel]
+  );
+
+  const selectedMilestoneFCEntry = useMemo(
+    () => promotedMilestoneFCEntries.find(entry => `milestone:${entry.id}` === selectedFCFilterKey) || null,
+    [promotedMilestoneFCEntries, selectedFCFilterKey]
+  );
+
+  const selectedMilestoneFCHistory = useMemo(() => {
+    if (!selectedMilestoneFCEntry) return [];
+
+    if (selectedMilestoneFCEntry.fcHistory && selectedMilestoneFCEntry.fcHistory.length > 0) {
+      return [...selectedMilestoneFCEntry.fcHistory].sort((a, b) => b.version - a.version);
+    }
+
+    return [
+      {
+        version: 1,
+        date: selectedMilestoneFCEntry.date || '',
+        changedAt: selectedMilestoneFCEntry.changedAt || '',
+        changedBy: selectedMilestoneFCEntry.changedBy || ''
+      }
+    ];
+  }, [selectedMilestoneFCEntry]);
+
+  useEffect(() => {
+    if (selectedFCFilterKey !== PROJECT_END_DATE_FC_FILTER && !selectedMilestoneFCEntry) {
+      setSelectedFCFilterKey(PROJECT_END_DATE_FC_FILTER);
+    }
+  }, [selectedFCFilterKey, selectedMilestoneFCEntry]);
 
   // Debug effect for FC modal
   useEffect(() => {
@@ -2404,34 +2706,18 @@ const ProjectDetail: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
-                    paddingRight: '32px',
-                    position: 'relative',
                     backgroundColor: '#f6f8fa',
                     border: '1px solid #e1e5e9',
                     color: '#172b4d'
                   }}
                 >
                   <span style={{ fontWeight: '600', color: '#172b4d' }}>FC</span>
-                  <span style={{
-                    color: '#1890ff',
-                    fontWeight: '700',
-                    fontSize: '13px'
-                  }}>
-                    {project.fcVersion}
-                  </span>
-                  <span style={{ color: '#6b778c', fontSize: '12px' }}>
-                    {dayjs(project.fcDate).format('D MMM YYYY')}
-                  </span>
                   <Tooltip
                     title="Forecast (FC) represents the most current and accurate completion date for this project based on all available information and current progress."
                     placement="top"
                   >
                     <FontAwesomeIcon icon={faCircleInfo}
                       style={{
-                        position: 'absolute',
-                        top: '50%',
-                        right: '8px',
-                        transform: 'translateY(-50%)',
                         fontSize: '12px',
                         color: '#8c8c8c',
                         cursor: 'help',
@@ -5070,20 +5356,50 @@ const ProjectDetail: React.FC = () => {
         onCancel={() => {
           console.log('FC Modal cancelled');
           setIsFCModalVisible(false);
+          setSelectedFCFilterKey(PROJECT_END_DATE_FC_FILTER);
           setIsCalendarModalVisible(false);
+          setEditingDateMilestoneId(null);
+          setEditingDateValue(null);
           setSelectedFCDate('');
           setTempSelectedFCDate('');
         }}
         footer={null}
-        width={500}
+        width={520}
       >
         <div style={{ padding: '8px' }}>
-          {/* FC History */}
-          <div style={{ marginBottom: '12px', marginTop: '16px' }}>
-            <div style={{ maxHeight: '200px', overflowY: 'auto', marginTop: '4px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              marginBottom: '12px',
+              marginTop: '8px'
+            }}
+          >
+            <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+              View timeline by FC type
+            </Text>
+            <Select
+              value={selectedFCFilterKey}
+              onChange={(value) => {
+                setSelectedFCFilterKey(value);
+                setIsCalendarModalVisible(false);
+                setEditingDateMilestoneId(null);
+                setEditingDateValue(null);
+                setTempSelectedFCDate('');
+              }}
+              options={fcFilterOptions}
+              size="small"
+              style={{ minWidth: 220 }}
+            />
+          </div>
+
+          <div style={{ maxHeight: '240px', overflowY: 'auto', marginTop: '4px' }}>
+            {selectedFCFilterKey === PROJECT_END_DATE_FC_FILTER ? (
               <Timeline
                 style={{ margin: 0 }}
-                items={project.fcHistory.sort((a, b) => b.version - a.version).map((history, index) => ({
+                items={sortedProjectFCHistory.map((history, index) => ({
                   color: index === 0 ? '#1890ff' : '#d9d9d9',
                   children: (
                     <div style={{ padding: '4px 0px', marginTop: index === 0 ? '12px' : '0px' }}>
@@ -5203,15 +5519,11 @@ const ProjectDetail: React.FC = () => {
                                             type="primary"
                                             disabled={!tempSelectedFCDate}
                                             onClick={() => {
-                                              console.log('OK button clicked, tempSelectedFCDate:', tempSelectedFCDate);
                                               if (tempSelectedFCDate) {
-                                                console.log('Setting FC confirm modal visible');
                                                 setSelectedFCDate(tempSelectedFCDate);
                                                 setIsCalendarModalVisible(false);
                                                 setIsFCConfirmModalVisible(true);
                                                 setTempSelectedFCDate('');
-                                              } else {
-                                                console.log('No date selected');
                                               }
                                             }}
                                             style={{
@@ -5231,12 +5543,9 @@ const ProjectDetail: React.FC = () => {
                                     )}
                                     onChange={(date) => {
                                       if (date) {
-                                        const dateString = date.format('YYYY-MM-DD');
-                                        console.log('Date selected:', dateString);
-                                        setTempSelectedFCDate(dateString);
+                                        setTempSelectedFCDate(date.format('YYYY-MM-DD'));
                                       }
                                     }}
-
                                   />
                                 </div>
                               </div>
@@ -5251,10 +5560,182 @@ const ProjectDetail: React.FC = () => {
                   )
                 }))}
               />
-            </div>
+            ) : selectedMilestoneFCEntry ? (
+              <Timeline
+                style={{ margin: 0 }}
+                items={selectedMilestoneFCHistory.map((history, index) => ({
+                  color: index === 0 ? '#1890ff' : '#d9d9d9',
+                  children: (
+                    <div style={{ padding: '4px 0px', marginTop: index === 0 ? '12px' : '0px' }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '4px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                            FC {history.version}
+                          </Text>
+                          {index === 0 && (
+                            <Tag
+                              style={{
+                                fontSize: '10px',
+                                padding: '2px 8px',
+                                height: '20px',
+                                lineHeight: '16px',
+                                backgroundColor: '#E23151',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '12px',
+                                fontWeight: '600'
+                              }}
+                            >
+                              CURRENT
+                            </Tag>
+                          )}
+                          <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                            {history.date ? dayjs(history.date).format('D MMM YYYY') : 'No FC date added'}
+                          </Text>
+                        </div>
+                        {index === 0 && (
+                          <div style={{ position: 'relative' }}>
+                            <Button
+                              type="text"
+                              icon={<FontAwesomeIcon icon={faPlus} />}
+                              onClick={() => setIsCalendarModalVisible(!isCalendarModalVisible)}
+                              style={{
+                                width: '24px',
+                                height: '24px',
+                                padding: '0',
+                                border: '1px solid #E23151',
+                                borderRadius: '6px',
+                                backgroundColor: '#fff2f0',
+                                color: '#E23151',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.backgroundColor = '#ffe7e6';
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = '#fff2f0';
+                              }}
+                            />
+                            {isCalendarModalVisible && (
+                              <div
+                                ref={calendarModalRef}
+                                style={{
+                                  position: 'absolute',
+                                  top: '100%',
+                                  right: 0,
+                                  zIndex: 9998,
+                                  marginTop: '4px',
+                                  padding: '0',
+                                  minWidth: '280px',
+                                  backgroundColor: 'white',
+                                  borderRadius: '8px',
+                                  border: '1px solid #e8e8e8',
+                                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                  overflow: 'hidden'
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                                onMouseLeave={() => setIsCalendarModalVisible(false)}
+                                onBlur={() => setIsCalendarModalVisible(false)}
+                              >
+                                <div style={{ padding: '0' }}>
+                                  <DatePicker
+                                    open={true}
+                                    showTime={false}
+                                    format="YYYY-MM-DD"
+                                    inputReadOnly={false}
+                                    allowClear={false}
+                                    suffixIcon={null}
+                                    showToday={true}
+                                    style={{
+                                      border: 'none',
+                                      backgroundColor: 'transparent',
+                                      width: '100%'
+                                    }}
+                                    popupStyle={{
+                                      border: 'none',
+                                      boxShadow: 'none',
+                                      backgroundColor: 'transparent',
+                                      zIndex: 9999,
+                                      padding: '0'
+                                    }}
+                                    panelRender={(panelNode) => (
+                                      <div style={{
+                                        backgroundColor: 'white',
+                                        borderRadius: '8px',
+                                        border: '1px solid #e8e8e8',
+                                        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                        overflow: 'hidden'
+                                      }}>
+                                        {panelNode}
+                                        <div style={{
+                                          display: 'flex',
+                                          gap: '8px',
+                                          justifyContent: 'flex-end',
+                                          padding: '12px',
+                                          borderTop: '1px solid #f0f0f0',
+                                          backgroundColor: '#fafafa'
+                                        }}>
+                                          <Button
+                                            size="small"
+                                            type="primary"
+                                            disabled={!tempSelectedFCDate}
+                                            onClick={() => {
+                                              if (tempSelectedFCDate) {
+                                                updateMilestoneFCDate(
+                                                  selectedMilestoneFCEntry.linkedProjectMilestoneId || selectedMilestoneFCEntry.id,
+                                                  tempSelectedFCDate,
+                                                  selectedMilestoneFCEntry,
+                                                  true
+                                                );
+                                                setIsCalendarModalVisible(false);
+                                                setTempSelectedFCDate('');
+                                                message.success(`Milestone FC updated to ${tempSelectedFCDate}`);
+                                              }
+                                            }}
+                                            style={{
+                                              fontSize: '12px',
+                                              padding: '4px 12px',
+                                              height: '28px',
+                                              borderRadius: '4px',
+                                              backgroundColor: '#E23151',
+                                              borderColor: '#E23151',
+                                              color: 'white'
+                                            }}
+                                          >
+                                            OK
+                                          </Button>
+                                        </div>
+                                      </div>
+                                    )}
+                                    onChange={(date) => {
+                                      if (date) {
+                                        setTempSelectedFCDate(date.format('YYYY-MM-DD'));
+                                      }
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
+                        {history.changedAt
+                          ? `Changed by ${history.changedBy || currentUserName} on ${dayjs(history.changedAt).format('D MMM YYYY')}`
+                          : 'No FC updates yet'}
+                      </Text>
+                    </div>
+                  )
+                }))}
+              />
+            ) : (
+              <div style={{ padding: '24px 0', textAlign: 'center' }}>
+                <Text type="secondary">No FC timeline available for the selected item.</Text>
+              </div>
+            )}
           </div>
-
-
         </div>
       </Modal>
 

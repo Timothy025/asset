@@ -42,6 +42,7 @@ export interface MilestoneTemplateMilestone {
   id: string
   name: string
   description?: string
+  isPromotedToFC?: boolean
   dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date'
   startDateSource?: 'actual' | 'planned'
   offsetDirection?: 'after' | 'before'
@@ -116,6 +117,7 @@ type CustomFieldOptionSource =
 
 const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields'
 const MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY = 'masterDataProjectDetailsSections'
+const MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY = 'masterDataMilestoneTemplates'
 
 const DEFAULT_PROJECT_DETAIL_SECTIONS = [
   'DSO',
@@ -615,6 +617,7 @@ const MasterDataPage: React.FC = () => {
 
   // Series generation states
   const [sequenceNumber, setSequenceNumber] = useState<number>(1)
+  const [hasLoadedMilestoneTemplates, setHasLoadedMilestoneTemplates] = useState(false)
 
   const [milestoneTemplates, setMilestoneTemplates] = useState<MilestoneTemplate[]>([
     {
@@ -695,6 +698,32 @@ const MasterDataPage: React.FC = () => {
       linkedProjectCount: 0
     }
   ])
+
+  useEffect(() => {
+    try {
+      const storedMilestoneTemplates = localStorage.getItem(MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY)
+      if (storedMilestoneTemplates) {
+        const parsedMilestoneTemplates = JSON.parse(storedMilestoneTemplates)
+        if (Array.isArray(parsedMilestoneTemplates) && parsedMilestoneTemplates.length > 0) {
+          setMilestoneTemplates(parsedMilestoneTemplates as MilestoneTemplate[])
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load milestone templates from localStorage:', error)
+    } finally {
+      setHasLoadedMilestoneTemplates(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!hasLoadedMilestoneTemplates) return
+
+    try {
+      localStorage.setItem(MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY, JSON.stringify(milestoneTemplates))
+    } catch (error) {
+      console.error('Failed to save milestone templates to localStorage:', error)
+    }
+  }, [hasLoadedMilestoneTemplates, milestoneTemplates])
 
   // Mock data
 
@@ -2047,6 +2076,34 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
+  const handleMilestoneFCPromotion = (
+    templateId: string,
+    milestoneId: string,
+    milestoneName: string,
+    shouldPromote: boolean
+  ) => {
+    setMilestoneTemplates(prev =>
+      prev.map(template => (
+        template.id === templateId
+          ? {
+            ...template,
+            milestones: template.milestones.map(milestone => (
+              milestone.id === milestoneId
+                ? { ...milestone, isPromotedToFC: shouldPromote }
+                : milestone
+            ))
+          }
+          : template
+      ))
+    )
+
+    message.success(
+      shouldPromote
+        ? `${milestoneName} promoted to FC.`
+        : `${milestoneName} removed from FC.`
+    )
+  }
+
   const milestoneColumns: ColumnsType<MilestoneTemplateMilestone & { templateId: string; templateName: string }> = [
     {
       title: '#',
@@ -2072,6 +2129,28 @@ const MasterDataPage: React.FC = () => {
             </Text>
           )}
         </div>
+      )
+    },
+    {
+      title: 'Promote as FC',
+      key: 'promoteFc',
+      width: 140,
+      render: (_: any, record: MilestoneTemplateMilestone & { templateId: string }) => (
+        <Button
+          type={record.isPromotedToFC ? 'default' : 'primary'}
+          size="small"
+          icon={<FontAwesomeIcon icon={record.isPromotedToFC ? faXmark : faCheck} />}
+          style={record.isPromotedToFC ? undefined : {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }}
+          onClick={(e) => {
+            e.stopPropagation()
+            handleMilestoneFCPromotion(record.templateId, record.id, record.name, !record.isPromotedToFC)
+          }}
+        >
+          {record.isPromotedToFC ? 'Depromote' : 'Promote'}
+        </Button>
       )
     },
     {
@@ -2244,6 +2323,9 @@ const MasterDataPage: React.FC = () => {
       message.warning('Please enter a milestone name')
       return
     }
+    const existingMilestone = editingMilestoneIndex !== null
+      ? templateMilestones[editingMilestoneIndex]
+      : null
 
     // Build milestone rules object
     let dateType: string = 'signature-date'
@@ -2271,6 +2353,7 @@ const MasterDataPage: React.FC = () => {
         : `mt-${Date.now()}-${templateMilestones.length + 1}`,
       name: name,
       description: milestoneDescriptionInput.trim() || undefined,
+      isPromotedToFC: existingMilestone?.isPromotedToFC ?? false,
       dateType: dateType as any,
       startDateSource: milestoneReferenceDateSource || 'actual',
       offsetDirection: milestoneOffsetDirection || undefined,
@@ -2380,6 +2463,7 @@ const MasterDataPage: React.FC = () => {
       id: `mt-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       name: name,
       description: standaloneMilestoneDescription.trim() || undefined,
+      isPromotedToFC: false,
       dateType: 'signature-date',
       startDateSource: 'actual'
     }

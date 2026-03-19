@@ -23,6 +23,12 @@ export interface ProjectData {
     progress: number;
     fcDate?: string;
     fcVersion?: number;
+    fcHistory?: Array<{
+        version: number;
+        date: string;
+        changedAt: string;
+        changedBy: string;
+    }>;
     milestoneHistory?: Array<{
         id: string;
         name: string;
@@ -30,6 +36,13 @@ export interface ProjectData {
         date: string;
         changedAt: string;
         changedBy: string;
+        isPromotedToFC?: boolean;
+        fcHistory?: Array<{
+            version: number;
+            date: string;
+            changedAt: string;
+            changedBy: string;
+        }>;
     }>;
     stages: {
         'executive-project': StageStatusType;

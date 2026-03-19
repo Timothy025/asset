@@ -39,18 +39,49 @@ const DEFAULT_VISIBLE_COLUMN_KEYS = [
     'chargers',
     'assignees',
     'stage',
+    'stage1',
+    'stage2',
+    'stage3',
+    'stage4',
+    'stage5',
+    'stage6',
+    'stage7',
+    'stage8',
+    'stage9',
     'financeStatus',
     'archivedDate',
     'progress',
     'liveCharger',
-    'fc'
+    'fc',
+    'fcProjectEndDate'
 ];
-const COLUMN_CONFIG_OPTIONS: Array<{ key: string; label: string }> = [
+type ColumnConfigOption = {
+    key: string;
+    label: string;
+    children?: Array<{
+        key: string;
+        label: string;
+    }>;
+};
+
+const STAGE_COLUMN_CONFIG_CHILDREN: NonNullable<ColumnConfigOption['children']> = [
+    { key: 'stage1', label: 'Site Survey' },
+    { key: 'stage2', label: 'Prelim Quote' },
+    { key: 'stage3', label: 'Exec Design' },
+    { key: 'stage4', label: 'Quotation' },
+    { key: 'stage5', label: 'Permitting' },
+    { key: 'stage6', label: 'Install Plan' },
+    { key: 'stage7', label: 'Installation' },
+    { key: 'stage8', label: 'Grid Wait' },
+    { key: 'stage9', label: 'Commissioning' }
+];
+
+const BASE_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     { key: 'projectId', label: 'ID' },
     { key: 'stationName', label: 'Station Name' },
     { key: 'chargers', label: 'Charger' },
     { key: 'assignees', label: 'Assignees' },
-    { key: 'stage', label: 'Stage' },
+    { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
     { key: 'financeStatus', label: 'Finance Status' },
     { key: 'archivedDate', label: 'Archived Date' },
     { key: 'progress', label: 'Progress FC' },
@@ -310,6 +341,74 @@ const stageFilterOptions = [
     { text: 'Completed', value: 'completed' },
 ];
 
+const MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY = 'masterDataMilestoneTemplates';
+
+type ProjectMilestoneEntry = NonNullable<ProjectData['milestoneHistory']>[number];
+
+interface MasterDataMilestoneTemplateSnapshot {
+    id: string;
+    name: string;
+    milestones: Array<{
+        id: string;
+        name: string;
+        description?: string;
+        isPromotedToFC?: boolean;
+    }>;
+}
+
+interface PromotedMilestoneFCColumn {
+    key: string;
+    label: string;
+    matchTexts: string[];
+}
+
+const normalizeMilestoneText = (value?: string) => (value || '').trim().toLowerCase();
+
+const getMilestoneFCLabel = (milestone: { name?: string; condition?: string; description?: string }) => {
+    const milestoneName = (milestone.name || '').trim();
+    const milestoneCondition = (milestone.description || milestone.condition || '').trim();
+    const hasGenericName = /^milestone\s+\d+$/i.test(milestoneName);
+
+    if (milestoneCondition && (hasGenericName || !milestoneName)) {
+        return milestoneCondition;
+    }
+
+    return milestoneName || milestoneCondition || 'Milestone FC';
+};
+
+const getProjectMilestoneEntryForFC = (project: ProjectData, column: PromotedMilestoneFCColumn): ProjectMilestoneEntry | null => {
+    const milestoneEntries = project.milestoneHistory || [];
+
+    return milestoneEntries.find(entry => {
+        const projectTexts = [entry.name, entry.condition]
+            .map(normalizeMilestoneText)
+            .filter(Boolean);
+
+        return column.matchTexts.some(text => projectTexts.includes(text));
+    }) || null;
+};
+
+const getCurrentMilestoneFCSnapshot = (project: ProjectData, column: PromotedMilestoneFCColumn) => {
+    const milestoneEntry = getProjectMilestoneEntryForFC(project, column);
+    if (!milestoneEntry) return null;
+
+    if (milestoneEntry.fcHistory && milestoneEntry.fcHistory.length > 0) {
+        return [...milestoneEntry.fcHistory]
+            .sort((a, b) => b.version - a.version)[0];
+    }
+
+    if (milestoneEntry.date) {
+        return {
+            version: 1,
+            date: milestoneEntry.date,
+            changedAt: milestoneEntry.changedAt,
+            changedBy: milestoneEntry.changedBy
+        };
+    }
+
+    return null;
+};
+
 const ProjectChart = React.memo(({
     chartData,
     projectStats,
@@ -474,6 +573,102 @@ const Installation: React.FC = () => {
 
     // Use state for projects if you want to allow editing in the UI
     const [projectsData, setProjectsData] = useState<ProjectData[]>(castProjectsFromJson(projects));
+    const [masterDataMilestoneTemplates, setMasterDataMilestoneTemplates] = useState<MasterDataMilestoneTemplateSnapshot[]>([]);
+
+    const loadMasterDataMilestoneTemplates = useCallback(() => {
+        try {
+            const storedMilestoneTemplates = localStorage.getItem(MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY);
+            if (!storedMilestoneTemplates) {
+                setMasterDataMilestoneTemplates([]);
+                return;
+            }
+
+            const parsedMilestoneTemplates = JSON.parse(storedMilestoneTemplates);
+            if (Array.isArray(parsedMilestoneTemplates)) {
+                setMasterDataMilestoneTemplates(parsedMilestoneTemplates as MasterDataMilestoneTemplateSnapshot[]);
+                return;
+            }
+        } catch (error) {
+            console.error('Failed to load milestone templates from localStorage:', error);
+        }
+
+        setMasterDataMilestoneTemplates([]);
+    }, []);
+
+    useEffect(() => {
+        loadMasterDataMilestoneTemplates();
+    }, [loadMasterDataMilestoneTemplates]);
+
+    useEffect(() => {
+        const handleWindowFocus = () => {
+            loadMasterDataMilestoneTemplates();
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                loadMasterDataMilestoneTemplates();
+            }
+        };
+
+        window.addEventListener('focus', handleWindowFocus);
+        window.addEventListener('storage', handleWindowFocus);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        return () => {
+            window.removeEventListener('focus', handleWindowFocus);
+            window.removeEventListener('storage', handleWindowFocus);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }, [loadMasterDataMilestoneTemplates]);
+
+    const promotedMilestoneFCColumns = useMemo<PromotedMilestoneFCColumn[]>(() => {
+        const masterDataPromotedMilestones = masterDataMilestoneTemplates.flatMap(template =>
+            (template.milestones || [])
+                .filter(milestone => milestone.isPromotedToFC)
+                .map(milestone => ({
+                    id: milestone.id,
+                    name: milestone.name,
+                    description: milestone.description
+                }))
+        );
+
+        const projectPromotedMilestones = projectsData
+            .flatMap(project => project.milestoneHistory || [])
+            .filter(milestone => milestone.isPromotedToFC)
+            .map(milestone => ({
+                id: milestone.id,
+                name: milestone.name,
+                description: milestone.condition
+            }));
+
+        const sourceMilestones = [
+            ...masterDataPromotedMilestones,
+            ...projectPromotedMilestones
+        ];
+
+        const uniqueColumns = new Map<string, PromotedMilestoneFCColumn>();
+
+        sourceMilestones.forEach(milestone => {
+            const matchTexts = Array.from(new Set(
+                [milestone.name, milestone.description]
+                    .map(normalizeMilestoneText)
+                    .filter(Boolean)
+            ));
+
+            const lookupKey = matchTexts.join('|') || normalizeMilestoneText(getMilestoneFCLabel(milestone)) || milestone.id;
+            if (!lookupKey || uniqueColumns.has(lookupKey)) {
+                return;
+            }
+
+            uniqueColumns.set(lookupKey, {
+                key: lookupKey,
+                label: getMilestoneFCLabel(milestone),
+                matchTexts
+            });
+        });
+
+        return Array.from(uniqueColumns.values());
+    }, [masterDataMilestoneTemplates, projectsData]);
 
     const handleStatusChange = (key: string, newStatus: StatusType) => {
         setProjectsData(prevData =>
@@ -831,16 +1026,6 @@ const Installation: React.FC = () => {
             return project.lifecycleStatus === selectedTab;
         });
     }, [filteredProjects, selectedTab]);
-    const availableColumnOptions = useMemo(() => {
-        return COLUMN_CONFIG_OPTIONS.filter((option) => {
-            if (option.key === 'stage') return selectedTab !== 'completed';
-            if (option.key === 'financeStatus') return selectedTab === 'in-progress' || selectedTab === 'completed';
-            if (option.key === 'archivedDate') return selectedTab === 'archived';
-            if (option.key === 'liveCharger') return selectedTab === 'in-progress' || selectedTab === 'completed';
-            return true;
-        });
-    }, [selectedTab]);
-
     // Filtered programsData for group view by tab
     const tabFilteredProgramsData = useMemo(() => {
         return filteredProgramsData.map(program => ({
@@ -1234,6 +1419,110 @@ const Installation: React.FC = () => {
         'installation-visible-columns',
         DEFAULT_VISIBLE_COLUMN_KEYS
     );
+
+    const fcColumnConfigChildren = useMemo<NonNullable<ColumnConfigOption['children']>>(
+        () => [
+            { key: 'fcProjectEndDate', label: 'Project End Date FC' },
+            ...promotedMilestoneFCColumns.map((column) => ({
+                key: `milestoneFc:${column.key}`,
+                label: column.label
+            }))
+        ],
+        [promotedMilestoneFCColumns]
+    );
+
+    const defaultVisibleColumnKeys = useMemo(
+        () => Array.from(new Set([
+            ...DEFAULT_VISIBLE_COLUMN_KEYS,
+            ...fcColumnConfigChildren.map((child) => child.key)
+        ])),
+        [fcColumnConfigChildren]
+    );
+
+    const effectiveVisibleColumnKeys = useMemo(() => {
+        const next = new Set(visibleColumnKeys);
+        const stageChildKeys = STAGE_COLUMN_CONFIG_CHILDREN.map((child) => child.key);
+        const fcChildKeys = fcColumnConfigChildren.map((child) => child.key);
+
+        if (next.has('stage') && !stageChildKeys.some((key) => next.has(key))) {
+            stageChildKeys.forEach((key) => next.add(key));
+        }
+
+        if (next.has('fc') && !fcChildKeys.some((key) => next.has(key))) {
+            fcChildKeys.forEach((key) => next.add(key));
+        }
+
+        return Array.from(next);
+    }, [fcColumnConfigChildren, visibleColumnKeys]);
+
+    useEffect(() => {
+        const hasDifferentKeys =
+            effectiveVisibleColumnKeys.length !== visibleColumnKeys.length ||
+            effectiveVisibleColumnKeys.some((key) => !visibleColumnKeys.includes(key));
+
+        if (hasDifferentKeys) {
+            setVisibleColumnKeys(effectiveVisibleColumnKeys);
+        }
+    }, [effectiveVisibleColumnKeys, setVisibleColumnKeys, visibleColumnKeys]);
+
+    const availableColumnOptions = useMemo(() => {
+        return BASE_COLUMN_CONFIG_OPTIONS
+            .map((option) => {
+                if (option.key === 'fc') {
+                    return {
+                        ...option,
+                        children: fcColumnConfigChildren
+                    };
+                }
+                return option;
+            })
+            .filter((option) => {
+                if (option.key === 'stage') return selectedTab !== 'completed' && selectedTab !== 'draft';
+                if (option.key === 'financeStatus') return selectedTab === 'in-progress' || selectedTab === 'completed';
+                if (option.key === 'archivedDate') return selectedTab === 'archived';
+                if (option.key === 'liveCharger') return selectedTab === 'in-progress' || selectedTab === 'completed';
+                if (option.key === 'fc') return selectedTab !== 'draft';
+                return true;
+            });
+    }, [fcColumnConfigChildren, selectedTab]);
+
+    const handleColumnOptionToggle = useCallback((option: ColumnConfigOption, checked: boolean) => {
+        setVisibleColumnKeys((prevKeys) => {
+            const nextKeys = new Set(prevKeys);
+            const childKeys = option.children?.map((child) => child.key) || [];
+
+            if (checked) {
+                nextKeys.add(option.key);
+                childKeys.forEach((key) => nextKeys.add(key));
+            } else {
+                nextKeys.delete(option.key);
+                childKeys.forEach((key) => nextKeys.delete(key));
+            }
+
+            return Array.from(nextKeys);
+        });
+    }, [setVisibleColumnKeys]);
+
+    const handleNestedColumnOptionToggle = useCallback((option: ColumnConfigOption, childKey: string, checked: boolean) => {
+        const siblingKeys = option.children?.map((child) => child.key) || [];
+
+        setVisibleColumnKeys((prevKeys) => {
+            const nextKeys = new Set(prevKeys);
+
+            if (checked) {
+                nextKeys.add(option.key);
+                nextKeys.add(childKey);
+            } else {
+                nextKeys.delete(childKey);
+                const hasRemainingSelectedChildren = siblingKeys.some((key) => key !== childKey && nextKeys.has(key));
+                if (!hasRemainingSelectedChildren) {
+                    nextKeys.delete(option.key);
+                }
+            }
+
+            return Array.from(nextKeys);
+        });
+    }, [setVisibleColumnKeys]);
 
 
 
@@ -2291,24 +2580,46 @@ const Installation: React.FC = () => {
                                         <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
                                             Configure columns
                                         </div>
-                                        <Checkbox.Group
-                                            value={visibleColumnKeys}
-                                            onChange={(checkedValues) => setVisibleColumnKeys(checkedValues as string[])}
-                                            style={{ width: '100%' }}
-                                        >
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                                                {availableColumnOptions.map((option) => (
-                                                    <Checkbox key={option.key} value={option.key}>
-                                                        {option.label}
-                                                    </Checkbox>
-                                                ))}
-                                            </div>
-                                        </Checkbox.Group>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                            {availableColumnOptions.map((option) => {
+                                                const childKeys = option.children?.map((child) => child.key) || [];
+                                                const selectedChildCount = childKeys.filter((key) => effectiveVisibleColumnKeys.includes(key)).length;
+                                                const isChecked = option.children
+                                                    ? selectedChildCount === childKeys.length && childKeys.length > 0
+                                                    : effectiveVisibleColumnKeys.includes(option.key);
+                                                const isIndeterminate = Boolean(option.children && selectedChildCount > 0 && selectedChildCount < childKeys.length);
+
+                                                return (
+                                                    <div key={option.key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                                        <Checkbox
+                                                            checked={isChecked}
+                                                            indeterminate={isIndeterminate}
+                                                            onChange={(e) => handleColumnOptionToggle(option, e.target.checked)}
+                                                        >
+                                                            {option.label}
+                                                        </Checkbox>
+                                                        {option.children && (
+                                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingLeft: 24 }}>
+                                                                {option.children.map((child) => (
+                                                                    <Checkbox
+                                                                        key={child.key}
+                                                                        checked={effectiveVisibleColumnKeys.includes(child.key)}
+                                                                        onChange={(e) => handleNestedColumnOptionToggle(option, child.key, e.target.checked)}
+                                                                    >
+                                                                        {child.label}
+                                                                    </Checkbox>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
                                         <div style={{ marginTop: 10, display: 'flex', justifyContent: 'flex-end' }}>
                                             <Button
                                                 type="link"
                                                 size="small"
-                                                onClick={() => setVisibleColumnKeys(DEFAULT_VISIBLE_COLUMN_KEYS)}
+                                                onClick={() => setVisibleColumnKeys(defaultVisibleColumnKeys)}
                                                 style={{ padding: 0 }}
                                             >
                                                 Reset
@@ -2863,6 +3174,28 @@ const Installation: React.FC = () => {
                                                         fontSize: '13px'
                                                     }}>
                                                         {elapsedDays}/{totalDays} days
+                                                    </span>
+                                                );
+                                            };
+
+                                            const renderReadonlyFCCell = (fcDate?: string, fcVersion?: number) => {
+                                                if (!fcDate) {
+                                                    return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>;
+                                                }
+
+                                                return (
+                                                    <span className="fc-column-content" style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+                                                        <span style={{
+                                                            fontSize: '13px',
+                                                            fontWeight: 500,
+                                                            whiteSpace: 'nowrap',
+                                                            minWidth: '110px'
+                                                        }}>
+                                                            {dayjs(fcDate).format('D MMM YYYY')}
+                                                        </span>
+                                                        <Tag color="blue" style={{ fontSize: '13px', margin: 0, flexShrink: 0, whiteSpace: 'nowrap' }}>
+                                                            FC {fcVersion || 1}
+                                                        </Tag>
                                                     </span>
                                                 );
                                             };
@@ -4165,148 +4498,206 @@ const Installation: React.FC = () => {
                                                             </Tooltip>
                                                         </div>
                                                     ),
-                                                    dataIndex: 'fc',
                                                     key: 'fc',
-                                                    width: 180,
-                                                    ellipsis: { showTitle: false },
-                                                    fixed: 'right' as const,
-                                                    sorter: (a: any, b: any) => new Date(a.fcDate || 0).getTime() - new Date(b.fcDate || 0).getTime(),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    filteredValue: tableFilters.fc ? [tableFilters.fc] : null,
-                                                    filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-                                                        <div style={{ padding: 8 }}>
-                                                            <DatePicker.RangePicker
-                                                                style={{ marginBottom: 8, display: 'block' }}
-                                                                onChange={(dates) => {
-                                                                    if (!dates) {
-                                                                        setSelectedKeys([]);
-                                                                        confirm({ closeDropdown: false });
-                                                                        return;
-                                                                    }
-                                                                    const [start, end] = dates;
-                                                                    if (!start || !end) {
-                                                                        setSelectedKeys([]);
-                                                                        confirm({ closeDropdown: false });
-                                                                        return;
-                                                                    }
-                                                                    setSelectedKeys([JSON.stringify({
-                                                                        start: start.startOf('day').toISOString(),
-                                                                        end: end.endOf('day').toISOString()
-                                                                    })]);
-                                                                    confirm({ closeDropdown: false });
-                                                                }}
-                                                            />
-                                                            <Space>
-                                                                <Button
-                                                                    type="link"
-                                                                    size="small"
-                                                                    onClick={() => {
-                                                                        clearFilters?.();
-                                                                        confirm();
-                                                                    }}
-                                                                >
-                                                                    Reset
-                                                                </Button>
-                                                            </Space>
-                                                        </div>
-                                                    ),
-                                                    filterIcon: (filtered: boolean) => (
-                                                        <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? colors.primary.main : undefined }} />
-                                                    ),
-                                                    onFilter: (value: boolean | React.Key, record: any) => {
-                                                        if (!value) return true;
-                                                        const raw = String(value);
-                                                        let range: { start: string; end: string } | null = null;
-                                                        try {
-                                                            range = JSON.parse(raw);
-                                                        } catch {
-                                                            return true;
+                                                    width: 180 * (1 + promotedMilestoneFCColumns.length),
+                                                    onHeaderCell: () => ({
+                                                        style: {
+                                                            width: 180 * (1 + promotedMilestoneFCColumns.length),
+                                                            minWidth: 180 * (1 + promotedMilestoneFCColumns.length)
                                                         }
-                                                        if (!range || !record.fcDate) return false;
-                                                        const time = new Date(record.fcDate).getTime();
-                                                        const startTime = new Date(range.start).getTime();
-                                                        const endTime = new Date(range.end).getTime();
-                                                        if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
-                                                        return time >= startTime && time <= endTime;
-                                                    },
-                                                    render: (_: any, record: any) => {
-                                                        const fcDate = record.fcDate || '2020-11-08';
-                                                        const fcVersion = record.fcVersion || 1;
-
-                                                        const date = new Date(fcDate);
-                                                        const formattedDate = dayjs(date).format('D MMM YYYY');
-
-                                                        return (
-                                                            <span className="fc-column-content" style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
-                                                                <div
-                                                                    onClick={(e) => e.stopPropagation()}
-                                                                    onMouseDown={(e) => e.stopPropagation()}
-                                                                    onFocus={(e) => e.stopPropagation()}
-                                                                    style={{ display: 'inline-block' }}
-                                                                >
-                                                                    <DatePicker
-                                                                        value={dayjs(fcDate)}
-                                                                        format="D MMM YYYY"
-                                                                        size="small"
-                                                                        suffixIcon={null}
-                                                                        allowClear={false}
-                                                                        style={{
-                                                                            border: 'none',
-                                                                            background: 'transparent',
-                                                                            padding: '4px 6px',
-                                                                            borderRadius: '4px',
-                                                                            cursor: 'pointer',
-                                                                            fontSize: '13px',
-                                                                            width: '110px',
-                                                                            flexShrink: 0
-                                                                        }}
-                                                                        onClick={(e) => e.stopPropagation()}
-                                                                        onMouseDown={(e) => e.stopPropagation()}
-                                                                        onFocus={(e) => e.stopPropagation()}
-                                                                        onOpenChange={(open) => {
-                                                                            if (open) {
-                                                                                // Prevent row click when date picker opens
-                                                                                setTimeout(() => {
-                                                                                    const datePickerPanel = document.querySelector('.ant-picker-panel');
-                                                                                    if (datePickerPanel) {
-                                                                                        datePickerPanel.addEventListener('click', (e) => e.stopPropagation(), { once: true });
-                                                                                    }
-                                                                                }, 0);
+                                                    }),
+                                                    children: [
+                                                        {
+                                                            title: 'Project End Date FC',
+                                                            dataIndex: 'fcDate',
+                                                            key: 'fcProjectEndDate',
+                                                            width: 180,
+                                                            ellipsis: { showTitle: false },
+                                                            sorter: (a: any, b: any) => new Date(a.fcDate || 0).getTime() - new Date(b.fcDate || 0).getTime(),
+                                                            sortDirections: ['ascend', 'descend'] as any[],
+                                                            filteredValue: tableFilters.fcProjectEndDate ? [tableFilters.fcProjectEndDate] : null,
+                                                            filterDropdown: ({ setSelectedKeys, confirm, clearFilters }: any) => (
+                                                                <div style={{ padding: 8 }}>
+                                                                    <DatePicker.RangePicker
+                                                                        style={{ marginBottom: 8, display: 'block' }}
+                                                                        onChange={(dates) => {
+                                                                            if (!dates) {
+                                                                                setSelectedKeys([]);
+                                                                                confirm({ closeDropdown: false });
+                                                                                return;
                                                                             }
-                                                                        }}
-                                                                        onChange={(date) => {
-                                                                            if (date) {
-                                                                                const newDate = date.format('YYYY-MM-DD');
-                                                                                // Update the project's FC date and increment FC version
-                                                                                const updatedProjects = projectsData.map(p =>
-                                                                                    p.key === record.key
-                                                                                        ? {
-                                                                                            ...p,
-                                                                                            fcDate: newDate,
-                                                                                            fcVersion: (p.fcVersion || 1) + 1
-                                                                                        }
-                                                                                        : p
-                                                                                );
-                                                                                setProjectsData(updatedProjects);
-                                                                                // Here you would typically save to backend
-                                                                                console.log(`Updated FC date for ${record.stationName} to ${newDate}, FC version: ${(record.fcVersion || 1) + 1}`);
+                                                                            const [start, end] = dates;
+                                                                            if (!start || !end) {
+                                                                                setSelectedKeys([]);
+                                                                                confirm({ closeDropdown: false });
+                                                                                return;
                                                                             }
+                                                                            setSelectedKeys([JSON.stringify({
+                                                                                start: start.startOf('day').toISOString(),
+                                                                                end: end.endOf('day').toISOString()
+                                                                            })]);
+                                                                            confirm({ closeDropdown: false });
                                                                         }}
                                                                     />
+                                                                    <Space>
+                                                                        <Button
+                                                                            type="link"
+                                                                            size="small"
+                                                                            onClick={() => {
+                                                                                clearFilters?.();
+                                                                                confirm();
+                                                                            }}
+                                                                        >
+                                                                            Reset
+                                                                        </Button>
+                                                                    </Space>
                                                                 </div>
-                                                                <Tag color="blue" style={{ fontSize: '13px', margin: 0, flexShrink: 0, whiteSpace: 'nowrap' }}>FC {fcVersion}</Tag>
-                                                            </span>
-                                                        );
-                                                    }
+                                                            ),
+                                                            filterIcon: (filtered: boolean) => (
+                                                                <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? colors.primary.main : undefined }} />
+                                                            ),
+                                                            onFilter: (value: boolean | React.Key, record: any) => {
+                                                                if (!value) return true;
+                                                                const raw = String(value);
+                                                                let range: { start: string; end: string } | null = null;
+                                                                try {
+                                                                    range = JSON.parse(raw);
+                                                                } catch {
+                                                                    return true;
+                                                                }
+                                                                if (!range || !record.fcDate) return false;
+                                                                const time = new Date(record.fcDate).getTime();
+                                                                const startTime = new Date(range.start).getTime();
+                                                                const endTime = new Date(range.end).getTime();
+                                                                if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
+                                                                return time >= startTime && time <= endTime;
+                                                            },
+                                                            render: (_: any, record: any) => {
+                                                                const fcDate = record.fcDate || '2020-11-08';
+                                                                const fcVersion = record.fcVersion || 1;
+
+                                                                return (
+                                                                    <span className="fc-column-content" style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+                                                                        <div
+                                                                            onClick={(e) => e.stopPropagation()}
+                                                                            onMouseDown={(e) => e.stopPropagation()}
+                                                                            onFocus={(e) => e.stopPropagation()}
+                                                                            style={{ display: 'inline-block' }}
+                                                                        >
+                                                                            <DatePicker
+                                                                                value={dayjs(fcDate)}
+                                                                                format="D MMM YYYY"
+                                                                                size="small"
+                                                                                suffixIcon={null}
+                                                                                allowClear={false}
+                                                                                style={{
+                                                                                    border: 'none',
+                                                                                    background: 'transparent',
+                                                                                    padding: '4px 6px',
+                                                                                    borderRadius: '4px',
+                                                                                    cursor: 'pointer',
+                                                                                    fontSize: '13px',
+                                                                                    width: '110px',
+                                                                                    flexShrink: 0
+                                                                                }}
+                                                                                onClick={(e) => e.stopPropagation()}
+                                                                                onMouseDown={(e) => e.stopPropagation()}
+                                                                                onFocus={(e) => e.stopPropagation()}
+                                                                                onOpenChange={(open) => {
+                                                                                    if (open) {
+                                                                                        setTimeout(() => {
+                                                                                            const datePickerPanel = document.querySelector('.ant-picker-panel');
+                                                                                            if (datePickerPanel) {
+                                                                                                datePickerPanel.addEventListener('click', (e) => e.stopPropagation(), { once: true });
+                                                                                            }
+                                                                                        }, 0);
+                                                                                    }
+                                                                                }}
+                                                                                onChange={(date) => {
+                                                                                    if (date) {
+                                                                                        const newDate = date.format('YYYY-MM-DD');
+                                                                                        const updatedProjects = projectsData.map(p =>
+                                                                                            p.key === record.key
+                                                                                                ? {
+                                                                                                    ...p,
+                                                                                                    fcDate: newDate,
+                                                                                                    fcVersion: (p.fcVersion || 1) + 1
+                                                                                                }
+                                                                                                : p
+                                                                                        );
+                                                                                        setProjectsData(updatedProjects);
+                                                                                        console.log(`Updated FC date for ${record.stationName} to ${newDate}, FC version: ${(record.fcVersion || 1) + 1}`);
+                                                                                    }
+                                                                                }}
+                                                                            />
+                                                                        </div>
+                                                                        <Tag color="blue" style={{ fontSize: '13px', margin: 0, flexShrink: 0, whiteSpace: 'nowrap' }}>
+                                                                            FC {fcVersion}
+                                                                        </Tag>
+                                                                    </span>
+                                                                );
+                                                            }
+                                                        },
+                                                        ...promotedMilestoneFCColumns.map((promotedFCColumn) => ({
+                                                            title: (
+                                                                <Tooltip title={promotedFCColumn.label} placement="top">
+                                                                    <span>{promotedFCColumn.label}</span>
+                                                                </Tooltip>
+                                                            ),
+                                                            key: `milestoneFc:${promotedFCColumn.key}`,
+                                                            width: 180,
+                                                            ellipsis: { showTitle: false },
+                                                            render: (_: any, record: ProjectData) => {
+                                                                const milestoneFC = getCurrentMilestoneFCSnapshot(record, promotedFCColumn);
+                                                                return renderReadonlyFCCell(milestoneFC?.date, milestoneFC?.version);
+                                                            }
+                                                        }))
+                                                    ]
                                                 }
                                             ];
 
-                                            const userConfiguredColumns = allColumns.filter((column: any) => {
+                                            const userConfiguredColumns = allColumns.reduce((acc: any[], column: any) => {
                                                 const key = typeof column?.key === 'string' ? column.key : '';
-                                                if (key === 'select' || key === 'dragHandle') return true;
-                                                if (!key) return true;
-                                                return visibleColumnKeys.includes(key);
-                                            });
+                                                if (key === 'select' || key === 'dragHandle' || !key) {
+                                                    acc.push(column);
+                                                    return acc;
+                                                }
+
+                                                if (Array.isArray(column.children) && column.children.length > 0) {
+                                                    const visibleChildren = column.children.filter((child: any) => {
+                                                        const childKey = typeof child?.key === 'string' ? child.key : '';
+                                                        return childKey ? effectiveVisibleColumnKeys.includes(childKey) : true;
+                                                    });
+
+                                                    if (visibleChildren.length === 0) {
+                                                        return acc;
+                                                    }
+
+                                                    const groupedWidth = visibleChildren.reduce((sum: number, child: any) => {
+                                                        const childWidth = typeof child?.width === 'number' ? child.width : 0;
+                                                        return sum + childWidth;
+                                                    }, 0);
+
+                                                    acc.push({
+                                                        ...column,
+                                                        width: groupedWidth || column.width,
+                                                        onHeaderCell: () => ({
+                                                            style: {
+                                                                width: groupedWidth || column.width,
+                                                                minWidth: groupedWidth || column.width
+                                                            }
+                                                        }),
+                                                        children: visibleChildren
+                                                    });
+                                                    return acc;
+                                                }
+
+                                                if (effectiveVisibleColumnKeys.includes(key)) {
+                                                    acc.push(column);
+                                                }
+
+                                                return acc;
+                                            }, []);
 
 
 
