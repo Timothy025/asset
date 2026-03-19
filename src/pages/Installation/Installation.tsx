@@ -6,7 +6,7 @@ import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faCaretUp, faCaretDown, faColumns, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
-import { FilterFilled } from '@ant-design/icons';
+import { FilterFilled, RightOutlined } from '@ant-design/icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
@@ -628,27 +628,42 @@ const Installation: React.FC = () => {
                 .map(milestone => ({
                     id: milestone.id,
                     name: milestone.name,
-                    description: milestone.description
+                    description: milestone.description,
+                    isPromotedToFC: true
                 }))
         );
 
-        const projectPromotedMilestones = projectsData
+        // Collect ALL milestones from project data (not just promoted ones)
+        // to match what the FC modal in ProjectDetail shows
+        const allProjectMilestones = projectsData
             .flatMap(project => project.milestoneHistory || [])
-            .filter(milestone => milestone.isPromotedToFC)
             .map(milestone => ({
                 id: milestone.id,
                 name: milestone.name,
-                description: milestone.condition
+                description: milestone.condition,
+                isPromotedToFC: !!milestone.isPromotedToFC
             }));
 
-        const sourceMilestones = [
+        // If there are explicitly promoted milestones (from master data or projects),
+        // use those first. Otherwise, include all milestones from projects.
+        const promotedOnly = [
             ...masterDataPromotedMilestones,
-            ...projectPromotedMilestones
+            ...allProjectMilestones.filter(m => m.isPromotedToFC)
         ];
+
+        const sourceMilestones = promotedOnly.length > 0
+            ? promotedOnly
+            : allProjectMilestones;
+
+        // If we have master data promoted milestones, also add any
+        // project milestones that aren't already covered
+        const finalSourceMilestones = masterDataPromotedMilestones.length > 0
+            ? [...masterDataPromotedMilestones, ...allProjectMilestones]
+            : sourceMilestones;
 
         const uniqueColumns = new Map<string, PromotedMilestoneFCColumn>();
 
-        sourceMilestones.forEach(milestone => {
+        finalSourceMilestones.forEach(milestone => {
             const matchTexts = Array.from(new Set(
                 [milestone.name, milestone.description]
                     .map(normalizeMilestoneText)
@@ -1419,6 +1434,7 @@ const Installation: React.FC = () => {
         'installation-visible-columns',
         DEFAULT_VISIBLE_COLUMN_KEYS
     );
+    const [expandedColumnGroup, setExpandedColumnGroup] = useState<string | null>(null);
 
     const fcColumnConfigChildren = useMemo<NonNullable<ColumnConfigOption['children']>>(
         () => [
@@ -1523,6 +1539,15 @@ const Installation: React.FC = () => {
             return Array.from(nextKeys);
         });
     }, [setVisibleColumnKeys]);
+
+    useEffect(() => {
+        if (
+            expandedColumnGroup &&
+            !availableColumnOptions.some((option) => option.key === expandedColumnGroup && option.children)
+        ) {
+            setExpandedColumnGroup(null);
+        }
+    }, [availableColumnOptions, expandedColumnGroup]);
 
 
 
@@ -2582,24 +2607,72 @@ const Installation: React.FC = () => {
                                         </div>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                                             {availableColumnOptions.map((option) => {
-                                                const childKeys = option.children?.map((child) => child.key) || [];
+                                                if (!option.children) {
+                                                    return (
+                                                        <div
+                                                            key={option.key}
+                                                            style={{ display: 'flex', alignItems: 'center', minHeight: 32 }}
+                                                        >
+                                                            <Checkbox
+                                                                checked={effectiveVisibleColumnKeys.includes(option.key)}
+                                                                onChange={(e) => handleColumnOptionToggle(option, e.target.checked)}
+                                                            >
+                                                                {option.label}
+                                                            </Checkbox>
+                                                        </div>
+                                                    );
+                                                }
+
+                                                const childKeys = option.children.map((child) => child.key);
                                                 const selectedChildCount = childKeys.filter((key) => effectiveVisibleColumnKeys.includes(key)).length;
-                                                const isChecked = option.children
-                                                    ? selectedChildCount === childKeys.length && childKeys.length > 0
-                                                    : effectiveVisibleColumnKeys.includes(option.key);
-                                                const isIndeterminate = Boolean(option.children && selectedChildCount > 0 && selectedChildCount < childKeys.length);
+                                                const isChecked = selectedChildCount === childKeys.length && childKeys.length > 0;
+                                                const isIndeterminate = selectedChildCount > 0 && selectedChildCount < childKeys.length;
+                                                const isExpanded = expandedColumnGroup === option.key;
 
                                                 return (
-                                                    <div key={option.key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                                        <Checkbox
-                                                            checked={isChecked}
-                                                            indeterminate={isIndeterminate}
-                                                            onChange={(e) => handleColumnOptionToggle(option, e.target.checked)}
+                                                    <div
+                                                        key={option.key}
+                                                        style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
+                                                    >
+                                                        <div
+                                                            style={{
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'space-between',
+                                                                minHeight: 32
+                                                            }}
                                                         >
-                                                            {option.label}
-                                                        </Checkbox>
-                                                        {option.children && (
-                                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingLeft: 24 }}>
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                                <Checkbox
+                                                                    checked={isChecked}
+                                                                    indeterminate={isIndeterminate}
+                                                                    onChange={(e) => handleColumnOptionToggle(option, e.target.checked)}
+                                                                />
+                                                                <span style={{ fontSize: 13, fontWeight: 500 }}>
+                                                                    {option.label}
+                                                                </span>
+                                                            </div>
+                                                            <Button
+                                                                type="text"
+                                                                size="small"
+                                                                icon={<RightOutlined rotate={isExpanded ? 90 : 0} style={{ fontSize: 11 }} />}
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setExpandedColumnGroup((prev) => prev === option.key ? null : option.key);
+                                                                }}
+                                                                style={{
+                                                                    color: '#262626',
+                                                                    width: 20,
+                                                                    height: 20,
+                                                                    padding: 0,
+                                                                    display: 'flex',
+                                                                    alignItems: 'center',
+                                                                    justifyContent: 'center'
+                                                                }}
+                                                            />
+                                                        </div>
+                                                        {isExpanded && (
+                                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingLeft: 28 }}>
                                                                 {option.children.map((child) => (
                                                                     <Checkbox
                                                                         key={child.key}
@@ -4482,7 +4555,7 @@ const Installation: React.FC = () => {
                                                 }] : []),
                                                 {
                                                     title: (
-                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', width: '100%' }}>
                                                             <span>FC</span>
                                                             <Tooltip
                                                                 title="Forecast - The most recent estimated completion date for this project"
@@ -4503,7 +4576,8 @@ const Installation: React.FC = () => {
                                                     onHeaderCell: () => ({
                                                         style: {
                                                             width: 180 * (1 + promotedMilestoneFCColumns.length),
-                                                            minWidth: 180 * (1 + promotedMilestoneFCColumns.length)
+                                                            minWidth: 180 * (1 + promotedMilestoneFCColumns.length),
+                                                            textAlign: 'center' as const
                                                         }
                                                     }),
                                                     children: [
@@ -4638,20 +4712,87 @@ const Installation: React.FC = () => {
                                                                 );
                                                             }
                                                         },
-                                                        ...promotedMilestoneFCColumns.map((promotedFCColumn) => ({
+                                                        ...promotedMilestoneFCColumns.map((promotedFCColumn) => {
+                                                            const colFilterKey = `milestoneFc:${promotedFCColumn.key}`;
+                                                            return {
                                                             title: (
                                                                 <Tooltip title={promotedFCColumn.label} placement="top">
                                                                     <span>{promotedFCColumn.label}</span>
                                                                 </Tooltip>
                                                             ),
-                                                            key: `milestoneFc:${promotedFCColumn.key}`,
+                                                            key: colFilterKey,
                                                             width: 180,
                                                             ellipsis: { showTitle: false },
+                                                            sorter: (a: any, b: any) => {
+                                                                const fcA = getCurrentMilestoneFCSnapshot(a, promotedFCColumn);
+                                                                const fcB = getCurrentMilestoneFCSnapshot(b, promotedFCColumn);
+                                                                return new Date(fcA?.date || 0).getTime() - new Date(fcB?.date || 0).getTime();
+                                                            },
+                                                            sortDirections: ['ascend', 'descend'] as any[],
+                                                            filteredValue: tableFilters[colFilterKey] ? [tableFilters[colFilterKey]] : null,
+                                                            filterDropdown: ({ setSelectedKeys, confirm, clearFilters }: any) => (
+                                                                <div style={{ padding: 8 }}>
+                                                                    <DatePicker.RangePicker
+                                                                        style={{ marginBottom: 8, display: 'block' }}
+                                                                        onChange={(dates) => {
+                                                                            if (!dates) {
+                                                                                setSelectedKeys([]);
+                                                                                confirm({ closeDropdown: false });
+                                                                                return;
+                                                                            }
+                                                                            const [start, end] = dates;
+                                                                            if (!start || !end) {
+                                                                                setSelectedKeys([]);
+                                                                                confirm({ closeDropdown: false });
+                                                                                return;
+                                                                            }
+                                                                            setSelectedKeys([JSON.stringify({
+                                                                                start: start.startOf('day').toISOString(),
+                                                                                end: end.endOf('day').toISOString()
+                                                                            })]);
+                                                                            confirm({ closeDropdown: false });
+                                                                        }}
+                                                                    />
+                                                                    <Space>
+                                                                        <Button
+                                                                            type="link"
+                                                                            size="small"
+                                                                            onClick={() => {
+                                                                                clearFilters?.();
+                                                                                confirm();
+                                                                            }}
+                                                                        >
+                                                                            Reset
+                                                                        </Button>
+                                                                    </Space>
+                                                                </div>
+                                                            ),
+                                                            filterIcon: (filtered: boolean) => (
+                                                                <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? colors.primary.main : undefined }} />
+                                                            ),
+                                                            onFilter: (value: boolean | React.Key, record: any) => {
+                                                                if (!value) return true;
+                                                                const raw = String(value);
+                                                                let range: { start: string; end: string } | null = null;
+                                                                try {
+                                                                    range = JSON.parse(raw);
+                                                                } catch {
+                                                                    return true;
+                                                                }
+                                                                const milestoneFC = getCurrentMilestoneFCSnapshot(record, promotedFCColumn);
+                                                                if (!range || !milestoneFC?.date) return false;
+                                                                const time = new Date(milestoneFC.date).getTime();
+                                                                const startTime = new Date(range.start).getTime();
+                                                                const endTime = new Date(range.end).getTime();
+                                                                if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
+                                                                return time >= startTime && time <= endTime;
+                                                            },
                                                             render: (_: any, record: ProjectData) => {
                                                                 const milestoneFC = getCurrentMilestoneFCSnapshot(record, promotedFCColumn);
                                                                 return renderReadonlyFCCell(milestoneFC?.date, milestoneFC?.version);
                                                             }
-                                                        }))
+                                                        };
+                                                        })
                                                     ]
                                                 }
                                             ];
