@@ -19,6 +19,7 @@ import {
   Typography,
   Popover,
   Radio,
+  Switch,
   Checkbox,
   Upload,
   Divider,
@@ -110,6 +111,42 @@ interface CustomField {
   optionSource?: CustomFieldOptionSource
 }
 
+interface ChargerCatalogItem {
+  key: string
+  oem: string
+  model: string
+  type: ChargerCurrentType
+  powerKw: number
+  connectors: number
+  connectorTypes: ChargerConnectorType[]
+  slaEmail?: string
+  slaContactCountryCode?: string
+  slaContactNumber?: string
+  slaDurationDays?: number
+  warrantyDurationMonths?: number
+  assetCarePlan?: ChargerAssetCarePlanItem[]
+  acOutputCurrent?: number
+  acOutputVoltage?: number
+  acInputCurrent?: number
+  acInputVoltage?: number
+  skipPreparingStatus?: boolean
+  connectorDetails?: ChargerConnectorDetail[]
+}
+
+type ChargerCurrentType = 'AC' | 'DC'
+type ChargerConnectorType = 'type2' | 'css2' | 'chademo'
+
+interface ChargerAssetCarePlanItem {
+  work: string
+  frequencyMonths?: number
+}
+
+interface ChargerConnectorDetail {
+  currentType: ChargerCurrentType
+  type: ChargerConnectorType
+  peakPowerKw?: number
+}
+
 type CustomFieldOptionSource =
   | 'manual'
   | 'spares-list'
@@ -118,11 +155,167 @@ type CustomFieldOptionSource =
 const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields'
 const MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY = 'masterDataProjectDetailsSections'
 const MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY = 'masterDataMilestoneTemplates'
+const MASTER_DATA_CHARGER_CATALOG_STORAGE_KEY = 'masterDataChargerCatalog'
 
 const DEFAULT_PROJECT_DETAIL_SECTIONS = [
   'DSO',
   'Other Details'
 ] as const
+
+const DEFAULT_CHARGER_CATALOG: ChargerCatalogItem[] = [
+  { key: 'charger-1', oem: 'ABB', model: 'TerraDCWallBox24KW', type: 'DC', powerKw: 24, connectors: 2, connectorTypes: ['css2', 'type2'] },
+  { key: 'charger-2', oem: 'ABB', model: 'Terra54', type: 'DC', powerKw: 50, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  { key: 'charger-3', oem: 'Exicom', model: 'EVDC Harmony 30kW', type: 'DC', powerKw: 33, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  { key: 'charger-4', oem: 'Exicom', model: 'EVDC Harmony 60kW.', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  { key: 'charger-5', oem: 'TellusPower', model: 'Green Fast Charger TP', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  { key: 'charger-6', oem: 'ADORDigatron', model: 'Quench 60', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  { key: 'charger-7', oem: 'Chatura Energies', model: '60kW DC', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  { key: 'charger-8', oem: 'ABB', model: 'Terra54HV', type: 'DC', powerKw: 50, connectors: 1, connectorTypes: ['css2'] },
+  { key: 'charger-9', oem: 'ABB', model: 'TerraACWallbox22KW', type: 'AC', powerKw: 22, connectors: 1, connectorTypes: ['type2'] },
+  { key: 'charger-10', oem: 'ABB', model: 'Terra54HVCJG', type: 'DC', powerKw: 50, connectors: 3, connectorTypes: ['css2', 'css2', 'chademo'] }
+]
+
+const getDefaultConnectorTypes = (
+  type: ChargerCurrentType,
+  connectors: number,
+  connectorTypes?: ChargerConnectorType[]
+): ChargerConnectorType[] => {
+  const sanitizedConnectorTypes = Array.isArray(connectorTypes)
+    ? connectorTypes.filter((connectorType): connectorType is ChargerConnectorType =>
+      connectorType === 'type2' || connectorType === 'css2' || connectorType === 'chademo'
+    )
+    : []
+
+  const normalizedConnectors = Math.max(Number(connectors) || 0, 0)
+  const fallbackConnectorType = type === 'AC' ? 'type2' : 'css2'
+
+  return Array.from({ length: normalizedConnectors }, (_, index) => {
+    if (sanitizedConnectorTypes[index]) return sanitizedConnectorTypes[index]
+    if (type === 'DC' && normalizedConnectors >= 3 && index === normalizedConnectors - 1) return 'chademo'
+    return fallbackConnectorType
+  })
+}
+
+const getDefaultAssetCarePlan = (assetCarePlan?: ChargerAssetCarePlanItem[]): ChargerAssetCarePlanItem[] => {
+  if (!Array.isArray(assetCarePlan) || assetCarePlan.length === 0) {
+    return [{ work: '', frequencyMonths: undefined }]
+  }
+
+  return assetCarePlan.map((plan) => ({
+    work: String(plan?.work || ''),
+    frequencyMonths: plan?.frequencyMonths !== undefined && plan?.frequencyMonths !== null
+      ? Number(plan.frequencyMonths) || undefined
+      : undefined
+  }))
+}
+
+const getDefaultConnectorDetails = (
+  type: ChargerCurrentType,
+  connectors: number,
+  connectorDetails?: ChargerConnectorDetail[],
+  connectorTypes?: ChargerConnectorType[]
+): ChargerConnectorDetail[] => {
+  const normalizedConnectorTypes = getDefaultConnectorTypes(
+    type,
+    connectors,
+    connectorTypes || connectorDetails?.map(detail => detail?.type).filter(Boolean) as ChargerConnectorType[] | undefined
+  )
+
+  return Array.from({ length: connectors }, (_, index) => {
+    const existingDetail = Array.isArray(connectorDetails) ? connectorDetails[index] : undefined
+
+    return {
+      currentType: existingDetail?.currentType === 'AC' || existingDetail?.currentType === 'DC'
+        ? existingDetail.currentType
+        : type,
+      type: normalizedConnectorTypes[index],
+      peakPowerKw: existingDetail?.peakPowerKw !== undefined && existingDetail?.peakPowerKw !== null
+        ? Number(existingDetail.peakPowerKw) || undefined
+        : undefined
+    }
+  })
+}
+
+const normalizeChargerCatalogItem = (charger: ChargerCatalogItem): ChargerCatalogItem => {
+  const normalizedType = charger.type === 'AC' ? 'AC' : 'DC'
+  const normalizedConnectors = Math.max(Number(charger.connectors) || 0, 0)
+  const normalizedConnectorTypes = getDefaultConnectorTypes(normalizedType, normalizedConnectors, charger.connectorTypes)
+  const normalizedConnectorDetails = getDefaultConnectorDetails(
+    normalizedType,
+    normalizedConnectors,
+    charger.connectorDetails,
+    normalizedConnectorTypes
+  )
+
+  return {
+    ...charger,
+    type: normalizedType,
+    powerKw: Number(charger.powerKw) || 0,
+    connectors: normalizedConnectors,
+    connectorTypes: normalizedConnectorTypes,
+    slaEmail: charger.slaEmail || '',
+    slaContactCountryCode: charger.slaContactCountryCode || '+91',
+    slaContactNumber: charger.slaContactNumber || '',
+    slaDurationDays: charger.slaDurationDays !== undefined && charger.slaDurationDays !== null
+      ? Number(charger.slaDurationDays) || undefined
+      : undefined,
+    warrantyDurationMonths: charger.warrantyDurationMonths !== undefined && charger.warrantyDurationMonths !== null
+      ? Number(charger.warrantyDurationMonths) || undefined
+      : undefined,
+    assetCarePlan: getDefaultAssetCarePlan(charger.assetCarePlan),
+    acOutputCurrent: charger.acOutputCurrent !== undefined && charger.acOutputCurrent !== null
+      ? Number(charger.acOutputCurrent) || undefined
+      : undefined,
+    acOutputVoltage: charger.acOutputVoltage !== undefined && charger.acOutputVoltage !== null
+      ? Number(charger.acOutputVoltage) || undefined
+      : undefined,
+    acInputCurrent: charger.acInputCurrent !== undefined && charger.acInputCurrent !== null
+      ? Number(charger.acInputCurrent) || undefined
+      : undefined,
+    acInputVoltage: charger.acInputVoltage !== undefined && charger.acInputVoltage !== null
+      ? Number(charger.acInputVoltage) || undefined
+      : undefined,
+    skipPreparingStatus: Boolean(charger.skipPreparingStatus),
+    connectorDetails: normalizedConnectorDetails
+  }
+}
+
+const CHARGER_TYPE_OPTIONS: Array<{ value: ChargerCurrentType; label: string }> = [
+  { value: 'AC', label: 'AC' },
+  { value: 'DC', label: 'DC' }
+]
+
+const CONNECTOR_CURRENT_TYPE_OPTIONS: Array<{ value: ChargerCurrentType; label: string }> = [
+  { value: 'AC', label: 'AC' },
+  { value: 'DC', label: 'DC' }
+]
+
+const CONNECTOR_TYPE_OPTIONS: Array<{ value: ChargerConnectorType; label: string }> = [
+  { value: 'type2', label: 'Type 2' },
+  { value: 'css2', label: 'CCS2' },
+  { value: 'chademo', label: 'CHAdeMO' }
+]
+
+const getDefaultChargerDraft = (type: ChargerCurrentType = 'DC', connectors = 1) => ({
+  oem: '',
+  model: '',
+  type,
+  powerKw: undefined,
+  connectors,
+  connectorTypes: getDefaultConnectorTypes(type, connectors),
+  slaEmail: '',
+  slaContactCountryCode: '+91',
+  slaContactNumber: '',
+  slaDurationDays: undefined,
+  warrantyDurationMonths: undefined,
+  assetCarePlan: getDefaultAssetCarePlan(),
+  acOutputCurrent: undefined,
+  acOutputVoltage: undefined,
+  acInputCurrent: undefined,
+  acInputVoltage: undefined,
+  skipPreparingStatus: false,
+  connectorDetails: getDefaultConnectorDetails(type, connectors)
+})
 
 const HIDDEN_PROJECT_DETAIL_SECTIONS = [
   'Chargers',
@@ -287,7 +480,7 @@ const normalizePartnerTypes = (types: PartnerType[]): PartnerType[] => {
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
   const [searchValue, setSearchValue] = useState<string>('')
-  const [activeTab, setActiveTab] = useState<string>('templates')
+  const [activeTab, setActiveTab] = useState<string>('chargers')
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
   const [projectDetailsActiveKeys, setProjectDetailsActiveKeys] = useState<string[]>([])
@@ -302,8 +495,14 @@ const MasterDataPage: React.FC = () => {
   const [editingPartnerType, setEditingPartnerType] = useState<PartnerType | null>(null)
   const [partnerTypeForm] = Form.useForm()
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
+  const [isChargerModalOpen, setIsChargerModalOpen] = useState(false)
   const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
   const [isMilestoneTemplateModalOpen, setIsMilestoneTemplateModalOpen] = useState(false)
+  const [editingCharger, setEditingCharger] = useState<ChargerCatalogItem | null>(null)
+  const [chargerCatalog, setChargerCatalog] = useState<ChargerCatalogItem[]>(
+    DEFAULT_CHARGER_CATALOG.map(normalizeChargerCatalogItem)
+  )
+  const [hasLoadedChargerCatalog, setHasLoadedChargerCatalog] = useState(false)
   const [kpiData, setKpiData] = useState<Array<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }>>([
     { key: '1', name: 'Time to ground', startMilestoneId: 'mt-1-m1', endMilestoneId: 'mt-1-m2' },
     { key: '2', name: 'Awaiting connection', startMilestoneId: 'mt-1-m3', endMilestoneId: 'mt-1-m4' },
@@ -354,6 +553,7 @@ const MasterDataPage: React.FC = () => {
   const [selectedStartMilestoneId, setSelectedStartMilestoneId] = useState<string | undefined>(undefined)
   const [selectedEndMilestoneId, setSelectedEndMilestoneId] = useState<string | undefined>(undefined)
   const [addSpareForm] = Form.useForm()
+  const [chargerForm] = Form.useForm()
   const [addTemplateForm] = Form.useForm()
   const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
   const [customFields, setCustomFields] = useState<CustomField[]>(withDefaultPartnersSectionFields([
@@ -395,6 +595,51 @@ const MasterDataPage: React.FC = () => {
   const [editingProjectDetailsSectionName, setEditingProjectDetailsSectionName] = useState<string | null>(null)
   const [projectDetailsSectionNameDraft, setProjectDetailsSectionNameDraft] = useState('')
   const [addProjectDetailsSectionForm] = Form.useForm()
+  const watchedChargerType = Form.useWatch('type', chargerForm) as ChargerCurrentType | undefined
+  const watchedConnectorCount = Form.useWatch('connectors', chargerForm) as number | undefined
+
+  useEffect(() => {
+    try {
+      const storedChargerCatalog = localStorage.getItem(MASTER_DATA_CHARGER_CATALOG_STORAGE_KEY)
+      if (storedChargerCatalog) {
+        const parsedChargerCatalog = JSON.parse(storedChargerCatalog)
+        if (Array.isArray(parsedChargerCatalog) && parsedChargerCatalog.length > 0) {
+          setChargerCatalog((parsedChargerCatalog as ChargerCatalogItem[]).map(normalizeChargerCatalogItem))
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load charger catalog from localStorage:', error)
+    } finally {
+      setHasLoadedChargerCatalog(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!hasLoadedChargerCatalog) return
+
+    try {
+      localStorage.setItem(MASTER_DATA_CHARGER_CATALOG_STORAGE_KEY, JSON.stringify(chargerCatalog))
+    } catch (error) {
+      console.error('Failed to save charger catalog to localStorage:', error)
+    }
+  }, [chargerCatalog, hasLoadedChargerCatalog])
+
+  useEffect(() => {
+    if (!isChargerModalOpen) return
+
+    const normalizedType: ChargerCurrentType = watchedChargerType === 'AC' ? 'AC' : 'DC'
+    const normalizedConnectors = Math.max(Number(watchedConnectorCount) || 0, 1)
+    const currentConnectorDetails = chargerForm.getFieldValue('connectorDetails') as ChargerConnectorDetail[] | undefined
+    const nextConnectorDetails = getDefaultConnectorDetails(
+      normalizedType,
+      normalizedConnectors,
+      currentConnectorDetails
+    )
+
+    if (JSON.stringify(currentConnectorDetails || []) !== JSON.stringify(nextConnectorDetails)) {
+      chargerForm.setFieldValue('connectorDetails', nextConnectorDetails)
+    }
+  }, [chargerForm, isChargerModalOpen, watchedChargerType, watchedConnectorCount])
 
   useEffect(() => {
     try {
@@ -1497,6 +1742,19 @@ const MasterDataPage: React.FC = () => {
     )
   }, [searchValue, emailTemplatesData])
 
+  const filteredChargerCatalog = useMemo(() => {
+    if (!searchValue) return chargerCatalog
+
+    const normalizedSearchValue = searchValue.trim().toLowerCase()
+    return chargerCatalog.filter(charger =>
+      charger.oem.toLowerCase().includes(normalizedSearchValue) ||
+      charger.model.toLowerCase().includes(normalizedSearchValue) ||
+      charger.type.toLowerCase().includes(normalizedSearchValue) ||
+      String(charger.powerKw).includes(normalizedSearchValue) ||
+      String(charger.connectors).includes(normalizedSearchValue)
+    )
+  }, [chargerCatalog, searchValue])
+
   const filteredSpareParts = useMemo(() => {
     let filtered = sparePartsData
 
@@ -1591,6 +1849,106 @@ const MasterDataPage: React.FC = () => {
   }, [searchValue, kpiData])
 
   // Spare Parts columns
+  const chargerCatalogColumns: ColumnsType<ChargerCatalogItem> = [
+    {
+      title: 'OEM',
+      dataIndex: 'oem',
+      key: 'oem',
+      width: 220,
+      sorter: (a, b) => a.oem.localeCompare(b.oem),
+      render: (text: string) => <Text style={{ fontWeight: 500 }}>{text}</Text>
+    },
+    {
+      title: 'Model',
+      dataIndex: 'model',
+      key: 'model',
+      width: 280,
+      sorter: (a, b) => a.model.localeCompare(b.model),
+      render: (text: string) => <Text>{text}</Text>
+    },
+    {
+      title: 'Type',
+      dataIndex: 'type',
+      key: 'type',
+      width: 90,
+      sorter: (a, b) => a.type.localeCompare(b.type)
+    },
+    {
+      title: 'Power (kW)',
+      dataIndex: 'powerKw',
+      key: 'powerKw',
+      width: 120,
+      sorter: (a, b) => a.powerKw - b.powerKw
+    },
+    {
+      title: 'Connectors',
+      dataIndex: 'connectors',
+      key: 'connectors',
+      width: 180,
+      sorter: (a, b) => a.connectors - b.connectors,
+      render: (_: number, record: ChargerCatalogItem) => (
+        record.connectorTypes.length > 0 ? (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+            <Space size={10}>
+              {record.connectorTypes.map((connectorType, index) => (
+                <img
+                  key={`${record.key}-${connectorType}-${index}`}
+                  src={`/connectors/${connectorType}.svg`}
+                  alt={connectorType}
+                  style={{
+                    width: 24,
+                    height: 25,
+                    objectFit: 'contain',
+                    display: 'block'
+                  }}
+                />
+              ))}
+            </Space>
+            <Tag color="blue" style={{ margin: 0, fontSize: '11px', padding: '1px 6px', flexShrink: 0 }}>
+              {record.connectors}
+            </Tag>
+          </div>
+        ) : (
+          <Text type="secondary">-</Text>
+        )
+      )
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      render: (_: unknown, record: ChargerCatalogItem) => (
+        <Space size="small">
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditCharger(record)}
+              size="small"
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete">
+            <Popconfirm
+              title="Delete this charger?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={() => handleDeleteCharger(record.key)}
+            >
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                size="small"
+                style={{ color: '#E23151' }}
+              />
+            </Popconfirm>
+          </Tooltip>
+        </Space>
+      )
+    }
+  ]
+
   const sparePartColumns: ColumnsType<SparePart> = [
     {
       title: 'Part',
@@ -2615,6 +2973,7 @@ const MasterDataPage: React.FC = () => {
   }
 
   const getAddButtonText = () => {
+    if (activeTab === 'chargers') return 'Add Charger'
     if (activeTab === 'templates') return 'Add Template'
     if (activeTab === 'milestone-templates') return 'Add Milestone Template'
     if (activeTab === 'rules') {
@@ -2910,6 +3269,18 @@ const MasterDataPage: React.FC = () => {
     setProjectDetailsActiveKeys([])
   }
 
+  const renderChargingStationsCustomFieldsTable = () => (
+    <Table
+      columns={chargingStationsCustomFieldColumns}
+      dataSource={customFields.filter(f => f.category === 'charging-stations')}
+      rowKey="id"
+      pagination={false}
+      size="small"
+      bordered={false}
+      locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
+    />
+  )
+
   const getLinkedOptionValues = (source: CustomFieldOptionSource | undefined, selectedPartnerType?: string | string[]): string[] => {
     if (!source || source === 'manual') return []
 
@@ -3080,8 +3451,112 @@ const MasterDataPage: React.FC = () => {
     }
   }
 
+  const handleCloseChargerModal = () => {
+    setIsChargerModalOpen(false)
+    setEditingCharger(null)
+    chargerForm.resetFields()
+  }
+
+  const handleOpenAddChargerModal = () => {
+    setEditingCharger(null)
+    chargerForm.setFieldsValue(getDefaultChargerDraft('DC', 1))
+    setIsChargerModalOpen(true)
+  }
+
+  const handleEditCharger = (charger: ChargerCatalogItem) => {
+    setEditingCharger(charger)
+    chargerForm.setFieldsValue(normalizeChargerCatalogItem(charger))
+    setIsChargerModalOpen(true)
+  }
+
+  const handleDeleteCharger = (chargerKey: string) => {
+    setChargerCatalog(prev => prev.filter(charger => charger.key !== chargerKey))
+    if (editingCharger?.key === chargerKey) {
+      handleCloseChargerModal()
+    }
+    message.success('Charger deleted successfully')
+  }
+
+  const handleSaveCharger = async () => {
+    try {
+      const values = await chargerForm.validateFields()
+      const normalizedType: ChargerCurrentType = values.type === 'AC' ? 'AC' : 'DC'
+      const normalizedConnectors = Math.max(Number(values.connectors) || 0, 1)
+      const normalizedConnectorDetails = getDefaultConnectorDetails(
+        normalizedType,
+        normalizedConnectors,
+        values.connectorDetails
+      )
+      const chargerPayload: Omit<ChargerCatalogItem, 'key'> = {
+        oem: values.oem.trim(),
+        model: values.model.trim(),
+        type: normalizedType,
+        powerKw: Number(values.powerKw),
+        connectors: normalizedConnectors,
+        connectorTypes: normalizedConnectorDetails.map(detail => detail.type),
+        slaEmail: String(values.slaEmail || '').trim(),
+        slaContactCountryCode: String(values.slaContactCountryCode || '+91').trim() || '+91',
+        slaContactNumber: String(values.slaContactNumber || '').trim(),
+        slaDurationDays: values.slaDurationDays !== undefined && values.slaDurationDays !== null
+          ? Number(values.slaDurationDays)
+          : undefined,
+        warrantyDurationMonths: values.warrantyDurationMonths !== undefined && values.warrantyDurationMonths !== null
+          ? Number(values.warrantyDurationMonths)
+          : undefined,
+        assetCarePlan: Array.isArray(values.assetCarePlan)
+          ? values.assetCarePlan
+            .map((plan: ChargerAssetCarePlanItem) => ({
+              work: String(plan?.work || '').trim(),
+              frequencyMonths: plan?.frequencyMonths !== undefined && plan?.frequencyMonths !== null
+                ? Number(plan.frequencyMonths)
+                : undefined
+            }))
+            .filter((plan: ChargerAssetCarePlanItem) => plan.work || plan.frequencyMonths !== undefined)
+          : [],
+        acOutputCurrent: values.acOutputCurrent !== undefined && values.acOutputCurrent !== null
+          ? Number(values.acOutputCurrent)
+          : undefined,
+        acOutputVoltage: values.acOutputVoltage !== undefined && values.acOutputVoltage !== null
+          ? Number(values.acOutputVoltage)
+          : undefined,
+        acInputCurrent: values.acInputCurrent !== undefined && values.acInputCurrent !== null
+          ? Number(values.acInputCurrent)
+          : undefined,
+        acInputVoltage: values.acInputVoltage !== undefined && values.acInputVoltage !== null
+          ? Number(values.acInputVoltage)
+          : undefined,
+        skipPreparingStatus: Boolean(values.skipPreparingStatus),
+        connectorDetails: normalizedConnectorDetails
+      }
+
+      if (editingCharger) {
+        setChargerCatalog(prev => prev.map(charger =>
+          charger.key === editingCharger.key
+            ? normalizeChargerCatalogItem({ ...charger, ...chargerPayload })
+            : charger
+        ))
+        message.success('Charger updated successfully')
+      } else {
+        setChargerCatalog(prev => [
+          ...prev,
+          normalizeChargerCatalogItem({
+            key: `charger-${Date.now()}`,
+            ...chargerPayload
+          })
+        ])
+        message.success('Charger added successfully')
+      }
+
+      handleCloseChargerModal()
+    } catch (error) {
+      console.error('Failed to save charger:', error)
+    }
+  }
+
   const handleAddClick = () => {
-    if (activeTab === 'templates') {
+    if (activeTab === 'chargers') {
+      handleOpenAddChargerModal()
+    } else if (activeTab === 'templates') {
       setIsAddTemplateModalOpen(true)
     } else if (activeTab === 'milestone-templates') {
       setEditingMilestoneTemplate(null)
@@ -3322,6 +3797,102 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
+  const chargingStationsCustomFieldColumns: ColumnsType<CustomField> = [
+    {
+      title: 'Name',
+      key: 'name',
+      dataIndex: 'title',
+      render: (text: string) => (
+        <Text style={{ fontSize: '13px' }}>{text || 'Untitled Field'}</Text>
+      )
+    },
+    {
+      title: 'Type',
+      key: 'type',
+      dataIndex: 'datatype',
+      sorter: (a: CustomField, b: CustomField) => {
+        const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
+        const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
+        const aLabel = aOption ? aOption.label : a.datatype
+        const bLabel = bOption ? bOption.label : b.datatype
+        return aLabel.localeCompare(bLabel)
+      },
+      filters: getDataTypeOptions().map(opt => ({
+        text: opt.label,
+        value: opt.value
+      })),
+      onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
+      render: (datatype: string) => {
+        const option = getDataTypeOptions().find(opt => opt.value === datatype)
+        return (
+          <Tag color="blue" style={{ fontSize: '12px' }}>
+            {option ? option.label : datatype}
+          </Tag>
+        )
+      }
+    },
+    {
+      title: 'Section',
+      key: 'sectionName',
+      dataIndex: 'sectionName',
+      render: (text: string) => (
+        text ? <Tag color="geekblue">{text}</Tag> : <Text type="secondary">-</Text>
+      )
+    },
+    {
+      title: 'Mandatory',
+      key: 'mandatory',
+      dataIndex: 'mandatory',
+      filters: [
+        { text: 'Yes', value: true },
+        { text: 'No', value: false }
+      ],
+      onFilter: (value: boolean | React.Key, record: CustomField) => {
+        if (value === true) return record.mandatory === true
+        if (value === false) return record.mandatory !== true
+        return true
+      },
+      render: (mandatory: boolean | undefined) => (
+        <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
+          {mandatory ? 'Yes' : 'No'}
+        </Text>
+      )
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      render: (_: any, record: CustomField) => (
+        <Space size="small">
+          <Tooltip title="Edit Field">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditCustomField(record)}
+              size="small"
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete Field">
+            <Popconfirm
+              title="Are you sure you want to delete this field?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={() => handleDeleteCustomField(record.id)}
+            >
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                size="small"
+                style={{ color: '#E23151' }}
+              />
+            </Popconfirm>
+          </Tooltip>
+        </Space>
+      )
+    }
+  ]
+
 
   return (
     <div className="master-data-page">
@@ -3388,6 +3959,31 @@ const MasterDataPage: React.FC = () => {
           onChange={setActiveTab}
           size="small"
           items={[
+            {
+              key: 'chargers',
+              label: 'Charger',
+              children: (
+                <Table
+                  columns={chargerCatalogColumns}
+                  dataSource={filteredChargerCatalog}
+                  rowKey="key"
+                  pagination={{
+                    total: filteredChargerCatalog.length,
+                    pageSize: 10,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
+                    showLessItems: true
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                  locale={{ emptyText: 'No chargers found' }}
+                />
+              )
+            },
             {
               key: 'templates',
               label: 'Template',
@@ -3687,111 +4283,7 @@ const MasterDataPage: React.FC = () => {
                       {
                         key: 'charging-stations',
                         label: 'Charging Stations',
-                        children: (
-                          <Table
-                            columns={[
-                              {
-                                title: 'Name',
-                                key: 'name',
-                                dataIndex: 'title',
-                                render: (text: string) => (
-                                  <Text style={{ fontSize: '13px' }}>{text || 'Untitled Field'}</Text>
-                                )
-                              },
-                              {
-                                title: 'Type',
-                                key: 'type',
-                                dataIndex: 'datatype',
-                                sorter: (a: CustomField, b: CustomField) => {
-                                  const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
-                                  const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
-                                  const aLabel = aOption ? aOption.label : a.datatype
-                                  const bLabel = bOption ? bOption.label : b.datatype
-                                  return aLabel.localeCompare(bLabel)
-                                },
-                                filters: getDataTypeOptions().map(opt => ({
-                                  text: opt.label,
-                                  value: opt.value
-                                })),
-                                onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
-                                render: (datatype: string) => {
-                                  const option = getDataTypeOptions().find(opt => opt.value === datatype)
-                                  return (
-                                    <Tag color="blue" style={{ fontSize: '12px' }}>
-                                      {option ? option.label : datatype}
-                                    </Tag>
-                                  )
-                                }
-                              },
-                              {
-                                title: 'Section',
-                                key: 'sectionName',
-                                dataIndex: 'sectionName',
-                                render: (text: string) => (
-                                  text ? <Tag color="geekblue">{text}</Tag> : <Text type="secondary">-</Text>
-                                )
-                              },
-                              {
-                                title: 'Mandatory',
-                                key: 'mandatory',
-                                dataIndex: 'mandatory',
-                                filters: [
-                                  { text: 'Yes', value: true },
-                                  { text: 'No', value: false }
-                                ],
-                                onFilter: (value: boolean | React.Key, record: CustomField) => {
-                                  if (value === true) return record.mandatory === true
-                                  if (value === false) return record.mandatory !== true
-                                  return true
-                                },
-                                render: (mandatory: boolean | undefined) => (
-                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
-                                    {mandatory ? 'Yes' : 'No'}
-                                  </Text>
-                                )
-                              },
-                              {
-                                title: 'Action',
-                                key: 'action',
-                                render: (_: any, record: CustomField) => (
-                                  <Space size="small">
-                                    <Tooltip title="Edit Field">
-                                      <Button
-                                        type="text"
-                                        icon={<FontAwesomeIcon icon={faEdit} />}
-                                        onClick={() => handleEditCustomField(record)}
-                                        size="small"
-                                        style={{ color: '#000000' }}
-                                      />
-                                    </Tooltip>
-                                    <Tooltip title="Delete Field">
-                                      <Popconfirm
-                                        title="Are you sure you want to delete this field?"
-                                        okText="Yes"
-                                        cancelText="No"
-                                        onConfirm={() => handleDeleteCustomField(record.id)}
-                                      >
-                                        <Button
-                                          type="text"
-                                          danger
-                                          icon={<FontAwesomeIcon icon={faTrash} />}
-                                          size="small"
-                                          style={{ color: '#E23151' }}
-                                        />
-                                      </Popconfirm>
-                                    </Tooltip>
-                                  </Space>
-                                )
-                              }
-                            ]}
-                            dataSource={customFields.filter(f => f.category === 'charging-stations')}
-                            rowKey="id"
-                            pagination={false}
-                            size="small"
-                            bordered={false}
-                            locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
-                          />
-                        )
+                        children: renderChargingStationsCustomFieldsTable()
                       },
                       {
                         key: 'project-details',
@@ -3967,6 +4459,276 @@ const MasterDataPage: React.FC = () => {
           ]}
         />
       </div>
+
+      <Modal
+        title={editingCharger ? 'Edit Charger Make/Model' : 'Add New Charger Make/Model'}
+        open={isChargerModalOpen}
+        onCancel={handleCloseChargerModal}
+        onOk={handleSaveCharger}
+        okText="OK"
+        cancelText="Cancel"
+        width={1080}
+        className="charger-catalog-modal"
+        destroyOnClose
+        cancelButtonProps={{
+          style: {
+            height: 36,
+            borderRadius: 8,
+            fontSize: 13,
+            fontWeight: 500,
+            padding: '0 20px'
+          }
+        }}
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main,
+            height: 36,
+            borderRadius: 8,
+            fontSize: 13,
+            fontWeight: 500,
+            padding: '0 24px'
+          }
+        }}
+      >
+        <Form
+          form={chargerForm}
+          layout="vertical"
+          size="middle"
+          initialValues={getDefaultChargerDraft('DC', 1)}
+          className="charger-catalog-form"
+        >
+          {/* Row 1: Make / OEM | Model Name */}
+          <div className="charger-modal-grid charger-modal-grid--two">
+            <Form.Item
+              name="oem"
+              label="Make / OEM"
+              rules={[{ required: true, message: 'Please enter OEM name' }]}
+            >
+              <Input placeholder="Enter OEM Name" />
+            </Form.Item>
+            <Form.Item
+              name="model"
+              label="Model Name"
+              rules={[{ required: true, message: 'Please enter model name' }]}
+            >
+              <Input placeholder="Enter Model Name" />
+            </Form.Item>
+          </div>
+
+          {/* Row 2: SLA mail-id | SLA Contact | SLA duration */}
+          <div className="charger-modal-grid charger-modal-grid--three charger-modal-grid--sla">
+            <Form.Item name="slaEmail" label="SLA mail-id">
+              <Input placeholder="Enter SLA Contact mail-id" />
+            </Form.Item>
+            <Form.Item label="SLA Contact">
+              <Space.Compact block>
+                <Form.Item name="slaContactCountryCode" noStyle>
+                  <Input readOnly className="charger-modal-code-field" />
+                </Form.Item>
+                <Form.Item name="slaContactNumber" noStyle>
+                  <Input placeholder="Enter SLA Contact" />
+                </Form.Item>
+              </Space.Compact>
+            </Form.Item>
+            <Form.Item label="SLA duration">
+              <InputNumber min={0} controls={false} placeholder="" addonAfter="days" style={{ width: '100%' }} />
+            </Form.Item>
+          </div>
+
+          {/* Row 3: Charger Type | Peak Power */}
+          <div className="charger-modal-grid charger-modal-grid--two">
+            <Form.Item
+              name="type"
+              label="Charger Type"
+              rules={[{ required: true, message: 'Please select charger type' }]}
+            >
+              <Select placeholder="Select Charger Type">
+                {CHARGER_TYPE_OPTIONS.map(option => (
+                  <Select.Option key={option.value} value={option.value}>
+                    {option.label}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+            <Form.Item
+              name="powerKw"
+              label="Peak Power"
+              rules={[{ required: true, message: 'Please enter peak power' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Enter Peak Power" addonAfter="kW" style={{ width: '100%' }} />
+            </Form.Item>
+          </div>
+
+          {/* Row 4: Warranty Duration */}
+          <div className="charger-modal-grid charger-modal-grid--two">
+            <Form.Item
+              name="warrantyDurationMonths"
+              label="Warranty Duration (in months)"
+              rules={[{ required: true, message: 'Please enter warranty duration' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Duration in months" style={{ width: '100%' }} />
+            </Form.Item>
+          </div>
+
+          {/* Asset Care Plan */}
+          <Form.List name="assetCarePlan">
+            {(fields, { add, remove }) => (
+              <div className="charger-modal-section-card">
+                <div className="charger-modal-section-card-header">
+                  <Text className="charger-modal-section-card-title">Asset Care Plan</Text>
+                  <Button
+                    type="link"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faPlus} style={{ fontSize: 11 }} />}
+                    onClick={() => add({ work: '', frequencyMonths: undefined })}
+                    className="charger-modal-link-btn"
+                  >
+                    Add Work
+                  </Button>
+                </div>
+
+                <div className="charger-modal-plan">
+                  <div className="charger-modal-plan-header">
+                    <div>Work</div>
+                    <div>Frequency</div>
+                  </div>
+
+                  {fields.length === 0 && (
+                    <div className="charger-modal-plan-empty">
+                      <Text type="secondary" style={{ fontSize: 13 }}>No items yet. Click "Add Work" to add one.</Text>
+                    </div>
+                  )}
+
+                  {fields.map((field) => (
+                    <div key={field.key} className="charger-modal-plan-row">
+                      <div className="charger-modal-plan-cell">
+                        <Form.Item
+                          name={[field.name, 'work']}
+                          style={{ marginBottom: 0 }}
+                        >
+                          <Input placeholder="Enter work descriptions" />
+                        </Form.Item>
+                      </div>
+                      <div className="charger-modal-plan-cell charger-modal-plan-cell--actions">
+                        <Form.Item
+                          name={[field.name, 'frequencyMonths']}
+                          style={{ marginBottom: 0, flex: 1 }}
+                        >
+                          <InputNumber min={0} controls={false} placeholder="Frequency in months" style={{ width: '100%' }} />
+                        </Form.Item>
+                        <Button
+                          type="text"
+                          danger
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faTrash} style={{ fontSize: 12 }} />}
+                          onClick={() => remove(field.name)}
+                          style={{ width: 32, height: 32, borderRadius: 6 }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </Form.List>
+
+          {/* Row 5: AC specs (4-col) */}
+          <div className="charger-modal-grid charger-modal-grid--four">
+            <Form.Item
+              name="acOutputCurrent"
+              label="AC Output Current"
+              rules={[{ required: true, message: 'Required' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Enter AC Output Current" style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item
+              name="acOutputVoltage"
+              label="AC Output Voltage"
+              rules={[{ required: true, message: 'Required' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Enter AC Output Voltage" style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item
+              name="acInputCurrent"
+              label="AC Input Current"
+              rules={[{ required: true, message: 'Required' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Enter AC Input Current" style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item
+              name="acInputVoltage"
+              label="AC Input Voltage"
+              rules={[{ required: true, message: 'Required' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Enter AC Input Voltage" style={{ width: '100%' }} />
+            </Form.Item>
+          </div>
+
+          {/* Row 6: Skip Preparing Status */}
+          <Form.Item
+            name="skipPreparingStatus"
+            label="Will Your Charger Skip Preparing Status?"
+            valuePropName="checked"
+            className="charger-modal-switch-item"
+          >
+            <Switch />
+          </Form.Item>
+
+          {/* Row 7: Number of Connectors */}
+          <Form.Item
+            name="connectors"
+            label="Number of Connectors"
+            rules={[{ required: true, message: 'Please enter number of connectors' }]}
+          >
+            <InputNumber min={1} max={8} style={{ width: 80 }} />
+          </Form.Item>
+
+          {/* Connector Rows */}
+          <div className="charger-modal-connector-list">
+            {Array.from({ length: Math.max(Number(watchedConnectorCount) || 0, 1) }).map((_, index) => (
+              <div
+                key={`connector-row-${index}`}
+                className="charger-modal-grid charger-modal-grid--connector"
+              >
+                <Form.Item
+                  name={['connectorDetails', index, 'currentType']}
+                  label={`Connector ${index + 1} Current Type`}
+                  rules={[{ required: true, message: 'Please select current type' }]}
+                >
+                  <Select placeholder="Select Current Type">
+                    {CONNECTOR_CURRENT_TYPE_OPTIONS.map(option => (
+                      <Select.Option key={option.value} value={option.value}>
+                        {option.label}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+                <Form.Item
+                  name={['connectorDetails', index, 'type']}
+                  label={`Connector ${index + 1} Type`}
+                  rules={[{ required: true, message: 'Please select connector type' }]}
+                >
+                  <Select placeholder="Select Connector Type">
+                    {CONNECTOR_TYPE_OPTIONS.map(option => (
+                      <Select.Option key={option.value} value={option.value}>
+                        {option.label}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+                <Form.Item
+                  name={['connectorDetails', index, 'peakPowerKw']}
+                  label={`Connector ${index + 1} Peak Power`}
+                  rules={[{ required: true, message: 'Required' }]}
+                >
+                  <InputNumber min={0} controls={false} placeholder="Enter Peak Power" addonAfter="kW" style={{ width: '100%' }} />
+                </Form.Item>
+              </div>
+            ))}
+          </div>
+        </Form>
+      </Modal>
 
       {/* Add Spare Part Modal */}
       <Modal

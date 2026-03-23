@@ -831,3 +831,360 @@
     gap: 8px;
   }
 }
+
+.charger-catalog-modal .ant-modal-content {
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 0 !important;
+}
+
+.charger-catalog-modal .ant-modal-header {
+  margin-bottom: 0;
+  padding: 20px 24px 0 24px !important;
+}
+
+.charger-catalog-modal .ant-modal-body {
+  padding: 16px 24px 12px 24px !important;
+  max-height: 74vh;
+  overflow-y: auto;
+}
+
+.charger-catalog-modal .ant-modal-footer {
+  padding: 12px 24px 20px 24px !important;
+  border-top: 1px solid #f0f0f0;
+}
+
+.charger-catalog-modal .ant-modal-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.charger-modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.charger-modal-title-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: #262626;
+  letter-spacing: -0.01em;
+}
+
+/* ── Form ── */
+
+.charger-catalog-form .ant-form-item {
+  margin-bottom: 10px;
+}
+
+.charger-catalog-form .ant-form-item-label {
+  padding-bottom: 3px;
+}
+
+.charger-catalog-form .ant-form-item-label>label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #262626;
+}
+
+/* Normalize all control heights to 32px */
+.charger-catalog-form .ant-input,
+.charger-catalog-form .ant-select-selector,
+.charger-catalog-form .ant-input-number {
+  height: 32px !important;
+  border-radius: 8px !important;
+}
+
+.charger-catalog-form .ant-input-number-input {
+  height: 30px !important;
+}
+
+.charger-catalog-form .ant-select-selector {
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* When addonAfter/addonBefore is used, don't force radius on inner input */
+.charger-catalog-form .ant-input-number-group .ant-input-number,
+.charger-catalog-form .ant-input-group .ant-input {
+  border-radius: 0 !important;
+}
+
+.charger-catalog-form .ant-input-number-group-wrapper,
+.charger-catalog-form .ant-input-group-wrapper {
+  width: 100%;
+}
+
+.charger-catalog-form .ant-input-number-group-wrapper .ant-input-number-group-addon,
+.charger-catalog-form .ant-input-group-wrapper .ant-input-group-addon,
+.charger-catalog-form .ant-input-group-addon,
+.charger-catalog-form .ant-input-number-group-addon {
+  font-size: 13px;
+  font-weight: 500;
+  color: #595959;
+  background: #f5f5f5;
+  padding-inline: 12px;
+  min-width: 48px;
+  text-align: center;
+  height: 32px;
+  line-height: 30px;
+}
+
+.charger-catalog-form .ant-input-number {
+  width: 100%;
+}
+
+.charger-catalog-form .ant-space-compact {
+  width: 100%;
+}
+
+.charger-catalog-form .ant-input,
+.charger-catalog-form .ant-input-number-input,
+.charger-catalog-form .ant-select-selector {
+  font-size: 13px;
+}
+
+/* ── Section cards ── */
+
+.charger-modal-section-card {
+  margin-top: 4px;
+  margin-bottom: 10px;
+  padding: 14px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 10px;
+}
+
+.charger-modal-section-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.charger-modal-section-card-title {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #262626 !important;
+  letter-spacing: -0.01em;
+}
+
+/* ── Legacy section (kept for backward compat) ── */
+
+.charger-modal-section {
+  margin: 2px 0;
+  padding: 12px 14px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+}
+
+.charger-modal-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.charger-modal-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #262626;
+}
+
+/* ── Compact utilities ── */
+
+.charger-modal-compact-fill {
+  flex: 1 1 auto;
+  width: 0 !important;
+}
+
+.charger-modal-code-field,
+.charger-modal-unit-field {
+  width: 72px;
+  text-align: center;
+  color: #434343;
+  background: #fafafa;
+}
+
+.charger-modal-code-field[readonly],
+.charger-modal-unit-field[readonly] {
+  cursor: default;
+}
+
+/* ── Grid layouts ── */
+
+.charger-modal-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.charger-modal-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.charger-modal-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.charger-modal-grid--sla {
+  grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.8fr) minmax(180px, 0.45fr);
+}
+
+.charger-modal-grid--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.charger-modal-grid--meta {
+  grid-template-columns: minmax(0, 1fr) 220px;
+  align-items: end;
+}
+
+.charger-modal-grid--connector {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 200px;
+}
+
+/* ── Link button ── */
+
+.charger-modal-link-btn {
+  padding-inline: 0 !important;
+  color: #E23151 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+.charger-modal-link-btn:hover {
+  color: #F04161 !important;
+}
+
+/* ── Asset Care Plan table ── */
+
+.charger-modal-plan {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.charger-modal-plan-header,
+.charger-modal-plan-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+}
+
+.charger-modal-plan-header {
+  background: #f5f5f5;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.charger-modal-plan-header>div {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #434343;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.charger-modal-plan-row:not(:last-child) {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.charger-modal-plan-cell {
+  padding: 8px 12px;
+}
+
+.charger-modal-plan-cell--actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.charger-modal-plan-empty {
+  padding: 24px 12px;
+  text-align: center;
+  color: #999;
+}
+
+/* ── Switch alignment ── */
+
+.charger-modal-switch-item .ant-form-item-control-input {
+  min-height: 28px;
+  align-items: center;
+}
+
+/* ── Connector list ── */
+
+.charger-modal-connector-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.charger-modal-connector-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+}
+
+.charger-modal-connector-row .charger-modal-grid {
+  flex: 1;
+}
+
+.charger-modal-connector-label {
+  padding-top: 28px;
+  display: flex;
+  align-items: flex-start;
+  flex-shrink: 0;
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 1200px) {
+  .charger-modal-grid--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .charger-catalog-modal {
+    max-width: calc(100vw - 24px);
+  }
+
+  .charger-modal-grid--two,
+  .charger-modal-grid--three,
+  .charger-modal-grid--sla,
+  .charger-modal-grid--four,
+  .charger-modal-grid--meta,
+  .charger-modal-grid--connector,
+  .charger-modal-plan-header,
+  .charger-modal-plan-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .charger-modal-section-card {
+    padding: 12px;
+  }
+
+  .charger-modal-connector-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .charger-modal-connector-label {
+    padding-top: 0;
+  }
+}
+
