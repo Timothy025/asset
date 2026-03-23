@@ -4522,14 +4522,19 @@ const MasterDataPage: React.FC = () => {
               <Input placeholder="Enter SLA Contact mail-id" />
             </Form.Item>
             <Form.Item label="SLA Contact">
-              <Space.Compact block>
-                <Form.Item name="slaContactCountryCode" noStyle>
-                  <Input readOnly className="charger-modal-code-field" />
-                </Form.Item>
-                <Form.Item name="slaContactNumber" noStyle>
-                  <Input placeholder="Enter SLA Contact" />
-                </Form.Item>
-              </Space.Compact>
+              <Input
+                placeholder="Enter SLA Contact"
+                addonBefore={
+                  <Form.Item name="slaContactCountryCode" noStyle>
+                    <Input
+                      readOnly
+                      style={{ width: 48, textAlign: 'center', border: 'none', background: 'transparent', padding: 0 }}
+                    />
+                  </Form.Item>
+                }
+                onChange={(e) => chargerForm.setFieldsValue({ slaContactNumber: e.target.value })}
+                value={chargerForm.getFieldValue('slaContactNumber')}
+              />
             </Form.Item>
             <Form.Item label="SLA duration">
               <InputNumber min={0} controls={false} placeholder="" addonAfter="days" style={{ width: '100%' }} />
