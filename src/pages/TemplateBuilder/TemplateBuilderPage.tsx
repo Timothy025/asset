@@ -2372,6 +2372,7 @@ const TemplateBuilderPage: React.FC = () => {
                       {
                         title: 'Reference Value',
                         key: 'referenceValue',
+                        width: 220,
                         render: (_: any, record: any) => {
                           if (record.type === 'kpi') return null
 
