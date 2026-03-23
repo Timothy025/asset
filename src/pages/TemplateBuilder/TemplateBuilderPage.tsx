@@ -153,7 +153,8 @@ interface KPITargetItem {
   id: string
   name: string
   targetDays?: number
-  dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'
+  dateType?: 'start-date' | 'signature-date' | 'project-end-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'
+  endDateType?: 'signature-date' | 'project-end-date'
   startDateSource?: 'actual' | 'planned'
   offsetDirection?: 'after' | 'before'
   offsetDays?: number
@@ -190,6 +191,17 @@ interface TemplateData {
   milestones?: MilestoneItem[]
 }
 
+type KpiDefinitionRowType = 'start' | 'end'
+type KpiReferenceMode = 'date' | 'checklist'
+type KpiDateReferenceType = 'signature-date' | 'project-end-date'
+
+interface ChecklistReferenceOption {
+  id: string
+  title: string
+  stageLabel: string
+  label: string
+}
+
 const KPI_MASTER_DATA: Record<string, { startMilestoneName: string; endMilestoneName: string }> = {
   'kpi_time_to_ground': {
     startMilestoneName: 'Project Start',
@@ -204,6 +216,11 @@ const KPI_MASTER_DATA: Record<string, { startMilestoneName: string; endMilestone
     endMilestoneName: 'Go-live'
   }
 }
+
+const KPI_DATE_REFERENCE_OPTIONS: Array<{ value: KpiDateReferenceType; label: string }> = [
+  { value: 'signature-date', label: 'Signature Date' },
+  { value: 'project-end-date', label: 'Project End Date' }
+]
 
 const THREE_PHASE_VOLTAGE_FIELDS = ['L-N', 'L-E', 'L-L', 'N-E'] as const
 
@@ -412,6 +429,208 @@ const TemplateBuilderPage: React.FC = () => {
   // Track checklists with duration validation errors
   const [checklistsWithDurationError, setChecklistsWithDurationError] = useState<Set<string>>(new Set())
 
+  const checklistReferenceOptions = useMemo<ChecklistReferenceOption[]>(
+    () =>
+      stages.flatMap(stage =>
+        stage.subStages.map(subStage => {
+          const title = subStage.title || 'Untitled checklist'
+          return {
+            id: subStage.id,
+            title,
+            stageLabel: stage.stageLabel,
+            label: `${stage.stageLabel} - ${title}`
+          }
+        })
+      ),
+    [stages]
+  )
+
+  const getKpiChecklistValue = useCallback(
+    (kpi: KPITargetItem, rowType: KpiDefinitionRowType) =>
+      rowType === 'start'
+        ? kpi.startChecklistId || kpi.linkedChecklistItemIds?.[0]
+        : kpi.endChecklistId || kpi.linkedChecklistItemIds?.[0],
+    []
+  )
+
+  const getKpiDateReferenceValue = useCallback(
+    (kpi: KPITargetItem, rowType: KpiDefinitionRowType): KpiDateReferenceType => {
+      if (rowType === 'start') {
+        return kpi.dateType === 'project-end-date' ? 'project-end-date' : 'signature-date'
+      }
+
+      return kpi.endDateType === 'signature-date' ? 'signature-date' : 'project-end-date'
+    },
+    []
+  )
+
+  const getKpiDateReferenceLabel = useCallback(
+    (dateType: KpiDateReferenceType) =>
+      KPI_DATE_REFERENCE_OPTIONS.find(option => option.value === dateType)?.label || 'Signature Date',
+    []
+  )
+
+  const getKpiReferenceMode = useCallback(
+    (kpi: KPITargetItem, rowType: KpiDefinitionRowType): KpiReferenceMode => {
+      const checklistValue = getKpiChecklistValue(kpi, rowType)
+
+      if (rowType === 'start') {
+        if (kpi.dateType === 'checklist-start-date' || checklistValue) {
+          return 'checklist'
+        }
+        return 'date'
+      }
+
+      if (kpi.completionTargetType === 'checklist' || checklistValue) {
+        return 'checklist'
+      }
+      return 'date'
+    },
+    [getKpiChecklistValue]
+  )
+
+  const getKpiReferenceLabel = useCallback(
+    (kpi: KPITargetItem, rowType: KpiDefinitionRowType) => {
+      if (getKpiReferenceMode(kpi, rowType) === 'date') {
+        return getKpiDateReferenceLabel(getKpiDateReferenceValue(kpi, rowType))
+      }
+
+      const checklistValue = getKpiChecklistValue(kpi, rowType)
+      if (!checklistValue) return undefined
+
+      return checklistReferenceOptions.find(option => option.id === checklistValue)?.label
+    },
+    [
+      checklistReferenceOptions,
+      getKpiDateReferenceLabel,
+      getKpiDateReferenceValue,
+      getKpiChecklistValue,
+      getKpiReferenceMode
+    ]
+  )
+
+  const updateKpiReferenceMode = useCallback(
+    (kpiId: string, rowType: KpiDefinitionRowType, nextMode: KpiReferenceMode) => {
+      setKpiTargets(prev =>
+        prev.map(kpi => {
+          if (kpi.id !== kpiId) return kpi
+
+          if (nextMode === 'date') {
+            const nextDateType = getKpiDateReferenceValue(kpi, rowType)
+
+            if (rowType === 'start') {
+              return {
+                ...kpi,
+                dateType: nextDateType,
+                startDateSource: undefined,
+                startChecklistId: undefined,
+                linkedChecklistItemIds: undefined
+              }
+            }
+
+            return {
+              ...kpi,
+              completionTargetType: 'project',
+              endDateType: nextDateType,
+              endChecklistId: undefined,
+              linkedChecklistItemIds: undefined
+            }
+          }
+
+          if (rowType === 'start') {
+            return {
+              ...kpi,
+              dateType: 'checklist-start-date',
+              startDateSource: 'actual',
+              linkedChecklistItemIds: undefined
+            }
+          }
+
+          return {
+            ...kpi,
+            completionTargetType: 'checklist',
+            linkedChecklistItemIds: undefined
+          }
+        })
+      )
+    },
+    [getKpiDateReferenceValue]
+  )
+
+  const updateKpiChecklistReference = useCallback(
+    (kpiId: string, rowType: KpiDefinitionRowType, checklistId?: string) => {
+      setKpiTargets(prev =>
+        prev.map(kpi => {
+          if (kpi.id !== kpiId) return kpi
+
+          if (rowType === 'start') {
+            return {
+              ...kpi,
+              dateType: 'checklist-start-date',
+              startDateSource: checklistId ? 'actual' : undefined,
+              startChecklistId: checklistId,
+              linkedChecklistItemIds: undefined
+            }
+          }
+
+          return {
+            ...kpi,
+            completionTargetType: 'checklist',
+            endChecklistId: checklistId,
+            linkedChecklistItemIds: undefined
+          }
+        })
+      )
+    },
+    []
+  )
+
+  const updateKpiDateReference = useCallback(
+    (kpiId: string, rowType: KpiDefinitionRowType, dateType: KpiDateReferenceType) => {
+      setKpiTargets(prev =>
+        prev.map(kpi => {
+          if (kpi.id !== kpiId) return kpi
+
+          if (rowType === 'start') {
+            return {
+              ...kpi,
+              dateType,
+              startDateSource: undefined,
+              startChecklistId: undefined,
+              linkedChecklistItemIds: undefined
+            }
+          }
+
+          return {
+            ...kpi,
+            completionTargetType: 'project',
+            endDateType: dateType,
+            endChecklistId: undefined,
+            linkedChecklistItemIds: undefined
+          }
+        })
+      )
+    },
+    []
+  )
+
+  const getKpiReferenceDay = useCallback(
+    (
+      kpi: KPITargetItem,
+      rowType: KpiDefinitionRowType,
+      checklistEndDays: Map<string, number>,
+      projectTotalDays: number
+    ) => {
+      if (getKpiReferenceMode(kpi, rowType) === 'checklist') {
+        const checklistId = getKpiChecklistValue(kpi, rowType)
+        return checklistId ? checklistEndDays.get(checklistId) || 0 : 0
+      }
+
+      return getKpiDateReferenceValue(kpi, rowType) === 'project-end-date' ? projectTotalDays : 0
+    },
+    [getKpiChecklistValue, getKpiDateReferenceValue, getKpiReferenceMode]
+  )
+
 
   // Drag and drop sensors
   const sensors = useSensors(
@@ -427,14 +646,16 @@ const TemplateBuilderPage: React.FC = () => {
       setTemplateData(prev => ({
         ...prev,
         templateTitle: tempTitle,
-        stages
+        stages,
+        kpiTargets,
+        milestones
       }))
       // Silent auto-save - no message to avoid spam while typing
     }
 
     const timeoutId = setTimeout(autoSave, 2000)
     return () => clearTimeout(timeoutId)
-  }, [tempTitle, stages])
+  }, [tempTitle, stages, kpiTargets, milestones])
 
   // Set stage colors on collapse items
   useEffect(() => {
@@ -723,6 +944,7 @@ const TemplateBuilderPage: React.FC = () => {
       ...templateData,
       templateTitle: tempTitle,
       stages,
+      kpiTargets,
       milestones
     }
 
@@ -2067,6 +2289,7 @@ const TemplateBuilderPage: React.FC = () => {
                     bordered={false}
                     defaultExpandAllRows={true}
                     indentSize={24}
+                    tableLayout="fixed"
 
                     columns={[
                       {
@@ -2084,6 +2307,7 @@ const TemplateBuilderPage: React.FC = () => {
                         title: 'KPI Name',
                         key: 'name',
                         dataIndex: 'name',
+                        width: 190,
                         render: (text: string, record: any) => {
                           if (record.type === 'kpi') {
                             return <Text strong>{text}</Text>
@@ -2094,6 +2318,7 @@ const TemplateBuilderPage: React.FC = () => {
                       {
                         title: 'Milestones',
                         key: 'milestones',
+                        width: 220,
                         render: (_: any, record: any) => {
                           if (record.type === 'start' || record.type === 'end') {
                             const prefix = record.type === 'start' ? 'Start - ' : 'End - ';
@@ -2103,98 +2328,125 @@ const TemplateBuilderPage: React.FC = () => {
                         }
                       },
                       {
-                        title: 'Checklist',
-                        key: 'checklist',
+                        title: 'Reference Type',
+                        key: 'referenceType',
+                        width: 170,
                         render: (_: any, record: any) => {
-                          if (record.type === 'kpi') return null;
-                          const kpi = record.original as KPITargetItem;
-                          const signatureDateOptionValue = '__signature-date__';
+                          if (record.type === 'kpi') return null
 
-                          // Get all checklists
-                          const allChecklists = stages.flatMap(stage =>
-                            stage.subStages.map(subStage => ({
-                              id: subStage.id,
-                              title: subStage.title || 'Untitled checklist',
-                              stageLabel: stage.stageLabel
-                            }))
-                          );
-
-                          const handleChange = (val: string | undefined) => {
-                            setKpiTargets(prev => prev.map(k => {
-                              if (k.id !== kpi.id) return k;
-
-                              // For Start Milestone
-                              if (record.type === 'start') {
-                                const isSignatureDate = val === signatureDateOptionValue;
-                                return {
-                                  ...k,
-                                  dateType: isSignatureDate
-                                    ? 'signature-date'
-                                    : val
-                                      ? 'checklist-start-date'
-                                      : undefined,
-                                  startDateSource: val && !isSignatureDate ? 'actual' : undefined,
-                                  startChecklistId: val && !isSignatureDate ? val : undefined
-                                };
-                              }
-
-                              // For End Milestone
-                              if (record.type === 'end') {
-                                return {
-                                  ...k,
-                                  completionTargetType: val ? 'checklist' : 'project',
-                                  endChecklistId: val || undefined
-                                };
-                              }
-                              return k;
-                            }));
-                          };
-
-                          // Determine current value
-                          let currentValue: string | undefined = undefined;
-                          if (record.type === 'start') {
-                            currentValue =
-                              kpi.dateType === 'signature-date'
-                                ? signatureDateOptionValue
-                                : kpi.startChecklistId || kpi.linkedChecklistItemIds?.[0];
-                          } else if (record.type === 'end') {
-                            currentValue = kpi.endChecklistId || kpi.linkedChecklistItemIds?.[0];
-                          }
+                          const rowType = record.type as KpiDefinitionRowType
+                          const kpi = record.original as KPITargetItem
+                          const referenceMode = getKpiReferenceMode(kpi, rowType)
 
                           if (!isEditMode) {
-                            if (record.type === 'start' && kpi.dateType === 'signature-date') {
-                              return <Text style={{ fontSize: 13 }}>Signature Date</Text>;
-                            }
-                            const found = allChecklists.find(c => c.id === currentValue);
-                            return found ? <Text style={{ fontSize: 13 }}>{found.stageLabel} - {found.title}</Text> : <Text type="secondary">-</Text>;
+                            return (
+                              <Text style={{ fontSize: 13 }}>
+                                {referenceMode === 'checklist' ? 'Checklist' : 'Date'}
+                              </Text>
+                            )
+                          }
+
+                          return (
+                            <Radio.Group
+                              size="small"
+                              value={referenceMode}
+                              onChange={event =>
+                                updateKpiReferenceMode(
+                                  kpi.id,
+                                  rowType,
+                                  event.target.value as KpiReferenceMode
+                                )
+                              }
+                              style={{ display: 'flex', width: '100%' }}
+                            >
+                              <Radio.Button value="checklist" style={{ flex: 1, textAlign: 'center' }}>
+                                Checklist
+                              </Radio.Button>
+                              <Radio.Button value="date" style={{ flex: 1, textAlign: 'center' }}>
+                                Date
+                              </Radio.Button>
+                            </Radio.Group>
+                          )
+                        }
+                      },
+                      {
+                        title: 'Reference Value',
+                        key: 'referenceValue',
+                        render: (_: any, record: any) => {
+                          if (record.type === 'kpi') return null
+
+                          const rowType = record.type as KpiDefinitionRowType
+                          const kpi = record.original as KPITargetItem
+                          const referenceMode = getKpiReferenceMode(kpi, rowType)
+                          const checklistValue = getKpiChecklistValue(kpi, rowType)
+                          const dateValue = getKpiDateReferenceValue(kpi, rowType)
+                          const referenceLabel = getKpiReferenceLabel(kpi, rowType)
+
+                          if (!isEditMode) {
+                            return referenceLabel
+                              ? <Text style={{ fontSize: 13 }}>{referenceLabel}</Text>
+                              : <Text type="secondary">-</Text>
+                          }
+
+                          if (referenceMode === 'checklist') {
+                            return (
+                              <Select
+                                placeholder="Select checklist"
+                                value={checklistValue}
+                                onChange={value =>
+                                  updateKpiChecklistReference(
+                                    kpi.id,
+                                    rowType,
+                                    value || undefined
+                                  )
+                                }
+                                style={{ width: '100%' }}
+                                size="small"
+                                allowClear
+                                showSearch
+                                filterOption={(input, option) =>
+                                  String(option?.label ?? '')
+                                    .toLowerCase()
+                                    .includes(input.toLowerCase())
+                                }
+                              >
+                                {checklistReferenceOptions.map(option => (
+                                  <Select.Option
+                                    key={option.id}
+                                    value={option.id}
+                                    label={option.label}
+                                  >
+                                    {option.label}
+                                  </Select.Option>
+                                ))}
+                              </Select>
+                            )
                           }
 
                           return (
                             <Select
-                              placeholder="Select checklist"
-                              value={currentValue}
-                              onChange={handleChange}
+                              placeholder="Select date"
+                              value={dateValue}
+                              onChange={value =>
+                                updateKpiDateReference(
+                                  kpi.id,
+                                  rowType,
+                                  value as KpiDateReferenceType
+                                )
+                              }
                               style={{ width: '100%' }}
                               size="small"
-                              allowClear
-                              showSearch
-                              bordered={false}
-                              filterOption={(input, option) =>
-                                String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-                              }
                             >
-                              {record.type === 'start' && (
-                                <Select.Option value={signatureDateOptionValue} label="Signature Date">
-                                  Signature Date
-                                </Select.Option>
-                              )}
-                              {allChecklists.map((c: any) => (
-                                <Select.Option key={c.id} value={c.id} label={`${c.stageLabel} - ${c.title}`}>
-                                  {c.stageLabel} - {c.title}
+                              {KPI_DATE_REFERENCE_OPTIONS.map(option => (
+                                <Select.Option
+                                  key={option.value}
+                                  value={option.value}
+                                >
+                                  {option.label}
                                 </Select.Option>
                               ))}
                             </Select>
-                          );
+                          )
                         }
                       },
                       {
@@ -2217,18 +2469,8 @@ const TemplateBuilderPage: React.FC = () => {
                             });
 
                             const projectTotalDays = cumulativeDays;
-
-                            let startDay = 0;
-                            if (kpi.startChecklistId) {
-                              startDay = checklistEndDays.get(kpi.startChecklistId) || 0;
-                            }
-
-                            let endDay = projectTotalDays;
-                            if (kpi.endChecklistId) {
-                              endDay = checklistEndDays.get(kpi.endChecklistId) || 0;
-                            } else if (kpi.completionTargetType === 'project') {
-                              endDay = projectTotalDays;
-                            }
+                            const startDay = getKpiReferenceDay(kpi, 'start', checklistEndDays, projectTotalDays)
+                            const endDay = getKpiReferenceDay(kpi, 'end', checklistEndDays, projectTotalDays)
 
                             const calculatedDays = Math.max(0, endDay - startDay);
                             const isModified = record.targetDays !== calculatedDays;
@@ -2307,7 +2549,6 @@ const TemplateBuilderPage: React.FC = () => {
                     <div style={{ padding: '12px 16px', display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #f0f0f0' }}>
                       <Button
                         type="primary"
-                        disabled={!kpiTargets.some(k => k.startChecklistId || k.endChecklistId)}
                         onClick={() => {
                           let cumulativeDays = 0
                           const checklistEndDays = new Map<string, number>()
@@ -2323,18 +2564,8 @@ const TemplateBuilderPage: React.FC = () => {
                           const projectTotalDays = cumulativeDays
 
                           setKpiTargets(prev => prev.map(kpi => {
-                            let startDay = 0
-                            if (kpi.startChecklistId) {
-                              startDay = checklistEndDays.get(kpi.startChecklistId) || 0
-                            }
-
-                            let endDay = projectTotalDays
-                            if (kpi.endChecklistId) {
-                              endDay = checklistEndDays.get(kpi.endChecklistId) || 0
-                            } else if (kpi.completionTargetType === 'project') {
-                              endDay = projectTotalDays
-                            }
-
+                            const startDay = getKpiReferenceDay(kpi, 'start', checklistEndDays, projectTotalDays)
+                            const endDay = getKpiReferenceDay(kpi, 'end', checklistEndDays, projectTotalDays)
                             const newTarget = Math.max(0, endDay - startDay)
                             return { ...kpi, targetDays: newTarget }
                           }))

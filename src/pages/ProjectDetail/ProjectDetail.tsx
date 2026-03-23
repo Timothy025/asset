@@ -2854,12 +2854,17 @@ const ProjectDetail: React.FC = () => {
                         startChecklistName: (() => {
                           const linkedChecklistIds = Array.isArray(kpi.linkedChecklistItemIds) ? kpi.linkedChecklistItemIds : [];
                           const startChecklistId = kpi.startChecklistId || linkedChecklistIds[0];
-                          return startChecklistId ? checklistNameById.get(startChecklistId) : undefined;
+                          if (startChecklistId) return checklistNameById.get(startChecklistId);
+                          return kpi.dateType === 'project-end-date' ? 'Project End Date' : 'Signature Date';
                         })(),
                         endChecklistName: (() => {
                           const linkedChecklistIds = Array.isArray(kpi.linkedChecklistItemIds) ? kpi.linkedChecklistItemIds : [];
                           const endChecklistId = kpi.endChecklistId || linkedChecklistIds[linkedChecklistIds.length - 1];
-                          return endChecklistId ? checklistNameById.get(endChecklistId) : undefined;
+                          if (endChecklistId) return checklistNameById.get(endChecklistId);
+                          if (kpi.completionTargetType === 'project' || kpi.endDateType) {
+                            return kpi.endDateType === 'signature-date' ? 'Signature Date' : 'Project End Date';
+                          }
+                          return undefined;
                         })()
                       }));
                     }
