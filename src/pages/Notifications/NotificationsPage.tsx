@@ -106,7 +106,7 @@ const NotificationsPage: React.FC = () => {
 
     return notifications
       .filter((notification) => {
-        const notificationType = getNotificationCatalogItem(notification.event);
+        const notificationType = getNotificationCatalogItem(notification.event, notification.module);
         const matchesSearch =
           normalizedSearch.length === 0 ||
           [
@@ -266,7 +266,7 @@ const NotificationsPage: React.FC = () => {
           ) : (
             filteredNotifications.map((notification) => {
               const moduleMeta = MODULE_META[notification.module];
-              const notificationType = getNotificationCatalogItem(notification.event);
+              const notificationType = getNotificationCatalogItem(notification.event, notification.module);
 
               return (
                 <article

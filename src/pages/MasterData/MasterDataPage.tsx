@@ -2495,13 +2495,10 @@ const MasterDataPage: React.FC = () => {
       width: 140,
       render: (_: any, record: MilestoneTemplateMilestone & { templateId: string }) => (
         <Button
-          type={record.isPromotedToFC ? 'default' : 'primary'}
+          type="default"
+          danger={!!record.isPromotedToFC}
           size="small"
           icon={<FontAwesomeIcon icon={record.isPromotedToFC ? faXmark : faCheck} />}
-          style={record.isPromotedToFC ? undefined : {
-            backgroundColor: colors.primary.main,
-            borderColor: colors.primary.main
-          }}
           onClick={(e) => {
             e.stopPropagation()
             handleMilestoneFCPromotion(record.templateId, record.id, record.name, !record.isPromotedToFC)

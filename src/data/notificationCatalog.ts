@@ -15,17 +15,19 @@ export const notificationCatalog = [
   { key: '14', module: 'Checklists', action: 'Checklist has been completed', daysParameter: 'No', notes: 'Alert when a checklist is completed' },
   { key: '15', module: 'Checklists', action: 'Checklist deadline approaching', daysParameter: 'Yes', notes: 'Relative to the checklist due date' },
   { key: '16', module: 'Checklists', action: 'Checklist not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the checklist scheduled start date' },
-  { key: '17', module: 'Milestones', action: 'Milestone has been assigned', daysParameter: 'No', notes: 'Alert when a milestone is assigned' },
-  { key: '18', module: 'Milestones', action: 'Milestone moved to working', daysParameter: 'No', notes: 'Alert when milestone status changes to working' },
-  { key: '19', module: 'Milestones', action: 'Milestone moved to under review', daysParameter: 'No', notes: 'Alert when milestone status changes to under review' },
-  { key: '20', module: 'Milestones', action: 'Milestone has been completed', daysParameter: 'No', notes: 'Alert when a milestone is completed' },
-  { key: '21', module: 'Milestones', action: 'Milestone deadline approaching', daysParameter: 'Yes', notes: 'Relative to the milestone due date' },
-  { key: '22', module: 'Milestones', action: 'Milestone not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the milestone scheduled start date' },
-  { key: '23', module: 'KPIs', action: 'KPI target reached but not started', daysParameter: 'Yes', notes: 'Alert when KPI target date is reached but work has not started' },
-  { key: '24', module: 'KPIs', action: 'KPI target days exceeded', daysParameter: 'No', notes: 'Alert when KPI target days are exceeded' },
-  { key: '25', module: 'KPIs', action: 'KPI has been completed', daysParameter: 'No', notes: 'Alert when a KPI is completed' },
-  { key: '26', module: 'Other Alerts', action: 'DSO deadline reached', daysParameter: 'Yes', notes: 'Relative to the DSO deadline' },
-  { key: '27', module: 'Other Alerts', action: 'Charger warranty expired', daysParameter: 'Yes', notes: 'Relative to the charger warranty end date' }
+  { key: '17', module: 'Checklists', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a checklist' },
+  { key: '18', module: 'Milestones', action: 'Milestone has been assigned', daysParameter: 'No', notes: 'Alert when a milestone is assigned' },
+  { key: '19', module: 'Milestones', action: 'Milestone moved to working', daysParameter: 'No', notes: 'Alert when milestone status changes to working' },
+  { key: '20', module: 'Milestones', action: 'Milestone moved to under review', daysParameter: 'No', notes: 'Alert when milestone status changes to under review' },
+  { key: '21', module: 'Milestones', action: 'Milestone has been completed', daysParameter: 'No', notes: 'Alert when a milestone is completed' },
+  { key: '22', module: 'Milestones', action: 'Milestone deadline approaching', daysParameter: 'Yes', notes: 'Relative to the milestone due date' },
+  { key: '23', module: 'Milestones', action: 'Milestone not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the milestone scheduled start date' },
+  { key: '24', module: 'Milestones', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a milestone' },
+  { key: '25', module: 'KPIs', action: 'KPI target reached but not started', daysParameter: 'Yes', notes: 'Alert when KPI target date is reached but work has not started' },
+  { key: '26', module: 'KPIs', action: 'KPI target days exceeded', daysParameter: 'No', notes: 'Alert when KPI target days are exceeded' },
+  { key: '27', module: 'KPIs', action: 'KPI has been completed', daysParameter: 'No', notes: 'Alert when a KPI is completed' },
+  { key: '28', module: 'Other Alerts', action: 'DSO deadline reached', daysParameter: 'Yes', notes: 'Relative to the DSO deadline' },
+  { key: '29', module: 'Other Alerts', action: 'Charger warranty expired', daysParameter: 'Yes', notes: 'Relative to the charger warranty end date' }
 ] as const;
 
 export type NotificationCatalogItem = (typeof notificationCatalog)[number];
@@ -41,11 +43,12 @@ export const notificationModules: NotificationModule[] = [
   'Other Alerts'
 ];
 
-export const notificationActions: NotificationAction[] = notificationCatalog.map(
-  (item) => item.action
+export const notificationActions: NotificationAction[] = Array.from(
+  new Set(notificationCatalog.map((item) => item.action))
 ) as NotificationAction[];
 
 export const getNotificationCatalogItem = (
-  action: NotificationAction
+  action: NotificationAction,
+  module?: NotificationModule
 ): NotificationCatalogItem | undefined =>
-  notificationCatalog.find((item) => item.action === action);
+  notificationCatalog.find((item) => item.action === action && (!module || item.module === module));

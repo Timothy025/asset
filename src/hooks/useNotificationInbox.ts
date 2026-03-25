@@ -38,6 +38,7 @@ const notificationTitleAliases: Record<string, NotificationAction> = {
   'Checklist Moved to Working': 'Checklist moved to working',
   'Checklist Moved to Under Review': 'Checklist moved to under review',
   'Checklist Completed': 'Checklist has been completed',
+  'Comment Added': 'Comment has been added',
   'Milestone Assigned': 'Milestone has been assigned',
   'Milestone Moved to Working': 'Milestone moved to working',
   'Milestone Moved to Under Review': 'Milestone moved to under review',
@@ -435,6 +436,34 @@ const seedNotifications: NotificationInboxItem[] = [
     isStarred: false,
     tone: 'critical',
     path: '/charging-stations/12345'
+  },
+  {
+    id: '28',
+    module: 'Checklists',
+    event: 'Comment has been added',
+    title: 'Comment has been added',
+    description: 'New comment has been added to "Site survey readiness" in project "Vienna West Hub".',
+    reference: 'CHK-CMT-101',
+    area: 'Field Execution',
+    timestamp: dayjs().subtract(11, 'hour').toISOString(),
+    isRead: false,
+    isStarred: false,
+    tone: 'info',
+    path: '/work-management'
+  },
+  {
+    id: '29',
+    module: 'Milestones',
+    event: 'Comment has been added',
+    title: 'Comment has been added',
+    description: 'New comment has been added to "Grid energization" in project "Project Vienna 102".',
+    reference: 'MIL-CMT-304',
+    area: 'Project Controls',
+    timestamp: dayjs().subtract(1, 'day').add(9, 'hour').toISOString(),
+    isRead: false,
+    isStarred: true,
+    tone: 'info',
+    path: '/installation/project/102'
   }
 ];
 

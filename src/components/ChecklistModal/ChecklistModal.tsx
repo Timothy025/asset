@@ -18,10 +18,11 @@ import {
   Tooltip,
   Row,
   Col,
-  Divider
+  Divider,
+  Timeline
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan } from '@fortawesome/free-solid-svg-icons';
+import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -54,6 +55,7 @@ interface ChecklistModalProps {
   project?: ProjectDetailData;
   allTasks?: Task[];
   onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
+  openFCModalForMilestone?: (milestoneId: string) => void;
 }
 
 const ChecklistModal: React.FC<ChecklistModalProps> = ({
@@ -74,7 +76,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   onReject,
   project,
   allTasks = [],
-  onProjectUpdate
+  onProjectUpdate,
+  openFCModalForMilestone
 }) => {
   const buildTaskDateRange = (taskData: Task | null): [dayjs.Dayjs | null, dayjs.Dayjs | null] => {
     if (!taskData) {
@@ -155,6 +158,32 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, effectiveChecklist]);
 
+  const linkedMilestone = React.useMemo(() => {
+    if (!task || !project?.milestoneHistory) return null;
+    return project.milestoneHistory.find(m =>
+      m.linkedSubStageIds && m.linkedSubStageIds.includes(task.id)
+    ) || null;
+  }, [task, project?.milestoneHistory]);
+
+  const checklistFCHistory = React.useMemo(() => {
+    if (!linkedMilestone) return [];
+
+    if (linkedMilestone.fcHistory && linkedMilestone.fcHistory.length > 0) {
+      return [...linkedMilestone.fcHistory].sort((a, b) => b.version - a.version);
+    }
+
+    if (linkedMilestone.date) {
+      return [{
+        version: 1,
+        date: linkedMilestone.date,
+        changedAt: linkedMilestone.changedAt || '',
+        changedBy: linkedMilestone.changedBy || ''
+      }];
+    }
+
+    return [];
+  }, [linkedMilestone]);
+
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
   const [commentText, setCommentText] = useState('');
@@ -175,6 +204,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   } | null>(null);
   const [dateChangeModalVisible, setDateChangeModalVisible] = useState(false);
   const [localDateRange, setLocalDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null]>([null, null]);
+  const [isFCHistoryModalVisible, setIsFCHistoryModalVisible] = useState(false);
+  const [isCalendarVisible, setIsCalendarVisible] = useState(false);
+  const [tempFCDate, setTempFCDate] = useState('');
 
   useEffect(() => {
     if (!visible) {
@@ -550,6 +582,211 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     setDateChangeModalVisible(false);
     setPendingDateChange(null);
   };
+
+  const handleMilestoneDateChange = (newDate: dayjs.Dayjs | null) => {
+    if (!newDate || !project || !onProjectUpdate) return;
+
+    const dateStr = newDate.format('YYYY-MM-DD');
+    const changedAt = dayjs().format('YYYY-MM-DD');
+    const currentUserName = 'Sarah Johnson';
+
+    let updatedMilestoneHistory = [...(project.milestoneHistory || [])];
+
+    if (linkedMilestone) {
+      updatedMilestoneHistory = updatedMilestoneHistory.map(m => {
+        if (m.id !== linkedMilestone.id) return m;
+
+        const updatedMilestone = {
+          ...m,
+          date: dateStr,
+          endDate: dateStr,
+          changedAt,
+          changedBy: currentUserName,
+          isPromotedToFC: true // Force promote to FC
+        };
+
+        const existingFCHistory = m.fcHistory || [];
+        const latestEntry = existingFCHistory[existingFCHistory.length - 1];
+
+        if (!latestEntry || latestEntry.date !== dateStr) {
+          updatedMilestone.fcHistory = [
+            ...existingFCHistory,
+            {
+              version: (latestEntry?.version || 0) + 1,
+              date: dateStr,
+              changedAt,
+              changedBy: currentUserName
+            }
+          ];
+        }
+
+        return updatedMilestone;
+      });
+    } else if (task) {
+      // Create a new milestone for this task if it doesn't already have one
+      const newMilestone = {
+        id: `milestone-${Date.now()}`,
+        name: task.title,
+        condition: task.title,
+        date: dateStr,
+        endDate: dateStr,
+        changedAt,
+        changedBy: currentUserName,
+        isPromotedToFC: true,
+        linkedSubStageIds: [task.id],
+        fcHistory: [
+          {
+            version: 1,
+            date: dateStr,
+            changedAt,
+            changedBy: currentUserName
+          }
+        ]
+      };
+      updatedMilestoneHistory.push(newMilestone as any);
+    }
+
+    onProjectUpdate({ milestoneHistory: updatedMilestoneHistory });
+
+    // Also update the task's due date to match the FC date
+    if (task && onTaskUpdate) {
+      const currentStartDate = localDateRange[0];
+      const newEndDate = newDate;
+      const newRange: [dayjs.Dayjs, dayjs.Dayjs] = [
+        currentStartDate && currentStartDate.isValid() ? currentStartDate : newEndDate,
+        newEndDate
+      ];
+
+      onTaskUpdate(task.id, {
+        dateRange: newRange,
+        startDate: newRange[0].format('YYYY-MM-DD'),
+        dueDate: newRange[1].format('YYYY-MM-DD')
+      } as any);
+      setLocalDateRange(newRange);
+    }
+
+    message.success('FC date updated successfully');
+  };
+
+  const renderFCUpdateControl = () => (
+    <div style={{ position: 'relative' }}>
+      <Button
+        type="text"
+        icon={<FontAwesomeIcon icon={faPlus} />}
+        onClick={() => setIsCalendarVisible(!isCalendarVisible)}
+        style={{
+          width: '24px',
+          height: '24px',
+          padding: '0',
+          border: '1px solid #E23151',
+          borderRadius: '6px',
+          backgroundColor: '#fff2f0',
+          color: '#E23151',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#ffe7e6';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#fff2f0';
+        }}
+      />
+      {isCalendarVisible && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '100%',
+            right: 0,
+            zIndex: 1300,
+            marginTop: '4px',
+            padding: '0',
+            minWidth: '280px',
+            backgroundColor: 'white',
+            borderRadius: '8px',
+            border: '1px solid #e8e8e8',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+            overflow: 'hidden'
+          }}
+          onClick={(e) => e.stopPropagation()}
+          onMouseLeave={() => setIsCalendarVisible(false)}
+        >
+          <div style={{ padding: '0' }}>
+            <DatePicker
+              open={true}
+              showTime={false}
+              format="YYYY-MM-DD"
+              inputReadOnly={false}
+              allowClear={false}
+              suffixIcon={null}
+              showToday={true}
+              style={{
+                border: 'none',
+                backgroundColor: 'transparent',
+                width: '100%'
+              }}
+              popupStyle={{
+                border: 'none',
+                boxShadow: 'none',
+                backgroundColor: 'transparent',
+                zIndex: 1301,
+                padding: '0'
+              }}
+              panelRender={(panelNode) => (
+                <div style={{
+                  backgroundColor: 'white',
+                  borderRadius: '8px',
+                  border: '1px solid #e8e8e8',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                  overflow: 'hidden'
+                }}>
+                  {panelNode}
+                  <div style={{
+                    display: 'flex',
+                    gap: '8px',
+                    justifyContent: 'flex-end',
+                    padding: '12px',
+                    borderTop: '1px solid #f0f0f0',
+                    backgroundColor: '#fafafa'
+                  }}>
+                    <Button
+                      size="small"
+                      type="primary"
+                      disabled={!tempFCDate}
+                      onClick={() => {
+                        if (tempFCDate) {
+                          handleMilestoneDateChange(dayjs(tempFCDate));
+                          setIsCalendarVisible(false);
+                          setTempFCDate('');
+                        }
+                      }}
+                      style={{
+                        fontSize: '12px',
+                        padding: '4px 12px',
+                        height: '28px',
+                        borderRadius: '4px',
+                        backgroundColor: '#E23151',
+                        borderColor: '#E23151',
+                        color: 'white'
+                      }}
+                    >
+                      OK
+                    </Button>
+                  </div>
+                </div>
+              )}
+              onChange={(date) => {
+                if (date) {
+                  setTempFCDate(date.format('YYYY-MM-DD'));
+                }
+              }}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
 
   const handleDateChangeCancel = () => {
     setDateChangeModalVisible(false);
@@ -1164,29 +1401,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               {/* Milestone icon in front of checklist name */}
               {(() => {
-                if (!task || !project?.milestoneHistory) return null;
-
-                // Find the first milestone linked to this task
-                let linkedMilestone: { id: string; name: string; index: number } | null = null;
-                for (let index = 0; index < project.milestoneHistory.length; index++) {
-                  const milestone = project.milestoneHistory[index];
-                  if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(task.id)) {
-                    const milestoneName = milestone.name || milestone.condition || '';
-                    // Remove number prefix (e.g., "1. ", "1 ", "1.", "1. Milestone Name" -> "Milestone Name")
-                    const nameWithoutNumber = milestoneName.replace(/^\d+[.\s]*\s*/, '').trim();
-                    linkedMilestone = {
-                      id: milestone.id,
-                      name: nameWithoutNumber,
-                      index: index + 1
-                    };
-                    break;
-                  }
-                }
-
                 if (!linkedMilestone) return null;
 
+                const milestoneName = linkedMilestone.name || (linkedMilestone as any).condition || '';
+                const nameWithoutNumber = milestoneName.replace(/^\d+[.\s]*\s*/, '').trim();
+
                 return (
-                  <Tooltip title={linkedMilestone.name}>
+                  <Tooltip title={nameWithoutNumber}>
                     <FontAwesomeIcon
                       icon={faFlag}
                       style={{
@@ -1273,6 +1494,46 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               </Space>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: '16px' }}>
+              {!readOnly && !isCompletedState && (
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  marginRight: '8px'
+                }}>
+                  <Button
+                    size="small"
+                    onClick={() => setIsFCHistoryModalVisible(true)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      backgroundColor: '#f6f8fa',
+                      border: '1px solid #d9d9d9',
+                      color: '#172b4d',
+                      borderRadius: '4px',
+                      height: '24px',
+                      padding: '0 8px',
+                      boxShadow: 'none'
+                    }}
+                  >
+                    <span style={{ fontWeight: '600', fontSize: '11px', color: '#172b4d' }}>FC</span>
+                    <FontAwesomeIcon
+                      icon={faCircleInfo}
+                      style={{
+                        fontSize: '11px',
+                        color: '#6b778c',
+                        cursor: 'help'
+                      }}
+                    />
+                  </Button>
+                  {linkedMilestone && linkedMilestone.date && (
+                    <Text style={{ fontSize: '12px', color: '#1890ff', fontWeight: '500' }}>
+                      {dayjs(linkedMilestone.date).format('D MMM YYYY')}
+                    </Text>
+                  )}
+                </div>
+              )}
               {!readOnly && !isCompletedState && (
                 <Space size="small">
                   {task && (onMarkNotApplicable || onMarkApplicable) && (
@@ -2316,6 +2577,105 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             </div>
           </Col>
         </Row>
+      </Modal>
+
+      {/* Checklist FC Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <FontAwesomeIcon icon={faClock} style={{ color: '#1890ff' }} />
+            <span>Forecast (FC)</span>
+          </div>
+        }
+        open={isFCHistoryModalVisible}
+        onCancel={() => {
+          setIsFCHistoryModalVisible(false);
+          setIsCalendarVisible(false);
+          setTempFCDate('');
+        }}
+        footer={null}
+        width={520}
+        style={{ top: 20 }}
+        zIndex={1200}
+      >
+        <div style={{ padding: '8px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              marginBottom: '12px',
+              marginTop: '8px'
+            }}
+          >
+            <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+              {task?.title || 'Checklist FC'}
+            </Text>
+          </div>
+
+          <div style={{ maxHeight: '240px', overflowY: 'auto', marginTop: '4px' }}>
+            {checklistFCHistory.length > 0 ? (
+              <Timeline
+                style={{ margin: 0 }}
+                items={checklistFCHistory.map((history, index) => ({
+                  color: index === 0 ? '#1890ff' : '#d9d9d9',
+                  children: (
+                    <div style={{ padding: '4px 0px', marginTop: index === 0 ? '12px' : '0px' }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '4px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                            FC {history.version}
+                          </Text>
+                          {index === 0 && (
+                            <Tag
+                              style={{
+                                fontSize: '10px',
+                                padding: '2px 8px',
+                                height: '20px',
+                                lineHeight: '16px',
+                                backgroundColor: '#E23151',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '12px',
+                                fontWeight: '600'
+                              }}
+                            >
+                              CURRENT
+                            </Tag>
+                          )}
+                          <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                            {history.date ? dayjs(history.date).format('D MMM YYYY') : 'No FC date added'}
+                          </Text>
+                        </div>
+                        {index === 0 && renderFCUpdateControl()}
+                      </div>
+                      <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
+                        {history.changedAt
+                          ? `Changed by ${history.changedBy || 'Sarah Johnson'} on ${dayjs(history.changedAt).format('D MMM YYYY')}`
+                          : 'No FC updates yet'}
+                      </Text>
+                    </div>
+                  )
+                }))}
+              />
+            ) : (
+              <div style={{ padding: '24px 0' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
+                  <div>
+                    <Text strong style={{ fontSize: '12px', color: '#172b4d', display: 'block' }}>
+                      No FC timeline available for this checklist.
+                    </Text>
+                    <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
+                      Add an FC date to start tracking changes here.
+                    </Text>
+                  </div>
+                  {renderFCUpdateControl()}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </Modal>
     </>
   );
