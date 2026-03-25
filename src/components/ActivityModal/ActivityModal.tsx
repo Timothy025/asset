@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faUser, faClock, faCircleCheck, faBell, faHistory, faSquareCheck, faComment, faEdit, faFileLines, faChevronDown, faCircleXmark, faEllipsisVertical, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs';
 import ChecklistModal from '../ChecklistModal/ChecklistModal'
-import { Task, ProjectStage } from '../../pages/ProjectDetail/ProjectDetail'
+import { Task, ProjectStage, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail'
 import AttachmentGallery from '../AttachmentGallery'
 
 const { Text } = Typography
@@ -42,6 +42,9 @@ interface ActivityModalProps {
   tasks?: Task[]
   onTaskUpdate?: (taskId: string, updates: Partial<Task>) => void
   onTaskMove?: (taskId: string, newStage: string) => void
+  project?: ProjectDetailData
+  onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void
+  openFCModalForMilestone?: (milestoneId: string) => void
 }
 
 const ActivityModal: React.FC<ActivityModalProps> = ({
@@ -51,7 +54,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   notificationCount,
   tasks = [],
   onTaskUpdate,
-  onTaskMove
+  onTaskMove,
+  project,
+  onProjectUpdate,
+  openFCModalForMilestone
 }) => {
   const [activeTab, setActiveTab] = useState('approvals')
   const [showMilestoneOnly, setShowMilestoneOnly] = useState<boolean>(false) // Toggle for showing only milestones
@@ -2277,6 +2283,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         isCompletedState={true}
         onApprove={(taskId) => handleApproval(taskId, 'approve')}
         onReject={(taskId) => handleApproval(taskId, 'reject')}
+        project={project}
+        onProjectUpdate={onProjectUpdate}
+        allTasks={tasks}
+        openFCModalForMilestone={openFCModalForMilestone}
       />
     )}
   </>

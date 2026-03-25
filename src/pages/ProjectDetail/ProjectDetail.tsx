@@ -1330,6 +1330,12 @@ const ProjectDetail: React.FC = () => {
     setIsFCModalVisible(true);
   };
 
+  const openFCModalForMilestone = (milestoneId: string) => {
+    loadMasterDataMilestoneTemplates();
+    setSelectedFCFilterKey(`milestone:${milestoneId}`);
+    setIsFCModalVisible(true);
+  };
+
   const handleMilestoneClick = () => {
     setIsMilestoneModalVisible(true);
   };
@@ -1847,7 +1853,14 @@ const ProjectDetail: React.FC = () => {
     [project.fcHistory]
   );
 
-  const getMilestoneFCLabel = (entry: MilestoneFCEntry) => {
+  const getMilestoneFCLabel = (entry: MilestoneFCEntry, allTasks?: Task[]) => {
+    // Priority 1: Linked Checklist (Task) title from project context
+    if (allTasks && entry.linkedSubStageIds && entry.linkedSubStageIds.length > 0) {
+      const task = allTasks.find(t => t.id === entry.linkedSubStageIds?.[0]);
+      if (task) return task.title;
+    }
+
+    // Priority 2: Template-defined name/condition
     const milestoneName = (entry.templateMilestoneName || entry.name || '').trim();
     const milestoneCondition = (entry.templateMilestoneDescription || entry.condition || '').trim();
     const hasGenericName = /^milestone\s+\d+$/i.test(milestoneName);
@@ -1873,56 +1886,64 @@ const ProjectDetail: React.FC = () => {
         }))
     );
 
-    if (promotedMasterDataMilestones.length > 0) {
-      return promotedMasterDataMilestones.map((templateMilestone) => {
+    const masterDataEntries = promotedMasterDataMilestones.map((templateMilestone) => {
+      const matchedProjectMilestone = milestoneEntries.find(entry => {
         const templateTexts = [templateMilestone.name, templateMilestone.description]
           .map(normalizeMilestoneText)
           .filter(Boolean);
+        const projectTexts = [entry.name, entry.condition]
+          .map(normalizeMilestoneText)
+          .filter(Boolean);
+        return templateTexts.some(text => projectTexts.includes(text));
+      });
 
-        const matchedProjectMilestone = milestoneEntries.find(entry => {
-          const projectTexts = [entry.name, entry.condition]
-            .map(normalizeMilestoneText)
-            .filter(Boolean);
-
-          return templateTexts.some(text => projectTexts.includes(text));
-        });
-
-        if (matchedProjectMilestone) {
-          return {
-            ...matchedProjectMilestone,
-            isPromotedToFC: true,
-            linkedProjectMilestoneId: matchedProjectMilestone.id,
-            templateMilestoneName: templateMilestone.name,
-            templateMilestoneDescription: templateMilestone.description
-          };
-        }
-
+      if (matchedProjectMilestone) {
         return {
-          id: `master-data-${templateMilestone.id}`,
-          name: templateMilestone.name,
-          condition: templateMilestone.description || templateMilestone.name,
-          date: '',
-          changedAt: '',
-          changedBy: '',
+          ...matchedProjectMilestone,
           isPromotedToFC: true,
-          linkedProjectMilestoneId: undefined,
+          linkedProjectMilestoneId: matchedProjectMilestone.id,
           templateMilestoneName: templateMilestone.name,
           templateMilestoneDescription: templateMilestone.description
         };
-      }).sort((a, b) => {
-        const dateA = a.date ? dayjs(a.date).valueOf() : 0;
-        const dateB = b.date ? dayjs(b.date).valueOf() : 0;
-        return dateB - dateA;
-      });
-    }
+      }
 
-    const explicitlyPromotedEntries = milestoneEntries.filter(entry => entry.isPromotedToFC);
-    const fcEntries = explicitlyPromotedEntries.length > 0 ? explicitlyPromotedEntries : milestoneEntries;
+      return {
+        id: `master-data-${templateMilestone.id}`,
+        name: templateMilestone.name,
+        condition: templateMilestone.description || templateMilestone.name,
+        date: '',
+        changedAt: '',
+        changedBy: '',
+        isPromotedToFC: true,
+        linkedProjectMilestoneId: undefined,
+        templateMilestoneName: templateMilestone.name,
+        templateMilestoneDescription: templateMilestone.description
+      };
+    });
 
-    return [...fcEntries].map(entry => ({
-      ...entry,
-      linkedProjectMilestoneId: entry.id
-    })).sort((a, b) => {
+    const explicitlyPromotedEntries = milestoneEntries.filter(entry =>
+      entry.isPromotedToFC || (entry.linkedSubStageIds && entry.linkedSubStageIds.length > 0)
+    );
+
+    // Merge them and remove duplicates based on linkedProjectMilestoneId or id
+    const resultEntries = [...masterDataEntries];
+    explicitlyPromotedEntries.forEach(entry => {
+      const alreadyIncluded = resultEntries.some(res =>
+        (res.linkedProjectMilestoneId && res.linkedProjectMilestoneId === entry.id) ||
+        res.id === entry.id
+      );
+      if (!alreadyIncluded) {
+        resultEntries.push({
+          ...entry,
+          isPromotedToFC: true,
+          linkedProjectMilestoneId: entry.id,
+          templateMilestoneName: entry.name || '',
+          templateMilestoneDescription: (entry as any).condition || ''
+        });
+      }
+    });
+
+    return resultEntries.sort((a, b) => {
       const dateA = a.date ? dayjs(a.date).valueOf() : 0;
       const dateB = b.date ? dayjs(b.date).valueOf() : 0;
       return dateB - dateA;
@@ -1934,10 +1955,10 @@ const ProjectDetail: React.FC = () => {
       { value: PROJECT_END_DATE_FC_FILTER, label: 'Project End Date FC' },
       ...promotedMilestoneFCEntries.map(entry => ({
         value: `milestone:${entry.id}`,
-        label: getMilestoneFCLabel(entry)
+        label: getMilestoneFCLabel(entry, tasks)
       }))
     ],
-    [promotedMilestoneFCEntries, getMilestoneFCLabel]
+    [promotedMilestoneFCEntries, getMilestoneFCLabel, tasks]
   );
 
   const selectedMilestoneFCEntry = useMemo(
@@ -3373,11 +3394,26 @@ const ProjectDetail: React.FC = () => {
               getStageColor={getStageColor}
               getPriorityColor={getPriorityColor}
               onTaskUpdate={handleTaskUpdate}
-              onProjectUpdate={(updates: Partial<ProjectDetailData>) => setProject(prev => prev ? { ...prev, ...updates } : prev)}
               onTaskMove={handleTaskMove}
-              expandAll={expandAll}
               project={project}
-              onTaskAdd={handleKanbanTaskAdd}
+              onProjectUpdate={(updates) => setProject(prev => ({ ...prev, ...updates }))}
+              openFCModalForMilestone={openFCModalForMilestone}
+              onTaskAdd={(stage, task) => {
+                const now = new Date().toISOString();
+                const newTask: Task = {
+                  id: `task-${Date.now()}`,
+                  title: task.title || '',
+                  description: task.description || '',
+                  assignee: task.assignee || '',
+                  stage: stage,
+                  priority: task.priority || 'medium',
+                  completed: false,
+                  dueDate: task.dueDate || now,
+                  createdAt: now,
+                  updatedAt: now
+                };
+                setTasks(prev => [...prev, newTask]);
+              }}
             />
           </TabPane>
           <TabPane tab="Timeline" key="gantt">
@@ -5383,7 +5419,7 @@ const ProjectDetail: React.FC = () => {
             }}
           >
             <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
-              View timeline by FC type
+              {selectedMilestoneFCEntry ? getMilestoneFCLabel(selectedMilestoneFCEntry, tasks) : 'View timeline by FC type'}
             </Text>
             <Select
               value={selectedFCFilterKey}
@@ -7448,6 +7484,11 @@ const ProjectDetail: React.FC = () => {
         visible={isActivityModalVisible}
         onClose={() => setIsActivityModalVisible(false)}
         notificationCount={3}
+        tasks={tasks}
+        onTaskUpdate={handleTaskUpdate}
+        project={project}
+        onProjectUpdate={(updates) => setProject(prev => ({ ...prev, ...updates }))}
+        openFCModalForMilestone={openFCModalForMilestone}
       />
 
       {/* Map Modal with Google Street View */}

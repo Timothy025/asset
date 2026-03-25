@@ -680,6 +680,7 @@ interface KanbanViewProps {
   project?: ProjectDetailData;
   onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
   onTaskAdd?: (stage: ProjectStage, task: Partial<Task>) => void;
+  openFCModalForMilestone?: (milestoneId: string) => void;
 }
 
 interface KanbanTaskCardProps {
@@ -1191,7 +1192,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   onTaskMove,
   expandAll,
   project,
-  onTaskAdd
+  onTaskAdd,
+  openFCModalForMilestone
 }) => {
   const [kanbanChecklists, setKanbanChecklists] = useState<Checklist[]>(() => mockKanbanChecklists);
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
@@ -2166,6 +2168,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         project={project}
         allTasks={tasks}
         onProjectUpdate={onProjectUpdate}
+        openFCModalForMilestone={openFCModalForMilestone}
       />
 
       <AttachmentModal
