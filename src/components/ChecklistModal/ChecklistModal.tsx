@@ -249,6 +249,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   // Available assignees list from mock data
   const availableAssignees = [
+    'Andrea Meuschke',
     'Sarah Johnson',
     'Mike Chen',
     'Alex Rodriguez',
@@ -588,7 +589,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
     const dateStr = newDate.format('YYYY-MM-DD');
     const changedAt = dayjs().format('YYYY-MM-DD');
-    const currentUserName = 'Sarah Johnson';
+    const storedEmail = localStorage.getItem('userEmail');
+    const currentUserName = storedEmail === 'prototype@steam-a.com' ? 'Andrea Meuschke' : 'Sarah Johnson';
 
     let updatedMilestoneHistory = [...(project.milestoneHistory || [])];
 
@@ -2652,7 +2654,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       </div>
                       <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
                         {history.changedAt
-                          ? `Changed by ${history.changedBy || 'Sarah Johnson'} on ${dayjs(history.changedAt).format('D MMM YYYY')}`
+                          ? `Changed by ${history.changedBy || 'Andrea Meuschke'} on ${dayjs(history.changedAt).format('D MMM YYYY')}`
                           : 'No FC updates yet'}
                       </Text>
                     </div>
