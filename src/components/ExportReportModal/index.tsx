@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, DatePicker, Button, Typography, message, Tabs } from 'antd';
+import { Modal, DatePicker, Button, Typography, message, Segmented, ConfigProvider } from 'antd';
 
 const { RangePicker } = DatePicker;
 const { Text } = Typography;
@@ -11,25 +11,32 @@ interface ExportReportModalProps {
 
 const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose }) => {
     const [dateRange, setDateRange] = useState<any>(null);
+    const [activeTab, setActiveTab] = useState<string>('resource-wise-progress');
 
     const handleExport = (type: string) => {
-        if (!dateRange) {
+        if (type !== 'Project Summary' && !dateRange) {
             message.warning('Please select a date range first');
             return;
         }
-        message.success(`Exporting ${type} report for selected date range...`);
+        
+        const messageText = type === 'Project Summary' 
+            ? `Exporting ${type} report...`
+            : `Exporting ${type} report for selected date range...`;
+            
+        message.success(messageText);
         onClose();
         resetFields();
     };
 
     const resetFields = () => {
         setDateRange(null);
+        setActiveTab('resource-wise-progress');
     };
 
     const items = [
         {
-            key: 'assignee',
-            label: 'Assignee Report',
+            key: 'resource-wise-progress',
+            label: 'Resource-wise Progress Report',
             children: (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '12px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -46,9 +53,8 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
                         </Button>
                         <Button 
                             type="primary" 
-                            onClick={() => handleExport('assignee')}
+                            onClick={() => handleExport('Resource-wise Progress')}
                             disabled={!dateRange}
-                            style={{ backgroundColor: '#E23151', borderColor: '#E23151', color: 'white' }}
                         >
                             Export
                         </Button>
@@ -57,27 +63,17 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
             ),
         },
         {
-            key: 'whole',
-            label: 'Whole Report',
+            key: 'project-summary',
+            label: 'Project Summary Report',
             children: (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '12px' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <Text strong style={{ fontSize: '12px' }}>Date Range</Text>
-                        <RangePicker 
-                            style={{ width: '100%' }} 
-                            value={dateRange}
-                            onChange={(dates) => setDateRange(dates)}
-                        />
-                    </div>
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
                         <Button onClick={() => { onClose(); resetFields(); }}>
                             Cancel
                         </Button>
                         <Button 
                             type="primary" 
-                            onClick={() => handleExport('whole')}
-                            disabled={!dateRange}
-                            style={{ backgroundColor: '#E23151', borderColor: '#E23151', color: 'white' }}
+                            onClick={() => handleExport('Project Summary')}
                         >
                             Export
                         </Button>
@@ -93,10 +89,42 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
             open={visible}
             onCancel={() => { onClose(); resetFields(); }}
             footer={null}
-            width={400}
+            width={650}
             centered
         >
-            <Tabs defaultActiveKey="assignee" items={items} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <ConfigProvider
+                    theme={{
+                        token: {
+                            colorPrimary: '#E23151',
+                            borderRadius: 6,
+                        },
+                        components: {
+                            Segmented: {
+                                itemSelectedColor: '#E23151',
+                                itemHoverColor: '#E23151',
+                                itemColor: 'rgba(0, 0, 0, 0.45)',
+                                itemActiveBg: '#fff1f0',
+                                itemSelectedBg: '#fff1f0',
+                                trackBg: '#f5f5f5',
+                            },
+                        },
+                    }}
+                >
+                    <Segmented
+                        block
+                        value={activeTab}
+                        onChange={(value) => setActiveTab(value as string)}
+                        options={[
+                            { label: 'Resource-wise Progress Report', value: 'resource-wise-progress' },
+                            { label: 'Project Summary Report', value: 'project-summary' }
+                        ]}
+                        style={{ marginBottom: '16px' }}
+                    />
+                </ConfigProvider>
+                
+                {items.find(item => item.key === activeTab)?.children}
+            </div>
         </Modal>
     );
 };
