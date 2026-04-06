@@ -29,7 +29,7 @@ import {
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip, faUpload, faPhone, faEnvelope } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip, faUpload, faPhone, faEnvelope, faChargingStation } from '@fortawesome/free-solid-svg-icons';
 import { ClockCircleOutlined, FlagFilled, PlusOutlined, MenuOutlined, InboxOutlined, PlayCircleOutlined, ArrowUpOutlined, ReloadOutlined, DownOutlined, UploadOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
@@ -2637,7 +2637,7 @@ const ProjectDetail: React.FC = () => {
                 <Tooltip title="Station Details">
                   <Button
                     type="text"
-                    icon={<FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '16px' }} />}
+                    icon={<FontAwesomeIcon icon={faChargingStation} style={{ fontSize: '16px' }} />}
                     onClick={() => setIsMapModalVisible(true)}
                     style={{
                       width: '40px',
@@ -7528,7 +7528,10 @@ const ProjectDetail: React.FC = () => {
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {/* Modal header styling to match requested UI look */}
               <div style={{ padding: '16px 20px', borderBottom: '1px solid #f0f0f0' }}>
-                <Text strong style={{ fontSize: '18px' }}>Station Details</Text>
+                <Space size={8} align="center">
+                  <FontAwesomeIcon icon={faChargingStation} style={{ fontSize: '18px', color: '#666' }} />
+                  <Text strong style={{ fontSize: '18px' }}>Station Details</Text>
+                </Space>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'stretch' }}>

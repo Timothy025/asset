@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
+import ExportReportModal from '../../components/ExportReportModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
 import { Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, message } from 'antd';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faCaretUp, faCaretDown, faColumns, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faPlus, faCheck, faClock, faFolderPlus, faFileExport, faCircleInfo, faCaretUp, faCaretDown, faColumns, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { FilterFilled, RightOutlined } from '@ant-design/icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
@@ -1430,6 +1431,7 @@ const Installation: React.FC = () => {
     };
     const [checkCount, setCheckCount] = useState(5);
     const [approvalModalVisible, setApprovalModalVisible] = useState(false);
+    const [exportModalVisible, setExportModalVisible] = useState(false);
     const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorage<string[]>(
         'installation-visible-columns',
         DEFAULT_VISIBLE_COLUMN_KEYS
@@ -2513,6 +2515,10 @@ const Installation: React.FC = () => {
                 visible={approvalModalVisible}
                 onClose={() => setApprovalModalVisible(false)}
             />
+            <ExportReportModal
+                visible={exportModalVisible}
+                onClose={() => setExportModalVisible(false)}
+            />
             <div className="installation-page">
                 <div className="page-header">
                     <Breadcrumb style={{ color: '#666666' }}>
@@ -2564,6 +2570,27 @@ const Installation: React.FC = () => {
                                     size="small"
                                 />
                             </Space>
+
+                            <Tooltip title="Export Report">
+                                <Button
+                                    size="large"
+                                    icon={<FontAwesomeIcon icon={faFileExport} style={{ color: '#E23151' }} />}
+                                    style={{
+                                        background: 'transparent',
+                                        border: '1.5px solid #E23151',
+                                        color: '#E23151',
+                                        height: 40,
+                                        borderRadius: 6,
+                                        fontWeight: 600,
+                                        fontSize: 14,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        padding: '0 12px'
+                                    }}
+                                    onClick={() => setExportModalVisible(true)}
+                                />
+                            </Tooltip>
 
                             <Badge count={checkCount} size="small" offset={[-4, 4]}>
                                 <Button

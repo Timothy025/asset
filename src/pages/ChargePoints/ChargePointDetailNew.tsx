@@ -1822,8 +1822,6 @@ function ChargePointDetailNew() {
         // Check if unassigned
         const unassigned = checkIfUnassigned();
 
-        // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 1000));
 
         // Load address
         if (chargePointData.location.coordinates) {
@@ -1869,14 +1867,6 @@ function ChargePointDetailNew() {
     );
   }
 
-  // Show loading state
-  if (isLoading) {
-    return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '50vh' }}>
-        <Spin tip="Loading serial number..." size="large" />
-      </div>
-    );
-  }
 
   // Table columns for sessions history
   const sessionsColumns = [
