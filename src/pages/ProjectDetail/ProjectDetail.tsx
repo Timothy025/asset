@@ -34,7 +34,7 @@ import { ClockCircleOutlined, FlagFilled, PlusOutlined, MenuOutlined, InboxOutli
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { colors, spacing, typography } from '../../styles/theme';
+import { colors, spacing, typography, primaryButtonStyle, secondaryButtonStyle } from '../../styles/theme';
 import KanbanView from './views/KanbanView';
 import ListView from './views/ListView';
 import GanttView from './views/GanttView';
@@ -3338,9 +3338,9 @@ const ProjectDetail: React.FC = () => {
       <div style={{
         marginTop: '0px',
         marginBottom: activeTab === 'kanban' ? '0px' : '0px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center'
+        display: 'block',
+        width: '100%',
+        minWidth: 0
       }}>
         <Tabs
           activeKey={activeTab}
@@ -3357,30 +3357,18 @@ const ProjectDetail: React.FC = () => {
           tabBarExtraContent={activeTab === 'gantt' ? (
             <div style={{ display: 'flex', gap: '8px' }}>
               <Button
+                type="text"
                 size="small"
-                onClick={() => setGanttExpandAll(true)}
+                onClick={() => setGanttExpandAll(!ganttExpandAll)}
                 style={{
-                  backgroundColor: ganttExpandAll ? '#E23151' : 'transparent',
-                  color: ganttExpandAll ? 'white' : '#666',
-                  borderColor: ganttExpandAll ? '#E23151' : '#d9d9d9',
-                  fontSize: '11px',
-                  fontWeight: 500
+                  color: '#E23151',
+                  textDecoration: 'underline',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  padding: '0 4px'
                 }}
               >
-                Expand All
-              </Button>
-              <Button
-                size="small"
-                onClick={() => setGanttExpandAll(false)}
-                style={{
-                  backgroundColor: !ganttExpandAll ? '#E23151' : 'transparent',
-                  color: !ganttExpandAll ? 'white' : '#666',
-                  borderColor: !ganttExpandAll ? '#E23151' : '#d9d9d9',
-                  fontSize: '11px',
-                  fontWeight: 500
-                }}
-              >
-                Collapse All
+                {ganttExpandAll ? 'Collapse All' : 'Expand All'}
               </Button>
             </div>
           ) : null}

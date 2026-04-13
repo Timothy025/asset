@@ -251,6 +251,16 @@
   border-bottom: 1px solid #f0f0f0;
   background: #ffffff;
   height: 48px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.gantt-page-wrapper {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .gantt-toolbar-left {

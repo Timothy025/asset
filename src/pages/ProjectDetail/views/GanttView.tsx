@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Typography, Select, Input, Space } from 'antd';
+import { Typography, Select, Input, Space, Segmented, ConfigProvider } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
@@ -91,6 +91,7 @@ const GanttView: React.FC<GanttViewProps> = ({
   isAllExpanded = true
 }) => {
   const [searchText, setSearchText] = useState('');
+  const [viewScale, setViewScale] = useState<'day' | 'week' | 'month'>('day');
   const [dependencyModalVisible, setDependencyModalVisible] = useState(false);
   const [selectedTaskForDependency, setSelectedTaskForDependency] = useState<any>(null);
 
@@ -341,7 +342,13 @@ const GanttView: React.FC<GanttViewProps> = ({
 
   const { ganttTasks, ganttLinks, ganttBaselines } = projectData;
   const config = useMemo(() => ({
-    scales: [
+    scales: viewScale === 'month' ? [
+      { unit: 'year' as const, step: 1, format: 'YYYY' },
+      { unit: 'month' as const, step: 1, format: 'MMM' }
+    ] : viewScale === 'week' ? [
+      { unit: 'month' as const, step: 1, format: 'MMM YYYY' },
+      { unit: 'week' as const, step: 1, format: 'D MMM' }
+    ] : [
       { unit: 'month' as const, step: 1, format: 'MMM YYYY' },
       { unit: 'day' as const, step: 1, format: 'D' }
     ],
@@ -441,12 +448,12 @@ const GanttView: React.FC<GanttViewProps> = ({
     projectStartLineColor: '#F5222D',
     projectStartLineStyle: 'dashed' as const,
     baselines: true
-  }), [ganttTasks, project, isEditable]);
+  }), [ganttTasks, project, isEditable, viewScale]);
 
   return (
-    <div className="gantt-page-wrapper">
+      <div className="gantt-page-wrapper">
       {/* Target Toolbar */}
-      <div className="gantt-toolbar-target">
+      <div className="gantt-toolbar-target" style={{ marginBottom: 16 }}>
         <div className="gantt-toolbar-left">
           <Input
             prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
@@ -456,6 +463,28 @@ const GanttView: React.FC<GanttViewProps> = ({
             onChange={e => setSearchText(e.target.value)}
             className="gantt-search-input"
           />
+        </div>
+        <div className="gantt-toolbar-right" style={{ marginRight: 16 }}>
+          <ConfigProvider
+            theme={{
+              token: {
+                colorPrimary: '#E23151',
+              },
+              components: {
+                Segmented: {
+                  itemSelectedColor: '#E23151',
+                  itemSelectedBg: '#fff1f0',
+                  trackBg: '#f5f5f5',
+                },
+              },
+            }}
+          >
+            <Segmented
+              options={['Day', 'Week', 'Month']}
+              value={viewScale === 'day' ? 'Day' : viewScale === 'week' ? 'Week' : 'Month'}
+              onChange={value => setViewScale(value.toString().toLowerCase() as any)}
+            />
+          </ConfigProvider>
         </div>
       </div>
 
