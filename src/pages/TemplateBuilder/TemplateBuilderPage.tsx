@@ -2724,8 +2724,9 @@ const TemplateBuilderPage: React.FC = () => {
     const irisTasks: any[] = []
 
     // Fixed 8-week project window for templates
+    // Baseline date for relative offsets
     const baseDate = dayjs().startOf('week')
-    const projectStart = baseDate.subtract(3, 'day').toDate()
+    const projectStart = baseDate.toDate()
     const projectEnd = baseDate.add(8, 'week').toDate()
 
     stages.forEach((stage, stageIndex) => {
@@ -2788,19 +2789,9 @@ const TemplateBuilderPage: React.FC = () => {
 
     // 2. Gantt Configuration
     const config = {
-      scales: [
-        {
-          unit: 'week' as any,
-          step: 1,
-          format: ((date: Date) => {
-            const start = dayjs(baseDate)
-            const current = dayjs(date)
-            const diff = Math.floor(current.diff(start, 'week')) + 1
-            return diff > 0 && diff <= 8 ? `Week ${diff}` : ''
-          }) as any
-        },
-        { unit: 'day' as any, step: 1, format: 'D' }
-      ] as any,
+      relativeDayNumbering: true,
+      showMonthHeading: false,
+      showRangeHeading: false,
       columns: [
         {
           name: 'w_id',
@@ -2859,11 +2850,13 @@ const TemplateBuilderPage: React.FC = () => {
         },
         {
           name: 'start_date',
-          label: 'Start',
-          width: 120,
+          label: 'Start (Day)',
+          width: 100,
           align: 'center' as const,
           template: (task: any): string => {
-            return dayjs(task.start).format('D MMM YYYY');
+            if (task.type === 'project') return '';
+            const diff = dayjs(task.start).diff(baseDate, 'day') + 1;
+            return `Day ${diff}`;
           }
         }
       ],
@@ -2872,10 +2865,13 @@ const TemplateBuilderPage: React.FC = () => {
       end: projectEnd,
       rowHeight: 46,
       taskHeight: 24,
-      scaleHeight: 50,
+      scaleHeight: 30,
       gridWidth: 610 as any,
       showVerticalBorders: true,
       showHorizontalBorders: true,
+      showTodayLine: false,
+      showProjectStartLine: false,
+      baselines: true,
       onTaskUpdate: (updatedTask: any) => {
         const { id, start, duration } = updatedTask;
         if (!id.startsWith('sub-')) return;
@@ -2975,7 +2971,7 @@ const TemplateBuilderPage: React.FC = () => {
     };
 
     return (
-      <div className="template-gantt-container" style={{ height: '600px', width: '100%', background: '#fff' }}>
+      <div className="template-gantt-container" style={{ height: '600px', width: '100%', maxWidth: '100%', overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}>
         <style>
           {`
             /* Hide the default "Iris Gantt" header */
@@ -2989,24 +2985,31 @@ const TemplateBuilderPage: React.FC = () => {
             .template-gantt-container .wx-grid-header {
                display: block !important;
             }
+            .template-gantt-container .gantt-timeline-scale-month,
+            .template-gantt-container .gantt-timeline-scale-range {
+               display: none !important;
+            }
           `}
         </style>
-        <div style={{ paddingBottom: '16px', display: 'flex', justifyContent: 'flex-end', gap: '12px', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 16, height: 8, backgroundColor: '#BFBFBF', borderRadius: 2 }} />
-            <Typography.Text style={{ fontSize: '12px' }}>Baseline (Days)</Typography.Text>
+        <div style={{ flex: 1, border: '1px solid #f0f0f0', borderRadius: '8px', overflow: 'auto', minWidth: 0 }}>
+          <div style={{ minWidth: '100%', height: '100%' }}>
+            <Gantt
+              tasks={irisTasks}
+              links={irisLinks}
+              config={config as any}
+              // Direct props for 1.5.6+
+              // @ts-ignore
+              showMonthHeading={false}
+              // @ts-ignore
+              showRangeHeading={false}
+              // @ts-ignore
+              relativeDayNumbering={true}
+              // @ts-ignore
+              onLinkCreate={handleLinkCreate}
+              // @ts-ignore
+              onLinkDelete={handleLinkDelete}
+            />
           </div>
-        </div>
-        <div style={{ flex: 1, border: '1px solid #f0f0f0', borderRadius: '8px', overflow: 'hidden' }}>
-          <Gantt
-            tasks={irisTasks}
-            links={irisLinks}
-            config={config as any}
-            // @ts-ignore
-            onLinkCreate={handleLinkCreate}
-            // @ts-ignore
-            onLinkDelete={handleLinkDelete}
-          />
         </div>
       </div>
     )
@@ -3113,12 +3116,12 @@ const TemplateBuilderPage: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0', marginTop: '-4px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0', marginTop: '-4px', width: '100%', minWidth: 0 }}>
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
           size="small"
-          style={{ margin: 0, flex: 1 }}
+          style={{ margin: 0, flex: 1, minWidth: 0, width: '100%' }}
         >
           <TabPane tab="Template" key="template">
             <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0' }}>

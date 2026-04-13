@@ -38,11 +38,7 @@ interface HeaderProps {
   userRole?: string;
 }
 
-interface NotificationGroup {
-  key: string;
-  module: NotificationInboxItem['module'];
-  items: NotificationInboxItem[];
-}
+
 
 const formatPopoverTime = (timestamp: string): string => {
   const notificationDate = dayjs(timestamp);
@@ -127,26 +123,7 @@ const Header: React.FC<HeaderProps> = ({
     [notifications]
   );
 
-  const groupedNotifications = useMemo(() => {
-    const groups = new Map<string, NotificationGroup>();
 
-    visibleNotifications.forEach((notification) => {
-      const groupKey = notification.module;
-      const existingGroup = groups.get(groupKey);
-
-      if (existingGroup) {
-        existingGroup.items.push(notification);
-      } else {
-        groups.set(groupKey, {
-          key: groupKey,
-          module: notification.module,
-          items: [notification]
-        });
-      }
-    });
-
-    return Array.from(groups.values());
-  }, [visibleNotifications]);
 
   const handleSearch = (value: string) => {
     setSearchValue(value);
@@ -170,66 +147,54 @@ const Header: React.FC<HeaderProps> = ({
         </div>
       ) : (
         <div className="header-notifications-list">
-          {groupedNotifications.map((group) => {
-            return (
-              <section key={group.key} className="header-notification-group">
-                <div className="header-notification-group-header">
-                  <Text className="header-notification-group-title">{group.module}</Text>
-                </div>
+          {visibleNotifications.map((notification) => (
+            <article
+              key={notification.id}
+              className={`header-notification-item ${notification.isRead ? 'is-read' : 'is-unread'}`}
+              onClick={() => handleNotificationOpen(notification)}
+            >
+              <div className="header-notification-main">
+                <Text className="header-notification-title">
+                  {notification.title}
+                </Text>
+                <Text className="header-notification-time">
+                  {formatPopoverTime(notification.timestamp)}
+                </Text>
+              </div>
 
-                <div className="header-notification-group-list">
-                  {group.items.map((notification) => (
-                    <article
-                      key={notification.id}
-                      className={`header-notification-item ${notification.isRead ? 'is-read' : 'is-unread'}`}
-                      onClick={() => handleNotificationOpen(notification)}
-                    >
-                      <div className="header-notification-main">
-                        <Text className="header-notification-title">
-                          {notification.title}
-                        </Text>
-                        <Text className="header-notification-time">
-                          {formatPopoverTime(notification.timestamp)}
-                        </Text>
-                      </div>
-
-                      <div className="header-notification-actions">
-                        <Tooltip title={notification.isStarred ? 'Remove star' : 'Star notification'}>
-                          <Button
-                            type="text"
-                            className={notification.isStarred ? 'is-starred' : ''}
-                            icon={<FontAwesomeIcon icon={faStar} />}
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              toggleStar(notification.id);
-                            }}
-                            style={{ 
-                              color: notification.isStarred ? '#faad14' : '#d9d9d9',
-                              marginRight: 4
-                            }}
-                          />
-                        </Tooltip>
-                        <Tooltip title={notification.isRead ? 'Mark unread' : 'Mark read'}>
-                          <Button
-                            type="text"
-                            className={notification.isRead ? 'is-active' : ''}
-                            icon={<FontAwesomeIcon icon={notification.isRead ? faEnvelopeOpen : faEnvelope} />}
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              toggleRead(notification.id);
-                            }}
-                            style={{
-                              color: notification.isRead ? '#1890ff' : '#8c8c8c'
-                            }}
-                          />
-                        </Tooltip>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
+              <div className="header-notification-actions">
+                <Tooltip title={notification.isStarred ? 'Remove star' : 'Star notification'}>
+                  <Button
+                    type="text"
+                    className={notification.isStarred ? 'is-starred' : ''}
+                    icon={<FontAwesomeIcon icon={faStar} />}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      toggleStar(notification.id);
+                    }}
+                    style={{ 
+                      color: notification.isStarred ? '#faad14' : '#d9d9d9',
+                      marginRight: 4
+                    }}
+                  />
+                </Tooltip>
+                <Tooltip title={notification.isRead ? 'Mark unread' : 'Mark read'}>
+                  <Button
+                    type="text"
+                    className={notification.isRead ? 'is-active' : ''}
+                    icon={<FontAwesomeIcon icon={notification.isRead ? faEnvelopeOpen : faEnvelope} />}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      toggleRead(notification.id);
+                    }}
+                    style={{
+                      color: notification.isRead ? '#1890ff' : '#8c8c8c'
+                    }}
+                  />
+                </Tooltip>
+              </div>
+            </article>
+          ))}
         </div>
       )}
     </div>
@@ -294,7 +259,6 @@ const Header: React.FC<HeaderProps> = ({
             title={
               <div className="header-notifications-popover-title">
                 <div className="header-notifications-popover-title-main">
-                  <Text strong>Notifications</Text>
                   <Tooltip title="Open notification inbox">
                     <Button
                       type="text"
@@ -304,7 +268,7 @@ const Header: React.FC<HeaderProps> = ({
                         navigate('/notifications');
                         setPopoverOpen(false);
                       }}
-                      style={{ color: '#8c8c8c', marginLeft: 8 }}
+                      style={{ color: '#8c8c8c' }}
                     />
                   </Tooltip>
                 </div>
