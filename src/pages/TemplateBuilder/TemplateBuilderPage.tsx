@@ -19,7 +19,9 @@ import {
   Tooltip,
   Table,
   Tabs,
-  Alert
+  Alert,
+  Segmented,
+  ConfigProvider
 } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -428,6 +430,7 @@ const TemplateBuilderPage: React.FC = () => {
   )
   // Track checklists with duration validation errors
   const [checklistsWithDurationError, setChecklistsWithDurationError] = useState<Set<string>>(new Set())
+  const [viewScale, setViewScale] = useState<'day' | 'week' | 'month'>('day')
 
   const checklistReferenceOptions = useMemo<ChecklistReferenceOption[]>(
     () =>
@@ -2789,8 +2792,23 @@ const TemplateBuilderPage: React.FC = () => {
 
     // 2. Gantt Configuration
     const config = {
-      relativeDayNumbering: true,
-      showMonthHeading: false,
+      scales: viewScale === 'month' ? [
+        { unit: 'year' as const, step: 1, format: 'YYYY' },
+        { unit: 'month' as const, step: 1, format: 'MM' } // Numeric month structure '01', '02', etc.
+      ] : viewScale === 'week' ? [
+        { unit: 'month' as const, step: 1, format: 'MMM YYYY' },
+        {
+          unit: 'week' as const,
+          step: 1,
+          // iris-gantt expects a string token format here and calls `.replace()` internally.
+          format: 'Week D MMM'
+        }
+      ] : [
+        { unit: 'month' as const, step: 1, format: 'MMM YYYY' },
+        { unit: 'day' as const, step: 1, format: 'D' }
+      ],
+      relativeDayNumbering: viewScale === 'day',
+      showMonthHeading: viewScale !== 'day',
       showRangeHeading: false,
       columns: [
         {
@@ -2972,6 +2990,28 @@ const TemplateBuilderPage: React.FC = () => {
 
     return (
       <div className="template-gantt-container" style={{ height: '600px', width: '100%', maxWidth: '100%', overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}>
+        <div className="gantt-toolbar-target" style={{ marginBottom: 16, display: 'flex', justifyContent: 'flex-end', padding: '0 16px' }}>
+          <ConfigProvider
+            theme={{
+              token: {
+                colorPrimary: '#E23151',
+              },
+              components: {
+                Segmented: {
+                  itemSelectedColor: '#E23151',
+                  itemSelectedBg: '#fff1f0',
+                  trackBg: '#f5f5f5',
+                },
+              },
+            }}
+          >
+            <Segmented
+              options={['Day', 'Week', 'Month']}
+              value={viewScale === 'day' ? 'Day' : viewScale === 'week' ? 'Week' : 'Month'}
+              onChange={value => setViewScale(value.toString().toLowerCase() as any)}
+            />
+          </ConfigProvider>
+        </div>
         <style>
           {`
             /* Hide the default "Iris Gantt" header */
@@ -2985,11 +3025,6 @@ const TemplateBuilderPage: React.FC = () => {
             .template-gantt-container .wx-grid-header {
                display: block !important;
             }
-             /* Hide Month and Range headers */
-             .template-gantt-container .gantt-timeline-scale-month,
-             .template-gantt-container .gantt-timeline-scale-range {
-                display: none !important;
-             }
              /* Synchronize Both Headers (Grid and Timeline) */
              .template-gantt-container .gantt-grid-header,
              .template-gantt-container .gantt-timeline-header,
@@ -3021,11 +3056,11 @@ const TemplateBuilderPage: React.FC = () => {
               config={config as any}
               // Direct props for 1.5.6+
               // @ts-ignore
-              showMonthHeading={false}
+              showMonthHeading={viewScale !== 'day'}
               // @ts-ignore
               showRangeHeading={false}
               // @ts-ignore
-              relativeDayNumbering={true}
+              relativeDayNumbering={viewScale === 'day'}
               // @ts-ignore
               onLinkCreate={handleLinkCreate}
               // @ts-ignore

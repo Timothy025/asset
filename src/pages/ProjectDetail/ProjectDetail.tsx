@@ -2000,7 +2000,7 @@ const ProjectDetail: React.FC = () => {
   // Ensure calendar modal closes when Milestone modal closes
   useEffect(() => {
     if (!isMilestoneModalVisible) {
-      setIsMilestoneCalendarModalVisible(false);
+      setIsCalendarModalVisible(false);
     }
   }, [isMilestoneModalVisible]);
 
