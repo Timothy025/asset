@@ -178,7 +178,92 @@ export interface Task {
   isCritical?: boolean; // Calculated field for critical path
 }
 
+
 export type ProjectStage = 'technical-site-survey' | 'preliminary-quotation' | 'executive-design' | 'quotation' | 'permitting' | 'installation-planning' | 'installation' | 'grid-connection-waiting' | 'commissioning';
+
+const stageLabels: Record<ProjectStage, string> = {
+  'technical-site-survey': 'Technical Site Survey',
+  'preliminary-quotation': 'Preliminary Quotation',
+  'executive-design': 'Executive Design',
+  'quotation': 'Quotation',
+  'permitting': 'Permitting',
+  'installation-planning': 'Installation Planning',
+  'installation': 'Installation',
+  'grid-connection-waiting': 'Grid Connection Waiting',
+  'commissioning': 'Commissioning'
+};
+
+const stageOrder: ProjectStage[] = [
+  'technical-site-survey',
+  'preliminary-quotation',
+  'executive-design',
+  'quotation',
+  'permitting',
+  'installation-planning',
+  'installation',
+  'grid-connection-waiting',
+  'commissioning'
+];
+
+const getStageColor = (stage: ProjectStage) => {
+  const stageColors = {
+    'technical-site-survey': '#1890ff',
+    'preliminary-quotation': '#52c41a',
+    'executive-design': '#faad14',
+    'quotation': '#722ed1',
+    'permitting': '#13c2c2',
+    'installation-planning': '#ff4d4f',
+    'installation': '#f5222d',
+    'grid-connection-waiting': '#fa8c16',
+    'commissioning': '#2f54eb'
+  };
+  return stageColors[stage] || '#000000';
+};
+
+const defaultChargerData: ChargerData[] = [
+  {
+    key: '1',
+    cpid: 'NED-30012',
+    make: 'ABB',
+    model: 'ModelA',
+    type: 'DC',
+    power: 120,
+    serialNumber: '',
+    numberOfConnectors: 2,
+    operatedBy: 'Company',
+    requestStatus: 'not-requested'
+  },
+  {
+    key: '2',
+    cpid: 'NED-30012',
+    make: 'Delta',
+    model: 'ModelZ',
+    type: 'AC',
+    power: 30,
+    serialNumber: '',
+    numberOfConnectors: 1,
+    operatedBy: 'Client',
+    requestStatus: 'approved'
+  },
+  {
+    key: '3',
+    cpid: '',
+    make: 'Siemens',
+    model: 'VersiCharge',
+    type: 'AC',
+    power: 22,
+    serialNumber: 'SVC-77281',
+    numberOfConnectors: 2,
+    operatedBy: 'Company',
+    requestStatus: 'approved'
+  }
+];
+
+const project1ChargerDataWithoutSerial: ChargerData[] = [
+  { key: 'p1-c1', cpid: 'NED-31001', make: 'ABB', model: 'Terra 184', type: 'DC', power: 150, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'not-requested' },
+  { key: 'p1-c2', cpid: 'NED-31002', make: 'Tesla', model: 'Supercharger V3', type: 'DC', power: 250, serialNumber: '', numberOfConnectors: 1, operatedBy: 'Company', requestStatus: 'not-requested' },
+  { key: 'p1-c3', cpid: '', make: 'Siemens', model: 'VersiCharge', type: 'AC', power: 22, serialNumber: 'SVC-77281', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'approved' }
+];
 
 type ProjectAttachment = {
   id: string;
@@ -373,17 +458,14 @@ const ProjectDetail: React.FC = () => {
   const [selectedFCFilterKey, setSelectedFCFilterKey] = useState<string>(PROJECT_END_DATE_FC_FILTER);
   const [isMilestoneModalVisible, setIsMilestoneModalVisible] = useState(false);
   const [isAddMilestoneModalVisible, setIsAddMilestoneModalVisible] = useState(false);
-  const [isMilestoneCalendarModalVisible, setIsMilestoneCalendarModalVisible] = useState(false);
   const [isActivityModalVisible, setIsActivityModalVisible] = useState(false);
   const [isKPIModalVisible, setIsKPIModalVisible] = useState(false);
   const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
   const [selectedFCDate, setSelectedFCDate] = useState<string>('');
   const [selectedMilestoneDate, setSelectedMilestoneDate] = useState<string>('');
-  const [tempSelectedMilestoneDate, setTempSelectedMilestoneDate] = useState<string>('');
   const [newMilestoneDescription, setNewMilestoneDescription] = useState<string>('');
   const [newMilestoneDate, setNewMilestoneDate] = useState<string>('');
   const [milestoneData, setMilestoneData] = useState<any[]>([]);
-  const milestoneModalRef = useRef<HTMLDivElement>(null);
   const [isEditMilestoneModalVisible, setIsEditMilestoneModalVisible] = useState(false);
   const [editingMilestone, setEditingMilestone] = useState<any>(null);
   const [editingMilestoneRules, setEditingMilestoneRules] = useState<string | null>(null);
@@ -996,53 +1078,6 @@ const ProjectDetail: React.FC = () => {
     status: []
   });
 
-  // Charger data setup for assignment flows:
-  // rows 1 and 2 -> serial assignment flow, last row -> CPID assignment flow.
-  const defaultChargerData: ChargerData[] = [
-    {
-      key: '1',
-      cpid: 'NED-30012',
-      make: 'ABB',
-      model: 'ModelA',
-      type: 'DC',
-      power: 120,
-      serialNumber: '',
-      numberOfConnectors: 2,
-      operatedBy: 'Company',
-      requestStatus: 'not-requested'
-    },
-    {
-      key: '2',
-      cpid: 'NED-30012',
-      make: 'Delta',
-      model: 'ModelZ',
-      type: 'AC',
-      power: 30,
-      serialNumber: '',
-      numberOfConnectors: 1,
-      operatedBy: 'Client',
-      requestStatus: 'approved'
-    },
-    {
-      key: '3',
-      cpid: '',
-      make: 'Siemens',
-      model: 'VersiCharge',
-      type: 'AC',
-      power: 22,
-      serialNumber: 'SVC-77281',
-      numberOfConnectors: 2,
-      operatedBy: 'Company',
-      requestStatus: 'approved'
-    }
-  ];
-
-  const project1ChargerDataWithoutSerial: ChargerData[] = [
-    { key: 'p1-c1', cpid: 'NED-31001', make: 'ABB', model: 'Terra 184', type: 'DC', power: 150, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'not-requested' },
-    { key: 'p1-c2', cpid: 'NED-31002', make: 'Tesla', model: 'Supercharger V3', type: 'DC', power: 250, serialNumber: '', numberOfConnectors: 1, operatedBy: 'Company', requestStatus: 'not-requested' },
-    { key: 'p1-c3', cpid: '', make: 'Siemens', model: 'VersiCharge', type: 'AC', power: 22, serialNumber: 'SVC-77281', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'approved' }
-  ];
-
   const [chargerData, setChargerData] = useState<ChargerData[]>(defaultChargerData);
 
   useEffect(() => {
@@ -1222,45 +1257,6 @@ const ProjectDetail: React.FC = () => {
     createdAt: att.uploadedAt,
     updatedBy: att.uploadedBy,
   }));
-
-  const stageLabels: Record<ProjectStage, string> = {
-    'technical-site-survey': 'Tech Survey',
-    'preliminary-quotation': 'Prelim Quote',
-    'executive-design': 'Exec Design',
-    'quotation': 'Quotation',
-    'permitting': 'Permitting',
-    'installation-planning': 'Install Plan',
-    'installation': 'Installation',
-    'grid-connection-waiting': 'Grid Wait',
-    'commissioning': 'Commissioning'
-  };
-
-  const stageOrder: ProjectStage[] = [
-    'technical-site-survey',
-    'preliminary-quotation',
-    'executive-design',
-    'quotation',
-    'permitting',
-    'installation-planning',
-    'installation',
-    'grid-connection-waiting',
-    'commissioning'
-  ];
-
-  const getStageColor = (stage: ProjectStage) => {
-    const colors = {
-      'technical-site-survey': '#1890ff',
-      'preliminary-quotation': '#52c41a',
-      'executive-design': '#faad14',
-      'quotation': '#722ed1',
-      'permitting': '#13c2c2',
-      'installation-planning': '#ff4d4f',
-      'installation': '#f5222d',
-      'grid-connection-waiting': '#fa8c16',
-      'commissioning': '#2f54eb'
-    };
-    return colors[stage];
-  };
 
   const getStatusColor = (status: string) => {
     switch (status) {

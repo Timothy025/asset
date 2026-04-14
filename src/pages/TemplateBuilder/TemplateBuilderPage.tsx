@@ -224,71 +224,71 @@ const KPI_DATE_REFERENCE_OPTIONS: Array<{ value: KpiDateReferenceType; label: st
 
 const THREE_PHASE_VOLTAGE_FIELDS = ['L-N', 'L-E', 'L-L', 'N-E'] as const
 
+const stageOrder: ProjectStage[] = [
+  'technical-site-survey',
+  'preliminary-quotation',
+  'executive-design',
+  'quotation',
+  'permitting',
+  'installation-planning',
+  'installation',
+  'grid-connection-waiting',
+  'commissioning'
+]
+
+const stageLabels: Record<ProjectStage, string> = {
+  'technical-site-survey': 'Technical Site Survey',
+  'preliminary-quotation': 'Preliminary Quotation',
+  'executive-design': 'Executive Design',
+  'quotation': 'Quotation',
+  'permitting': 'Permitting',
+  'installation-planning': 'Installation Planning',
+  'installation': 'Installation',
+  'grid-connection-waiting': 'Grid Connection Waiting',
+  'commissioning': 'Commissioning'
+}
+
+const getStageColor = (stage: ProjectStage): string => {
+  const stageColors = {
+    'technical-site-survey': '#1890ff',
+    'preliminary-quotation': '#52c41a',
+    'executive-design': '#faad14',
+    'quotation': '#722ed1',
+    'permitting': '#13c2c2',
+    'installation-planning': '#ff4d4f',
+    'installation': '#f5222d',
+    'grid-connection-waiting': '#fa8c16',
+    'commissioning': '#2f54eb'
+  }
+  return stageColors[stage] || '#000000'
+}
+
+const getStageDateRange = (stage: ProjectStage): [Dayjs, Dayjs] => {
+  const ranges: Record<ProjectStage, [string, string]> = {
+    'technical-site-survey': ['2024-01-15', '2024-02-15'],
+    'preliminary-quotation': ['2024-02-16', '2024-02-28'],
+    'executive-design': ['2024-03-01', '2024-03-31'],
+    'quotation': ['2024-04-01', '2024-04-15'],
+    'permitting': ['2024-04-16', '2024-05-31'],
+    'installation-planning': ['2024-06-01', '2024-06-15'],
+    'installation': ['2024-06-16', '2024-08-31'],
+    'grid-connection-waiting': ['2024-09-01', '2024-10-31'],
+    'commissioning': ['2024-11-01', '2024-12-31']
+  }
+  const range = ranges[stage]
+  if (!range) {
+    return [dayjs('2024-01-01'), dayjs('2024-12-31')]
+  }
+  const [start, end] = range
+  return [dayjs(start), dayjs(end)]
+}
+
 const TemplateBuilderPage: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [activeTab, setActiveTab] = useState<string>('template')
 
-  // Stage configuration
-  const stageOrder: ProjectStage[] = [
-    'technical-site-survey',
-    'preliminary-quotation',
-    'executive-design',
-    'quotation',
-    'permitting',
-    'installation-planning',
-    'installation',
-    'grid-connection-waiting',
-    'commissioning'
-  ]
 
-  const stageLabels: Record<ProjectStage, string> = {
-    'technical-site-survey': 'Technical Site Survey',
-    'preliminary-quotation': 'Preliminary Quotation',
-    'executive-design': 'Executive Design',
-    'quotation': 'Quotation',
-    'permitting': 'Permitting',
-    'installation-planning': 'Installation Planning',
-    'installation': 'Installation',
-    'grid-connection-waiting': 'Grid Connection Waiting',
-    'commissioning': 'Commissioning'
-  }
-
-  const getStageColor = (stage: ProjectStage): string => {
-    const stageColors = {
-      'technical-site-survey': '#1890ff',
-      'preliminary-quotation': '#52c41a',
-      'executive-design': '#faad14',
-      'quotation': '#722ed1',
-      'permitting': '#13c2c2',
-      'installation-planning': '#ff4d4f',
-      'installation': '#f5222d',
-      'grid-connection-waiting': '#fa8c16',
-      'commissioning': '#2f54eb'
-    }
-    return stageColors[stage] || '#000000'
-  }
-
-  const getStageDateRange = (stage: ProjectStage): [Dayjs, Dayjs] => {
-    const ranges: Record<ProjectStage, [string, string]> = {
-      'technical-site-survey': ['2024-01-15', '2024-02-15'],
-      'preliminary-quotation': ['2024-02-16', '2024-02-28'],
-      'executive-design': ['2024-03-01', '2024-03-31'],
-      'quotation': ['2024-04-01', '2024-04-15'],
-      'permitting': ['2024-04-16', '2024-05-31'],
-      'installation-planning': ['2024-06-01', '2024-06-15'],
-      'installation': ['2024-06-16', '2024-08-31'],
-      'grid-connection-waiting': ['2024-09-01', '2024-10-31'],
-      'commissioning': ['2024-11-01', '2024-12-31']
-    }
-    const range = ranges[stage]
-    if (!range) {
-      // Fallback for unknown stages - return a default date range
-      return [dayjs('2024-01-01'), dayjs('2024-12-31')]
-    }
-    const [start, end] = range
-    return [dayjs(start), dayjs(end)]
-  }
 
   // Get template data from navigation state or use default
   const getInitialStages = (): Stage[] => {
@@ -2803,13 +2803,13 @@ const TemplateBuilderPage: React.FC = () => {
         {
           name: 'text',
           label: 'Name',
-          width: 250,
+          width: 200,
           tree: true
         },
         {
           name: 'depends',
           label: 'Depends on',
-          width: 100,
+          width: 80,
           align: 'center' as const,
           template: (task: any): any => {
             if (task.type === 'project') return '';
@@ -2839,7 +2839,7 @@ const TemplateBuilderPage: React.FC = () => {
         {
           name: 'duration',
           label: 'Duration',
-          width: 100,
+          width: 80,
           align: 'center' as const,
           template: (task: any): any => {
             const days = task.duration || 7;
@@ -2851,7 +2851,7 @@ const TemplateBuilderPage: React.FC = () => {
         {
           name: 'start_date',
           label: 'Start (Day)',
-          width: 100,
+          width: 80,
           align: 'center' as const,
           template: (task: any): string => {
             if (task.type === 'project') return '';
@@ -2866,7 +2866,7 @@ const TemplateBuilderPage: React.FC = () => {
       rowHeight: 46,
       taskHeight: 24,
       scaleHeight: 30,
-      gridWidth: 610 as any,
+      gridWidth: 480 as any,
       showVerticalBorders: true,
       showHorizontalBorders: true,
       showTodayLine: false,
@@ -2985,10 +2985,32 @@ const TemplateBuilderPage: React.FC = () => {
             .template-gantt-container .wx-grid-header {
                display: block !important;
             }
-            .template-gantt-container .gantt-timeline-scale-month,
-            .template-gantt-container .gantt-timeline-scale-range {
-               display: none !important;
-            }
+             /* Hide Month and Range headers */
+             .template-gantt-container .gantt-timeline-scale-month,
+             .template-gantt-container .gantt-timeline-scale-range {
+                display: none !important;
+             }
+             /* Synchronize Both Headers (Grid and Timeline) */
+             .template-gantt-container .gantt-grid-header,
+             .template-gantt-container .gantt-timeline-header,
+             .template-gantt-container .gantt-timeline-scale {
+                height: 30px !important;
+                min-height: 30px !important;
+                background-color: #fafafa !important;
+                border-bottom: 1px solid #f0f0f0 !important;
+             }
+
+             .template-gantt-container .gantt-grid-header-cell,
+             .template-gantt-container .gantt-timeline-cell {
+                height: 30px !important;
+                font-size: 11px !important;
+                padding: 0 8px !important;
+                color: #64748b !important;
+                font-weight: 600 !important;
+                display: flex !important;
+                align-items: center !important;
+                border-bottom: none !important;
+             }
           `}
         </style>
         <div style={{ flex: 1, border: '1px solid #f0f0f0', borderRadius: '8px', overflow: 'auto', minWidth: 0 }}>
