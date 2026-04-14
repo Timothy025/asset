@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
   Breadcrumb,
@@ -431,6 +431,40 @@ const TemplateBuilderPage: React.FC = () => {
   // Track checklists with duration validation errors
   const [checklistsWithDurationError, setChecklistsWithDurationError] = useState<Set<string>>(new Set())
   const [viewScale, setViewScale] = useState<'day' | 'week' | 'month'>('day')
+  const templateGanttRef = useRef<HTMLDivElement | null>(null)
+  const templateGanttBaseDate = useMemo(() => dayjs().startOf('week'), [])
+
+  useEffect(() => {
+    let frameId = 0
+
+    const syncTemplateGanttScaleLabels = () => {
+      const timelineCells = templateGanttRef.current?.querySelectorAll<HTMLElement>(
+        '.gantt-timeline-scale-day .gantt-timeline-cell'
+      )
+
+      if (!timelineCells || timelineCells.length === 0) return
+
+      timelineCells.forEach((cell, index) => {
+        if (viewScale === 'day') {
+          cell.textContent = `Day ${index + 1}`
+          return
+        }
+
+        if (viewScale === 'week') {
+          cell.textContent = `Week ${index + 1}`
+          return
+        }
+
+        cell.textContent = String(index + 1).padStart(2, '0')
+      })
+    }
+
+    frameId = window.requestAnimationFrame(syncTemplateGanttScaleLabels)
+
+    return () => {
+      window.cancelAnimationFrame(frameId)
+    }
+  }, [viewScale, stages])
 
   const checklistReferenceOptions = useMemo<ChecklistReferenceOption[]>(
     () =>
@@ -2728,7 +2762,7 @@ const TemplateBuilderPage: React.FC = () => {
 
     // Fixed 8-week project window for templates
     // Baseline date for relative offsets
-    const baseDate = dayjs().startOf('week')
+    const baseDate = templateGanttBaseDate
     const projectStart = baseDate.toDate()
     const projectEnd = baseDate.add(8, 'week').toDate()
 
@@ -2808,7 +2842,7 @@ const TemplateBuilderPage: React.FC = () => {
         { unit: 'day' as const, step: 1, format: 'D' }
       ],
       relativeDayNumbering: viewScale === 'day',
-      showMonthHeading: viewScale !== 'day',
+      showMonthHeading: false,
       showRangeHeading: false,
       columns: [
         {
@@ -2989,7 +3023,11 @@ const TemplateBuilderPage: React.FC = () => {
     };
 
     return (
-      <div className="template-gantt-container" style={{ height: '600px', width: '100%', maxWidth: '100%', overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}>
+      <div
+        ref={templateGanttRef}
+        className="template-gantt-container"
+        style={{ height: '600px', width: '100%', maxWidth: '100%', overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}
+      >
         <div className="gantt-toolbar-target" style={{ marginBottom: 16, display: 'flex', justifyContent: 'flex-end', padding: '0 16px' }}>
           <ConfigProvider
             theme={{
@@ -3025,14 +3063,24 @@ const TemplateBuilderPage: React.FC = () => {
             .template-gantt-container .wx-grid-header {
                display: block !important;
             }
+             /* Show a single visible timeline header row in template mode */
+             .template-gantt-container .gantt-timeline-scale-month,
+             .template-gantt-container .gantt-timeline-scale-range {
+                display: none !important;
+             }
+
              /* Synchronize Both Headers (Grid and Timeline) */
              .template-gantt-container .gantt-grid-header,
              .template-gantt-container .gantt-timeline-header,
-             .template-gantt-container .gantt-timeline-scale {
+             .template-gantt-container .gantt-timeline-scale-day {
                 height: 30px !important;
                 min-height: 30px !important;
                 background-color: #fafafa !important;
                 border-bottom: 1px solid #f0f0f0 !important;
+             }
+
+             .template-gantt-container .gantt-timeline-header {
+                overflow: hidden !important;
              }
 
              .template-gantt-container .gantt-grid-header-cell,
@@ -3056,7 +3104,7 @@ const TemplateBuilderPage: React.FC = () => {
               config={config as any}
               // Direct props for 1.5.6+
               // @ts-ignore
-              showMonthHeading={viewScale !== 'day'}
+              showMonthHeading={false}
               // @ts-ignore
               showRangeHeading={false}
               // @ts-ignore
