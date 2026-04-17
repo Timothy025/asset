@@ -96,7 +96,7 @@ const NotificationsPage: React.FC = () => {
   } = useNotificationInbox();
 
   const [searchValue, setSearchValue] = useState('');
-  const [selectedModule, setSelectedModule] = useState<'all' | NotificationModule>('all');
+  const [selectedModules, setSelectedModules] = useState<NotificationModule[]>([]);
   const [selectedAction, setSelectedAction] = useState<'all' | NotificationAction>('all');
   const [selectedView, setSelectedView] = useState<InboxView>('all');
   const [dateRange, setDateRange] = useState<NotificationDateRange>(null);
@@ -123,7 +123,7 @@ const NotificationsPage: React.FC = () => {
             .includes(normalizedSearch);
 
         const matchesModule =
-          selectedModule === 'all' || notification.module === selectedModule;
+          selectedModules.length === 0 || selectedModules.includes(notification.module);
         const matchesAction =
           selectedAction === 'all' || notification.event === selectedAction;
         const matchesView =
@@ -143,13 +143,13 @@ const NotificationsPage: React.FC = () => {
     notifications,
     searchValue,
     selectedAction,
-    selectedModule,
+    selectedModules,
     selectedView
   ]);
 
   const activeFilterCount = [
     searchValue.trim().length > 0,
-    selectedModule !== 'all',
+    selectedModules.length > 0,
     selectedAction !== 'all',
     selectedView !== 'all',
     Boolean(dateRange?.[0] && dateRange?.[1])
@@ -157,7 +157,7 @@ const NotificationsPage: React.FC = () => {
 
   const clearFilters = () => {
     setSearchValue('');
-    setSelectedModule('all');
+    setSelectedModules([]);
     setSelectedAction('all');
     setSelectedView('all');
     setDateRange(null);
@@ -233,16 +233,17 @@ const NotificationsPage: React.FC = () => {
           </span>
 
           <Select
-            value={selectedModule}
-            onChange={setSelectedModule}
+            mode="multiple"
+            value={selectedModules}
+            onChange={setSelectedModules}
             className="notifications-select"
-            options={[
-              { value: 'all', label: 'All modules' },
-              ...Object.keys(MODULE_META).map((module) => ({
-                value: module,
-                label: module
-              }))
-            ]}
+            placeholder="All modules"
+            maxTagCount="responsive"
+            allowClear
+            options={Object.keys(MODULE_META).map((module) => ({
+              value: module,
+              label: module
+            }))}
           />
 
           <RangePicker

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import React, { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
   Breadcrumb,
@@ -434,37 +434,75 @@ const TemplateBuilderPage: React.FC = () => {
   const templateGanttRef = useRef<HTMLDivElement | null>(null)
   const templateGanttBaseDate = useMemo(() => dayjs().startOf('week'), [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (activeTab !== 'timeline') return
+
+    const ganttContainer = templateGanttRef.current
+    if (!ganttContainer) return
+
     let frameId = 0
+    let fallbackFrameId = 0
+    let timeoutId = 0
+
+    const getTimelineCellLabel = (index: number) => {
+      if (viewScale === 'week') {
+        return `Week ${index + 1}`
+      }
+
+      return String(index + 1).padStart(2, '0')
+    }
 
     const syncTemplateGanttScaleLabels = () => {
-      const timelineCells = templateGanttRef.current?.querySelectorAll<HTMLElement>(
-        '.gantt-timeline-scale-day .gantt-timeline-cell'
+      const timelineCells = ganttContainer.querySelectorAll<HTMLElement>(
+        '.gantt-timeline-header .gantt-timeline-scale-day .gantt-timeline-cell'
       )
 
-      if (!timelineCells || timelineCells.length === 0) return
+      if (timelineCells.length === 0) return false
 
       timelineCells.forEach((cell, index) => {
-        if (viewScale === 'day') {
-          cell.textContent = `Day ${index + 1}`
-          return
+        const nextLabel = getTimelineCellLabel(index)
+        if (cell.textContent !== nextLabel) {
+          cell.textContent = nextLabel
         }
-
-        if (viewScale === 'week') {
-          cell.textContent = `Week ${index + 1}`
-          return
-        }
-
-        cell.textContent = String(index + 1).padStart(2, '0')
       })
+
+      return true
     }
 
-    frameId = window.requestAnimationFrame(syncTemplateGanttScaleLabels)
+    const scheduleScaleLabelSync = () => {
+      window.cancelAnimationFrame(frameId)
+      window.cancelAnimationFrame(fallbackFrameId)
+      window.clearTimeout(timeoutId)
+
+      frameId = window.requestAnimationFrame(() => {
+        const didSync = syncTemplateGanttScaleLabels()
+
+        if (!didSync) {
+          fallbackFrameId = window.requestAnimationFrame(syncTemplateGanttScaleLabels)
+        }
+      })
+
+      timeoutId = window.setTimeout(syncTemplateGanttScaleLabels, 50)
+    }
+
+    scheduleScaleLabelSync()
+
+    const observer = new MutationObserver(() => {
+      scheduleScaleLabelSync()
+    })
+
+    observer.observe(ganttContainer, {
+      childList: true,
+      subtree: true
+    })
 
     return () => {
+      observer.disconnect()
       window.cancelAnimationFrame(frameId)
+      window.cancelAnimationFrame(fallbackFrameId)
+      window.clearTimeout(timeoutId)
     }
-  }, [viewScale, stages])
+  }, [activeTab, viewScale, stages])
 
   const checklistReferenceOptions = useMemo<ChecklistReferenceOption[]>(
     () =>
@@ -760,7 +798,8 @@ const TemplateBuilderPage: React.FC = () => {
       assignees: [],
       approvers: [],
       dateRange: null,
-      items: []
+      items: [],
+      startDateDays: 0
     }
 
     setStages(prev =>
@@ -2765,8 +2804,22 @@ const TemplateBuilderPage: React.FC = () => {
     const baseDate = templateGanttBaseDate
     const projectStart = baseDate.toDate()
     const projectEnd = baseDate.add(8, 'week').toDate()
+    const getTaskStartLabel = (taskStart: Date): string => {
+      const taskStartDate = dayjs(taskStart)
+      const dayOffset = taskStartDate.diff(baseDate, 'day')
 
-    stages.forEach((stage, stageIndex) => {
+      if (viewScale === 'week') {
+        return `Week ${Math.floor(dayOffset / 7) + 1}`
+      }
+
+      if (viewScale === 'month') {
+        return String(taskStartDate.diff(baseDate.startOf('month'), 'month') + 1).padStart(2, '0')
+      }
+
+      return String(dayOffset + 1).padStart(2, '0')
+    }
+
+    stages.forEach(stage => {
       const stageId = `stage-${stage.id}`
 
       // Add Stage row
@@ -2781,14 +2834,11 @@ const TemplateBuilderPage: React.FC = () => {
       })
 
       // Add SubStages (Checklists) as tasks
-      stage.subStages.forEach((subStage, subIndex) => {
+      stage.subStages.forEach(subStage => {
         const subId = `sub-${subStage.id}`
 
-        // Calculate start date: use saved startDateDays or default offset
-        const defaultOffsetWeek = (stageIndex * 2 + subIndex) % 6;
-        const startOffsetDays = subStage.startDateDays !== undefined
-          ? subStage.startDateDays
-          : defaultOffsetWeek * 7;
+        // New and legacy checklists should start at the first timeline slot unless explicitly moved.
+        const startOffsetDays = subStage.startDateDays ?? 0
 
         const taskStart = baseDate.add(startOffsetDays, 'day').toDate()
         const duration = subStage.duration || 7;
@@ -2902,13 +2952,12 @@ const TemplateBuilderPage: React.FC = () => {
         },
         {
           name: 'start_date',
-          label: 'Start (Day)',
+          label: viewScale === 'week' ? 'Start (Week)' : viewScale === 'month' ? 'Start (Month)' : 'Start (Day)',
           width: 80,
           align: 'center' as const,
           template: (task: any): string => {
             if (task.type === 'project') return '';
-            const diff = dayjs(task.start).diff(baseDate, 'day') + 1;
-            return `Day ${diff}`;
+            return getTaskStartLabel(task.start)
           }
         }
       ],

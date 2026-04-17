@@ -8,6 +8,7 @@ import {
   Input,
   Layout,
   Popover,
+  Select,
   Space,
   Tooltip,
   Typography
@@ -90,6 +91,7 @@ const Header: React.FC<HeaderProps> = ({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [selectedModules, setSelectedModules] = useState<string[]>([]);
   const searchRef = useRef<HTMLDivElement>(null);
   const {
     notifications,
@@ -115,12 +117,17 @@ const Header: React.FC<HeaderProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [searchOpen]);
 
+  const filteredNotifications = useMemo(() => {
+    let list = [...notifications];
+    if (selectedModules.length > 0) {
+      list = list.filter(n => selectedModules.includes(n.module));
+    }
+    return list.sort((left, right) => new Date(right.timestamp).getTime() - new Date(left.timestamp).getTime());
+  }, [notifications, selectedModules]);
+
   const visibleNotifications = useMemo(
-    () =>
-      [...notifications]
-        .sort((left, right) => new Date(right.timestamp).getTime() - new Date(left.timestamp).getTime())
-        .slice(0, 6),
-    [notifications]
+    () => filteredNotifications.slice(0, 6),
+    [filteredNotifications]
   );
 
 
@@ -273,8 +280,25 @@ const Header: React.FC<HeaderProps> = ({
                   </Tooltip>
                 </div>
                 <div className="header-notifications-popover-title-actions">
+                  <Select
+                    mode="multiple"
+                    size="small"
+                    placeholder="Filter"
+                    value={selectedModules}
+                    onChange={setSelectedModules}
+                    allowClear
+                    maxTagCount={0}
+                    style={{ width: 90, marginRight: 4 }}
+                    dropdownStyle={{ minWidth: 180 }}
+                  >
+                    <Select.Option value="Projects">Projects</Select.Option>
+                    <Select.Option value="Checklists">Checklists</Select.Option>
+                    <Select.Option value="Milestones">Milestones</Select.Option>
+                    <Select.Option value="KPIs">KPIs</Select.Option>
+                    <Select.Option value="Other Alerts">Other Alerts</Select.Option>
+                  </Select>
                   {unreadCount > 0 && (
-                    <Button type="link" size="small" onClick={markAllAsRead}>
+                    <Button type="link" size="small" onClick={markAllAsRead} style={{ marginRight: 8 }}>
                       Mark all as read
                     </Button>
                   )}
