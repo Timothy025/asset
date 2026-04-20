@@ -375,6 +375,27 @@
   padding: 24px 12px 8px;
 }
 
+.header-notifications-see-more {
+  padding: 4px 8px 8px;
+  border-top: 1px solid #dde5ef;
+  background: #f3f3f3;
+  display: flex;
+  justify-content: center;
+}
+
+.header-notifications-see-more .ant-btn {
+  font-weight: 600;
+  color: #1890ff;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-notifications-see-more .ant-btn:hover {
+  background: rgba(24, 144, 255, 0.05);
+}
+
 .user-info {
   display: flex;
   flex-direction: column;

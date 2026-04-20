@@ -204,6 +204,20 @@ const Header: React.FC<HeaderProps> = ({
           ))}
         </div>
       )}
+      {filteredNotifications.length > 0 && (
+        <div className="header-notifications-see-more">
+          <Button
+            type="link"
+            block
+            onClick={() => {
+              navigate('/notifications');
+              setPopoverOpen(false);
+            }}
+          >
+            See more
+          </Button>
+        </div>
+      )}
     </div>
   );
 
@@ -266,18 +280,7 @@ const Header: React.FC<HeaderProps> = ({
             title={
               <div className="header-notifications-popover-title">
                 <div className="header-notifications-popover-title-main">
-                  <Tooltip title="Open notification inbox">
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faArrowUpRightFromSquare} style={{ fontSize: '12px' }} />}
-                      onClick={() => {
-                        navigate('/notifications');
-                        setPopoverOpen(false);
-                      }}
-                      style={{ color: '#8c8c8c' }}
-                    />
-                  </Tooltip>
+                  <Text strong>Notifications</Text>
                 </div>
                 <div className="header-notifications-popover-title-actions">
                   <Select
@@ -302,7 +305,6 @@ const Header: React.FC<HeaderProps> = ({
                       Mark all as read
                     </Button>
                   )}
-                  <Badge count={unreadCount} style={{ backgroundColor: '#ff4d4f' }} />
                 </div>
               </div>
             }
