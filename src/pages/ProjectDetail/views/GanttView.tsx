@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Typography, Select, Input, Space, Segmented, ConfigProvider } from 'antd';
+import { Typography, Input, Segmented, ConfigProvider } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
@@ -13,8 +13,6 @@ import { EditOutlined } from '@ant-design/icons';
 
 // Initialize dayjs plugins
 dayjs.extend(isoWeek);
-
-const { Text } = Typography;
 
 // --- Types ---
 
@@ -430,9 +428,9 @@ const GanttView: React.FC<GanttViewProps> = ({
     readonly: !isEditable,
     start: project.startDate ? dayjs(project.startDate).subtract(3, 'day').toDate() : dayjs().subtract(3, 'day').toDate(),
     end: project.startDate ? dayjs(project.startDate).add(8, 'week').toDate() : dayjs().add(8, 'week').toDate(),
-    rowHeight: 45,
+    rowHeight: 38,
     taskHeight: 28,
-    scaleHeight: 80,
+    scaleHeight: 24,
     gridWidth: '510px',
     showVerticalBorders: true,
     showHorizontalBorders: true,

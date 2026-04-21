@@ -138,20 +138,22 @@
 
 /* Header Cell Styling */
 [class*="iris-gantt"] .wx-cell.wx-RsQD74qC,
-[class*="gantt"] .wx-header .wx-cell {
-  padding: 6px 8px !important;
+[class*="gantt"] .wx-header .wx-cell,
+[class*="iris-gantt"] .gantt-grid-header .gantt-grid-header-cell {
+  padding: 4px 8px !important;
   font-size: 13px !important;
   font-weight: 600 !important;
-  height: 30px !important;
+  height: 26px !important;
   line-height: 18px !important;
 }
 
 /* Time Scale Height */
 [class*="iris-gantt"] .wx-scale,
 [class*="gantt"] .timescale-container,
-[class*="gantt"] .wx-scale {
-  height: 30px !important;
-  min-height: 30px !important;
+[class*="gantt"] .wx-scale,
+[class*="iris-gantt"] .gantt-scale-row {
+  height: 26px !important;
+  min-height: 26px !important;
 }
 
 [class*="iris-gantt"] .timescale-cell,
@@ -359,6 +361,14 @@
   color: #333 !important;
   font-weight: 700 !important;
   border-bottom: 2px solid #e9ecef !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  padding: 0 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1.2 !important;
 }
 
 [class*="iris-gantt"] *,
@@ -430,8 +440,26 @@
 }
 
 /* Hide default internal things */
+/* Hide default internal things that take up space */
 [class*="iris-gantt"] .wx-grid-header-resizer,
 .gantt-toolbar-wrapper,
-.gantt-toolbar:not(.gantt-toolbar-target) {
+.gantt-toolbar:not(.gantt-toolbar-target),
+[class*="iris-gantt"] .gantt-page-header,
+[class*="iris-gantt"] .gantt-page-title,
+[class*="iris-gantt"] .wx-header-panel {
   display: none !important;
+}
+
+[class*="iris-gantt"] .gantt-grid-header,
+[class*="iris-gantt"] .gantt-timeline-header {
+  height: 72px !important;
+  min-height: 72px !important;
+}
+
+[class*="iris-gantt"] .gantt-timeline-scale,
+[class*="iris-gantt"] .gantt-timeline-scale-month,
+[class*="iris-gantt"] .gantt-timeline-scale-range,
+[class*="iris-gantt"] .gantt-timeline-scale-day {
+  height: 24px !important;
+  min-height: 24px !important;
 }
