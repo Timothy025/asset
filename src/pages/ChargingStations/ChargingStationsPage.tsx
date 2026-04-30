@@ -1,17 +1,52 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Tooltip } from 'antd'
+import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Tooltip, Dropdown, Checkbox } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faList, faTh } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faList, faTh, faColumns } from '@fortawesome/free-solid-svg-icons';
 import './ChargingStationsPage.css'
 
 import { primaryButtonStyle } from '../../styles/theme'
+import useLocalStorage from '../../hooks/useLocalStorage';
+
+const DEFAULT_VISIBLE_COLUMN_KEYS = [
+  'sNo',
+  'stationName',
+  'address',
+  'siteCapacity',
+  'ownership',
+  'operations',
+  'action'
+];
+
+const COLUMN_CONFIG_OPTIONS = [
+  { key: 'sNo', label: 'S.No' },
+  { key: 'stationName', label: 'Charging Station' },
+  { key: 'address', label: 'Address' },
+  { key: 'siteCapacity', label: 'Site Capacity' },
+  { key: 'proposedCharger', label: 'Proposed Charger' },
+  { key: 'projectStatus', label: 'Status' },
+  { key: 'ownership', label: 'Ownership' },
+  { key: 'operations', label: 'Operations' },
+  { key: 'codiceOperation', label: 'Codice Operation' },
+  { key: 'landlordType', label: 'Landlord Type' },
+  { key: 'pnrr', label: 'PNRR' },
+  { key: 'landlord', label: 'Landlord' },
+  { key: 'contattoLandlord', label: 'Contatto Landlord' },
+  { key: 'mailLandlord', label: 'Mail Landlord' },
+  { key: 'contactPerson', label: 'Contact Person' },
+  { key: 'contact', label: 'Contact' },
+  { key: 'action', label: 'Action' },
+];
 
 function ChargingStationsPage() {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('active')
   const [searchValue, setSearchValue] = useState('')
+  const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorage<string[]>(
+    'charging-stations-visible-columns',
+    DEFAULT_VISIBLE_COLUMN_KEYS
+  );
 
   // Mock data for charging stations
   const chargingStationsData = [
@@ -577,71 +612,19 @@ function ChargingStationsPage() {
         value: val!
       })),
       onFilter: (value: any, record: any) => record.operations === value,
-    },
-    {
-      title: 'Pincode',
-      dataIndex: 'pincode',
-      key: 'pincode',
-      sorter: (a: any, b: any) => a.pincode.localeCompare(b.pincode),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.pincode).map(item => item.pincode))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.pincode === value,
-    },
-    {
-      title: 'Area',
-      dataIndex: 'area',
-      key: 'area',
-      sorter: (a: any, b: any) => a.area.localeCompare(b.area),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.area).map(item => item.area))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.area === value,
-    },
-    {
-      title: 'City',
-      dataIndex: 'city',
-      key: 'city',
-      sorter: (a: any, b: any) => a.city.localeCompare(b.city),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.city).map(item => item.city))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.city === value,
-    },
-    {
-      title: 'State',
-      dataIndex: 'state',
-      key: 'state',
-      sorter: (a: any, b: any) => a.state.localeCompare(b.state),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.state).map(item => item.state))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.state === value,
-    },
-    {
-      title: 'Country',
-      dataIndex: 'country',
-      key: 'country',
-      sorter: (a: any, b: any) => a.country.localeCompare(b.country),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.country).map(item => item.country))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.country === value,
-    },
-    {
-      title: 'Coordinates',
-      dataIndex: 'coordinates',
-      key: 'coordinates',
-      sorter: (a: any, b: any) => a.coordinates.localeCompare(b.coordinates),
+      render: (text: string) => (
+        <Tag 
+          style={{ 
+            backgroundColor: '#f5f5f5', 
+            color: '#666666', 
+            border: '1px solid #d9d9d9',
+            borderRadius: '4px',
+            fontWeight: 500
+          }}
+        >
+          {text}
+        </Tag>
+      )
     },
     {
       title: 'Codice Operation',
@@ -832,71 +815,19 @@ function ChargingStationsPage() {
         value: val!
       })),
       onFilter: (value: any, record: any) => record.operations === value,
-    },
-    {
-      title: 'Pincode',
-      dataIndex: 'pincode',
-      key: 'pincode',
-      sorter: (a: any, b: any) => a.pincode.localeCompare(b.pincode),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.pincode).map(item => item.pincode))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.pincode === value,
-    },
-    {
-      title: 'Area',
-      dataIndex: 'area',
-      key: 'area',
-      sorter: (a: any, b: any) => a.area.localeCompare(b.area),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.area).map(item => item.area))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.area === value,
-    },
-    {
-      title: 'City',
-      dataIndex: 'city',
-      key: 'city',
-      sorter: (a: any, b: any) => a.city.localeCompare(b.city),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.city).map(item => item.city))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.city === value,
-    },
-    {
-      title: 'State',
-      dataIndex: 'state',
-      key: 'state',
-      sorter: (a: any, b: any) => a.state.localeCompare(b.state),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.state).map(item => item.state))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.state === value,
-    },
-    {
-      title: 'Country',
-      dataIndex: 'country',
-      key: 'country',
-      sorter: (a: any, b: any) => a.country.localeCompare(b.country),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.country).map(item => item.country))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.country === value,
-    },
-    {
-      title: 'Coordinates',
-      dataIndex: 'coordinates',
-      key: 'coordinates',
-      sorter: (a: any, b: any) => a.coordinates.localeCompare(b.coordinates),
+      render: (text: string) => (
+        <Tag 
+          style={{ 
+            backgroundColor: '#f5f5f5', 
+            color: '#666666', 
+            border: '1px solid #d9d9d9',
+            borderRadius: '4px',
+            fontWeight: 500
+          }}
+        >
+          {text}
+        </Tag>
+      )
     },
     {
       title: 'Codice Operation',
@@ -979,8 +910,13 @@ function ChargingStationsPage() {
     },
   ]
 
-  // Get columns based on active tab
-  const columns = activeTab === 'new' ? newColumns : activeColumns
+  // Get columns based on active tab and visibility
+  const columns = useMemo(() => {
+    const rawColumns = activeTab === 'new' ? newColumns : activeColumns;
+    return rawColumns.filter(col => 
+      col.key && visibleColumnKeys.includes(col.key as string)
+    );
+  }, [activeTab, visibleColumnKeys, activeColumns, newColumns]);
 
   // Tab items
   const tabItems = [
@@ -1036,7 +972,92 @@ function ChargingStationsPage() {
             />
           </div>
           
-          <div style={{ display: 'flex', gap: 12 }}>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <Dropdown
+              trigger={['click']}
+              dropdownRender={() => (
+                <div style={{ 
+                  backgroundColor: '#fff', 
+                  padding: '12px', 
+                  borderRadius: '8px', 
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                  minWidth: '220px',
+                  maxHeight: '450px',
+                  overflowY: 'auto'
+                }}>
+                  <div style={{ 
+                    fontWeight: 600, 
+                    fontSize: '14px',
+                    marginBottom: '10px', 
+                    paddingBottom: '6px', 
+                    borderBottom: '1px solid #f0f0f0',
+                    color: '#262626'
+                  }}>
+                    Customize Columns
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {COLUMN_CONFIG_OPTIONS.map(option => {
+                      // Check if column exists in either active or new columns to show it
+                      const isAvailable = (activeTab === 'new') 
+                        ? newColumns.some(c => c.key === option.key)
+                        : activeColumns.some(c => c.key === option.key);
+                      
+                      if (!isAvailable) return null;
+
+                      return (
+                        <Checkbox
+                          key={option.key}
+                          checked={visibleColumnKeys.includes(option.key)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            if (checked) {
+                              setVisibleColumnKeys([...visibleColumnKeys, option.key]);
+                            } else {
+                              setVisibleColumnKeys(visibleColumnKeys.filter(k => k !== option.key));
+                            }
+                          }}
+                        >
+                          <span style={{ fontSize: '13px' }}>{option.label}</span>
+                        </Checkbox>
+                      );
+                    })}
+                  </div>
+                  <div style={{ 
+                    marginTop: '12px', 
+                    paddingTop: '8px',
+                    borderTop: '1px solid #f0f0f0',
+                    textAlign: 'right' 
+                  }}>
+                    <Button 
+                      type="link" 
+                      size="small" 
+                      onClick={() => setVisibleColumnKeys(DEFAULT_VISIBLE_COLUMN_KEYS)}
+                      style={{ padding: 0, fontSize: '12px' }}
+                    >
+                      Reset to Default
+                    </Button>
+                  </div>
+                </div>
+              )}
+            >
+              <Button
+                size="large"
+                icon={<FontAwesomeIcon icon={faColumns} />}
+                style={{
+                  borderColor: '#E23151',
+                  color: '#E23151',
+                  height: 40,
+                  width: 40,
+                  borderRadius: 4,
+                  fontWeight: 600,
+                  borderWidth: '1.5px',
+                  fontSize: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              />
+            </Dropdown>
             <Button 
               type="primary" 
               size="large" 

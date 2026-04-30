@@ -9,7 +9,8 @@ import {
   Select,
   Tag,
   Tooltip,
-  Typography
+  Typography,
+  TreeSelect
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -31,8 +32,10 @@ import PageHeader from '../../components/PageHeader';
 import {
   getNotificationCatalogItem,
   notificationActions,
+  notificationCatalog,
   type NotificationAction,
-  type NotificationModule
+  type NotificationModule,
+  type NotificationCatalogItem
 } from '../../data/notificationCatalog';
 import {
   formatNotificationTime,
@@ -96,10 +99,36 @@ const NotificationsPage: React.FC = () => {
   } = useNotificationInbox();
 
   const [searchValue, setSearchValue] = useState('');
-  const [selectedModules, setSelectedModules] = useState<NotificationModule[]>([]);
-  const [selectedAction, setSelectedAction] = useState<'all' | NotificationAction>('all');
+  const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
   const [selectedView, setSelectedView] = useState<InboxView>('all');
   const [dateRange, setDateRange] = useState<NotificationDateRange>(null);
+
+  const treeData = useMemo(() => {
+    return Object.keys(MODULE_META).map((module) => {
+      const isTreeModule = module === 'Checklists' || module === 'Milestones';
+      
+      const actions = isTreeModule 
+        ? notificationCatalog
+            .filter((item: NotificationCatalogItem) => {
+              if (module === 'Checklists') return item.action === 'Checklist deadline approaching';
+              if (module === 'Milestones') return item.action === 'Milestone deadline approaching';
+              return false;
+            })
+            .map((item: NotificationCatalogItem) => ({
+              title: item.action,
+              value: `${module}:${item.action}`,
+              key: `${module}:${item.action}`
+            }))
+        : [];
+
+      return {
+        title: module,
+        value: module,
+        key: module,
+        children: actions.length > 0 ? actions : undefined
+      };
+    });
+  }, []);
 
   const filteredNotifications = useMemo(() => {
     const normalizedSearch = searchValue.trim().toLowerCase();
@@ -122,10 +151,14 @@ const NotificationsPage: React.FC = () => {
             .toLowerCase()
             .includes(normalizedSearch);
 
-        const matchesModule =
-          selectedModules.length === 0 || selectedModules.includes(notification.module);
-        const matchesAction =
-          selectedAction === 'all' || notification.event === selectedAction;
+        const matchesFilters =
+          selectedFilters.length === 0 || selectedFilters.some(filter => {
+            if (filter.includes(':')) {
+              const [m, a] = filter.split(':');
+              return notification.module === m && notification.event === a;
+            }
+            return notification.module === filter;
+          });
         const matchesView =
           selectedView === 'all' ||
           (selectedView === 'unread' && !notification.isRead) ||
@@ -135,30 +168,27 @@ const NotificationsPage: React.FC = () => {
             ? dayjs(notification.timestamp).isBetween(dateRange[0], dateRange[1], 'day', '[]')
             : true;
 
-        return matchesSearch && matchesModule && matchesAction && matchesView && matchesDate;
+        return matchesSearch && matchesFilters && matchesView && matchesDate;
       })
       .sort((left, right) => dayjs(right.timestamp).valueOf() - dayjs(left.timestamp).valueOf());
   }, [
     dateRange,
     notifications,
     searchValue,
-    selectedAction,
-    selectedModules,
+    selectedFilters,
     selectedView
   ]);
 
   const activeFilterCount = [
     searchValue.trim().length > 0,
-    selectedModules.length > 0,
-    selectedAction !== 'all',
+    selectedFilters.length > 0,
     selectedView !== 'all',
     Boolean(dateRange?.[0] && dateRange?.[1])
   ].filter(Boolean).length;
 
   const clearFilters = () => {
     setSearchValue('');
-    setSelectedModules([]);
-    setSelectedAction('all');
+    setSelectedFilters([]);
     setSelectedView('all');
     setDateRange(null);
   };
@@ -232,18 +262,20 @@ const NotificationsPage: React.FC = () => {
             {activeFilterCount > 0 ? ` with ${activeFilterCount} active filter${activeFilterCount === 1 ? '' : 's'}` : ''}
           </span>
 
-          <Select
-            mode="multiple"
-            value={selectedModules}
-            onChange={setSelectedModules}
-            className="notifications-select"
-            placeholder="All modules"
+          <TreeSelect
+            multiple
+            treeData={treeData}
+            value={selectedFilters}
+            onChange={setSelectedFilters}
+            className="notifications-tree-select"
+            placeholder="All filters"
             maxTagCount="responsive"
             allowClear
-            options={Object.keys(MODULE_META).map((module) => ({
-              value: module,
-              label: module
-            }))}
+            treeDefaultExpandAll={false}
+            style={{ width: 220 }}
+            dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+            showSearch
+            treeNodeFilterProp="title"
           />
 
           <RangePicker
