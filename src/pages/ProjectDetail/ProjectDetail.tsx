@@ -51,6 +51,7 @@ import prototypeData from '../../assets/prototypeData.json';
 import './ProjectDetail.css';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
+import { t } from '../../utils/i18n';
 
 dayjs.extend(customParseFormat);
 
@@ -2243,8 +2244,15 @@ const ProjectDetail: React.FC = () => {
   const filteredTasks = useMemo(() => {
     return tasks.filter(task => {
       // Keyword search
-      if (filters.keyword && !task.title.toLowerCase().includes(filters.keyword.toLowerCase())) {
-        return false;
+      if (filters.keyword) {
+        const searchLower = filters.keyword.toLowerCase();
+        const matchesTitle = task.title.toLowerCase().includes(searchLower);
+        const matchesDescription = task.description?.toLowerCase().includes(searchLower);
+        const matchesAssignee = task.assignee?.toLowerCase().includes(searchLower);
+        
+        if (!matchesTitle && !matchesDescription && !matchesAssignee) {
+          return false;
+        }
       }
 
       // Stage filter
@@ -3331,6 +3339,26 @@ const ProjectDetail: React.FC = () => {
           </Row>
         </Col>
       </Row>
+
+      {/* Search Bar - Center aligned */}
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        width: '100%', 
+        margin: '12px 0',
+        padding: '0 24px'
+      }}>
+        <Input
+          placeholder={t('Search...')}
+          value={filters.keyword}
+          onChange={(e) => setFilters(prev => ({ ...prev, keyword: e.target.value }))}
+          style={{ width: '100%', maxWidth: 400, borderRadius: '8px' }}
+          size="middle"
+          allowClear
+          prefix={<FontAwesomeIcon icon={faBars} style={{ color: '#bfbfbf', marginRight: '8px' }} />}
+        />
+      </div>
 
       {/* Tabs with Search */}
       <div style={{
