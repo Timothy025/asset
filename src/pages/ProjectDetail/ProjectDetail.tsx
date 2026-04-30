@@ -863,6 +863,8 @@ const ProjectDetail: React.FC = () => {
     chargerType: 'AC | DC',
     scheduledDate: '2 Oct 2024 - 3 Oct 2024',
     signatureDate: '',
+    focDate: '',
+    codDate: '',
     dsoApplicationNumber: 'A10283999',
     dsoName: 'Wiener Netze',
     dsoDataRichiestaDiAllaccio: '',
@@ -2158,7 +2160,7 @@ const ProjectDetail: React.FC = () => {
 
   const handleSectionSave = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails') => {
     setEditingSections(prev => ({ ...prev, [section]: false }));
-    const sectionName = section === 'stationDetails' ? 'Station' :
+    const sectionName = section === 'stationDetails' ? 'Project' :
       section === 'partnerDetails' ? 'DSO' :
         section === 'contractorDetails' ? 'Contractor' :
           section === 'subContractorDetails' ? 'Sub Contractor' :
@@ -3647,7 +3649,7 @@ const ProjectDetail: React.FC = () => {
               overflowX: 'hidden',
               minHeight: 0
             }}>
-              {/* Station Details Section */}
+              {/* Project Details Section */}
               <div style={{ marginBottom: '12px' }}>
                 <div style={{
                   display: 'flex',
@@ -3661,7 +3663,7 @@ const ProjectDetail: React.FC = () => {
                   border: '1px solid #e9ecef'
                 }}>
                   <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
-                    Station Details
+                    Project Details
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Status</span>
@@ -3754,6 +3756,40 @@ const ProjectDetail: React.FC = () => {
                       ) : (
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
                           {editableData.signatureDate || '-'}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>FOC Date</span>
+                      {editingSections.stationDetails ? (
+                        <DatePicker
+                          value={editableData.focDate ? dayjs(editableData.focDate) : null}
+                          onChange={(date, dateString) => handleFieldChange('focDate', dateString as string)}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                          size="small"
+                          format="YYYY-MM-DD"
+                          placeholder="Select FOC date"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                          {editableData.focDate || '-'}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>COD Date</span>
+                      {editingSections.stationDetails ? (
+                        <DatePicker
+                          value={editableData.codDate ? dayjs(editableData.codDate) : null}
+                          onChange={(date, dateString) => handleFieldChange('codDate', dateString as string)}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                          size="small"
+                          format="YYYY-MM-DD"
+                          placeholder="Select COD date"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                          {editableData.codDate || '-'}
                         </span>
                       )}
                     </div>

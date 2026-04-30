@@ -173,6 +173,7 @@ const MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY = 'masterDataMilestoneTemplate
 const MASTER_DATA_CHARGER_CATALOG_STORAGE_KEY = 'masterDataChargerCatalog'
 
 const DEFAULT_PROJECT_DETAIL_SECTIONS = [
+  'Project details',
   'DSO',
   'Other Details'
 ] as const
@@ -627,6 +628,8 @@ const MasterDataPage: React.FC = () => {
   const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
   const [customFields, setCustomFields] = useState<CustomField[]>(withDefaultPartnersSectionFields([
     // Project Details fields
+    { id: 'field-pd-1', title: 'FOC', datatype: 'date', value: null, mandatory: false, category: 'project-details', sectionName: 'Project details' },
+    { id: 'field-pd-2', title: 'COD', datatype: 'date', value: null, mandatory: false, category: 'project-details', sectionName: 'Project details' },
     { id: 'field-1', title: 'BD - INFORMAZIONI BASE', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
     { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', value: null, mandatory: true, category: 'project-details' },
     { id: 'field-3', title: 'Landlord', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
