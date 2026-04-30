@@ -2565,19 +2565,13 @@ const ProjectDetail: React.FC = () => {
                 {/* Search Bar - Integrated in header */}
                 <div style={{ marginLeft: '24px', flex: 1, maxWidth: '300px' }}>
                   <Input
-                    placeholder={t('Search...')}
+                    placeholder={t('Search for projects, chargers, assignees etc.')}
                     value={filters.keyword}
                     onChange={(e) => setFilters(prev => ({ ...prev, keyword: e.target.value }))}
-                    style={{ 
-                      width: '100%', 
-                      borderRadius: '8px', 
-                      backgroundColor: '#f5f5f5', 
-                      border: '1px solid #d9d9d9',
-                      height: '36px'
-                    }}
+                    style={{ width: '100%', maxWidth: 300, minWidth: 200 }}
                     size="middle"
                     allowClear
-                    prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c', marginRight: '8px', fontSize: '14px' }} />}
+                    prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c', marginRight: '8px' }} />}
                   />
                 </div>
               </div>

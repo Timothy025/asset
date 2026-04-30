@@ -2545,7 +2545,7 @@ const Installation: React.FC = () => {
                         {/* Search Bar - Center aligned */}
                         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, margin: '0 24px', minWidth: 250 }}>
                             <Input
-                                placeholder="Search for projects, chargers, assignees etc."
+                                placeholder={t('Search for projects, chargers, assignees etc.')}
                                 value={searchValue}
                                 onChange={(e) => handleSearch(e.target.value)}
                                 style={{ width: '100%', maxWidth: 300, minWidth: 200 }}
