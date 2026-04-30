@@ -73,7 +73,6 @@ interface Comment {
 
 const WorkDetail: React.FC = () => {
   const { workId } = useParams<{ workId: string }>();
-  const navigate = useNavigate();
   const [newComment, setNewComment] = useState('');
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([
     { id: '1', description: 'Environment', checked: true },

@@ -1,14 +1,12 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Card,
   Row,
   Col,
   Typography,
   Button,
   Space,
   Breadcrumb,
-  Divider,
   Tag,
   Progress,
   Avatar,
@@ -16,28 +14,19 @@ import {
   Modal,
   Dropdown,
   message,
-  DatePicker,
   Input,
   Badge,
   Timeline,
-  Select,
-  Drawer,
-  Calendar,
-  Collapse,
-  Form,
-  Radio,
-  List,
   Upload
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCircleCheck, faMapMarkerAlt, faBell, faFilter, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
+import { faMapMarkerAlt, faBell, faFilter, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import { HomeOutlined, ClockCircleOutlined, ArrowUpOutlined, CheckCircleOutlined, ReloadOutlined, InboxOutlined, DownOutlined, InfoCircleOutlined, PaperClipOutlined, UserOutlined, CalendarOutlined, UploadOutlined, SendOutlined } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
 import { WorkKanbanView } from './views';
 import FilterModal, { FilterState } from '../../components/FilterModal';
 import './WorkDetailsPage.css';
-import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
