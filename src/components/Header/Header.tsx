@@ -4,9 +4,11 @@ import {
   Avatar,
   Badge,
   Button,
+  Dropdown,
   Empty,
   Input,
   Layout,
+  Menu,
   Popover,
   Select,
   Space,
@@ -277,15 +279,34 @@ const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          <Tooltip title={localStorage.getItem('appLanguage') === 'it' ? 'Cambia in Inglese' : 'Change to Italian'}>
+          <Dropdown
+            menu={{
+              items: [
+                {
+                  key: 'en',
+                  label: 'English',
+                  onClick: () => {
+                    localStorage.setItem('appLanguage', 'en');
+                    window.location.reload();
+                  },
+                  disabled: (localStorage.getItem('appLanguage') || 'en') === 'en'
+                },
+                {
+                  key: 'it',
+                  label: 'Italiano',
+                  onClick: () => {
+                    localStorage.setItem('appLanguage', 'it');
+                    window.location.reload();
+                  },
+                  disabled: localStorage.getItem('appLanguage') === 'it'
+                }
+              ]
+            }}
+            trigger={['click']}
+            placement="bottomRight"
+          >
             <span 
               role="button" 
-              onClick={() => {
-                const currentLang = localStorage.getItem('appLanguage') || 'en';
-                const newLang = currentLang === 'en' ? 'it' : 'en';
-                localStorage.setItem('appLanguage', newLang);
-                window.location.reload();
-              }}
               style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -295,7 +316,7 @@ const Header: React.FC<HeaderProps> = ({
                 </span>
               </div>
             </span>
-          </Tooltip>
+          </Dropdown>
 
           <Popover
             content={notificationsContent}
