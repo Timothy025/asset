@@ -29,7 +29,7 @@ import {
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip, faUpload, faPhone, faEnvelope, faChargingStation } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip, faUpload, faPhone, faEnvelope, faChargingStation, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { ClockCircleOutlined, FlagFilled, PlusOutlined, MenuOutlined, InboxOutlined, PlayCircleOutlined, ArrowUpOutlined, ReloadOutlined, DownOutlined, UploadOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
@@ -2570,14 +2570,14 @@ const ProjectDetail: React.FC = () => {
                     onChange={(e) => setFilters(prev => ({ ...prev, keyword: e.target.value }))}
                     style={{ 
                       width: '100%', 
-                      borderRadius: '20px', 
+                      borderRadius: '8px', 
                       backgroundColor: '#f5f5f5', 
-                      border: 'none',
-                      height: '32px'
+                      border: '1px solid #d9d9d9',
+                      height: '36px'
                     }}
-                    size="small"
+                    size="middle"
                     allowClear
-                    prefix={<FontAwesomeIcon icon={faBars} style={{ color: '#bfbfbf', marginRight: '4px', fontSize: '12px' }} />}
+                    prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c', marginRight: '8px', fontSize: '14px' }} />}
                   />
                 </div>
               </div>
