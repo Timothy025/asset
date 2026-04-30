@@ -3380,20 +3380,16 @@ const Installation: React.FC = () => {
                                                     render: (status: string) => {
                                                         const color = status === 'approved' ? '#52c41a' : status === 'assigned' ? '#1890ff' : '#faad14';
                                                         return (
-                                                            <Tag 
-                                                                color={color} 
+                                                            <span 
                                                                 style={{ 
-                                                                    margin: 0,
-                                                                    textTransform: 'capitalize',
-                                                                    borderRadius: '4px',
-                                                                    fontSize: '11px',
+                                                                    textTransform: 'capitalize', 
+                                                                    fontSize: '13px', 
                                                                     fontWeight: '600',
-                                                                    color: 'white',
-                                                                    border: 'none'
+                                                                    color: color
                                                                 }}
                                                             >
                                                                 {status}
-                                                            </Tag>
+                                                            </span>
                                                         );
                                                     }
                                                 },
@@ -3504,22 +3500,17 @@ const Installation: React.FC = () => {
                                                                                     <div><strong>Type:</strong> {charger.type.toUpperCase()}</div>
                                                                                     <div style={{ marginTop: '4px' }}>
                                                                                         <strong>Status:</strong> 
-                                                                                        <Tag 
-                                                                                            color={charger.status === 'approved' ? '#52c41a' : charger.status === 'assigned' ? '#1890ff' : '#faad14'}
+                                                                                        <span 
                                                                                             style={{ 
                                                                                                 marginLeft: '4px', 
                                                                                                 textTransform: 'capitalize', 
-                                                                                                fontSize: '10px', 
-                                                                                                lineHeight: '16px', 
-                                                                                                height: '18px',
-                                                                                                color: 'white',
-                                                                                                border: 'none',
-                                                                                                borderRadius: '4px',
-                                                                                                fontWeight: '600'
+                                                                                                fontSize: '13px', 
+                                                                                                fontWeight: '600',
+                                                                                                color: charger.status === 'approved' ? '#52c41a' : charger.status === 'assigned' ? '#1890ff' : '#faad14'
                                                                                             }}
                                                                                         >
                                                                                             {charger.status || 'requested'}
-                                                                                        </Tag>
+                                                                                        </span>
                                                                                     </div>
                                                                                     <div><strong>Count:</strong> {charger.count}</div>
                                                                                 </div>

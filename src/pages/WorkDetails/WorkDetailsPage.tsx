@@ -905,11 +905,20 @@ const WorkDetailsPage: React.FC = () => {
               </div>
             </div>
           </Col>
-          <Col xs={24} sm={12}>
+           <Col xs={24} sm={12}>
             <div>
               <Text strong>Status:</Text>
               <div style={{ marginTop: 4 }}>
-                <Tag color={getStatusColor(workData.status)}>{workData.status}</Tag>
+                <span 
+                  style={{ 
+                    textTransform: 'capitalize', 
+                    fontSize: '13px', 
+                    fontWeight: '600',
+                    color: workData.status.toLowerCase() === 'approved' ? '#52c41a' : workData.status.toLowerCase() === 'assigned' ? '#1890ff' : '#faad14'
+                  }}
+                >
+                  {workData.status}
+                </span>
               </div>
             </div>
           </Col>
