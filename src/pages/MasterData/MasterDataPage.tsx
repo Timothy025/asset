@@ -521,7 +521,6 @@ const MasterDataPage: React.FC = () => {
       attributes,
       listeners,
       setNodeRef,
-      setActivatorNodeRef,
       transform,
       transition,
       isDragging,
@@ -533,20 +532,19 @@ const MasterDataPage: React.FC = () => {
       ...props.style,
       transform: CSS.Translate.toString(transform),
       transition,
+      cursor: isDragging ? 'grabbing' : 'grab',
       ...(isDragging ? { position: 'relative', zIndex: 999 } : {}),
     }
 
     return (
-      <tr {...props} ref={setNodeRef} style={style} {...attributes}>
-        {React.Children.map(children, (child) => {
-          if ((child as React.ReactElement).key === 'sort') {
-            return React.cloneElement(child as React.ReactElement, {
-              ref: setActivatorNodeRef,
-              ...listeners,
-            })
-          }
-          return child
-        })}
+      <tr 
+        {...props} 
+        ref={setNodeRef} 
+        style={style} 
+        {...attributes} 
+        {...listeners}
+      >
+        {children}
       </tr>
     )
   }
