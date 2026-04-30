@@ -174,6 +174,25 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     'grid-connection-waiting': [],
     'commissioning': []
   });
+
+  const [stageNotApplicable, setStageNotApplicable] = useState<Record<ProjectStage, boolean>>({
+    'technical-site-survey': false,
+    'preliminary-quotation': false,
+    'executive-design': false,
+    'quotation': false,
+    'permitting': false,
+    'installation-planning': false,
+    'installation': false,
+    'grid-connection-waiting': false,
+    'commissioning': false
+  });
+
+  const handleToggleStageNotApplicable = (stage: ProjectStage) => {
+    setStageNotApplicable(prev => ({
+      ...prev,
+      [stage]: !prev[stage]
+    }));
+  };
   const [expandedChecklists, setExpandedChecklists] = useState<string[]>([]);
   const [checklistTitles, setChecklistTitles] = useState<Record<string, string>>({});
   const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null);
@@ -2135,23 +2154,13 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           items={[...allChecklistIds, ...allTaskIds]}
           strategy={verticalListSortingStrategy}
         >
-          <Collapse
-            defaultActiveKey={Object.keys(tasksByStage)}
-            ghost
-            className="template-stages-collapse"
-            expandIconPosition="end"
-            expandIcon={({ isActive }) => (
-              <FontAwesomeIcon
-                icon={faChevronDown}
-                style={{
-                  transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.3s'
-                }}
-              />
-            )}
-          >
-            {Object.entries(tasksByStage).map(([stage, stageTasks]) => {
-              const completedTasks = stageTasks.filter(task => task.completed).length;
+          {(() => {
+            const allStages = Object.entries(tasksByStage);
+            const applicableStages = allStages.filter(([stage]) => !stageNotApplicable[stage as ProjectStage]);
+            const nonApplicableStages = allStages.filter(([stage]) => stageNotApplicable[stage as ProjectStage]);
+
+            const renderStage = ([stage, stageTasks]: [string, any]) => {
+              const completedTasks = stageTasks.filter((task: any) => task.completed).length;
               const totalTasks = stageTasks.length;
               const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
               const stageColor = getStageColor(stage as ProjectStage);
@@ -2161,13 +2170,15 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 <Panel
                   key={stage}
                   id={stage}
-                  className={`template-stage-panel stage-${stage}`}
+                  className={`template-stage-panel stage-${stage} ${stageNotApplicable[stage as ProjectStage] ? 'stage-not-applicable' : ''}`}
                   style={{
-                    '--stage-color': stageColor
+                    '--stage-color': stageNotApplicable[stage as ProjectStage] ? '#8c8c8c' : stageColor,
+                    opacity: stageNotApplicable[stage as ProjectStage] ? 0.7 : 1,
+                    transition: 'all 0.3s ease'
                   } as React.CSSProperties}
                   header={
                     <div className="stage-header">
-                      <Title level={4} className="stage-title" style={{ color: stageColor }}>
+                      <Title level={4} className="stage-title" style={{ color: stageNotApplicable[stage as ProjectStage] ? '#8c8c8c' : stageColor }}>
                         {stageLabels[stage as ProjectStage]}
                       </Title>
                       <Space size="small">
@@ -2177,6 +2188,21 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                             {calculatedDateRange}
                           </Text>
                         </div>
+                        <Tooltip title={stageNotApplicable[stage as ProjectStage] ? "Mark as applicable" : "Mark as not applicable"}>
+                          <Button
+                            type="text"
+                            icon={<FontAwesomeIcon icon={stageNotApplicable[stage as ProjectStage] ? faCircleCheck : faBan} />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleStageNotApplicable(stage as ProjectStage);
+                            }}
+                            size="small"
+                            style={{
+                              color: stageNotApplicable[stage as ProjectStage] ? '#1890ff' : '#E23151',
+                              marginLeft: '8px'
+                            }}
+                          />
+                        </Tooltip>
                       </Space>
                     </div>
                   }
@@ -2292,8 +2318,65 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                   </DroppableStageContent>
                 </Panel>
               );
-            })}
-          </Collapse>
+            };
+
+            return (
+              <>
+                <Collapse
+                  defaultActiveKey={Object.keys(tasksByStage)}
+                  ghost
+                  className="template-stages-collapse"
+                  expandIconPosition="end"
+                  expandIcon={({ isActive }) => (
+                    <FontAwesomeIcon
+                      icon={faChevronDown}
+                      style={{
+                        transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.3s'
+                      }}
+                    />
+                  )}
+                >
+                  {applicableStages.map(renderStage)}
+                </Collapse>
+
+                {applicableStages.length > 0 && nonApplicableStages.length > 0 && (
+                  <Divider
+                    orientation="left"
+                    style={{
+                      margin: '24px 0 16px',
+                      borderTopColor: '#d9d9d9',
+                      fontSize: '13px',
+                      fontWeight: 500,
+                      color: '#595959'
+                    }}
+                  >
+                    Not Applicable Stages
+                  </Divider>
+                )}
+
+                {nonApplicableStages.length > 0 && (
+                  <Collapse
+                    defaultActiveKey={Object.keys(tasksByStage)}
+                    ghost
+                    className="template-stages-collapse"
+                    expandIconPosition="end"
+                    expandIcon={({ isActive }) => (
+                      <FontAwesomeIcon
+                        icon={faChevronDown}
+                        style={{
+                          transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                          transition: 'transform 0.3s'
+                        }}
+                      />
+                    )}
+                  >
+                    {nonApplicableStages.map(renderStage)}
+                  </Collapse>
+                )}
+              </>
+            );
+          })()}
         </SortableContext>
         <DragOverlay>
           {activeChecklistId ? (() => {

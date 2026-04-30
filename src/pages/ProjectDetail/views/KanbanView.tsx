@@ -17,7 +17,7 @@ import {
   Card
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faFlag, faGripVertical } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faFlag, faGripVertical, faBan } from '@fortawesome/free-solid-svg-icons';
 import { PlusOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, DragEndEvent, KeyboardSensor, PointerSensor, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -1204,6 +1204,25 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
   const [notApplicableTaskIds, setNotApplicableTaskIds] = useState<Set<string>>(new Set());
 
+  const [stageNotApplicable, setStageNotApplicable] = useState<Record<ProjectStage, boolean>>({
+    'technical-site-survey': false,
+    'preliminary-quotation': false,
+    'executive-design': false,
+    'quotation': false,
+    'permitting': false,
+    'installation-planning': false,
+    'installation': false,
+    'grid-connection-waiting': false,
+    'commissioning': false
+  });
+
+  const handleToggleStageNotApplicable = (stage: ProjectStage) => {
+    setStageNotApplicable(prev => ({
+      ...prev,
+      [stage]: !prev[stage]
+    }));
+  };
+
   // New modal state for Add Checklist
   const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
   const [checklistTitle, setChecklistTitle] = useState('');
@@ -1852,12 +1871,16 @@ const KanbanView: React.FC<KanbanViewProps> = ({
           flexDirection: 'column',
           gap: '0px'
         }}>
-          {stageOrder.map((stage) => {
-            const stageTasks = tasksByStageGrouped[stage];
-            const isExpanded = expandedStages.has(stage);
+          {(() => {
+            const applicableStages = stageOrder.filter(stage => !stageNotApplicable[stage as ProjectStage]);
+            const nonApplicableStages = stageOrder.filter(stage => stageNotApplicable[stage as ProjectStage]);
 
-            return (
-              <div key={stage} style={{ width: '100%' }}>
+            const renderStage = (stage: ProjectStage) => {
+              const stageTasks = tasksByStageGrouped[stage];
+              const isExpanded = expandedStages.has(stage);
+
+              return (
+                <div key={stage} style={{ width: '100%' }}>
                 {/* Stage Header */}
                 <div
                   style={{
@@ -1867,7 +1890,10 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     width: '100%',
-                    boxSizing: 'border-box'
+                    boxSizing: 'border-box',
+                    backgroundColor: stageNotApplicable[stage as ProjectStage] ? '#f5f5f5' : 'transparent',
+                    opacity: stageNotApplicable[stage as ProjectStage] ? 0.7 : 1,
+                    transition: 'all 0.3s ease'
                   }}
                   onClick={() => toggleStage(stage)}
                 >
@@ -1881,7 +1907,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                       }}
                     />
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
-                      <Text strong style={{ fontSize: '14px' }}>
+                      <Text strong style={{ fontSize: '14px', color: stageNotApplicable[stage as ProjectStage] ? '#8c8c8c' : undefined }}>
                         {stageLabels[stage]}
                       </Text>
                       <Text type="secondary" style={{ fontSize: '12px' }}>
@@ -2029,6 +2055,21 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                             >
                               {statusLabel}
                             </Tag>
+                            <Tooltip title={stageNotApplicable[stage as ProjectStage] ? "Mark as applicable" : "Mark as not applicable"}>
+                              <Button
+                                type="text"
+                                icon={<FontAwesomeIcon icon={stageNotApplicable[stage as ProjectStage] ? faCircleCheck : faBan} />}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleToggleStageNotApplicable(stage as ProjectStage);
+                                }}
+                                size="small"
+                                style={{
+                                  color: stageNotApplicable[stage as ProjectStage] ? '#1890ff' : '#E23151',
+                                  marginLeft: '8px'
+                                }}
+                              />
+                            </Tooltip>
                           </>
                         );
                       })()}
@@ -2040,7 +2081,10 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                 {isExpanded && (
                   <div style={{
                     marginTop: '2px',
-                    padding: '2px'
+                    padding: '2px',
+                    opacity: stageNotApplicable[stage as ProjectStage] ? 0.7 : 1,
+                    backgroundColor: stageNotApplicable[stage as ProjectStage] ? '#f5f5f5' : 'transparent',
+                    transition: 'all 0.3s ease'
                   }}>
                     <div style={{
                       display: 'grid',
@@ -2148,7 +2192,29 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                 )}
               </div>
             );
-          })}
+            };
+
+            return (
+              <>
+                {applicableStages.map(renderStage)}
+                {applicableStages.length > 0 && nonApplicableStages.length > 0 && (
+                  <Divider
+                    orientation="left"
+                    style={{
+                      margin: '24px 0 16px',
+                      borderTopColor: '#d9d9d9',
+                      fontSize: '13px',
+                      fontWeight: 500,
+                      color: '#595959'
+                    }}
+                  >
+                    Not Applicable Stages
+                  </Divider>
+                )}
+                {nonApplicableStages.map(renderStage)}
+              </>
+            );
+          })()}
         </div>
       </DndContext>
 
