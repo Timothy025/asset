@@ -209,11 +209,14 @@ interface ChecklistReferenceOption {
 
 interface DateFieldReferenceOption {
   id: string
-  itemId: string
-  checklistId: string
-  checklistTitle: string
-  stageLabel: string
   label: string
+}
+
+interface MasterDataCustomField {
+  id: string
+  title?: string
+  datatype?: string
+  dataType?: string
 }
 
 const KPI_MASTER_DATA: Record<string, { startMilestoneName: string; endMilestoneName: string }> = {
@@ -237,6 +240,7 @@ const KPI_DATE_REFERENCE_OPTIONS: Array<{ value: KpiDateReferenceType; label: st
 ]
 
 const CUSTOM_DATE_REFERENCE_PREFIX = 'custom-date-field:'
+const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields'
 
 const getCustomDateReferenceValue = (id: string): CustomDateReferenceValue =>
   `${CUSTOM_DATE_REFERENCE_PREFIX}${id}`
@@ -245,6 +249,21 @@ const getCustomDateReferenceId = (dateType: KpiDateReferenceType): string | unde
   dateType.startsWith(CUSTOM_DATE_REFERENCE_PREFIX)
     ? dateType.slice(CUSTOM_DATE_REFERENCE_PREFIX.length)
     : undefined
+
+const loadMasterDataCustomFields = (): MasterDataCustomField[] => {
+  if (typeof window === 'undefined') return []
+
+  try {
+    const storedCustomFields = window.localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY)
+    if (!storedCustomFields) return []
+
+    const parsedCustomFields = JSON.parse(storedCustomFields)
+    return Array.isArray(parsedCustomFields) ? parsedCustomFields : []
+  } catch (error) {
+    console.error('Failed to load master data custom fields:', error)
+    return []
+  }
+}
 
 const THREE_PHASE_VOLTAGE_FIELDS = ['L-N', 'L-E', 'L-L', 'N-E'] as const
 
@@ -443,6 +462,7 @@ const TemplateBuilderPage: React.FC = () => {
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
   const [expandedChecklists, setExpandedChecklists] = useState<string[]>([])
   const [expandedStages, setExpandedStages] = useState<string[]>([])
+  const [masterDataCustomFields, setMasterDataCustomFields] = useState<MasterDataCustomField[]>(loadMasterDataCustomFields)
   const [hasInitializedExpansion, setHasInitializedExpansion] = useState<boolean>(false)
   // Edit mode: respect isEditMode from state if provided, otherwise false by default when viewing existing template, true when creating new
   const [isEditMode, setIsEditMode] = useState<boolean>(
@@ -455,6 +475,17 @@ const TemplateBuilderPage: React.FC = () => {
   const [viewScale, setViewScale] = useState<'day' | 'week' | 'month'>('day')
   const templateGanttRef = useRef<HTMLDivElement | null>(null)
   const templateGanttBaseDate = useMemo(() => dayjs().startOf('week'), [])
+
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY) {
+        setMasterDataCustomFields(loadMasterDataCustomFields())
+      }
+    }
+
+    window.addEventListener('storage', handleStorageChange)
+    return () => window.removeEventListener('storage', handleStorageChange)
+  }, [])
 
   useLayoutEffect(() => {
     if (activeTab !== 'timeline') return
@@ -543,26 +574,24 @@ const TemplateBuilderPage: React.FC = () => {
   )
 
   const dateFieldReferenceOptions = useMemo<DateFieldReferenceOption[]>(
-    () =>
-      stages.flatMap(stage =>
-        stage.subStages.flatMap(subStage =>
-          subStage.items
-            .filter(item => item.dataType === 'date')
-            .map(item => {
-              const checklistTitle = subStage.title || 'Untitled checklist'
-              const fieldTitle = item.description?.trim() || 'Untitled date field'
-              return {
-                id: `${subStage.id}:${item.id}`,
-                itemId: item.id,
-                checklistId: subStage.id,
-                checklistTitle,
-                stageLabel: stage.stageLabel,
-                label: `${stage.stageLabel} - ${checklistTitle} - ${fieldTitle}`
-              }
-            })
-        )
-      ),
-    [stages]
+    () => {
+      const optionsById = new Map<string, DateFieldReferenceOption>()
+
+      masterDataCustomFields.forEach(field => {
+        const fieldType = field.datatype || field.dataType
+        const fieldTitle = field.title?.trim()
+
+        if (fieldType !== 'date' || !fieldTitle) return
+
+        optionsById.set(field.id, {
+          id: field.id,
+          label: fieldTitle
+        })
+      })
+
+      return Array.from(optionsById.values())
+    },
+    [masterDataCustomFields]
   )
 
   const getKpiChecklistValue = useCallback(
@@ -776,13 +805,12 @@ const TemplateBuilderPage: React.FC = () => {
       const customDateFieldId = getCustomDateReferenceId(dateReferenceValue)
 
       if (customDateFieldId) {
-        const dateFieldOption = dateFieldReferenceOptions.find(option => option.id === customDateFieldId)
-        return dateFieldOption ? checklistEndDays.get(dateFieldOption.checklistId) || 0 : 0
+        return 0
       }
 
       return dateReferenceValue === 'project-end-date' ? projectTotalDays : 0
     },
-    [dateFieldReferenceOptions, getKpiChecklistValue, getKpiDateReferenceValue, getKpiReferenceMode]
+    [getKpiChecklistValue, getKpiDateReferenceValue, getKpiReferenceMode]
   )
 
 
@@ -2604,19 +2632,15 @@ const TemplateBuilderPage: React.FC = () => {
                                   {option.label}
                                 </Select.Option>
                               ))}
-                              {dateFieldReferenceOptions.length > 0 && (
-                                <Select.OptGroup label="Custom date fields">
-                                  {dateFieldReferenceOptions.map(option => (
-                                    <Select.Option
-                                      key={option.id}
-                                      value={getCustomDateReferenceValue(option.id)}
-                                      label={option.label}
-                                    >
-                                      {option.label}
-                                    </Select.Option>
-                                  ))}
-                                </Select.OptGroup>
-                              )}
+                              {dateFieldReferenceOptions.map(option => (
+                                <Select.Option
+                                  key={option.id}
+                                  value={getCustomDateReferenceValue(option.id)}
+                                  label={option.label}
+                                >
+                                  {option.label}
+                                </Select.Option>
+                              ))}
                             </Select>
                           )
                         }

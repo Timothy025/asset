@@ -29,7 +29,7 @@ import {
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faCircleInfo, faCheck, faXmark, faBars } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faCircleInfo, faCheck, faXmark, faGripVertical } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
@@ -3794,7 +3794,7 @@ const MasterDataPage: React.FC = () => {
       onCell: () => ({ style: projectDetailsColumnCellStyle }),
       onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
       render: () => (
-        <FontAwesomeIcon icon={faBars} style={{ cursor: 'grab', color: '#bfbfbf', fontSize: '12px' }} />
+        <FontAwesomeIcon icon={faGripVertical} style={{ cursor: 'grab', color: '#bfbfbf', fontSize: '12px' }} />
       )
     },
     {
@@ -3909,7 +3909,7 @@ const MasterDataPage: React.FC = () => {
       key: 'sort',
       width: 40,
       render: () => (
-        <FontAwesomeIcon icon={faBars} style={{ cursor: 'grab', color: '#bfbfbf', fontSize: '12px' }} />
+        <FontAwesomeIcon icon={faGripVertical} style={{ cursor: 'grab', color: '#bfbfbf', fontSize: '12px' }} />
       )
     },
     {
