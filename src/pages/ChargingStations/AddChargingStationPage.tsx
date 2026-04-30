@@ -37,8 +37,18 @@ function AddChargingStationPage() {
       const date = dayjs(value)
       return date.isValid() ? date : undefined
     }
-    return undefined
-  }
+  return undefined
+}
+
+const countryData: Record<string, { code: string, states: string[] }> = {
+  'India': { code: '+91', states: ['Maharashtra', 'Karnataka', 'Tamil Nadu', 'Delhi', 'Gujarat', 'Uttar Pradesh', 'West Bengal', 'Rajasthan'] },
+  'Austria': { code: '+43', states: ['Vienna', 'Salzburg', 'Tyrol', 'Styria', 'Upper Austria', 'Lower Austria', 'Carinthia'] },
+  'Italy': { code: '+39', states: ['Lazio', 'Lombardy', 'Tuscany', 'Veneto', 'Campania', 'Piedmont', 'Sicily'] },
+  'Germany': { code: '+49', states: ['Berlin', 'Bavaria', 'Hamburg', 'Hesse', 'Saxony', 'North Rhine-Westphalia'] },
+  'USA': { code: '+1', states: ['California', 'New York', 'Texas', 'Florida', 'Illinois', 'Washington'] },
+  'United Kingdom': { code: '+44', states: ['England', 'Scotland', 'Wales', 'Northern Ireland'] },
+  'France': { code: '+33', states: ['Île-de-France', 'Provence-Alpes-Côte d\'Azur', 'Auvergne-Rhône-Alpes', 'Occitanie'] },
+}
   
   // Process form data before creating form to ensure dates are valid
   const processedFormData = editData?.editMode && editData?.formData ? (() => {
@@ -57,17 +67,25 @@ function AddChargingStationPage() {
   const [markerPosition, setMarkerPosition] = useState<[number, number]>(initialMarkerPosition)
   const [isLoadingAddress, setIsLoadingAddress] = useState(false)
   const [isMapLoaded, setIsMapLoaded] = useState(true)
+  const [selectedCountry, setSelectedCountry] = useState<string>('India')
+  
+  // Watch for country changes to update phone code and reset state
+  const handleCountryChange = (country: string) => {
+    setSelectedCountry(country)
+    form.setFieldsValue({ state: undefined })
+  }
 
   // Pre-fill form when editing
   useEffect(() => {
     if (processedFormData) {
-      // Create a safe copy of form data, ensuring dates are valid dayjs objects
       const safeFormData: any = { ...processedFormData }
       
-      // Only set commissionedDate if it's a valid dayjs object
+      if (safeFormData.country) {
+        setSelectedCountry(safeFormData.country)
+      }
+      
       if (safeFormData.commissionedDate) {
         if (!dayjs.isDayjs(safeFormData.commissionedDate) || !safeFormData.commissionedDate.isValid()) {
-          // Remove invalid date
           delete safeFormData.commissionedDate
         }
       }
@@ -77,8 +95,7 @@ function AddChargingStationPage() {
         setMarkerPosition(editData.markerPosition)
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [processedFormData, form, editData])
 
   // Handle form submission
   const handleFormSubmit = (values: any) => {
@@ -130,6 +147,10 @@ function AddChargingStationPage() {
           country: country,
           pincode: pincode
         })
+
+        if (country && countryData[country]) {
+          setSelectedCountry(country)
+        }
       }
     } catch (error) {
       console.error('Error reverse geocoding:', error)
@@ -368,7 +389,11 @@ function AddChargingStationPage() {
                     name="state"
                     rules={[{ required: true, message: 'Please enter state' }]}
                   >
-                    <Input placeholder="State" />
+                    <Select placeholder="State/Province" showSearch>
+                      {(countryData[selectedCountry]?.states || []).map(state => (
+                        <Select.Option key={state} value={state}>{state}</Select.Option>
+                      ))}
+                    </Select>
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -376,7 +401,15 @@ function AddChargingStationPage() {
                     name="country"
                     rules={[{ required: true, message: 'Please enter country' }]}
                   >
-                    <Input placeholder="Country" />
+                    <Select 
+                      placeholder="Country" 
+                      showSearch
+                      onChange={handleCountryChange}
+                    >
+                      {Object.keys(countryData).map(country => (
+                        <Select.Option key={country} value={country}>{country}</Select.Option>
+                      ))}
+                    </Select>
                   </Form.Item>
                 </Col>
               </Row>
@@ -410,7 +443,7 @@ function AddChargingStationPage() {
               rules={[{ required: true, message: 'Please enter contact person number' }]}
             >
               <Input 
-                addonBefore="+91" 
+                addonBefore={countryData[selectedCountry]?.code || '+91'} 
                 placeholder="Contact Person Number"
               />
             </Form.Item>
