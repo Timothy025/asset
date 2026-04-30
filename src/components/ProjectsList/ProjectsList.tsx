@@ -11,7 +11,7 @@ const STAGE_ORDER = ['executive-project', 'permitting', 'installation-planning',
 
 const ALLOWED_STAGE_STATUSES = ['on-track', 'delayed', 'completed'];
 
-export type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed';
+export type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed' | 'approved' | 'assigned' | 'requested';
 export type StageStatusType = 'completed' | 'in-progress' | 'not-started' | 'on-track' | 'delayed' | 'at-risk';
 
 export interface ProjectData {

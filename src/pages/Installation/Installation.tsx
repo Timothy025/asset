@@ -274,7 +274,7 @@ const ProgressRing = ({
     );
 };
 
-type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed';
+type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed' | 'approved' | 'assigned' | 'requested';
 type StageStatusType = 'completed' | 'in-progress' | 'not-started' | 'on-track' | 'delayed' | 'at-risk';
 
 // Function to get stage icons (from alerts_v2)
@@ -519,7 +519,7 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
 
         return {
             ...p,
-            status: p.status as StatusType,
+            status: ['approved', 'assigned', 'requested'][projectKeyHash % 3] as StatusType,
             stages: p.stages, // Keep the original stages object as it has the correct stage names
             lifecycleStatus: p.lifecycleStatus as ProjectData['lifecycleStatus'],
             archivedType: p.archivedType as ProjectData['archivedType'] | undefined,
@@ -3364,6 +3364,36 @@ const Installation: React.FC = () => {
                                                             {text}
                                                         </span>
                                                     )
+                                                },
+                                                {
+                                                    title: 'Status',
+                                                    dataIndex: 'status',
+                                                    key: 'status',
+                                                    width: 100,
+                                                    filters: [
+                                                        { text: 'Approved', value: 'approved' },
+                                                        { text: 'Assigned', value: 'assigned' },
+                                                        { text: 'Requested', value: 'requested' }
+                                                    ],
+                                                    filterIcon: renderFilterIcon,
+                                                    onFilter: (value: boolean | React.Key, record: any) => record.status === value,
+                                                    render: (status: string) => {
+                                                        const color = status === 'approved' ? 'success' : status === 'assigned' ? 'processing' : 'warning';
+                                                        return (
+                                                            <Tag 
+                                                                color={color} 
+                                                                style={{ 
+                                                                    margin: 0,
+                                                                    textTransform: 'capitalize',
+                                                                    borderRadius: '4px',
+                                                                    fontSize: '11px',
+                                                                    fontWeight: '500'
+                                                                }}
+                                                            >
+                                                                {status}
+                                                            </Tag>
+                                                        );
+                                                    }
                                                 },
                                                 ...(selectedTab !== 'archived'
                                                     ? [{

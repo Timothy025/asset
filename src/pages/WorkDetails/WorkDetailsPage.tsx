@@ -128,7 +128,7 @@ const WorkDetailsPage: React.FC = () => {
       title: 'Charger Maintenance - Station A',
       description: 'Routine maintenance for DC fast charger at Station A',
       template: 'Standard Service Template',
-      status: 'Assigned',
+      status: 'Approved',
       priority: 'Medium',
       owner: 'John Smith',
       members: ['John Smith', 'Sarah Johnson'],
@@ -275,6 +275,10 @@ const WorkDetailsPage: React.FC = () => {
         return 'orange';
       case 'Completed':
         return 'green';
+      case 'Approved':
+        return 'green';
+      case 'Requested':
+        return 'gold';
       default:
         return 'default';
     }
