@@ -29,10 +29,25 @@ import {
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faCircleInfo, faCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faCircleInfo, faCheck, faXmark, faBars } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
+import {
+  DndContext,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+  closestCenter,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  verticalListSortingStrategy,
+  useSortable,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import './MasterDataPage.css'
 
 const { TextArea } = Input
@@ -479,6 +494,62 @@ const normalizePartnerTypes = (types: PartnerType[]): PartnerType[] => {
 
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
+
+  // DND setup
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    })
+  )
+
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (active.id !== over?.id) {
+      setCustomFields((prev) => {
+        const activeId = active.id as string
+        const overId = over?.id as string
+        const oldIndex = prev.findIndex((item) => item.id === activeId)
+        const newIndex = prev.findIndex((item) => item.id === overId)
+        return arrayMove(prev, oldIndex, newIndex)
+      })
+    }
+  }
+
+  const DraggableRow = ({ children, ...props }: any) => {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      setActivatorNodeRef,
+      transform,
+      transition,
+      isDragging,
+    } = useSortable({
+      id: props['data-row-key'],
+    })
+
+    const style: React.CSSProperties = {
+      ...props.style,
+      transform: CSS.Translate.toString(transform),
+      transition,
+      ...(isDragging ? { position: 'relative', zIndex: 999 } : {}),
+    }
+
+    return (
+      <tr {...props} ref={setNodeRef} style={style} {...attributes}>
+        {React.Children.map(children, (child) => {
+          if ((child as React.ReactElement).key === 'sort') {
+            return React.cloneElement(child as React.ReactElement, {
+              ref: setActivatorNodeRef,
+              ...listeners,
+            })
+          }
+          return child
+        })}
+      </tr>
+    )
+  }
   const [searchValue, setSearchValue] = useState<string>('')
   const [activeTab, setActiveTab] = useState<string>('chargers')
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
@@ -3266,17 +3337,29 @@ const MasterDataPage: React.FC = () => {
     setProjectDetailsActiveKeys([])
   }
 
-  const renderChargingStationsCustomFieldsTable = () => (
-    <Table
-      columns={chargingStationsCustomFieldColumns}
-      dataSource={customFields.filter(f => f.category === 'charging-stations')}
-      rowKey="id"
-      pagination={false}
-      size="small"
-      bordered={false}
-      locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
-    />
-  )
+  const renderChargingStationsCustomFieldsTable = () => {
+    const dataSource = customFields.filter(f => f.category === 'charging-stations')
+    return (
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={dataSource.map(f => f.id)} strategy={verticalListSortingStrategy}>
+          <Table
+            columns={chargingStationsCustomFieldColumns}
+            dataSource={dataSource}
+            rowKey="id"
+            pagination={false}
+            size="small"
+            bordered={false}
+            components={{
+              body: {
+                row: DraggableRow,
+              },
+            }}
+            locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
+          />
+        </SortableContext>
+      </DndContext>
+    )
+  }
 
   const getLinkedOptionValues = (source: CustomFieldOptionSource | undefined, selectedPartnerType?: string | string[]): string[] => {
     if (!source || source === 'manual') return []
@@ -3696,6 +3779,25 @@ const MasterDataPage: React.FC = () => {
 
   const projectDetailsCustomFieldColumns: ColumnsType<CustomField> = [
     {
+      title: 'S.no',
+      key: 'sno',
+      width: 60,
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      render: (_: any, __: any, index: number) => (
+        <Text style={{ ...projectDetailsColumnCellStyle, color: '#8c8c8c' }}>{index + 1}</Text>
+      )
+    },
+    {
+      key: 'sort',
+      width: 40,
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      render: () => (
+        <FontAwesomeIcon icon={faBars} style={{ cursor: 'grab', color: '#bfbfbf', fontSize: '12px' }} />
+      )
+    },
+    {
       title: 'Name',
       key: 'name',
       dataIndex: 'title',
@@ -3795,6 +3897,21 @@ const MasterDataPage: React.FC = () => {
   ]
 
   const chargingStationsCustomFieldColumns: ColumnsType<CustomField> = [
+    {
+      title: 'S.no',
+      key: 'sno',
+      width: 60,
+      render: (_: any, __: any, index: number) => (
+        <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>{index + 1}</Text>
+      )
+    },
+    {
+      key: 'sort',
+      width: 40,
+      render: () => (
+        <FontAwesomeIcon icon={faBars} style={{ cursor: 'grab', color: '#bfbfbf', fontSize: '12px' }} />
+      )
+    },
     {
       title: 'Name',
       key: 'name',
@@ -4393,29 +4510,38 @@ const MasterDataPage: React.FC = () => {
                                     </div>
                                   ),
                                   children: (
-                                    <Table
-                                      columns={projectDetailsCustomFieldColumns}
-                                      dataSource={section.fields}
-                                      rowKey="id"
-                                      pagination={false}
-                                      size="small"
-                                      tableLayout="fixed"
-                                      bordered={false}
-                                      locale={{ emptyText: `No custom fields in ${section.sectionName}.` }}
-                                      footer={() => (
-                                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                                          <Button
-                                            type="link"
-                                            size="small"
-                                            icon={<FontAwesomeIcon icon={faPlus} />}
-                                            style={{ padding: 0, height: 'auto', color: colors.primary.main }}
-                                            onClick={() => handleOpenAddProjectDetailsFieldModal(section.sectionName)}
-                                          >
-                                            Add Field
-                                          </Button>
-                                        </div>
-                                      )}
-                                    />
+                                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                                      <SortableContext items={section.fields.map(f => f.id)} strategy={verticalListSortingStrategy}>
+                                        <Table
+                                          columns={projectDetailsCustomFieldColumns}
+                                          dataSource={section.fields}
+                                          rowKey="id"
+                                          pagination={false}
+                                          size="small"
+                                          tableLayout="fixed"
+                                          bordered={false}
+                                          components={{
+                                            body: {
+                                              row: DraggableRow,
+                                            },
+                                          }}
+                                          locale={{ emptyText: `No custom fields in ${section.sectionName}.` }}
+                                          footer={() => (
+                                            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                              <Button
+                                                type="link"
+                                                size="small"
+                                                icon={<FontAwesomeIcon icon={faPlus} />}
+                                                style={{ padding: 0, height: 'auto', color: colors.primary.main }}
+                                                onClick={() => handleOpenAddProjectDetailsFieldModal(section.sectionName)}
+                                              >
+                                                Add Field
+                                              </Button>
+                                            </div>
+                                          )}
+                                        />
+                                      </SortableContext>
+                                    </DndContext>
                                   )
                                 }
                               })}
@@ -6046,7 +6172,31 @@ const MasterDataPage: React.FC = () => {
 
       {/* Add/Edit Custom Field Modal */}
       <Modal
-        title={editingCustomField ? 'Edit Custom Field' : 'Add Custom Field'}
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span>{editingCustomField ? 'Edit Custom Field' : 'Add Custom Field'}</span>
+            <Tag color="default" style={{ borderRadius: '12px', fontWeight: 500 }}>
+              S.no: {(() => {
+                if (editingCustomField) {
+                  const fields = customFields.filter(f =>
+                    f.category === editingCustomField.category &&
+                    f.sectionName === editingCustomField.sectionName
+                  )
+                  const index = fields.findIndex(f => f.id === editingCustomField.id)
+                  return index !== -1 ? index + 1 : fields.length + 1
+                } else {
+                  const category = customFieldsSubTab as 'charging-stations' | 'project-details'
+                  const sectionName = lockedProjectDetailsSection || 'Other Details'
+                  const count = customFields.filter(f =>
+                    f.category === category &&
+                    (category === 'project-details' ? f.sectionName === sectionName : true)
+                  ).length
+                  return count + 1
+                }
+              })()}
+            </Tag>
+          </div>
+        }
         open={isAddCustomFieldModalOpen}
         onCancel={() => {
           setIsAddCustomFieldModalOpen(false)

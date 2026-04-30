@@ -157,6 +157,8 @@ interface KPITargetItem {
   targetDays?: number
   dateType?: 'start-date' | 'signature-date' | 'project-end-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'
   endDateType?: 'signature-date' | 'project-end-date'
+  startCustomDateFieldId?: string
+  endCustomDateFieldId?: string
   startDateSource?: 'actual' | 'planned'
   offsetDirection?: 'after' | 'before'
   offsetDays?: number
@@ -195,11 +197,21 @@ interface TemplateData {
 
 type KpiDefinitionRowType = 'start' | 'end'
 type KpiReferenceMode = 'date' | 'checklist'
-type KpiDateReferenceType = 'signature-date' | 'project-end-date'
+type CustomDateReferenceValue = `custom-date-field:${string}`
+type KpiDateReferenceType = 'signature-date' | 'project-end-date' | CustomDateReferenceValue
 
 interface ChecklistReferenceOption {
   id: string
   title: string
+  stageLabel: string
+  label: string
+}
+
+interface DateFieldReferenceOption {
+  id: string
+  itemId: string
+  checklistId: string
+  checklistTitle: string
   stageLabel: string
   label: string
 }
@@ -223,6 +235,16 @@ const KPI_DATE_REFERENCE_OPTIONS: Array<{ value: KpiDateReferenceType; label: st
   { value: 'signature-date', label: 'Signature Date' },
   { value: 'project-end-date', label: 'Project End Date' }
 ]
+
+const CUSTOM_DATE_REFERENCE_PREFIX = 'custom-date-field:'
+
+const getCustomDateReferenceValue = (id: string): CustomDateReferenceValue =>
+  `${CUSTOM_DATE_REFERENCE_PREFIX}${id}`
+
+const getCustomDateReferenceId = (dateType: KpiDateReferenceType): string | undefined =>
+  dateType.startsWith(CUSTOM_DATE_REFERENCE_PREFIX)
+    ? dateType.slice(CUSTOM_DATE_REFERENCE_PREFIX.length)
+    : undefined
 
 const THREE_PHASE_VOLTAGE_FIELDS = ['L-N', 'L-E', 'L-L', 'N-E'] as const
 
@@ -520,6 +542,29 @@ const TemplateBuilderPage: React.FC = () => {
     [stages]
   )
 
+  const dateFieldReferenceOptions = useMemo<DateFieldReferenceOption[]>(
+    () =>
+      stages.flatMap(stage =>
+        stage.subStages.flatMap(subStage =>
+          subStage.items
+            .filter(item => item.dataType === 'date')
+            .map(item => {
+              const checklistTitle = subStage.title || 'Untitled checklist'
+              const fieldTitle = item.description?.trim() || 'Untitled date field'
+              return {
+                id: `${subStage.id}:${item.id}`,
+                itemId: item.id,
+                checklistId: subStage.id,
+                checklistTitle,
+                stageLabel: stage.stageLabel,
+                label: `${stage.stageLabel} - ${checklistTitle} - ${fieldTitle}`
+              }
+            })
+        )
+      ),
+    [stages]
+  )
+
   const getKpiChecklistValue = useCallback(
     (kpi: KPITargetItem, rowType: KpiDefinitionRowType) =>
       rowType === 'start'
@@ -530,6 +575,14 @@ const TemplateBuilderPage: React.FC = () => {
 
   const getKpiDateReferenceValue = useCallback(
     (kpi: KPITargetItem, rowType: KpiDefinitionRowType): KpiDateReferenceType => {
+      const customDateFieldId = rowType === 'start'
+        ? kpi.startCustomDateFieldId
+        : kpi.endCustomDateFieldId
+
+      if (customDateFieldId) {
+        return getCustomDateReferenceValue(customDateFieldId)
+      }
+
       if (rowType === 'start') {
         return kpi.dateType === 'project-end-date' ? 'project-end-date' : 'signature-date'
       }
@@ -540,9 +593,16 @@ const TemplateBuilderPage: React.FC = () => {
   )
 
   const getKpiDateReferenceLabel = useCallback(
-    (dateType: KpiDateReferenceType) =>
-      KPI_DATE_REFERENCE_OPTIONS.find(option => option.value === dateType)?.label || 'Signature Date',
-    []
+    (dateType: KpiDateReferenceType) => {
+      const customDateFieldId = getCustomDateReferenceId(dateType)
+
+      if (customDateFieldId) {
+        return dateFieldReferenceOptions.find(option => option.id === customDateFieldId)?.label || 'Custom date field'
+      }
+
+      return KPI_DATE_REFERENCE_OPTIONS.find(option => option.value === dateType)?.label || 'Signature Date'
+    },
+    [dateFieldReferenceOptions]
   )
 
   const getKpiReferenceMode = useCallback(
@@ -591,12 +651,14 @@ const TemplateBuilderPage: React.FC = () => {
           if (kpi.id !== kpiId) return kpi
 
           if (nextMode === 'date') {
-            const nextDateType = getKpiDateReferenceValue(kpi, rowType)
+            const nextDateReference = getKpiDateReferenceValue(kpi, rowType)
+            const customDateFieldId = getCustomDateReferenceId(nextDateReference)
 
             if (rowType === 'start') {
               return {
                 ...kpi,
-                dateType: nextDateType,
+                dateType: customDateFieldId ? 'signature-date' : nextDateReference as 'signature-date' | 'project-end-date',
+                startCustomDateFieldId: customDateFieldId,
                 startDateSource: undefined,
                 startChecklistId: undefined,
                 linkedChecklistItemIds: undefined
@@ -606,7 +668,8 @@ const TemplateBuilderPage: React.FC = () => {
             return {
               ...kpi,
               completionTargetType: 'project',
-              endDateType: nextDateType,
+              endDateType: customDateFieldId ? 'project-end-date' : nextDateReference as 'signature-date' | 'project-end-date',
+              endCustomDateFieldId: customDateFieldId,
               endChecklistId: undefined,
               linkedChecklistItemIds: undefined
             }
@@ -617,6 +680,7 @@ const TemplateBuilderPage: React.FC = () => {
               ...kpi,
               dateType: 'checklist-start-date',
               startDateSource: 'actual',
+              startCustomDateFieldId: undefined,
               linkedChecklistItemIds: undefined
             }
           }
@@ -624,6 +688,7 @@ const TemplateBuilderPage: React.FC = () => {
           return {
             ...kpi,
             completionTargetType: 'checklist',
+            endCustomDateFieldId: undefined,
             linkedChecklistItemIds: undefined
           }
         })
@@ -644,6 +709,7 @@ const TemplateBuilderPage: React.FC = () => {
               dateType: 'checklist-start-date',
               startDateSource: checklistId ? 'actual' : undefined,
               startChecklistId: checklistId,
+              startCustomDateFieldId: undefined,
               linkedChecklistItemIds: undefined
             }
           }
@@ -652,6 +718,7 @@ const TemplateBuilderPage: React.FC = () => {
             ...kpi,
             completionTargetType: 'checklist',
             endChecklistId: checklistId,
+            endCustomDateFieldId: undefined,
             linkedChecklistItemIds: undefined
           }
         })
@@ -666,10 +733,13 @@ const TemplateBuilderPage: React.FC = () => {
         prev.map(kpi => {
           if (kpi.id !== kpiId) return kpi
 
+          const customDateFieldId = getCustomDateReferenceId(dateType)
+
           if (rowType === 'start') {
             return {
               ...kpi,
-              dateType,
+              dateType: customDateFieldId ? 'signature-date' : dateType as 'signature-date' | 'project-end-date',
+              startCustomDateFieldId: customDateFieldId,
               startDateSource: undefined,
               startChecklistId: undefined,
               linkedChecklistItemIds: undefined
@@ -679,7 +749,8 @@ const TemplateBuilderPage: React.FC = () => {
           return {
             ...kpi,
             completionTargetType: 'project',
-            endDateType: dateType,
+            endDateType: customDateFieldId ? 'project-end-date' : dateType as 'signature-date' | 'project-end-date',
+            endCustomDateFieldId: customDateFieldId,
             endChecklistId: undefined,
             linkedChecklistItemIds: undefined
           }
@@ -701,9 +772,17 @@ const TemplateBuilderPage: React.FC = () => {
         return checklistId ? checklistEndDays.get(checklistId) || 0 : 0
       }
 
-      return getKpiDateReferenceValue(kpi, rowType) === 'project-end-date' ? projectTotalDays : 0
+      const dateReferenceValue = getKpiDateReferenceValue(kpi, rowType)
+      const customDateFieldId = getCustomDateReferenceId(dateReferenceValue)
+
+      if (customDateFieldId) {
+        const dateFieldOption = dateFieldReferenceOptions.find(option => option.id === customDateFieldId)
+        return dateFieldOption ? checklistEndDays.get(dateFieldOption.checklistId) || 0 : 0
+      }
+
+      return dateReferenceValue === 'project-end-date' ? projectTotalDays : 0
     },
-    [getKpiChecklistValue, getKpiDateReferenceValue, getKpiReferenceMode]
+    [dateFieldReferenceOptions, getKpiChecklistValue, getKpiDateReferenceValue, getKpiReferenceMode]
   )
 
 
@@ -2513,15 +2592,31 @@ const TemplateBuilderPage: React.FC = () => {
                               }
                               style={{ width: '100%' }}
                               size="small"
+                              showSearch
+                              optionFilterProp="label"
                             >
                               {KPI_DATE_REFERENCE_OPTIONS.map(option => (
                                 <Select.Option
                                   key={option.value}
                                   value={option.value}
+                                  label={option.label}
                                 >
                                   {option.label}
                                 </Select.Option>
                               ))}
+                              {dateFieldReferenceOptions.length > 0 && (
+                                <Select.OptGroup label="Custom date fields">
+                                  {dateFieldReferenceOptions.map(option => (
+                                    <Select.Option
+                                      key={option.id}
+                                      value={getCustomDateReferenceValue(option.id)}
+                                      label={option.label}
+                                    >
+                                      {option.label}
+                                    </Select.Option>
+                                  ))}
+                                </Select.OptGroup>
+                              )}
                             </Select>
                           )
                         }
