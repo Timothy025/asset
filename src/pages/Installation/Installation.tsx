@@ -2548,7 +2548,7 @@ const Installation: React.FC = () => {
                                 placeholder={t('Search for projects, chargers, assignees etc.')}
                                 value={searchValue}
                                 onChange={(e) => handleSearch(e.target.value)}
-                                style={{ width: '100%', maxWidth: 300, minWidth: 200 }}
+                                style={{ width: '100%', maxWidth: 450, minWidth: 200 }}
                                 size="middle"
                                 allowClear
                             />
