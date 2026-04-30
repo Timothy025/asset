@@ -3378,7 +3378,7 @@ const Installation: React.FC = () => {
                                                     filterIcon: renderFilterIcon,
                                                     onFilter: (value: boolean | React.Key, record: any) => record.status === value,
                                                     render: (status: string) => {
-                                                        const color = status === 'approved' ? 'success' : status === 'assigned' ? 'processing' : 'warning';
+                                                        const color = status === 'approved' ? '#52c41a' : status === 'assigned' ? '#1890ff' : '#faad14';
                                                         return (
                                                             <Tag 
                                                                 color={color} 
@@ -3387,7 +3387,9 @@ const Installation: React.FC = () => {
                                                                     textTransform: 'capitalize',
                                                                     borderRadius: '4px',
                                                                     fontSize: '11px',
-                                                                    fontWeight: '500'
+                                                                    fontWeight: '600',
+                                                                    color: 'white',
+                                                                    border: 'none'
                                                                 }}
                                                             >
                                                                 {status}
@@ -3503,10 +3505,20 @@ const Installation: React.FC = () => {
                                                                                     <div style={{ marginTop: '4px' }}>
                                                                                         <strong>Status:</strong> 
                                                                                         <Tag 
-                                                                                            color={charger.status === 'approved' ? 'success' : charger.status === 'assigned' ? 'processing' : 'warning'}
-                                                                                            style={{ marginLeft: '4px', textTransform: 'capitalize', fontSize: '11px', lineHeight: '18px', height: '20px' }}
+                                                                                            color={charger.status === 'approved' ? '#52c41a' : charger.status === 'assigned' ? '#1890ff' : '#faad14'}
+                                                                                            style={{ 
+                                                                                                marginLeft: '4px', 
+                                                                                                textTransform: 'capitalize', 
+                                                                                                fontSize: '10px', 
+                                                                                                lineHeight: '16px', 
+                                                                                                height: '18px',
+                                                                                                color: 'white',
+                                                                                                border: 'none',
+                                                                                                borderRadius: '4px',
+                                                                                                fontWeight: '600'
+                                                                                            }}
                                                                                         >
-                                                                                            {charger.status}
+                                                                                            {charger.status || 'requested'}
                                                                                         </Tag>
                                                                                     </div>
                                                                                     <div><strong>Count:</strong> {charger.count}</div>
