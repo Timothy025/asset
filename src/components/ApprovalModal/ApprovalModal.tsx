@@ -16,6 +16,7 @@ interface ApprovalItem {
     checkList: string;
     project: string;
     assignee: string;
+    approver: string;
     gallery: string;
     status: 'pending' | 'approved' | 'rejected';
     attachments?: Array<{
@@ -124,6 +125,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             checkList: 'Site Survey Completed',
             project: 'Downtown Charging Station',
             assignee: 'John Smith',
+            approver: 'Admin User',
             gallery: 'survey_photos.jpg',
             status: 'pending',
             attachments: [
@@ -154,6 +156,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             checkList: 'Permit Application Submitted',
             project: 'Mall Parking Lot EV Hub',
             assignee: 'Sarah Johnson',
+            approver: 'Rohit Sharma',
             gallery: 'permit_docs.pdf',
             status: 'pending',
             attachments: [
@@ -184,6 +187,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             checkList: 'Equipment Installation',
             project: 'Highway Rest Stop Chargers',
             assignee: 'Mike Wilson',
+            approver: 'Sarah Johnson',
             gallery: 'installation_video.mp4',
             status: 'pending',
             attachments: [
@@ -318,6 +322,23 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             },
             render: (text: string) => (
                 <Tag color="blue" style={{ fontSize: '11px', padding: '2px 6px' }}>{text}</Tag>
+            )
+        },
+        {
+            title: 'Approver',
+            dataIndex: 'approver',
+            key: 'approver',
+            width: 120,
+            filters: Array.from(new Set(approvalData.map(item => item.approver))).map(approver => ({
+                text: approver,
+                value: approver
+            })),
+            filterSearch: true,
+            onFilter: (value: boolean | React.Key, record: ApprovalItem) => {
+                return record.approver === String(value);
+            },
+            render: (text: string) => (
+                <Tag color="orange" style={{ fontSize: '11px', padding: '2px 6px' }}>{text}</Tag>
             )
         },
         {
@@ -489,7 +510,8 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
                         const checklistMatch = item.checkList.toLowerCase().includes(query);
                         const projectMatch = item.project.toLowerCase().includes(query);
                         const assigneeMatch = item.assignee.toLowerCase().includes(query);
-                        return idMatch || checklistMatch || projectMatch || assigneeMatch;
+                        const approverMatch = item.approver.toLowerCase().includes(query);
+                        return idMatch || checklistMatch || projectMatch || assigneeMatch || approverMatch;
                     })}
                     pagination={false}
                     size="small"
