@@ -18,6 +18,7 @@ import {
   faBell,
   faEnvelope,
   faEnvelopeOpen,
+  faGlobe,
   faSearch,
   faStar,
   faTimes
@@ -29,6 +30,7 @@ import {
   type NotificationInboxItem
 } from '../../hooks/useNotificationInbox';
 import logo from '../../assets/logo.svg';
+import { t } from '../../utils/i18n';
 import './Header.css';
 
 const { Header: AntHeader } = Layout;
@@ -234,7 +236,7 @@ const Header: React.FC<HeaderProps> = ({
               <div className="header-global-search-inner">
                 <Input
                   variant="filled"
-                  placeholder="Search..."
+                  placeholder={t('search')}
                   allowClear
                   value={searchValue}
                   onChange={(event) => setSearchValue(event.target.value)}
@@ -275,18 +277,38 @@ const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
+          <Tooltip title={localStorage.getItem('appLanguage') === 'it' ? 'Cambia in Inglese' : 'Change to Italian'}>
+            <span 
+              role="button" 
+              onClick={() => {
+                const currentLang = localStorage.getItem('appLanguage') || 'en';
+                const newLang = currentLang === 'en' ? 'it' : 'en';
+                localStorage.setItem('appLanguage', newLang);
+                window.location.reload();
+              }}
+              style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <FontAwesomeIcon icon={faGlobe} style={{ fontSize: '18px', color: '#666' }} />
+                <span style={{ fontSize: '12px', fontWeight: 600, color: '#666' }}>
+                  {(localStorage.getItem('appLanguage') || 'en').toUpperCase()}
+                </span>
+              </div>
+            </span>
+          </Tooltip>
+
           <Popover
             content={notificationsContent}
             title={
               <div className="header-notifications-popover-title">
                 <div className="header-notifications-popover-title-main">
-                  <Text strong>Notifications</Text>
+                  <Text strong>{t('notifications')}</Text>
                 </div>
                 <div className="header-notifications-popover-title-actions">
                   <Select
                     mode="multiple"
                     size="small"
-                    placeholder="Filter"
+                    placeholder={t('filter')}
                     value={selectedModules}
                     onChange={setSelectedModules}
                     allowClear
@@ -294,15 +316,15 @@ const Header: React.FC<HeaderProps> = ({
                     style={{ width: 90, marginRight: 4 }}
                     dropdownStyle={{ minWidth: 180 }}
                   >
-                    <Select.Option value="Projects">Projects</Select.Option>
-                    <Select.Option value="Checklists">Checklists</Select.Option>
-                    <Select.Option value="Milestones">Milestones</Select.Option>
-                    <Select.Option value="KPIs">KPIs</Select.Option>
-                    <Select.Option value="Other Alerts">Other Alerts</Select.Option>
+                    <Select.Option value="Projects">{t('projects')}</Select.Option>
+                    <Select.Option value="Checklists">Checklist</Select.Option>
+                    <Select.Option value="Milestones">Milestone</Select.Option>
+                    <Select.Option value="KPIs">KPI</Select.Option>
+                    <Select.Option value="Other Alerts">{t('other_alerts') || 'Other Alerts'}</Select.Option>
                   </Select>
                   {unreadCount > 0 && (
                     <Button type="link" size="small" onClick={markAllAsRead} style={{ marginRight: 8 }}>
-                      Mark all as read
+                      {t('mark_all_as_read') || (localStorage.getItem('appLanguage') === 'it' ? 'Segna tutti come letti' : 'Mark all as read')}
                     </Button>
                   )}
                 </div>

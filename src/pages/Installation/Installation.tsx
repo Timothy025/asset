@@ -26,6 +26,7 @@ import prototypeData from '../../assets/prototypeData.json';
 import Lottie from 'lottie-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import useLocalStorage from '../../hooks/useLocalStorage';
+import { t } from '../../utils/i18n';
 
 // Extend dayjs with ISO week plugin
 dayjs.extend(isoWeek);
@@ -552,9 +553,9 @@ const Installation: React.FC = () => {
     };
 
     const chartData: ChartDataItem[] = [
-        { name: 'On Track', value: projectStats.onTrack, color: colors.status['on-track'].primary },
-        { name: 'Delayed', value: projectStats.delayed, color: colors.status.delayed.primary },
-        { name: 'Completed', value: projectStats.completed, color: colors.status.completed.primary },
+        { name: t('on_track'), value: projectStats.onTrack, color: colors.status['on-track'].primary },
+        { name: t('delayed'), value: projectStats.delayed, color: colors.status.delayed.primary },
+        { name: t('completed'), value: projectStats.completed, color: colors.status.completed.primary },
     ];
 
     const [hoveredSegment, setHoveredSegment] = useState<ChartDataItem | null>(null);
@@ -2575,7 +2576,7 @@ const Installation: React.FC = () => {
                                 />
                             </Space>
 
-                            <Tooltip title="Export Report">
+                            <Tooltip title={t('export')}>
                                 <Button
                                     size="large"
                                     icon={<FontAwesomeIcon icon={faFileExport} style={{ color: '#E23151' }} />}
@@ -3353,49 +3354,59 @@ const Installation: React.FC = () => {
                                                     filterSearch: true,
                                                     filteredValue: tableFilters.stationName ? [tableFilters.stationName] : null,
                                                     onFilter: (value: boolean | React.Key, record: any) => record.stationName === value,
-                                                    fixed: 'left' as const,
                                                     sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
                                                     sortDirections: ['ascend', 'descend'] as any[],
-
                                                     render: (text: string, record: any) => (
                                                         <span
-                                                            style={{ fontSize: '13px', color: '#000000', whiteSpace: 'nowrap' }}
+                                                            className="station-name-cell"
+                                                            style={{
+                                                                cursor: 'pointer',
+                                                                color: '#262626',
+                                                                fontWeight: 500,
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                gap: '8px'
+                                                            }}
+                                                            onClick={() => {
+                                                                setSelectedProjectForModal(record);
+                                                                setProjectDetailsModalVisible(true);
+                                                            }}
                                                         >
                                                             {text}
                                                         </span>
                                                     )
                                                 },
                                                 {
-                                                    title: 'Status',
+                                                    title: t('status'),
                                                     dataIndex: 'status',
                                                     key: 'status',
-                                                    width: 100,
+                                                    width: 130,
                                                     filters: [
-                                                        { text: 'Approved', value: 'approved' },
-                                                        { text: 'Assigned', value: 'assigned' },
-                                                        { text: 'Requested', value: 'requested' }
+                                                        { text: t('approved'), value: 'approved' },
+                                                        { text: t('assigned'), value: 'assigned' },
+                                                        { text: t('requested'), value: 'requested' }
                                                     ],
                                                     filterIcon: renderFilterIcon,
                                                     onFilter: (value: boolean | React.Key, record: any) => record.status === value,
                                                     render: (status: string) => {
                                                         const color = status === 'approved' ? '#52c41a' : status === 'assigned' ? '#1890ff' : '#faad14';
                                                         return (
-                                                            <span 
-                                                                style={{ 
-                                                                    textTransform: 'capitalize', 
-                                                                    fontSize: '13px', 
+                                                            <span
+                                                                style={{
+                                                                    textTransform: 'capitalize',
+                                                                    fontSize: '13px',
                                                                     fontWeight: '600',
                                                                     color: color
                                                                 }}
                                                             >
-                                                                {status}
+                                                                {t(status)}
                                                             </span>
                                                         );
                                                     }
                                                 },
                                                 ...(selectedTab !== 'archived'
                                                     ? [{
-                                                        title: 'Charger',
+                                                        title: t('charger'),
                                                         dataIndex: 'chargers',
                                                         key: 'chargers',
                                                         width: selectedTab === 'draft' ? 200 : 80,

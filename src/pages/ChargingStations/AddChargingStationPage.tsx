@@ -11,6 +11,7 @@ import 'leaflet/dist/leaflet.css'
 import './AddChargingStationPage.css'
 
 import { primaryButtonStyle } from '../../styles/theme'
+import { t } from '../../utils/i18n';
 
 // Fix for default markers in react-leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl
@@ -600,7 +601,7 @@ const countryData: Record<string, { code: string, states: string[] }> = {
               fontWeight: 500
             }}
           >
-            Cancel
+            {t('cancel')}
           </Button>
           <Button 
             type="primary" 
@@ -608,7 +609,7 @@ const countryData: Record<string, { code: string, states: string[] }> = {
             style={primaryButtonStyle}
             onClick={() => form.submit()}
           >
-            Save
+            {t('save')}
           </Button>
         </div>
       </div>
