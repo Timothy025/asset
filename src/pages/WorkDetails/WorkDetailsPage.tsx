@@ -27,6 +27,7 @@ import { colors } from '../../styles/theme';
 import { WorkKanbanView } from './views';
 import FilterModal, { FilterState } from '../../components/FilterModal';
 import './WorkDetailsPage.css';
+import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -933,7 +934,7 @@ const WorkDetailsPage: React.FC = () => {
               <Text strong>Scheduled Date:</Text>
               <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <CalendarOutlined />
-                <span>{dayjs(workData.scheduledDate).format('D MMM YYYY')}</span>
+                <span>{dayjs(workData.scheduledDate).format('DD MMM YYYY')}</span>
               </div>
             </div>
           </Col>

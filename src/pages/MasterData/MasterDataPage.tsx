@@ -628,10 +628,10 @@ const MasterDataPage: React.FC = () => {
   const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
   const [customFields, setCustomFields] = useState<CustomField[]>(withDefaultPartnersSectionFields([
     // Project Details fields
-    { id: 'field-pd-1', title: 'FOC', datatype: 'date', value: null, mandatory: false, category: 'project-details', sectionName: 'Project details' },
-    { id: 'field-pd-2', title: 'COD', datatype: 'date', value: null, mandatory: false, category: 'project-details', sectionName: 'Project details' },
+    { id: 'field-pd-1', title: 'FOC', datatype: 'date', value: '2024-05-20', mandatory: false, category: 'project-details', sectionName: 'Project details' },
+    { id: 'field-pd-2', title: 'COD', datatype: 'date', value: '2024-05-20', mandatory: false, category: 'project-details', sectionName: 'Project details' },
     { id: 'field-1', title: 'BD - INFORMAZIONI BASE', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
-    { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', value: null, mandatory: true, category: 'project-details' },
+    { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', value: '2024-05-20', mandatory: true, category: 'project-details' },
     { id: 'field-3', title: 'Landlord', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
     { id: 'field-4', title: 'STELLANTIS', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
     { id: 'field-5', title: 'ID Hubspot', datatype: 'number', value: undefined, mandatory: false, category: 'project-details' },
