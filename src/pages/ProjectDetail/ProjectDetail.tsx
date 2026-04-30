@@ -2561,6 +2561,25 @@ const ProjectDetail: React.FC = () => {
                     {project.progress}%
                   </Text>
                 </div>
+
+                {/* Search Bar - Integrated in header */}
+                <div style={{ marginLeft: '24px', flex: 1, maxWidth: '300px' }}>
+                  <Input
+                    placeholder={t('Search...')}
+                    value={filters.keyword}
+                    onChange={(e) => setFilters(prev => ({ ...prev, keyword: e.target.value }))}
+                    style={{ 
+                      width: '100%', 
+                      borderRadius: '20px', 
+                      backgroundColor: '#f5f5f5', 
+                      border: 'none',
+                      height: '32px'
+                    }}
+                    size="small"
+                    allowClear
+                    prefix={<FontAwesomeIcon icon={faBars} style={{ color: '#bfbfbf', marginRight: '4px', fontSize: '12px' }} />}
+                  />
+                </div>
               </div>
 
               {/* Calculate if any CPID is not assigned for approved rows */}
@@ -3340,25 +3359,6 @@ const ProjectDetail: React.FC = () => {
         </Col>
       </Row>
 
-      {/* Search Bar - Center aligned */}
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        width: '100%', 
-        margin: '12px 0',
-        padding: '0 24px'
-      }}>
-        <Input
-          placeholder={t('Search...')}
-          value={filters.keyword}
-          onChange={(e) => setFilters(prev => ({ ...prev, keyword: e.target.value }))}
-          style={{ width: '100%', maxWidth: 400, borderRadius: '8px' }}
-          size="middle"
-          allowClear
-          prefix={<FontAwesomeIcon icon={faBars} style={{ color: '#bfbfbf', marginRight: '8px' }} />}
-        />
-      </div>
 
       {/* Tabs with Search */}
       <div style={{
