@@ -504,6 +504,12 @@ function ChargingStationsPage() {
       dataIndex: 'stationName',
       key: 'stationName',
       sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.stationName).map(item => item.stationName))).map(name => ({
+        text: name!,
+        value: name!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.stationName === value,
       render: (text: string, record: any) => (
         <a
           href="#"
@@ -532,54 +538,104 @@ function ChargingStationsPage() {
       dataIndex: 'address',
       key: 'address',
       sorter: (a: any, b: any) => a.address.localeCompare(b.address),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.address).map(item => item.address))).map(address => ({
+        text: address!,
+        value: address!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.address === value,
     },
     {
       title: 'Site Capacity',
       dataIndex: 'siteCapacity',
       key: 'siteCapacity',
       sorter: (a: any, b: any) => a.siteCapacity.localeCompare(b.siteCapacity),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.siteCapacity).map(item => item.siteCapacity))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.siteCapacity === value,
     },
     {
       title: 'Ownership',
       dataIndex: 'ownership',
       key: 'ownership',
       sorter: (a: any, b: any) => a.ownership.localeCompare(b.ownership),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.ownership).map(item => item.ownership))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.ownership === value,
     },
     {
       title: 'Operations',
       dataIndex: 'operations',
       key: 'operations',
       sorter: (a: any, b: any) => a.operations.localeCompare(b.operations),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.operations).map(item => item.operations))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.operations === value,
     },
     {
       title: 'Pincode',
       dataIndex: 'pincode',
       key: 'pincode',
       sorter: (a: any, b: any) => a.pincode.localeCompare(b.pincode),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.pincode).map(item => item.pincode))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.pincode === value,
     },
     {
       title: 'Area',
       dataIndex: 'area',
       key: 'area',
       sorter: (a: any, b: any) => a.area.localeCompare(b.area),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.area).map(item => item.area))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.area === value,
     },
     {
       title: 'City',
       dataIndex: 'city',
       key: 'city',
       sorter: (a: any, b: any) => a.city.localeCompare(b.city),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.city).map(item => item.city))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.city === value,
     },
     {
       title: 'State',
       dataIndex: 'state',
       key: 'state',
       sorter: (a: any, b: any) => a.state.localeCompare(b.state),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.state).map(item => item.state))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.state === value,
     },
     {
       title: 'Country',
       dataIndex: 'country',
       key: 'country',
       sorter: (a: any, b: any) => a.country.localeCompare(b.country),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.country).map(item => item.country))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.country === value,
     },
     {
       title: 'Coordinates',
@@ -592,24 +648,46 @@ function ChargingStationsPage() {
       dataIndex: 'codiceOperation',
       key: 'codiceOperation',
       sorter: (a: any, b: any) => a.codiceOperation.localeCompare(b.codiceOperation),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.codiceOperation).map(item => item.codiceOperation))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.codiceOperation === value,
     },
     {
       title: 'Landlord Type',
       dataIndex: 'landlordType',
       key: 'landlordType',
       sorter: (a: any, b: any) => a.landlordType.localeCompare(b.landlordType),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.landlordType).map(item => item.landlordType))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.landlordType === value,
     },
     {
       title: 'PNRR',
       dataIndex: 'pnrr',
       key: 'pnrr',
       sorter: (a: any, b: any) => a.pnrr.localeCompare(b.pnrr),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.pnrr).map(item => item.pnrr))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.pnrr === value,
     },
     {
       title: 'Landlord',
       dataIndex: 'landlord',
       key: 'landlord',
       sorter: (a: any, b: any) => a.landlord.localeCompare(b.landlord),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.landlord).map(item => item.landlord))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.landlord === value,
     },
     {
       title: 'Contatto Landlord',
@@ -639,6 +717,12 @@ function ChargingStationsPage() {
       dataIndex: 'stationName',
       key: 'stationName',
       sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.stationName).map(item => item.stationName))).map(name => ({
+        text: name!,
+        value: name!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.stationName === value,
       render: (text: string, record: any) => (
         <a
           href="#"
@@ -666,12 +750,23 @@ function ChargingStationsPage() {
       title: 'Proposed Charger',
       dataIndex: 'proposedCharger',
       key: 'proposedCharger',
-      sorter: (a: any, b: any) => a.proposedCharger.localeCompare(b.proposedCharger),
+      sorter: (a: any, b: any) => (a.proposedCharger || '').localeCompare(b.proposedCharger || ''),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.proposedCharger).map(item => item.proposedCharger))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.proposedCharger === value,
     },
     {
       title: 'Status',
       dataIndex: 'projectStatus',
       key: 'projectStatus',
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.projectStatus).map(item => item.projectStatus))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.projectStatus === value,
       render: (text: string) => (
         <span
           style={{
@@ -691,61 +786,111 @@ function ChargingStationsPage() {
       title: 'Contact Person',
       dataIndex: 'contactPerson',
       key: 'contactPerson',
-      sorter: (a: any, b: any) => a.contactPerson.localeCompare(b.contactPerson),
+      sorter: (a: any, b: any) => (a.contactPerson || '').localeCompare(b.contactPerson || ''),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.contactPerson).map(item => item.contactPerson))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.contactPerson === value,
     },
     {
       title: 'Contact',
       dataIndex: 'contact',
       key: 'contact',
-      sorter: (a: any, b: any) => a.contact.localeCompare(b.contact),
+      sorter: (a: any, b: any) => (a.contact || '').localeCompare(b.contact || ''),
     },
     {
       title: 'Site Capacity',
       dataIndex: 'siteCapacity',
       key: 'siteCapacity',
       sorter: (a: any, b: any) => a.siteCapacity.localeCompare(b.siteCapacity),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.siteCapacity).map(item => item.siteCapacity))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.siteCapacity === value,
     },
     {
       title: 'Ownership',
       dataIndex: 'ownership',
       key: 'ownership',
       sorter: (a: any, b: any) => a.ownership.localeCompare(b.ownership),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.ownership).map(item => item.ownership))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.ownership === value,
     },
     {
       title: 'Operations',
       dataIndex: 'operations',
       key: 'operations',
       sorter: (a: any, b: any) => a.operations.localeCompare(b.operations),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.operations).map(item => item.operations))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.operations === value,
     },
     {
       title: 'Pincode',
       dataIndex: 'pincode',
       key: 'pincode',
       sorter: (a: any, b: any) => a.pincode.localeCompare(b.pincode),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.pincode).map(item => item.pincode))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.pincode === value,
     },
     {
       title: 'Area',
       dataIndex: 'area',
       key: 'area',
       sorter: (a: any, b: any) => a.area.localeCompare(b.area),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.area).map(item => item.area))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.area === value,
     },
     {
       title: 'City',
       dataIndex: 'city',
       key: 'city',
       sorter: (a: any, b: any) => a.city.localeCompare(b.city),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.city).map(item => item.city))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.city === value,
     },
     {
       title: 'State',
       dataIndex: 'state',
       key: 'state',
       sorter: (a: any, b: any) => a.state.localeCompare(b.state),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.state).map(item => item.state))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.state === value,
     },
     {
       title: 'Country',
       dataIndex: 'country',
       key: 'country',
       sorter: (a: any, b: any) => a.country.localeCompare(b.country),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.country).map(item => item.country))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.country === value,
     },
     {
       title: 'Coordinates',
@@ -758,24 +903,46 @@ function ChargingStationsPage() {
       dataIndex: 'codiceOperation',
       key: 'codiceOperation',
       sorter: (a: any, b: any) => a.codiceOperation.localeCompare(b.codiceOperation),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.codiceOperation).map(item => item.codiceOperation))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.codiceOperation === value,
     },
     {
       title: 'Landlord Type',
       dataIndex: 'landlordType',
       key: 'landlordType',
       sorter: (a: any, b: any) => a.landlordType.localeCompare(b.landlordType),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.landlordType).map(item => item.landlordType))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.landlordType === value,
     },
     {
       title: 'PNRR',
       dataIndex: 'pnrr',
       key: 'pnrr',
       sorter: (a: any, b: any) => a.pnrr.localeCompare(b.pnrr),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.pnrr).map(item => item.pnrr))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      onFilter: (value: any, record: any) => record.pnrr === value,
     },
     {
       title: 'Landlord',
       dataIndex: 'landlord',
       key: 'landlord',
       sorter: (a: any, b: any) => a.landlord.localeCompare(b.landlord),
+      filters: Array.from(new Set(chargingStationsData.filter(i => i.landlord).map(item => item.landlord))).map(val => ({
+        text: val!,
+        value: val!
+      })),
+      filterSearch: true,
+      onFilter: (value: any, record: any) => record.landlord === value,
     },
     {
       title: 'Contatto Landlord',
