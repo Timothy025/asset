@@ -3779,22 +3779,16 @@ const MasterDataPage: React.FC = () => {
 
   const projectDetailsCustomFieldColumns: ColumnsType<CustomField> = [
     {
-      title: 'S.no',
-      key: 'sno',
-      width: 60,
+      title: '#',
+      key: 'sort',
+      width: 70,
       onCell: () => ({ style: projectDetailsColumnCellStyle }),
       onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
       render: (_: any, __: any, index: number) => (
-        <Text style={{ ...projectDetailsColumnCellStyle, color: '#8c8c8c' }}>{index + 1}</Text>
-      )
-    },
-    {
-      key: 'sort',
-      width: 40,
-      onCell: () => ({ style: projectDetailsColumnCellStyle }),
-      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
-      render: () => (
-        <FontAwesomeIcon icon={faGripVertical} style={{ cursor: 'grab', color: '#bfbfbf', fontSize: '12px' }} />
+        <div className="draggable-handle-cell">
+          <FontAwesomeIcon icon={faGripVertical} className="drag-handle-icon" />
+          <Text style={{ ...projectDetailsColumnCellStyle, color: '#8c8c8c' }}>{index + 1}</Text>
+        </div>
       )
     },
     {
@@ -3898,18 +3892,14 @@ const MasterDataPage: React.FC = () => {
 
   const chargingStationsCustomFieldColumns: ColumnsType<CustomField> = [
     {
-      title: 'S.no',
-      key: 'sno',
-      width: 60,
-      render: (_: any, __: any, index: number) => (
-        <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>{index + 1}</Text>
-      )
-    },
-    {
+      title: '#',
       key: 'sort',
-      width: 40,
-      render: () => (
-        <FontAwesomeIcon icon={faGripVertical} style={{ cursor: 'grab', color: '#bfbfbf', fontSize: '12px' }} />
+      width: 70,
+      render: (_: any, __: any, index: number) => (
+        <div className="draggable-handle-cell">
+          <FontAwesomeIcon icon={faGripVertical} className="drag-handle-icon" />
+          <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>{index + 1}</Text>
+        </div>
       )
     },
     {

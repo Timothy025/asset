@@ -1188,3 +1188,27 @@
   }
 }
 
+
+/* Drag Handle + S.no Combined Column Styles */
+.draggable-handle-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 0 !important;
+}
+
+.drag-handle-icon {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  color: #bfbfbf;
+  cursor: grab;
+}
+
+.ant-table-row:hover .drag-handle-icon {
+  opacity: 1 !important;
+}
+
+.ant-table-row-dragging .drag-handle-icon {
+  opacity: 1 !important;
+  cursor: grabbing;
+}
