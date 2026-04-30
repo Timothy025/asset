@@ -3452,7 +3452,7 @@ const MasterDataPage: React.FC = () => {
       mandatory: field.mandatory || false,
       category: field.category,
       sectionName: field.category === 'project-details' ? (field.sectionName || 'Other Details') : undefined,
-      partnerType: field.partnerType,
+      partnerType: Array.isArray(field.partnerType) ? field.partnerType : (field.partnerType ? [field.partnerType] : []),
       optionSource: field.optionSource && field.optionSource !== 'manual' ? field.optionSource : undefined
     }
     // Only set options if the datatype requires them
@@ -6337,8 +6337,8 @@ const MasterDataPage: React.FC = () => {
                             rules={[{ required: true, message: 'Please select partner type' }]}
                           >
                             <Select
-                              mode={datatype === 'multiselect' ? 'multiple' : undefined}
-                              placeholder="Select partner type"
+                              mode="multiple"
+                              placeholder="Select partner type(s)"
                               options={normalizedPartnerTypes.map((partnerType) => ({ label: partnerType.name, value: partnerType.name }))}
                               allowClear
                             />
