@@ -525,6 +525,10 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
             archivedType: p.archivedType as ProjectData['archivedType'] | undefined,
             totalBudget,
             actualSpent,
+            chargers: (p.chargers || []).map((c: any, i: number) => ({
+                ...c,
+                status: ['approved', 'assigned', 'requested'][(projectKeyHash + i) % 3]
+            }))
         };
     });
 }
@@ -3376,25 +3380,14 @@ const Installation: React.FC = () => {
                                                         },
                                                         sortDirections: ['ascend', 'descend'] as any[],
                                                         filters: [
-                                                            { text: 'AC Only', value: 'AC' },
-                                                            { text: 'DC Only', value: 'DC' },
-                                                            { text: 'Mixed', value: 'Mixed' },
-                                                            { text: 'No Chargers', value: 'None' }
+                                                            { text: 'Approved', value: 'approved' },
+                                                            { text: 'Assigned', value: 'assigned' },
+                                                            { text: 'Requested', value: 'requested' }
                                                         ],
                                                         filterIcon: renderFilterIcon,
                                                         filteredValue: tableFilters.chargers ? [tableFilters.chargers] : null,
                                                         onFilter: (value: boolean | React.Key, record: any) => {
-                                                            if (!record.chargers || record.chargers.length === 0) {
-                                                                return value === 'None';
-                                                            }
-
-                                                            const hasAC = record.chargers.some((c: any) => c.type.toUpperCase() === 'AC');
-                                                            const hasDC = record.chargers.some((c: any) => c.type.toUpperCase() === 'DC');
-
-                                                            if (value === 'AC') return hasAC && !hasDC;
-                                                            if (value === 'DC') return hasDC && !hasAC;
-                                                            if (value === 'Mixed') return hasAC && hasDC;
-                                                            return false;
+                                                            return record.chargers?.some((c: any) => c.status === value);
                                                         },
                                                         render: (chargers: any[]) => {
                                                             if (!chargers || chargers.length === 0) {
@@ -3413,13 +3406,14 @@ const Installation: React.FC = () => {
                                                             if (Object.keys(groupedByType).length === 0) return <span>-</span>;
 
                                                             const groupedChargers = chargers.reduce((acc, charger) => {
-                                                                const key = `${charger.make}-${charger.model}-${charger.capacity}`;
+                                                                const key = `${charger.make}-${charger.model}-${charger.capacity}-${charger.status}`;
                                                                 if (!acc[key]) {
                                                                     acc[key] = {
                                                                         make: charger.make,
                                                                         model: charger.model,
                                                                         capacity: charger.capacity,
                                                                         type: charger.type,
+                                                                        status: charger.status,
                                                                         count: 0
                                                                     };
                                                                 }
@@ -3458,6 +3452,7 @@ const Installation: React.FC = () => {
                                                                                     <div><strong>Make:</strong> {charger.make || 'N/A'}</div>
                                                                                     <div><strong>Model:</strong> {charger.model || 'N/A'}</div>
                                                                                     <div><strong>Type:</strong> {charger.type.toUpperCase()}</div>
+                                                                                    <div><strong>Status:</strong> <span style={{ textTransform: 'capitalize', color: charger.status === 'approved' ? '#52c41a' : charger.status === 'assigned' ? '#1890ff' : '#faad14' }}>{charger.status}</span></div>
                                                                                     <div><strong>Count:</strong> {charger.count}</div>
                                                                                 </div>
                                                                             </div>
