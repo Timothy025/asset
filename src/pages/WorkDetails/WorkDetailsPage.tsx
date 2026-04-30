@@ -7,6 +7,7 @@ import {
   Button,
   Space,
   Breadcrumb,
+  Divider,
   Tag,
   Progress,
   Avatar,
@@ -81,6 +82,9 @@ export interface WorkDetailsData {
   avgEnergySold?: number;
   fcVersion?: number;
   fcDate?: string;
+  focDate?: string;
+  codDate?: string;
+  signatureDate?: string;
 }
 
 interface Attachment {
@@ -201,7 +205,10 @@ const WorkDetailsPage: React.FC = () => {
           user: 'John Smith',
           timestamp: '2024-01-15T10:30:00Z'
         }
-      ]
+      ],
+      focDate: '2024-05-20',
+      codDate: '2024-05-20',
+      signatureDate: '2024-05-20',
     }
   );
 
@@ -969,6 +976,40 @@ const WorkDetailsPage: React.FC = () => {
                 {workData.actualHours} hours
               </div>
             </div>
+          </Col>
+          <Col xs={24}>
+            <Divider style={{ margin: '8px 0' }} />
+            <Text strong style={{ fontSize: '16px', color: '#1890ff' }}>Project Details</Text>
+          </Col>
+          <Col xs={24} sm={8}>
+            <div>
+              <Text strong>Signature Date:</Text>
+              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CalendarOutlined />
+                <span>{workData.signatureDate ? dayjs(workData.signatureDate).format('DD MMM YYYY') : '-'}</span>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={8}>
+            <div>
+              <Text strong>FOC:</Text>
+              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CalendarOutlined />
+                <span>{workData.focDate ? dayjs(workData.focDate).format('DD MMM YYYY') : '-'}</span>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={8}>
+            <div>
+              <Text strong>COD:</Text>
+              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CalendarOutlined />
+                <span>{workData.codDate ? dayjs(workData.codDate).format('DD MMM YYYY') : '-'}</span>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24}>
+            <Divider style={{ margin: '8px 0' }} />
           </Col>
           <Col xs={24}>
             <div>
