@@ -1,13 +1,35 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Tooltip, Dropdown, Checkbox } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faPlus, faSearch, faList, faTh, faColumns } from '@fortawesome/free-solid-svg-icons';
 import './ChargingStationsPage.css'
-
+import { RightOutlined } from '@ant-design/icons';
+import dayjs from 'dayjs';
 import { primaryButtonStyle } from '../../styles/theme'
 import useLocalStorage from '../../hooks/useLocalStorage';
+
+interface MasterDataCustomField {
+    id: string;
+    title: string;
+    datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'image' | 'video' | 'document' | 'checkbox' | 'radio';
+    mandatory: boolean;
+    options?: string[];
+    value?: any;
+    sectionId?: string;
+    sectionName?: string;
+    category?: 'project-details' | 'station-details' | 'charger-details';
+}
+
+type ColumnConfigOption = {
+    key: string;
+    label: string;
+    children?: Array<{
+        key: string;
+        label: string;
+    }>;
+};
 
 const DEFAULT_VISIBLE_COLUMN_KEYS = [
   'sNo',
@@ -39,6 +61,8 @@ const COLUMN_CONFIG_OPTIONS = [
   { key: 'action', label: 'Action' },
 ];
 
+const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields';
+
 function ChargingStationsPage() {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('active')
@@ -47,6 +71,121 @@ function ChargingStationsPage() {
     'charging-stations-visible-columns',
     DEFAULT_VISIBLE_COLUMN_KEYS
   );
+
+  const [stationDetailCustomFields, setStationDetailCustomFields] = useState<MasterDataCustomField[]>([]);
+  const [expandedColumnGroup, setExpandedColumnGroup] = useState<string | null>(null);
+
+  const loadCustomFields = useCallback(() => {
+    try {
+      const stored = localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored) as MasterDataCustomField[];
+        const filtered = parsed.filter(field => field.category === 'station-details');
+        setStationDetailCustomFields(filtered);
+      }
+    } catch (error) {
+      console.error('Error loading custom fields:', error);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadCustomFields();
+    
+    // Add listener for storage changes
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY) {
+        loadCustomFields();
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('focus', loadCustomFields);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('focus', loadCustomFields);
+    };
+  }, [loadCustomFields]);
+
+  const customFieldColumns = useMemo(() => {
+    return stationDetailCustomFields.map(field => ({
+      title: field.title,
+      dataIndex: ['customFields', field.id],
+      key: field.id,
+      width: 150,
+      render: (_: any, record: any) => {
+        const value = record.customFields?.[field.id] !== undefined ? record.customFields[field.id] : field.value;
+        if (value === undefined || value === null || value === '') {
+          return <span style={{ color: '#8c8c8c' }}>-</span>;
+        }
+        if (field.datatype === 'date') {
+          return <span>{dayjs(value).format('D MMM YYYY')}</span>;
+        }
+        if (Array.isArray(value)) {
+          return <span>{value.join(', ')}</span>;
+        }
+        if (typeof value === 'boolean') {
+          return <span>{value ? 'Yes' : 'No'}</span>;
+        }
+        return <span>{String(value)}</span>;
+      }
+    }));
+  }, [stationDetailCustomFields]);
+
+  const availableColumnOptions = useMemo<ColumnConfigOption[]>(() => {
+    const baseOptions = COLUMN_CONFIG_OPTIONS;
+    if (stationDetailCustomFields.length === 0) return baseOptions;
+
+    const customFieldsGroup: ColumnConfigOption = {
+      key: 'custom-fields',
+      label: 'Custom Fields',
+      children: stationDetailCustomFields.map(f => ({
+        key: f.id,
+        label: f.title
+      }))
+    };
+
+    return [...baseOptions, customFieldsGroup];
+  }, [stationDetailCustomFields]);
+
+  const handleColumnOptionToggle = useCallback((option: ColumnConfigOption, checked: boolean) => {
+    setVisibleColumnKeys((prevKeys) => {
+      const nextKeys = new Set(prevKeys);
+      const childKeys = option.children?.map(c => c.key) || [];
+      
+      if (checked) {
+        nextKeys.add(option.key);
+        childKeys.forEach(k => nextKeys.add(k));
+      } else {
+        nextKeys.delete(option.key);
+        childKeys.forEach(k => nextKeys.delete(k));
+      }
+      
+      return Array.from(nextKeys);
+    });
+  }, [setVisibleColumnKeys]);
+
+  const handleNestedColumnToggle = useCallback((parent: ColumnConfigOption, childKey: string, checked: boolean) => {
+    setVisibleColumnKeys((prevKeys) => {
+      const nextKeys = new Set(prevKeys);
+      
+      if (checked) {
+        nextKeys.add(childKey);
+        // Also ensure parent is "marked" as visible if we want it to be considered active
+        nextKeys.add(parent.key);
+      } else {
+        nextKeys.delete(childKey);
+        // If no children left, remove parent key too
+        const siblingKeys = parent.children?.map(c => c.key) || [];
+        const anyRemaining = siblingKeys.some(k => k !== childKey && nextKeys.has(k));
+        if (!anyRemaining) {
+          nextKeys.delete(parent.key);
+        }
+      }
+      
+      return Array.from(nextKeys);
+    });
+  }, [setVisibleColumnKeys]);
 
   // Mock data for charging stations
   const chargingStationsData = [
@@ -684,6 +823,7 @@ function ChargingStationsPage() {
       key: 'mailLandlord',
       sorter: (a: any, b: any) => a.mailLandlord.localeCompare(b.mailLandlord),
     },
+    ...customFieldColumns,
   ]
 
   // Table columns for New Stations
@@ -887,6 +1027,7 @@ function ChargingStationsPage() {
       key: 'mailLandlord',
       sorter: (a: any, b: any) => a.mailLandlord.localeCompare(b.mailLandlord),
     },
+    ...customFieldColumns,
     {
       title: 'Action',
       key: 'action',
@@ -996,29 +1137,69 @@ function ChargingStationsPage() {
                     Customize Columns
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    {COLUMN_CONFIG_OPTIONS.map(option => {
+                    {availableColumnOptions.map(option => {
                       // Check if column exists in either active or new columns to show it
-                      const isAvailable = (activeTab === 'new') 
-                        ? newColumns.some(c => c.key === option.key)
-                        : activeColumns.some(c => c.key === option.key);
+                      // For parent nodes, we check if any child is available
+                      const isAvailable = !option.children
+                        ? (activeTab === 'new' 
+                            ? newColumns.some(c => c.key === option.key)
+                            : activeColumns.some(c => c.key === option.key))
+                        : true; // Groups are always available if they have children
                       
                       if (!isAvailable) return null;
 
+                      if (!option.children) {
+                        return (
+                          <div key={option.key} style={{ display: 'flex', alignItems: 'center', minHeight: 32 }}>
+                            <Checkbox
+                              checked={visibleColumnKeys.includes(option.key)}
+                              onChange={(e) => handleColumnOptionToggle(option, e.target.checked)}
+                            >
+                              <span style={{ fontSize: '13px' }}>{option.label}</span>
+                            </Checkbox>
+                          </div>
+                        );
+                      }
+
+                      const childKeys = option.children.map(c => c.key);
+                      const selectedCount = childKeys.filter(k => visibleColumnKeys.includes(k)).length;
+                      const isChecked = selectedCount === childKeys.length && childKeys.length > 0;
+                      const isIndeterminate = selectedCount > 0 && selectedCount < childKeys.length;
+                      const isExpanded = expandedColumnGroup === option.key;
+
                       return (
-                        <Checkbox
-                          key={option.key}
-                          checked={visibleColumnKeys.includes(option.key)}
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            if (checked) {
-                              setVisibleColumnKeys([...visibleColumnKeys, option.key]);
-                            } else {
-                              setVisibleColumnKeys(visibleColumnKeys.filter(k => k !== option.key));
-                            }
-                          }}
-                        >
-                          <span style={{ fontSize: '13px' }}>{option.label}</span>
-                        </Checkbox>
+                        <div key={option.key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 32 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                              <Checkbox 
+                                checked={isChecked}
+                                indeterminate={isIndeterminate}
+                                onChange={(e) => handleColumnOptionToggle(option, e.target.checked)}
+                              />
+                              <span style={{ fontSize: '13px', fontWeight: 500 }}>{option.label}</span>
+                            </div>
+                            <Button 
+                              type="text" 
+                              size="small" 
+                              icon={<RightOutlined rotate={isExpanded ? 90 : 0} style={{ fontSize: 11 }} />}
+                              onClick={() => setExpandedColumnGroup(isExpanded ? null : option.key)}
+                              style={{ width: 20, height: 20, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                            />
+                          </div>
+                          {isExpanded && (
+                            <div style={{ marginLeft: 24, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                              {option.children.map(child => (
+                                <Checkbox
+                                  key={child.key}
+                                  checked={visibleColumnKeys.includes(child.key)}
+                                  onChange={(e) => handleNestedColumnToggle(option, child.key, e.target.checked)}
+                                >
+                                  <span style={{ fontSize: '13px' }}>{child.label}</span>
+                                </Checkbox>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
