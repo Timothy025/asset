@@ -19,7 +19,7 @@ interface MasterDataCustomField {
     value?: any;
     sectionId?: string;
     sectionName?: string;
-    category?: 'project-details' | 'station-details' | 'charger-details';
+    category?: 'project-details' | 'charging-stations' | 'charger-details';
 }
 
 type ColumnConfigOption = {
@@ -80,7 +80,7 @@ function ChargingStationsPage() {
       const stored = localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored) as MasterDataCustomField[];
-        const filtered = parsed.filter(field => field.category === 'station-details');
+        const filtered = parsed.filter(field => field.category === 'charging-stations');
         setStationDetailCustomFields(filtered);
       }
     } catch (error) {
