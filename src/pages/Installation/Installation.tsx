@@ -2,7 +2,7 @@ import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import ApprovalModal from '../../components/ApprovalModal';
 import ExportReportModal from '../../components/ExportReportModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
-import { Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, message } from 'antd';
+import { Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, Tree, message } from 'antd';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -3418,32 +3418,81 @@ const Installation: React.FC = () => {
                                                             return aTotal - bTotal;
                                                         },
                                                         sortDirections: ['ascend', 'descend'] as any[],
-                                                        filters: [
-                                                            { text: 'AC Only', value: 'AC' },
-                                                            { text: 'DC Only', value: 'DC' },
-                                                            { text: 'Mixed', value: 'Mixed' },
-                                                            { text: 'No Chargers', value: 'None' },
-                                                            { text: 'Approved', value: 'approved' },
-                                                            { text: 'Assigned', value: 'assigned' },
-                                                            { text: 'Requested', value: 'requested' }
-                                                        ],
+                                                        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                            <div style={{ padding: '8px', minWidth: '220px' }}>
+                                                                <Tree
+                                                                    checkable
+                                                                    blockNode
+                                                                    onCheck={(checkedKeys: any) => {
+                                                                        const keys = Array.isArray(checkedKeys) ? checkedKeys : checkedKeys.checked;
+                                                                        // Only set leaf node values for filtering
+                                                                        setSelectedKeys(keys.filter((k: string) => !['type-root', 'status-root'].includes(k)));
+                                                                    }}
+                                                                    checkedKeys={selectedKeys}
+                                                                    treeData={[
+                                                                        {
+                                                                            title: <span style={{ fontSize: '13px', fontWeight: 600 }}>Charger Type</span>,
+                                                                            key: 'type-root',
+                                                                            children: [
+                                                                                { title: <span style={{ fontSize: '13px' }}>AC Only</span>, key: 'AC' },
+                                                                                { title: <span style={{ fontSize: '13px' }}>DC Only</span>, key: 'DC' },
+                                                                                { title: <span style={{ fontSize: '13px' }}>Mixed</span>, key: 'Mixed' },
+                                                                                { title: <span style={{ fontSize: '13px' }}>No Chargers</span>, key: 'None' },
+                                                                            ]
+                                                                        },
+                                                                        {
+                                                                            title: <span style={{ fontSize: '13px', fontWeight: 600 }}>{t('status')}</span>,
+                                                                            key: 'status-root',
+                                                                            children: [
+                                                                                { title: <span style={{ fontSize: '13px' }}>{t('approved')}</span>, key: 'approved' },
+                                                                                { title: <span style={{ fontSize: '13px' }}>{t('assigned')}</span>, key: 'assigned' },
+                                                                                { title: <span style={{ fontSize: '13px' }}>{t('requested')}</span>, key: 'requested' },
+                                                                                { title: <span style={{ fontSize: '13px' }}>{t('unassigned')}</span>, key: 'unassigned' }
+                                                                            ]
+                                                                        }
+                                                                    ]}
+                                                                    defaultExpandAll
+                                                                />
+                                                                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px', borderTop: '1px solid #f0f0f0', paddingTop: '8px' }}>
+                                                                    <Button
+                                                                        size="small"
+                                                                        onClick={() => {
+                                                                            clearFilters?.();
+                                                                            confirm();
+                                                                        }}
+                                                                        style={{ fontSize: '12px' }}
+                                                                    >
+                                                                        Reset
+                                                                    </Button>
+                                                                    <Button
+                                                                        type="primary"
+                                                                        size="small"
+                                                                        onClick={() => confirm()}
+                                                                        style={{ fontSize: '12px', backgroundColor: colors.primary.main, borderColor: colors.primary.main }}
+                                                                    >
+                                                                        OK
+                                                                    </Button>
+                                                                </div>
+                                                            </div>
+                                                        ),
                                                         filterIcon: renderFilterIcon,
-                                                        filteredValue: tableFilters.chargers ? [tableFilters.chargers] : null,
+                                                        filteredValue: tableFilters.chargers ? (Array.isArray(tableFilters.chargers) ? tableFilters.chargers : [tableFilters.chargers]) : null,
                                                         onFilter: (value: boolean | React.Key, record: any) => {
-                                                            if (['approved', 'assigned', 'requested'].includes(value as string)) {
-                                                                return record.chargers?.some((c: any) => c.status === value);
+                                                            const val = value as string;
+                                                            if (['approved', 'assigned', 'requested', 'unassigned'].includes(val)) {
+                                                                return record.chargers?.some((c: any) => c.status === val);
                                                             }
 
                                                             if (!record.chargers || record.chargers.length === 0) {
-                                                                return value === 'None';
+                                                                return val === 'None';
                                                             }
 
                                                             const hasAC = record.chargers.some((c: any) => c.type.toUpperCase() === 'AC');
                                                             const hasDC = record.chargers.some((c: any) => c.type.toUpperCase() === 'DC');
 
-                                                            if (value === 'AC') return hasAC && !hasDC;
-                                                            if (value === 'DC') return hasDC && !hasAC;
-                                                            if (value === 'Mixed') return hasAC && hasDC;
+                                                            if (val === 'AC') return hasAC && !hasDC;
+                                                            if (val === 'DC') return hasDC && !hasAC;
+                                                            if (val === 'Mixed') return hasAC && hasDC;
                                                             return false;
                                                         },
                                                         render: (chargers: any[]) => {

@@ -40,6 +40,7 @@ import {
   useSensors,
   DragEndEvent,
   closestCenter,
+  useDroppable,
 } from '@dnd-kit/core'
 import {
   arrayMove,
@@ -505,14 +506,83 @@ const MasterDataPage: React.FC = () => {
     })
   )
 
+  const DroppableSection = ({ id, sectionName, children }: { id: string; sectionName: string; children: React.ReactNode }) => {
+    const { setNodeRef, isOver } = useDroppable({
+      id,
+      data: { sectionName }
+    });
+
+    return (
+      <div
+        ref={setNodeRef}
+        style={{
+          backgroundColor: isOver ? 'rgba(30, 151, 49, 0.05)' : 'transparent',
+          transition: 'background-color 0.2s',
+          borderRadius: 8,
+          minHeight: 40
+        }}
+      >
+        {children}
+      </div>
+    );
+  };
+
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    if (active.id !== over?.id) {
+    if (!over) return
+
+    const activeId = active.id as string
+    const overId = over.id as string
+
+    if (activeId !== overId) {
       setCustomFields((prev) => {
-        const activeId = active.id as string
-        const overId = over?.id as string
         const oldIndex = prev.findIndex((item) => item.id === activeId)
+        if (oldIndex === -1) return prev
+
+        const oldField = prev[oldIndex]
+
+        // Check if overId is another field's ID
         const newIndex = prev.findIndex((item) => item.id === overId)
-        return arrayMove(prev, oldIndex, newIndex)
+        if (newIndex !== -1) {
+          const newField = prev[newIndex]
+
+          // If moving between sections in Project Details
+          if (oldField.category === 'project-details' && newField.category === 'project-details') {
+            const targetSection = newField.sectionName || resolveProjectDetailSectionName(newField)
+            if (oldField.sectionName !== targetSection) {
+              const updatedField = { ...oldField, sectionName: targetSection }
+              const newFields = [...prev]
+              newFields[oldIndex] = updatedField
+              return arrayMove(newFields, oldIndex, newIndex)
+            }
+          }
+          return arrayMove(prev, oldIndex, newIndex)
+        }
+
+        // Check if overId is a section container ID (e.g., "droppable-section-...")
+        if (overId.startsWith('droppable-section-')) {
+          const targetSection = overId.replace('droppable-section-', '')
+          if (oldField.category === 'project-details') {
+            const updatedField = { ...oldField, sectionName: targetSection }
+            const newFields = [...prev]
+            newFields[oldIndex] = updatedField
+
+            // Optionally move it to the end of that section in the array
+            let lastIndexInSection = -1
+            for (let i = 0; i < newFields.length; i++) {
+              if (newFields[i].category === 'project-details' && resolveProjectDetailSectionName(newFields[i]) === targetSection) {
+                lastIndexInSection = i
+              }
+            }
+
+            if (lastIndexInSection !== -1) {
+              return arrayMove(newFields, oldIndex, lastIndexInSection)
+            }
+
+            return newFields
+          }
+        }
+
+        return prev
       })
     }
   }
@@ -4414,7 +4484,8 @@ const MasterDataPage: React.FC = () => {
                                 {projectDetailsToggleAllLabel}
                               </Button>
                             </div>
-                            <Collapse
+                            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                              <Collapse
                               bordered={false}
                               activeKey={projectDetailsActiveKeys}
                               onChange={(keys) => {
@@ -4501,7 +4572,7 @@ const MasterDataPage: React.FC = () => {
                                     </div>
                                   ),
                                   children: (
-                                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                                    <DroppableSection id={`droppable-section-${section.sectionName}`} sectionName={section.sectionName}>
                                       <SortableContext items={section.fields.map(f => f.id)} strategy={verticalListSortingStrategy}>
                                         <Table
                                           columns={projectDetailsCustomFieldColumns}
@@ -4532,11 +4603,12 @@ const MasterDataPage: React.FC = () => {
                                           )}
                                         />
                                       </SortableContext>
-                                    </DndContext>
+                                    </DroppableSection>
                                   )
                                 }
                               })}
                             />
+                          </DndContext>
                           </div>
                         )
                       },

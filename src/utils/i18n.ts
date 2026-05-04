@@ -25,6 +25,7 @@ const translations: Record<string, Record<string, string>> = {
     'approved': 'Approved',
     'assigned': 'Assigned',
     'requested': 'Requested',
+    'unassigned': 'Unassigned',
     'save': 'Save',
     'cancel': 'Cancel',
     'Search for projects, chargers, assignees etc.': 'Search for projects, chargers, assignees etc.'
@@ -54,6 +55,7 @@ const translations: Record<string, Record<string, string>> = {
     'approved': 'Approvato',
     'assigned': 'Assegnato',
     'requested': 'Richiesto',
+    'unassigned': 'Non Assegnato',
     'save': 'Salva',
     'cancel': 'Annulla',
     'Search for projects, chargers, assignees etc.': 'Cerca progetti, caricatori, assegnatari ecc.'
