@@ -21,7 +21,8 @@ import {
   Tabs,
   Alert,
   Segmented,
-  ConfigProvider
+  ConfigProvider,
+  Divider
 } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -33,7 +34,9 @@ import {
   faChevronUp,
   faChevronRight,
   faEdit,
-  faRotateLeft
+  faRotateLeft,
+  faCircleCheck,
+  faBan
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -149,6 +152,7 @@ interface Stage {
   stageLabel: string
   dateRange: [Dayjs | null, Dayjs | null] | null
   subStages: SubStage[]
+  notApplicable?: boolean
 }
 
 interface KPITargetItem {
@@ -2776,43 +2780,44 @@ const TemplateBuilderPage: React.FC = () => {
               </Panel>
             </Collapse>
           )}
-          <Collapse
-            activeKey={expandedStages}
-            onChange={(keys) => {
-              if (Array.isArray(keys)) {
-                setExpandedStages(keys as string[])
-              } else {
-                setExpandedStages(keys ? [keys as string] : [])
-              }
-            }}
-            ghost
-            className="template-stages-collapse"
-            expandIconPosition="end"
-            expandIcon={({ isActive }) => (
-              <FontAwesomeIcon
-                icon={faChevronDown}
-                style={{
-                  transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.3s'
-                }}
-              />
-            )}
-          >
-            {stages.map((stage) => {
+          {(() => {
+            const applicableStages = stages.filter(s => !s.notApplicable);
+            const nonApplicableStages = stages.filter(s => s.notApplicable);
+
+            const renderStage = (stage: Stage) => {
               const stageColor = getStageColor(stage.stageKey)
               return (
                 <Panel
                   key={stage.id}
                   id={stage.id}
-                  className={`template-stage-panel stage-${stage.stageKey}`}
+                  className={`template-stage-panel stage-${stage.stageKey} ${stage.notApplicable ? 'stage-not-applicable' : ''}`}
                   style={{
-                    '--stage-color': stageColor
+                    '--stage-color': stage.notApplicable ? '#8c8c8c' : stageColor,
+                    opacity: stage.notApplicable ? 0.7 : 1,
+                    transition: 'all 0.3s ease'
                   } as React.CSSProperties}
                   header={
                     <div className="stage-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                      <Title level={4} className="stage-title" style={{ color: getStageColor(stage.stageKey), margin: 0 }}>
+                      <Title level={4} className="stage-title" style={{ color: stage.notApplicable ? '#8c8c8c' : stageColor, margin: 0 }}>
                         {stage.stageLabel}
                       </Title>
+                      <Space size="small">
+                        <Tooltip title={stage.notApplicable ? "Mark as applicable" : "Mark as not applicable"}>
+                          <Button
+                            type="text"
+                            icon={<FontAwesomeIcon icon={stage.notApplicable ? faCircleCheck : faBan} />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setStages(prevStages => prevStages.map(s => s.id === stage.id ? { ...s, notApplicable: !s.notApplicable } : s));
+                            }}
+                            size="small"
+                            style={{
+                              color: stage.notApplicable ? '#1890ff' : '#E23151',
+                              marginLeft: '8px'
+                            }}
+                          />
+                        </Tooltip>
+                      </Space>
                     </div>
                   }
                 >
@@ -2870,8 +2875,79 @@ const TemplateBuilderPage: React.FC = () => {
                   </DroppableStageContent>
                 </Panel>
               )
-            })}
-          </Collapse>
+            }
+
+            return (
+              <>
+                <Collapse
+                  activeKey={expandedStages}
+                  onChange={(keys) => {
+                    if (Array.isArray(keys)) {
+                      setExpandedStages(keys as string[])
+                    } else {
+                      setExpandedStages(keys ? [keys as string] : [])
+                    }
+                  }}
+                  ghost
+                  className="template-stages-collapse"
+                  expandIconPosition="end"
+                  expandIcon={({ isActive }) => (
+                    <FontAwesomeIcon
+                      icon={faChevronDown}
+                      style={{
+                        transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.3s'
+                      }}
+                    />
+                  )}
+                >
+                  {applicableStages.map(renderStage)}
+                </Collapse>
+
+                {applicableStages.length > 0 && nonApplicableStages.length > 0 && (
+                  <Divider
+                    orientation="left"
+                    style={{
+                      margin: '24px 0 16px',
+                      borderTopColor: '#d9d9d9',
+                      fontSize: '13px',
+                      fontWeight: 500,
+                      color: '#595959'
+                    }}
+                  >
+                    Not Applicable Stages
+                  </Divider>
+                )}
+
+                {nonApplicableStages.length > 0 && (
+                  <Collapse
+                    activeKey={expandedStages}
+                    onChange={(keys) => {
+                      if (Array.isArray(keys)) {
+                        setExpandedStages(keys as string[])
+                      } else {
+                        setExpandedStages(keys ? [keys as string] : [])
+                      }
+                    }}
+                    ghost
+                    className="template-stages-collapse"
+                    expandIconPosition="end"
+                    expandIcon={({ isActive }) => (
+                      <FontAwesomeIcon
+                        icon={faChevronDown}
+                        style={{
+                          transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                          transition: 'transform 0.3s'
+                        }}
+                      />
+                    )}
+                  >
+                    {nonApplicableStages.map(renderStage)}
+                  </Collapse>
+                )}
+              </>
+            )
+          })()}
         </SortableContext>
         <DragOverlay>
           {activeChecklistId ? (() => {

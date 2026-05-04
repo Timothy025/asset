@@ -344,6 +344,20 @@ const stageFilterOptions = [
 ];
 
 const MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY = 'masterDataMilestoneTemplates';
+const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields';
+
+interface MasterDataCustomField {
+    id: string;
+    title: string;
+    datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'image' | 'video' | 'document' | 'checkbox' | 'radio';
+    value?: any;
+    options?: string[];
+    mandatory?: boolean;
+    category: 'charging-stations' | 'project-details';
+    sectionName?: string;
+    selectionMode?: 'single' | 'multiple';
+    optionSource?: 'manual' | 'spares-list' | 'partner-list' | 'partners-dso' | 'partners-supplier' | 'partners-municipality';
+}
 
 type ProjectMilestoneEntry = NonNullable<ProjectData['milestoneHistory']>[number];
 
@@ -580,6 +594,7 @@ const Installation: React.FC = () => {
     // Use state for projects if you want to allow editing in the UI
     const [projectsData, setProjectsData] = useState<ProjectData[]>(castProjectsFromJson(projects));
     const [masterDataMilestoneTemplates, setMasterDataMilestoneTemplates] = useState<MasterDataMilestoneTemplateSnapshot[]>([]);
+    const [projectDetailCustomFields, setProjectDetailCustomFields] = useState<MasterDataCustomField[]>([]);
 
     const loadMasterDataMilestoneTemplates = useCallback(() => {
         try {
@@ -601,18 +616,41 @@ const Installation: React.FC = () => {
         setMasterDataMilestoneTemplates([]);
     }, []);
 
+    const loadMasterDataCustomFields = useCallback(() => {
+        try {
+            const storedCustomFields = localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY);
+            if (!storedCustomFields) {
+                setProjectDetailCustomFields([]);
+                return;
+            }
+
+            const parsedCustomFields = JSON.parse(storedCustomFields);
+            if (Array.isArray(parsedCustomFields)) {
+                setProjectDetailCustomFields(parsedCustomFields.filter((f: any) => f.category === 'project-details'));
+                return;
+            }
+        } catch (error) {
+            console.error('Failed to load custom fields from localStorage:', error);
+        }
+
+        setProjectDetailCustomFields([]);
+    }, []);
+
     useEffect(() => {
         loadMasterDataMilestoneTemplates();
-    }, [loadMasterDataMilestoneTemplates]);
+        loadMasterDataCustomFields();
+    }, [loadMasterDataMilestoneTemplates, loadMasterDataCustomFields]);
 
     useEffect(() => {
         const handleWindowFocus = () => {
             loadMasterDataMilestoneTemplates();
+            loadMasterDataCustomFields();
         };
 
         const handleVisibilityChange = () => {
             if (document.visibilityState === 'visible') {
                 loadMasterDataMilestoneTemplates();
+                loadMasterDataCustomFields();
             }
         };
 
@@ -1488,8 +1526,21 @@ const Installation: React.FC = () => {
         }
     }, [effectiveVisibleColumnKeys, setVisibleColumnKeys, visibleColumnKeys]);
 
-    const availableColumnOptions = useMemo(() => {
-        return BASE_COLUMN_CONFIG_OPTIONS
+    const availableColumnOptions = useMemo<ColumnConfigOption[]>(() => {
+        const customFieldGroup: ColumnConfigOption | null = projectDetailCustomFields.length > 0 ? {
+            key: 'customFieldsGroup',
+            label: 'Custom Fields',
+            children: projectDetailCustomFields.map(field => ({
+                key: field.id,
+                label: field.title
+            }))
+        } : null;
+
+        const options = customFieldGroup 
+            ? [...BASE_COLUMN_CONFIG_OPTIONS, customFieldGroup] 
+            : [...BASE_COLUMN_CONFIG_OPTIONS];
+
+        return options
             .map((option) => {
                 if (option.key === 'fc') {
                     return {
@@ -1507,7 +1558,7 @@ const Installation: React.FC = () => {
                 if (option.key === 'fc') return selectedTab !== 'draft';
                 return true;
             });
-    }, [fcColumnConfigChildren, selectedTab]);
+    }, [fcColumnConfigChildren, selectedTab, projectDetailCustomFields]);
 
     const handleColumnOptionToggle = useCallback((option: ColumnConfigOption, checked: boolean) => {
         setVisibleColumnKeys((prevKeys) => {
@@ -4938,7 +4989,33 @@ const Installation: React.FC = () => {
                                                 }
                                             ];
 
-                                            const userConfiguredColumns = allColumns.reduce((acc: any[], column: any) => {
+                                            const customFieldColumns = projectDetailCustomFields.map(field => ({
+                                                title: field.title,
+                                                dataIndex: ['customFields', field.id],
+                                                key: field.id,
+                                                width: 150,
+                                                ellipsis: { showTitle: false },
+                                                render: (_: any, record: ProjectData) => {
+                                                    const value = record.customFields?.[field.id] !== undefined ? record.customFields[field.id] : field.value;
+                                                    if (value === undefined || value === null || value === '') {
+                                                        return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+                                                    }
+                                                    if (field.datatype === 'date') {
+                                                        return <span style={{ fontSize: '13px', color: '#666666' }}>{dayjs(value).format('D MMM YYYY')}</span>;
+                                                    }
+                                                    if (Array.isArray(value)) {
+                                                        return <span style={{ fontSize: '13px', color: '#666666' }}>{value.join(', ')}</span>;
+                                                    }
+                                                    if (typeof value === 'boolean') {
+                                                        return <span style={{ fontSize: '13px', color: '#666666' }}>{value ? 'Yes' : 'No'}</span>;
+                                                    }
+                                                    return <span style={{ fontSize: '13px', color: '#666666' }}>{String(value)}</span>;
+                                                }
+                                            }));
+
+                                            const finalAllColumns = [...allColumns, ...customFieldColumns];
+
+                                            const userConfiguredColumns = finalAllColumns.reduce((acc: any[], column: any) => {
                                                 const key = typeof column?.key === 'string' ? column.key : '';
                                                 if (key === 'select' || key === 'dragHandle' || !key) {
                                                     acc.push(column);

@@ -3422,6 +3422,7 @@ const ProjectDetail: React.FC = () => {
                 };
                 setTasks(prev => [...prev, newTask]);
               }}
+              searchKeyword={filters.keyword}
             />
           </TabPane>
           <TabPane tab="Timeline" key="gantt">
@@ -3460,7 +3461,7 @@ const ProjectDetail: React.FC = () => {
       </div>
 
       {/* Filter Tags Display */}
-      {(filters.keyword || filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
+      {(filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
         <div style={{
           display: 'flex',
           alignItems: 'center',
@@ -3472,27 +3473,6 @@ const ProjectDetail: React.FC = () => {
           borderRadius: '6px',
           border: '1px solid #e8e8e8'
         }}>
-          {filters.keyword && (
-            <Tag
-              closable
-              onClose={() => setFilters(prev => ({ ...prev, keyword: '' }))}
-              style={{
-                background: 'rgba(0, 0, 0, 0.10)',
-                color: '#000000',
-                border: 'none',
-                margin: 0,
-                fontSize: '12px',
-                padding: '1px 12px',
-                borderRadius: '50px',
-                fontWeight: 400,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              <span style={{ fontWeight: 600 }}>Search:</span> {filters.keyword}
-            </Tag>
-          )}
           {filters.stage.map((stage, index) => (
             <Tag
               key={`stage-${stage}`}

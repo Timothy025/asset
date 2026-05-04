@@ -681,6 +681,7 @@ interface KanbanViewProps {
   onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
   onTaskAdd?: (stage: ProjectStage, task: Partial<Task>) => void;
   openFCModalForMilestone?: (milestoneId: string) => void;
+  searchKeyword?: string;
 }
 
 interface KanbanTaskCardProps {
@@ -1193,7 +1194,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   expandAll,
   project,
   onTaskAdd,
-  openFCModalForMilestone
+  openFCModalForMilestone,
+  searchKeyword
 }) => {
   const [kanbanChecklists, setKanbanChecklists] = useState<Checklist[]>(() => mockKanbanChecklists);
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
@@ -1393,6 +1395,19 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       setExpandedStages(allStages);
     }
   }, [expandAll, stageOrder]);
+
+  // Effect to handle search auto-expansion
+  React.useEffect(() => {
+    if (searchKeyword && searchKeyword.trim() !== '') {
+      const stagesToExpand = new Set<string>();
+      stageOrder.forEach(stage => {
+        if (tasksByStageGrouped[stage] && tasksByStageGrouped[stage].length > 0) {
+          stagesToExpand.add(stage);
+        }
+      });
+      setExpandedStages(stagesToExpand);
+    }
+  }, [searchKeyword, tasksByStageGrouped, stageOrder]);
 
   const toggleStage = (stage: string) => {
     const newExpanded = new Set(expandedStages);
