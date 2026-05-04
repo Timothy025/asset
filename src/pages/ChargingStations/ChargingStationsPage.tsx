@@ -75,18 +75,29 @@ function ChargingStationsPage() {
   const [stationDetailCustomFields, setStationDetailCustomFields] = useState<MasterDataCustomField[]>([]);
   const [expandedColumnGroup, setExpandedColumnGroup] = useState<string | null>(null);
 
+  const DEFAULT_STATION_CUSTOM_FIELDS: MasterDataCustomField[] = useMemo(() => [
+    { id: 'field-21', title: 'Serial Number', datatype: 'text', mandatory: true, category: 'charging-stations' },
+    { id: 'field-22', title: 'Manufacturer', datatype: 'text', mandatory: true, category: 'charging-stations' },
+    { id: 'field-23', title: 'Model', datatype: 'text', mandatory: true, category: 'charging-stations' },
+    { id: 'field-24', title: 'Power Rating', datatype: 'number', mandatory: false, category: 'charging-stations' },
+    { id: 'field-25', title: 'Installation Date', datatype: 'date', mandatory: false, category: 'charging-stations' },
+  ], []);
+
   const loadCustomFields = useCallback(() => {
     try {
       const stored = localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored) as MasterDataCustomField[];
         const filtered = parsed.filter(field => field.category === 'charging-stations');
-        setStationDetailCustomFields(filtered);
+        setStationDetailCustomFields(filtered.length > 0 ? filtered : DEFAULT_STATION_CUSTOM_FIELDS);
+      } else {
+        setStationDetailCustomFields(DEFAULT_STATION_CUSTOM_FIELDS);
       }
     } catch (error) {
       console.error('Error loading custom fields:', error);
+      setStationDetailCustomFields(DEFAULT_STATION_CUSTOM_FIELDS);
     }
-  }, []);
+  }, [DEFAULT_STATION_CUSTOM_FIELDS]);
 
   useEffect(() => {
     loadCustomFields();

@@ -616,24 +616,38 @@ const Installation: React.FC = () => {
         setMasterDataMilestoneTemplates([]);
     }, []);
 
+    const DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS: MasterDataCustomField[] = [
+        { id: 'field-pd-1', title: 'FOC', datatype: 'date', mandatory: false, category: 'project-details' },
+        { id: 'field-pd-2', title: 'COD', datatype: 'date', mandatory: false, category: 'project-details' },
+        { id: 'field-1', title: 'BD - INFORMAZIONI BASE', datatype: 'text', mandatory: false, category: 'project-details' },
+        { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', mandatory: true, category: 'project-details' },
+        { id: 'field-3', title: 'Landlord', datatype: 'text', mandatory: false, category: 'project-details' },
+        { id: 'field-4', title: 'STELLANTIS', datatype: 'select', mandatory: false, category: 'project-details' },
+        { id: 'field-5', title: 'ID Hubspot', datatype: 'number', mandatory: false, category: 'project-details' },
+        { id: 'field-14', title: 'STATUS PROGETTO', datatype: 'text', mandatory: true, category: 'project-details' },
+        { id: 'field-15', title: 'ASSEGNAZIONE', datatype: 'text', mandatory: false, category: 'project-details' },
+        { id: 'field-16', title: 'PM', datatype: 'text', mandatory: false, category: 'project-details' },
+    ];
+
     const loadMasterDataCustomFields = useCallback(() => {
         try {
             const storedCustomFields = localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY);
             if (!storedCustomFields) {
-                setProjectDetailCustomFields([]);
+                setProjectDetailCustomFields(DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
                 return;
             }
 
             const parsedCustomFields = JSON.parse(storedCustomFields);
             if (Array.isArray(parsedCustomFields)) {
-                setProjectDetailCustomFields(parsedCustomFields.filter((f: any) => f.category === 'project-details'));
+                const filtered = parsedCustomFields.filter((f: any) => f.category === 'project-details');
+                setProjectDetailCustomFields(filtered.length > 0 ? filtered : DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
                 return;
             }
         } catch (error) {
             console.error('Failed to load custom fields from localStorage:', error);
         }
 
-        setProjectDetailCustomFields([]);
+        setProjectDetailCustomFields(DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
     }, []);
 
     useEffect(() => {
