@@ -28,6 +28,13 @@ const translations: Record<string, Record<string, string>> = {
     'unassigned': 'Unassigned',
     'save': 'Save',
     'cancel': 'Cancel',
+    'address': 'Address',
+    'address_line_1': 'Address Line 1',
+    'area': 'Area',
+    'address_line_2': 'Address Line 2',
+    'filter': 'Filter',
+    'mark_all_as_read': 'Mark all as read',
+    'other_alerts': 'Other Alerts',
     'Search for projects, chargers, assignees etc.': 'Search for projects, chargers, assignees etc.'
   },
   it: {
@@ -58,6 +65,13 @@ const translations: Record<string, Record<string, string>> = {
     'unassigned': 'Non Assegnato',
     'save': 'Salva',
     'cancel': 'Annulla',
+    'address': 'Indirizzo',
+    'address_line_1': 'Indirizzo Linea 1',
+    'area': 'Area',
+    'address_line_2': 'Indirizzo Linea 2',
+    'filter': 'Filtro',
+    'mark_all_as_read': 'Segna tutti come letti',
+    'other_alerts': 'Altri Avvisi',
     'Search for projects, chargers, assignees etc.': 'Cerca progetti, caricatori, assegnatari ecc.'
   }
 };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import dayjs from 'dayjs'
 import { Breadcrumb, Button, Input, Form, DatePicker, Row, Col, Select, message, Tabs } from 'antd'
@@ -69,6 +69,11 @@ const countryData: Record<string, { code: string, states: string[] }> = {
   const [isLoadingAddress, setIsLoadingAddress] = useState(false)
   const [isMapLoaded, setIsMapLoaded] = useState(true)
   const [selectedCountry, setSelectedCountry] = useState<string>('India')
+  
+  const isEUorUK = useMemo(() => {
+    const euUkCountries = ['Austria', 'Italy', 'Germany', 'United Kingdom', 'France'];
+    return euUkCountries.includes(selectedCountry);
+  }, [selectedCountry]);
   
   // Watch for country changes to update phone code and reset state
   const handleCountryChange = (country: string) => {
@@ -361,18 +366,18 @@ const countryData: Record<string, { code: string, states: string[] }> = {
               
               <Form.Item
                 name="mainAddress"
-                rules={[{ required: true, message: 'Please enter address' }]}
+                rules={[{ required: true, message: `Please enter ${isEUorUK ? t('address_line_1') : t('address')}` }]}
               >
-                <Input placeholder="Enter address" />
+                <Input placeholder={isEUorUK ? t('address_line_1') : t('address')} />
               </Form.Item>
               
               <Row gutter={16}>
                 <Col span={12}>
                   <Form.Item
                     name="area"
-                    rules={[{ required: true, message: 'Please enter area' }]}
+                    rules={[{ required: true, message: `Please enter ${isEUorUK ? t('address_line_2') : t('area')}` }]}
                   >
-                    <Input placeholder="Area" />
+                    <Input placeholder={isEUorUK ? t('address_line_2') : t('area')} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>

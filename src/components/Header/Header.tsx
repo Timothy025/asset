@@ -13,7 +13,8 @@ import {
   Select,
   Space,
   Tooltip,
-  Typography
+  Typography,
+  TreeSelect
 } from 'antd';
 import {
   faArrowUpRightFromSquare,
@@ -31,6 +32,11 @@ import {
   useNotificationInbox,
   type NotificationInboxItem
 } from '../../hooks/useNotificationInbox';
+import {
+  notificationModules,
+  notificationCatalog,
+  type NotificationCatalogItem
+} from '../../data/notificationCatalog';
 import logo from '../../assets/logo.svg';
 import { t } from '../../utils/i18n';
 import './Header.css';
@@ -106,6 +112,33 @@ const Header: React.FC<HeaderProps> = ({
     toggleStar,
   } = useNotificationInbox();
 
+  const treeData = useMemo(() => {
+    return notificationModules.map((module) => {
+      const isTreeModule = module === 'Checklists' || module === 'Milestones';
+      
+      const actions = isTreeModule 
+        ? notificationCatalog
+            .filter((item: NotificationCatalogItem) => {
+              if (module === 'Checklists') return item.action === 'Checklist deadline approaching';
+              if (module === 'Milestones') return item.action === 'Milestone deadline approaching';
+              return false;
+            })
+            .map((item: NotificationCatalogItem) => ({
+              title: item.action,
+              value: `${module}:${item.action}`,
+              key: `${module}:${item.action}`
+            }))
+        : [];
+
+      return {
+        title: module === 'Projects' ? t('projects') : (module === 'Other Alerts' ? (t('other_alerts') || 'Other Alerts') : module),
+        value: module,
+        key: module,
+        children: actions.length > 0 ? actions : undefined
+      };
+    });
+  }, []);
+
   useEffect(() => {
     if (!searchOpen) {
       return;
@@ -124,7 +157,13 @@ const Header: React.FC<HeaderProps> = ({
   const filteredNotifications = useMemo(() => {
     let list = [...notifications];
     if (selectedModules.length > 0) {
-      list = list.filter(n => selectedModules.includes(n.module));
+      list = list.filter(n => selectedModules.some(filter => {
+        if (filter.includes(':')) {
+          const [m, a] = filter.split(':');
+          return n.module === m && n.event === a;
+        }
+        return n.module === filter;
+      }));
     }
     return list.sort((left, right) => new Date(right.timestamp).getTime() - new Date(left.timestamp).getTime());
   }, [notifications, selectedModules]);
@@ -326,23 +365,20 @@ const Header: React.FC<HeaderProps> = ({
                   <Text strong>{t('notifications')}</Text>
                 </div>
                 <div className="header-notifications-popover-title-actions">
-                  <Select
-                    mode="multiple"
+                  <TreeSelect
+                    multiple
                     size="small"
                     placeholder={t('filter')}
                     value={selectedModules}
                     onChange={setSelectedModules}
+                    treeData={treeData}
                     allowClear
                     maxTagCount={0}
-                    style={{ width: 90, marginRight: 4 }}
-                    dropdownStyle={{ minWidth: 180 }}
-                  >
-                    <Select.Option value="Projects">{t('projects')}</Select.Option>
-                    <Select.Option value="Checklists">Checklist</Select.Option>
-                    <Select.Option value="Milestones">Milestone</Select.Option>
-                    <Select.Option value="KPIs">KPI</Select.Option>
-                    <Select.Option value="Other Alerts">{t('other_alerts') || 'Other Alerts'}</Select.Option>
-                  </Select>
+                    style={{ width: 180, marginRight: 4 }}
+                    dropdownStyle={{ minWidth: 180, maxHeight: 400, overflow: 'auto' }}
+                    treeNodeFilterProp="title"
+                    showSearch
+                  />
                   {unreadCount > 0 && (
                     <Button type="link" size="small" onClick={markAllAsRead} style={{ marginRight: 8 }}>
                       {t('mark_all_as_read') || (localStorage.getItem('appLanguage') === 'it' ? 'Segna tutti come letti' : 'Mark all as read')}

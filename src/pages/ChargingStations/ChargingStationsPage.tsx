@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Tooltip, Dropdown, Checkbox } from 'antd'
+import { Breadcrumb, Button, Input, Table, Tag, message, Tooltip, Dropdown, Checkbox, Space } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faList, faTh, faColumns } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faColumns } from '@fortawesome/free-solid-svg-icons';
+import { InfoCircleOutlined } from '@ant-design/icons'
 import './ChargingStationsPage.css'
 
 import { primaryButtonStyle } from '../../styles/theme'
@@ -13,19 +14,21 @@ const DEFAULT_VISIBLE_COLUMN_KEYS = [
   'sNo',
   'stationName',
   'address',
-  'siteCapacity',
-  'ownership',
-  'operations',
-  'action'
+  'contactInfo',
+  'proposedCharger',
+  'createdOn',
+  'status',
 ];
 
 const COLUMN_CONFIG_OPTIONS = [
   { key: 'sNo', label: 'S.No' },
-  { key: 'stationName', label: 'Charging Station' },
+  { key: 'stationName', label: 'Station Name' },
   { key: 'address', label: 'Address' },
+  { key: 'contactInfo', label: 'Contact Info' },
+  { key: 'proposedCharger', label: 'Chargers' },
+  { key: 'createdOn', label: 'Created On' },
+  { key: 'status', label: 'Status' },
   { key: 'siteCapacity', label: 'Site Capacity' },
-  { key: 'proposedCharger', label: 'Proposed Charger' },
-  { key: 'projectStatus', label: 'Status' },
   { key: 'ownership', label: 'Ownership' },
   { key: 'operations', label: 'Operations' },
   { key: 'codiceOperation', label: 'Codice Operation' },
@@ -34,14 +37,11 @@ const COLUMN_CONFIG_OPTIONS = [
   { key: 'landlord', label: 'Landlord' },
   { key: 'contattoLandlord', label: 'Contatto Landlord' },
   { key: 'mailLandlord', label: 'Mail Landlord' },
-  { key: 'contactPerson', label: 'Contact Person' },
-  { key: 'contact', label: 'Contact' },
   { key: 'action', label: 'Action' },
 ];
 
 function ChargingStationsPage() {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState('active')
   const [searchValue, setSearchValue] = useState('')
   const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorage<string[]>(
     'charging-stations-visible-columns',
@@ -49,7 +49,7 @@ function ChargingStationsPage() {
   );
 
   // Mock data for charging stations
-  const chargingStationsData = [
+  const rawChargingStationsData = [
     {
       key: '1',
       sNo: 1,
@@ -488,45 +488,61 @@ function ChargingStationsPage() {
     }
   ]
 
-  // Filter data based on active tab and search
+  // Process mock data
+  const chargingStationsData = useMemo(() => {
+    return rawChargingStationsData.map((station: any, index) => {
+      let stStatus = station.status;
+      let projectId = undefined;
+      // Convert some 'new' stations to 'in-progress'
+      if (index % 3 === 2) {
+        stStatus = 'in-progress';
+        projectId = `PRJ-${10000 + index}`;
+      } else if (index % 3 === 1) {
+        stStatus = 'new';
+      } else {
+        stStatus = 'active';
+      }
+
+      return {
+        ...station,
+        createdOn: `2024-01-${((index % 28) + 1).toString().padStart(2, '0')}`,
+        status: stStatus,
+        projectId
+      };
+    });
+  }, []);
+
+  // Filter data based on search
   const filteredData = useMemo(() => {
-    let filtered = chargingStationsData
+    let filtered = chargingStationsData;
 
-    // Filter by tab
-    if (activeTab === 'active') {
-      filtered = filtered.filter(station => station.status === 'active')
-    } else if (activeTab === 'new') {
-      filtered = filtered.filter(station => station.status === 'new')
-    }
-
-    // Filter by search
     if (searchValue) {
-      const searchLower = searchValue.toLowerCase()
-      filtered = filtered.filter(station =>
+      const searchLower = searchValue.toLowerCase();
+      filtered = filtered.filter((station: any) =>
         station.stationName.toLowerCase().includes(searchLower) ||
         station.address.toLowerCase().includes(searchLower) ||
         (station.proposedCharger && station.proposedCharger.toLowerCase().includes(searchLower)) ||
         (station.contactPerson && station.contactPerson.toLowerCase().includes(searchLower)) ||
         (station.contact && station.contact.toLowerCase().includes(searchLower)) ||
-        (station.projectStatus && station.projectStatus.toLowerCase().includes(searchLower))
-      )
+        (station.status && station.status.toLowerCase().includes(searchLower))
+      );
     }
 
-    return filtered
-  }, [activeTab, searchValue])
+    return filtered;
+  }, [searchValue, chargingStationsData]);
 
   // Handle search
   const handleSearch = (value: string) => {
-    setSearchValue(value)
+    setSearchValue(value);
   }
 
   // Handle add station navigation
   const handleAddStation = () => {
-    navigate('/charging-stations/add')
+    navigate('/charging-stations/add');
   }
 
-  // Table columns for Active Stations
-  const activeColumns = [
+  // Unified Table Columns
+  const allColumns = [
     {
       title: 'S.No',
       dataIndex: 'sNo',
@@ -535,11 +551,11 @@ function ChargingStationsPage() {
       sorter: (a: any, b: any) => a.sNo - b.sNo,
     },
     {
-      title: 'Charging station',
+      title: 'Station Name',
       dataIndex: 'stationName',
       key: 'stationName',
       sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.stationName).map(item => item.stationName))).map(name => ({
+      filters: Array.from(new Set(chargingStationsData.filter((i: any) => i.stationName).map((item: any) => item.stationName))).map((name: any) => ({
         text: name!,
         value: name!
       })),
@@ -549,20 +565,12 @@ function ChargingStationsPage() {
         <a
           href="#"
           onClick={(e) => {
-            e.preventDefault()
-            navigate(`/charging-stations/${record.key}`)
+            e.preventDefault();
+            navigate(`/charging-stations/${record.key}`);
           }}
-          style={{
-            color: '#E23151',
-            textDecoration: 'none',
-            fontWeight: 500
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.textDecoration = 'underline'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.textDecoration = 'none'
-          }}
+          style={{ color: '#E23151', textDecoration: 'none', fontWeight: 500 }}
+          onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+          onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
         >
           {text}
         </a>
@@ -573,7 +581,7 @@ function ChargingStationsPage() {
       dataIndex: 'address',
       key: 'address',
       sorter: (a: any, b: any) => a.address.localeCompare(b.address),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.address).map(item => item.address))).map(address => ({
+      filters: Array.from(new Set(chargingStationsData.filter((i: any) => i.address).map((item: any) => item.address))).map((address: any) => ({
         text: address!,
         value: address!
       })),
@@ -581,311 +589,130 @@ function ChargingStationsPage() {
       onFilter: (value: any, record: any) => record.address === value,
     },
     {
-      title: 'Site Capacity',
-      dataIndex: 'siteCapacity',
-      key: 'siteCapacity',
-      sorter: (a: any, b: any) => a.siteCapacity.localeCompare(b.siteCapacity),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.siteCapacity).map(item => item.siteCapacity))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.siteCapacity === value,
+      title: 'Contact Info',
+      key: 'contactInfo',
+      render: (_: any, record: any) => {
+        const name = record.contactPerson || record.landlord || 'Unknown';
+        const phone = record.contact || record.contattoLandlord || 'N/A';
+        return (
+          <Space direction="vertical" size={0}>
+            <span style={{ fontWeight: 500 }}>{name}</span>
+            <span style={{ fontSize: 12, color: '#666' }}>{phone}</span>
+          </Space>
+        );
+      }
     },
     {
-      title: 'Ownership',
-      dataIndex: 'ownership',
-      key: 'ownership',
-      sorter: (a: any, b: any) => a.ownership.localeCompare(b.ownership),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.ownership).map(item => item.ownership))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.ownership === value,
-    },
-    {
-      title: 'Operations',
-      dataIndex: 'operations',
-      key: 'operations',
-      sorter: (a: any, b: any) => a.operations.localeCompare(b.operations),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.operations).map(item => item.operations))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.operations === value,
-      render: (text: string) => (
-        <Tag 
-          style={{ 
-            backgroundColor: '#f5f5f5', 
-            color: '#666666', 
-            border: '1px solid #d9d9d9',
-            borderRadius: '4px',
-            fontWeight: 500
-          }}
-        >
-          {text}
-        </Tag>
-      )
-    },
-    {
-      title: 'Codice Operation',
-      dataIndex: 'codiceOperation',
-      key: 'codiceOperation',
-      sorter: (a: any, b: any) => a.codiceOperation.localeCompare(b.codiceOperation),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.codiceOperation).map(item => item.codiceOperation))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.codiceOperation === value,
-    },
-    {
-      title: 'Landlord Type',
-      dataIndex: 'landlordType',
-      key: 'landlordType',
-      sorter: (a: any, b: any) => a.landlordType.localeCompare(b.landlordType),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.landlordType).map(item => item.landlordType))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.landlordType === value,
-    },
-    {
-      title: 'PNRR',
-      dataIndex: 'pnrr',
-      key: 'pnrr',
-      sorter: (a: any, b: any) => a.pnrr.localeCompare(b.pnrr),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.pnrr).map(item => item.pnrr))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.pnrr === value,
-    },
-    {
-      title: 'Landlord',
-      dataIndex: 'landlord',
-      key: 'landlord',
-      sorter: (a: any, b: any) => a.landlord.localeCompare(b.landlord),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.landlord).map(item => item.landlord))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.landlord === value,
-    },
-    {
-      title: 'Contatto Landlord',
-      dataIndex: 'contattoLandlord',
-      key: 'contattoLandlord',
-      sorter: (a: any, b: any) => a.contattoLandlord.localeCompare(b.contattoLandlord),
-    },
-    {
-      title: 'Mail Landlord',
-      dataIndex: 'mailLandlord',
-      key: 'mailLandlord',
-      sorter: (a: any, b: any) => a.mailLandlord.localeCompare(b.mailLandlord),
-    },
-  ]
-
-  // Table columns for New Stations
-  const newColumns = [
-    {
-      title: 'S.No',
-      dataIndex: 'sNo',
-      key: 'sNo',
-      width: 80,
-      sorter: (a: any, b: any) => a.sNo - b.sNo,
-    },
-    {
-      title: 'Charging station',
-      dataIndex: 'stationName',
-      key: 'stationName',
-      sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.stationName).map(item => item.stationName))).map(name => ({
-        text: name!,
-        value: name!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.stationName === value,
-      render: (text: string, record: any) => (
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault()
-            navigate(`/charging-stations/${record.key}`)
-          }}
-          style={{
-            color: '#E23151',
-            textDecoration: 'none',
-            fontWeight: 500
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.textDecoration = 'underline'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.textDecoration = 'none'
-          }}
-        >
-          {text}
-        </a>
-      ),
-    },
-    {
-      title: 'Proposed Charger',
+      title: 'Chargers',
       dataIndex: 'proposedCharger',
       key: 'proposedCharger',
       sorter: (a: any, b: any) => (a.proposedCharger || '').localeCompare(b.proposedCharger || ''),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.proposedCharger).map(item => item.proposedCharger))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.proposedCharger === value,
+      render: (text: string) => text || 'N/A'
+    },
+    {
+      title: 'Created On',
+      dataIndex: 'createdOn',
+      key: 'createdOn',
+      sorter: (a: any, b: any) => a.createdOn.localeCompare(b.createdOn),
     },
     {
       title: 'Status',
-      dataIndex: 'projectStatus',
-      key: 'projectStatus',
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.projectStatus).map(item => item.projectStatus))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.projectStatus === value,
-      render: (text: string) => (
-        <span
-          style={{
-            color: text === 'New' ? '#52c41a' : '#faad14',
-            fontWeight: 500,
-            padding: '2px 8px',
-            borderRadius: '4px',
-            backgroundColor: text === 'New' ? '#f6ffed' : '#fffbe6',
-            border: text === 'New' ? '1px solid #b7eb8f' : '1px solid #ffe58f'
-          }}
-        >
-          {text}
-        </span>
-      ),
-    },
-    {
-      title: 'Contact Person',
-      dataIndex: 'contactPerson',
-      key: 'contactPerson',
-      sorter: (a: any, b: any) => (a.contactPerson || '').localeCompare(b.contactPerson || ''),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.contactPerson).map(item => item.contactPerson))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.contactPerson === value,
-    },
-    {
-      title: 'Contact',
-      dataIndex: 'contact',
-      key: 'contact',
-      sorter: (a: any, b: any) => (a.contact || '').localeCompare(b.contact || ''),
+      dataIndex: 'status',
+      key: 'status',
+      filters: [
+        { text: 'Active', value: 'active' },
+        { text: 'New', value: 'new' },
+        { text: 'In-progress', value: 'in-progress' }
+      ],
+      onFilter: (value: any, record: any) => record.status === value,
+      render: (text: string, record: any) => {
+        let color = '#d9d9d9';
+        let bg = '#f5f5f5';
+        let label = text;
+        if (text === 'active') {
+          color = '#52c41a'; bg = '#f6ffed'; label = 'Active';
+        } else if (text === 'new') {
+          color = '#1890ff'; bg = '#e6f7ff'; label = 'New';
+        } else if (text === 'in-progress') {
+          color = '#faad14'; bg = '#fffbe6'; label = 'In-progress';
+        }
+        return (
+          <Space>
+            <span
+              style={{
+                color: color,
+                fontWeight: 500,
+                padding: '2px 8px',
+                borderRadius: '4px',
+                backgroundColor: bg,
+                border: `1px solid ${color}40`,
+                textTransform: 'capitalize'
+              }}
+            >
+              {label}
+            </span>
+            {text === 'in-progress' && record.projectId && (
+              <Tooltip title={`Installation in progress for project: ${record.projectId}`}>
+                <InfoCircleOutlined style={{ color: '#faad14', cursor: 'pointer' }} />
+              </Tooltip>
+            )}
+          </Space>
+        );
+      },
     },
     {
       title: 'Site Capacity',
       dataIndex: 'siteCapacity',
       key: 'siteCapacity',
-      sorter: (a: any, b: any) => a.siteCapacity.localeCompare(b.siteCapacity),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.siteCapacity).map(item => item.siteCapacity))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.siteCapacity === value,
+      sorter: (a: any, b: any) => (a.siteCapacity || '').localeCompare(b.siteCapacity || ''),
     },
     {
       title: 'Ownership',
       dataIndex: 'ownership',
       key: 'ownership',
-      sorter: (a: any, b: any) => a.ownership.localeCompare(b.ownership),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.ownership).map(item => item.ownership))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.ownership === value,
+      sorter: (a: any, b: any) => (a.ownership || '').localeCompare(b.ownership || ''),
     },
     {
       title: 'Operations',
       dataIndex: 'operations',
       key: 'operations',
-      sorter: (a: any, b: any) => a.operations.localeCompare(b.operations),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.operations).map(item => item.operations))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.operations === value,
-      render: (text: string) => (
-        <Tag 
-          style={{ 
-            backgroundColor: '#f5f5f5', 
-            color: '#666666', 
-            border: '1px solid #d9d9d9',
-            borderRadius: '4px',
-            fontWeight: 500
-          }}
-        >
-          {text}
-        </Tag>
-      )
+      sorter: (a: any, b: any) => (a.operations || '').localeCompare(b.operations || ''),
     },
     {
       title: 'Codice Operation',
       dataIndex: 'codiceOperation',
       key: 'codiceOperation',
-      sorter: (a: any, b: any) => a.codiceOperation.localeCompare(b.codiceOperation),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.codiceOperation).map(item => item.codiceOperation))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.codiceOperation === value,
+      sorter: (a: any, b: any) => (a.codiceOperation || '').localeCompare(b.codiceOperation || ''),
     },
     {
       title: 'Landlord Type',
       dataIndex: 'landlordType',
       key: 'landlordType',
-      sorter: (a: any, b: any) => a.landlordType.localeCompare(b.landlordType),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.landlordType).map(item => item.landlordType))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.landlordType === value,
+      sorter: (a: any, b: any) => (a.landlordType || '').localeCompare(b.landlordType || ''),
     },
     {
       title: 'PNRR',
       dataIndex: 'pnrr',
       key: 'pnrr',
-      sorter: (a: any, b: any) => a.pnrr.localeCompare(b.pnrr),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.pnrr).map(item => item.pnrr))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      onFilter: (value: any, record: any) => record.pnrr === value,
+      sorter: (a: any, b: any) => (a.pnrr || '').localeCompare(b.pnrr || ''),
     },
     {
       title: 'Landlord',
       dataIndex: 'landlord',
       key: 'landlord',
-      sorter: (a: any, b: any) => a.landlord.localeCompare(b.landlord),
-      filters: Array.from(new Set(chargingStationsData.filter(i => i.landlord).map(item => item.landlord))).map(val => ({
-        text: val!,
-        value: val!
-      })),
-      filterSearch: true,
-      onFilter: (value: any, record: any) => record.landlord === value,
+      sorter: (a: any, b: any) => (a.landlord || '').localeCompare(b.landlord || ''),
     },
     {
       title: 'Contatto Landlord',
       dataIndex: 'contattoLandlord',
       key: 'contattoLandlord',
-      sorter: (a: any, b: any) => a.contattoLandlord.localeCompare(b.contattoLandlord),
+      sorter: (a: any, b: any) => (a.contattoLandlord || '').localeCompare(b.contattoLandlord || ''),
     },
     {
       title: 'Mail Landlord',
       dataIndex: 'mailLandlord',
       key: 'mailLandlord',
-      sorter: (a: any, b: any) => a.mailLandlord.localeCompare(b.mailLandlord),
+      sorter: (a: any, b: any) => (a.mailLandlord || '').localeCompare(b.mailLandlord || ''),
     },
     {
       title: 'Action',
@@ -908,27 +735,14 @@ function ChargingStationsPage() {
         </Button>
       ),
     },
-  ]
+  ];
 
-  // Get columns based on active tab and visibility
+  // Get columns based on visibility
   const columns = useMemo(() => {
-    const rawColumns = activeTab === 'new' ? newColumns : activeColumns;
-    return rawColumns.filter(col => 
+    return allColumns.filter(col => 
       col.key && visibleColumnKeys.includes(col.key as string)
     );
-  }, [activeTab, visibleColumnKeys, activeColumns, newColumns]);
-
-  // Tab items
-  const tabItems = [
-    {
-      key: 'active',
-      label: 'Active Stations',
-    },
-    {
-      key: 'new',
-      label: 'New Stations',
-    },
-  ]
+  }, [visibleColumnKeys, chargingStationsData]);
 
   return (
     <div className="charging-stations-page">
@@ -997,10 +811,8 @@ function ChargingStationsPage() {
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {COLUMN_CONFIG_OPTIONS.map(option => {
-                      // Check if column exists in either active or new columns to show it
-                      const isAvailable = (activeTab === 'new') 
-                        ? newColumns.some(c => c.key === option.key)
-                        : activeColumns.some(c => c.key === option.key);
+                      // Check if column exists in all columns to show it
+                      const isAvailable = allColumns.some(c => c.key === option.key);
                       
                       if (!isAvailable) return null;
 
@@ -1071,16 +883,7 @@ function ChargingStationsPage() {
         </div>
       </div>
 
-      <div className="page-content">
-        <div style={{ marginTop: 8 }}>
-          <Tabs
-            defaultActiveKey={activeTab}
-            activeKey={activeTab}
-            onChange={setActiveTab}
-            style={{ marginLeft: 8, marginRight: 8 }}
-            items={tabItems}
-          />
-        </div>
+      <div className="page-content" style={{ marginTop: 16 }}>
         
         <Table
           columns={columns}
