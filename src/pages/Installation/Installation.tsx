@@ -1527,18 +1527,16 @@ const Installation: React.FC = () => {
     }, [effectiveVisibleColumnKeys, setVisibleColumnKeys, visibleColumnKeys]);
 
     const availableColumnOptions = useMemo<ColumnConfigOption[]>(() => {
-        const customFieldGroup: ColumnConfigOption | null = projectDetailCustomFields.length > 0 ? {
+        const customFieldGroup: ColumnConfigOption = {
             key: 'customFieldsGroup',
             label: 'Custom Fields',
             children: projectDetailCustomFields.map(field => ({
                 key: field.id,
                 label: field.title
             }))
-        } : null;
+        };
 
-        const options = customFieldGroup 
-            ? [...BASE_COLUMN_CONFIG_OPTIONS, customFieldGroup] 
-            : [...BASE_COLUMN_CONFIG_OPTIONS];
+        const options = [...BASE_COLUMN_CONFIG_OPTIONS, customFieldGroup];
 
         return options
             .map((option) => {
@@ -2711,6 +2709,7 @@ const Installation: React.FC = () => {
                                                 const isChecked = selectedChildCount === childKeys.length && childKeys.length > 0;
                                                 const isIndeterminate = selectedChildCount > 0 && selectedChildCount < childKeys.length;
                                                 const isExpanded = expandedColumnGroup === option.key;
+                                                const hasChildren = childKeys.length > 0;
 
                                                 return (
                                                     <div
@@ -2729,32 +2728,36 @@ const Installation: React.FC = () => {
                                                                 <Checkbox
                                                                     checked={isChecked}
                                                                     indeterminate={isIndeterminate}
+                                                                    disabled={!hasChildren}
                                                                     onChange={(e) => handleColumnOptionToggle(option, e.target.checked)}
                                                                 />
-                                                                <span style={{ fontSize: 13, fontWeight: 500 }}>
+                                                                <span style={{ fontSize: 13, fontWeight: 500, color: hasChildren ? '#262626' : '#8c8c8c' }}>
                                                                     {option.label}
                                                                 </span>
+                                                                {!hasChildren && <span style={{ fontSize: 11, color: '#bfbfbf', fontStyle: 'italic' }}>(No fields defined)</span>}
                                                             </div>
-                                                            <Button
-                                                                type="text"
-                                                                size="small"
-                                                                icon={<RightOutlined rotate={isExpanded ? 90 : 0} style={{ fontSize: 11 }} />}
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    setExpandedColumnGroup((prev) => prev === option.key ? null : option.key);
-                                                                }}
-                                                                style={{
-                                                                    color: '#262626',
-                                                                    width: 20,
-                                                                    height: 20,
-                                                                    padding: 0,
-                                                                    display: 'flex',
-                                                                    alignItems: 'center',
-                                                                    justifyContent: 'center'
-                                                                }}
-                                                            />
+                                                            {hasChildren && (
+                                                                <Button
+                                                                    type="text"
+                                                                    size="small"
+                                                                    icon={<RightOutlined rotate={isExpanded ? 90 : 0} style={{ fontSize: 11 }} />}
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setExpandedColumnGroup((prev) => prev === option.key ? null : option.key);
+                                                                    }}
+                                                                    style={{
+                                                                        color: '#262626',
+                                                                        width: 20,
+                                                                        height: 20,
+                                                                        padding: 0,
+                                                                        display: 'flex',
+                                                                        alignItems: 'center',
+                                                                        justifyContent: 'center'
+                                                                    }}
+                                                                />
+                                                            )}
                                                         </div>
-                                                        {isExpanded && (
+                                                        {hasChildren && isExpanded && (
                                                             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingLeft: 28 }}>
                                                                 {option.children.map((child) => (
                                                                     <Checkbox

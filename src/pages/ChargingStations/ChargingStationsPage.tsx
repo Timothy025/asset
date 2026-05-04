@@ -133,9 +133,6 @@ function ChargingStationsPage() {
   }, [stationDetailCustomFields]);
 
   const availableColumnOptions = useMemo<ColumnConfigOption[]>(() => {
-    const baseOptions = COLUMN_CONFIG_OPTIONS;
-    if (stationDetailCustomFields.length === 0) return baseOptions;
-
     const customFieldsGroup: ColumnConfigOption = {
       key: 'custom-fields',
       label: 'Custom Fields',
@@ -145,7 +142,7 @@ function ChargingStationsPage() {
       }))
     };
 
-    return [...baseOptions, customFieldsGroup];
+    return [...COLUMN_CONFIG_OPTIONS, customFieldsGroup];
   }, [stationDetailCustomFields]);
 
   const handleColumnOptionToggle = useCallback((option: ColumnConfigOption, checked: boolean) => {
@@ -1166,6 +1163,7 @@ function ChargingStationsPage() {
                       const isChecked = selectedCount === childKeys.length && childKeys.length > 0;
                       const isIndeterminate = selectedCount > 0 && selectedCount < childKeys.length;
                       const isExpanded = expandedColumnGroup === option.key;
+                      const hasChildren = option.children.length > 0;
 
                       return (
                         <div key={option.key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -1174,19 +1172,23 @@ function ChargingStationsPage() {
                               <Checkbox 
                                 checked={isChecked}
                                 indeterminate={isIndeterminate}
+                                disabled={!hasChildren}
                                 onChange={(e) => handleColumnOptionToggle(option, e.target.checked)}
                               />
-                              <span style={{ fontSize: '13px', fontWeight: 500 }}>{option.label}</span>
+                              <span style={{ fontSize: '13px', fontWeight: 500, color: hasChildren ? '#262626' : '#8c8c8c' }}>{option.label}</span>
+                              {!hasChildren && <span style={{ fontSize: '11px', color: '#bfbfbf', fontStyle: 'italic' }}>(No fields defined)</span>}
                             </div>
-                            <Button 
-                              type="text" 
-                              size="small" 
-                              icon={<RightOutlined rotate={isExpanded ? 90 : 0} style={{ fontSize: 11 }} />}
-                              onClick={() => setExpandedColumnGroup(isExpanded ? null : option.key)}
-                              style={{ width: 20, height: 20, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                            />
+                            {hasChildren && (
+                              <Button 
+                                type="text" 
+                                size="small" 
+                                icon={<RightOutlined rotate={isExpanded ? 90 : 0} style={{ fontSize: 11 }} />}
+                                onClick={() => setExpandedColumnGroup(isExpanded ? null : option.key)}
+                                style={{ width: 20, height: 20, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                              />
+                            )}
                           </div>
-                          {isExpanded && (
+                          {hasChildren && isExpanded && (
                             <div style={{ marginLeft: 24, display: 'flex', flexDirection: 'column', gap: 8 }}>
                               {option.children.map(child => (
                                 <Checkbox
