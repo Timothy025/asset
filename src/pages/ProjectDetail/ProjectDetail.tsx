@@ -177,6 +177,13 @@ export interface Task {
     leadLagUnit?: 'days' | 'hours' | 'weeks' | 'months';
   }>;
   isCritical?: boolean; // Calculated field for critical path
+  comments?: Array<{
+    id: string;
+    user: string;
+    avatar: string;
+    content: string;
+    timestamp: string;
+  }>;
 }
 
 

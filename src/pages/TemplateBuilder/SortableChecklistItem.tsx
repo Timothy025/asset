@@ -19,7 +19,8 @@ import {
     faChevronDown,
     faGripVertical,
     faFlag,
-    faTrash
+    faTrash,
+    faCopy
 } from '@fortawesome/free-solid-svg-icons';
 import {
     useSortable,
@@ -98,6 +99,7 @@ interface SortableChecklistItemProps {
     onUpdateSubStage: (stageId: string, subStageId: string, updates: Partial<SubStage>) => void;
     onAddChecklistItem: (stageId: string, subStageId: string) => void;
     onDeleteSubStage: (stageId: string, subStageId: string) => void;
+    onDuplicateSubStage: (stageId: string, subStage: SubStage) => void;
     renderChecklistItem: (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => React.ReactNode;
     isExpanded: boolean;
     onToggleExpand: (checklistId: string, expanded: boolean) => void;
@@ -116,6 +118,7 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
     onUpdateSubStage,
     onAddChecklistItem,
     onDeleteSubStage,
+    onDuplicateSubStage,
     renderChecklistItem,
     isExpanded,
     onToggleExpand,
@@ -633,6 +636,15 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                     extra={
                         isEditMode && (
                             <Space size="small" onClick={(e) => e.stopPropagation()}>
+                                <Tooltip title="Duplicate">
+                                    <Button
+                                        type="text"
+                                        icon={<FontAwesomeIcon icon={faCopy} />}
+                                        onClick={() => onDuplicateSubStage(stageId, subStage)}
+                                        size="small"
+                                        className="duplicate-checklist-button"
+                                    />
+                                </Tooltip>
                                 <Button
                                     type="text"
                                     icon={<FontAwesomeIcon icon={faTrash} />}
@@ -734,7 +746,8 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
         prevProps.allTasks === nextProps.allTasks &&
         prevProps.milestones === nextProps.milestones &&
         prevProps.hasDurationError === nextProps.hasDurationError &&
-        prevProps.checklistMode === nextProps.checklistMode
+        prevProps.checklistMode === nextProps.checklistMode &&
+        prevProps.onDuplicateSubStage === nextProps.onDuplicateSubStage
     );
     return propsEqual;
 });

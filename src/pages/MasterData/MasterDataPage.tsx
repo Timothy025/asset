@@ -29,7 +29,7 @@ import {
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faCopy } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
@@ -1476,7 +1476,7 @@ const MasterDataPage: React.FC = () => {
     }
   ], [])
 
-  const templatesData: Template[] = useMemo(() => [
+  const [templatesData, setTemplatesData] = useState<Template[]>([
     {
       key: '1',
       templateId: 'TMP002',
@@ -1565,7 +1565,7 @@ const MasterDataPage: React.FC = () => {
       lastModified: '2024-02-03',
       createdBy: 'Mike Wilson'
     }
-  ], [])
+  ])
 
   // Get unique created by values
   const uniqueCreatedByValues = useMemo(() => {
@@ -2550,6 +2550,17 @@ const MasterDataPage: React.FC = () => {
                     isEditMode: true
                   }
                 })
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Duplicate">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faCopy} style={{ color: '#000000' }} />}
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation()
+                handleDuplicateTemplate(record)
               }}
             />
           </Tooltip>
@@ -3702,6 +3713,19 @@ const MasterDataPage: React.FC = () => {
     } catch (error) {
       console.error('Failed to save charger:', error)
     }
+  }
+
+  const handleDuplicateTemplate = (template: Template) => {
+    const newTemplate: Template = {
+      ...template,
+      key: `${Date.now()}`,
+      templateId: `${template.templateId}_copy`,
+      templateTitle: `${template.templateTitle} (Copy)`,
+      createdDate: dayjs().format('YYYY-MM-DD'),
+      lastModified: dayjs().format('YYYY-MM-DD'),
+    }
+    setTemplatesData(prev => [...prev, newTemplate])
+    message.success(`Template "${template.templateTitle}" duplicated successfully`)
   }
 
   const handleAddClick = () => {

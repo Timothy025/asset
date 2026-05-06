@@ -31,6 +31,7 @@ import { analyzeDependencyImpact, analyzeProjectDateImpact, ProjectDateImpact, D
 import DateChangeConfirmationModal from '../../../components/DateChangeConfirmationModal/DateChangeConfirmationModal';
 
 const { Text } = Typography;
+const { TextArea } = Input;
 
 // Sample checklist items (mixed types) used so modals are not empty
 const DEFAULT_KANBAN_CHECKLIST_ITEMS: Omit<ChecklistItem, 'id'>[] = [
@@ -697,6 +698,7 @@ interface KanbanTaskCardProps {
   isSelected: boolean;
   project?: ProjectDetailData;
   isChecklistNotApplicable?: boolean;
+  handleApproval: (taskId: string, action: 'approve' | 'reject', comment?: string) => void;
 }
 
 interface KanbanDropLaneProps {
@@ -731,7 +733,7 @@ const KanbanDropLane: React.FC<KanbanDropLaneProps> = ({ columnId, children }) =
   );
 };
 
-const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected, project, isChecklistNotApplicable = false }) => {
+const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected, project, isChecklistNotApplicable = false, handleApproval }) => {
   const [isHovered, setIsHovered] = useState(false);
   const {
     attributes,
@@ -791,15 +793,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
     return delayedTaskIds.includes(task.id);
   })();
 
-  const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
-    if (action === 'approve') {
-      // Move task to completed status
-      onTaskUpdate(taskId, { completed: true });
-    } else {
-      // For reject, we could move it back to a different status or just log
-      console.log(`Rejected task ${taskId}`);
-    }
-  };
+
 
   // Check if task has attachments in checklist
   const hasAttachments = (taskId: string): boolean => {
@@ -1203,6 +1197,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
+  
+  // Approval Modal State
+  const [approvalModalVisible, setApprovalModalVisible] = useState(false);
+  const [approvalComment, setApprovalComment] = useState('');
+  const [pendingApprovalAction, setPendingApprovalAction] = useState<{ taskId: string, action: 'approve' | 'reject' } | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
   const [notApplicableTaskIds, setNotApplicableTaskIds] = useState<Set<string>>(new Set());
 
@@ -1637,14 +1636,55 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     setSelectedTasks(newSelectedTasks);
   };
 
-  const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
-    if (action === 'approve') {
-      // Move task to completed status
-      onTaskUpdate(taskId, { completed: true });
+  const handleApproval = (taskId: string, action: 'approve' | 'reject', comment?: string) => {
+    if (comment) {
+      // Direct approval/rejection with comment (e.g. from ChecklistModal)
+      performApprovalUpdate(taskId, action, comment);
     } else {
-      // For reject, we could move it back to a different status or just log
-      console.log(`Rejected task ${taskId}`);
+      setPendingApprovalAction({ taskId, action });
+      setApprovalComment('');
+      setApprovalModalVisible(true);
     }
+  };
+
+  const performApprovalUpdate = (taskId: string, action: 'approve' | 'reject', comment?: string) => {
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+      let updatedComments = [...(task.comments || [])];
+      if (comment?.trim()) {
+        const newComment = {
+          id: `new-${Date.now()}`,
+          user: 'TIM JERRY',
+          avatar: 'T',
+          content: comment.trim(),
+          timestamp: new Date().toISOString()
+        };
+        updatedComments = [newComment, ...updatedComments];
+      }
+
+      if (action === 'approve') {
+        onTaskUpdate(taskId, { 
+          completed: true, 
+          status: 'completed',
+          comments: updatedComments
+        } as any);
+        message.success('Task approved and completed');
+      } else {
+        onTaskUpdate(taskId, { 
+          completed: false, 
+          status: 'working',
+          comments: updatedComments
+        } as any);
+        message.error('Task rejected and moved back to working');
+      }
+    }
+  };
+
+  const handleConfirmApproval = () => {
+    if (!pendingApprovalAction) return;
+    performApprovalUpdate(pendingApprovalAction.taskId, pendingApprovalAction.action, approvalComment);
+    setApprovalModalVisible(false);
+    setPendingApprovalAction(null);
   };
 
   const handleBulkStatusChange = (newStatus: TaskStatus) => {
@@ -2151,6 +2191,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                         isSelected={selectedTasks.has(task.id)}
                                         project={project}
                                         isChecklistNotApplicable={notApplicableTaskIds.has(task.id)}
+                                        handleApproval={handleApproval}
                                       />
                                     ))}
                                   </div>
@@ -2242,10 +2283,12 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         onTaskUpdate={onTaskUpdate}
         onMarkNotApplicable={handleMarkChecklistNotApplicable}
         onMarkApplicable={handleMarkChecklistApplicable}
+        onApprove={(taskId) => handleApproval(taskId, 'approve')}
+        onReject={(taskId) => handleApproval(taskId, 'reject')}
         isChecklistNotApplicable={selectedTask ? notApplicableTaskIds.has(selectedTask.id) : false}
         reducedMargins={true}
         readOnly={false}
-        isCompletedState={false}
+        isCompletedState={selectedTask ? getTaskStatus(selectedTask) === 'under-review' : false}
         project={project}
         allTasks={tasks}
         onProjectUpdate={onProjectUpdate}
@@ -2416,6 +2459,33 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         </div>
       </Modal>
 
+      {/* Approval/Rejection Comment Modal */}
+      <Modal
+        title={pendingApprovalAction?.action === 'approve' ? 'Approve Task' : 'Reject Task'}
+        open={approvalModalVisible}
+        onOk={handleConfirmApproval}
+        onCancel={() => setApprovalModalVisible(false)}
+        okText="Submit"
+        okButtonProps={{
+          style: {
+            backgroundColor: pendingApprovalAction?.action === 'approve' ? '#52c41a' : '#ff4d4f',
+            borderColor: pendingApprovalAction?.action === 'approve' ? '#52c41a' : '#ff4d4f'
+          }
+        }}
+        destroyOnClose
+      >
+        <div style={{ padding: '10px 0' }}>
+          <Text strong style={{ display: 'block', marginBottom: '8px' }}>
+            {pendingApprovalAction?.action === 'approve' ? 'Add approval comments:' : 'Add rejection reasons:'}
+          </Text>
+          <TextArea
+            rows={4}
+            value={approvalComment}
+            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setApprovalComment(e.target.value)}
+            placeholder="Enter your comments here..."
+          />
+        </div>
+      </Modal>
     </>
   );
 };

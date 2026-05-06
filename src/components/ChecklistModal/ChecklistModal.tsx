@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Modal,
   Form,
@@ -50,8 +50,8 @@ interface ChecklistModalProps {
   hideSaveButton?: boolean;
   readOnly?: boolean;
   isCompletedState?: boolean;
-  onApprove?: (taskId: string) => void;
-  onReject?: (taskId: string) => void;
+  onApprove?: (taskId: string, comment?: string) => void;
+  onReject?: (taskId: string, comment?: string) => void;
   project?: ProjectDetailData;
   allTasks?: Task[];
   onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
@@ -262,8 +262,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     'Quality Inspector'
   ];
 
-  // Mock comments data
-  const mockComments = [
+  // Initial default comments for empty tasks
+  const defaultComments = useMemo(() => [
     {
       id: '1',
       user: 'Tim Jerry',
@@ -277,25 +277,26 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       avatar: 'R',
       content: 'Charger software updating complete!',
       timestamp: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
-    },
-    {
-      id: '3',
-      user: 'kannapan',
-      avatar: 'K',
-      content: 'Charger software updating complete!',
-      timestamp: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
-    },
-    {
-      id: '4',
-      user: 'Pranav',
-      avatar: 'P',
-      content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.',
-      timestamp: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
     }
-  ];
+  ], []);
 
-  const sortedComments = mockComments.sort((a, b) =>
-    new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+  // Sync local comments state with task.comments or default
+  const [comments, setComments] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (task) {
+      if (task.comments && task.comments.length > 0) {
+        setComments(task.comments);
+      } else {
+        setComments(defaultComments);
+      }
+    }
+  }, [task, defaultComments]);
+
+  const sortedComments = useMemo(() =>
+    [...comments].sort((a, b) =>
+      new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+    ), [comments]
   );
 
   // Since we only have comments, always return all comments
@@ -1583,7 +1584,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '14px' }} />}
             onClick={() => {
               if (task && onReject) {
-                onReject(task.id);
+                onReject(task.id, commentText.trim());
                 onClose();
               }
             }}
@@ -1621,7 +1622,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '14px' }} />}
             onClick={() => {
               if (task && onApprove) {
-                onApprove(task.id);
+                onApprove(task.id, commentText.trim());
                 onClose();
               }
             }}
@@ -2314,28 +2315,65 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         }}
                       />
 
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<FontAwesomeIcon icon={faPaperclip} />}
-                        style={{
-                          position: 'absolute',
-                          top: '12px',
-                          right: '12px',
-                          width: '24px',
-                          height: '24px',
-                          padding: '0',
-                          border: 'none',
-                          backgroundColor: 'transparent',
-                          color: '#6b778c',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center'
-                        }}
-                        onClick={() => {
-                          console.log('Attachment button clicked')
-                        }}
-                      />
+                      <div style={{
+                        position: 'absolute',
+                        top: '12px',
+                        right: '12px',
+                        display: 'flex',
+                        gap: '8px',
+                        alignItems: 'center'
+                      }}>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faPaperclip} />}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            border: 'none',
+                            backgroundColor: 'transparent',
+                            color: '#6b778c',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                          onClick={() => {
+                            console.log('Attachment button clicked')
+                          }}
+                        />
+                        {commentText.trim() && (
+                          <Button
+                            type="primary"
+                            size="small"
+                            onClick={() => {
+                              if (task && commentText.trim()) {
+                                const newComment = {
+                                  id: `new-${Date.now()}`,
+                                  user: 'TIM JERRY',
+                                  avatar: 'T',
+                                  content: commentText.trim(),
+                                  timestamp: new Date().toISOString()
+                                };
+                                const updatedComments = [newComment, ...comments];
+                                setComments(updatedComments);
+                                onTaskUpdate?.(task.id, { comments: updatedComments });
+                                setCommentText('');
+                                message.success('Comment added');
+                              }
+                            }}
+                            style={{
+                              fontSize: '11px',
+                              height: '24px',
+                              padding: '0 8px',
+                              backgroundColor: '#E23151',
+                              borderColor: '#E23151'
+                            }}
+                          >
+                            Save
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>

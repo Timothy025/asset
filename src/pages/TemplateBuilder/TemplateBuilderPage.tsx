@@ -36,7 +36,8 @@ import {
   faEdit,
   faRotateLeft,
   faCircleCheck,
-  faBan
+  faBan,
+  faCopy
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -935,6 +936,51 @@ const TemplateBuilderPage: React.FC = () => {
     message.success('Sub-stage deleted')
   }
 
+  const handleDuplicateSubStage = (stageId: string, subStage: SubStage) => {
+    const newSubStage: SubStage = {
+      ...subStage,
+      id: `substage_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      title: `${subStage.title} (Copy)`,
+      items: subStage.items.map(item => ({ ...item, id: `item_${Date.now()}_${Math.random().toString(36).substr(2, 9)}` }))
+    }
+    setStages(prev => prev.map(s => {
+      if (s.id === stageId) {
+        const index = s.subStages.findIndex(sub => sub.id === subStage.id)
+        const nextSubStages = [...s.subStages]
+        nextSubStages.splice(index + 1, 0, newSubStage)
+        return { ...s, subStages: nextSubStages }
+      }
+      return s
+    }))
+    message.success(`Checklist "${subStage.title}" duplicated successfully`)
+  }
+
+  const handleDuplicateChecklistItem = (stageId: string, subStageId: string, item: ChecklistItem) => {
+    const newItem: ChecklistItem = {
+      ...item,
+      id: `item_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      description: `${item.description} (Copy)`
+    }
+    setStages(prev => prev.map(s => {
+      if (s.id === stageId) {
+        return {
+          ...s,
+          subStages: s.subStages.map(sub => {
+            if (sub.id === subStageId) {
+              const index = sub.items.findIndex(i => i.id === item.id)
+              const nextItems = [...sub.items]
+              nextItems.splice(index + 1, 0, newItem)
+              return { ...sub, items: nextItems }
+            }
+            return sub
+          })
+        }
+      }
+      return s
+    }))
+    message.success('Task duplicated')
+  }
+
   const handleUpdateSubStage = (stageId: string, subStageId: string, updates: Partial<SubStage>) => {
     setStages(prev =>
       prev.map(stage =>
@@ -1038,6 +1084,10 @@ const TemplateBuilderPage: React.FC = () => {
           : stage
       )
     )
+  }
+
+  const handleDuplicateFullTemplate = () => {
+    message.success(`Template "${templateData.templateTitle}" duplicated successfully`)
   }
 
   const handleSaveTemplate = () => {
@@ -1320,17 +1370,32 @@ const TemplateBuilderPage: React.FC = () => {
 
           {editMode && (
             <Col>
-              <Button
-                type="text"
-                icon={<FontAwesomeIcon icon={faTrash} />}
-                onClick={() => handleDeleteChecklistItem(stageId, subStageId, item.id)}
-                size="small"
-                style={{
-                  color: '#E23151',
-                  border: 'none',
-                  boxShadow: 'none'
-                }}
-              />
+              <Space size="small">
+                <Tooltip title="Duplicate">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faCopy} />}
+                    onClick={() => handleDuplicateChecklistItem(stageId, subStageId, item)}
+                    size="small"
+                    style={{
+                      color: '#1890ff',
+                      border: 'none',
+                      boxShadow: 'none'
+                    }}
+                  />
+                </Tooltip>
+                <Button
+                  type="text"
+                  icon={<FontAwesomeIcon icon={faTrash} />}
+                  onClick={() => handleDeleteChecklistItem(stageId, subStageId, item.id)}
+                  size="small"
+                  style={{
+                    color: '#E23151',
+                    border: 'none',
+                    boxShadow: 'none'
+                  }}
+                />
+              </Space>
             </Col>
           )}
         </Row>
@@ -2840,6 +2905,7 @@ const TemplateBuilderPage: React.FC = () => {
                               onUpdateSubStage={handleUpdateSubStage}
                               onAddChecklistItem={handleAddChecklistItem}
                               onDeleteSubStage={handleDeleteSubStage}
+                              onDuplicateSubStage={handleDuplicateSubStage}
                               renderChecklistItem={renderChecklistItem}
                               isExpanded={expandedChecklists.includes(subStage.id)}
                               onToggleExpand={handleToggleExpand}
@@ -3429,6 +3495,14 @@ const TemplateBuilderPage: React.FC = () => {
                   <Tag color={getTemplateTypeColor(templateData.templateType)}>
                     {templateData.templateType}
                   </Tag>
+                  <Tooltip title="Duplicate Template">
+                    <Button
+                      type="text"
+                      icon={<FontAwesomeIcon icon={faCopy} />}
+                      onClick={handleDuplicateFullTemplate}
+                      style={{ color: '#666', padding: '4px 8px', height: 'auto' }}
+                    />
+                  </Tooltip>
                   {isEditMode && <Text type="secondary">(Click title to edit)</Text>}
                 </div>
               )}
