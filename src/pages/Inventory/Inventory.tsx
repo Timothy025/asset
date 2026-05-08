@@ -2664,6 +2664,11 @@ const Inventory: React.FC = () => {
                     key: '2',
                     label: 'Download stock report',
                     onClick: () => message.info('Downloading stock report...')
+                  },
+                  {
+                    key: '3',
+                    label: 'Charger allocation report',
+                    onClick: () => message.info('Downloading charger allocation report...')
                   }
                 ]
               }}
