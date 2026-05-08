@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown, Select, message } from 'antd'
+import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown, Select, message, Tooltip } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faUser, faClock, faCircleCheck, faBell, faHistory, faSquareCheck, faComment, faEdit, faFileLines, faChevronDown, faCircleXmark, faEllipsisVertical, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs';
@@ -1214,7 +1214,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         label: 'Site Assessment Completed',
         value: '',
         required: true,
-        assignee: 'Site Engineer',
+        assignee: 'Mike Chen',
         placeholder: 'Enter assessment details'
       },
       {
@@ -1223,7 +1223,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         label: 'Safety Equipment Status',
         value: '',
         required: true,
-        assignee: 'Safety Inspector',
+        assignee: 'David Kim',
         options: ['All Present', 'Partially Available', 'Missing Items', 'Under Maintenance']
       },
       {
@@ -1232,7 +1232,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         label: 'Completion Date',
         value: '',
         required: true,
-        assignee: 'Project Manager'
+        assignee: 'Sarah Johnson'
       },
       {
         id: 'item-4',
@@ -1240,7 +1240,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         label: 'Site Photos',
         value: '',
         required: false,
-        assignee: 'Documentation Team'
+        assignee: 'Alex Rodriguez'
       },
       {
         id: 'item-5',
@@ -1248,7 +1248,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         label: 'Additional Notes',
         value: '',
         required: false,
-        assignee: 'Team Lead',
+        assignee: 'Sarah Johnson',
         placeholder: 'Enter any additional observations or comments'
       }
     ]

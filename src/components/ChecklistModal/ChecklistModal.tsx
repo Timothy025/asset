@@ -220,7 +220,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       return;
     }
     setLocalDateRange(buildTaskDateRange(task));
-  }, [visible, task]);
+    
+    // Auto-populate approver if in review and empty
+    if (task && (task as any).status === 'under-review' && approvers.length === 0) {
+      setApprovers([project?.manager || 'Sarah Johnson']);
+    }
+  }, [visible, task, project, approvers.length]);
 
   // Log task changes for debugging
   useEffect(() => {
@@ -263,10 +268,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     'Emily Davis',
     'David Kim',
     'Contractor Team A',
-    'Contractor Team B',
-    'Project Manager',
-    'Site Engineer',
-    'Quality Inspector'
+    'Contractor Team B'
   ];
 
   // Initial default comments for empty tasks
