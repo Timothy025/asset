@@ -14,13 +14,20 @@ import {
   Radio,
   Select,
   InputNumber,
-  Checkbox
+  Checkbox,
+  Dropdown,
+  Menu,
+  Modal,
+  Input,
+  Row,
+  Col,
+  DatePicker
 } from 'antd';
 import { t } from '../../utils/i18n';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import FilterModal from '../../components/FilterModal/FilterModal';
 import { faChevronDown, faGear, faCalendar, faUser, faUsers, faDollarSign, faChartBar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faFileLines, faMapMarkerAlt, faBell, faPaperclip, faEye, faDownload, faPlus, faBars, faXmark, faCheck, faArrowRight, faCirclePlay, faCirclePause, faStop, faRotateRight, faHome, faInbox, faTrash, faRightLeft, faBolt, faInfoCircle, faImage, faRepeat, faFlag, faEdit, faChargingStation, faSearch } from '@fortawesome/free-solid-svg-icons';
-import { HomeOutlined, ReloadOutlined, DeleteOutlined, DownOutlined, PlusOutlined } from '@ant-design/icons';
+import { HomeOutlined, ReloadOutlined, DeleteOutlined, DownOutlined, PlusOutlined, FlagFilled } from '@ant-design/icons';
 
 import { colors } from '../../styles/theme';
 import DraftListView from './views/DraftListView';
@@ -735,7 +742,7 @@ const DraftProjectDetail: React.FC = () => {
                   <Input
                     placeholder={t('Search for tasks, assignees etc.')}
                     value={filters.keyword}
-                    onChange={(e) => setFilters(prev => ({ ...prev, keyword: e.target.value }))}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFilters(prev => ({ ...prev, keyword: e.target.value }))}
                     style={{ width: '100%', maxWidth: 450, minWidth: 200 }}
                     size="middle"
                     allowClear
@@ -838,7 +845,7 @@ const DraftProjectDetail: React.FC = () => {
                         icon: <DeleteOutlined />
                       }
                     ],
-                    onClick: ({ key }) => handleActionClick(key)
+                    onClick: ({ key }: { key: string }) => handleActionClick(key)
                   }}
                 >
                   <Button icon={<DownOutlined />}>
@@ -1345,7 +1352,7 @@ const DraftProjectDetail: React.FC = () => {
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
               <DatePicker
                 value={tempBaselinePlannedStartDate ? dayjs(tempBaselinePlannedStartDate) : null}
-                onChange={(date) => setTempBaselinePlannedStartDate(date ? date.format('YYYY-MM-DD') : '')}
+                onChange={(date: any) => setTempBaselinePlannedStartDate(date ? date.format('YYYY-MM-DD') : '')}
                 placeholder="Select date"
                 style={{ flex: 1 }}
                 format="D MMM YYYY"
@@ -1397,7 +1404,7 @@ const DraftProjectDetail: React.FC = () => {
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
               <DatePicker
                 value={baselinePlannedEndDate ? dayjs(baselinePlannedEndDate) : null}
-                onChange={(date) => setBaselinePlannedEndDate(date ? date.format('YYYY-MM-DD') : '')}
+                onChange={(date: any) => setBaselinePlannedEndDate(date ? date.format('YYYY-MM-DD') : '')}
                 placeholder="Select date"
                 style={{ flex: 1 }}
                 format="D MMM YYYY"
@@ -1970,7 +1977,7 @@ const DraftProjectDetail: React.FC = () => {
           <Input
             value={milestoneNameInput}
             placeholder="Enter milestone name"
-            onChange={(e) => setMilestoneNameInput(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMilestoneNameInput(e.target.value)}
             onPressEnter={() => {
               setIsMilestoneNameModalOpen(false);
             }}

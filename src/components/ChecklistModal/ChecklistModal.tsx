@@ -187,6 +187,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
   const [commentText, setCommentText] = useState('');
+  
+  const currentUserName = project?.manager || 'Sarah Johnson';
+  const isMyApprovalTask = useMemo(() => {
+    if (!task || !task.assignee) return false;
+    const assignees = task.assignee.split(',').map(a => a.trim().toLowerCase());
+    return assignees.includes(currentUserName.toLowerCase());
+  }, [task, currentUserName]);
   const [assignees, setAssignees] = useState<string[]>(task?.assignee ? [task.assignee] : []);
   const [isAssigneeDropdownVisible, setIsAssigneeDropdownVisible] = useState(false);
   const [approvers, setApprovers] = useState<string[]>([]);
@@ -333,8 +340,11 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   const handleMoveToReview = () => {
     if (onTaskUpdate && task) {
-      onTaskUpdate(task.id, { stage: 'commissioning' });
-      message.success('Task moved to review');
+      onTaskUpdate(task.id, { 
+        status: 'under-review', 
+        movedBy: currentUserName 
+      } as any);
+      message.success(`Task moved to review by ${currentUserName}`);
       onClose();
     }
   };
@@ -1578,80 +1588,103 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           <Button key="cancel" onClick={onClose} style={{ margin: '2px 0' }}>
             Cancel
           </Button>,
-          <Button
-            key="reject"
-            size="large"
-            icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '14px' }} />}
-            onClick={() => {
-              if (task && onReject) {
-                onReject(task.id, commentText.trim());
-                onClose();
-              }
-            }}
-            style={{
-              backgroundColor: '#FEF2F2',
-              borderColor: '#F87171',
-              color: '#DC2626',
-              fontSize: '14px',
-              fontWeight: 600,
-              height: '36px',
-              padding: '0 20px',
-              borderRadius: '6px',
-              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-              border: '1px solid #F87171',
-              margin: '2px 4px',
-              transition: 'all 0.2s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#FEE2E2';
-              e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#FEF2F2';
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
-            }}
-          >
-            Reject
-          </Button>,
-          <Button
-            key="approve"
-            type="primary"
-            size="large"
-            icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '14px' }} />}
-            onClick={() => {
-              if (task && onApprove) {
-                onApprove(task.id, commentText.trim());
-                onClose();
-              }
-            }}
-            style={{
-              backgroundColor: '#52c41a',
-              borderColor: '#52c41a',
-              fontSize: '14px',
-              fontWeight: 600,
-              height: '36px',
-              padding: '0 20px',
-              borderRadius: '6px',
-              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-              border: 'none',
-              margin: '2px 4px',
-              transition: 'all 0.2s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#389e0d';
-              e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#52c41a';
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
-            }}
-          >
-            Approve
-          </Button>
+          <Tooltip title={!isMyApprovalTask ? "Only the assigned reviewer can reject this task" : ""}>
+            <Button
+              key="reject"
+              size="large"
+              disabled={!isMyApprovalTask}
+              icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '14px' }} />}
+              onClick={() => {
+                if (!commentText.trim()) {
+                  message.warning('Please enter a justification comment for rejection.');
+                  return;
+                }
+                if (task && onReject) {
+                  onReject(task.id, commentText.trim());
+                  onClose();
+                }
+              }}
+              style={{
+                backgroundColor: isMyApprovalTask ? '#FEF2F2' : '#f5f5f5',
+                borderColor: isMyApprovalTask ? '#F87171' : '#d9d9d9',
+                color: isMyApprovalTask ? '#DC2626' : 'rgba(0, 0, 0, 0.25)',
+                fontSize: '14px',
+                fontWeight: 600,
+                height: '36px',
+                padding: '0 20px',
+                borderRadius: '6px',
+                boxShadow: isMyApprovalTask ? '0 1px 3px rgba(0, 0, 0, 0.1)' : 'none',
+                border: isMyApprovalTask ? '1px solid #F87171' : '1px solid #d9d9d9',
+                margin: '2px 4px',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                if (isMyApprovalTask) {
+                  e.currentTarget.style.backgroundColor = '#FEE2E2';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                  e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (isMyApprovalTask) {
+                  e.currentTarget.style.backgroundColor = '#FEF2F2';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
+                }
+              }}
+            >
+              Reject
+            </Button>
+          </Tooltip>,
+          <Tooltip title={!isMyApprovalTask ? "Only the assigned reviewer can approve this task" : ""}>
+            <Button
+              key="approve"
+              type="primary"
+              size="large"
+              disabled={!isMyApprovalTask}
+              icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '14px' }} />}
+              onClick={() => {
+                if (!commentText.trim()) {
+                  message.warning('Please enter an approval comment.');
+                  return;
+                }
+                if (task && onApprove) {
+                  onApprove(task.id, commentText.trim());
+                  onClose();
+                }
+              }}
+              style={{
+                backgroundColor: isMyApprovalTask ? '#52c41a' : '#f5f5f5',
+                borderColor: isMyApprovalTask ? '#52c41a' : '#d9d9d9',
+                fontSize: '14px',
+                fontWeight: 600,
+                height: '36px',
+                padding: '0 20px',
+                borderRadius: '6px',
+                boxShadow: isMyApprovalTask ? '0 1px 3px rgba(0, 0, 0, 0.1)' : 'none',
+                border: isMyApprovalTask ? 'none' : '1px solid #d9d9d9',
+                margin: '2px 4px',
+                transition: 'all 0.2s ease',
+                color: isMyApprovalTask ? 'white' : 'rgba(0, 0, 0, 0.25)'
+              }}
+              onMouseEnter={(e) => {
+                if (isMyApprovalTask) {
+                  e.currentTarget.style.backgroundColor = '#389e0d';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                  e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (isMyApprovalTask) {
+                  e.currentTarget.style.backgroundColor = '#52c41a';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
+                }
+              }}
+            >
+              Approve
+            </Button>
+          </Tooltip>
         ] : [
           <Button key="cancel" onClick={onClose} style={{ margin: '0 8px 0 0' }}>
             Cancel
