@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload, Badge, Tooltip, Popover, Typography, Checkbox } from 'antd';
+import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload, Badge, Tooltip, Popover, Typography, Checkbox, Dropdown } from 'antd';
 import { SearchableFilter, type SearchableFilterGroup } from '../../components/SearchableFilter/SearchableFilter';
 import dayjs from 'dayjs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSearch, faPlus, faDownload, faHome, faEdit, faXmark, faInbox, faBell, faCheck } from '@fortawesome/free-solid-svg-icons';
+import { faSearch, faPlus, faDownload, faHome, faEdit, faXmark, faInbox, faBell, faCheck, faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import type { ColumnsType } from 'antd/es/table';
 import { colors } from '../../styles/theme';
 import './Inventory.css';
@@ -2652,9 +2652,31 @@ const Inventory: React.FC = () => {
                 </Badge>
               </div>
             </Popover>
-            <Button type="default" icon={<FontAwesomeIcon icon={faDownload} />}>
-              Export
-            </Button>
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    key: '1',
+                    label: 'Download report',
+                    onClick: () => message.info('Downloading report...')
+                  },
+                  {
+                    key: '2',
+                    label: 'Download stock report',
+                    onClick: () => message.info('Downloading stock report...')
+                  }
+                ]
+              }}
+              placement="bottomRight"
+            >
+              <Button type="default">
+                <Space>
+                  <FontAwesomeIcon icon={faDownload} />
+                  Download reports
+                  <FontAwesomeIcon icon={faChevronDown} style={{ fontSize: '12px', marginLeft: '4px' }} />
+                </Space>
+              </Button>
+            </Dropdown>
           </div>
         </div>
       </div>

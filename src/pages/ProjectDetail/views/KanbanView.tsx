@@ -18,7 +18,7 @@ import {
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faFlag, faGripVertical, faBan } from '@fortawesome/free-solid-svg-icons';
-import { PlusOutlined } from '@ant-design/icons';
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, DragEndEvent, KeyboardSensor, PointerSensor, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -1347,6 +1347,45 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     };
   };
 
+  const getChecklistForTask = (taskId: string): Checklist => (
+    kanbanChecklists.find((cl: Checklist) => cl.taskId === taskId)
+    || mockChecklists.find((cl: Checklist) => cl.taskId === taskId)
+    || { taskId, items: getChecklistItemsForTask(taskId) }
+  );
+
+  const hasChecklistValue = (value: unknown): boolean => {
+    if (value === undefined || value === null) return false;
+    if (typeof value === 'string') return value.trim().length > 0;
+    if (Array.isArray(value)) return value.length > 0;
+    return true;
+  };
+
+  const getIncompleteRequiredChecklistItems = (task: Task): ChecklistItem[] => {
+    const checklist = getChecklistForTask(task.id);
+    const taskValues = task as unknown as Record<string, unknown>;
+
+    return checklist.items.filter((item) => {
+      if (!item.required || item.notApplicable) {
+        return false;
+      }
+
+      return !hasChecklistValue(taskValues[item.id]) && !hasChecklistValue(item.value);
+    });
+  };
+
+  const moveTaskToDestination = (activeTask: Task, destination: { stage: ProjectStage; status: TaskStatus }) => {
+    if (notApplicableTaskIds.has(activeTask.id) && destination.status !== 'unassigned') {
+      setNotApplicableTaskIds((prev) => {
+        const next = new Set(prev);
+        next.delete(activeTask.id);
+        return next;
+      });
+    }
+
+    onTaskMove(activeTask.id, destination.stage, destination.status);
+    onTaskUpdate(activeTask.id, { completed: destination.status === 'completed' });
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const activeTaskId = String(event.active.id);
     const activeTask = tasks.find((task) => task.id === activeTaskId);
@@ -1364,16 +1403,30 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       return;
     }
 
-    if (notApplicableTaskIds.has(activeTask.id) && destination.status !== 'unassigned') {
-      setNotApplicableTaskIds((prev) => {
-        const next = new Set(prev);
-        next.delete(activeTask.id);
-        return next;
+    const incompleteRequiredItems = getIncompleteRequiredChecklistItems(activeTask);
+    const isMovingIncompleteChecklistToReview =
+      currentStatus === 'working'
+      && destination.status === 'under-review'
+      && incompleteRequiredItems.length > 0;
+
+    if (isMovingIncompleteChecklistToReview) {
+      Modal.confirm({
+        title: `Move "${activeTask.title}" to Under Review?`,
+        icon: <ExclamationCircleOutlined style={{ color: '#faad14' }} />,
+        content: (
+          <Text style={{ color: '#595959' }}>
+            There are some tasks that are not completed. Are you sure you want to move this checklist to Under Review?
+          </Text>
+        ),
+        okText: 'Move to Under Review',
+        cancelText: 'Cancel',
+        centered: true,
+        onOk: () => moveTaskToDestination(activeTask, destination)
       });
+      return;
     }
 
-    onTaskMove(activeTask.id, destination.stage, destination.status);
-    onTaskUpdate(activeTask.id, { completed: destination.status === 'completed' });
+    moveTaskToDestination(activeTask, destination);
   };
 
   // Use the filtered tasks by stage passed from parent

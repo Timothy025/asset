@@ -9,25 +9,20 @@ import {
   Tag,
   Tooltip,
   message,
-  Dropdown,
-  Menu,
-  Modal,
-  Input,
-  Row,
-  Col,
   Badge,
   Table,
-  DatePicker,
   Radio,
   Select,
   InputNumber,
   Checkbox
 } from 'antd';
+import { t } from '../../utils/i18n';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronDown, faGear, faCalendar, faUser, faUsers, faDollarSign, faChartBar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faFileLines, faMapMarkerAlt, faBell, faPaperclip, faEye, faDownload, faPlus, faBars, faXmark, faCheck, faArrowRight, faCirclePlay, faCirclePause, faStop, faRotateRight, faHome, faInbox, faTrash, faRightLeft, faBolt, faInfoCircle, faImage, faRepeat, faFlag, faEdit, faChargingStation } from '@fortawesome/free-solid-svg-icons';
-import { HomeOutlined, ReloadOutlined, DeleteOutlined, DownOutlined, PlusOutlined, FlagFilled } from '@ant-design/icons';
+import FilterModal from '../../components/FilterModal/FilterModal';
+import { faChevronDown, faGear, faCalendar, faUser, faUsers, faDollarSign, faChartBar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faFileLines, faMapMarkerAlt, faBell, faPaperclip, faEye, faDownload, faPlus, faBars, faXmark, faCheck, faArrowRight, faCirclePlay, faCirclePause, faStop, faRotateRight, faHome, faInbox, faTrash, faRightLeft, faBolt, faInfoCircle, faImage, faRepeat, faFlag, faEdit, faChargingStation, faSearch } from '@fortawesome/free-solid-svg-icons';
+import { HomeOutlined, ReloadOutlined, DeleteOutlined, DownOutlined, PlusOutlined } from '@ant-design/icons';
 
-import { colors, spacing, typography } from '../../styles/theme';
+import { colors } from '../../styles/theme';
 import DraftListView from './views/DraftListView';
 import GanttView from './views/GanttView';
 import KanbanView from './views/KanbanView';
@@ -69,6 +64,7 @@ const DraftProjectDetail: React.FC = () => {
     isLive: false
   });
   const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
+  const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
   const [selectedFCDate, setSelectedFCDate] = useState<string>('');
   const [isTakeLiveModalVisible, setIsTakeLiveModalVisible] = useState(false);
   const [isRebaselineModalVisible, setIsRebaselineModalVisible] = useState(false);
@@ -479,22 +475,42 @@ const DraftProjectDetail: React.FC = () => {
   };
 
   const handleKanbanTaskAdd = (stage: ProjectStage, task: Partial<Task>) => {
-    const newTaskItem: Task = {
+    const now = dayjs().format('YYYY-MM-DD');
+    const newTask: Task = {
       id: `task-${Date.now()}`,
-      title: task.title || 'New Task',
+      title: task.title || '',
       description: task.description || '',
       assignee: task.assignee || '',
       stage: stage,
-      dueDate: new Date().toISOString(),
+      priority: task.priority || 'medium',
       completed: false,
-      priority: 'medium' as const,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      ...(task as any)
+      dueDate: task.dueDate || now,
+      createdAt: now,
+      updatedAt: now
     };
-
-    setTasks(prev => [...prev, newTaskItem]);
+    setTasks(prev => [...prev, newTask]);
   };
+
+  const allAssignees = useMemo(() => {
+    const unique = new Set<string>();
+    tasks.forEach(t => {
+      if (t.assignee) unique.add(t.assignee);
+    });
+    return Array.from(unique).sort();
+  }, [tasks]);
+
+  const allStatuses = useMemo(() => {
+    const unique = new Set<string>();
+    tasks.forEach(t => {
+      const status = t.completed ? 'completed' : 'working'; // Simplified for draft
+      unique.add(status);
+    });
+    return Array.from(unique);
+  }, [tasks]);
+
+  const allStages = useMemo(() => {
+    return stageOrder;
+  }, [stageOrder]);
 
   const handleLinkCreate = (link: any) => {
     const sourceTaskId = link.source;
@@ -627,8 +643,45 @@ const DraftProjectDetail: React.FC = () => {
 
   // Filter tasks based on current filters
   const filteredTasks = useMemo(() => {
-    return tasks; // For draft projects, show all tasks
-  }, [tasks]);
+    return tasks.filter(task => {
+      // Keyword search
+      if (filters.keyword) {
+        const searchLower = filters.keyword.toLowerCase();
+        const matchesTitle = task.title.toLowerCase().includes(searchLower);
+        const matchesDescription = task.description?.toLowerCase().includes(searchLower);
+        const matchesAssignee = task.assignee?.toLowerCase().includes(searchLower);
+        
+        if (!matchesTitle && !matchesDescription && !matchesAssignee) {
+          return false;
+        }
+      }
+
+      // Stage filter
+      if (filters.stage.length > 0 && !filters.stage.includes(task.stage)) {
+        return false;
+      }
+
+      // Priority filter
+      if (filters.priority.length > 0 && !filters.priority.includes(task.priority)) {
+        return false;
+      }
+
+      // Status filter
+      if (filters.status.length > 0) {
+        const taskStatus = task.completed ? 'completed' : 'working';
+        if (!filters.status.includes(taskStatus)) {
+          return false;
+        }
+      }
+
+      // Assignee filter
+      if (filters.assignee.length > 0 && (!task.assignee || !filters.assignee.includes(task.assignee))) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [tasks, filters]);
 
   // Update tasksByStage to use filtered tasks
   const filteredTasksByStage = useMemo(() => {
@@ -677,6 +730,18 @@ const DraftProjectDetail: React.FC = () => {
                 <Tag color="default" style={{ fontSize: '12px', padding: '2px 8px' }}>
                   Draft
                 </Tag>
+                {/* Search Bar - Integrated in header */}
+                <div style={{ marginLeft: '24px', flex: 1, maxWidth: '300px' }}>
+                  <Input
+                    placeholder={t('Search for tasks, assignees etc.')}
+                    value={filters.keyword}
+                    onChange={(e) => setFilters(prev => ({ ...prev, keyword: e.target.value }))}
+                    style={{ width: '100%', maxWidth: 450, minWidth: 200 }}
+                    size="middle"
+                    allowClear
+                    prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c', marginRight: '8px' }} />}
+                  />
+                </div>
               </div>
             </Col>
 
@@ -831,6 +896,7 @@ const DraftProjectDetail: React.FC = () => {
               expandAll={expandAll}
               project={project as any}
               onTaskAdd={handleKanbanTaskAdd}
+              searchKeyword={filters.keyword}
             />
           </TabPane>
           <TabPane tab="Timeline" key="gantt">
@@ -853,6 +919,133 @@ const DraftProjectDetail: React.FC = () => {
           </TabPane>
         </Tabs>
       </div>
+
+      {/* Filter Tags Display */}
+      {(filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+          flexWrap: 'wrap',
+          marginTop: '12px',
+          padding: '8px 12px',
+          backgroundColor: '#fafafa',
+          borderRadius: '6px',
+          border: '1px solid #e8e8e8'
+        }}>
+          {filters.stage.map((stage, index) => (
+            <Tag
+              key={`stage-${stage}`}
+              closable
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                stage: prev.stage.filter((_, i) => i !== index)
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Stage:</span> {stageLabels[stage as ProjectStage] || stage}
+            </Tag>
+          ))}
+          {filters.assignee.map((assignee, index) => (
+            <Tag
+              key={`assignee-${assignee}`}
+              closable
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                assignee: prev.assignee.filter((_, i) => i !== index)
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Assignee:</span> {assignee}
+            </Tag>
+          ))}
+          {filters.priority.map((priority, index) => (
+            <Tag
+              key={`priority-${priority}`}
+              closable
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                priority: prev.priority.filter((_, i) => i !== index)
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Priority:</span> {priority}
+            </Tag>
+          ))}
+          {filters.status.map((status, index) => (
+            <Tag
+              key={`status-${status}`}
+              closable
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                status: prev.status.filter((_, i) => i !== index)
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Status:</span> {status === 'completed' ? 'Completed' : 'Working'}
+            </Tag>
+          ))}
+        </div>
+      )}
+
+      {/* Filter Modal */}
+      <FilterModal
+        visible={isFilterModalVisible}
+        onClose={() => setIsFilterModalVisible(false)}
+        filters={filters}
+        onFiltersChange={setFilters}
+        assignees={allAssignees}
+        stages={allStages}
+        statuses={allStatuses}
+      />
 
       {/* Delete Draft Confirmation Modal */}
       <Modal
