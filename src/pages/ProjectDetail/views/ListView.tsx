@@ -15,7 +15,7 @@ import {
   DatePicker
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronDown, faGear, faRotateRight, faInbox, faCirclePlay, faCircleCheck, faPlus, faFlag, faTrash, faBan } from '@fortawesome/free-solid-svg-icons';
+import { faCaretDown, faGear, faRotateRight, faInbox, faCirclePlay, faCircleCheck, faPlus, faFlag, faTrash, faBan } from '@fortawesome/free-solid-svg-icons';
 import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { mockChecklists, Checklist } from '../data/mockData';
 import { colors } from '../../../styles/theme';
@@ -1150,7 +1150,7 @@ const ListView: React.FC<ListViewProps> = ({
         defaultActiveKey={Object.keys(tasksByStage)}
         ghost
         expandIcon={({ isActive }) => (
-          <FontAwesomeIcon icon={faChevronDown} style={{ transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+          <FontAwesomeIcon icon={faCaretDown} style={{ transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
         )}
       >
         {Object.entries(tasksByStage).map(([stage, stageTasks]) => {
@@ -1225,7 +1225,7 @@ const ListView: React.FC<ListViewProps> = ({
                 expandIconPosition="end"
                 style={{ marginTop: 16 }}
                 expandIcon={({ isActive }) => (
-                  <FontAwesomeIcon icon={faChevronDown} style={{ transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', fontSize: '12px' }} />
+                  <FontAwesomeIcon icon={faCaretDown} style={{ transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', fontSize: '12px' }} />
                 )}
               >
                 {[...stageTasks]

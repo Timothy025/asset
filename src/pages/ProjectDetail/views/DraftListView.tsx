@@ -35,7 +35,7 @@ import {
   type ProjectDateImpact
 } from '../../../utils/dependencyUtils';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faBan, faCalendar, faChevronDown, faGripVertical, faFlag, faImage, faInbox, faCircleCheck } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faBan, faCalendar, faCaretDown, faGripVertical, faFlag, faImage, faInbox, faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 import { CalendarOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import { mockChecklists, Checklist } from '../data/mockData';
@@ -1103,7 +1103,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           expandIconPosition="end"
           expandIcon={({ isActive }) => (
             <FontAwesomeIcon
-              icon={faChevronDown}
+              icon={faCaretDown}
               style={{
                 transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
                 transition: 'transform 0.3s',
@@ -1977,7 +1977,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         expandIconPosition="end"
         expandIcon={({ isActive }) => (
           <FontAwesomeIcon
-            icon={faChevronDown}
+            icon={faCaretDown}
             style={{
               transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
               transition: 'transform 0.3s'
@@ -2329,7 +2329,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                   expandIconPosition="end"
                   expandIcon={({ isActive }) => (
                     <FontAwesomeIcon
-                      icon={faChevronDown}
+                      icon={faCaretDown}
                       style={{
                         transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
                         transition: 'transform 0.3s'
@@ -2363,7 +2363,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                     expandIconPosition="end"
                     expandIcon={({ isActive }) => (
                       <FontAwesomeIcon
-                        icon={faChevronDown}
+                        icon={faCaretDown}
                         style={{
                           transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
                           transition: 'transform 0.3s'

@@ -26,7 +26,7 @@ import {
 import { t } from '../../utils/i18n';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import FilterModal from '../../components/FilterModal/FilterModal';
-import { faChevronDown, faGear, faCalendar, faUser, faUsers, faDollarSign, faChartBar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faFileLines, faMapMarkerAlt, faBell, faPaperclip, faEye, faDownload, faPlus, faBars, faXmark, faCheck, faArrowRight, faCirclePlay, faCirclePause, faStop, faRotateRight, faHome, faInbox, faTrash, faRightLeft, faBolt, faInfoCircle, faImage, faRepeat, faFlag, faEdit, faChargingStation, faSearch } from '@fortawesome/free-solid-svg-icons';
+import { faCaretDown, faGear, faCalendar, faUser, faUsers, faDollarSign, faChartBar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faFileLines, faMapMarkerAlt, faBell, faPaperclip, faEye, faDownload, faPlus, faBars, faXmark, faCheck, faArrowRight, faCirclePlay, faCirclePause, faStop, faRotateRight, faHome, faInbox, faTrash, faRightLeft, faBolt, faInfoCircle, faImage, faRepeat, faFlag, faEdit, faChargingStation, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { HomeOutlined, ReloadOutlined, DeleteOutlined, DownOutlined, PlusOutlined, FlagFilled } from '@ant-design/icons';
 
 import { colors } from '../../styles/theme';

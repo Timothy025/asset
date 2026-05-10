@@ -16,7 +16,7 @@ import {
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-    faChevronDown,
+    faCaretDown,
     faGripVertical,
     faFlag,
     faTrash,
@@ -246,7 +246,7 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                 expandIconPosition="end"
                 expandIcon={({ isActive }) => (
                     <FontAwesomeIcon
-                        icon={faChevronDown}
+                        icon={faCaretDown}
                         style={{
                             transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
                             transition: 'transform 0.3s',

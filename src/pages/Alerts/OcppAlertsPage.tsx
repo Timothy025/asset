@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Card, Breadcrumb, Button, Table, Select, message, Typography } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faChevronDown, faHome, faArrowLeft } from '@fortawesome/free-solid-svg-icons'
+import { faCaretDown, faHome, faArrowLeft } from '@fortawesome/free-solid-svg-icons'
 import type { SortOrder } from 'antd/es/table/interface'
 import { useNavigate } from 'react-router-dom'
 
@@ -177,7 +177,7 @@ function OcppAlertsPage() {
           value={val}
           style={{ width: 100 }}
           onChange={v => handleCriticalityChange(record.key, v)}
-          suffixIcon={<FontAwesomeIcon icon={faChevronDown} />}
+          suffixIcon={<FontAwesomeIcon icon={faCaretDown} />}
           options={['High', 'Medium', 'Low'].map(l => ({ value: l, label: l }))}
         />
       ),

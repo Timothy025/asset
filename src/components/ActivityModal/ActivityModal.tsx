@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown, Select, message, Tooltip } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faUser, faClock, faCircleCheck, faBell, faHistory, faSquareCheck, faComment, faEdit, faFileLines, faChevronDown, faCircleXmark, faEllipsisVertical, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
+import { faUser, faClock, faCircleCheck, faBell, faHistory, faSquareCheck, faComment, faEdit, faFileLines, faCaretDown, faCircleXmark, faEllipsisVertical, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs';
 import ChecklistModal from '../ChecklistModal/ChecklistModal'
 import { Task, ProjectStage, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail'
@@ -10,7 +10,7 @@ import AttachmentGallery from '../AttachmentGallery'
 const { Text } = Typography
 const { TabPane } = Tabs
 const { TextArea } = Input
-type ApprovalFilter = 'all' | 'mine'
+type ApprovalFilter = string[]
 
 interface Activity {
   id: string
@@ -68,7 +68,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   const [checklistModalVisible, setChecklistModalVisible] = useState(false)
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
   const [selectedChecklistFilter, setSelectedChecklistFilter] = useState<string[]>([]) // Filter by checklist name (multiple select)
-  const [approvalFilter, setApprovalFilter] = useState<ApprovalFilter>('all')
+  const [approvalFilter, setApprovalFilter] = useState<string[]>([])
   const [approvalModalVisible, setApprovalModalVisible] = useState(false)
   const [approvalAction, setApprovalAction] = useState<'approve' | 'reject' | null>(null)
   const [approvalTaskId, setApprovalTaskId] = useState<string | null>(null)
@@ -1197,11 +1197,32 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       .split(',')
       .map(assignee => assignee.trim().toLowerCase())
       .filter(Boolean)
-
     return assignees.includes(currentUserName.toLowerCase())
   }
-  const myApprovalTasks = underReviewTasks.filter(isMyApprovalTask)
-  const filteredApprovalTasks = approvalFilter === 'mine' ? myApprovalTasks : underReviewTasks
+  const approverNames = useMemo(() => {
+    const names = new Set<string>()
+    underReviewTasks.forEach(task => {
+      (task.assignee || '').split(',').forEach(a => {
+        const name = a.trim()
+        if (name) names.add(name)
+      })
+    })
+    return Array.from(names).sort()
+  }, [underReviewTasks])
+
+  useEffect(() => {
+    if (approvalFilter.length === 0 && approverNames.length > 0) {
+      setApprovalFilter([approverNames[0]])
+    }
+  }, [approverNames, approvalFilter])
+
+  const filteredApprovalTasks = useMemo(() => {
+    if (approvalFilter.length === 0) return underReviewTasks
+    return underReviewTasks.filter(task => {
+      const assignees = (task.assignee || '').split(',').map(a => a.trim())
+      return assignees.some(a => approvalFilter.includes(a))
+    })
+  }, [underReviewTasks, approvalFilter])
 
   // Mock checklist data for approval tasks
   const getMockChecklist = (taskId: string) => ({
@@ -1998,7 +2019,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               No tasks pending approval
             </div>
             <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
-              {approvalFilter === 'mine' ? 'No approvals are assigned to you right now' : 'No tasks are currently awaiting review'}
+              No tasks are currently awaiting review
             </div>
           </div>
         )
@@ -2019,7 +2040,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               No approvals found
             </div>
             <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
-              {approvalFilter === 'mine' ? 'No approvals are assigned to you right now' : 'No tasks are currently under review'}
+              No tasks are currently under review for this filter
             </div>
           </div>
         )
@@ -2188,14 +2209,17 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
           {activeTab === 'approvals' ? (
             <Select
+              mode="multiple"
+              maxTagCount="responsive"
+              placeholder="Select approvers"
               value={approvalFilter}
               onChange={(value) => setApprovalFilter(value)}
               size="small"
-              style={{ minWidth: 160 }}
-              options={[
-                { value: 'all', label: `All approvals (${underReviewTasks.length})` },
-                { value: 'mine', label: `My approvals (${myApprovalTasks.length})` }
-              ]}
+              style={{ minWidth: 200 }}
+              options={approverNames.map(name => ({
+                value: name,
+                label: `${name} (${underReviewTasks.filter(t => (t.assignee || '').includes(name)).length})`
+              }))}
             />
           ) : (
             <Dropdown
@@ -2210,7 +2234,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               <Button
                 type="text"
                 size="small"
-                icon={<FontAwesomeIcon icon={faChevronDown} />}
+                icon={<FontAwesomeIcon icon={faCaretDown} />}
                 style={{ color: '#6b778c' }}
               >
                 Sort
@@ -2368,7 +2392,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                 <Button
                   type="text"
                   size="small"
-                  icon={<FontAwesomeIcon icon={faChevronDown} />}
+                  icon={<FontAwesomeIcon icon={faCaretDown} />}
                   style={{
                     fontSize: '12px',
                     color: '#6b778c',

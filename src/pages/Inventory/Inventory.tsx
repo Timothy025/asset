@@ -3,8 +3,9 @@ import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, C
 import { SearchableFilter, type SearchableFilterGroup } from '../../components/SearchableFilter/SearchableFilter';
 import dayjs from 'dayjs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSearch, faPlus, faDownload, faHome, faEdit, faXmark, faInbox, faBell, faCheck, faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { faSearch, faPlus, faDownload, faHome, faEdit, faXmark, faInbox, faBell, faCheck, faCaretDown } from '@fortawesome/free-solid-svg-icons';
 import type { ColumnsType } from 'antd/es/table';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { colors } from '../../styles/theme';
 import './Inventory.css';
 
@@ -2584,14 +2585,17 @@ const Inventory: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <h1>Inventory Management</h1>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <Input
+          
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, margin: '0 24px' }}>
+            <CommonSearchInput
               placeholder="Search for chargers, warehouses, clients, etc."
-              prefix={<FontAwesomeIcon icon={faSearch} />}
               value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              style={{ width: 300 }}
+              onChange={setSearchText}
+              maxWidth={400}
             />
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             {activeTab === 'warehouse' && (
               <Button
                 type="primary"
@@ -2678,7 +2682,7 @@ const Inventory: React.FC = () => {
                 <Space>
                   <FontAwesomeIcon icon={faDownload} />
                   Download reports
-                  <FontAwesomeIcon icon={faChevronDown} style={{ fontSize: '12px', marginLeft: '4px' }} />
+                  <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: '12px', marginLeft: '4px' }} />
                 </Space>
               </Button>
             </Dropdown>

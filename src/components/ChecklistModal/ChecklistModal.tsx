@@ -22,7 +22,7 @@ import {
   Timeline
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan } from '@fortawesome/free-solid-svg-icons';
+import { faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -2129,7 +2129,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       <Button
                         type="text"
                         size="small"
-                        icon={<FontAwesomeIcon icon={faChevronDown} />}
+                        icon={<FontAwesomeIcon icon={faCaretDown} />}
                         style={{ color: '#6b778c' }}
                       >
                         Sort

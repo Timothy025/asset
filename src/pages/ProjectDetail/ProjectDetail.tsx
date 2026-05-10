@@ -29,7 +29,7 @@ import {
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip, faUpload, faPhone, faEnvelope, faChargingStation, faSearch } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faCaretDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip, faUpload, faPhone, faEnvelope, faChargingStation, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { ClockCircleOutlined, FlagFilled, PlusOutlined, MenuOutlined, InboxOutlined, PlayCircleOutlined, ArrowUpOutlined, ReloadOutlined, DownOutlined, UploadOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
@@ -46,6 +46,7 @@ import AttachmentModal from '../../components/AttachmentModal';
 import ChargerDetailsTable, { ChargerData } from '../../components/ChargerDetailsTable';
 import ProjectDetailChargerTable from '../../components/ChargerDetailsTable/ProjectDetailChargerTable';
 import CompleteProjectModal from '../../components/CompleteProjectModal';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { mockProjectData, mockTasksData } from './data/mockData';
 import prototypeData from '../../assets/prototypeData.json';
 import './ProjectDetail.css';
@@ -396,6 +397,115 @@ type MilestoneFCEntry = NonNullable<ProjectDetailData['milestoneHistory']>[numbe
   linkedProjectMilestoneId?: string;
   templateMilestoneName?: string;
   templateMilestoneDescription?: string;
+};
+
+// Project Progress Bar Component
+const ProjectProgressBar: React.FC<{ project: ProjectDetailData }> = ({ project }) => {
+  const startDate = dayjs(project.startDate);
+  const endDate = dayjs(project.fcDate);
+  const totalDays = endDate.diff(startDate, 'day');
+  const milestones = project.milestoneHistory || [];
+  
+  if (totalDays <= 0) return null;
+
+  return (
+    <div style={{ padding: '12px 0', width: '100%', marginBottom: '0' }}>
+       <div style={{ 
+         height: '14px', 
+         background: '#e8e8e8', 
+         borderRadius: '2px', 
+         position: 'relative',
+         overflow: 'visible',
+         margin: '0 15px'
+       }}>
+         {/* Progress fill */}
+         <div style={{
+           height: '100%',
+           width: `${project.progress}%`,
+           background: project.status === 'completed' 
+             ? 'linear-gradient(90deg, #52c41a 0%, #73d13d 100%)' 
+             : 'linear-gradient(90deg, #1890ff 0%, #69c0ff 100%)',
+           borderRadius: '2px',
+           transition: 'width 0.8s cubic-bezier(0.4, 0, 0.2, 1)',
+           boxShadow: project.status === 'completed'
+             ? '0 0 10px rgba(82, 196, 26, 0.2)'
+             : '0 0 10px rgba(24, 144, 255, 0.2)'
+         }} />
+         
+         {/* Start Marker Point */}
+         <div style={{ position: 'absolute', left: 0, top: '50%', transform: 'translate(-50%, -50%)', zIndex: 11 }}>
+            <Tooltip title={
+              <div style={{ padding: '4px' }}>
+                <div style={{ fontWeight: 600 }}>Project Start</div>
+                <div style={{ fontSize: '11px' }}>{startDate.format('D MMM YYYY')}</div>
+              </div>
+            }>
+              <div style={{ 
+                width: '12px', 
+                height: '12px', 
+                backgroundColor: '#faad14', 
+                border: '1.5px solid #fff', 
+                transform: 'rotate(45deg)',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                cursor: 'pointer'
+              }} />
+            </Tooltip>
+         </div>
+
+         {/* End Marker Point */}
+         <div style={{ position: 'absolute', right: 0, top: '50%', transform: 'translate(50%, -50%)', zIndex: 11 }}>
+            <Tooltip title={
+              <div style={{ padding: '4px' }}>
+                <div style={{ fontWeight: 600 }}>Planned Completion</div>
+                <div style={{ fontSize: '11px' }}>{endDate.format('D MMM YYYY')}</div>
+              </div>
+            }>
+              <div style={{ 
+                width: '12px', 
+                height: '12px', 
+                backgroundColor: '#faad14', 
+                border: '1.5px solid #fff', 
+                transform: 'rotate(45deg)',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                cursor: 'pointer'
+              }} />
+            </Tooltip>
+         </div>
+
+         {/* Milestones */}
+         {milestones.map((m, idx) => {
+           const mDate = dayjs(m.date);
+           const position = (mDate.diff(startDate, 'day') / totalDays) * 100;
+           if (position < 0 || position > 100) return null;
+
+           const purpleColor = '#722ed1';
+
+           return (
+             <div key={m.id || idx} style={{ position: 'absolute', left: `${position}%`, top: '50%', transform: 'translate(-50%, -50%)', zIndex: 10 }}>
+               <Tooltip title={
+                 <div style={{ padding: '4px' }}>
+                   <div style={{ fontWeight: 600, color: '#fff' }}>{m.name}</div>
+                   <div style={{ fontSize: '11px' }}>{mDate.format('D MMM YYYY')}</div>
+                   {m.condition && <div style={{ fontSize: '10px', opacity: 0.9, marginTop: '4px', borderTop: '1px solid rgba(255,255,255,0.2)', paddingTop: '4px' }}>{m.condition}</div>}
+                 </div>
+               }>
+                 <FontAwesomeIcon 
+                    icon={faFlag} 
+                    style={{ 
+                      color: purpleColor, 
+                      fontSize: '16px', 
+                      cursor: 'pointer',
+                      filter: 'drop-shadow(1px 1px 0 #fff) drop-shadow(-1px -1px 0 #fff) drop-shadow(1px -1px 0 #fff) drop-shadow(-1px 1px 0 #fff)',
+                      marginTop: '-3px'
+                    }} 
+                  />
+               </Tooltip>
+             </div>
+           );
+         })}
+       </div>
+    </div>
+  );
 };
 
 const ProjectDetail: React.FC = () => {
@@ -2538,60 +2648,19 @@ const ProjectDetail: React.FC = () => {
                   </Tooltip>
                 )}
 
-                {/* Overall Project Completion Bar */}
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  marginLeft: '12px'
-                }}>
-                  <div style={{
-                    width: '120px',
-                    height: '8px',
-                    backgroundColor: '#f0f0f0',
-                    borderRadius: '4px',
-                    overflow: 'hidden'
-                  }}>
-                    <div style={{
-                      width: `${project.progress}%`,
-                      height: '100%',
-                      backgroundColor: '#1890ff',
-                      borderRadius: '4px',
-                      transition: 'width 0.3s ease'
-                    }} />
-                  </div>
-                  <Text style={{
-                    fontSize: '12px',
-                    color: '#666666',
-                    fontWeight: '500'
-                  }}>
-                    {project.progress}%
-                  </Text>
-                </div>
 
-                {/* Search Bar - Integrated in header */}
-                <div style={{ marginLeft: '24px', flex: 1, maxWidth: '300px' }}>
-                  <Input
-                    placeholder={t('Search for projects, chargers, assignees etc.')}
-                    value={filters.keyword}
-                    onChange={(e) => setFilters(prev => ({ ...prev, keyword: e.target.value }))}
-                    style={{ width: '100%', maxWidth: 450, minWidth: 200 }}
-                    size="middle"
-                    allowClear
-                    prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c', marginRight: '8px' }} />}
-                  />
-                </div>
+
               </div>
+            </Col>
 
-              {/* Calculate if any CPID is not assigned for approved rows */}
-              {(() => {
-                const hasUnassignedCpid = chargerData.some(c => (!c.cpid || c.cpid.trim() === '') && c.requestStatus === 'approved');
-                return null;
-              })()}
-
-
-
-
+            <Col flex="1" style={{ display: 'flex', justifyContent: 'center' }}>
+              <div style={{ width: '100%', maxWidth: '400px' }}>
+                <CommonSearchInput
+                  placeholder={t('Search for projects, chargers, assignees etc.')}
+                  value={filters.keyword}
+                  onChange={(val) => setFilters(prev => ({ ...prev, keyword: val }))}
+                />
+              </div>
             </Col>
 
             <Col>
@@ -2800,7 +2869,7 @@ const ProjectDetail: React.FC = () => {
                     onClick: ({ key }) => handleActionClick(key)
                   }}
                 >
-                  <Button icon={<FontAwesomeIcon icon={faChevronDown} />}>
+                  <Button icon={<FontAwesomeIcon icon={faCaretDown} />}>
                     Actions
                   </Button>
                 </Dropdown>
@@ -2809,6 +2878,9 @@ const ProjectDetail: React.FC = () => {
           </Row>
         </Space>
       </div>
+      
+      {/* Project Overall Progress Bar */}
+      <ProjectProgressBar project={project} />
 
       {/* KPI Metrics and Timeline Section */}
       <Row gutter={[16, 16]}>

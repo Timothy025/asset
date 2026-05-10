@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import dayjs from 'dayjs';
 import {
   Typography,
@@ -17,7 +17,7 @@ import {
   Card
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faFlag, faGripVertical, faBan } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faCalendar, faCaretDown, faCircleCheck, faCircleXmark, faFlag, faGripVertical, faBan } from '@fortawesome/free-solid-svg-icons';
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, DragEndEvent, KeyboardSensor, PointerSensor, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -1197,6 +1197,9 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
+  const confirmModalRef = useRef<any>(null);
+  const movingTaskRef = useRef<Task | null>(null);
+  const movingDestinationRef = useRef<{ stage: ProjectStage; status: TaskStatus } | null>(null);
   
   // Approval Modal State
   const [approvalModalVisible, setApprovalModalVisible] = useState(false);
@@ -1410,18 +1413,50 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       && incompleteRequiredItems.length > 0;
 
     if (isMovingIncompleteChecklistToReview) {
-      Modal.confirm({
-        title: `Move "${activeTask.title}" to Under Review?`,
+      movingTaskRef.current = activeTask;
+      movingDestinationRef.current = destination;
+      confirmModalRef.current = Modal.confirm({
+        title: 'Confirm Move',
         icon: <ExclamationCircleOutlined style={{ color: '#faad14' }} />,
         content: (
-          <Text style={{ color: '#595959' }}>
-            There are some tasks that are not completed. Are you sure you want to move this checklist to Under Review?
-          </Text>
+          <div style={{ color: '#595959' }}>
+            Are you sure you want to move the checklists with applicable incomplete tasks to review?
+            <div style={{ marginTop: '8px' }}>
+              <a 
+                onClick={(e) => {
+                  e.preventDefault();
+                  // DO NOT call Modal.destroyAll() here, keep it in background
+                  setTimeout(() => {
+                    handleCardClick(activeTask);
+                  }, 100);
+                }}
+                style={{ color: colors.primary.main, textDecoration: 'underline', fontWeight: 500, cursor: 'pointer' }}
+              >
+                {activeTask.title}
+              </a>
+            </div>
+          </div>
         ),
-        okText: 'Move to Under Review',
+        okText: 'Move to Review',
         cancelText: 'Cancel',
+        okButtonProps: {
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        },
         centered: true,
-        onOk: () => moveTaskToDestination(activeTask, destination)
+        onOk: () => {
+          moveTaskToDestination(activeTask, destination);
+          confirmModalRef.current = null;
+          movingTaskRef.current = null;
+          movingDestinationRef.current = null;
+        },
+        onCancel: () => {
+          confirmModalRef.current = null;
+          movingTaskRef.current = null;
+          movingDestinationRef.current = null;
+        }
       });
       return;
     }
@@ -2006,7 +2041,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                   onClick={() => toggleStage(stage)}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
-                    <FontAwesomeIcon icon={faChevronDown}
+                    <FontAwesomeIcon icon={faCaretDown}
                       style={{
                         fontSize: '12px',
                         color: '#666',
@@ -2329,7 +2364,24 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
       <ChecklistModal
         visible={isChecklistModalVisible}
-        onClose={() => setIsChecklistModalVisible(false)}
+        onClose={() => {
+          setIsChecklistModalVisible(false);
+          // Check if we have an active confirmation modal and if the task is now complete
+          if (confirmModalRef.current && movingTaskRef.current) {
+            const incomplete = getIncompleteRequiredChecklistItems(movingTaskRef.current);
+            if (incomplete.length === 0) {
+              confirmModalRef.current.destroy();
+              confirmModalRef.current = null;
+              
+              // Optionally: Automatically move the task if it's now complete?
+              // The user didn't explicitly ask for auto-move, just for modal to disappear.
+              // moveTaskToDestination(movingTaskRef.current, movingDestinationRef.current!);
+              
+              movingTaskRef.current = null;
+              movingDestinationRef.current = null;
+            }
+          }
+        }}
         task={selectedTask}
         checklist={selectedChecklist}
         onSave={handleWorklistSave}

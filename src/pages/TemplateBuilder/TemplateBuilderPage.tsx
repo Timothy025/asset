@@ -30,9 +30,9 @@ import {
   faPlus,
   faTrash,
   faSave,
-  faChevronDown,
-  faChevronUp,
-  faChevronRight,
+  faCaretDown,
+  faCaretUp,
+  faCaretRight,
   faEdit,
   faRotateLeft,
   faCircleCheck,
@@ -2483,7 +2483,7 @@ const TemplateBuilderPage: React.FC = () => {
               expandIconPosition="end"
               expandIcon={({ isActive }) => (
                 <FontAwesomeIcon
-                  icon={faChevronDown}
+                  icon={faCaretDown}
                   style={{
                     transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
                     transition: 'transform 0.3s'
@@ -2796,7 +2796,7 @@ const TemplateBuilderPage: React.FC = () => {
 
                         return (
                           <FontAwesomeIcon
-                            icon={expanded ? faChevronDown : faChevronRight}
+                            icon={expanded ? faCaretDown : faCaretRight}
                             onClick={e => onExpand(record, e as any)}
                             style={{
                               cursor: 'pointer',
@@ -2959,7 +2959,7 @@ const TemplateBuilderPage: React.FC = () => {
                   expandIconPosition="end"
                   expandIcon={({ isActive }) => (
                     <FontAwesomeIcon
-                      icon={faChevronDown}
+                      icon={faCaretDown}
                       style={{
                         transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
                         transition: 'transform 0.3s'
@@ -3000,7 +3000,7 @@ const TemplateBuilderPage: React.FC = () => {
                     expandIconPosition="end"
                     expandIcon={({ isActive }) => (
                       <FontAwesomeIcon
-                        icon={faChevronDown}
+                        icon={faCaretDown}
                         style={{
                           transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
                           transition: 'transform 0.3s'
@@ -3552,7 +3552,7 @@ const TemplateBuilderPage: React.FC = () => {
                 type="link"
                 onClick={handleToggleExpandCollapseAll}
                 size="small"
-                icon={<FontAwesomeIcon icon={areAllExpanded ? faChevronUp : faChevronDown} style={{ fontSize: '10px' }} />}
+                icon={<FontAwesomeIcon icon={areAllExpanded ? faCaretUp : faCaretDown} style={{ fontSize: '10px' }} />}
                 style={{
                   padding: '0',
                   height: 'auto',

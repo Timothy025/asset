@@ -13,7 +13,7 @@ import {
   Table,
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { faCaretDown, faCaretRight } from '@fortawesome/free-solid-svg-icons';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
 import HierarchicalCheckbox, { HierarchyNode } from '../../components/HierarchicalCheckbox/HierarchicalCheckbox';
@@ -924,7 +924,7 @@ const RoleDetail: React.FC = () => {
                               expandIcon: ({ expanded, onExpand, record }) =>
                                 record.children ? (
                                   <FontAwesomeIcon
-                                    icon={expanded ? faChevronDown : faChevronRight}
+                                    icon={expanded ? faCaretDown : faCaretRight}
                                     onClick={e => onExpand(record, e as any)}
                                     style={{ marginRight: 8, cursor: 'pointer', fontSize: '10px' }}
                                   />
@@ -1097,7 +1097,7 @@ const RoleDetail: React.FC = () => {
                                 expandIcon: ({ expanded, onExpand, record }) =>
                                   record.children ? (
                                     <FontAwesomeIcon
-                                      icon={expanded ? faChevronDown : faChevronRight}
+                                      icon={expanded ? faCaretDown : faCaretRight}
                                       onClick={e => onExpand(record, e as any)}
                                       style={{ marginRight: 8, cursor: 'pointer', fontSize: '10px' }}
                                     />

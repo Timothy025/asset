@@ -23,7 +23,7 @@ import {
 } from 'antd'
 import type { Key } from 'antd/es/table/interface'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faSearch, faEllipsisVertical, faEdit, faTrash, faUpload, faFile, faImage, faVideo, faFileExport, faDownload, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faSearch, faEllipsisVertical, faEdit, faTrash, faUpload, faFile, faImage, faVideo, faFileExport, faDownload, faCaretLeft, faCaretRight } from '@fortawesome/free-solid-svg-icons';
 import { WarningOutlined, RightOutlined, EditOutlined, DeleteOutlined, HomeOutlined, UploadOutlined, PictureOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs'
 import './SpareManagementPage.css'
@@ -3997,7 +3997,7 @@ function SpareManagementPage() {
                         {/* Left Arrow */}
                         <Button
                           type="text"
-                          icon={<FontAwesomeIcon icon={faChevronLeft} />}
+                          icon={<FontAwesomeIcon icon={faCaretLeft} />}
                           onClick={() => {
                             const container = attachmentCarouselRef.current?.querySelector('[class*="AttachmentGalleryScroll"]') as HTMLElement;
                             if (container) {

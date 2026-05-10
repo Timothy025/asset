@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Card, Space, Button, Tooltip, Modal, Dropdown, Menu } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faExpand, faDownload, faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { faExpand, faDownload, faCaretDown } from '@fortawesome/free-solid-svg-icons';
 import './ChartCard.css';
 
 export interface ChartCardProps {
@@ -90,7 +90,7 @@ const ChartCard: React.FC<ChartCardProps> = ({
                                     type="text"
                                     icon={<FontAwesomeIcon icon={faDownload} />}
                                 >
-                                    <FontAwesomeIcon icon={faChevronDown} />
+                                    <FontAwesomeIcon icon={faCaretDown} />
                                 </Button>
                             </Tooltip>
                         </Dropdown>

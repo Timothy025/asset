@@ -9,6 +9,8 @@ import { RightOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { primaryButtonStyle } from '../../styles/theme'
 import useLocalStorage from '../../hooks/useLocalStorage';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput'
+import { t } from '../../utils/i18n'
 
 interface MasterDataCustomField {
     id: string;
@@ -1109,15 +1111,11 @@ function ChargingStationsPage() {
             flex: 1,
             margin: '0 24px'
           }}>
-            <Input
+            <CommonSearchInput
               placeholder="Search for stations"
               value={searchValue}
-              onChange={(e) => handleSearch(e.target.value)}
-              style={{
-                width: 400
-              }}
-              size="middle"
-              allowClear
+              onChange={handleSearch}
+              maxWidth={400}
             />
           </div>
           

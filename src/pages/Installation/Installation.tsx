@@ -2,11 +2,11 @@ import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import ApprovalModal from '../../components/ApprovalModal';
 import ExportReportModal from '../../components/ExportReportModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
-import { Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, Tree, message } from 'antd';
+import { Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, Tree, message, Popover } from 'antd';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faPlus, faCheck, faClock, faFolderPlus, faFileExport, faCircleInfo, faCaretUp, faCaretDown, faColumns, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faPlus, faCheck, faClock, faFolderPlus, faFileExport, faCircleInfo, faCaretUp, faCaretDown, faColumns, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag, faFilter, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { FilterFilled, RightOutlined } from '@ant-design/icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
@@ -16,6 +16,7 @@ import ProjectDetail from '../ProjectDetail/ProjectDetail';
 import DraftProjectDetail from '../ProjectDetail/DraftProjectDetail';
 import ProjectDragPreview from './ProjectDragPreview';
 import ProjectDetailsModal from '../../components/ProjectDetailsModal/ProjectDetailsModal';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 // Reverted: remove external Gantt library usage
 import './Installation.css';
 import { parseISO } from 'date-fns';
@@ -86,9 +87,9 @@ const BASE_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
     { key: 'financeStatus', label: 'Finance Status' },
     { key: 'archivedDate', label: 'Archived Date' },
-    { key: 'progress', label: 'Progress FC' },
+    { key: 'progress', label: 'Progress' },
     { key: 'liveCharger', label: 'Live Charger' },
-    { key: 'fc', label: 'FC' }
+    { key: 'fc', label: 'Forecast' }
 ];
 
 // Draggable Body Row Component - Ant Design Official Pattern
@@ -334,7 +335,9 @@ interface TableFilters {
     stage7?: string;
     stage8?: string;
     stage9?: string;
-    [key: string]: string | undefined; // allow column keys from Table onChange (e.g. stationName, chargers)
+    liveChargerStatus?: string;
+    liveChargerDateRange?: [dayjs.Dayjs | null, dayjs.Dayjs | null];
+    [key: string]: any; // allow column keys from Table onChange (e.g. stationName, chargers)
 }
 
 const stageFilterOptions = [
@@ -389,7 +392,7 @@ const getMilestoneFCLabel = (milestone: { name?: string; condition?: string; des
         return milestoneCondition;
     }
 
-    return milestoneName || milestoneCondition || 'Milestone FC';
+    return milestoneName || milestoneCondition || 'Milestone Forecast';
 };
 
 const getProjectMilestoneEntryForFC = (project: ProjectData, column: PromotedMilestoneFCColumn): ProjectMilestoneEntry | null => {
@@ -1064,11 +1067,83 @@ const Installation: React.FC = () => {
             const stage8Match = checkStageMatch('grid-connection-waiting', tableFilters.stage8);
             const stage9Match = checkStageMatch('commissioning', tableFilters.stage9);
 
+            // Live Charger Filters
+            const liveChargerMatch = (() => {
+                const statusFilterValue = tableFilters.liveChargerStatus;
+                const dateRangeFilterValue = tableFilters.liveChargerDateRange;
+                
+                if (!statusFilterValue && !dateRangeFilterValue) return true;
+
+                const chargers = (project as any).chargers || [];
+                const totalChargers = chargers.reduce((sum: number, c: any) => {
+                    const type = c.type.toUpperCase();
+                    if (type === 'AC' || type === 'DC') return sum + c.count;
+                    return sum;
+                }, 0);
+
+                if (totalChargers === 0) return !statusFilterValue || statusFilterValue === 'not_live';
+
+                const stageKeys = [
+                    'technical-site-survey', 'preliminary-quotation', 'executive-design',
+                    'quotation', 'permitting', 'installation-planning', 'installation',
+                    'grid-connection-waiting', 'commissioning'
+                ];
+
+                let progressPercent = 0;
+                if (project.stages) {
+                    let totalStageProgress = 0;
+                    stageKeys.forEach(key => {
+                        const stage = (project.stages as any)[key];
+                        if (stage) totalStageProgress += stage.progress || 0;
+                    });
+                    progressPercent = totalStageProgress / stageKeys.length;
+                } else {
+                    progressPercent = project.progress || 0;
+                }
+
+                let liveChargers = Math.floor(totalChargers * (progressPercent / 100));
+                if (project.lifecycleStatus === 'completed') liveChargers = totalChargers;
+
+                // Status match
+                if (statusFilterValue) {
+                    if (statusFilterValue === 'live' && liveChargers === 0) return false;
+                    if (statusFilterValue === 'not_live' && liveChargers !== 0) return false;
+                }
+
+                // Date range match
+                if (dateRangeFilterValue && dateRangeFilterValue[0] && dateRangeFilterValue[1]) {
+                    const [start, end] = dateRangeFilterValue;
+                    let hasChargerInRange = false;
+                    
+                    if (project.fcDate && project.plannedStart) {
+                        const fcDate = dayjs(project.fcDate);
+                        const plannedStart = dayjs(project.plannedStart);
+                        const totalDays = fcDate.diff(plannedStart, 'day');
+                        
+                        for (let i = 0; i < liveChargers; i++) {
+                            const chargerProgress = (i + 1) / liveChargers;
+                            const liveDate = plannedStart.add(totalDays * chargerProgress, 'day');
+                            if (liveDate.isAfter(start.startOf('day')) && liveDate.isBefore(end.endOf('day'))) {
+                                hasChargerInRange = true;
+                                break;
+                            }
+                        }
+                    } else {
+                        // If no specific dates, and there are live chargers, check if current date range is relevant
+                        // This is a simplified fallback
+                        hasChargerInRange = liveChargers > 0;
+                    }
+                    if (!hasChargerInRange) return false;
+                }
+
+                return true;
+            })();
+
             return statusMatch && stageMatch && programMatch && searchMatch && stageProcessMatch &&
                 projectNameMatch && assigneeMatch && teamLeadMatch && tableStatusMatch && tableProgramMatch &&
                 stageFilterMatch && chargerTypeMatch && priorityMatch && financeStatusMatch &&
                 stage1Match && stage2Match && stage3Match && stage4Match && stage5Match &&
-                stage6Match && stage7Match && stage8Match && stage9Match;
+                stage6Match && stage7Match && stage8Match && stage9Match && liveChargerMatch;
         });
     }, [projectsData, statusFilter, stageFilter, programFilter, programsData, searchTerm, selectedStageProcess, tableFilters]);
 
@@ -1497,7 +1572,7 @@ const Installation: React.FC = () => {
 
     const fcColumnConfigChildren = useMemo<NonNullable<ColumnConfigOption['children']>>(
         () => [
-            { key: 'fcProjectEndDate', label: 'Project End Date FC' },
+            { key: 'fcProjectEndDate', label: 'Project End Date Forecast' },
             ...promotedMilestoneFCColumns.map((column) => ({
                 key: `milestoneFc:${column.key}`,
                 label: column.label
@@ -1541,16 +1616,7 @@ const Installation: React.FC = () => {
     }, [effectiveVisibleColumnKeys, setVisibleColumnKeys, visibleColumnKeys]);
 
     const availableColumnOptions = useMemo<ColumnConfigOption[]>(() => {
-        const customFieldGroup: ColumnConfigOption = {
-            key: 'customFieldsGroup',
-            label: 'Custom Fields',
-            children: projectDetailCustomFields.map(field => ({
-                key: field.id,
-                label: field.title
-            }))
-        };
-
-        const options = [...BASE_COLUMN_CONFIG_OPTIONS, customFieldGroup];
+        const options = [...BASE_COLUMN_CONFIG_OPTIONS];
 
         return options
             .map((option) => {
@@ -2607,13 +2673,10 @@ const Installation: React.FC = () => {
 
                         {/* Search Bar - Center aligned */}
                         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, margin: '0 24px', minWidth: 250 }}>
-                            <Input
+                            <CommonSearchInput
                                 placeholder={t('Search for projects, chargers, assignees etc.')}
                                 value={searchValue}
-                                onChange={(e) => handleSearch(e.target.value)}
-                                style={{ width: '100%', maxWidth: 450, minWidth: 200 }}
-                                size="middle"
-                                allowClear
+                                onChange={handleSearch}
                             />
                         </div>
 
@@ -2700,7 +2763,7 @@ const Installation: React.FC = () => {
                                         <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
                                             Configure columns
                                         </div>
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '350px', overflowY: 'auto', paddingRight: '8px' }}>
                                             {availableColumnOptions.map((option) => {
                                                 if (!option.children) {
                                                     return (
@@ -3039,7 +3102,7 @@ const Installation: React.FC = () => {
                                                 padding: '6px 0'
                                             }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                    <FontAwesomeIcon icon={faChevronRight} style={{ color: '#8c8c8c', fontSize: '10px' }} />
+                                                    <FontAwesomeIcon icon={faCaretRight} style={{ color: '#8c8c8c', fontSize: '10px' }} />
                                                     <div>
                                                         <div style={{ fontSize: '9px', color: '#8c8c8c', marginBottom: '1px' }}>
                                                             Program
@@ -4482,7 +4545,7 @@ const Installation: React.FC = () => {
                                                     }]
                                                     : []),
                                                 {
-                                                    title: 'Progress FC',
+                                                    title: 'Progress Forecast',
                                                     dataIndex: 'progress',
                                                     key: 'progress',
                                                     width: 120,
@@ -4538,46 +4601,102 @@ const Installation: React.FC = () => {
                                                 // Live Charger column - only for in-progress and completed tabs (not archived)
                                                 ...(selectedTab === 'in-progress' || selectedTab === 'completed' ? [{
                                                     title: (
-                                                        <Dropdown
-                                                            dropdownRender={(menu) => (
-                                                                <div style={{ maxWidth: '200px' }}>
-                                                                    {menu}
-                                                                </div>
-                                                            )}
-                                                            menu={{
-                                                                items: [
-                                                                    {
-                                                                        key: 'liveDate',
-                                                                        label: 'Sort by Live Date',
-                                                                        onClick: () => setLiveChargerSortType('liveDate')
-                                                                    },
-                                                                    {
-                                                                        key: 'totalChargers',
-                                                                        label: 'Sort by Assigned Chargers',
-                                                                        onClick: () => setLiveChargerSortType('totalChargers')
-                                                                    },
-                                                                    {
-                                                                        key: 'liveChargers',
-                                                                        label: 'Sort by Live Chargers',
-                                                                        onClick: () => setLiveChargerSortType('liveChargers')
-                                                                    }
-                                                                ]
-                                                            }}
-                                                            trigger={['click']}
-                                                            placement="bottomRight"
-                                                            overlayStyle={{ zIndex: 1000 }}
-                                                        >
-                                                            <div
-                                                                style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', width: '100%' }}
-                                                                onClick={(e) => e.stopPropagation()}
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', width: '100%' }}>
+                                                            <Dropdown
+                                                                menu={{
+                                                                    items: [
+                                                                        {
+                                                                            key: 'ratio',
+                                                                            label: 'Sort by Ratio',
+                                                                            onClick: () => setLiveChargerSortType('ratio')
+                                                                        },
+                                                                        {
+                                                                            key: 'liveDate',
+                                                                            label: 'Sort by Live Date',
+                                                                            onClick: () => setLiveChargerSortType('liveDate')
+                                                                        },
+                                                                        {
+                                                                            key: 'totalChargers',
+                                                                            label: 'Sort by Assigned Chargers',
+                                                                            onClick: () => setLiveChargerSortType('totalChargers')
+                                                                        },
+                                                                        {
+                                                                            key: 'liveChargers',
+                                                                            label: 'Sort by Live Chargers',
+                                                                            onClick: () => setLiveChargerSortType('liveChargers')
+                                                                        }
+                                                                    ]
+                                                                }}
+                                                                trigger={['click']}
+                                                                placement="bottomRight"
+                                                                overlayStyle={{ zIndex: 1000 }}
                                                             >
-                                                                <span>Live Charger</span>
-                                                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0px', height: '16px', justifyContent: 'center' }}>
-                                                                    <FontAwesomeIcon icon={faCaretUp} style={{ fontSize: '12px', color: '#bfbfbf', lineHeight: '1', marginBottom: '-2px' }} />
-                                                                    <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: '12px', color: '#bfbfbf', lineHeight: '1', marginTop: '-2px' }} />
+                                                                <div
+                                                                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', flex: 1 }}
+                                                                    onClick={(e) => e.stopPropagation()}
+                                                                >
+                                                                    <span style={{ fontSize: '11px', whiteSpace: 'nowrap' }}>Live Charger</span>
+                                                                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0px', height: '16px', justifyContent: 'center' }}>
+                                                                        <FontAwesomeIcon icon={faCaretUp} style={{ fontSize: '10px', color: liveChargerSortType !== 'ratio' ? colors.primary.main : '#bfbfbf', lineHeight: '1', marginBottom: '-2px' }} />
+                                                                        <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: '10px', color: '#bfbfbf', lineHeight: '1', marginTop: '-2px' }} />
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                        </Dropdown>
+                                                            </Dropdown>
+                                                            <Popover
+                                                                 content={
+                                                                     <div style={{ padding: '8px', width: '250px' }}>
+                                                                         <div style={{ marginBottom: '12px' }}>
+                                                                             <div style={{ fontWeight: 500, marginBottom: '4px', fontSize: '12px' }}>Filter by Status</div>
+                                                                             <Select
+                                                                                 style={{ width: '100%' }}
+                                                                                 placeholder="Select status"
+                                                                                 allowClear
+                                                                                 value={tableFilters.liveChargerStatus}
+                                                                                 onChange={(val) => setTableFilters(prev => ({ ...prev, liveChargerStatus: val }))}
+                                                                                 options={[
+                                                                                     { label: 'Live', value: 'live' },
+                                                                                     { label: 'Not Live', value: 'not_live' }
+                                                                                 ]}
+                                                                             />
+                                                                         </div>
+                                                                         <div>
+                                                                             <div style={{ fontWeight: 500, marginBottom: '4px', fontSize: '12px' }}>Filter by Date Range</div>
+                                                                             <DatePicker.RangePicker
+                                                                                 style={{ width: '100%' }}
+                                                                                 value={tableFilters.liveChargerDateRange}
+                                                                                 onChange={(val) => setTableFilters(prev => ({ ...prev, liveChargerDateRange: val }))}
+                                                                             />
+                                                                         </div>
+                                                                         <div style={{ marginTop: '12px', textAlign: 'right' }}>
+                                                                             <Button 
+                                                                                 size="small" 
+                                                                                 type="link" 
+                                                                                 onClick={() => setTableFilters(prev => {
+                                                                                     const next = { ...prev };
+                                                                                     delete next.liveChargerStatus;
+                                                                                     delete next.liveChargerDateRange;
+                                                                                     return next;
+                                                                                 })}
+                                                                             >
+                                                                                 Reset
+                                                                             </Button>
+                                                                         </div>
+                                                                     </div>
+                                                                 }
+                                                                 title={<span style={{ fontSize: '13px', fontWeight: 600 }}>Live Charger Filters</span>}
+                                                                 trigger="click"
+                                                                 placement="bottomRight"
+                                                            >
+                                                                <FilterFilled 
+                                                                    style={{ 
+                                                                        fontSize: '11px', 
+                                                                        cursor: 'pointer',
+                                                                        color: (tableFilters.liveChargerStatus || tableFilters.liveChargerDateRange) ? colors.primary.main : '#bfbfbf',
+                                                                        marginLeft: '4px'
+                                                                    }} 
+                                                                />
+                                                            </Popover>
+                                                        </div>
                                                     ),
                                                     dataIndex: 'chargers',
                                                     key: 'liveCharger',
@@ -4765,7 +4884,7 @@ const Installation: React.FC = () => {
                                                 {
                                                     title: (
                                                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', width: '100%' }}>
-                                                            <span>FC</span>
+                                                            <span>Forecast</span>
                                                             <Tooltip
                                                                 title="Forecast - The most recent estimated completion date for this project"
                                                                 placement="top"
@@ -4791,7 +4910,7 @@ const Installation: React.FC = () => {
                                                     }),
                                                     children: [
                                                         {
-                                                            title: 'Project End Date FC',
+                                                            title: 'Project End Date Forecast',
                                                             dataIndex: 'fcDate',
                                                             key: 'fcProjectEndDate',
                                                             width: 180,
@@ -4915,7 +5034,7 @@ const Installation: React.FC = () => {
                                                                             />
                                                                         </div>
                                                                         <Tag color="blue" style={{ fontSize: '13px', margin: 0, flexShrink: 0, whiteSpace: 'nowrap' }}>
-                                                                            FC {fcVersion}
+                                                                            Forecast {fcVersion}
                                                                         </Tag>
                                                                     </span>
                                                                 );

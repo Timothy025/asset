@@ -13,7 +13,7 @@ import {
   Upload
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faXmark, faChevronDown, faUpload } from '@fortawesome/free-solid-svg-icons';
+import { faXmark, faCaretDown, faUpload } from '@fortawesome/free-solid-svg-icons';
 
 const { Option } = Select;
 
@@ -466,7 +466,7 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
                   color: 'white'
                 }}
               >
-                Add Charger <FontAwesomeIcon icon={faChevronDown} />
+                Add Charger <FontAwesomeIcon icon={faCaretDown} />
               </Button>
             </Dropdown>
           </Space>

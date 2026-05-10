@@ -19,7 +19,7 @@ import {
   Tabs
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUpload, faFileLines, faImage, faVideo, faFile, faPaperclip, faPaperPlane, faChevronDown, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faUpload, faFileLines, faImage, faVideo, faFile, faPaperclip, faPaperPlane, faCaretDown, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { PictureOutlined, PlusOutlined } from '@ant-design/icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task } from '../../pages/ProjectDetail/ProjectDetail';

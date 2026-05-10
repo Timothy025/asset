@@ -321,7 +321,7 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
                             flexShrink: 0
                         }}
                     >
-                        FC {record.fcVersion || 1}
+                        Forecast {record.fcVersion || 1}
                     </Tag>
                 </div>
             ),

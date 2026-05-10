@@ -26,7 +26,7 @@ import {
   Collapse
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faMapMarkerAlt, faTriangleExclamation, faCircleCheck, faCircleXmark, faCircleInfo, faEdit, faRotateRight, faDownload, faGear, faChevronDown, faCircleExclamation, faBell, faPlus, faFilePdf } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faMapMarkerAlt, faTriangleExclamation, faCircleCheck, faCircleXmark, faCircleInfo, faEdit, faRotateRight, faDownload, faGear, faCaretDown, faCircleExclamation, faBell, faPlus, faFilePdf } from '@fortawesome/free-solid-svg-icons';
 import './ChargePointDetailNew.css';
 import '../ChargingSessions/ChargingSessionsPage.css';
 import { colors } from '../../styles/theme';
@@ -2383,7 +2383,7 @@ function ChargePointDetailNew() {
               >
                 <FontAwesomeIcon icon={faGear} />
                 Charger Config
-                <FontAwesomeIcon icon={faChevronDown} />
+                <FontAwesomeIcon icon={faCaretDown} />
               </Button>
             </Dropdown>
           </div>
