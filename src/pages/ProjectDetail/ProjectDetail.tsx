@@ -3576,15 +3576,11 @@ const ProjectDetail: React.FC = () => {
                                 <div style={{ fontSize: '11px', fontWeight: 600, color: '#172b4d', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={`${milestone.phase} Milestone: ${milestone.milestoneName}`}>
                                   {milestone.phase} Milestone: {milestone.milestoneName}
                                 </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 8px', fontSize: '9px', marginTop: '4px' }}>
-                                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                    <span style={{ color: '#8c8c8c' }}>P. Start: <span style={{ color: '#172b4d', fontWeight: 500 }}>{milestone.plannedStart ? dayjs(milestone.plannedStart).format('D MMM YY') : '-'}</span></span>
-                                    <span style={{ color: '#8c8c8c' }}>A. Start: <span style={{ color: '#1890ff', fontWeight: 500 }}>{milestone.actualStart ? dayjs(milestone.actualStart).format('D MMM YY') : '-'}</span></span>
-                                  </div>
-                                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                    <span style={{ color: '#8c8c8c' }}>P. End: <span style={{ color: '#172b4d', fontWeight: 500 }}>{milestone.plannedEnd ? dayjs(milestone.plannedEnd).format('D MMM YY') : '-'}</span></span>
-                                    <span style={{ color: '#8c8c8c' }}>A. End: <span style={{ color: '#1890ff', fontWeight: 500 }}>{milestone.actualEnd ? dayjs(milestone.actualEnd).format('D MMM YY') : '-'}</span></span>
-                                  </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '9px', marginTop: '4px' }}>
+                                  <span style={{ color: '#8c8c8c' }}>Planned Start: <span style={{ color: '#172b4d', fontWeight: 500 }}>{milestone.plannedStart ? dayjs(milestone.plannedStart).format('D MMM YY') : '-'}</span></span>
+                                  <span style={{ color: '#8c8c8c' }}>Actual Start: <span style={{ color: '#1890ff', fontWeight: 500 }}>{milestone.actualStart ? dayjs(milestone.actualStart).format('D MMM YY') : '-'}</span></span>
+                                  <span style={{ color: '#8c8c8c' }}>Planned End: <span style={{ color: '#172b4d', fontWeight: 500 }}>{milestone.plannedEnd ? dayjs(milestone.plannedEnd).format('D MMM YY') : '-'}</span></span>
+                                  <span style={{ color: '#8c8c8c' }}>Actual End: <span style={{ color: '#1890ff', fontWeight: 500 }}>{milestone.actualEnd ? dayjs(milestone.actualEnd).format('D MMM YY') : '-'}</span></span>
                                 </div>
                               </div>
                               {idx < linkedMilestones.length - 1 && (
