@@ -3468,19 +3468,6 @@ const ProjectDetail: React.FC = () => {
                         )}
                       </div>
                       
-                      <div style={{ marginBottom: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-                        {actualDays !== null ? (
-                          <>
-                            <Text style={{ fontSize: '24px', fontWeight: 600, color: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff' }}>
-                              {actualDays}
-                            </Text>
-                            <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>days</Text>
-                          </>
-                        ) : (
-                          <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>Not started</Text>
-                        )}
-                      </div>
-                      
                       {!isNotStarted && actualDays !== null && (
                         <div style={{ marginBottom: '4px', width: '100%' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', position: 'relative' }}>
