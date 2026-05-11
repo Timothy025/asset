@@ -3179,7 +3179,7 @@ const ProjectDetail: React.FC = () => {
                   const m = (project.milestoneHistory || []).find(mh => (mh.name || mh.condition) === name);
                   if (m) {
                     plannedDate = m.plannedStart || m.plannedStartDate || m.calculatedDate || m.date || plannedDate;
-                    actualDate = m.actualStart || m.actualStartDate || m.date || actualDate;
+                    actualDate = m.actualEnd || m.actualEndDate || m.actualStart || m.actualStartDate || m.date || actualDate;
                   }
                   
                   return { plannedDate, actualDate };
@@ -3556,8 +3556,8 @@ const ProjectDetail: React.FC = () => {
                                   {milestone.phase} Milestone: {milestone.milestoneName}
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '10px', marginTop: '4px' }}>
-                                  <span style={{ color: '#8c8c8c' }}>Planned Date: <span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500 }}>{milestone.plannedDate ? dayjs(milestone.plannedDate).format('D MMM YY') : '-'}</span></span>
-                                  <span style={{ color: '#8c8c8c' }}>Actual Date: <span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500 }}>{milestone.actualDate ? dayjs(milestone.actualDate).format('D MMM YY') : '-'}</span></span>
+                                  <span style={{ color: '#8c8c8c' }}>Planned Start: <span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500 }}>{milestone.plannedDate ? dayjs(milestone.plannedDate).format('D MMM YY') : '-'}</span></span>
+                                  <span style={{ color: '#8c8c8c' }}>Actual End: <span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500 }}>{milestone.actualDate ? dayjs(milestone.actualDate).format('D MMM YY') : '-'}</span></span>
                                 </div>
                               </div>
                               {idx < linkedMilestones.length - 1 && (
