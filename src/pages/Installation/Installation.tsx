@@ -84,11 +84,7 @@ const PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN: NonNullable<ColumnConfigOption['ch
     { key: 'projectActualStart', label: 'Project Actual Start' },
     { key: 'projectPlannedEnd', label: 'Project Planned End' },
     { key: 'projectActualEnd', label: 'Project Actual End' },
-    { key: 'signatureDate', label: 'Signature Date' },
-    { key: 'milestonePlannedStart', label: 'Milestone Planned Start' },
-    { key: 'milestoneActualStart', label: 'Milestone Actual Start' },
-    { key: 'milestonePlannedEnd', label: 'Milestone Planned End' },
-    { key: 'milestoneActualEnd', label: 'Milestone Actual End' }
+    { key: 'signatureDate', label: 'Signature Date' }
 ];
 
 const LIVE_CHARGER_STATUS_OPTIONS = [
@@ -108,7 +104,8 @@ const BASE_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     { key: 'archivedDate', label: 'Archived Date' },
     { key: 'progress', label: 'Progress' },
     { key: 'liveCharger', label: 'Live Charger' },
-    { key: 'fc', label: 'Forecast' }
+    { key: 'fc', label: 'Forecast' },
+    { key: 'customFields', label: 'Custom Fields' }
 ];
 
 // Draggable Body Row Component - Ant Design Official Pattern
@@ -1592,6 +1589,16 @@ const Installation: React.FC = () => {
     );
     const [expandedColumnGroup, setExpandedColumnGroup] = useState<string | null>(null);
 
+    const milestoneColumnConfigChildren = useMemo<NonNullable<ColumnConfigOption['children']>>(
+        () => promotedMilestoneFCColumns.flatMap((column) => [
+            { key: `ms:${column.key}:ps`, label: `${column.label} Planned Start` },
+            { key: `ms:${column.key}:as`, label: `${column.label} Actual Start` },
+            { key: `ms:${column.key}:pe`, label: `${column.label} Planned End` },
+            { key: `ms:${column.key}:ae`, label: `${column.label} Actual End` }
+        ]),
+        [promotedMilestoneFCColumns]
+    );
+
     const fcColumnConfigChildren = useMemo<NonNullable<ColumnConfigOption['children']>>(
         () => [
             { key: 'fcProjectEndDate', label: 'Project End Date Forecast' },
@@ -1606,18 +1613,26 @@ const Installation: React.FC = () => {
     const defaultVisibleColumnKeys = useMemo(
         () => Array.from(new Set([
             ...DEFAULT_VISIBLE_COLUMN_KEYS,
-            ...fcColumnConfigChildren.map((child) => child.key)
+            ...fcColumnConfigChildren.map((child) => child.key),
+            ...milestoneColumnConfigChildren.map((child) => child.key)
         ])),
-        [fcColumnConfigChildren]
+        [fcColumnConfigChildren, milestoneColumnConfigChildren]
     );
 
     const groupedColumnConfigOptions = useMemo<ColumnConfigOption[]>(
         () => [
-            { key: 'projectDetails', label: 'Project details', children: PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN },
+            { 
+                key: 'projectDetails', 
+                label: 'Project details', 
+                children: [
+                    ...PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN,
+                    ...milestoneColumnConfigChildren
+                ] 
+            },
             { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
             { key: 'fc', label: 'Forecast', children: fcColumnConfigChildren }
         ],
-        [fcColumnConfigChildren]
+        [fcColumnConfigChildren, milestoneColumnConfigChildren]
     );
 
     const effectiveVisibleColumnKeys = useMemo(() => {
@@ -1648,6 +1663,15 @@ const Installation: React.FC = () => {
 
         return options
             .map((option) => {
+                if (option.key === 'projectDetails') {
+                    return {
+                        ...option,
+                        children: [
+                            ...PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN,
+                            ...milestoneColumnConfigChildren
+                        ]
+                    };
+                }
                 if (option.key === 'fc') {
                     return {
                         ...option,
@@ -3521,42 +3545,16 @@ const Installation: React.FC = () => {
                                                     })
                                                     .filter(Boolean) as Array<{ label: string; date: string }>;
 
-                                            const renderMilestoneDateCell = (record: any, kind: MilestoneDateKind) => {
-                                                const milestoneDates = getMilestoneDateItems(record, kind)
-                                                    .filter(item => getDateSortValue(item.date) > 0);
+                                            const renderMilestoneDateValueCell = (record: any, matchTexts: string[], kind: MilestoneDateKind) => {
+                                                const milestone = (record.milestoneHistory || []).find((m: any) => {
+                                                    const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                    return matchTexts.some(t => texts.includes(t));
+                                                });
 
-                                                if (milestoneDates.length === 0) {
-                                                    return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
-                                                }
+                                                if (!milestone) return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
 
-                                                const firstMilestone = milestoneDates[0];
-                                                const extraCount = milestoneDates.length - 1;
-
-                                                return (
-                                                    <Tooltip
-                                                        title={
-                                                            <div style={{ maxWidth: 260 }}>
-                                                                {milestoneDates.map((item, index) => (
-                                                                    <div key={`${item.label}-${index}`} style={{ fontSize: '12px', marginBottom: 4 }}>
-                                                                        <strong>{item.label}:</strong> {dayjs(item.date).format('D MMM YYYY')}
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-                                                        }
-                                                        placement="top"
-                                                    >
-                                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, maxWidth: '100%', overflow: 'hidden' }}>
-                                                            <span style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap' }}>
-                                                                {dayjs(firstMilestone.date).format('D MMM YYYY')}
-                                                            </span>
-                                                            {extraCount > 0 && (
-                                                                <Tag style={{ margin: 0, fontSize: '11px', lineHeight: '16px', height: 18, padding: '0 5px' }}>
-                                                                    +{extraCount}
-                                                                </Tag>
-                                                            )}
-                                                        </span>
-                                                    </Tooltip>
-                                                );
+                                                const date = getMilestoneDateValue(milestone, kind);
+                                                return renderDateCell(date);
                                             };
 
                                             const projectDetailColumns = [
@@ -3609,50 +3607,76 @@ const Installation: React.FC = () => {
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (_: any, record: any) => renderDateCell(getSignatureDate(record))
                                                 },
-                                                {
-                                                    title: renderColumnTitle('Milestone Planned Start'),
-                                                    key: 'milestonePlannedStart',
-                                                    width: 170,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) =>
-                                                        getDateSortValue(getMilestoneDateItems(a, 'plannedStart')[0]?.date) -
-                                                        getDateSortValue(getMilestoneDateItems(b, 'plannedStart')[0]?.date),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (_: any, record: any) => renderMilestoneDateCell(record, 'plannedStart')
-                                                },
-                                                {
-                                                    title: renderColumnTitle('Milestone Actual Start'),
-                                                    key: 'milestoneActualStart',
-                                                    width: 160,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) =>
-                                                        getDateSortValue(getMilestoneDateItems(a, 'actualStart')[0]?.date) -
-                                                        getDateSortValue(getMilestoneDateItems(b, 'actualStart')[0]?.date),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (_: any, record: any) => renderMilestoneDateCell(record, 'actualStart')
-                                                },
-                                                {
-                                                    title: renderColumnTitle('Milestone Planned End'),
-                                                    key: 'milestonePlannedEnd',
-                                                    width: 160,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) =>
-                                                        getDateSortValue(getMilestoneDateItems(a, 'plannedEnd')[0]?.date) -
-                                                        getDateSortValue(getMilestoneDateItems(b, 'plannedEnd')[0]?.date),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (_: any, record: any) => renderMilestoneDateCell(record, 'plannedEnd')
-                                                },
-                                                {
-                                                    title: renderColumnTitle('Milestone Actual End'),
-                                                    key: 'milestoneActualEnd',
-                                                    width: 150,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) =>
-                                                        getDateSortValue(getMilestoneDateItems(a, 'actualEnd')[0]?.date) -
-                                                        getDateSortValue(getMilestoneDateItems(b, 'actualEnd')[0]?.date),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (_: any, record: any) => renderMilestoneDateCell(record, 'actualEnd')
-                                                }
+                                                ...promotedMilestoneFCColumns.flatMap(ms => [
+                                                    {
+                                                        title: renderColumnTitle(`${ms.label} Planned Start`),
+                                                        key: `ms:${ms.key}:ps`,
+                                                        width: 160,
+                                                        ellipsis: { showTitle: false },
+                                                        sorter: (a: any, b: any) =>
+                                                            getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'plannedStart')) -
+                                                            getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'plannedStart')),
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'plannedStart')
+                                                    },
+                                                    {
+                                                        title: renderColumnTitle(`${ms.label} Actual Start`),
+                                                        key: `ms:${ms.key}:as`,
+                                                        width: 160,
+                                                        ellipsis: { showTitle: false },
+                                                        sorter: (a: any, b: any) =>
+                                                            getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'actualStart')) -
+                                                            getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'actualStart')),
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'actualStart')
+                                                    },
+                                                    {
+                                                        title: renderColumnTitle(`${ms.label} Planned End`),
+                                                        key: `ms:${ms.key}:pe`,
+                                                        width: 160,
+                                                        ellipsis: { showTitle: false },
+                                                        sorter: (a: any, b: any) =>
+                                                            getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'plannedEnd')) -
+                                                            getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'plannedEnd')),
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'plannedEnd')
+                                                    },
+                                                    {
+                                                        title: renderColumnTitle(`${ms.label} Actual End`),
+                                                        key: `ms:${ms.key}:ae`,
+                                                        width: 160,
+                                                        ellipsis: { showTitle: false },
+                                                        sorter: (a: any, b: any) =>
+                                                            getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'actualEnd')) -
+                                                            getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'actualEnd')),
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'actualEnd')
+                                                    }
+                                                ])
                                             ];
 
                                             const allColumns = [
