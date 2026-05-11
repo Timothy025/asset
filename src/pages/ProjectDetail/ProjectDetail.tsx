@@ -3555,12 +3555,12 @@ const ProjectDetail: React.FC = () => {
                             {linkedMilestones.map((milestone, idx) => (
                               <React.Fragment key={idx}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, minWidth: 0 }}>
-                                  <div style={{ fontSize: '10px', fontWeight: 600, color: '#172b4d', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={`${milestone.phase}: ${milestone.milestoneName}`}>
-                                    {milestone.phase}: {milestone.milestoneName}
+                                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#172b4d', whiteSpace: 'normal', wordWrap: 'break-word', lineHeight: '1.2' }}>
+                                    {milestone.phase} Milestone: {milestone.milestoneName}
                                   </div>
-                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', fontSize: '9px', marginTop: '2px' }}>
-                                    <span style={{ color: '#8c8c8c' }}>P: <span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500 }}>{milestone.plannedDate ? dayjs(milestone.plannedDate).format('DD/MM/YY') : 'TBD'}</span></span>
-                                    <span style={{ color: '#8c8c8c' }}>A: <span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500 }}>{milestone.actualDate ? dayjs(milestone.actualDate).format('DD/MM/YY') : 'TBD'}</span></span>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '10px', marginTop: '4px' }}>
+                                    <span style={{ color: '#8c8c8c' }}>Plan: <span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500 }}>{milestone.plannedDate ? dayjs(milestone.plannedDate).format('D MMM YY') : 'TBD'}</span></span>
+                                    <span style={{ color: '#8c8c8c' }}>Act: <span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500 }}>{milestone.actualDate ? dayjs(milestone.actualDate).format('D MMM YY') : 'TBD'}</span></span>
                                   </div>
                                 </div>
                                 {idx < linkedMilestones.length - 1 && (
