@@ -3454,65 +3454,18 @@ const ProjectDetail: React.FC = () => {
                       }}
                       bodyStyle={{ padding: '10px 12px' }}
                     >
-                      <div style={{ marginBottom: '4px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
+                      <div style={{ marginBottom: '8px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
                         <Text style={{ fontSize: '13px', color: '#8c8c8c', fontWeight: 500 }}>
                           {kpi.name}
                         </Text>
-                        <Tooltip
-                          title={
-                            linkedMilestones.length > 0 ? (
-                              <div style={{ maxWidth: '320px' }}>
-                                <div style={{
-                                  color: '#666',
-                                  fontSize: '13px',
-                                  padding: '8px',
-                                  backgroundColor: '#f8f9fa',
-                                  borderRadius: '4px',
-                                  border: '1px solid #e9ecef'
-                                }}>
-                                  <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                                    Linked Milestones
-                                  </div>
-                                  {linkedMilestones.map((milestone, milestoneIndex) => (
-                                    <div
-                                      key={`${kpi.id}-milestone-${milestoneIndex}`}
-                                      style={{
-                                        marginBottom: milestoneIndex === linkedMilestones.length - 1 ? '0' : '4px',
-                                        padding: '6px',
-                                        backgroundColor: '#ffffff',
-                                        borderRadius: '3px',
-                                        border: '1px solid #e9ecef'
-                                      }}
-                                    >
-                                      <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
-                                        <div style={{ fontWeight: '500', color: '#172b4d', marginBottom: '2px', fontSize: '13px' }}>
-                                          {milestone.phase} Milestone: {milestone.milestoneName}
-                                        </div>
-                                        <div style={{ fontSize: '11px', color: '#6b778c', marginBottom: '4px' }}>Checklist: {milestone.checklistName}</div>
-                                        <div style={{ display: 'flex', gap: '10px', fontSize: '11px', color: '#8c8c8c' }}>
-                                          <div>
-                                            Planned: <span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500 }}>
-                                              {milestone.plannedDate ? dayjs(milestone.plannedDate).format('D MMM YYYY') : 'Not set'}
-                                            </span>
-                                          </div>
-                                          <div>
-                                            Actual: <span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500 }}>
-                                              {milestone.actualDate ? dayjs(milestone.actualDate).format('D MMM YYYY') : 'TBD'}
-                                            </span>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            ) : 'No linked milestones'
-                          }
-                          placement="topRight"
-                          overlayStyle={{ maxWidth: '320px' }}
-                        >
-                          <FontAwesomeIcon icon={faInfoCircle} style={{ color: '#666666', cursor: 'pointer', fontSize: '16px' }} />
-                        </Tooltip>
+                        {!isNotStarted && (
+                          <Tag
+                            color={isDelayed ? 'red' : isCompleted ? 'blue' : 'green'}
+                            style={{ fontSize: '11px', padding: '2px 8px', margin: 0 }}
+                          >
+                            {isDelayed ? 'Delayed' : isCompleted ? 'Completed' : 'In Progress'}
+                          </Tag>
+                        )}
                       </div>
                       {!isNotStarted && actualDays !== null && (
                         <div style={{ marginBottom: '4px', width: '100%' }}>
@@ -3582,8 +3535,8 @@ const ProjectDetail: React.FC = () => {
                           </div>
                         </div>
                       )}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '8px', flexWrap: 'nowrap', marginTop: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexShrink: 0 }}>
                           {actualDays !== null ? (
                             <>
                               <Text style={{ fontSize: '20px', fontWeight: 600, color: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff' }}>
@@ -3595,13 +3548,24 @@ const ProjectDetail: React.FC = () => {
                             <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>Not started</Text>
                           )}
                         </div>
-                        {!isNotStarted && (
-                          <Tag
-                            color={isDelayed ? 'red' : isCompleted ? 'blue' : 'green'}
-                            style={{ fontSize: '11px', padding: '2px 8px' }}
-                          >
-                            {isDelayed ? 'Delayed' : isCompleted ? 'Completed' : 'In Progress'}
-                          </Tag>
+                        {linkedMilestones.length > 0 && (
+                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', maxWidth: '60%', overflow: 'hidden' }}>
+                            {linkedMilestones.map((milestone, idx) => (
+                              <div key={idx} style={{ fontSize: '10px', color: '#8c8c8c', textAlign: 'right', lineHeight: '1.2', width: '100%' }}>
+                                <div style={{ fontWeight: 500, color: '#595959', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {milestone.phase}: {milestone.milestoneName}
+                                </div>
+                                <div>
+                                  {milestone.actualDate 
+                                    ? <span style={{ color: '#1890ff', fontWeight: 500 }}>{dayjs(milestone.actualDate).format('D MMM YYYY')}</span> 
+                                    : milestone.plannedDate 
+                                      ? <span><span style={{ color: '#172b4d', fontWeight: 500 }}>{dayjs(milestone.plannedDate).format('D MMM YYYY')}</span> (Plan)</span> 
+                                      : 'TBD'
+                                  }
+                                </div>
+                              </div>
+                            ))}
+                          </div>
                         )}
                       </div>
                     </Card>
