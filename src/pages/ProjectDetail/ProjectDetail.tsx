@@ -3559,8 +3559,8 @@ const ProjectDetail: React.FC = () => {
                                     {milestone.phase} Milestone: {milestone.milestoneName}
                                   </div>
                                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '10px', marginTop: '4px' }}>
-                                    <span style={{ color: '#8c8c8c' }}>Plan: <span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500 }}>{milestone.plannedDate ? dayjs(milestone.plannedDate).format('D MMM YY') : 'TBD'}</span></span>
-                                    <span style={{ color: '#8c8c8c' }}>Act: <span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500 }}>{milestone.actualDate ? dayjs(milestone.actualDate).format('D MMM YY') : 'TBD'}</span></span>
+                                    <span style={{ color: '#8c8c8c' }}>Planned Date: <span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500 }}>{milestone.plannedDate ? dayjs(milestone.plannedDate).format('D MMM YY') : 'TBD'}</span></span>
+                                    <span style={{ color: '#8c8c8c' }}>Actual Date: <span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500 }}>{milestone.actualDate ? dayjs(milestone.actualDate).format('D MMM YY') : 'TBD'}</span></span>
                                   </div>
                                 </div>
                                 {idx < linkedMilestones.length - 1 && (
