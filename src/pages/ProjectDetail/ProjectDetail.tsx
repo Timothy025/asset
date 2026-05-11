@@ -3549,28 +3549,21 @@ const ProjectDetail: React.FC = () => {
                             <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>Not started</Text>
                           )}
                         </div>
-                      </div>
-                      
-                      {linkedMilestones.length > 0 && (
-                        <div style={{ display: 'flex', flexDirection: 'row', gap: '8px', marginTop: '12px', paddingTop: '10px', borderTop: '1px solid #f0f0f0' }}>
-                          {linkedMilestones.map((milestone, idx) => (
-                            <React.Fragment key={idx}>
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, minWidth: 0 }}>
-                                <div style={{ fontSize: '10px', fontWeight: 600, color: '#595959', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={`${milestone.phase}: ${milestone.milestoneName}`}>
-                                  {milestone.phase}: {milestone.milestoneName}
-                                </div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9px', marginTop: '2px' }}>
-                                  <span style={{ color: '#8c8c8c' }}>Plan: <span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500 }}>{milestone.plannedDate ? dayjs(milestone.plannedDate).format('DD/MM/YY') : 'TBD'}</span></span>
-                                  <span style={{ color: '#8c8c8c' }}>Act: <span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500 }}>{milestone.actualDate ? dayjs(milestone.actualDate).format('DD/MM/YY') : 'TBD'}</span></span>
-                                </div>
+                        
+                        {linkedMilestones.length > 0 && (
+                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px', flex: 1, minWidth: 0 }}>
+                            {linkedMilestones.map((milestone, idx) => (
+                              <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '9px', color: '#8c8c8c', whiteSpace: 'nowrap', width: '100%', justifyContent: 'flex-end' }}>
+                                <span style={{ fontWeight: 600, color: '#595959', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '80px' }} title={milestone.milestoneName}>
+                                  {milestone.phase}:
+                                </span>
+                                <span>P:<span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500, marginLeft: '1px' }}>{milestone.plannedDate ? dayjs(milestone.plannedDate).format('DD/MM/YY') : '-'}</span></span>
+                                <span>A:<span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500, marginLeft: '1px' }}>{milestone.actualDate ? dayjs(milestone.actualDate).format('DD/MM/YY') : '-'}</span></span>
                               </div>
-                              {idx < linkedMilestones.length - 1 && (
-                                <div style={{ width: '1px', background: '#e8e8e8', alignSelf: 'stretch' }} />
-                              )}
-                            </React.Fragment>
-                          ))}
-                        </div>
-                      )}
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </Card>
                   </Col>
                 );
