@@ -3080,8 +3080,10 @@ const ProjectDetail: React.FC = () => {
                 phase: 'Start' | 'End';
                 milestoneName: string;
                 checklistName: string;
-                plannedDate?: string;
-                actualDate?: string;
+                plannedStart?: string;
+                actualStart?: string;
+                plannedEnd?: string;
+                actualEnd?: string;
               };
 
 
@@ -3168,40 +3170,59 @@ const ProjectDetail: React.FC = () => {
                 const endMilestoneName = kpi.endMilestoneName || fallback?.endMilestoneName || 'End milestone';
                 
                 const findMilestoneDates = (name: string) => {
-                  let plannedDate;
-                  let actualDate;
+                  let ps, as, pe, ae;
                   
                   if (name === 'Project Start' || name === 'Project start') {
-                    plannedDate = project.startDate;
-                    actualDate = project.startDate;
+                    ps = project.startDate;
+                    as = project.startDate;
+                    pe = project.startDate;
+                    ae = project.startDate;
                   }
 
                   const m = (project.milestoneHistory || []).find(mh => (mh.name || mh.condition) === name);
                   if (m) {
-                    plannedDate = m.plannedStart || m.plannedStartDate || m.calculatedDate || m.date || plannedDate;
-                    actualDate = m.actualEnd || m.actualEndDate || m.actualStart || m.actualStartDate || m.date || actualDate;
+                    ps = m.plannedStart || m.plannedStartDate || m.calculatedDate || m.date;
+                    as = m.actualStart || m.actualStartDate || m.date;
+                    pe = m.plannedEnd || m.plannedEndDate || m.date;
+                    ae = m.actualEnd || m.actualEndDate || m.date;
                   }
                   
-                  return { plannedDate, actualDate };
+                  return { 
+                    plannedStart: ps, 
+                    actualStart: as, 
+                    plannedEnd: pe, 
+                    actualEnd: ae 
+                  };
                 };
 
                 const startDates = findMilestoneDates(startMilestoneName);
                 const endDates = findMilestoneDates(endMilestoneName);
+
+                const getFinalDates = (dates: any, isStartPhase: boolean) => {
+                  const fallback = isStartPhase ? project.startDate : project.endDate;
+                  return {
+                    plannedStart: dates.plannedStart || fallback,
+                    actualStart: dates.actualStart || fallback,
+                    plannedEnd: dates.plannedEnd || fallback,
+                    actualEnd: dates.actualEnd || fallback
+                  };
+                };
+
+                const finalStart = getFinalDates(startDates, true);
+                const finalEnd = getFinalDates(endDates, false);
 
                 return [
                   {
                     phase: 'Start',
                     milestoneName: startMilestoneName,
                     checklistName: kpi.startChecklistName || 'Not linked',
-                    plannedDate: startDates.plannedDate || project.startDate,
-                    actualDate: startDates.actualDate || project.startDate
+                    ...finalStart
                   },
                   {
                     phase: 'End',
                     milestoneName: endMilestoneName,
                     checklistName: kpi.endChecklistName || 'Not linked',
-                    plannedDate: endDates.plannedDate || project.endDate,
-                    actualDate: endDates.actualDate || project.endDate
+                    ...finalEnd
                   }
                 ];
               };
@@ -3555,9 +3576,15 @@ const ProjectDetail: React.FC = () => {
                                 <div style={{ fontSize: '11px', fontWeight: 600, color: '#172b4d', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={`${milestone.phase} Milestone: ${milestone.milestoneName}`}>
                                   {milestone.phase} Milestone: {milestone.milestoneName}
                                 </div>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '10px', marginTop: '4px' }}>
-                                  <span style={{ color: '#8c8c8c' }}>Planned Start: <span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500 }}>{milestone.plannedDate ? dayjs(milestone.plannedDate).format('D MMM YY') : '-'}</span></span>
-                                  <span style={{ color: '#8c8c8c' }}>Actual End: <span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500 }}>{milestone.actualDate ? dayjs(milestone.actualDate).format('D MMM YY') : '-'}</span></span>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 8px', fontSize: '9px', marginTop: '4px' }}>
+                                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                    <span style={{ color: '#8c8c8c' }}>P. Start: <span style={{ color: '#172b4d', fontWeight: 500 }}>{milestone.plannedStart ? dayjs(milestone.plannedStart).format('D MMM YY') : '-'}</span></span>
+                                    <span style={{ color: '#8c8c8c' }}>A. Start: <span style={{ color: '#1890ff', fontWeight: 500 }}>{milestone.actualStart ? dayjs(milestone.actualStart).format('D MMM YY') : '-'}</span></span>
+                                  </div>
+                                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                    <span style={{ color: '#8c8c8c' }}>P. End: <span style={{ color: '#172b4d', fontWeight: 500 }}>{milestone.plannedEnd ? dayjs(milestone.plannedEnd).format('D MMM YY') : '-'}</span></span>
+                                    <span style={{ color: '#8c8c8c' }}>A. End: <span style={{ color: '#1890ff', fontWeight: 500 }}>{milestone.actualEnd ? dayjs(milestone.actualEnd).format('D MMM YY') : '-'}</span></span>
+                                  </div>
                                 </div>
                               </div>
                               {idx < linkedMilestones.length - 1 && (
