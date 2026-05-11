@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import ReactECharts from 'echarts-for-react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   Tabs,
@@ -147,6 +148,41 @@ const SortableRow: React.FC<SortableRowProps> = ({ children, id }) => {
   );
 };
 
+const KPI_MILESTONE_FALLBACKS: Record<string, { startMilestoneName: string; endMilestoneName: string }> = {
+  kpi_time_to_ground: {
+    startMilestoneName: 'Project Start',
+    endMilestoneName: 'Permits approved'
+  },
+  kpi_time_to_market: {
+    startMilestoneName: 'Project Start',
+    endMilestoneName: 'Go-live'
+  },
+  kpi_awaiting_connection: {
+    startMilestoneName: 'Installation completed',
+    endMilestoneName: 'Go-live'
+  },
+  kpi_permitting_duration: {
+    startMilestoneName: 'Permitting start',
+    endMilestoneName: 'Permitting complete'
+  },
+  kpi_installation_time: {
+    startMilestoneName: 'Installation start',
+    endMilestoneName: 'Installation complete'
+  },
+  kpi_commissioning_time: {
+    startMilestoneName: 'Commissioning start',
+    endMilestoneName: 'Commissioning complete'
+  },
+  kpi_design_completion: {
+    startMilestoneName: 'Design start',
+    endMilestoneName: 'Design complete'
+  },
+  kpi_procurement_time: {
+    startMilestoneName: 'Quotation start',
+    endMilestoneName: 'Quotation complete'
+  }
+};
+
 export interface Task {
   id: string;
   title: string;
@@ -293,6 +329,11 @@ export interface ProjectDetailData {
   status: 'active' | 'completed' | 'on-hold' | 'cancelled';
   startDate: string;
   endDate: string;
+  plannedStart?: string;
+  plannedEnd?: string;
+  actualStart?: string;
+  actualEnd?: string;
+  signatureDate?: string;
   progress: number;
   manager: string;
   team: string[];
@@ -324,6 +365,14 @@ export interface ProjectDetailData {
       changedBy: string;
     }>;
     status?: 'completed' | 'delayed';
+    plannedStart?: string;
+    plannedEnd?: string;
+    actualStart?: string;
+    actualEnd?: string;
+    plannedStartDate?: string;
+    plannedEndDate?: string;
+    actualStartDate?: string;
+    actualEndDate?: string;
     dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date';
     startDateSource?: 'actual' | 'planned';
     offsetDirection?: 'after' | 'before';
@@ -399,114 +448,237 @@ type MilestoneFCEntry = NonNullable<ProjectDetailData['milestoneHistory']>[numbe
   templateMilestoneDescription?: string;
 };
 
-// Project Progress Bar Component
-const ProjectProgressBar: React.FC<{ project: ProjectDetailData }> = ({ project }) => {
-  const startDate = dayjs(project.startDate);
-  const endDate = dayjs(project.fcDate);
-  const totalDays = endDate.diff(startDate, 'day');
-  const milestones = project.milestoneHistory || [];
-  
-  if (totalDays <= 0) return null;
+
+// Project timeline bar rendered with ECharts. It shows planned baseline, actual activity, holds/delays, and milestone dates.
+const ProjectGanttBar: React.FC<{ project: ProjectDetailData }> = ({ project }) => {
+  const plannedStart = project.plannedStart || project.startDate;
+  const plannedEnd = project.plannedEnd || project.endDate || project.fcDate;
+  const actualStart = project.actualStart || project.liveFromDate || project.startDate;
+  const actualEnd = project.actualEnd || (project.status === 'completed' ? project.endDate : dayjs().format('YYYY-MM-DD'));
+
+  const toDay = (value?: string | null) => {
+    if (!value) return null;
+    const parsed = dayjs(value, ['YYYY-MM-DD', 'DD/MM/YYYY', 'D MMM YYYY'], true);
+    const fallback = dayjs(value);
+    const date = parsed.isValid() ? parsed : fallback;
+    return date.isValid() ? date.startOf('day') : null;
+  };
+
+  const plannedStartDate = toDay(plannedStart) || dayjs().startOf('day');
+  const plannedEndDate = toDay(plannedEnd) || plannedStartDate.add(90, 'day');
+  const actualStartDate = toDay(actualStart) || plannedStartDate;
+  const rawActualEndDate = toDay(actualEnd) || dayjs().startOf('day');
+  const actualEndDate = rawActualEndDate.isBefore(actualStartDate) ? actualStartDate.add(1, 'day') : rawActualEndDate;
+
+  const milestoneMarkers = (project.milestoneHistory || [])
+    .map((milestone, index) => {
+      const plannedStart = toDay(milestone.plannedStart || milestone.plannedStartDate || milestone.calculatedDate || milestone.date);
+      const plannedEnd = toDay(milestone.plannedEnd || milestone.plannedEndDate) || plannedStart;
+      const actualStart = toDay(milestone.actualStart || milestone.actualStartDate || milestone.date);
+      const actualEnd = toDay(milestone.actualEnd || milestone.actualEndDate) || actualStart;
+      
+      const pinDate = actualEnd || plannedEnd;
+
+      // Determine Status
+      let status = 'Not started';
+      if (milestone.actualEnd || milestone.actualEndDate) {
+        status = 'Completed';
+      } else if (milestone.actualStart || milestone.actualStartDate) {
+        status = 'In-Progress';
+      } else if (actualEnd) { // fallback if only 'date' is present but we consider it actual
+        status = 'Completed';
+      } else if (plannedEnd && plannedEnd.isBefore(dayjs(), 'day')) {
+        status = 'Delayed';
+      } else if (plannedStart) {
+        status = 'In-Progress';
+      }
+
+      // Find Linked KPI
+      const milestoneName = milestone.name || milestone.condition;
+      const linkedKPI = Object.entries(KPI_MILESTONE_FALLBACKS).find(([_, config]) => 
+        config.startMilestoneName === milestoneName || config.endMilestoneName === milestoneName
+      )?.[0];
+      
+      const kpiLabel = linkedKPI ? linkedKPI.replace('kpi_', '').replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'General Milestone';
+
+      return { 
+        index: index + 1, 
+        milestone, 
+        plannedStart,
+        plannedEnd,
+        actualStart,
+        actualEnd,
+        pinDate,
+        status,
+        kpiLabel,
+        checklist: milestone.condition || 'No checklist linked'
+      };
+    })
+    .filter(marker => marker.pinDate);
+
+  const timelineDates = [plannedStartDate, plannedEndDate, actualStartDate, actualEndDate, 
+    ...milestoneMarkers.map(m => m.pinDate).filter((date): date is dayjs.Dayjs => Boolean(date))
+  ];
+  const dataMin = dayjs(Math.min(...timelineDates.map(date => date.valueOf())));
+  const dataMax = dayjs(Math.max(...timelineDates.map(date => date.valueOf())));
+  const center = dataMin.add(dataMax.diff(dataMin, 'day') / 2, 'day');
+  const minWindow = 96;
+  const currentDiff = dataMax.diff(dataMin, 'day');
+  const axisStart = currentDiff < minWindow ? center.subtract(minWindow/2, 'day') : dataMin.subtract(5, 'day');
+  const axisEnd = currentDiff < minWindow ? center.add(minWindow/2, 'day') : dataMax.add(5, 'day');
+
+  const getProjectColor = () => {
+    if (project.status === 'completed') return '#1890ff';
+    if (actualEndDate.isAfter(plannedEndDate)) return '#ff4d4f';
+    return '#52c41a';
+  };
+
+  const holdPeriods = (project.holdHistory || [])
+    .map(hold => {
+      const start = toDay(hold.startDate);
+      const end = toDay(hold.endDate) || dayjs().startOf('day');
+      if (!start || !end || end.isBefore(start)) return null;
+      return { start, end };
+    })
+    .filter(Boolean) as Array<{ start: dayjs.Dayjs; end: dayjs.Dayjs }>;
+
+  const activeSegments: Array<{ start: dayjs.Dayjs; end: dayjs.Dayjs }> = [];
+  let currentPos = actualStartDate;
+  const sortedHolds = [...holdPeriods].sort((a, b) => a.start.diff(b.start));
+
+  sortedHolds.forEach(hold => {
+    if (hold.start.isAfter(currentPos)) {
+      activeSegments.push({ start: currentPos, end: hold.start });
+    }
+    currentPos = hold.end.isAfter(currentPos) ? hold.end : currentPos;
+  });
+  if (actualEndDate.isAfter(currentPos)) {
+    activeSegments.push({ start: currentPos, end: actualEndDate });
+  }
+
+  const segmentData = [
+    { 
+      name: 'Overall Planned Schedule', 
+      value: [plannedStartDate.valueOf(), plannedEndDate.valueOf(), 0, 'bg'], 
+      itemStyle: { color: '#e8e8e8' },
+      dates: { start: plannedStartDate.format(DATE_DISPLAY_FORMAT), end: plannedEndDate.format(DATE_DISPLAY_FORMAT) }
+    },
+    ...activeSegments.map(seg => ({ 
+      name: 'Actual Progress', 
+      value: [seg.start.valueOf(), seg.end.valueOf(), 0, 'active'], 
+      itemStyle: { color: getProjectColor() },
+      dates: { start: seg.start.format(DATE_DISPLAY_FORMAT), end: seg.end.format(DATE_DISPLAY_FORMAT) }
+    })),
+    ...holdPeriods.map(hold => ({ 
+      name: 'Project On Hold', 
+      value: [hold.start.valueOf(), hold.end.valueOf(), 0, 'hold'], 
+      itemStyle: { color: '#ff7875' },
+      dates: { start: hold.start.format(DATE_DISPLAY_FORMAT), end: hold.end.format(DATE_DISPLAY_FORMAT) }
+    }))
+  ];
+
+  const milestoneData = milestoneMarkers.map(m => ({
+    name: m.milestone.name || m.milestone.condition,
+    value: [m.pinDate!.valueOf(), 0],
+    markerIndex: m.index,
+    plannedStartLabel: m.plannedStart ? m.plannedStart.format(DATE_DISPLAY_FORMAT) : 'N/A',
+    plannedEndLabel: m.plannedEnd ? m.plannedEnd.format(DATE_DISPLAY_FORMAT) : 'N/A',
+    actualStartLabel: m.actualStart ? m.actualStart.format(DATE_DISPLAY_FORMAT) : 'Pending',
+    actualEndLabel: m.actualEnd ? m.actualEnd.format(DATE_DISPLAY_FORMAT) : 'Pending',
+    condition: m.checklist,
+    status: m.status,
+    kpi: m.kpiLabel
+  }));
+
+  const option = {
+    animation: false,
+    tooltip: { 
+      trigger: 'item', 
+      confine: true,
+      formatter: (params: any) => {
+        // Detect Milestone series (scatter)
+        if (params.data && params.data.markerIndex) {
+          const d = params.data;
+          const statusColor = d.status === 'Completed' ? '#1890ff' : d.status === 'Delayed' ? '#ff4d4f' : '#52c41a';
+          
+          return `<div style="font-weight:600;margin-bottom:4px;color:#172b4d;padding-bottom:4px;border-bottom:1px solid #ebecf0">Milestone ${d.markerIndex}: ${params.name}</div>
+                  <div style="margin-bottom:4px">
+                    <div style="font-size:11px;color:#8c8c8c;margin-bottom:2px">Planned: <span style="font-weight:500;color:#172b4d">${d.plannedStartLabel}</span> to <span style="font-weight:500;color:#172b4d">${d.plannedEndLabel}</span></div>
+                    <div style="font-size:11px;color:#8c8c8c">Actual: <span style="font-weight:500;color:#1890ff">${d.actualStartLabel}</span> to <span style="font-weight:500;color:#1890ff">${d.actualEndLabel}</span></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px dashed #ebecf0">
+                    <div style="font-size:11px;color:#8c8c8c">KPI: <span style="color:#172b4d">${d.kpi}</span></div>
+                    <div style="font-size:11px;font-weight:600;color:${statusColor}">${d.status}</div>
+                  </div>`;
+        }
+        // Timeline segments (custom series) - Unified Project Level Popper
+        if (params.data && params.data.dates) {
+          return `<div style="font-weight:600;margin-bottom:4px;color:#172b4d;padding-bottom:4px;border-bottom:1px solid #ebecf0">Project Timeline Summary</div>
+                  <div style="margin-bottom:4px">
+                    <div style="font-size:11px;color:#8c8c8c;margin-bottom:2px">Planned: <span style="font-weight:500;color:#172b4d">${plannedStartDate.format(DATE_DISPLAY_FORMAT)}</span> to <span style="font-weight:500;color:#172b4d">${plannedEndDate.format(DATE_DISPLAY_FORMAT)}</span></div>
+                    <div style="font-size:11px;color:#8c8c8c">Actual: <span style="font-weight:500;color:#1890ff">${actualStartDate.format(DATE_DISPLAY_FORMAT)}</span> to <span style="font-weight:500;color:#1890ff">${actualEndDate.format(DATE_DISPLAY_FORMAT)}</span></div>
+                  </div>
+                  ${params.name === 'Project On Hold' ? `<div style="margin-top:4px;padding:2px 6px;background:#fff1f0;border-radius:3px;color:#cf1322;font-size:10px;font-weight:500;text-align:center">Hovering On-Hold segment</div>` : ''}`;
+        }
+        return params.name;
+      }
+    },
+    legend: {
+      show: true, top: 0, right: 20, itemWidth: 12, itemHeight: 12, textStyle: { color: '#8c8c8c', fontSize: 11 },
+      data: [
+        { name: 'Planned', icon: 'roundRect', itemStyle: { color: '#e8e8e8' } },
+        { name: 'Actual', icon: 'roundRect', itemStyle: { color: '#52c41a' } },
+        { name: 'On Hold', icon: 'roundRect', itemStyle: { color: '#ff7875' } }
+      ]
+    },
+    grid: { top: 35, right: 20, bottom: 25, left: 20, containLabel: false },
+    xAxis: {
+      type: 'time', min: axisStart.valueOf(), max: axisEnd.valueOf(),
+      axisLine: { lineStyle: { color: '#d9d9d9' } },
+      axisTick: { show: false }, splitLine: { show: false },
+      axisLabel: { color: '#8c8c8c', fontSize: 10, formatter: (v: number) => dayjs(v).format('D MMM') }
+    },
+    yAxis: { type: 'category', data: ['Timeline'], show: false },
+    series: [
+      {
+        name: 'Timeline', type: 'custom',
+        renderItem: (_params: any, api: any) => {
+          const y = api.value(2);
+          const start = api.coord([api.value(0), y]);
+          const end = api.coord([api.value(1), y]);
+          const type = api.value(3);
+          const bgHeight = 22;
+          const barHeight = 8;
+          if (type === 'bg') {
+            return {
+              type: 'rect',
+              shape: { x: start[0], y: start[1] - bgHeight / 2, width: Math.max(end[0] - start[0], 2), height: bgHeight, r: 4 },
+              style: api.style()
+            };
+          }
+          return {
+            type: 'rect',
+            shape: { x: start[0], y: start[1] - barHeight / 2, width: Math.max(end[0] - start[0], 2), height: barHeight, r: 2 },
+            style: api.style()
+          };
+        },
+        encode: { x: [0, 1], y: 2 }, data: segmentData, z: 2
+      },
+      { name: 'Milestones', type: 'scatter', symbol: 'circle', symbolSize: 18, data: milestoneData, itemStyle: { color: '#ff4d4f', borderColor: '#fff', borderWidth: 2, shadowBlur: 4, shadowColor: 'rgba(0,0,0,0.2)' }, label: { show: true, formatter: (p: any) => p.data.markerIndex, color: '#fff', fontSize: 10, fontWeight: 700 }, z: 12 }
+    ]
+  };
 
   return (
-    <div style={{ padding: '12px 0', width: '100%', marginBottom: '0' }}>
-       <div style={{ 
-         height: '14px', 
-         background: '#e8e8e8', 
-         borderRadius: '2px', 
-         position: 'relative',
-         overflow: 'visible',
-         margin: '0 15px'
-       }}>
-         {/* Progress fill */}
-         <div style={{
-           height: '100%',
-           width: `${project.progress}%`,
-           background: project.status === 'completed' 
-             ? 'linear-gradient(90deg, #52c41a 0%, #73d13d 100%)' 
-             : 'linear-gradient(90deg, #1890ff 0%, #69c0ff 100%)',
-           borderRadius: '2px',
-           transition: 'width 0.8s cubic-bezier(0.4, 0, 0.2, 1)',
-           boxShadow: project.status === 'completed'
-             ? '0 0 10px rgba(82, 196, 26, 0.2)'
-             : '0 0 10px rgba(24, 144, 255, 0.2)'
-         }} />
-         
-         {/* Start Marker Point */}
-         <div style={{ position: 'absolute', left: 0, top: '50%', transform: 'translate(-50%, -50%)', zIndex: 11 }}>
-            <Tooltip title={
-              <div style={{ padding: '4px' }}>
-                <div style={{ fontWeight: 600 }}>Project Start</div>
-                <div style={{ fontSize: '11px' }}>{startDate.format('D MMM YYYY')}</div>
-              </div>
-            }>
-              <div style={{ 
-                width: '12px', 
-                height: '12px', 
-                backgroundColor: '#faad14', 
-                border: '1.5px solid #fff', 
-                transform: 'rotate(45deg)',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-                cursor: 'pointer'
-              }} />
-            </Tooltip>
-         </div>
-
-         {/* End Marker Point */}
-         <div style={{ position: 'absolute', right: 0, top: '50%', transform: 'translate(50%, -50%)', zIndex: 11 }}>
-            <Tooltip title={
-              <div style={{ padding: '4px' }}>
-                <div style={{ fontWeight: 600 }}>Planned Completion</div>
-                <div style={{ fontSize: '11px' }}>{endDate.format('D MMM YYYY')}</div>
-              </div>
-            }>
-              <div style={{ 
-                width: '12px', 
-                height: '12px', 
-                backgroundColor: '#faad14', 
-                border: '1.5px solid #fff', 
-                transform: 'rotate(45deg)',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-                cursor: 'pointer'
-              }} />
-            </Tooltip>
-         </div>
-
-         {/* Milestones */}
-         {milestones.map((m, idx) => {
-           const mDate = dayjs(m.date);
-           const position = (mDate.diff(startDate, 'day') / totalDays) * 100;
-           if (position < 0 || position > 100) return null;
-
-           const purpleColor = '#722ed1';
-
-           return (
-             <div key={m.id || idx} style={{ position: 'absolute', left: `${position}%`, top: '50%', transform: 'translate(-50%, -50%)', zIndex: 10 }}>
-               <Tooltip title={
-                 <div style={{ padding: '4px' }}>
-                   <div style={{ fontWeight: 600, color: '#fff' }}>{m.name}</div>
-                   <div style={{ fontSize: '11px' }}>{mDate.format('D MMM YYYY')}</div>
-                   {m.condition && <div style={{ fontSize: '10px', opacity: 0.9, marginTop: '4px', borderTop: '1px solid rgba(255,255,255,0.2)', paddingTop: '4px' }}>{m.condition}</div>}
-                 </div>
-               }>
-                 <FontAwesomeIcon 
-                    icon={faFlag} 
-                    style={{ 
-                      color: purpleColor, 
-                      fontSize: '16px', 
-                      cursor: 'pointer',
-                      filter: 'drop-shadow(1px 1px 0 #fff) drop-shadow(-1px -1px 0 #fff) drop-shadow(1px -1px 0 #fff) drop-shadow(-1px 1px 0 #fff)',
-                      marginTop: '-3px'
-                    }} 
-                  />
-               </Tooltip>
-             </div>
-           );
-         })}
-       </div>
+    <div style={{ width: '100%', height: 100, backgroundColor: '#fff', borderRadius: 8, marginBottom: 8, padding: '4px 0' }}>
+      <ReactECharts option={option} style={{ height: '100%', width: '100%' }} />
     </div>
   );
 };
+
+const ProjectProgressBar = ProjectGanttBar;
+
+
+
 
 const ProjectDetail: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -544,6 +716,11 @@ const ProjectDetail: React.FC = () => {
         status: prototypeProject.lifecycleStatus === 'completed' ? 'completed' : 'active',
         startDate: prototypeProject.plannedStart || '2024-01-15',
         endDate: prototypeProject.plannedEnd || '2024-12-31',
+        plannedStart: prototypeProject.plannedStart,
+        plannedEnd: prototypeProject.plannedEnd,
+        actualStart: prototypeProject.actualStart,
+        actualEnd: prototypeProject.actualEnd,
+        signatureDate: prototypeProject.signatureDate,
         progress: prototypeProject.progress || 0,
         manager: prototypeProject.assignees?.[0] || 'Sarah Johnson',
         team: prototypeProject.assignees || [],
@@ -2656,7 +2833,7 @@ const ProjectDetail: React.FC = () => {
             <Col flex="1" style={{ display: 'flex', justifyContent: 'center' }}>
               <div style={{ width: '100%', maxWidth: '400px' }}>
                 <CommonSearchInput
-                  placeholder={t('Search for projects, chargers, assignees etc.')}
+                  placeholder={t('Search for checklists')}
                   value={filters.keyword}
                   onChange={(val) => setFilters(prev => ({ ...prev, keyword: val }))}
                 />
@@ -2879,8 +3056,6 @@ const ProjectDetail: React.FC = () => {
         </Space>
       </div>
       
-      {/* Project Overall Progress Bar */}
-      <ProjectProgressBar project={project} />
 
       {/* KPI Metrics and Timeline Section */}
       <Row gutter={[16, 16]}>
@@ -2905,42 +3080,10 @@ const ProjectDetail: React.FC = () => {
                 phase: 'Start' | 'End';
                 milestoneName: string;
                 checklistName: string;
+                plannedDate?: string;
+                actualDate?: string;
               };
 
-              const KPI_MILESTONE_FALLBACKS: Record<string, { startMilestoneName: string; endMilestoneName: string }> = {
-                kpi_time_to_ground: {
-                  startMilestoneName: 'Project Start',
-                  endMilestoneName: 'Permits approved'
-                },
-                kpi_time_to_market: {
-                  startMilestoneName: 'Project Start',
-                  endMilestoneName: 'Go-live'
-                },
-                kpi_awaiting_connection: {
-                  startMilestoneName: 'Installation completed',
-                  endMilestoneName: 'Go-live'
-                },
-                kpi_permitting_duration: {
-                  startMilestoneName: 'Permitting start',
-                  endMilestoneName: 'Permitting complete'
-                },
-                kpi_installation_time: {
-                  startMilestoneName: 'Installation start',
-                  endMilestoneName: 'Installation complete'
-                },
-                kpi_commissioning_time: {
-                  startMilestoneName: 'Commissioning start',
-                  endMilestoneName: 'Commissioning complete'
-                },
-                kpi_design_completion: {
-                  startMilestoneName: 'Design start',
-                  endMilestoneName: 'Design complete'
-                },
-                kpi_procurement_time: {
-                  startMilestoneName: 'Quotation start',
-                  endMilestoneName: 'Quotation complete'
-                }
-              };
 
               // Get KPI targets from master data (localStorage) or use defaults
               const getKpiTargets = (): KPITargetCard[] => {
@@ -3023,16 +3166,31 @@ const ProjectDetail: React.FC = () => {
                 const fallback = KPI_MILESTONE_FALLBACKS[kpi.id];
                 const startMilestoneName = kpi.startMilestoneName || fallback?.startMilestoneName || 'Start milestone';
                 const endMilestoneName = kpi.endMilestoneName || fallback?.endMilestoneName || 'End milestone';
+                
+                const findMilestoneDates = (name: string) => {
+                  const m = (project.milestoneHistory || []).find(mh => (mh.name || mh.condition) === name);
+                  if (!m) return {};
+                  return {
+                    plannedDate: m.plannedStart || m.plannedStartDate || m.calculatedDate || m.date,
+                    actualDate: m.actualStart || m.actualStartDate || m.date
+                  };
+                };
+
+                const startDates = findMilestoneDates(startMilestoneName);
+                const endDates = findMilestoneDates(endMilestoneName);
+
                 return [
                   {
                     phase: 'Start',
                     milestoneName: startMilestoneName,
-                    checklistName: kpi.startChecklistName || 'Not linked'
+                    checklistName: kpi.startChecklistName || 'Not linked',
+                    ...startDates
                   },
                   {
                     phase: 'End',
                     milestoneName: endMilestoneName,
-                    checklistName: kpi.endChecklistName || 'Not linked'
+                    checklistName: kpi.endChecklistName || 'Not linked',
+                    ...endDates
                   }
                 ];
               };
@@ -3318,8 +3476,18 @@ const ProjectDetail: React.FC = () => {
                                       }}
                                     >
                                       <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
-                                        <div><strong>{milestone.phase} Milestone:</strong> {milestone.milestoneName}</div>
-                                        <div><strong>Checklist:</strong> {milestone.checklistName}</div>
+                                        <div style={{ fontWeight: '500', color: '#172b4d', marginBottom: '2px', fontSize: '13px' }}>
+                                          {milestone.phase} Milestone: {milestone.milestoneName}
+                                        </div>
+                                        <div style={{ fontSize: '11px', color: '#6b778c', marginBottom: '4px' }}>Checklist: {milestone.checklistName}</div>
+                                        <div style={{ display: 'flex', gap: '10px', fontSize: '11px', color: '#8c8c8c' }}>
+                                          {milestone.plannedDate && (
+                                            <div>Planned: <span style={{ color: '#172b4d', fontWeight: 500 }}>{dayjs(milestone.plannedDate).format('D MMM YYYY')}</span></div>
+                                          )}
+                                          {milestone.actualDate && (
+                                            <div>Actual: <span style={{ color: '#1890ff', fontWeight: 500 }}>{dayjs(milestone.actualDate).format('D MMM YYYY')}</span></div>
+                                          )}
+                                        </div>
                                       </div>
                                     </div>
                                   ))}
@@ -3334,7 +3502,7 @@ const ProjectDetail: React.FC = () => {
                         </Tooltip>
                       </div>
                       {!isNotStarted && actualDays !== null && (
-                        <div style={{ marginBottom: '8px', width: '100%' }}>
+                        <div style={{ marginBottom: '4px', width: '100%' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', position: 'relative' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', zIndex: 2 }}>
                               <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
@@ -3405,7 +3573,7 @@ const ProjectDetail: React.FC = () => {
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
                           {actualDays !== null ? (
                             <>
-                              <Text style={{ fontSize: '24px', fontWeight: 600, color: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff' }}>
+                              <Text style={{ fontSize: '20px', fontWeight: 600, color: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff' }}>
                                 {actualDays}
                               </Text>
                               <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>days</Text>
@@ -3431,6 +3599,7 @@ const ProjectDetail: React.FC = () => {
           </Row>
         </Col>
       </Row>
+
 
 
       {/* Tabs with Search */}

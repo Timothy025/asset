@@ -34,6 +34,19 @@ export interface ProjectData {
         name: string;
         condition: string;
         date: string;
+        endDate?: string;
+        plannedStart?: string;
+        plannedEnd?: string;
+        actualStart?: string;
+        actualEnd?: string;
+        plannedStartDate?: string;
+        plannedEndDate?: string;
+        actualStartDate?: string;
+        actualEndDate?: string;
+        startDate?: string;
+        startDateSource?: 'actual' | 'planned';
+        completedAt?: string;
+        completionDate?: string;
         changedAt: string;
         changedBy: string;
         isPromotedToFC?: boolean;
@@ -55,6 +68,7 @@ export interface ProjectData {
     plannedEnd?: string;
     actualStart?: string;
     actualEnd?: string;
+    signatureDate?: string;
     lifecycleStatus: 'draft' | 'in-progress' | 'completed' | 'archived';
     archivedType?: 'on-hold' | 'deactivated';
     email?: string;

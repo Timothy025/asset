@@ -31,178 +31,138 @@ export const mockProjectData: ProjectDetailData = {
   name: 'Downtown EV Charging Station Installation',
   description: '',
   status: 'active',
-  startDate: '2024-01-15',
-  endDate: '2024-12-31',
+  startDate: '2024-05-01',
+  endDate: '2024-07-31',
   progress: 65,
   manager: 'Sarah Johnson',
   team: ['Mike Chen', 'Alex Rodriguez', 'Emily Davis', 'David Kim'],
   budget: 2500000,
   actualCost: 1650000,
   isLive: true,
-  liveFromDate: '2024-01-15',
+  liveFromDate: '2024-05-01',
   avgEnergySold: 245.6,
   fcVersion: 2,
-  fcDate: '2024-12-31',
+  fcDate: '2024-07-31',
   fcHistory: [
     {
-      version: 0,
-      date: '2024-01-15',
-      changedAt: '2024-01-15',
-      changedBy: 'Sarah Johnson'
-    },
-    {
       version: 1,
-      date: '2024-10-31',
-      changedAt: '2024-06-15',
+      date: '2024-07-15',
+      changedAt: '2024-05-15',
       changedBy: 'Mike Chen'
     },
     {
       version: 2,
-      date: '2024-12-31',
-      changedAt: '2024-09-20',
+      date: '2024-07-31',
+      changedAt: '2024-06-20',
       changedBy: 'Alex Rodriguez'
     }
   ],
   milestoneHistory: [
     {
       id: 'milestone-1',
-      name: 'Milestone 1',
+      name: 'Site Survey Complete',
       condition: 'All stakeholders approved',
-      date: '2024-01-15',
-      changedAt: '2024-01-15',
+      date: '2024-05-07',
+      changedAt: '2024-05-07',
       changedBy: 'Sarah Johnson',
-      duration: 30,
-      endDate: '2024-02-14',
       status: 'completed',
-      linkedStageKeys: ['executive-design'] // Linked to Executive Design stage
+      linkedStageKeys: ['technical-site-survey']
     },
     {
       id: 'milestone-2',
-      name: 'Milestone 2',
+      name: 'Design Approved',
       condition: 'All permits obtained',
-      date: '2024-05-15',
-      changedAt: '2024-05-10',
+      date: '2024-05-31',
+      changedAt: '2024-05-31',
       changedBy: 'Mike Chen',
-      duration: 60,
-      endDate: '2024-07-14',
       status: 'completed',
-      linkedStageKeys: ['permitting'] // Linked to Permitting stage
+      linkedStageKeys: ['executive-design']
     },
     {
       id: 'milestone-3',
-      name: 'Milestone 3',
-      condition: 'All chargers installed and tested',
-      date: '2024-11-30',
-      changedAt: '2024-09-20',
-      changedBy: 'Alex Rodriguez',
-      duration: 90,
-      endDate: '2025-02-28',
-      status: 'delayed',
-      linkedStageKeys: ['installation'] // Linked to Installation stage
+      name: 'Permits Obtained',
+      condition: 'All permits obtained',
+      date: '2024-06-21',
+      changedAt: '2024-06-21',
+      changedBy: 'Emily Davis',
+      status: 'completed',
+      linkedStageKeys: ['permitting']
     },
     {
       id: 'milestone-4',
-      name: 'Milestone 4',
-      condition: 'Site preparation completed',
-      date: '2024-08-01',
-      changedAt: '2024-07-25',
-      changedBy: 'Emily Davis',
-      duration: 45,
-      endDate: '2024-09-15',
-      status: 'delayed',
-      linkedSubStageIds: ['task-001', 'task-002'] // Linked to specific tasks
+      name: 'Equipment Delivered',
+      condition: 'Equipment delivery completed',
+      date: '2024-06-30',
+      changedAt: '2024-06-30',
+      changedBy: 'David Kim',
+      status: 'completed',
+      linkedStageKeys: ['installation-planning']
     },
     {
       id: 'milestone-5',
-      name: 'Milestone 5',
-      condition: 'Equipment delivery completed',
-      date: '2024-09-15',
-      changedAt: '2024-09-10',
-      changedBy: 'David Kim',
-      duration: 20,
-      endDate: '2024-10-05',
+      name: 'Installation Complete',
+      condition: 'All chargers installed and tested',
+      date: '2024-07-21',
+      changedAt: '2024-07-20',
+      changedBy: 'Alex Rodriguez',
       status: 'delayed',
-      linkedSubStageIds: ['task-010', 'task-011'] // Linked to specific tasks
-    },
-    {
-      id: 'milestone-6',
-      name: 'Milestone 6',
-      condition: 'Project Charter signed',
-      date: '2024-01-05',
-      changedAt: '2024-01-05',
-      changedBy: 'Sarah Johnson',
-      duration: 10,
-      endDate: '2024-01-15',
-      status: 'completed',
-      linkedSubStageIds: ['task-001'] // Linked to Project Charter Development task
-    },
-    {
-      id: 'milestone-7',
-      name: 'Milestone 7',
-      condition: 'Building permits approved',
-      date: '2024-02-20',
-      changedAt: '2024-02-18',
-      changedBy: 'Mike Chen',
-      duration: 15,
-      endDate: '2024-03-07',
-      status: 'completed',
-      linkedSubStageIds: ['task-010'] // Linked to Building Permits Application task
+      linkedStageKeys: ['installation']
     }
   ],
   stages: {
     'technical-site-survey': {
       status: 'completed',
       progress: 100,
-      startDate: '2024-01-15',
-      endDate: '2024-01-30'
+      startDate: '2024-05-01',
+      endDate: '2024-05-07'
     },
     'preliminary-quotation': {
       status: 'completed',
       progress: 100,
-      startDate: '2024-01-31',
-      endDate: '2024-02-10'
+      startDate: '2024-05-08',
+      endDate: '2024-05-15'
     },
     'executive-design': {
       status: 'completed',
       progress: 100,
-      startDate: '2024-02-11',
-      endDate: '2024-02-28'
+      startDate: '2024-05-16',
+      endDate: '2024-05-31'
     },
     'quotation': {
       status: 'completed',
       progress: 100,
-      startDate: '2024-02-28',
-      endDate: '2024-03-10'
+      startDate: '2024-06-01',
+      endDate: '2024-06-07'
     },
     'permitting': {
       status: 'completed',
       progress: 100,
-      startDate: '2024-03-01',
-      endDate: '2024-05-15'
+      startDate: '2024-06-08',
+      endDate: '2024-06-21'
     },
     'installation-planning': {
-      status: 'in-progress',
-      progress: 75,
-      startDate: '2024-05-16',
-      endDate: '2024-08-31'
+      status: 'completed',
+      progress: 100,
+      startDate: '2024-06-22',
+      endDate: '2024-06-30'
     },
     'installation': {
       status: 'in-progress',
       progress: 45,
       startDate: '2024-07-01',
-      endDate: '2024-11-30'
+      endDate: '2024-07-21'
     },
     'grid-connection-waiting': {
       status: 'not-started',
       progress: 0,
-      startDate: '2024-11-15',
-      endDate: '2024-11-30'
+      startDate: '2024-07-22',
+      endDate: '2024-07-25'
     },
     'commissioning': {
       status: 'not-started',
       progress: 0,
-      startDate: '2024-12-01',
-      endDate: '2024-12-31'
+      startDate: '2024-07-26',
+      endDate: '2024-07-31'
     }
   }
 };

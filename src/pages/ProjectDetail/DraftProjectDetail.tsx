@@ -740,7 +740,7 @@ const DraftProjectDetail: React.FC = () => {
                 {/* Search Bar - Integrated in header */}
                 <div style={{ marginLeft: '24px', flex: 1, maxWidth: '300px' }}>
                   <Input
-                    placeholder={t('Search for tasks, assignees etc.')}
+                    placeholder={t('Search for checklists')}
                     value={filters.keyword}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFilters(prev => ({ ...prev, keyword: e.target.value }))}
                     style={{ width: '100%', maxWidth: 450, minWidth: 200 }}

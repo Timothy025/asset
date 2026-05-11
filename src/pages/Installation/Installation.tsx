@@ -79,9 +79,28 @@ const STAGE_COLUMN_CONFIG_CHILDREN: NonNullable<ColumnConfigOption['children']> 
     { key: 'stage9', label: 'Commissioning' }
 ];
 
+const PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN: NonNullable<ColumnConfigOption['children']> = [
+    { key: 'projectPlannedStart', label: 'Project Planned Start' },
+    { key: 'projectActualStart', label: 'Project Actual Start' },
+    { key: 'projectPlannedEnd', label: 'Project Planned End' },
+    { key: 'projectActualEnd', label: 'Project Actual End' },
+    { key: 'signatureDate', label: 'Signature Date' },
+    { key: 'milestonePlannedStart', label: 'Milestone Planned Start' },
+    { key: 'milestoneActualStart', label: 'Milestone Actual Start' },
+    { key: 'milestonePlannedEnd', label: 'Milestone Planned End' },
+    { key: 'milestoneActualEnd', label: 'Milestone Actual End' }
+];
+
+const LIVE_CHARGER_STATUS_OPTIONS = [
+    { label: 'All chargers live', value: 'all_live' },
+    { label: 'No chargers live', value: 'none_live' },
+    { label: 'Few chargers live', value: 'few_live' }
+];
+
 const BASE_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     { key: 'projectId', label: 'ID' },
     { key: 'stationName', label: 'Station Name' },
+    { key: 'projectDetails', label: 'Project details', children: PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN },
     { key: 'chargers', label: 'Charger' },
     { key: 'assignees', label: 'Assignees' },
     { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
@@ -1081,7 +1100,7 @@ const Installation: React.FC = () => {
                     return sum;
                 }, 0);
 
-                if (totalChargers === 0) return !statusFilterValue || statusFilterValue === 'not_live';
+                if (totalChargers === 0) return !statusFilterValue || statusFilterValue === 'none_live';
 
                 const stageKeys = [
                     'technical-site-survey', 'preliminary-quotation', 'executive-design',
@@ -1103,12 +1122,15 @@ const Installation: React.FC = () => {
 
                 let liveChargers = Math.floor(totalChargers * (progressPercent / 100));
                 if (project.lifecycleStatus === 'completed') liveChargers = totalChargers;
+                const liveChargerStatus =
+                    liveChargers === totalChargers
+                        ? 'all_live'
+                        : liveChargers === 0
+                            ? 'none_live'
+                            : 'few_live';
 
                 // Status match
-                if (statusFilterValue) {
-                    if (statusFilterValue === 'live' && liveChargers === 0) return false;
-                    if (statusFilterValue === 'not_live' && liveChargers !== 0) return false;
-                }
+                if (statusFilterValue && statusFilterValue !== liveChargerStatus) return false;
 
                 // Date range match
                 if (dateRangeFilterValue && dateRangeFilterValue[0] && dateRangeFilterValue[1]) {
@@ -1589,21 +1611,27 @@ const Installation: React.FC = () => {
         [fcColumnConfigChildren]
     );
 
+    const groupedColumnConfigOptions = useMemo<ColumnConfigOption[]>(
+        () => [
+            { key: 'projectDetails', label: 'Project details', children: PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN },
+            { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
+            { key: 'fc', label: 'Forecast', children: fcColumnConfigChildren }
+        ],
+        [fcColumnConfigChildren]
+    );
+
     const effectiveVisibleColumnKeys = useMemo(() => {
         const next = new Set(visibleColumnKeys);
-        const stageChildKeys = STAGE_COLUMN_CONFIG_CHILDREN.map((child) => child.key);
-        const fcChildKeys = fcColumnConfigChildren.map((child) => child.key);
 
-        if (next.has('stage') && !stageChildKeys.some((key) => next.has(key))) {
-            stageChildKeys.forEach((key) => next.add(key));
-        }
-
-        if (next.has('fc') && !fcChildKeys.some((key) => next.has(key))) {
-            fcChildKeys.forEach((key) => next.add(key));
-        }
+        groupedColumnConfigOptions.forEach((option) => {
+            const childKeys = option.children?.map((child) => child.key) || [];
+            if (next.has(option.key) && !childKeys.some((key) => next.has(key))) {
+                childKeys.forEach((key) => next.add(key));
+            }
+        });
 
         return Array.from(next);
-    }, [fcColumnConfigChildren, visibleColumnKeys]);
+    }, [groupedColumnConfigOptions, visibleColumnKeys]);
 
     useEffect(() => {
         const hasDifferentKeys =
@@ -3436,6 +3464,197 @@ const Installation: React.FC = () => {
                                                 );
                                             };
 
+                                            type MilestoneDateKind = 'plannedStart' | 'actualStart' | 'plannedEnd' | 'actualEnd';
+
+                                            const getDateSortValue = (date?: string | null) => {
+                                                if (!date) return 0;
+                                                const parsedDate = dayjs(date);
+                                                return parsedDate.isValid() ? parsedDate.valueOf() : 0;
+                                            };
+
+                                            const renderDateCell = (date?: string | null) => {
+                                                if (!date) {
+                                                    return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+                                                }
+
+                                                const parsedDate = dayjs(date);
+                                                if (!parsedDate.isValid()) {
+                                                    return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+                                                }
+
+                                                return (
+                                                    <span style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap' }}>
+                                                        {parsedDate.format('D MMM YYYY')}
+                                                    </span>
+                                                );
+                                            };
+
+                                            const getSignatureDate = (record: any) =>
+                                                record.signatureDate || record.customFields?.['field-2'];
+
+                                            const getMilestoneDateValue = (milestone: any, kind: MilestoneDateKind) => {
+                                                if (!milestone) return undefined;
+
+                                                switch (kind) {
+                                                    case 'plannedStart':
+                                                        return milestone.plannedStart || milestone.plannedStartDate || milestone.startDatePlanned || milestone.startDate || milestone.date;
+                                                    case 'actualStart':
+                                                        return milestone.actualStart || milestone.actualStartDate || milestone.startDateActual || milestone.startedAt;
+                                                    case 'plannedEnd':
+                                                        return milestone.plannedEnd || milestone.plannedEndDate || milestone.endDatePlanned || milestone.endDate;
+                                                    case 'actualEnd':
+                                                        return milestone.actualEnd || milestone.actualEndDate || milestone.endDateActual || milestone.completedAt || milestone.completionDate;
+                                                    default:
+                                                        return undefined;
+                                                }
+                                            };
+
+                                            const getMilestoneDateItems = (record: any, kind: MilestoneDateKind) =>
+                                                (record.milestoneHistory || [])
+                                                    .map((milestone: any, index: number) => {
+                                                        const date = getMilestoneDateValue(milestone, kind);
+                                                        if (!date) return null;
+                                                        return {
+                                                            label: getMilestoneFCLabel(milestone) || `Milestone ${index + 1}`,
+                                                            date
+                                                        };
+                                                    })
+                                                    .filter(Boolean) as Array<{ label: string; date: string }>;
+
+                                            const renderMilestoneDateCell = (record: any, kind: MilestoneDateKind) => {
+                                                const milestoneDates = getMilestoneDateItems(record, kind)
+                                                    .filter(item => getDateSortValue(item.date) > 0);
+
+                                                if (milestoneDates.length === 0) {
+                                                    return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+                                                }
+
+                                                const firstMilestone = milestoneDates[0];
+                                                const extraCount = milestoneDates.length - 1;
+
+                                                return (
+                                                    <Tooltip
+                                                        title={
+                                                            <div style={{ maxWidth: 260 }}>
+                                                                {milestoneDates.map((item, index) => (
+                                                                    <div key={`${item.label}-${index}`} style={{ fontSize: '12px', marginBottom: 4 }}>
+                                                                        <strong>{item.label}:</strong> {dayjs(item.date).format('D MMM YYYY')}
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        }
+                                                        placement="top"
+                                                    >
+                                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, maxWidth: '100%', overflow: 'hidden' }}>
+                                                            <span style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap' }}>
+                                                                {dayjs(firstMilestone.date).format('D MMM YYYY')}
+                                                            </span>
+                                                            {extraCount > 0 && (
+                                                                <Tag style={{ margin: 0, fontSize: '11px', lineHeight: '16px', height: 18, padding: '0 5px' }}>
+                                                                    +{extraCount}
+                                                                </Tag>
+                                                            )}
+                                                        </span>
+                                                    </Tooltip>
+                                                );
+                                            };
+
+                                            const projectDetailColumns = [
+                                                {
+                                                    title: renderColumnTitle('Project Planned Start'),
+                                                    dataIndex: 'plannedStart',
+                                                    key: 'projectPlannedStart',
+                                                    width: 160,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => getDateSortValue(a.plannedStart) - getDateSortValue(b.plannedStart),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (date: string) => renderDateCell(date)
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Project Actual Start'),
+                                                    dataIndex: 'actualStart',
+                                                    key: 'projectActualStart',
+                                                    width: 150,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => getDateSortValue(a.actualStart) - getDateSortValue(b.actualStart),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (date: string) => renderDateCell(date)
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Project Planned End'),
+                                                    dataIndex: 'plannedEnd',
+                                                    key: 'projectPlannedEnd',
+                                                    width: 150,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => getDateSortValue(a.plannedEnd) - getDateSortValue(b.plannedEnd),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (date: string) => renderDateCell(date)
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Project Actual End'),
+                                                    dataIndex: 'actualEnd',
+                                                    key: 'projectActualEnd',
+                                                    width: 150,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => getDateSortValue(a.actualEnd) - getDateSortValue(b.actualEnd),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (date: string) => renderDateCell(date)
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Signature Date'),
+                                                    key: 'signatureDate',
+                                                    width: 140,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => getDateSortValue(getSignatureDate(a)) - getDateSortValue(getSignatureDate(b)),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (_: any, record: any) => renderDateCell(getSignatureDate(record))
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Milestone Planned Start'),
+                                                    key: 'milestonePlannedStart',
+                                                    width: 170,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) =>
+                                                        getDateSortValue(getMilestoneDateItems(a, 'plannedStart')[0]?.date) -
+                                                        getDateSortValue(getMilestoneDateItems(b, 'plannedStart')[0]?.date),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (_: any, record: any) => renderMilestoneDateCell(record, 'plannedStart')
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Milestone Actual Start'),
+                                                    key: 'milestoneActualStart',
+                                                    width: 160,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) =>
+                                                        getDateSortValue(getMilestoneDateItems(a, 'actualStart')[0]?.date) -
+                                                        getDateSortValue(getMilestoneDateItems(b, 'actualStart')[0]?.date),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (_: any, record: any) => renderMilestoneDateCell(record, 'actualStart')
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Milestone Planned End'),
+                                                    key: 'milestonePlannedEnd',
+                                                    width: 160,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) =>
+                                                        getDateSortValue(getMilestoneDateItems(a, 'plannedEnd')[0]?.date) -
+                                                        getDateSortValue(getMilestoneDateItems(b, 'plannedEnd')[0]?.date),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (_: any, record: any) => renderMilestoneDateCell(record, 'plannedEnd')
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Milestone Actual End'),
+                                                    key: 'milestoneActualEnd',
+                                                    width: 150,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) =>
+                                                        getDateSortValue(getMilestoneDateItems(a, 'actualEnd')[0]?.date) -
+                                                        getDateSortValue(getMilestoneDateItems(b, 'actualEnd')[0]?.date),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (_: any, record: any) => renderMilestoneDateCell(record, 'actualEnd')
+                                                }
+                                            ];
+
                                             const allColumns = [
                                                 ...selectionColumn,
                                                 // Drag handle column - only show when groupByProgram is enabled
@@ -3506,6 +3725,12 @@ const Installation: React.FC = () => {
                                                             {text}
                                                         </span>
                                                     )
+                                                },
+                                                {
+                                                    title: 'Project details',
+                                                    key: 'projectDetails',
+                                                    width: projectDetailColumns.reduce((sum, column) => sum + column.width, 0),
+                                                    children: projectDetailColumns
                                                 },
                                                 {
                                                     title: t('status'),
@@ -4577,28 +4802,32 @@ const Installation: React.FC = () => {
                                                                     totalStageProgress += stage.progress || 0;
                                                                 }
                                                             });
-
-                                                            // Calculate average progress across all 9 stages
                                                             progressPercent = Math.round(totalStageProgress / stageKeys.length);
                                                         }
 
                                                         return (
-                                                            <span>
-                                                                <Progress
-                                                                    percent={progressPercent}
-                                                                    size="small"
-                                                                    showInfo={false}
-                                                                    strokeColor="#1890ff"
-                                                                    trailColor="#f0f0f0"
-                                                                    strokeWidth={8}
-                                                                    style={{ width: '70px', display: 'inline-block' }}
-                                                                />
-                                                                <span style={{ fontSize: '13px', marginLeft: '4px' }}>{Math.round(progressPercent)}%</span>
-                                                            </span>
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '120px' }}>
+                                                                <div style={{ 
+                                                                    flex: 1, 
+                                                                    height: '8px', 
+                                                                    backgroundColor: '#f0f0f0', 
+                                                                    borderRadius: '4px', 
+                                                                    overflow: 'hidden' 
+                                                                }}>
+                                                                    <div style={{ 
+                                                                        width: `${progressPercent}%`, 
+                                                                        height: '100%', 
+                                                                        backgroundColor: '#1890ff', 
+                                                                        borderRadius: '4px' 
+                                                                    }} />
+                                                                </div>
+                                                                <span style={{ fontSize: '12px', color: '#666', minWidth: '30px', textAlign: 'left' }}>
+                                                                    {Math.round(progressPercent)}%
+                                                                </span>
+                                                            </div>
                                                         );
                                                     }
                                                 },
-                                                // Live Charger column - only for in-progress and completed tabs (not archived)
                                                 ...(selectedTab === 'in-progress' || selectedTab === 'completed' ? [{
                                                     title: (
                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px', width: '100%' }}>
@@ -4635,7 +4864,7 @@ const Installation: React.FC = () => {
                                                                     style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', flex: 1 }}
                                                                     onClick={(e) => e.stopPropagation()}
                                                                 >
-                                                                    <span style={{ fontSize: '11px', whiteSpace: 'nowrap' }}>Live Charger</span>
+                                                                    <span style={{ whiteSpace: 'nowrap' }}>Live Charger</span>
                                                                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0px', height: '16px', justifyContent: 'center' }}>
                                                                         <FontAwesomeIcon icon={faCaretUp} style={{ fontSize: '10px', color: liveChargerSortType !== 'ratio' ? colors.primary.main : '#bfbfbf', lineHeight: '1', marginBottom: '-2px' }} />
                                                                         <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: '10px', color: '#bfbfbf', lineHeight: '1', marginTop: '-2px' }} />
@@ -4653,32 +4882,19 @@ const Installation: React.FC = () => {
                                                                                  allowClear
                                                                                  value={tableFilters.liveChargerStatus}
                                                                                  onChange={(val) => setTableFilters(prev => ({ ...prev, liveChargerStatus: val }))}
-                                                                                 options={[
-                                                                                     { label: 'Live', value: 'live' },
-                                                                                     { label: 'Not Live', value: 'not_live' }
-                                                                                 ]}
+                                                                                 options={LIVE_CHARGER_STATUS_OPTIONS}
                                                                              />
                                                                          </div>
                                                                          <div>
-                                                                             <div style={{ fontWeight: 500, marginBottom: '4px', fontSize: '12px' }}>Filter by Date Range</div>
+                                                                             <div style={{ fontWeight: 500, marginBottom: '4px', fontSize: '12px' }}>Filter by Live Date</div>
                                                                              <DatePicker.RangePicker
                                                                                  style={{ width: '100%' }}
-                                                                                 value={tableFilters.liveChargerDateRange}
-                                                                                 onChange={(val) => setTableFilters(prev => ({ ...prev, liveChargerDateRange: val }))}
+                                                                                 onChange={(dates) => setTableFilters(prev => ({ ...prev, liveChargerDateRange: dates }))}
                                                                              />
                                                                          </div>
                                                                          <div style={{ marginTop: '12px', textAlign: 'right' }}>
-                                                                             <Button 
-                                                                                 size="small" 
-                                                                                 type="link" 
-                                                                                 onClick={() => setTableFilters(prev => {
-                                                                                     const next = { ...prev };
-                                                                                     delete next.liveChargerStatus;
-                                                                                     delete next.liveChargerDateRange;
-                                                                                     return next;
-                                                                                 })}
-                                                                             >
-                                                                                 Reset
+                                                                             <Button size="small" onClick={() => setTableFilters(prev => ({ ...prev, liveChargerStatus: undefined, liveChargerDateRange: undefined }))}>
+                                                                                 Reset Filters
                                                                              </Button>
                                                                          </div>
                                                                      </div>
@@ -4700,7 +4916,7 @@ const Installation: React.FC = () => {
                                                     ),
                                                     dataIndex: 'chargers',
                                                     key: 'liveCharger',
-                                                    width: 120,
+                                                    width: 150,
                                                     align: 'center' as const,
                                                     ellipsis: { showTitle: false },
                                                     fixed: 'right' as const,
@@ -4767,8 +4983,6 @@ const Installation: React.FC = () => {
                                                             liveChargers = totalChargers;
                                                         }
 
-                                                        const percentage = totalChargers > 0 ? Math.round((liveChargers / totalChargers) * 100) : 0;
-
                                                         // Generate live charger details based on FC date
                                                         const liveChargerDetails = chargers.slice(0, liveChargers).map((charger, index) => {
                                                             // Calculate live date based on FC date and progress
@@ -4794,23 +5008,20 @@ const Installation: React.FC = () => {
                                                         });
 
                                                         return (
-                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap' }}>
-                                                                <span style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
-                                                                    <Tag
-                                                                        style={{
-                                                                            margin: 0,
-                                                                            fontSize: '13px',
-                                                                            padding: '1px 4px',
-                                                                            height: '18px',
-                                                                            lineHeight: '16px',
-                                                                            backgroundColor: '#f5f5f5',
-                                                                            color: '#666666',
-                                                                            border: '1px solid #d9d9d9',
-                                                                            borderRadius: '3px'
-                                                                        }}
-                                                                    >
-                                                                        {liveChargers}/{totalChargers}
-                                                                    </Tag>
+                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'center', flexWrap: 'nowrap', whiteSpace: 'nowrap' }}>
+                                                                <span style={{ 
+                                                                    backgroundColor: '#f5f5f5', 
+                                                                    color: '#595959', 
+                                                                    padding: '2px 8px', 
+                                                                    borderRadius: '4px', 
+                                                                    border: '1px solid #d9d9d9',
+                                                                    fontSize: '12px',
+                                                                    fontWeight: 500,
+                                                                    minWidth: '45px',
+                                                                    display: 'inline-block',
+                                                                    textAlign: 'center'
+                                                                }}>
+                                                                    {liveChargers}/{totalChargers}
                                                                 </span>
                                                                 <Tooltip
                                                                     title={
@@ -4871,6 +5082,7 @@ const Installation: React.FC = () => {
                                                                             cursor: 'pointer',
                                                                             textAlign: 'center',
                                                                             lineHeight: '14px',
+                                                                            fontWeight: 'bold',
                                                                             flexShrink: 0
                                                                         }}
                                                                     >
