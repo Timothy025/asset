@@ -3471,13 +3471,22 @@ const ProjectDetail: React.FC = () => {
                       {!isNotStarted && actualDays !== null && (
                         <div style={{ marginBottom: '4px', width: '100%' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', position: 'relative' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', zIndex: 2 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '90px', zIndex: 2 }}>
                               <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
                                 Actual
                               </Text>
-                              <Text style={{ fontSize: '10px', color: '#262626', fontWeight: 500 }}>
-                                {actualDays} days
-                              </Text>
+                              <div style={{ display: 'flex', alignItems: 'baseline', gap: '2px' }}>
+                                <Text style={{ 
+                                  fontSize: '14px', 
+                                  fontWeight: 700, 
+                                  color: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff' 
+                                }}>
+                                  {actualDays}
+                                </Text>
+                                <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
+                                  days
+                                </Text>
+                              </div>
                             </div>
                             <div style={{
                               position: 'relative',
