@@ -148,30 +148,42 @@ const SortableRow: React.FC<SortableRowProps> = ({ children, id }) => {
   );
 };
 
-const KPI_MILESTONE_FALLBACKS: Record<string, { startMilestoneName: string; endMilestoneName: string }> = {
+const KPI_MILESTONE_FALLBACKS: Record<string, { startMilestoneName: string; endMilestoneName: string; startChecklistName?: string; endChecklistName?: string }> = {
   kpi_time_to_ground: {
     startMilestoneName: 'Project Start',
-    endMilestoneName: 'Permits approved'
+    endMilestoneName: 'Permits approved',
+    startChecklistName: 'Project Initiation',
+    endChecklistName: 'Permitting Checklist'
   },
   kpi_time_to_market: {
     startMilestoneName: 'Project Start',
-    endMilestoneName: 'Go-live'
+    endMilestoneName: 'Go-live',
+    startChecklistName: 'Project Initiation',
+    endChecklistName: 'Final Commissioning'
   },
   kpi_awaiting_connection: {
     startMilestoneName: 'Installation completed',
-    endMilestoneName: 'Go-live'
+    endMilestoneName: 'Go-live',
+    startChecklistName: 'Installation Checklist',
+    endChecklistName: 'Final Commissioning'
   },
   kpi_permitting_duration: {
     startMilestoneName: 'Permitting start',
-    endMilestoneName: 'Permitting complete'
+    endMilestoneName: 'Permitting complete',
+    startChecklistName: 'Permitting Checklist',
+    endChecklistName: 'Permitting Checklist'
   },
   kpi_installation_time: {
     startMilestoneName: 'Installation start',
-    endMilestoneName: 'Installation complete'
+    endMilestoneName: 'Installation complete',
+    startChecklistName: 'Installation Checklist',
+    endChecklistName: 'Installation Checklist'
   },
   kpi_commissioning_time: {
     startMilestoneName: 'Commissioning start',
-    endMilestoneName: 'Commissioning complete'
+    endMilestoneName: 'Commissioning complete',
+    startChecklistName: 'Commissioning Checklist',
+    endChecklistName: 'Commissioning Checklist'
   },
   kpi_design_completion: {
     startMilestoneName: 'Design start',
@@ -3119,12 +3131,16 @@ const ProjectDetail: React.FC = () => {
                           const linkedChecklistIds = Array.isArray(kpi.linkedChecklistItemIds) ? kpi.linkedChecklistItemIds : [];
                           const startChecklistId = kpi.startChecklistId || linkedChecklistIds[0];
                           if (startChecklistId) return checklistNameById.get(startChecklistId);
+                          const fallbackName = KPI_MILESTONE_FALLBACKS[kpi.id]?.startChecklistName;
+                          if (fallbackName) return fallbackName;
                           return kpi.dateType === 'project-end-date' ? 'Project End Date' : 'Signature Date';
                         })(),
                         endChecklistName: (() => {
                           const linkedChecklistIds = Array.isArray(kpi.linkedChecklistItemIds) ? kpi.linkedChecklistItemIds : [];
                           const endChecklistId = kpi.endChecklistId || linkedChecklistIds[linkedChecklistIds.length - 1];
                           if (endChecklistId) return checklistNameById.get(endChecklistId);
+                          const fallbackName = KPI_MILESTONE_FALLBACKS[kpi.id]?.endChecklistName;
+                          if (fallbackName) return fallbackName;
                           if (kpi.completionTargetType === 'project' || kpi.endDateType) {
                             return kpi.endDateType === 'signature-date' ? 'Signature Date' : 'Project End Date';
                           }
@@ -3575,6 +3591,9 @@ const ProjectDetail: React.FC = () => {
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, minWidth: 0 }}>
                                 <div style={{ fontSize: '11px', fontWeight: 600, color: '#172b4d', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={`${milestone.phase} Milestone: ${milestone.milestoneName}`}>
                                   {milestone.phase} Milestone: {milestone.milestoneName}
+                                </div>
+                                <div style={{ fontSize: '10px', color: '#1890ff', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  Checklist: {milestone.checklistName}
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '9px', marginTop: '4px' }}>
                                   <div style={{ display: 'flex', flexDirection: 'row', gap: '12px', whiteSpace: 'nowrap' }}>
@@ -5418,8 +5437,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-12-31',
                 actual: '2024-12-28',
                 milestones: [
-                  { name: 'Start Milestone: Project Kickoff', assignee: 'Sarah Johnson' },
-                  { name: 'End Milestone: Final Review', assignee: 'Mike Chen' }
+                  { name: 'Start Milestone: Project Kickoff', assignee: 'Sarah Johnson', checklistName: 'Project Initiation' },
+                  { name: 'End Milestone: Final Review', assignee: 'Mike Chen', checklistName: 'Project Closeout' }
                 ]
               },
               {
@@ -5429,8 +5448,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-11-15',
                 actual: '2024-11-20',
                 milestones: [
-                  { name: 'Start Milestone: Budget Planning', assignee: 'Emily Davis' },
-                  { name: 'End Milestone: Approval Process', assignee: 'David Kim' }
+                  { name: 'Start Milestone: Budget Planning', assignee: 'Emily Davis', checklistName: 'Financial Planning' },
+                  { name: 'End Milestone: Approval Process', assignee: 'David Kim', checklistName: 'Management Review' }
                 ]
               },
               {
@@ -5440,8 +5459,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-12-15',
                 actual: '2024-12-12',
                 milestones: [
-                  { name: 'Start Milestone: Timeline Setup', assignee: 'Alex Rodriguez' },
-                  { name: 'End Milestone: Timeline Review', assignee: 'Lisa Chen' }
+                  { name: 'Start Milestone: Timeline Setup', assignee: 'Alex Rodriguez', checklistName: 'Project Schedule' },
+                  { name: 'End Milestone: Timeline Review', assignee: 'Lisa Chen', checklistName: 'Project Schedule' }
                 ]
               },
               {
@@ -5451,8 +5470,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-12-20',
                 actual: '2024-12-18',
                 milestones: [
-                  { name: 'Start Milestone: Quality Check', assignee: 'John Smith' },
-                  { name: 'End Milestone: Final Inspection', assignee: 'Sarah Johnson' }
+                  { name: 'Start Milestone: Quality Check', assignee: 'John Smith', checklistName: 'QA Checklist' },
+                  { name: 'End Milestone: Final Inspection', assignee: 'Sarah Johnson', checklistName: 'QA Checklist' }
                 ]
               },
               {
@@ -5462,8 +5481,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-12-10',
                 actual: '2024-12-10',
                 milestones: [
-                  { name: 'Start Milestone: Safety Audit', assignee: 'Mike Chen' },
-                  { name: 'End Milestone: Compliance Review', assignee: 'Emily Davis' }
+                  { name: 'Start Milestone: Safety Audit', assignee: 'Mike Chen', checklistName: 'Safety Checklist' },
+                  { name: 'End Milestone: Compliance Review', assignee: 'Emily Davis', checklistName: 'Safety Checklist' }
                 ]
               },
               {
@@ -5473,8 +5492,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-12-25',
                 actual: '2024-12-22',
                 milestones: [
-                  { name: 'Start Milestone: Client Meeting', assignee: 'David Kim' },
-                  { name: 'End Milestone: Sign-off Process', assignee: 'Sarah Johnson' }
+                  { name: 'Start Milestone: Client Meeting', assignee: 'David Kim', checklistName: 'Customer Relations' },
+                  { name: 'End Milestone: Sign-off Process', assignee: 'Sarah Johnson', checklistName: 'Customer Relations' }
                 ]
               },
               {
@@ -5484,8 +5503,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-11-30',
                 actual: '2024-12-05',
                 milestones: [
-                  { name: 'Start Milestone: Resource Planning', assignee: 'Alex Rodriguez' },
-                  { name: 'End Milestone: Allocation Review', assignee: 'Lisa Chen' }
+                  { name: 'Start Milestone: Resource Planning', assignee: 'Alex Rodriguez', checklistName: 'Resource Management' },
+                  { name: 'End Milestone: Allocation Review', assignee: 'Lisa Chen', checklistName: 'Resource Management' }
                 ]
               },
               {
@@ -5495,8 +5514,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-12-30',
                 actual: '2024-12-28',
                 milestones: [
-                  { name: 'Start Milestone: Installation Start', assignee: 'John Smith' },
-                  { name: 'End Milestone: Installation Complete', assignee: 'Mike Chen' }
+                  { name: 'Start Milestone: Installation Start', assignee: 'John Smith', checklistName: 'Installation Checklist' },
+                  { name: 'End Milestone: Installation Complete', assignee: 'Mike Chen', checklistName: 'Installation Checklist' }
                 ]
               }
             ]}
@@ -5541,6 +5560,25 @@ const ProjectDetail: React.FC = () => {
                       milestones.map((milestone, index) => (
                         <Text key={index} style={{ fontSize: '12px', color: '#172b4d' }}>
                           {milestone.assignee}
+                        </Text>
+                      ))
+                    ) : (
+                      <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>-</Text>
+                    )}
+                  </div>
+                )
+              },
+              {
+                title: 'Linked Checklist',
+                dataIndex: 'milestones',
+                key: 'checklists',
+                width: 200,
+                render: (milestones: Array<{ name: string; assignee: string; checklistName?: string }>) => (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {milestones && milestones.length > 0 ? (
+                      milestones.map((milestone, index) => (
+                        <Text key={index} style={{ fontSize: '12px', color: '#1890ff', fontWeight: 500 }}>
+                          {milestone.checklistName || '-'}
                         </Text>
                       ))
                     ) : (

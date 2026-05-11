@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import ChecklistModal from '../ChecklistModal/ChecklistModal'
 import { Task, ProjectStage, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail'
 import AttachmentGallery from '../AttachmentGallery'
+import './ActivityModal.css'
 
 const { Text } = Typography
 const { TabPane } = Tabs
@@ -1577,6 +1578,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             Stage: <Text strong style={{ color: '#172b4d' }}>{task.stage}</Text>
             {' • '}
             Moved by: <Text strong style={{ color: '#172b4d' }}>{(task as any).movedBy || (task.assignee || '').split(',')[0].trim() || 'Unknown'}</Text>
+            {' • '}
+            Approver: <Text strong style={{ color: '#1890ff' }}>{task.assignee || 'Unassigned'}</Text>
           </Text>
         </div>
 
@@ -1592,16 +1595,16 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         }}>
           <Tooltip title={!isMyApprovalTask(task) ? "Only the assigned reviewer can approve this task" : ""}>
             <Button
-              type="primary"
+              type={isMyApprovalTask(task) ? "primary" : "default"}
               size="small"
               disabled={!isMyApprovalTask(task)}
-              icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '12px', color: 'white' }} />}
+              icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '12px' }} />}
               onClick={(e) => {
                 e.stopPropagation()
                 handleApproval(task.id, 'approve')
               }}
               style={{
-                backgroundColor: isMyApprovalTask(task) ? '#52c41a' : '#f5f5f5',
+                backgroundColor: isMyApprovalTask(task) ? '#52c41a' : '#f0f0f0',
                 borderColor: isMyApprovalTask(task) ? '#52c41a' : '#d9d9d9',
                 fontSize: '11px',
                 fontWeight: 600,
@@ -1614,8 +1617,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                 gap: '6px',
                 transition: 'all 0.2s ease',
                 border: isMyApprovalTask(task) ? 'none' : '1px solid #d9d9d9',
-                color: isMyApprovalTask(task) ? 'white' : 'rgba(0, 0, 0, 0.25)'
+                color: isMyApprovalTask(task) ? 'white' : '#595959'
               }}
+              className={!isMyApprovalTask(task) ? 'disabled-btn-override' : ''}
               onMouseEnter={(e) => {
                 if (isMyApprovalTask(task)) {
                   e.currentTarget.style.backgroundColor = '#389e0d'
@@ -1644,9 +1648,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                 handleApproval(task.id, 'reject')
               }}
               style={{
-                backgroundColor: isMyApprovalTask(task) ? '#FEF2F2' : '#f5f5f5',
+                backgroundColor: isMyApprovalTask(task) ? '#FEF2F2' : '#f0f0f0',
                 borderColor: isMyApprovalTask(task) ? '#F87171' : '#d9d9d9',
-                color: isMyApprovalTask(task) ? '#DC2626' : 'rgba(0, 0, 0, 0.25)',
+                color: isMyApprovalTask(task) ? '#DC2626' : '#595959',
                 fontSize: '11px',
                 fontWeight: 600,
                 height: '28px',
@@ -1659,6 +1663,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                 transition: 'all 0.2s ease',
                 border: '1px solid #d9d9d9'
               }}
+              className={!isMyApprovalTask(task) ? 'disabled-btn-override' : ''}
               onMouseEnter={(e) => {
                 if (isMyApprovalTask(task)) {
                   e.currentTarget.style.backgroundColor = '#FEE2E2'
@@ -1895,6 +1900,11 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             <Text style={{ fontSize: '12px', color: '#172b4d', fontWeight: 500 }}>
               {activity.taskName}
             </Text>
+            {activity.checklistName && (
+              <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: 500 }}>
+                • {activity.checklistName}
+              </Text>
+            )}
             {activity.stage && (
               <Text style={{ fontSize: '11px', color: '#6b778c' }}>
                 • {activity.stage}
@@ -1945,30 +1955,37 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                 )}
               </div>
               
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                 {(() => {
                   const task = tasks.find(t => t.title === activity.taskName) || (activity.id ? tasks.find(t => t.id === activity.id) : null);
                   const isDisabled = task ? !isMyApprovalTask(task) : false;
                   const taskId = task?.id || activity.id;
+                  const approverName = task?.assignee || 'Unassigned';
 
                   return (
                     <>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <Text style={{ fontSize: '11px', color: '#6b778c' }}>Approver:</Text>
+                        <Text strong style={{ fontSize: '11px', color: '#1890ff' }}>{approverName}</Text>
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px' }}>
                       <Tooltip title={isDisabled ? "Only the assigned reviewer can approve this task" : ""}>
                         <Button 
-                          type="primary" 
+                          type={isDisabled ? "default" : "primary"} 
                           size="small"
                           disabled={isDisabled}
                           icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '12px' }} />}
                           onClick={() => handleApproval(taskId, 'approve')}
                           style={{ 
-                            backgroundColor: isDisabled ? '#f5f5f5' : '#52c41a', 
+                            backgroundColor: isDisabled ? '#f0f0f0' : '#52c41a', 
                             borderColor: isDisabled ? '#d9d9d9' : '#52c41a',
-                            color: isDisabled ? 'rgba(0, 0, 0, 0.25)' : 'white',
+                            color: isDisabled ? '#595959' : 'white',
                             fontSize: '11px',
                             height: '28px',
                             borderRadius: '6px',
                             border: isDisabled ? '1px solid #d9d9d9' : 'none'
                           }}
+                          className={isDisabled ? 'disabled-btn-override' : ''}
                         >
                           Accept
                         </Button>
@@ -1980,17 +1997,19 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                           icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '12px' }} />}
                           onClick={() => handleApproval(taskId, 'reject')}
                           style={{ 
-                            backgroundColor: isDisabled ? '#f5f5f5' : '#FEF2F2',
-                            color: isDisabled ? 'rgba(0, 0, 0, 0.25)' : '#DC2626',
+                            backgroundColor: isDisabled ? '#f0f0f0' : '#FEF2F2',
+                            color: isDisabled ? '#595959' : '#DC2626',
                             borderColor: isDisabled ? '#d9d9d9' : '#F87171',
                             fontSize: '11px',
                             height: '28px',
                             borderRadius: '6px'
                           }}
+                          className={isDisabled ? 'disabled-btn-override' : ''}
                         >
                           Reject
                         </Button>
                       </Tooltip>
+                      </div>
                     </>
                   );
                 })()}
@@ -2105,7 +2124,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       onCancel={onClose}
       maskClosable={true}
       footer={null}
-      width={700}
+      width={800}
       destroyOnClose
       style={{ top: 20 }}
       bodyStyle={{
