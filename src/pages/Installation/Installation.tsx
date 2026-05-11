@@ -104,8 +104,7 @@ const BASE_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     { key: 'archivedDate', label: 'Archived Date' },
     { key: 'progress', label: 'Progress' },
     { key: 'liveCharger', label: 'Live Charger' },
-    { key: 'fc', label: 'Forecast' },
-    { key: 'customFields', label: 'Custom Fields' }
+    { key: 'fc', label: 'Forecast' }
 ];
 
 // Draggable Body Row Component - Ant Design Official Pattern
