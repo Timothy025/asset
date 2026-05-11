@@ -3468,6 +3468,19 @@ const ProjectDetail: React.FC = () => {
                         )}
                       </div>
                       
+                      <div style={{ marginBottom: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                        {actualDays !== null ? (
+                          <>
+                            <Text style={{ fontSize: '24px', fontWeight: 600, color: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff' }}>
+                              {actualDays}
+                            </Text>
+                            <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>days</Text>
+                          </>
+                        ) : (
+                          <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>Not started</Text>
+                        )}
+                      </div>
+                      
                       {!isNotStarted && actualDays !== null && (
                         <div style={{ marginBottom: '4px', width: '100%' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', position: 'relative' }}>
@@ -3536,41 +3549,26 @@ const ProjectDetail: React.FC = () => {
                           </div>
                         </div>
                       )}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '8px', flexWrap: 'nowrap', marginTop: '12px' }}>
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexShrink: 0 }}>
-                          {actualDays !== null ? (
-                            <>
-                              <Text style={{ fontSize: '20px', fontWeight: 600, color: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff' }}>
-                                {actualDays}
-                              </Text>
-                              <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>days</Text>
-                            </>
-                          ) : (
-                            <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>Not started</Text>
-                          )}
-                        </div>
-                        
-                        {linkedMilestones.length > 0 && (
-                          <div style={{ display: 'flex', flexDirection: 'row', gap: '8px', padding: '6px', background: '#f8f9fa', borderRadius: '6px', border: '1px solid #e9ecef', flex: 1, minWidth: 0 }}>
-                            {linkedMilestones.map((milestone, idx) => (
-                              <React.Fragment key={idx}>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, minWidth: 0 }}>
-                                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#172b4d', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={`${milestone.phase} Milestone: ${milestone.milestoneName}`}>
-                                    {milestone.phase} Milestone: {milestone.milestoneName}
-                                  </div>
-                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '10px', marginTop: '4px' }}>
-                                    <span style={{ color: '#8c8c8c' }}>Planned Date: <span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500 }}>{milestone.plannedDate ? dayjs(milestone.plannedDate).format('D MMM YY') : 'TBD'}</span></span>
-                                    <span style={{ color: '#8c8c8c' }}>Actual Date: <span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500 }}>{milestone.actualDate ? dayjs(milestone.actualDate).format('D MMM YY') : 'TBD'}</span></span>
-                                  </div>
+                      {linkedMilestones.length > 0 && (
+                        <div style={{ display: 'flex', flexDirection: 'row', gap: '8px', padding: '6px', background: '#f8f9fa', borderRadius: '6px', border: '1px solid #e9ecef', marginTop: '12px', width: '100%' }}>
+                          {linkedMilestones.map((milestone, idx) => (
+                            <React.Fragment key={idx}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, minWidth: 0 }}>
+                                <div style={{ fontSize: '11px', fontWeight: 600, color: '#172b4d', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={`${milestone.phase} Milestone: ${milestone.milestoneName}`}>
+                                  {milestone.phase} Milestone: {milestone.milestoneName}
                                 </div>
-                                {idx < linkedMilestones.length - 1 && (
-                                  <div style={{ width: '1px', background: '#d9d9d9', alignSelf: 'stretch' }} />
-                                )}
-                              </React.Fragment>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '10px', marginTop: '4px' }}>
+                                  <span style={{ color: '#8c8c8c' }}>Planned Date: <span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500 }}>{milestone.plannedDate ? dayjs(milestone.plannedDate).format('D MMM YY') : 'TBD'}</span></span>
+                                  <span style={{ color: '#8c8c8c' }}>Actual Date: <span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500 }}>{milestone.actualDate ? dayjs(milestone.actualDate).format('D MMM YY') : 'TBD'}</span></span>
+                                </div>
+                              </div>
+                              {idx < linkedMilestones.length - 1 && (
+                                <div style={{ width: '1px', background: '#d9d9d9', alignSelf: 'stretch' }} />
+                              )}
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      )}
                     </Card>
                   </Col>
                 );
