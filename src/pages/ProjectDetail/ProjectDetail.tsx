@@ -3168,12 +3168,21 @@ const ProjectDetail: React.FC = () => {
                 const endMilestoneName = kpi.endMilestoneName || fallback?.endMilestoneName || 'End milestone';
                 
                 const findMilestoneDates = (name: string) => {
+                  let plannedDate;
+                  let actualDate;
+                  
+                  if (name === 'Project Start' || name === 'Project start') {
+                    plannedDate = project.startDate;
+                    actualDate = project.startDate;
+                  }
+
                   const m = (project.milestoneHistory || []).find(mh => (mh.name || mh.condition) === name);
-                  if (!m) return {};
-                  return {
-                    plannedDate: m.plannedStart || m.plannedStartDate || m.calculatedDate || m.date,
-                    actualDate: m.actualStart || m.actualStartDate || m.date
-                  };
+                  if (m) {
+                    plannedDate = m.plannedStart || m.plannedStartDate || m.calculatedDate || m.date || plannedDate;
+                    actualDate = m.actualStart || m.actualStartDate || m.date || actualDate;
+                  }
+                  
+                  return { plannedDate, actualDate };
                 };
 
                 const startDates = findMilestoneDates(startMilestoneName);
@@ -3481,12 +3490,16 @@ const ProjectDetail: React.FC = () => {
                                         </div>
                                         <div style={{ fontSize: '11px', color: '#6b778c', marginBottom: '4px' }}>Checklist: {milestone.checklistName}</div>
                                         <div style={{ display: 'flex', gap: '10px', fontSize: '11px', color: '#8c8c8c' }}>
-                                          {milestone.plannedDate && (
-                                            <div>Planned: <span style={{ color: '#172b4d', fontWeight: 500 }}>{dayjs(milestone.plannedDate).format('D MMM YYYY')}</span></div>
-                                          )}
-                                          {milestone.actualDate && (
-                                            <div>Actual: <span style={{ color: '#1890ff', fontWeight: 500 }}>{dayjs(milestone.actualDate).format('D MMM YYYY')}</span></div>
-                                          )}
+                                          <div>
+                                            Planned: <span style={{ color: milestone.plannedDate ? '#172b4d' : '#bfbfbf', fontWeight: 500 }}>
+                                              {milestone.plannedDate ? dayjs(milestone.plannedDate).format('D MMM YYYY') : 'Not set'}
+                                            </span>
+                                          </div>
+                                          <div>
+                                            Actual: <span style={{ color: milestone.actualDate ? '#1890ff' : '#bfbfbf', fontWeight: 500 }}>
+                                              {milestone.actualDate ? dayjs(milestone.actualDate).format('D MMM YYYY') : 'TBD'}
+                                            </span>
+                                          </div>
                                         </div>
                                       </div>
                                     </div>
