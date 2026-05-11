@@ -3555,7 +3555,7 @@ const ProjectDetail: React.FC = () => {
                             {linkedMilestones.map((milestone, idx) => (
                               <React.Fragment key={idx}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, minWidth: 0 }}>
-                                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#172b4d', whiteSpace: 'normal', wordWrap: 'break-word', lineHeight: '1.2' }}>
+                                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#172b4d', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={`${milestone.phase} Milestone: ${milestone.milestoneName}`}>
                                     {milestone.phase} Milestone: {milestone.milestoneName}
                                   </div>
                                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '10px', marginTop: '4px' }}>
