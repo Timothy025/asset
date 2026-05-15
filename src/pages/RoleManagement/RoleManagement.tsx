@@ -98,6 +98,7 @@ const RoleManagement: React.FC = () => {
     'Italy': '+39',
     'Spain': '+34',
     'Netherlands': '+31',
+    'Russia': '+7',
   };
 
   // Mock hierarchy data matching actual product structure
@@ -988,6 +989,7 @@ const RoleManagement: React.FC = () => {
                 { label: 'Italy', value: 'Italy' },
                 { label: 'Spain', value: 'Spain' },
                 { label: 'Netherlands', value: 'Netherlands' },
+                { label: 'Russia', value: 'Russia' },
               ]}
             />
           </Form.Item>

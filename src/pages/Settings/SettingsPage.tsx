@@ -37,11 +37,13 @@ const SettingsPage: React.FC = () => {
   const [logoFileName, setLogoFileName] = useState<string | null>(null)
   const [logoPreview, setLogoPreview] = useState<string | null>(null)
   const [selectedCountry, setSelectedCountry] = useState<string | undefined>(undefined)
+  const [selectedTimezone, setSelectedTimezone] = useState<string | undefined>(undefined)
 
   const countries = [
     'United States',
     'United Kingdom',
     'Canada',
+    'Russia',
     'Australia',
     'Germany',
     'France',
@@ -53,8 +55,59 @@ const SettingsPage: React.FC = () => {
     'Belgium',
     'Sweden',
     'Norway',
-    'Denmark'
+    'Denmark',
+    'India'
   ]
+
+  const countryTimezones: Record<string, string[]> = {
+    'United States': [
+      '(GMT -05:00) EST',
+      '(GMT -06:00) CST',
+      '(GMT -07:00) MST',
+      '(GMT -08:00) PST',
+      '(GMT -09:00) AKST',
+      '(GMT -10:00) HST'
+    ],
+    'Canada': [
+      '(GMT -03:30) NST',
+      '(GMT -04:00) AST',
+      '(GMT -05:00) EST',
+      '(GMT -06:00) CST',
+      '(GMT -07:00) MST',
+      '(GMT -08:00) PST'
+    ],
+    'Russia': [
+      '(GMT +02:00) EET',
+      '(GMT +03:00) MSK',
+      '(GMT +04:00) SAMT',
+      '(GMT +05:00) YEKT',
+      '(GMT +06:00) OMST',
+      '(GMT +07:00) KRAT',
+      '(GMT +08:00) IRKT',
+      '(GMT +09:00) YAKT',
+      '(GMT +10:00) VLAT',
+      '(GMT +11:00) MAGT',
+      '(GMT +12:00) PETT'
+    ],
+    'Australia': [
+      '(GMT +10:00) AEST',
+      '(GMT +09:30) ACST',
+      '(GMT +08:00) AWST'
+    ],
+    'United Kingdom': ['(GMT +00:00) GMT'],
+    'Germany': ['(GMT +01:00) CET'],
+    'France': ['(GMT +01:00) CET'],
+    'Italy': ['(GMT +01:00) CET'],
+    'Spain': ['(GMT +01:00) CET'],
+    'Netherlands': ['(GMT +01:00) CET'],
+    'Austria': ['(GMT +01:00) CET'],
+    'Switzerland': ['(GMT +01:00) CET'],
+    'Belgium': ['(GMT +01:00) CET'],
+    'Sweden': ['(GMT +01:00) CET'],
+    'Norway': ['(GMT +01:00) CET'],
+    'Denmark': ['(GMT +01:00) CET'],
+    'India': ['(GMT +05:30) IST']
+  }
 
 
 
@@ -81,10 +134,12 @@ const SettingsPage: React.FC = () => {
   const handleCountryChange = (value?: string) => {
     if (!value) {
       setSelectedCountry(undefined)
+      setSelectedTimezone(undefined)
       return
     }
 
     setSelectedCountry(value)
+    setSelectedTimezone(undefined)
     message.success(`Country changed to ${value}`)
   }
 
@@ -291,20 +346,50 @@ const SettingsPage: React.FC = () => {
                     Select Country
                   </Text>
                   <div className="country-row">
-                    <Select
-                      value={selectedCountry ?? undefined}
-                      onChange={handleCountryChange}
-                      placeholder="Select country"
-                      style={{ width: '100%', maxWidth: '260px' }}
-                      size="large"
-                      allowClear
-                    >
-                      {countries.map(country => (
-                        <Option key={country} value={country}>
-                          {country}
-                        </Option>
-                      ))}
-                    </Select>
+                    <div className="settings-field">
+                      <Text type="secondary" style={{ fontSize: 13 }}>Country</Text>
+                      <Select
+                        value={selectedCountry ?? undefined}
+                        onChange={handleCountryChange}
+                        placeholder="Select country"
+                        style={{ width: '100%' }}
+                        size="large"
+                        allowClear
+                      >
+                        {countries.map(country => (
+                          <Option key={country} value={country}>
+                            {country}
+                          </Option>
+                        ))}
+                      </Select>
+                    </div>
+
+                    {selectedCountry && countryTimezones[selectedCountry] && (
+                      <div className="settings-field">
+                        <Text type="secondary" style={{ fontSize: 13 }}>Timezone</Text>
+                        {countryTimezones[selectedCountry].length > 1 ? (
+                          <Select
+                            value={selectedTimezone}
+                            onChange={setSelectedTimezone}
+                            placeholder="Select timezone"
+                            style={{ width: '100%' }}
+                            size="large"
+                          >
+                            {countryTimezones[selectedCountry].map(tz => (
+                              <Option key={tz} value={tz}>
+                                {tz}
+                              </Option>
+                            ))}
+                          </Select>
+                        ) : (
+                          <div className="static-timezone-display">
+                            <Text style={{ fontSize: '15px', color: '#1f1f1f', fontWeight: 500 }}>
+                              {countryTimezones[selectedCountry][0]}
+                            </Text>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </Space>
               </Card>

@@ -160,8 +160,8 @@ interface KPITargetItem {
   id: string
   name: string
   targetDays?: number
-  dateType?: 'start-date' | 'signature-date' | 'project-end-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'
-  endDateType?: 'signature-date' | 'project-end-date'
+  dateType?: 'start-date' | 'signature-date' | 'project-end-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date' | 'actual-project-start-date' | 'planned-project-start-date' | 'actual-project-end-date' | 'planned-project-end-date'
+  endDateType?: 'signature-date' | 'project-end-date' | 'actual-project-start-date' | 'planned-project-start-date' | 'actual-project-end-date' | 'planned-project-end-date'
   startCustomDateFieldId?: string
   endCustomDateFieldId?: string
   startDateSource?: 'actual' | 'planned'
@@ -203,7 +203,7 @@ interface TemplateData {
 type KpiDefinitionRowType = 'start' | 'end'
 type KpiReferenceMode = 'date' | 'checklist'
 type CustomDateReferenceValue = `custom-date-field:${string}`
-type KpiDateReferenceType = 'signature-date' | 'project-end-date' | CustomDateReferenceValue
+type KpiDateReferenceType = 'signature-date' | 'project-end-date' | 'actual-project-start-date' | 'planned-project-start-date' | 'actual-project-end-date' | 'planned-project-end-date' | CustomDateReferenceValue
 
 interface ChecklistReferenceOption {
   id: string
@@ -241,7 +241,10 @@ const KPI_MASTER_DATA: Record<string, { startMilestoneName: string; endMilestone
 
 const KPI_DATE_REFERENCE_OPTIONS: Array<{ value: KpiDateReferenceType; label: string }> = [
   { value: 'signature-date', label: 'Signature Date' },
-  { value: 'project-end-date', label: 'Project End Date' }
+  { value: 'planned-project-start-date', label: 'Planned Project Start Date' },
+  { value: 'actual-project-start-date', label: 'Actual Project Start Date' },
+  { value: 'planned-project-end-date', label: 'Planned Project End Date' },
+  { value: 'actual-project-end-date', label: 'Actual Project End Date' }
 ]
 
 const CUSTOM_DATE_REFERENCE_PREFIX = 'custom-date-field:'
@@ -634,7 +637,11 @@ const TemplateBuilderPage: React.FC = () => {
         return dateFieldReferenceOptions.find(option => option.id === customDateFieldId)?.label || 'Custom date field'
       }
 
-      return KPI_DATE_REFERENCE_OPTIONS.find(option => option.value === dateType)?.label || 'Signature Date'
+      const option = KPI_DATE_REFERENCE_OPTIONS.find(option => option.value === dateType)
+      if (option) return option.label
+      if (dateType === 'project-end-date') return 'Project End Date'
+      
+      return 'Signature Date'
     },
     [dateFieldReferenceOptions]
   )
@@ -772,7 +779,7 @@ const TemplateBuilderPage: React.FC = () => {
           if (rowType === 'start') {
             return {
               ...kpi,
-              dateType: customDateFieldId ? 'signature-date' : dateType as 'signature-date' | 'project-end-date',
+              dateType: customDateFieldId ? 'signature-date' : dateType as any,
               startCustomDateFieldId: customDateFieldId,
               startDateSource: undefined,
               startChecklistId: undefined,
@@ -783,7 +790,7 @@ const TemplateBuilderPage: React.FC = () => {
           return {
             ...kpi,
             completionTargetType: 'project',
-            endDateType: customDateFieldId ? 'project-end-date' : dateType as 'signature-date' | 'project-end-date',
+            endDateType: customDateFieldId ? 'project-end-date' : dateType as any,
             endCustomDateFieldId: customDateFieldId,
             endChecklistId: undefined,
             linkedChecklistItemIds: undefined
@@ -813,7 +820,11 @@ const TemplateBuilderPage: React.FC = () => {
         return 0
       }
 
-      return dateReferenceValue === 'project-end-date' ? projectTotalDays : 0
+      const isEndDate = dateReferenceValue === 'project-end-date' || 
+                       dateReferenceValue === 'planned-project-end-date' || 
+                       dateReferenceValue === 'actual-project-end-date'
+      
+      return isEndDate ? projectTotalDays : 0
     },
     [getKpiChecklistValue, getKpiDateReferenceValue, getKpiReferenceMode]
   )
