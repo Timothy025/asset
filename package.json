@@ -53,7 +53,7 @@
     "dev": "vite",
     "start": "vite",
     "build": "tsc && vite build",
-    "build:ci": "tsc && vite build",
+    "build:ci": "npm run build",
     "preview": "vite preview",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
