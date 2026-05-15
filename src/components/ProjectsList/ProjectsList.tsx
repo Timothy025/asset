@@ -16,6 +16,7 @@ export type StageStatusType = 'completed' | 'in-progress' | 'not-started' | 'on-
 
 export interface ProjectData {
     key: string;
+    projectId?: string;
     stationName: string;
     status: StatusType;
     assignees: string[];
@@ -26,14 +27,14 @@ export interface ProjectData {
     fcHistory?: Array<{
         version: number;
         date: string;
-        changedAt: string;
-        changedBy: string;
+        changedAt?: string;
+        changedBy?: string;
     }>;
     milestoneHistory?: Array<{
         id: string;
         name: string;
         condition: string;
-        date: string;
+        date?: string;
         endDate?: string;
         plannedStart?: string;
         plannedEnd?: string;
@@ -47,8 +48,8 @@ export interface ProjectData {
         startDateSource?: 'actual' | 'planned';
         completedAt?: string;
         completionDate?: string;
-        changedAt: string;
-        changedBy: string;
+        changedAt?: string;
+        changedBy?: string;
         isPromotedToFC?: boolean;
         fcHistory?: Array<{
             version: number;
@@ -56,23 +57,34 @@ export interface ProjectData {
             changedAt: string;
             changedBy: string;
         }>;
+        linkedSubStageIds?: string[];
     }>;
-    stages: {
-        'executive-project': StageStatusType;
-        'permitting': StageStatusType;
-        'installation-planning': StageStatusType;
-        'in-installation': StageStatusType;
-        'operational': StageStatusType;
-    };
+    stages: Record<string, StageStatusType | {
+        progress: number;
+        isCompleted: boolean;
+        isDelayed: boolean;
+        startDate?: string;
+        endDate?: string;
+    }>;
     plannedStart?: string;
     plannedEnd?: string;
     actualStart?: string;
     actualEnd?: string;
+    projectPlannedStart?: string;
+    projectActualStart?: string;
+    projectPlannedEnd?: string;
+    projectActualEnd?: string;
     signatureDate?: string;
+    id?: string;
+    startDate?: string;
+    endDate?: string;
     lifecycleStatus: 'draft' | 'in-progress' | 'completed' | 'archived';
     archivedType?: 'on-hold' | 'deactivated';
     email?: string;
-    customFields?: Record<string, any>;
+    customFields?: any[] | Record<string, any>;
+    holdHistory?: any[];
+    name?: string;
+    description?: string;
 }
 
 interface ProgramGroup {

@@ -1,49 +1,138 @@
 # Frontend UI System Guide
 
-This document captures the shared frontend UI system used in this project so the same patterns can be reused in other applications.
+Updated: 2026-05-15
 
-It is based on the current implementation in:
+This document captures the current frontend UI system for the R-One prototype. Use it when extending this app or recreating the same design language in another product.
 
-- `src/styles/theme.ts`
+The current implementation is based on:
+
+- `package.json`
+- `src/App.tsx`
 - `src/App.css`
-- `src/components/PageHeader/*`
+- `src/index.css`
+- `src/styles/theme.ts`
 - `src/components/Header/*`
 - `src/components/Sidebar/*`
+- `src/components/PageHeader/*`
+- `src/components/CommonSearchInput/*`
+- `src/components/DashboardGlobalFilter/*`
 - `src/components/FilterModal/*`
-- `src/components/ChecklistModal/*`
+- `src/components/ChartCard/*`
+- `src/components/ActivityModal/*`
+- `src/components/AttachmentGallery/*`
 - `src/components/AttachmentModal/*`
-- `src/pages/Dashboard/Dashboard.css`
-- `src/pages/Notifications/NotificationsPage.css`
-- `src/pages/ProjectDetail/ProjectDetail.css`
+- `src/components/ChecklistModal/*`
+- `src/components/ChargerDetailsTable/*`
+- `src/components/ProjectsList/*`
+- `src/components/ProjectsTable/*`
+- `src/pages/Dashboard/*`
+- `src/pages/Installation/*`
+- `src/pages/ProjectDetail/*`
+- `src/pages/Notifications/*`
+- `src/pages/WorkManagement/*`
+- `src/pages/WorkDetails/*`
+- `src/pages/ChargingStations/*`
+- `src/pages/ChargePoints/*`
+- `src/pages/Clients/*`
+- `src/pages/Inventory/*`
+- `src/pages/SpareManagement/*`
+- `src/pages/MasterData/*`
+- `src/pages/Alerts/*`
+- `src/pages/PreventiveMaintenance/*`
+- `TABLE_UI_STYLE_GUIDE.md`
+- `SIDEBAR_DESIGN_SPECIFICATION.md`
 
-## 1. Stack and UI approach
+## 1. Product UI Direction
 
-The frontend is built with:
+This is a dense enterprise operations UI for EV charging infrastructure. The interface should feel like a working console, not a marketing surface.
 
-- React + TypeScript
-- Ant Design as the base component library
-- Font Awesome as the primary icon system
-- CSS files for page-level and component-level overrides
-- Shared theme tokens from `src/styles/theme.ts`
+Core direction:
 
-The project does not use a strict utility-first system. The styling approach is:
+- Prioritize scanability, compact controls, predictable navigation, and repeat workflows.
+- Keep the app neutral and data-forward. Let brand red, status colors, and selected states carry emphasis.
+- Build actual operational surfaces as the first screen: dashboards, tables, boards, inboxes, forms, maps, detail pages, and workflows.
+- Avoid decorative page sections, oversized hero treatments, and purely atmospheric imagery.
+- Keep motion subtle and functional. Hover feedback is useful; visual spectacle is not.
+- Use existing Ant Design behavior first, then apply project-specific styling through scoped CSS.
 
-1. Use Ant Design for structure and behavior.
-2. Override Ant Design with scoped CSS classes.
-3. Use shared tokens for colors, spacing, radius, shadows, and typography.
-4. Add page-specific layout CSS where needed.
+## 2. Stack
 
-## 2. Core design tokens
+Core frontend stack:
 
-## Typography
+- React `18`
+- TypeScript
+- Create React App via `react-scripts`
+- Ant Design `5`
+- React Router `6`
+- CSS files for page-level and component-level styling
+- `src/styles/theme.ts` for shared tokens
+- `ConfigProvider` in `src/App.tsx` for Ant Design theme wiring
 
-Primary font:
+Major supporting libraries:
+
+- Font Awesome for the primary app icon language.
+- Ant Design icons where Ant components or simple system actions already use them.
+- `react-icons` only for exceptions already in the codebase, such as the alerts nav icon.
+- `@ant-design/charts`, `@ant-design/plots`, Recharts, ECharts, and Google Charts for visual analytics.
+- Leaflet and React Leaflet for map-based surfaces.
+- `@dnd-kit/*`, `react-dnd`, and `react-dnd-html5-backend` for drag/drop workflows.
+- `dayjs` and `date-fns` for date handling.
+- `styled-components` for isolated complex widgets such as `AttachmentGallery`.
+
+Default implementation rule:
+
+1. Use Ant Design for component behavior and base layout.
+2. Use shared tokens from `src/styles/theme.ts`.
+3. Apply scoped CSS through page or component wrapper classes.
+4. Use inline styles only for dynamic colors, runtime layout values, or one-off component state.
+
+## 3. Theme Architecture
+
+The UI has three theme layers.
+
+Layer 1: shared token file
+
+- `src/styles/theme.ts` exports typography, colors, spacing, radius, shadows, z-index, transitions, breakpoints, CSS variables, component sizing, and shared button styles.
+- Prefer importing tokens from this file instead of repeating raw values.
+
+Layer 2: Ant Design theme provider
+
+- `src/App.tsx` wraps the app in `ConfigProvider`.
+- Current global Ant tokens include:
+  - `colorPrimary: colors.primary.main`
+  - `borderRadius: 8`
+  - `fontFamily: IBM Plex Sans`
+  - `fontFamilyCode: IBM Plex Mono`
+- Component tokens are set for Button, Input, and Switch.
+
+Layer 3: root CSS variables and layout styles
+
+- `src/App.css` defines root values such as `--primary-color`, `--primary-hover`, `--background-color`, `--text-color`, and `--border-color`.
+- `src/App.tsx` also exposes status CSS variables on the app layout for project/list status controls.
+
+Guidance:
+
+- Use the theme token first, then the root CSS variable, then a local raw value only when the color or size is truly local.
+- Do not introduce new primary colors. Some legacy CSS still contains Ant blue for local controls; new primary actions should use brand red.
+- Keep global Ant overrides rare. Most overrides should live under a page or component wrapper.
+
+## 4. Tokens
+
+### Typography
+
+Primary UI font:
 
 - `IBM Plex Sans`
 
-Monospace font:
+Code, heading, and fixed-width font:
 
 - `IBM Plex Mono`
+
+Current global behavior:
+
+- Body text uses `IBM Plex Sans`.
+- Global `h1` through `h6` use `IBM Plex Mono` with `600` weight.
+- Many Ant `Typography.Title` instances inherit this heading treatment.
 
 Type scale:
 
@@ -69,13 +158,15 @@ Line heights:
 - `normal`: `1.5`
 - `relaxed`: `1.75`
 
-Usage rule:
+Usage:
 
-- Use `IBM Plex Sans` for body text, forms, table content, cards, and labels.
-- Use stronger weights rather than oversized typography.
-- Use mono sparingly for technical data, ids, or fixed-width readouts.
+- Use `12px` to `14px` for dense tables, tags, metadata, filters, and row actions.
+- Use `16px` for default body and form copy when density allows.
+- Use `24px` for primary page titles.
+- Use strong weights before increasing type size.
+- Use mono for headings, ids, codes, serials, CPIDs, and fixed-width operational readouts.
 
-## Brand and semantic colors
+### Colors
 
 Primary brand:
 
@@ -87,34 +178,36 @@ Primary brand:
 
 Neutrals:
 
-- Backgrounds mostly use `#FAFAFA`, `#F5F5F5`, and white
-- Text mostly uses `#333333`, `#666666`, `#999999`
-- Borders mostly use `#E5E5E5` or `#F0F0F0`
+- Backgrounds: `#FAFAFA`, `#F5F5F5`, `#FFFFFF`
+- Text: `#333333`, `#666666`, `#999999`
+- Strong text: `#262626`
+- Borders: `#E5E5E5`, `#F0F0F0`, `#D9D9D9`
 
-Semantic colors:
+Semantic:
 
 - Success: `#36B37E`
 - Warning: `#FFAB00`
 - Error: `#FF5630`
 - Info: `#0065FF`
 
-Status chip tokens:
+Status tokens:
 
-- Completed: blue on light blue
-- On track: green on light green
-- At risk: yellow on pale yellow
-- Delayed: orange/red on pale red
-- N/A: gray on light gray
+- Completed: blue text on light blue background
+- On track: green text on light green background
+- At risk: amber text on pale amber background
+- Delayed: red/orange text on pale red background
+- N/A: gray text on light gray background
 
-Usage rule:
+Usage:
 
-- Use primary red only for primary actions, active states, and key emphasis.
-- Use semantic colors for statuses and progress signals.
-- Keep surfaces neutral and let status/brand colors carry the emphasis.
+- Use brand red for primary actions, active tabs/chips, important selected states, and key emphasis.
+- Use semantic colors for operational state, not decoration.
+- Keep page surfaces white or neutral gray.
+- Avoid one-off page palettes that make a module feel disconnected from the system.
 
-## Spacing
+### Spacing
 
-Base spacing scale:
+Shared spacing scale:
 
 - `4px`
 - `8px`
@@ -125,14 +218,15 @@ Base spacing scale:
 - `64px`
 - `96px`
 
-Most repeated spacing patterns in the UI:
+Common practical gaps:
 
-- `8px` for tight gaps
-- `12px` for row/action alignment
-- `16px` for card padding or section spacing
-- `24px` for page-level separation
+- `4px`: dense icon/text or row internals
+- `8px`: compact controls, tags, board cards
+- `12px`: header actions, toolbar controls, notification actions
+- `16px`: card padding, section gaps, modal groups
+- `24px`: page-level separation and roomy modal padding
 
-## Radius
+### Radius
 
 Shared radius scale:
 
@@ -140,157 +234,143 @@ Shared radius scale:
 - `8px`
 - `16px`
 - `24px`
-- `9999px` for pills
+- `9999px`
 
 Actual usage:
 
-- Inputs and buttons: mostly `8px`
+- Inputs: mostly `6px` to `8px`
+- Buttons: `6px` to `8px`
 - Cards: `6px` to `8px`
-- Tags and chips: `4px`
-- Pills and counters: fully rounded
+- Tags/chips: `4px`
+- Count bubbles and status pills: fully rounded
 
-## Shadows
+### Shadows
 
 Shared shadows:
 
 - Small: `0 2px 8px rgba(0, 0, 0, 0.15)`
 - Medium: `0 4px 16px rgba(0, 0, 0, 0.15)`
 - Large: `0 8px 24px rgba(0, 0, 0, 0.15)`
+- Hover: `0 2px 8px rgba(0, 0, 0, 0.08)`
 
-Common real usage:
+Actual page usage:
 
-- Cards: softer shadow around `0 2px 8px rgba(0, 0, 0, 0.06)`
-- Hover states: stronger but still soft
-- Popovers and floating overlays: medium shadow
+- Cards often use `0 2px 8px rgba(0, 0, 0, 0.06)`.
+- Hover cards increase to roughly `0 4px 16px rgba(0, 0, 0, 0.12)`.
+- Popovers and overlays use stronger but still soft shadows.
 
-## Breakpoints
+## 5. App Shell
 
-Defined breakpoints:
+The app shell is defined in `src/App.tsx`, `src/App.css`, `src/components/Sidebar`, and `src/components/Header`.
 
-- `sm`: `600px`
-- `md`: `960px`
-- `lg`: `1280px`
-- `xl`: `1920px`
+Structure:
 
-Practical responsive breakpoints used in CSS:
+1. Fixed left sidebar.
+2. Fixed top header.
+3. Main content layout offset by sidebar width.
+4. Content area padded below the fixed header.
 
-- `576px`
-- `768px`
-- `820px`
-- `900px`
-- `1024px`
-
-## 3. Global application shell
-
-## Root variables and base styles
-
-Global values are declared in `src/App.css`.
-
-Key shell variables:
-
-- `--primary-color: #E23151`
-- `--background-color: #F5F5F5`
-- `--text-color: #333333`
-- `--border-color: #E5E5E5`
-
-Global body behavior:
-
-- Zero margin and padding
-- Sans font stack
-- Antialiased rendering
-- Light neutral page background
-
-## App layout structure
-
-The application shell follows this structure:
-
-1. Fixed left sidebar
-2. Fixed top header
-3. Main content area with top padding to clear the header
-
-Main layout values:
+Core layout values:
 
 - Sidebar expanded width: `240px`
 - Sidebar collapsed width: `60px`
 - Header height: `64px`
-- Content padding: `88px 24px 24px`
+- Main content padding: `88px 24px 24px`
+- Mobile content padding: `88px 16px 16px`, then `80px 12px 12px`
 
-Mobile content padding reduces to:
+Current route surface:
 
-- `88px 16px 16px`
-- `80px 12px 12px` on smaller screens
+- Dashboard
+- Installation and project detail
+- Notifications
+- Alerts and OCPP alerts
+- Charging sessions
+- Charging stations
+- Charge points and serial detail
+- Client-operated serial detail
+- Clients
+- Inventory
+- Spare management
+- Partners
+- Preventive maintenance
+- Work management and work detail
+- Master data and email template editor
+- Template builder
+- Role management
+- Settings
+- Poggio Rusco demo
+- Activity modal demo
 
-## Sidebar pattern
+### Sidebar
 
-The sidebar is a fixed vertical navigation rail with a brand gradient:
+The sidebar is a fixed navigation rail.
 
-- Top to bottom gradient: red to orange
-- Expanded width: `240px`
-- Collapsed width: `60px`
-- Fixed position from top to bottom
+Current behavior:
 
-Sidebar rules:
+- Starts collapsed by default.
+- Expands from `60px` to `240px`.
+- Uses a vertical red/orange brand gradient.
+- Uses compact `40px` menu rows.
+- Selected state uses translucent white.
+- Labels are hidden in collapsed mode.
+- Logout sits in a fixed footer area.
 
-- Use Font Awesome icons
-- Use compact menu items with `40px` height
-- Selected item uses translucent white background
-- Footer contains logout action
-- Keep labels hidden in collapsed mode
+Icon guidance:
 
-Reuse guidance:
+- Use Font Awesome for normal nav items.
+- Keep nav icons `16px` in collapsed state and around `18px` in expanded state.
+- Add icons through the menu item config object, not through ad hoc CSS.
 
-- This pattern fits dashboard apps with many primary modules
-- Keep icon sizes around `16px` to `18px`
-- Keep the sidebar fixed and let only the content scroll
+For exact recreation details, use `SIDEBAR_DESIGN_SPECIFICATION.md`.
 
-## Header pattern
+### Header
 
-The header uses a glassmorphism treatment:
+The header is a fixed glass-style app bar.
 
-- Semi-transparent white background
-- Blur effect
-- Soft border and shadow
-- Fixed positioning aligned to sidebar width
+Current zones:
 
-Header zones:
+- Left: R-One logo.
+- Right: global search trigger/input, language selector, notification popover, avatar, user identity.
 
-- Left: logo
-- Right: search trigger/input, notifications popover, user avatar, user identity
+Current behavior:
 
-Notable behavior:
+- Header left offset follows sidebar state: `240px` expanded, `60px` collapsed.
+- Search expands inline and closes on outside click.
+- Language selector stores `appLanguage` in local storage.
+- Notification popover shows latest notifications, tree filters, read/star actions, and a route to the full inbox.
+- User identity hides on small screens.
 
-- Search expands inline
-- Notifications open in a grouped popover
-- Header shifts left offset when sidebar collapses
+Visual treatment:
 
-Recommended reuse:
+- Semi-transparent white background.
+- `backdrop-filter: blur(20px)`.
+- Soft shadow and subtle bottom border.
+- `64px` height.
 
-- Use fixed headers only in app-shell pages
-- Keep header height consistent at `64px`
-- Use blurred translucent background only when the rest of the app is light
+## 6. Page Composition
 
-## 4. Shared page composition
+### Page Header
 
-## Page header
+Use `PageHeader` for major pages.
 
-Use the shared `PageHeader` component for consistent page introductions.
+Capabilities:
 
-It includes:
+- Home breadcrumb.
+- Optional custom breadcrumbs.
+- Optional back button.
+- Main title.
+- Optional center content.
+- Right-aligned action area through `children`.
 
-- Breadcrumb row
-- Main title
-- Optional back button
-- Optional center content
-- Optional action area
+Sizing:
 
-Standard page header behavior:
+- Title: `24px`, `600`, tight line-height.
+- Breadcrumb: `14px`.
+- Header buttons: `40px`.
+- Header inputs/selects: `40px`.
+- Action gap: `12px`.
 
-- Title size: `24px`
-- Breadcrumb size: `14px`
-- Action buttons: `40px` height
-- Input/select controls inside the header also normalize to `40px`
-
-Recommended structure:
+Example:
 
 ```tsx
 <PageHeader
@@ -302,489 +382,562 @@ Recommended structure:
 </PageHeader>
 ```
 
-## Page body
+Page header rules:
 
-Most pages follow this sequence:
+- Use one primary action per header when possible.
+- Let secondary actions stay default or text-style.
+- Wrap actions on tablet and mobile instead of shrinking text into unreadable labels.
+- Prefer icon buttons with tooltips for compact utility actions.
 
-1. Page header
-2. Filter or toolbar card
-3. KPI or summary cards if needed
-4. Main data card, table, board, chart, or inbox list
-5. Modals for detail/edit interactions
+### Page Body
 
-## Surface model
+Most pages follow this order:
 
-The UI generally uses three surface levels:
+1. `PageHeader`.
+2. Filter bar, search row, or compact toolbar.
+3. KPI/stat cards when needed.
+4. Main data surface: table, board, chart grid, inbox list, map, or detail panel.
+5. Modals, drawers, or popovers for detailed workflows.
 
-1. App background: light gray
-2. Main cards: white
-3. Active, hover, or grouped sub-surfaces: very light gray or tinted status background
+### Surface Model
+
+Surface levels:
+
+- App background: `#F5F5F5`.
+- Primary containers: white cards or panels.
+- Sub-surfaces: `#FAFAFA`, tinted status backgrounds, or light gray grouped areas.
+- Active/unread/selected rows: use brand-tinted or status-tinted background.
 
 Common card styling:
 
-- Radius: `8px`
-- Border: `1px solid #f0f0f0`
-- Shadow: soft low-elevation shadow
+- White background.
+- `1px solid #f0f0f0`.
+- `6px` to `8px` radius.
+- Soft shadow only where a card needs separation.
 
-## 5. Layout and grid system
+## 7. Controls
 
-## Ant Design grid usage
-
-Use `Row` and `Col` for:
-
-- dashboard KPI blocks
-- responsive metric cards
-- multi-column page sections
-
-Use Ant Grid when:
-
-- the content is card-based
-- the layout should collapse by breakpoints
-- the page already uses Ant components heavily
-
-## CSS Grid usage
-
-Use CSS Grid for denser app layouts:
-
-- kanban boards
-- multi-column filter sections
-- equal-width module layouts
-- structured detail groups
-
-Common patterns in the repo:
-
-- `repeat(5, minmax(0, 1fr))` for board/status columns
-- `repeat(3, minmax(0, 1fr))` for medium data blocks
-- `1fr 1fr` for paired form sections
-- explicit mixed-width column definitions for advanced data rows
-
-Use CSS Grid when:
-
-- the number of columns is controlled
-- alignment must stay exact
-- each column has a consistent role
-
-## Responsive layout rules
-
-Main conventions:
-
-- collapse multi-column layouts to single-column under `768px`
-- reduce action density before reducing information density
-- keep content scrollable horizontally only for board-like UIs
-- fixed shell remains, but content padding reduces
-
-Kanban and board layouts:
-
-- desktop: multi-column grid
-- tablet: reduce visible columns or allow horizontal scroll
-- mobile: single-column stack with horizontal overflow when needed
-
-## 6. Component usage patterns
-
-## Buttons
+### Buttons
 
 Primary buttons:
 
-- use brand red background
-- white text
-- hover to lighter red
-- active to darker red
+- Brand red background.
+- White text.
+- Hover to `#F04161`.
+- Active to `#D12141`.
 
 Secondary buttons:
 
-- white background
-- border visible
-- text can remain neutral or brand-colored based on context
+- White or transparent background.
+- Visible border when important.
+- Neutral or brand-colored text depending on context.
 
-Shared examples from theme:
+Sizing:
 
-- Primary buttons are typically `40px` high in headers/toolbars
-- Secondary compact buttons often use `32px` height
+- Page header actions: `40px`.
+- Toolbar controls: `32px` to `40px`.
+- Row actions: `28px` to `32px`.
+- Dense table actions can be as small as `18px` where the existing table pattern requires it.
 
-Usage rule:
+Guidance:
 
-- only one strong primary action per local section
-- use subtle buttons for row actions, filters, and utility controls
+- Prefer icons for utility actions such as refresh, expand, download, star, mark read, and close.
+- Add tooltips when an icon is not self-explanatory.
+- Avoid multiple strong primary buttons in the same local section.
 
-## Inputs, selects, and date pickers
+### Inputs, Selects, and Date Pickers
 
-Input behavior is normalized heavily across the app:
+Current sizing:
 
-- default global input height: `32px`
-- page header inputs/selects: `40px`
-- border radius: `8px`
-- focus/hover color: brand red
+- Global `.ant-input`: `32px`.
+- `CommonSearchInput`: `36px`.
+- Page header inputs/selects: `40px`.
+- Small controls inside popovers: `24px` to `32px`.
 
-Use these controls for:
+Guidance:
 
-- quick filtering
-- header search
-- date range selection
-- modal forms
+- Use `CommonSearchInput` for repeated page search fields.
+- Use `RangePicker` for date windows.
+- Keep simple filters inline.
+- Move multi-dimension filters into `FilterModal` or `DashboardGlobalFilter`.
 
-Guideline:
+### Switches
 
-- keep search/filter inputs compact
-- use inline filters for fast operations
-- use modals for complex multi-field forms
+Global switch sizing:
 
-## Cards
+- Width: `28px`
+- Height: `16px`
+- Handle: `12px`
 
-Cards are the dominant layout primitive.
+Use switches only for binary state changes. Use segmented tabs or chip filters for view/status changes.
 
-Common card types:
-
-- filter bar card
-- dashboard metric card
-- list container card
-- chart card
-- detail section card
-
-Repeated card traits:
-
-- white background
-- subtle border
-- soft shadow
-- rounded corners
-- clean padded body
-
-Examples:
-
-- `filters-bar` in dashboard pages
-- `notifications-list-card` in inbox-style pages
-- `dashboard-card` in analytical pages
-
-## Tags, pills, badges, and chips
+### Tags, Pills, Badges, and Chips
 
 Use small shaped tokens for:
 
-- statuses
-- module labels
-- counts
-- state filters
+- Status.
+- Module labels.
+- Counts.
+- Notification tabs.
+- Read/unread or starred state.
 
 Common traits:
 
-- radius `4px` for tags
-- full pill for count bubbles
-- strong foreground/background contrast for statuses
-- lighter tinted backgrounds for semantic state
+- `4px` radius for tags.
+- Fully rounded badges and count bubbles.
+- `11px` to `12px` text in dense areas.
+- Strong foreground/background contrast for statuses.
 
-Examples:
+### Tabs
 
-- notification module tags
-- status chips in project detail
-- sidebar/header badge counts
+Use tabs for:
 
-## Tables
-
-Table rules visible in dashboard and data pages:
-
-- sticky table headers
-- light gray header background
-- `12px` header font
-- `600` weight for headers
-- tighter vertical spacing than default Ant tables
-
-Recommended usage:
-
-- use tables for dense operational data
-- keep row actions minimal
-- use cards around tables when the page needs section separation
-
-## Tabs
-
-Tabs are used for:
-
-- view switching
-- dashboard segmentation
-- detail sections
+- View switching.
+- Dashboard segmentation.
+- Project/detail sections.
+- Modal sections.
 
 Pattern:
 
-- card-style tabs in project detail
-- active tab highlighted with brand red
-- no heavy visual decoration
+- Active state uses brand red.
+- Detail pages can use card-style tabs with white tabs and red active text.
+- Avoid heavy tab decoration.
 
-## Modals
+## 8. Search and Filters
 
-The project uses modals extensively for:
+There are three filter patterns.
 
-- checklist editing
-- attachments
-- date confirmations
-- create/edit flows
-- workflow actions
+Inline toolbar:
 
-Modal rules:
+- Best for a few filters.
+- Usually sits in a white `filters-bar` card.
+- Can be sticky for dashboard pages.
 
-- keep title row actionable
-- use icons in the title when the modal has a strong identity
-- avoid over-nesting modal content
-- use `destroyOnClose` when modal state should reset
+Fixed filter panel:
 
-## Popovers and dropdown panels
+- Used by `FilterModal` and `DashboardGlobalFilter`.
+- Width: `420px`.
+- Max height: `75vh`.
+- Fixed positioning with high z-index.
+- Sticky panel header.
+- Search at the top.
+- Checkbox or date sections below.
+- Active filters summary at the bottom when helpful.
 
-Used for:
+Inbox/filter chips:
 
-- header notifications
-- filter panel
-- lightweight action menus
+- Used by notifications.
+- Horizontal chip row for quick state filters.
+- Tree select for module/event filtering.
+- Keep row actions at the right edge.
 
-Common visual treatment:
+Guidance:
 
-- tighter width than full modal
-- medium shadow
-- `8px` radius
-- grouped content with dividers or section headers
+- Clear and apply actions should be visually easy to find.
+- Use local component state while a panel is open, then sync to parent state.
+- Close panels on outside click.
+- Preserve horizontal scroll for chip rows on small screens.
 
-## 7. High-value shared components
+## 9. Data Views
 
-## `PageHeader`
+### Tables
 
-Use for all major pages that need:
+Tables are central to this UI system. Use `TABLE_UI_STYLE_GUIDE.md` as the companion reference.
 
-- breadcrumbs
-- title
-- top-level actions
+Standard table rules:
 
-Why:
+- Header background: `#fafafa`.
+- Header text: `#262626`.
+- Header font: `12px`, `600`.
+- Header padding: `8px 12px`.
+- Sticky headers where useful.
+- Light row dividers.
+- Hover background around `#f5f5f5` or `#f0f0f0`.
 
-- keeps spacing and action sizing consistent
-- removes page-by-page header drift
+Density patterns:
 
-## `FilterModal`
+- Standard project/list rows: around `56px`.
+- Operational dense rows: `24px` to `32px`.
+- Charger details table: very compact rows and tags.
 
-Use when inline filter density is too high or when multi-select filtering is needed.
+Implementation guidance:
 
-Characteristics:
+- Scope table overrides under a wrapper such as `.work-management-page`, `.charger-details-table`, or `.dashboard-page`.
+- Avoid unscoped `.ant-table-*` rules in new work unless the whole app needs the change.
+- Keep row actions compact and aligned right or centered.
+- Right-align numeric and currency columns.
+- Use `IBM Plex Mono` for serials, ids, and numbers when alignment matters.
 
-- fixed overlay panel
-- sticky panel header
-- search plus grouped checkbox sections
-- immediate local filter sync
+### Cards and Metric Blocks
 
-Recommended use:
+Use cards for:
 
-- large tables
-- kanban/list views with multiple dimensions
+- KPI summaries.
+- Chart containers.
+- Detail sections.
+- Repeated list items.
+- Workflow panels.
 
-## `ChecklistModal`
+Card rules:
 
-This is one of the more advanced reusable patterns in the repo.
+- Use cards as actual content containers, not decorative section wrappers.
+- Do not put cards inside cards unless the nested card is a repeated item or modal content needs it.
+- Keep card headers compact and separated by a light border.
+- Use fixed or stable heights for chart and dashboard cards.
 
-It combines:
+### Boards and Kanban
 
-- form editing
-- attachments
-- comments/activity
-- assignees/approvers
-- date-range handling
-- read-only and approval states
+Board patterns appear in project and work detail views.
 
-Use this as a reference for:
+Current pattern:
 
-- multi-mode modal design
-- operational workflows
-- task detail editing
+- Desktop: `repeat(5, minmax(0, 1fr))`.
+- Tablet: `repeat(3, minmax(0, 1fr))`.
+- Mobile: one-column stack or horizontally scrollable lanes.
+- Lane cards use light borders and neutral backgrounds.
+- Task cards are compact and data-rich.
 
-## `AttachmentModal`
+Guidance:
 
-Use for:
+- Keep drag handles or drag affordances visible.
+- Do not make the whole page horizontally overflow because one board lane is too wide.
+- Give lanes stable min widths on small screens.
 
-- image/document/video previews
-- task-linked files
-- gallery-style browsing
+### Charts
+
+Use `ChartCard` for dashboard chart containers.
+
+Current `ChartCard` behavior:
+
+- Ant `Card` wrapper.
+- Header title.
+- Optional custom actions.
+- Download menu for PNG/PDF/CSV.
+- Fullscreen modal.
+- Chart body height: `320px`.
+- Optional footer.
+
+Guidance:
+
+- Use the charting library already present in the page.
+- Keep chart controls in the card header.
+- Use compact legends and tooltips.
+- Keep export/fullscreen buttons icon-first with tooltips.
+
+### Timelines and Gantt Views
+
+Use existing project list/table and Gantt patterns for schedule-heavy data.
+
+Guidance:
+
+- Show actual and baseline states distinctly.
+- Use status colors consistently.
+- Keep milestone markers readable and non-overlapping.
+- Use `DATE_DISPLAY_FORMAT` from `src/styles/theme.ts` where a shared date format is needed.
+
+### Maps and Asset Details
+
+Charging station, charge point, and operational asset pages can use map/detail panels.
+
+Guidance:
+
+- Maps should support the operational task, not act as decoration.
+- Pair maps with dense details, status, warranty/health data, tables, and timelines.
+- Keep detail card labels compact: `11px` to `12px`; values around `12px` to `13px`.
+
+## 10. Shared Components
+
+### `PageHeader`
+
+Use for all major pages with breadcrumbs, title, and top-level actions.
+
+### `CommonSearchInput`
+
+Use for repeated page-level search.
+
+Defaults:
+
+- Full width with `maxWidth` default `450`.
+- `minWidth` default `200`.
+- `36px` height.
+- Search icon suffix.
+- `allowClear`.
+
+### `Header`
+
+Use only as part of the app shell. It owns global search, language selection, notifications, and user identity.
+
+### `Sidebar`
+
+Use only as part of the app shell. Menu item configuration drives icon, label, route, and selected state.
+
+### `DashboardGlobalFilter`
+
+Use for dashboard-wide date, assignee, charger type, and keyword filtering.
+
+### `FilterModal`
+
+Use for task/work/project filters with keyword, stage, assignee, priority, and status sections.
+
+### `ChartCard`
+
+Use for analytics cards that need download and fullscreen affordances.
+
+### `ProjectsList` and `ProjectsTable`
+
+Use for project operational list and table views. These include progress, stages, status selectors, assignees, and timeline-style rows.
+
+### `ChargerDetailsTable`
+
+Use for very dense charger rows inside project/detail workflows.
+
+### `ChecklistModal`
+
+Use as the reference for complex workflow modals with editing, comments, attachments, assignees, approvers, dates, read-only states, and approval states.
+
+### `ActivityModal`
+
+Use for activity, history, approvals, comments, milestone filtering, and notification-style detail workflows.
+
+### `NotificationButton`
+
+Use when a local page action should open `ActivityModal`.
+
+### `AttachmentGallery`
+
+Use for attachment browsing, previews, document icons, gallery/list modes, pinning, delete actions, and detail metadata.
+
+### `AttachmentModal`
+
+Use for large attachment viewing tied to a task or checklist.
+
+## 11. Repeated Module Patterns
+
+### Dashboard
 
 Pattern:
 
-- icon in title
-- optional task tag
-- large-width modal
-- delegated content renderer through `AttachmentGallery`
-
-## 8. Repeated page patterns
-
-## Filter toolbar card
-
-Seen across dashboard-style and data-heavy pages.
-
-Pattern:
-
-- white card
-- sticky when needed
-- subtle border and shadow
-- compact control spacing
-- brand-colored Apply button
-
-Use this when:
-
-- filters drive the whole page
-- users need persistent access while scrolling
-
-## Inbox/list pattern
-
-Seen in the notifications module.
-
-Pattern:
-
-- top toolbar with chips and filters
-- outer list card
-- each row is its own mini-surface
-- actions stay compact and aligned right
-- hover highlights without strong borders
-
-Use this for:
-
-- notifications
-- alerts
-- message centers
-- review queues
-
-## Kanban/board pattern
-
-Seen in project detail and work-detail style views.
-
-Pattern:
-
-- status headers across the top
-- stages grouped below
-- inner grid for status lanes
-- cards are compact and data-rich
-- drag/drop is handled from a visible control, not the full card
+- `PageHeader`.
+- Sticky `filters-bar`.
+- Tabs or segmented content.
+- KPI/stat cards.
+- `ChartCard` grid.
+- Dense tables where needed.
 
 Rules:
 
-- keep each lane visually light
-- maintain lane borders and soft backgrounds
-- allow horizontal overflow for smaller screens
+- Keep filters persistent while scrolling when they drive the whole page.
+- Use chart export/fullscreen controls consistently.
+- Use `grand-total-row` for financial/metric totals.
 
-## Dashboard card pattern
+### Installation and Projects
 
 Pattern:
 
-- fixed-height cards
-- card header separated by bottom border
-- centered placeholder/chart content
-- hover shadow increase
+- Project-level header and actions.
+- Summary stats.
+- Collapse groups for grouped project sets.
+- List/table views.
+- Detail route with board, list, Gantt, calendar, finance, and charger data views.
 
-Use for:
+Rules:
 
-- KPIs
-- small charts
-- operational summaries
+- Keep project rows stable at `56px` where using `ProjectsList`.
+- Use status CSS variables for project status controls.
+- Allow timeline and table surfaces to scroll horizontally when necessary.
 
-## 9. Icons and visual language
+### Notifications
 
-Primary icon system:
+Pattern:
 
-- Font Awesome solid icons
+- Full inbox page plus header popover.
+- Tab chips for high-level filters.
+- Tree select for module/action filters.
+- Row grid with title, module, time, and actions.
+- Unread rows use a soft brand tint.
 
-Secondary icon system:
+Rules:
 
-- Ant Design icons
+- Keep star/read actions compact and aligned right.
+- Keep the notification title and time readable before metadata.
+- Use route paths from notification data for navigation.
 
-Usage guidance:
+### Work Management and Work Details
 
-- Prefer Font Awesome for page actions, nav, status affordances, and richer UI controls
-- Use Ant icons where Ant component APIs already expect them or where the project already uses them
-- Keep icon sizes small and functional:
-  - `12px` to `14px` in dense lists
-  - `16px` to `18px` in nav or toolbars
+Pattern:
 
-## 10. CSS and implementation conventions
+- Dense Ant tables.
+- Compact summary cards.
+- Activity and approval workflows.
+- Filter modal for multi-dimension filtering.
 
-## Scoping
+Rules:
 
-Use page-level wrapper classes:
+- Use dense table spacing intentionally.
+- Keep row click targets clear.
+- Avoid overriding global button colors in new work; use brand tokens.
+
+### Charging Stations and Charge Points
+
+Pattern:
+
+- Detail shell with cards, descriptions, statistics, tables, tabs, progress, timelines, and forms.
+- Compact card headers.
+- Operational status tags and badges.
+
+Rules:
+
+- Labels should be small and calm.
+- Values should be scan-friendly.
+- Keep table and timeline sections compact.
+
+### Master Data, Settings, Roles, Partners, Clients, Inventory
+
+Pattern:
+
+- `PageHeader`.
+- Search and filters.
+- Table/list primary surface.
+- Modal or detail route for edits.
+
+Rules:
+
+- Keep admin pages utilitarian.
+- Use consistent toolbar spacing and row actions.
+- Avoid bespoke card-heavy layouts unless each card represents a real entity.
+
+### Alerts, Preventive Maintenance, Spare Management
+
+Pattern:
+
+- Dashboard-style grids.
+- Status-heavy summaries.
+- Tables, charts, attachments, and workflow controls.
+
+Rules:
+
+- Use semantic colors for alert severity.
+- Keep analytic widgets in `ChartCard` or a similarly compact panel.
+- Preserve dense operational rows on desktop and wrap only when needed.
+
+## 12. CSS Conventions
+
+### Scoping
+
+Use page-level wrappers:
 
 - `.dashboard-page`
-- `.notifications-page`
+- `.installation-page`
 - `.project-detail`
+- `.notifications-page`
+- `.work-management-page`
+- `.charge-point-detail-page`
+- `.charger-details-table`
 
-This prevents Ant overrides from leaking across the app.
+Rules:
 
-## Naming style
+- Put Ant overrides under a page/component wrapper.
+- Avoid new unscoped `.ant-*` rules.
+- Legacy files contain some shared `.page-header` and `.ant-table` overrides; new code should prefer the shared `PageHeader` component and scoped wrappers.
 
-The codebase uses plain descriptive class names rather than BEM-heavy naming.
+### Naming
 
-Pattern examples:
+The codebase uses descriptive class names rather than strict BEM.
 
-- `page-header-*`
-- `header-notification-*`
-- `notifications-row-*`
+Good examples:
+
+- `page-header-actions`
+- `header-notification-item`
+- `notifications-row-actions`
 - `dashboard-card`
 - `filters-bar`
+- `board-columns-container`
+- `charger-details-table`
 
-Recommendation:
+Guidance:
 
-- keep classes feature-based
-- prefix deeply nested structures with the parent component name
+- Prefix deep structures with the component or page name.
+- Keep names readable and feature-based.
+- Avoid vague names such as `.box`, `.item2`, or `.new-card`.
 
-## Ant Design overrides
+### Inline Styles
 
-Override Ant components through local wrappers whenever possible.
+Use inline styles for:
 
-Examples:
+- Dynamic state colors.
+- Runtime-computed layout values.
+- One-off Ant props where a local class would add noise.
 
-- `.page-header .ant-btn`
-- `.notifications-page .ant-input-affix-wrapper`
-- `.project-detail .ant-tabs-card > .ant-tabs-nav .ant-tabs-tab`
+Use CSS files for:
 
-Rule:
+- Stable visual rules.
+- Responsive behavior.
+- Ant overrides.
+- Repeated component states.
 
-- avoid unscoped global overrides unless the whole app truly needs them
+### Styled Components
 
-## Inline styles vs CSS files
+Use `styled-components` only for isolated, self-contained widgets where colocated styling improves maintainability. `AttachmentGallery` is the main current example.
 
-Current codebase uses both.
+## 13. Responsive Rules
 
-Recommended reuse rule:
+Token breakpoints:
 
-- use CSS files for stable visual systems and responsive logic
-- use inline styles only for:
-  - dynamic state colors
-  - conditionally computed layout values
-  - per-row or per-card runtime values
+- `xs`: `0px`
+- `sm`: `600px`
+- `md`: `960px`
+- `lg`: `1280px`
+- `xl`: `1920px`
 
-## 11. Responsive behavior guidelines
+Common practical breakpoints in CSS:
 
-Apply these rules consistently in new projects:
+- `1400px`
+- `1200px`
+- `1024px`
+- `900px`
+- `820px`
+- `768px`
+- `600px`
+- `576px`
+- `480px`
 
-- Keep page headers flexible and wrap actions
-- Reduce control widths before removing controls
-- Move complex filter sets into a modal on smaller screens
-- Collapse grids from 5 -> 3 -> 1 columns as the viewport shrinks
-- Keep fixed shell widths predictable
-- Let data-heavy modules scroll horizontally rather than overflow visually
+Rules:
 
-## 12. Recommended reuse blueprint
+- Page header actions wrap before text becomes unreadable.
+- Multi-column grids collapse progressively: 5 -> 3 -> 1.
+- Search/filter rows become vertical stacks under `768px`.
+- Data-heavy tables and boards may scroll horizontally.
+- Cards reduce padding before removing content.
+- Header user identity hides at small widths.
+- Sidebar remains collapsed at `60px` on mobile.
+- Avoid overlapping text and controls at all breakpoints.
 
-If you want to reuse this UI system in another project, bring these pieces first:
+## 14. Accessibility and I18n
 
-1. `src/styles/theme.ts`
-2. the root variables from `src/App.css`
-3. the app shell pattern from header + sidebar
-4. `PageHeader`
-5. filter toolbar card pattern
-6. card, tag, button, and form-control sizing conventions
+Accessibility:
 
-After that, add page-specific modules:
+- Use real buttons for clickable actions where possible.
+- Add `aria-label` to icon-only custom controls.
+- Keep visible focus behavior from Ant Design unless a local override replaces it with an equally clear state.
+- Use tooltips for icon-only actions that are not obvious.
+- Keep contrast high for status chips and notification states.
 
-- inbox/list module
-- kanban module
-- dashboard card module
-- modal workflows
+I18n:
 
-## 13. Reference implementation snippets
+- `src/utils/i18n.ts` provides `t()` and `getLang()`.
+- Current languages are English and Italian.
+- The active language is stored in local storage under `appLanguage`.
+- Use `t()` for shared navigation, header labels, filter labels, and repeated module labels.
 
-## Importing the theme
+## 15. Implementation Snippets
+
+### Theme Import
 
 ```ts
 import { colors, spacing, typography, borderRadius, shadows } from '../styles/theme';
 ```
 
-## Primary action usage
+### Primary Action
 
 ```tsx
 <Button
@@ -799,89 +952,127 @@ import { colors, spacing, typography, borderRadius, shadows } from '../styles/th
 </Button>
 ```
 
-## Two-column detail grid
+### Page Header With Search
 
 ```tsx
-<div
-  style={{
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '16px'
-  }}
->
-  <Card />
-  <Card />
+<PageHeader title="Charging Stations">
+  <CommonSearchInput
+    value={searchTerm}
+    onChange={setSearchTerm}
+    placeholder="Search stations"
+  />
+  <Button type="primary">Add Station</Button>
+</PageHeader>
+```
+
+### Chart Card
+
+```tsx
+<ChartCard title="Charging Sessions" onDownload={handleDownload}>
+  <SessionsChart data={data} />
+</ChartCard>
+```
+
+### Board Grid
+
+```tsx
+<div className="board-columns-container">
+  {columns.map((column) => (
+    <section className="board-stage-card" key={column.key}>
+      {column.content}
+    </section>
+  ))}
 </div>
 ```
 
-## Five-column board layout
+### Scoped Table Wrapper
 
 ```tsx
-<div
-  style={{
-    display: 'grid',
-    gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-    gap: '8px'
-  }}
->
-  {columns}
+<div className="work-management-page">
+  <Table className="projects-table" columns={columns} dataSource={rows} />
 </div>
 ```
 
-## Sticky filter bar
+### Status Chip
 
 ```tsx
-<Card className="filters-bar">
-  <Space wrap size={12}>
-    <Input placeholder="Search" />
-    <Select />
-    <DatePicker.RangePicker />
-    <Button type="primary">Apply Filters</Button>
-  </Space>
-</Card>
+<Tag
+  style={{
+    background: colors.status['on-track'].background,
+    color: colors.status['on-track'].text,
+    borderColor: colors.status['on-track'].background,
+    borderRadius: 4,
+    fontWeight: 500
+  }}
+>
+  On Track
+</Tag>
 ```
 
-## 14. Do and do not
+## 16. Do and Do Not
 
 Do:
 
-- keep all main screens inside the same shell spacing system
-- use shared tokens for brand color, spacing, and radius
-- reuse `PageHeader` instead of rebuilding page tops
-- prefer soft shadows and subtle borders over heavy outlines
-- keep forms and toolbar controls compact and consistent
+- Use the app shell, `PageHeader`, tokens, and scoped CSS patterns.
+- Keep data views compact and stable.
+- Use brand red consistently for primary and active states.
+- Use semantic/status colors for operational meaning.
+- Prefer existing shared components before creating new ones.
+- Keep tables, boards, filters, and modals responsive.
+- Use real charts, maps, tables, and operational details where the page calls for them.
 
 Do not:
 
-- use page-specific random colors for primary actions
-- mix too many different border radii on the same page
-- override Ant styles globally unless absolutely necessary
-- make cards visually heavy with large shadows and thick borders
-- create new spacing scales when the existing one already fits
+- Add a new visual palette for a single page.
+- Use unscoped global Ant overrides for local needs.
+- Make decorative cards, large hero sections, or marketing layouts inside the app.
+- Mix many radii, shadows, and button heights in one local surface.
+- Put cards inside cards for page layout decoration.
+- Hide important row actions behind unclear icon-only controls.
+- Let text overlap, clip badly, or force layout jumps on mobile.
 
-## 15. Practical migration checklist for other projects
+## 17. Migration Checklist
 
-When applying this system in a new frontend:
+When reusing this system in another frontend:
 
-1. Set root CSS variables for color, background, text, and fonts.
-2. Add the shared theme token file.
-3. Build the shell first: sidebar, header, content container.
-4. Standardize all buttons, inputs, selects, and cards.
-5. Add `PageHeader` and the filter toolbar pattern.
-6. Introduce page modules like dashboard, inbox, kanban, and detail modal patterns.
-7. Add responsive rules after the desktop shell is stable.
+1. Add `src/styles/theme.ts`.
+2. Add root CSS variables from `src/App.css`.
+3. Configure Ant Design through `ConfigProvider`.
+4. Build the fixed sidebar and header shell.
+5. Add `PageHeader`.
+6. Add shared control sizing for buttons, inputs, selects, and switches.
+7. Add table rules from `TABLE_UI_STYLE_GUIDE.md`.
+8. Add `CommonSearchInput`, filter panel patterns, and `ChartCard`.
+9. Add cards, tags, badges, status chips, and modal conventions.
+10. Add responsive breakpoints after the desktop layout is stable.
 
-## 16. Summary
+## 18. Maintenance Checklist
 
-This frontend system is a light enterprise dashboard design system built on top of Ant Design with:
+When adding a new page or feature:
 
-- IBM Plex typography
-- a red brand accent
-- neutral surfaces
-- compact operational controls
-- strong use of cards and modals
-- fixed shell navigation
-- reusable page headers
-- grid-based dense data layouts
+1. Start with the closest existing module pattern.
+2. Use tokens from `theme.ts`.
+3. Use `PageHeader` unless the surface is a modal or embedded detail panel.
+4. Scope page CSS under a wrapper class.
+5. Check desktop, tablet, and mobile breakpoints.
+6. Verify primary actions use brand red.
+7. Verify tables match the table guide.
+8. Confirm icon-only controls have accessible labels or tooltips.
+9. Keep new shared components small and reusable.
+10. Update this guide when a new pattern becomes standard.
 
-If you keep the shell, tokens, control sizing, and card patterns intact, the same visual system can be reused cleanly in other products.
+## 19. Summary
+
+The current frontend system is a compact enterprise dashboard system built on Ant Design with:
+
+- IBM Plex typography.
+- Brand red emphasis.
+- Neutral app surfaces.
+- Fixed shell navigation.
+- Reusable page headers.
+- Dense tables and operational rows.
+- Chart, board, inbox, filter, attachment, activity, and modal workflows.
+- Scoped CSS overrides.
+- Responsive layouts tuned for data-heavy pages.
+
+Preserve the shell, tokens, density, and scoped component patterns, and the same UI language will stay coherent as the product grows.

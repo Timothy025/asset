@@ -507,9 +507,9 @@ const GanttView: React.FC<GanttViewProps> = ({
             const targetTask = tasks.find(t => t.id === link.target);
             if (targetTask && onTaskUpdate) {
               const typeMap: Record<string, string> = { '0': 'FS', '1': 'SS', '2': 'FF', '3': 'SF' };
-              const newDep = {
+              const newDep: { taskId: string; type: 'FS' | 'SS' | 'FF' | 'SF' } = {
                 taskId: link.source,
-                type: (typeMap[link.type] || 'FS') as any
+                type: (typeMap[link.type] || 'FS') as 'FS' | 'SS' | 'FF' | 'SF'
               };
               const currentDeps = targetTask.dependencies || [];
               const updatedDeps = [...currentDeps, newDep];

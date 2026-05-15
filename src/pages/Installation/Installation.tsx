@@ -5367,7 +5367,8 @@ const Installation: React.FC = () => {
                                                 width: 150,
                                                 ellipsis: { showTitle: false },
                                                 render: (_: any, record: ProjectData) => {
-                                                    const value = record.customFields?.[field.id] !== undefined ? record.customFields[field.id] : field.value;
+                                                    const customFields = record.customFields as any;
+                                                    const value = customFields?.[field.id] !== undefined ? customFields[field.id] : field.value;
                                                     if (value === undefined || value === null || value === '') {
                                                         return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
                                                     }

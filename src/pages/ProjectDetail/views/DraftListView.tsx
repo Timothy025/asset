@@ -37,7 +37,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faBan, faCalendar, faCaretDown, faGripVertical, faFlag, faImage, faInbox, faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 import { CalendarOutlined } from '@ant-design/icons';
-import { Task, ProjectStage } from '../ProjectDetail';
+import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { mockChecklists, Checklist } from '../data/mockData';
 import dayjs from 'dayjs';
 import {
@@ -86,9 +86,7 @@ interface DraftListViewProps {
   getStageColor: (stage: ProjectStage) => string;
   getPriorityColor: (priority: string) => string;
   onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
-  project?: {
-    signatureDate?: string;
-  };
+  project?: ProjectDetailData;
   checklistsWithSignatureDate?: Array<{
     id: string;
     startDateType?: 'signature-date' | 'project-date';
@@ -251,8 +249,8 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   };
 
   const reorderTasksByApplicability = (checklistTasks: Task[]) => {
-    const applicable = checklistTasks.filter(task => !(task as any).notApplicable);
-    const nonApplicable = checklistTasks.filter(task => Boolean((task as any).notApplicable));
+    const applicable = checklistTasks.filter(task => !task.notApplicable);
+    const nonApplicable = checklistTasks.filter(task => Boolean(task.notApplicable));
     return [...applicable, ...nonApplicable];
   };
 
@@ -278,7 +276,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
 
         const updatedTasks = checklist.tasks.map(task =>
           task.id === taskId
-            ? { ...task, notApplicable: !(task as any).notApplicable } as Task
+            ? { ...task, notApplicable: !task.notApplicable } as Task
             : task
         );
 
@@ -577,8 +575,8 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     const dependencyImpacts = analyzeDependencyImpact(checklistId, newStartDate, newEndDate, allChecklistsFlat, titleMap);
 
     let projectImpact: ProjectDateImpact | undefined;
-    if (project && (project as any).endDate) {
-      projectImpact = analyzeProjectDateImpact((project as any).endDate, checklistId, newStartDate, newEndDate, allChecklistsFlat, titleMap);
+    if (project && project.endDate) {
+      projectImpact = analyzeProjectDateImpact(project.endDate, checklistId, newStartDate, newEndDate, allChecklistsFlat, titleMap);
     }
 
     if (dependencyImpacts.length > 0 || projectImpact?.isAffected) {
@@ -2115,7 +2113,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                     width: 120,
                     render: (_: any, record: any) => {
                       if (record.type === 'kpi') {
-                        const isInProgress = (project as any)?.lifecycleStatus === 'in-progress';
+                        const isInProgress = project?.lifecycleStatus === 'in-progress';
                         return (
                           <Tooltip title={isInProgress ? "KPI targets cannot be modified for in-progress projects" : ""}>
                             <InputNumber

@@ -901,7 +901,7 @@ const DraftProjectDetail: React.FC = () => {
               onTaskUpdate={handleTaskUpdate}
               onTaskMove={handleTaskMove}
               expandAll={expandAll}
-              project={project as any}
+              project={project}
               onTaskAdd={handleKanbanTaskAdd}
               searchKeyword={filters.keyword}
             />
@@ -913,7 +913,7 @@ const DraftProjectDetail: React.FC = () => {
               stageLabels={stageLabels}
               getStageColor={getStageColor}
               isEditable={true}
-              onTaskUpdate={handleTaskUpdate as any}
+              onTaskUpdate={handleTaskUpdate}
               onLinkCreate={handleLinkCreate}
               onLinkDelete={handleLinkDelete}
             />

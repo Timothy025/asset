@@ -1281,10 +1281,10 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const getTaskStatus = (task: Task): string => {
     if (notApplicableTaskIds.has(task.id)) return 'unassigned';
 
-    if (task.completed || (task as any).status === 'completed') return 'completed';
+    if (task.completed || task.status === 'completed') return 'completed';
 
     // If task has a specific status assigned, use it
-    if ((task as any).status) return (task as any).status;
+    if (task.status) return task.status;
 
     const parts = (task.id || '').split('-');
     const taskIdString = parts[parts.length - 1];
@@ -1515,7 +1515,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     // Enrich task with dateRange from checklist or task itself
     const enrichedTask = {
       ...task,
-      dateRange: (checklist as any).dateRange || (task as any).dateRange || [
+      dateRange: (checklist as any).dateRange || task.dateRange || [
         task.startDate ? dayjs(task.startDate) : null,
         task.dueDate ? dayjs(task.dueDate) : null
       ]
@@ -1586,13 +1586,13 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
       // Analyze impacts
       const checklistDates = (tasks || []).map(t => {
-        const start = (t as any).dateRange?.[0] || t.startDate;
-        const end = (t as any).dateRange?.[1] || t.dueDate;
+        const start = t.dateRange?.[0] || t.startDate;
+        const end = t.dateRange?.[1] || t.dueDate;
         return {
           id: t.id,
           startDate: dayjs(start).format('YYYY-MM-DD'),
           endDate: dayjs(end).format('YYYY-MM-DD'),
-          dependencies: (t as any).dependencies || []
+          dependencies: t.dependencies || []
         };
       });
 
@@ -1755,14 +1755,14 @@ const KanbanView: React.FC<KanbanViewProps> = ({
           completed: true, 
           status: 'completed',
           comments: updatedComments
-        } as any);
+        });
         message.success('Task approved and completed');
       } else {
         onTaskUpdate(taskId, { 
           completed: false, 
           status: 'working',
           comments: updatedComments
-        } as any);
+        });
         message.error('Task rejected and moved back to working');
       }
     }

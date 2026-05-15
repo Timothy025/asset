@@ -628,7 +628,7 @@ const ListView: React.FC<ListViewProps> = ({
                 style={{ fontSize: '12px', width: '100%', marginBottom: '8px' }}
                 value={task.dataType}
                 onChange={(value) => {
-                  const updates: Partial<Task> = { dataType: value as any };
+                  const updates: Partial<Task> = { dataType: value as Task['dataType'] };
                   // Initialize options if switching to a type that needs them
                   if (['multiple_choice', 'radio', 'checkbox', 'dropdown'].includes(value) && (!task.options || task.options.length === 0)) {
                     updates.options = [''];
@@ -1119,7 +1119,7 @@ const ListView: React.FC<ListViewProps> = ({
   const columns = allColumns.filter(column => !hideColumns.includes(column.key || ''));
 
   // Check if signature date is missing and any checklist uses signature-date
-  const signatureDateMissing = project && !(project as any).signatureDate;
+  const signatureDateMissing = project && !project.signatureDate;
   const showSignatureDateWarning = signatureDateMissing;
 
   return (

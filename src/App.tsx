@@ -32,6 +32,7 @@ import { ChargePointsPage } from './pages/ChargePoints';
 import ChargePointDetailNew from './pages/ChargePoints/ChargePointDetailNew';
 import ClientOperatedSerial from './pages/ClientSerial/ClientOperatedSerial';
 import NotificationsPage from './pages/Notifications/NotificationsPage';
+import PoggioRuscoDetail from './pages/ProjectDetail/PoggioRuscoDetail';
 import { colors } from './styles/theme';
 import './App.css';
 
@@ -121,6 +122,7 @@ const App = () => {
                     <Route path="/charge-points/:cpid" element={<ChargePointDetailNew />} />
                     <Route path="/serial-numbers/:serialNumber" element={<ChargePointDetailNew />} />
                     <Route path="/client-operated/:serialNumber" element={<ClientOperatedSerial />} />
+                    <Route path="/poggio-rusco" element={<PoggioRuscoDetail />} />
                     <Route path="/activity-demo" element={<ActivityModalDemo />} />
                     <Route path="*" element={<Navigate to="/dashboard" replace />} />
                   </Routes>

@@ -201,7 +201,10 @@ export interface Task {
   description?: string;
   stage: ProjectStage;
   completed: boolean;
+  status?: 'not-started' | 'in-progress' | 'completed' | 'delayed' | 'under-review' | 'working' | 'blocked' | 'on-hold';
   dueDate: string;
+  startDate?: string; // Task start date for dependency calculations
+  dateRange?: [string, string];
   assignee?: string;
   priority: 'low' | 'medium' | 'high' | 'urgent';
   tags?: string[];
@@ -215,7 +218,6 @@ export interface Task {
   updatedAt: string;
   rebaselinedStartDate?: string;
   rebaselinedEndDate?: string;
-  startDate?: string; // Task start date for dependency calculations
   baselineStartDate?: string; // Baseline start date
   baselineEndDate?: string; // Baseline end date
   dependencies?: Array<{
@@ -226,6 +228,7 @@ export interface Task {
     leadLagUnit?: 'days' | 'hours' | 'weeks' | 'months';
   }>;
   isCritical?: boolean; // Calculated field for critical path
+  notApplicable?: boolean;
   comments?: Array<{
     id: string;
     user: string;
@@ -335,10 +338,13 @@ type ProjectAttachment = {
 
 export interface ProjectDetailData {
   id: string;
+  key?: string;
+  projectId?: string;
   name: string;
   stationName?: string;
   description: string;
-  status: 'active' | 'completed' | 'on-hold' | 'cancelled';
+  status: 'active' | 'completed' | 'on-hold' | 'cancelled' | any;
+  lifecycleStatus?: 'not-started' | 'in-progress' | 'completed' | 'delayed';
   startDate: string;
   endDate: string;
   plannedStart?: string;
@@ -346,12 +352,17 @@ export interface ProjectDetailData {
   actualStart?: string;
   actualEnd?: string;
   signatureDate?: string;
+  projectPlannedStart?: string;
+  projectActualStart?: string;
+  projectPlannedEnd?: string;
+  projectActualEnd?: string;
   progress: number;
-  manager: string;
-  team: string[];
-  budget: number;
-  actualCost: number;
-  isLive: boolean;
+  manager?: string;
+  assignees?: string[];
+  team?: string[];
+  budget?: number;
+  actualCost?: number;
+  isLive?: boolean;
   liveFromDate?: string;
   avgEnergySold?: number;
   fcVersion: number;
@@ -366,9 +377,9 @@ export interface ProjectDetailData {
     id: string;
     name: string;
     condition: string;
-    date: string;
-    changedAt: string;
-    changedBy: string;
+    date?: string;
+    changedAt?: string;
+    changedBy?: string;
     isPromotedToFC?: boolean;
     fcHistory?: Array<{
       version: number;
@@ -376,42 +387,43 @@ export interface ProjectDetailData {
       changedAt: string;
       changedBy: string;
     }>;
-    status?: 'completed' | 'delayed';
+    status?: 'completed' | 'delayed' | 'not-started';
     plannedStart?: string;
     plannedEnd?: string;
-    actualStart?: string;
-    actualEnd?: string;
     plannedStartDate?: string;
     plannedEndDate?: string;
+    actualStart?: string;
+    actualEnd?: string;
     actualStartDate?: string;
     actualEndDate?: string;
-    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date';
-    startDateSource?: 'actual' | 'planned';
-    offsetDirection?: 'after' | 'before';
-    offsetDays?: number;
-    linkedStageKeys?: ProjectStage[];
+    calculatedDate?: string;
+    duration?: number;
     linkedSubStageIds?: string[];
-    linkedMilestoneId?: string; // ID of the milestone being referenced
-    duration?: number; // Duration in days
-    endDate?: string;
-    calculatedDate?: string; // Date calculated from rules
-  }>;
-  holdHistory?: Array<{
-    id: string;
-    type: 'on-hold' | 'archived';
-    startDate: string;
-    endDate?: string; // Optional if still on hold
-    reason?: string;
-    changedBy: string;
+    linkedStageKeys?: string[];
   }>;
   stages: {
-    [key in ProjectStage]: {
+    [key in ProjectStage]?: {
       status: 'not-started' | 'in-progress' | 'completed' | 'delayed';
       progress: number;
       startDate?: string;
       endDate?: string;
     };
-  };
+  } | Record<string, any>;
+  customFields?: any[];
+  holdHistory?: Array<{
+    id: string;
+    type: 'on-hold' | 'archived';
+    startDate: string;
+    endDate?: string;
+    reason?: string;
+    changedBy: string;
+  }>;
+  chargers?: ChargerData[];
+}
+
+export interface ProjectDetailProps {
+  project?: ProjectDetailData;
+  onUpdateProject?: (project: ProjectDetailData) => void;
 }
 
 interface MasterDataCustomField {
@@ -692,7 +704,7 @@ const ProjectProgressBar = ProjectGanttBar;
 
 
 
-const ProjectDetail: React.FC = () => {
+const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, onUpdateProject }) => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -758,7 +770,13 @@ const ProjectDetail: React.FC = () => {
     };
   };
 
-  const [project, setProject] = useState<ProjectDetailData>(getInitialProjectData());
+  const [project, setProject] = useState<ProjectDetailData>(propsProject || getInitialProjectData());
+
+  useEffect(() => {
+    if (propsProject) {
+      setProject(propsProject);
+    }
+  }, [propsProject]);
   const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
   const [isFCModalVisible, setIsFCModalVisible] = useState(false);
   const [masterDataMilestoneTemplates, setMasterDataMilestoneTemplates] = useState<MasterDataMilestoneTemplateSnapshot[]>([]);
@@ -1032,7 +1050,7 @@ const ProjectDetail: React.FC = () => {
 
     setProject(prevProject => ({
       ...prevProject,
-      milestoneHistory: updatedHistory
+      milestoneHistory: updatedHistory as any
     }));
 
     setMilestoneData(
@@ -1077,7 +1095,7 @@ const ProjectDetail: React.FC = () => {
 
     setProject(prevProject => ({
       ...prevProject,
-      milestoneHistory: updatedHistory
+      milestoneHistory: updatedHistory as any
     }));
 
     setMilestoneData(prev => prev.filter(milestone => milestone.id !== id));
@@ -1616,7 +1634,7 @@ const ProjectDetail: React.FC = () => {
 
   const handleTaskMove = (taskId: string, newStage: ProjectStage, newStatus?: string) => {
     setTasks(prev => prev.map(task =>
-      task.id === taskId ? { ...task, stage: newStage, status: newStatus || (task as any).status } : task
+      task.id === taskId ? { ...task, stage: newStage, status: (newStatus as any) || task.status } : task
     ));
   };
 
@@ -2133,7 +2151,7 @@ const ProjectDetail: React.FC = () => {
             changedBy: currentUserName
           }
         ]
-      }));
+      }) as any);
 
       message.success(`Project completion FC updated to ${selectedFCDate}`);
       setIsFCConfirmModalVisible(false);
@@ -2243,7 +2261,7 @@ const ProjectDetail: React.FC = () => {
           isPromotedToFC: true,
           linkedProjectMilestoneId: entry.id,
           templateMilestoneName: entry.name || '',
-          templateMilestoneDescription: (entry as any).condition || ''
+          templateMilestoneDescription: entry.condition || ''
         });
       }
     });
@@ -2670,7 +2688,7 @@ const ProjectDetail: React.FC = () => {
       priority: 'medium' as const,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      ...(task as any) // Include any extra fields like status
+      ...task // Include any extra fields like status
     };
 
     setTasks(prev => [...prev, newTaskItem]);
@@ -3399,8 +3417,12 @@ const ProjectDetail: React.FC = () => {
                 // Force different statuses for demonstration across all 8 KPIs
                 let { actualDays, status } = calculateKPIDays(kpi.id, kpi.targetDays);
 
+                const isPoggioRusco = project.stationName === 'Comune di Poggio Rusco - Via Dante Alighieri';
                 // Vary the statuses: in-progress, completed, delayed, in-progress, completed, in-progress, delayed, not-started
-                if (index === 0) {
+                if (isPoggioRusco && kpi.name?.toLowerCase().includes('awaiting connection')) {
+                  actualDays = null;
+                  status = 'not-started';
+                } else if (index === 0) {
                   // First KPI: in-progress
                   if (actualDays === null) {
                     actualDays = Math.floor(kpi.targetDays * 0.4);
@@ -3413,9 +3435,11 @@ const ProjectDetail: React.FC = () => {
                   actualDays = kpi.targetDays;
                   status = 'in-progress'; // Will be recalculated as completed below
                 } else if (index === 2) {
-                  // Third KPI: delayed
-                  actualDays = Math.floor(kpi.targetDays * 1.5);
-                  status = 'delayed';
+                  // Third KPI: delayed (only if not Poggio Rusco)
+                  if (!isPoggioRusco) {
+                    actualDays = Math.floor(kpi.targetDays * 1.5);
+                    status = 'delayed';
+                  }
                 } else if (index === 3) {
                   // Fourth KPI: in-progress
                   actualDays = Math.floor(kpi.targetDays * 0.6);
@@ -3444,6 +3468,10 @@ const ProjectDetail: React.FC = () => {
                 const isInProgress = !isNotStarted && !isDelayed && actualDays !== null && actualDays < kpi.targetDays;
                 // Completed: actual days equals or is very close to target days (within 5% tolerance)
                 const isCompleted = !isNotStarted && !isDelayed && actualDays !== null && actualDays >= kpi.targetDays * 0.95 && actualDays <= kpi.targetDays;
+
+                const kpiStartName = kpi.startMilestoneName || KPI_MILESTONE_FALLBACKS[kpi.id]?.startMilestoneName || 'Start milestone';
+                const isStartMilestoneFound = (kpiStartName === 'Project Start' || kpiStartName === 'Project start') || 
+                  (project.milestoneHistory || []).some(mh => (mh.name || mh.condition) === kpiStartName && (mh.date || mh.plannedStart || mh.actualStart));
 
                 // Calculate target date based on project start date and target days
                 const getTargetDate = (kpiId: string, targetDays: number): string | null => {
@@ -3497,93 +3525,153 @@ const ProjectDetail: React.FC = () => {
                         <Text style={{ fontSize: '13px', color: '#8c8c8c', fontWeight: 500 }}>
                           {kpi.name}
                         </Text>
-                        {!isNotStarted && (
-                          <Tag
-                            color={isDelayed ? 'red' : isCompleted ? 'blue' : 'green'}
-                            style={{ fontSize: '11px', padding: '2px 8px', margin: 0 }}
-                          >
-                            {isDelayed ? 'Delayed' : isCompleted ? 'Completed' : 'In Progress'}
-                          </Tag>
-                        )}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          {!isNotStarted ? (
+                            <Tag
+                              color={isDelayed ? 'red' : isCompleted ? 'blue' : 'green'}
+                              style={{ fontSize: '11px', padding: '2px 8px', margin: 0 }}
+                            >
+                              {isDelayed ? 'Delayed' : isCompleted ? 'Completed' : 'In Progress'}
+                            </Tag>
+                          ) : (
+                            <Tag
+                              color="default"
+                              style={{ 
+                                fontSize: '11px', 
+                                padding: '2px 8px', 
+                                margin: 0, 
+                                backgroundColor: '#f0f0f0', 
+                                color: '#8c8c8c',
+                                border: '1px solid #d9d9d9'
+                              }}
+                            >
+                              Not Yet Started
+                            </Tag>
+                          )}
+                          
+                          {isNotStarted && (
+                            <Tooltip 
+                              overlayClassName="kpi-warning-tooltip"
+                              overlayInnerStyle={{ 
+                                backgroundColor: '#ffffff', 
+                                color: '#262626',
+                                borderRadius: '8px',
+                                border: '1px solid #d9d9d9',
+                                padding: '8px'
+                              }}
+                              color="#ffffff"
+                              title={
+                                <div style={{ padding: '0px' }}>
+                                  {!isStartMilestoneFound ? (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                      <div style={{ color: '#d48806', fontWeight: 600, fontSize: '11px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                        <FontAwesomeIcon icon={faCircleExclamation} />
+                                        <span>Start date not available for calculation</span>
+                                      </div>
+                                      <div style={{ fontSize: '10px', color: '#595959', lineHeight: '1.4' }}>
+                                        Warning: Date value for the KPI start milestone is not available yet to begin KPI progress calculation
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div style={{ fontSize: '11px', color: '#595959' }}>
+                                      KPI data is ready for tracking
+                                    </div>
+                                  )}
+                                </div>
+                              }
+                            >
+                              <FontAwesomeIcon 
+                                icon={!isStartMilestoneFound ? faCircleExclamation : faCircleInfo} 
+                                style={{ 
+                                  fontSize: '14px', 
+                                  color: !isStartMilestoneFound ? '#FAAD14' : '#bfbfbf', 
+                                  cursor: 'help'
+                                }} 
+                              />
+                            </Tooltip>
+                          )}
+                        </div>
                       </div>
                       
-                      {!isNotStarted && actualDays !== null && (
-                        <div style={{ marginBottom: '4px', width: '100%' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', position: 'relative' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '90px', zIndex: 2 }}>
-                              <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
-                                Actual
+                      <div style={{ marginBottom: '4px', width: '100%' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', position: 'relative' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '90px', zIndex: 2 }}>
+                            <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
+                              Actual
+                            </Text>
+                            <div style={{ display: 'flex', alignItems: 'baseline', gap: '2px' }}>
+                              <Text style={{ 
+                                fontSize: '14px', 
+                                fontWeight: 700, 
+                                color: isNotStarted ? '#bfbfbf' : (isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff') 
+                              }}>
+                                {actualDays !== null ? actualDays : 0}
                               </Text>
-                              <div style={{ display: 'flex', alignItems: 'baseline', gap: '2px' }}>
-                                <Text style={{ 
-                                  fontSize: '14px', 
-                                  fontWeight: 700, 
-                                  color: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff' 
-                                }}>
-                                  {actualDays}
-                                </Text>
-                                <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
-                                  days
-                                </Text>
-                              </div>
+                              <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
+                                days
+                              </Text>
                             </div>
+                          </div>
+                          <div style={{
+                            position: 'relative',
+                            flex: 1,
+                            height: '24px',
+                            backgroundColor: '#f0f0f0',
+                            borderRadius: '2px',
+                            overflow: 'hidden'
+                          }}>
+                            {/* Target bar (baseline, reduced width when delayed, taller) */}
                             <div style={{
-                              position: 'relative',
-                              flex: 1,
-                              height: '24px',
-                              backgroundColor: '#f0f0f0',
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              width: isDelayed && actualDays !== null ? `${(kpi.targetDays / actualDays) * 100}%` : '100%',
+                              height: '100%',
+                              backgroundColor: '#d9d9d9',
                               borderRadius: '2px',
-                              overflow: 'hidden'
-                            }}>
-                              {/* Target bar (baseline, reduced width when delayed, taller) */}
-                              <div style={{
-                                position: 'absolute',
-                                top: 0,
-                                left: 0,
-                                width: isDelayed ? `${(kpi.targetDays / actualDays) * 100}%` : '100%',
-                                height: '100%',
-                                backgroundColor: '#d9d9d9',
-                                borderRadius: '2px',
-                                transition: 'width 0.3s ease'
-                              }} />
-                              {/* Actual bar (colored, inside target bar, extends beyond when delayed) */}
-                              <div style={{
-                                position: 'absolute',
-                                top: '8px',
-                                left: 0,
-                                width: `${Math.min((actualDays / kpi.targetDays) * 100, 100)}%`,
-                                height: '8px',
-                                backgroundColor: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff',
-                                borderRadius: '2px',
-                                transition: 'width 0.3s ease',
-                                zIndex: 1
-                              }} />
-                              {/* Extended actual bar when delayed (extends beyond container) */}
-                              {isDelayed && actualDays > kpi.targetDays && (
+                              transition: 'width 0.3s ease'
+                            }} />
+                            {/* Actual bar (colored, inside target bar, extends beyond when delayed) */}
+                            {!isNotStarted && actualDays !== null && (
+                              <>
                                 <div style={{
                                   position: 'absolute',
                                   top: '8px',
-                                  left: '100%',
-                                  width: `${((actualDays - kpi.targetDays) / kpi.targetDays) * 100}%`,
+                                  left: 0,
+                                  width: `${Math.min((actualDays / kpi.targetDays) * 100, 100)}%`,
                                   height: '8px',
-                                  backgroundColor: '#ff4d4f',
+                                  backgroundColor: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff',
                                   borderRadius: '2px',
                                   transition: 'width 0.3s ease',
                                   zIndex: 1
                                 }} />
-                              )}
-                            </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', justifyContent: 'flex-end', zIndex: 2 }}>
-                              <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
-                                Target
-                              </Text>
-                              <Text style={{ fontSize: '10px', color: '#262626', fontWeight: 500 }}>
-                                {kpi.targetDays} days
-                              </Text>
-                            </div>
+                                {/* Extended actual bar when delayed (extends beyond container) */}
+                                {isDelayed && actualDays > kpi.targetDays && (
+                                  <div style={{
+                                    position: 'absolute',
+                                    top: '8px',
+                                    left: '100%',
+                                    width: `${((actualDays - kpi.targetDays) / kpi.targetDays) * 100}%`,
+                                    height: '8px',
+                                    backgroundColor: '#ff4d4f',
+                                    borderRadius: '2px',
+                                    transition: 'width 0.3s ease',
+                                    zIndex: 1
+                                  }} />
+                                )}
+                              </>
+                            )}
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', justifyContent: 'flex-end', zIndex: 2 }}>
+                            <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
+                              Target
+                            </Text>
+                            <Text style={{ fontSize: '10px', color: '#262626', fontWeight: 500 }}>
+                              {kpi.targetDays} days
+                            </Text>
                           </div>
                         </div>
-                      )}
+                      </div>
                       {linkedMilestones.length > 0 && (
                         <div style={{ display: 'flex', flexDirection: 'row', gap: '8px', padding: '6px', background: '#f8f9fa', borderRadius: '6px', border: '1px solid #e9ecef', marginTop: '12px', width: '100%' }}>
                           {linkedMilestones.map((milestone, idx) => (
