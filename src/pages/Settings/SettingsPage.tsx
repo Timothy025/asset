@@ -15,7 +15,8 @@ import {
   Checkbox,
   Collapse,
   InputNumber,
-  Radio
+  Radio,
+  Modal
 } from 'antd'
 
 import { HomeOutlined } from '@ant-design/icons'
@@ -38,6 +39,24 @@ const SettingsPage: React.FC = () => {
   const [logoPreview, setLogoPreview] = useState<string | null>(null)
   const [selectedCountry, setSelectedCountry] = useState<string | undefined>(undefined)
   const [selectedTimezone, setSelectedTimezone] = useState<string | undefined>(undefined)
+  const [isDirty, setIsDirty] = useState(false)
+  const [showExitModal, setShowExitModal] = useState(false)
+  const [pendingPath, setPendingPath] = useState<string | null>(null)
+
+  const markDirty = () => {
+    if (!isDirty) setIsDirty(true)
+  }
+
+  React.useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault()
+        e.returnValue = ''
+      }
+    }
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [isDirty])
 
   const countries = [
     'United States',
@@ -118,6 +137,7 @@ const SettingsPage: React.FC = () => {
       if (typeof result === 'string') {
         setLogoPreview(result)
         setLogoFileName(file.name)
+        markDirty()
         message.success(`${file.name} selected`)
       }
     }
@@ -128,6 +148,7 @@ const SettingsPage: React.FC = () => {
   const handleRemoveLogo = () => {
     setLogoPreview(null)
     setLogoFileName(null)
+    markDirty()
     message.success('Logo removed')
   }
 
@@ -140,11 +161,41 @@ const SettingsPage: React.FC = () => {
 
     setSelectedCountry(value)
     setSelectedTimezone(undefined)
+    markDirty()
     message.success(`Country changed to ${value}`)
   }
 
   const handleSave = () => {
+    setIsDirty(false)
     message.success('Settings saved successfully')
+  }
+
+  const handleCancel = () => {
+    if (isDirty) {
+      setPendingPath('-1')
+      setShowExitModal(true)
+    } else {
+      navigate(-1)
+    }
+  }
+
+  const handleHomeClick = () => {
+    if (isDirty) {
+      setPendingPath('/')
+      setShowExitModal(true)
+    } else {
+      navigate('/')
+    }
+  }
+
+  const confirmExit = () => {
+    setShowExitModal(false)
+    setIsDirty(false)
+    if (pendingPath === '-1') {
+      navigate(-1)
+    } else if (pendingPath) {
+      navigate(pendingPath)
+    }
   }
 
   const uploadProps: UploadProps = {
@@ -173,7 +224,7 @@ const SettingsPage: React.FC = () => {
               title: <Button
                 type="text"
                 icon={<HomeOutlined style={{ color: '#666666' }} />}
-                onClick={() => navigate('/')}
+                onClick={handleHomeClick}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
             },
@@ -183,16 +234,21 @@ const SettingsPage: React.FC = () => {
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h1>Settings</h1>
-          <Button
-            type="primary"
-            onClick={handleSave}
-            style={{
-              backgroundColor: colors.primary.main,
-              borderColor: colors.primary.main
-            }}
-          >
-            Save Settings
-          </Button>
+          <Space>
+            <Button onClick={handleCancel}>
+              Cancel
+            </Button>
+            <Button
+              type="primary"
+              onClick={handleSave}
+              style={{
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
+              }}
+            >
+              Save Settings
+            </Button>
+          </Space>
         </div>
       </div>
 
@@ -219,12 +275,18 @@ const SettingsPage: React.FC = () => {
                       <div className="theme-input-wrapper">
                         <Input
                           value={primaryColor}
-                          onChange={(e) => setPrimaryColor(e.target.value)}
+                          onChange={(e) => {
+                            setPrimaryColor(e.target.value)
+                            markDirty()
+                          }}
                           className="theme-input"
                         />
                         <ColorPicker
                           value={primaryColor}
-                          onChange={(_, hex) => setPrimaryColor(hex)}
+                          onChange={(_, hex) => {
+                            setPrimaryColor(hex)
+                            markDirty()
+                          }}
                           format="hex"
                         >
                           <div
@@ -240,12 +302,18 @@ const SettingsPage: React.FC = () => {
                       <div className="theme-input-wrapper">
                         <Input
                           value={secondaryTextColor}
-                          onChange={(e) => setSecondaryTextColor(e.target.value)}
+                          onChange={(e) => {
+                            setSecondaryTextColor(e.target.value)
+                            markDirty()
+                          }}
                           className="theme-input"
                         />
                         <ColorPicker
                           value={secondaryTextColor}
-                          onChange={(_, hex) => setSecondaryTextColor(hex)}
+                          onChange={(_, hex) => {
+                            setSecondaryTextColor(hex)
+                            markDirty()
+                          }}
                           format="hex"
                         >
                           <div
@@ -261,12 +329,18 @@ const SettingsPage: React.FC = () => {
                       <div className="theme-input-wrapper">
                         <Input
                           value={bodyTextColor}
-                          onChange={(e) => setBodyTextColor(e.target.value)}
+                          onChange={(e) => {
+                            setBodyTextColor(e.target.value)
+                            markDirty()
+                          }}
                           className="theme-input"
                         />
                         <ColorPicker
                           value={bodyTextColor}
-                          onChange={(_, hex) => setBodyTextColor(hex)}
+                          onChange={(_, hex) => {
+                            setBodyTextColor(hex)
+                            markDirty()
+                          }}
                           format="hex"
                         >
                           <div
@@ -370,7 +444,10 @@ const SettingsPage: React.FC = () => {
                         {countryTimezones[selectedCountry].length > 1 ? (
                           <Select
                             value={selectedTimezone}
-                            onChange={setSelectedTimezone}
+                            onChange={(val) => {
+                              setSelectedTimezone(val)
+                              markDirty()
+                            }}
                             placeholder="Select timezone"
                             style={{ width: '100%' }}
                             size="large"
@@ -394,18 +471,7 @@ const SettingsPage: React.FC = () => {
                 </Space>
               </Card>
 
-              {/* Save Button */}
-              <div style={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                gap: '12px',
-                paddingTop: '16px',
-                borderTop: '1px solid #f0f0f0'
-              }}>
-                <Button onClick={() => navigate(-1)}>
-                  Cancel
-                </Button>
-              </div>
+
             </Space>
           </TabPane>
           <TabPane tab="Notifications" key="notifications">
@@ -454,12 +520,12 @@ const SettingsPage: React.FC = () => {
                               <div className="settings-notification-row-actions">
                                 {hasOffset ? (
                                   <div className="settings-notification-offset-controls">
-                                    <Radio.Group defaultValue="after" size="small" className="timing-radio-group">
+                                    <Radio.Group defaultValue="after" size="small" className="timing-radio-group" onChange={markDirty}>
                                       <Radio.Button value="before">Before</Radio.Button>
                                       <Radio.Button value="after">After</Radio.Button>
                                     </Radio.Group>
                                     <div className="settings-notification-offset-days">
-                                      <InputNumber min={1} defaultValue={1} size="small" style={{ width: '60px' }} />
+                                      <InputNumber min={1} defaultValue={1} size="small" style={{ width: '60px' }} onChange={markDirty} />
                                       <Text style={{ fontSize: '13px' }}>Days</Text>
                                     </div>
                                   </div>
@@ -467,7 +533,7 @@ const SettingsPage: React.FC = () => {
                                   <div className="settings-notification-offset-placeholder" />
                                 )}
                                 <div className="settings-notification-checkbox-cell">
-                                  <Checkbox defaultChecked />
+                                  <Checkbox defaultChecked onChange={markDirty} />
                                 </div>
                               </div>
                             </div>
@@ -479,22 +545,22 @@ const SettingsPage: React.FC = () => {
                 ))}
               </Collapse>
 
-              <div style={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                gap: '12px',
-                paddingTop: '32px',
-                marginTop: '16px',
-                borderTop: '1px solid #f0f0f0'
-              }}>
-                <Button onClick={() => navigate(-1)}>
-                  Cancel
-                </Button>
-              </div>
+
             </div>
           </TabPane>
         </Tabs>
       </div>
+      <Modal
+        title="Unsaved Changes"
+        open={showExitModal}
+        onOk={confirmExit}
+        onCancel={() => setShowExitModal(false)}
+        okText="Leave"
+        cancelText="Stay"
+        okButtonProps={{ danger: true }}
+      >
+        <p>You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost.</p>
+      </Modal>
     </div>
   )
 }

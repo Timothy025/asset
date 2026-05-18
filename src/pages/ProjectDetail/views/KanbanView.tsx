@@ -1221,10 +1221,22 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   });
 
   const handleToggleStageNotApplicable = (stage: ProjectStage) => {
+    const isNowNotApplicable = !stageNotApplicable[stage];
+
     setStageNotApplicable(prev => ({
       ...prev,
-      [stage]: !prev[stage]
+      [stage]: isNowNotApplicable
     }));
+
+    if (isNowNotApplicable) {
+      setExpandedStages(e => {
+        const newSet = new Set(e);
+        newSet.delete(stage);
+        return newSet;
+      });
+    } else {
+      setExpandedStages(e => new Set([...e, stage]));
+    }
   };
 
   // New modal state for Add Checklist
@@ -2015,9 +2027,6 @@ const KanbanView: React.FC<KanbanViewProps> = ({
           gap: '0px'
         }}>
           {(() => {
-            const applicableStages = stageOrder.filter(stage => !stageNotApplicable[stage as ProjectStage]);
-            const nonApplicableStages = stageOrder.filter(stage => stageNotApplicable[stage as ProjectStage]);
-
             const renderStage = (stage: ProjectStage) => {
               const stageTasks = tasksByStageGrouped[stage];
               const isExpanded = expandedStages.has(stage);
@@ -2340,22 +2349,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
             return (
               <>
-                {applicableStages.map(renderStage)}
-                {applicableStages.length > 0 && nonApplicableStages.length > 0 && (
-                  <Divider
-                    orientation="left"
-                    style={{
-                      margin: '24px 0 16px',
-                      borderTopColor: '#d9d9d9',
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      color: '#595959'
-                    }}
-                  >
-                    Not Applicable Stages
-                  </Divider>
-                )}
-                {nonApplicableStages.map(renderStage)}
+                {stageOrder.map(renderStage)}
               </>
             );
           })()}

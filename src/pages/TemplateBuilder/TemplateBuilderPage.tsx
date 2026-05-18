@@ -872,7 +872,7 @@ const TemplateBuilderPage: React.FC = () => {
     const allChecklistIds = stages.flatMap(stage =>
       stage.subStages.map(subStage => subStage.id)
     )
-    const allStageIds = stages.map(stage => stage.id)
+    const allStageIds = stages.filter(stage => !stage.notApplicable).map(stage => stage.id)
 
     // Only auto-expand once on initial load
     if (allChecklistIds.length > 0 && !hasInitializedExpansion) {
@@ -2356,7 +2356,7 @@ const TemplateBuilderPage: React.FC = () => {
     const allChecklistIds = stages.flatMap(stage =>
       stage.subStages.map(subStage => subStage.id)
     )
-    const allStageIds = stages.map(stage => stage.id)
+    const allStageIds = stages.filter(stage => !stage.notApplicable).map(stage => stage.id)
 
     const allChecklistsExpanded = allChecklistIds.length > 0 &&
       allChecklistIds.every(id => expandedChecklists.includes(id))
@@ -2380,7 +2380,7 @@ const TemplateBuilderPage: React.FC = () => {
     const allChecklistIds = stages.flatMap(stage =>
       stage.subStages.map(subStage => subStage.id)
     )
-    const allStageIds = stages.map(stage => stage.id)
+    const allStageIds = stages.filter(stage => !stage.notApplicable).map(stage => stage.id)
     const allChecklistsExpanded = allChecklistIds.length > 0 &&
       allChecklistIds.every(id => expandedChecklists.includes(id))
     const allStagesExpanded = allStageIds.length > 0 &&
@@ -2856,11 +2856,7 @@ const TemplateBuilderPage: React.FC = () => {
               </Panel>
             </Collapse>
           )}
-          {(() => {
-            const applicableStages = stages.filter(s => !s.notApplicable);
-            const nonApplicableStages = stages.filter(s => s.notApplicable);
-
-            const renderStage = (stage: Stage) => {
+          {(() => {            const renderStage = (stage: Stage) => {
               const stageColor = getStageColor(stage.stageKey)
               return (
                 <Panel
@@ -2884,7 +2880,13 @@ const TemplateBuilderPage: React.FC = () => {
                             icon={<FontAwesomeIcon icon={stage.notApplicable ? faCircleCheck : faBan} />}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setStages(prevStages => prevStages.map(s => s.id === stage.id ? { ...s, notApplicable: !s.notApplicable } : s));
+                              const newNotApplicable = !stage.notApplicable;
+                              setStages(prevStages => prevStages.map(s => s.id === stage.id ? { ...s, notApplicable: newNotApplicable } : s));
+                              if (newNotApplicable) {
+                                setExpandedStages(prev => prev.filter(key => key !== stage.id));
+                              } else {
+                                setExpandedStages(prev => Array.from(new Set([...prev, stage.id])));
+                              }
                             }}
                             size="small"
                             style={{
@@ -2955,74 +2957,30 @@ const TemplateBuilderPage: React.FC = () => {
             }
 
             return (
-              <>
-                <Collapse
-                  activeKey={expandedStages}
-                  onChange={(keys) => {
-                    if (Array.isArray(keys)) {
-                      setExpandedStages(keys as string[])
-                    } else {
-                      setExpandedStages(keys ? [keys as string] : [])
-                    }
-                  }}
-                  ghost
-                  className="template-stages-collapse"
-                  expandIconPosition="end"
-                  expandIcon={({ isActive }) => (
-                    <FontAwesomeIcon
-                      icon={faCaretDown}
-                      style={{
-                        transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.3s'
-                      }}
-                    />
-                  )}
-                >
-                  {applicableStages.map(renderStage)}
-                </Collapse>
-
-                {applicableStages.length > 0 && nonApplicableStages.length > 0 && (
-                  <Divider
-                    orientation="left"
+              <Collapse
+                activeKey={expandedStages}
+                onChange={(keys) => {
+                  if (Array.isArray(keys)) {
+                    setExpandedStages(keys as string[])
+                  } else {
+                    setExpandedStages(keys ? [keys as string] : [])
+                  }
+                }}
+                ghost
+                className="template-stages-collapse"
+                expandIconPosition="end"
+                expandIcon={({ isActive }) => (
+                  <FontAwesomeIcon
+                    icon={faCaretDown}
                     style={{
-                      margin: '24px 0 16px',
-                      borderTopColor: '#d9d9d9',
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      color: '#595959'
+                      transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.3s'
                     }}
-                  >
-                    Not Applicable Stages
-                  </Divider>
+                  />
                 )}
-
-                {nonApplicableStages.length > 0 && (
-                  <Collapse
-                    activeKey={expandedStages}
-                    onChange={(keys) => {
-                      if (Array.isArray(keys)) {
-                        setExpandedStages(keys as string[])
-                      } else {
-                        setExpandedStages(keys ? [keys as string] : [])
-                      }
-                    }}
-                    ghost
-                    className="template-stages-collapse"
-                    expandIconPosition="end"
-                    expandIcon={({ isActive }) => (
-                      <FontAwesomeIcon
-                        icon={faCaretDown}
-                        style={{
-                          transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-                          transition: 'transform 0.3s'
-                        }}
-                      />
-                    )}
-                  >
-                    {nonApplicableStages.map(renderStage)}
-                  </Collapse>
-                )}
-              </>
+              >
+                {stages.map(renderStage)}
+              </Collapse>
             )
           })()}
         </SortableContext>

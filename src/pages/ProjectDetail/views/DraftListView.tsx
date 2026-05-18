@@ -185,11 +185,31 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     'commissioning': false
   });
 
+  const [expandedStages, setExpandedStages] = useState<string[]>([
+    'technical-site-survey',
+    'preliminary-quotation',
+    'executive-design',
+    'quotation',
+    'permitting',
+    'installation-planning',
+    'installation',
+    'grid-connection-waiting',
+    'commissioning'
+  ]);
+
   const handleToggleStageNotApplicable = (stage: ProjectStage) => {
+    const isNowNotApplicable = !stageNotApplicable[stage];
+    
     setStageNotApplicable(prev => ({
       ...prev,
-      [stage]: !prev[stage]
+      [stage]: isNowNotApplicable
     }));
+
+    if (isNowNotApplicable) {
+      setExpandedStages(e => e.filter(s => s !== stage));
+    } else {
+      setExpandedStages(e => Array.from(new Set([...e, stage])));
+    }
   };
   const [expandedChecklists, setExpandedChecklists] = useState<string[]>([]);
   const [checklistTitles, setChecklistTitles] = useState<Record<string, string>>({});
@@ -242,31 +262,29 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     onTaskUpdate(taskId, { completed });
   };
 
-  const reorderChecklistsByApplicability = (stageChecklists: ChecklistData[]) => {
-    const applicable = stageChecklists.filter(c => !c.notApplicable);
-    const nonApplicable = stageChecklists.filter(c => c.notApplicable);
-    return [...applicable, ...nonApplicable];
-  };
-
-  const reorderTasksByApplicability = (checklistTasks: Task[]) => {
-    const applicable = checklistTasks.filter(task => !task.notApplicable);
-    const nonApplicable = checklistTasks.filter(task => Boolean(task.notApplicable));
-    return [...applicable, ...nonApplicable];
-  };
-
   const handleToggleChecklistNotApplicable = (stage: ProjectStage, checklistId: string) => {
-    setChecklists(prev => {
-      const updatedStageChecklists = prev[stage].map(checklist =>
-        checklist.id === checklistId
-          ? { ...checklist, notApplicable: !checklist.notApplicable }
-          : checklist
-      );
+    const checklist = checklists[stage]?.find(c => c.id === checklistId);
+    if (!checklist) return;
+    
+    const isNowNotApplicable = !checklist.notApplicable;
 
+    setChecklists(prev => {
+      const updatedStageChecklists = prev[stage].map(c =>
+        c.id === checklistId
+          ? { ...c, notApplicable: isNowNotApplicable }
+          : c
+      );
       return {
         ...prev,
-        [stage]: reorderChecklistsByApplicability(updatedStageChecklists)
+        [stage]: updatedStageChecklists
       };
     });
+
+    if (isNowNotApplicable) {
+      setExpandedChecklists(e => e.filter(id => id !== checklistId));
+    } else {
+      setExpandedChecklists(e => Array.from(new Set([...e, checklistId])));
+    }
   };
 
   const handleToggleTaskNotApplicable = (stage: ProjectStage, checklistId: string, taskId: string) => {
@@ -282,7 +300,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
 
         return {
           ...checklist,
-          tasks: reorderTasksByApplicability(updatedTasks)
+          tasks: updatedTasks
         };
       });
 
@@ -2154,8 +2172,6 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         >
           {(() => {
             const allStages = Object.entries(tasksByStage);
-            const applicableStages = allStages.filter(([stage]) => !stageNotApplicable[stage as ProjectStage]);
-            const nonApplicableStages = allStages.filter(([stage]) => stageNotApplicable[stage as ProjectStage]);
 
             const renderStage = ([stage, stageTasks]: [string, any]) => {
               const completedTasks = stageTasks.filter((task: any) => task.completed).length;
@@ -2218,84 +2234,32 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                         items={checklists[stage as ProjectStage].map(c => `${stage}-checklist-${c.id}`)}
                         strategy={verticalListSortingStrategy}
                       >
-                        {(() => {
-                          const stageChecklists = checklists[stage as ProjectStage];
-                          const applicable = stageChecklists.filter(c => !c.notApplicable);
-                          const nonApplicable = stageChecklists.filter(c => c.notApplicable);
-
+                        {checklists[stage as ProjectStage].map((checklist) => {
+                          const isExpanded = expandedChecklists.includes(checklist.id);
+                          const checklistTitle = checklistTitles[checklist.id] || checklist.title;
                           return (
-                            <>
-                              {applicable.map((checklist) => {
-                                const isExpanded = expandedChecklists.includes(checklist.id);
-                                const checklistTitle = checklistTitles[checklist.id] || checklist.title;
-                                return (
-                                  <SortableChecklistItem
-                                    key={checklist.id}
-                                    stage={stage as ProjectStage}
-                                    checklist={checklist}
-                                    checklistTitle={checklistTitle}
-                                    isExpanded={isExpanded}
-                                    onToggleExpand={handleToggleExpand}
-                                    onUpdateChecklistTitle={handleUpdateChecklistTitle}
-                                    onUpdateChecklistDateRange={handleUpdateChecklistDateRange}
-                                    onUpdateChecklistAssignees={handleUpdateChecklistAssignees}
-                                    onUpdateChecklistApprovers={handleUpdateChecklistApprovers}
-                                    onUpdateChecklistMilestone={handleUpdateChecklistMilestone}
-                                    onToggleNotApplicable={handleToggleChecklistNotApplicable}
-                                    onAddTask={handleAddTaskToChecklist}
-                                    renderChecklistItem={renderChecklistItem}
-                                    onTitleChange={handleChecklistTitleChange}
-                                    onUpdateRuleType={handleUpdateChecklistRuleType}
-                                    allTasks={allTasks}
-                                    onUpdateChecklistSubStage={handleUpdateChecklistSubStage}
-                                  />
-                                );
-                              })}
-
-                              {applicable.length > 0 && nonApplicable.length > 0 && (
-                                <Divider
-                                  orientation="left"
-                                  style={{
-                                    margin: '24px 0 16px',
-                                    borderTopColor: '#d9d9d9',
-                                    fontSize: '13px',
-                                    fontWeight: 500,
-                                    color: '#595959'
-                                  }}
-                                >
-                                  Not Applicable Checklists
-                                </Divider>
-                              )}
-
-                              {nonApplicable.map((checklist) => {
-                                const isExpanded = expandedChecklists.includes(checklist.id);
-                                const checklistTitle = checklistTitles[checklist.id] || checklist.title;
-                                return (
-                                  <SortableChecklistItem
-                                    key={checklist.id}
-                                    stage={stage as ProjectStage}
-                                    checklist={checklist}
-                                    checklistTitle={checklistTitle}
-                                    isExpanded={isExpanded}
-                                    onToggleExpand={handleToggleExpand}
-                                    onUpdateChecklistTitle={handleUpdateChecklistTitle}
-                                    onUpdateChecklistDateRange={handleUpdateChecklistDateRange}
-                                    onUpdateChecklistAssignees={handleUpdateChecklistAssignees}
-                                    onUpdateChecklistApprovers={handleUpdateChecklistApprovers}
-                                    onUpdateChecklistMilestone={handleUpdateChecklistMilestone}
-                                    onToggleNotApplicable={handleToggleChecklistNotApplicable}
-                                    onAddTask={handleAddTaskToChecklist}
-                                    renderChecklistItem={renderChecklistItem}
-                                    onTitleChange={handleChecklistTitleChange}
-                                    onUpdateRuleType={handleUpdateChecklistRuleType}
-                                    allTasks={allTasks}
-                                    onUpdateChecklistSubStage={handleUpdateChecklistSubStage}
-                                  />
-                                );
-                              })}
-                            </>
+                            <SortableChecklistItem
+                              key={checklist.id}
+                              stage={stage as ProjectStage}
+                              checklist={checklist}
+                              checklistTitle={checklistTitle}
+                              isExpanded={isExpanded}
+                              onToggleExpand={handleToggleExpand}
+                              onUpdateChecklistTitle={handleUpdateChecklistTitle}
+                              onUpdateChecklistDateRange={handleUpdateChecklistDateRange}
+                              onUpdateChecklistAssignees={handleUpdateChecklistAssignees}
+                              onUpdateChecklistApprovers={handleUpdateChecklistApprovers}
+                              onUpdateChecklistMilestone={handleUpdateChecklistMilestone}
+                              onToggleNotApplicable={handleToggleChecklistNotApplicable}
+                              onAddTask={handleAddTaskToChecklist}
+                              renderChecklistItem={renderChecklistItem}
+                              onTitleChange={handleChecklistTitleChange}
+                              onUpdateRuleType={handleUpdateChecklistRuleType}
+                              allTasks={allTasks}
+                              onUpdateChecklistSubStage={handleUpdateChecklistSubStage}
+                            />
                           );
-                        })()}
+                        })}
                       </SortableContext>
 
                       <div style={{ marginTop: 8 }}>
@@ -2319,60 +2283,30 @@ const DraftListView: React.FC<DraftListViewProps> = ({
             };
 
             return (
-              <>
-                <Collapse
-                  defaultActiveKey={Object.keys(tasksByStage)}
-                  ghost
-                  className="template-stages-collapse"
-                  expandIconPosition="end"
-                  expandIcon={({ isActive }) => (
-                    <FontAwesomeIcon
-                      icon={faCaretDown}
-                      style={{
-                        transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.3s'
-                      }}
-                    />
-                  )}
-                >
-                  {applicableStages.map(renderStage)}
-                </Collapse>
-
-                {applicableStages.length > 0 && nonApplicableStages.length > 0 && (
-                  <Divider
-                    orientation="left"
+              <Collapse
+                activeKey={expandedStages}
+                onChange={(keys) => {
+                  if (Array.isArray(keys)) {
+                    setExpandedStages(keys as string[]);
+                  } else {
+                    setExpandedStages(keys ? [keys as string] : []);
+                  }
+                }}
+                ghost
+                className="template-stages-collapse"
+                expandIconPosition="end"
+                expandIcon={({ isActive }) => (
+                  <FontAwesomeIcon
+                    icon={faCaretDown}
                     style={{
-                      margin: '24px 0 16px',
-                      borderTopColor: '#d9d9d9',
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      color: '#595959'
+                      transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.3s'
                     }}
-                  >
-                    Not Applicable Stages
-                  </Divider>
+                  />
                 )}
-
-                {nonApplicableStages.length > 0 && (
-                  <Collapse
-                    defaultActiveKey={Object.keys(tasksByStage)}
-                    ghost
-                    className="template-stages-collapse"
-                    expandIconPosition="end"
-                    expandIcon={({ isActive }) => (
-                      <FontAwesomeIcon
-                        icon={faCaretDown}
-                        style={{
-                          transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-                          transition: 'transform 0.3s'
-                        }}
-                      />
-                    )}
-                  >
-                    {nonApplicableStages.map(renderStage)}
-                  </Collapse>
-                )}
-              </>
+              >
+                {allStages.map(renderStage)}
+              </Collapse>
             );
           })()}
         </SortableContext>

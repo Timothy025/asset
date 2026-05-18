@@ -30,7 +30,7 @@ import {
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faCaretDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip, faUpload, faPhone, faEnvelope, faChargingStation, faSearch } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faTriangleExclamation, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faCaretDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip, faUpload, faPhone, faEnvelope, faChargingStation, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { ClockCircleOutlined, FlagFilled, PlusOutlined, MenuOutlined, InboxOutlined, PlayCircleOutlined, ArrowUpOutlined, ReloadOutlined, DownOutlined, UploadOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
@@ -3565,7 +3565,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
                                   {!isStartMilestoneFound ? (
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                       <div style={{ color: '#d48806', fontWeight: 600, fontSize: '11px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        <FontAwesomeIcon icon={faCircleExclamation} />
+                                        <FontAwesomeIcon icon={faTriangleExclamation} />
                                         <span>Start date not available for calculation</span>
                                       </div>
                                       <div style={{ fontSize: '10px', color: '#595959', lineHeight: '1.4' }}>
@@ -3581,7 +3581,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
                               }
                             >
                               <FontAwesomeIcon 
-                                icon={!isStartMilestoneFound ? faCircleExclamation : faCircleInfo} 
+                                icon={!isStartMilestoneFound ? faTriangleExclamation : faCircleInfo} 
                                 style={{ 
                                   fontSize: '14px', 
                                   color: !isStartMilestoneFound ? '#FAAD14' : '#bfbfbf', 

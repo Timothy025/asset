@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import dayjs from 'dayjs'
-import { Breadcrumb, Button, Input, Form, DatePicker, Row, Col, Select, message, Tabs } from 'antd'
+import { Breadcrumb, Button, Input, Form, DatePicker, Row, Col, Select, message, Tabs, AutoComplete } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHome } from '@fortawesome/free-solid-svg-icons'
 import { HomeOutlined } from '@ant-design/icons'
@@ -50,6 +50,22 @@ const countryData: Record<string, { code: string, states: string[] }> = {
   'United Kingdom': { code: '+44', states: ['England', 'Scotland', 'Wales', 'Northern Ireland'] },
   'France': { code: '+33', states: ['Île-de-France', 'Provence-Alpes-Côte d\'Azur', 'Auvergne-Rhône-Alpes', 'Occitanie'] },
 }
+
+const mapCountryName = (country: string): string => {
+  if (!country) return '';
+  const c = country.toLowerCase().trim();
+  if (c === 'united states' || c === 'united states of america' || c === 'us' || c === 'usa') {
+    return 'USA';
+  }
+  if (c === 'united kingdom' || c === 'uk' || c === 'gb' || c === 'great britain') {
+    return 'United Kingdom';
+  }
+  // Try to find case-insensitive match in countryData
+  const matchedKey = Object.keys(countryData).find(key => key.toLowerCase() === c);
+  if (matchedKey) return matchedKey;
+  
+  return country; // Fallback
+};
   
   // Process form data before creating form to ensure dates are valid
   const processedFormData = editData?.editMode && editData?.formData ? (() => {
@@ -69,14 +85,97 @@ const countryData: Record<string, { code: string, states: string[] }> = {
   const [isLoadingAddress, setIsLoadingAddress] = useState(false)
   const [isMapLoaded, setIsMapLoaded] = useState(true)
   const [selectedCountry, setSelectedCountry] = useState<string>('India')
+  const [countriesList, setCountriesList] = useState<string[]>(Object.keys(countryData))
+  const [customStatesByCountry, setCustomStatesByCountry] = useState<Record<string, string[]>>({})
+  const [cityOptions, setCityOptions] = useState<{ value: string; label: string; city: string; state: string; country: string }[]>([])
+  const [isSearchingCity, setIsSearchingCity] = useState(false)
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  const currentStates = useMemo(() => {
+    const defaultStates = countryData[selectedCountry]?.states || []
+    const customStates = customStatesByCountry[selectedCountry] || []
+    return Array.from(new Set([...defaultStates, ...customStates]))
+  }, [selectedCountry, customStatesByCountry])
+
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current)
+      }
+    }
+  }, [])
+
+  const handleCitySearch = (value: string) => {
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current)
+    }
+
+    if (!value || value.trim().length < 2) {
+      setCityOptions([])
+      return
+    }
+
+    searchTimeoutRef.current = setTimeout(async () => {
+      setIsSearchingCity(true)
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(value)}&featuretype=settlement&addressdetails=1&limit=8`
+        )
+        const data = await response.json()
+        if (Array.isArray(data)) {
+          const options = data.map((item: any) => {
+            const city = item.address.city || item.address.town || item.address.village || item.address.municipality || ''
+            const state = item.address.state || item.address.region || ''
+            const country = item.address.country || ''
+            const label = [city, state, country].filter(Boolean).join(', ')
+            return {
+              value: city,
+              label: label,
+              city,
+              state,
+              country
+            }
+          }).filter(opt => opt.city)
+          setCityOptions(options)
+        }
+      } catch (error) {
+        console.error('Error fetching cities:', error)
+      } finally {
+        setIsSearchingCity(false)
+      }
+    }, 250) // Reduced debounce for instant response
+  }
+
+  const handleCitySelect = (value: string, option: any) => {
+    const mappedCountry = mapCountryName(option.country)
+    
+    if (mappedCountry && !countriesList.includes(mappedCountry)) {
+      setCountriesList(prev => [...prev, mappedCountry])
+    }
+    
+    if (option.state) {
+      setCustomStatesByCountry(prev => ({
+        ...prev,
+        [mappedCountry]: Array.from(new Set([...(prev[mappedCountry] || []), option.state]))
+      }))
+    }
+
+    setSelectedCountry(mappedCountry)
+    
+    form.setFieldsValue({
+      city: option.city,
+      state: option.state,
+      country: mappedCountry
+    })
+  }
   
-  const isEUorUK = useMemo(() => {
-    const euUkCountries = ['Austria', 'Italy', 'Germany', 'United Kingdom', 'France'];
-    return euUkCountries.includes(selectedCountry);
-  }, [selectedCountry]);
+
   
   // Watch for country changes to update phone code and reset state
   const handleCountryChange = (country: string) => {
+    if (country && !countriesList.includes(country)) {
+      setCountriesList(prev => [...prev, country])
+    }
     setSelectedCountry(country)
     form.setFieldsValue({ state: undefined })
   }
@@ -87,7 +186,19 @@ const countryData: Record<string, { code: string, states: string[] }> = {
       const safeFormData: any = { ...processedFormData }
       
       if (safeFormData.country) {
-        setSelectedCountry(safeFormData.country)
+        const mappedCountry = mapCountryName(safeFormData.country)
+        if (mappedCountry) {
+          if (!countriesList.includes(mappedCountry)) {
+            setCountriesList(prev => [...prev, mappedCountry])
+          }
+          if (safeFormData.state) {
+            setCustomStatesByCountry(prev => ({
+              ...prev,
+              [mappedCountry]: Array.from(new Set([...(prev[mappedCountry] || []), safeFormData.state]))
+            }))
+          }
+          setSelectedCountry(mappedCountry)
+        }
       }
       
       if (safeFormData.commissionedDate) {
@@ -101,7 +212,7 @@ const countryData: Record<string, { code: string, states: string[] }> = {
         setMarkerPosition(editData.markerPosition)
       }
     }
-  }, [processedFormData, form, editData])
+  }, [processedFormData, form, editData, countriesList])
 
   // Handle form submission
   const handleFormSubmit = (values: any) => {
@@ -154,8 +265,18 @@ const countryData: Record<string, { code: string, states: string[] }> = {
           pincode: pincode
         })
 
-        if (country && countryData[country]) {
-          setSelectedCountry(country)
+        const mappedCountry = mapCountryName(country)
+        if (mappedCountry) {
+          if (!countriesList.includes(mappedCountry)) {
+            setCountriesList(prev => [...prev, mappedCountry])
+          }
+          if (state) {
+            setCustomStatesByCountry(prev => ({
+              ...prev,
+              [mappedCountry]: Array.from(new Set([...(prev[mappedCountry] || []), state]))
+            }))
+          }
+          setSelectedCountry(mappedCountry)
         }
       }
     } catch (error) {
@@ -163,7 +284,7 @@ const countryData: Record<string, { code: string, states: string[] }> = {
     } finally {
       setIsLoadingAddress(false)
     }
-  }, [form])
+  }, [form, countriesList])
 
   // Map click handler component
   const MapClickHandler = () => {
@@ -366,18 +487,18 @@ const countryData: Record<string, { code: string, states: string[] }> = {
               
               <Form.Item
                 name="mainAddress"
-                rules={[{ required: true, message: `Please enter ${isEUorUK ? t('address_line_1') : t('address')}` }]}
+                rules={[{ required: true, message: 'Please enter Address Line 1' }]}
               >
-                <Input placeholder={isEUorUK ? t('address_line_1') : t('address')} />
+                <Input placeholder="Address Line 1" />
               </Form.Item>
               
               <Row gutter={16}>
                 <Col span={12}>
                   <Form.Item
                     name="area"
-                    rules={[{ required: true, message: `Please enter ${isEUorUK ? t('address_line_2') : t('area')}` }]}
+                    rules={[{ required: true, message: 'Please enter Address Line 2' }]}
                   >
-                    <Input placeholder={isEUorUK ? t('address_line_2') : t('area')} />
+                    <Input placeholder="Address Line 2" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -385,7 +506,13 @@ const countryData: Record<string, { code: string, states: string[] }> = {
                     name="city"
                     rules={[{ required: true, message: 'Please enter city' }]}
                   >
-                    <Input placeholder="City" />
+                    <AutoComplete
+                      style={{ width: '100%' }}
+                      placeholder="City"
+                      options={cityOptions}
+                      onSearch={handleCitySearch}
+                      onSelect={handleCitySelect}
+                    />
                   </Form.Item>
                 </Col>
               </Row>
@@ -396,7 +523,7 @@ const countryData: Record<string, { code: string, states: string[] }> = {
                     rules={[{ required: true, message: 'Please enter state' }]}
                   >
                     <Select placeholder="State/Province" showSearch>
-                      {(countryData[selectedCountry]?.states || []).map(state => (
+                      {currentStates.map(state => (
                         <Select.Option key={state} value={state}>{state}</Select.Option>
                       ))}
                     </Select>
@@ -412,7 +539,7 @@ const countryData: Record<string, { code: string, states: string[] }> = {
                       showSearch
                       onChange={handleCountryChange}
                     >
-                      {Object.keys(countryData).map(country => (
+                      {countriesList.map(country => (
                         <Select.Option key={country} value={country}>{country}</Select.Option>
                       ))}
                     </Select>
@@ -421,9 +548,9 @@ const countryData: Record<string, { code: string, states: string[] }> = {
               </Row>
               <Form.Item
                 name="pincode"
-                rules={[{ required: true, message: 'Please enter pincode' }]}
+                rules={[{ required: true, message: 'Please enter Pin Code' }]}
               >
-                <Input placeholder="Enter Pincode" />
+                <Input placeholder="Pin Code" />
               </Form.Item>
             </div>
 
@@ -449,7 +576,7 @@ const countryData: Record<string, { code: string, states: string[] }> = {
               rules={[{ required: true, message: 'Please enter contact person number' }]}
             >
               <Input 
-                addonBefore={countryData[selectedCountry]?.code || '+91'} 
+                addonBefore="+91" 
                 placeholder="Contact Person Number"
               />
             </Form.Item>

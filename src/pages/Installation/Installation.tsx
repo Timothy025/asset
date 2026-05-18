@@ -15,7 +15,6 @@ import { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import ProjectDetail from '../ProjectDetail/ProjectDetail';
 import DraftProjectDetail from '../ProjectDetail/DraftProjectDetail';
 import ProjectDragPreview from './ProjectDragPreview';
-import ProjectDetailsModal from '../../components/ProjectDetailsModal/ProjectDetailsModal';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 // Reverted: remove external Gantt library usage
 import './Installation.css';
@@ -904,10 +903,6 @@ const Installation: React.FC = () => {
     const [selectedProjectKeys, setSelectedProjectKeys] = useState<string[]>([]);
     const [isBulkMoveModalVisible, setIsBulkMoveModalVisible] = useState(false);
     const [bulkMoveTarget, setBulkMoveTarget] = useState<string | null>(null);
-
-    // Project Details Modal state
-    const [projectDetailsModalVisible, setProjectDetailsModalVisible] = useState(false);
-    const [selectedProjectForModal, setSelectedProjectForModal] = useState<ProjectData | null>(null);
 
     // Inline FC editing state
     const [inlineEditingProject, setInlineEditingProject] = useState<string | null>(null);
@@ -3740,9 +3735,9 @@ const Installation: React.FC = () => {
                                                                 alignItems: 'center',
                                                                 gap: '8px'
                                                             }}
-                                                            onClick={() => {
-                                                                setSelectedProjectForModal(record);
-                                                                setProjectDetailsModalVisible(true);
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleProjectClick(record);
                                                             }}
                                                         >
                                                             {text}
@@ -6371,15 +6366,7 @@ const Installation: React.FC = () => {
                     </div>
                 </div>
             </Modal>
-            {/* Project Details Modal */}
-            <ProjectDetailsModal
-                visible={projectDetailsModalVisible}
-                onClose={() => {
-                    setProjectDetailsModalVisible(false);
-                    setSelectedProjectForModal(null);
-                }}
-                project={selectedProjectForModal}
-            />
+
         </React.Fragment>
     );
 };

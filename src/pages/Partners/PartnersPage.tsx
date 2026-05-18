@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
     Typography,
     Button,
@@ -15,7 +15,10 @@ import {
     Popconfirm,
     Popover,
     Divider,
-    Upload
+    Upload,
+    Row,
+    Col,
+    AutoComplete
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -59,6 +62,7 @@ interface PartnerData {
     city?: string;
     state?: string;
     country?: string;
+    pincode?: string;
     gstNumber?: string;
     status: 'Active' | 'Inactive' | 'Suspended';
     rating: number;
@@ -73,6 +77,32 @@ interface PartnerData {
     };
 }
 
+const countryData: Record<string, { code: string, states: string[] }> = {
+  'India': { code: '+91', states: ['Maharashtra', 'Karnataka', 'Tamil Nadu', 'Delhi', 'Gujarat', 'Uttar Pradesh', 'West Bengal', 'Rajasthan'] },
+  'Austria': { code: '+43', states: ['Vienna', 'Salzburg', 'Tyrol', 'Styria', 'Upper Austria', 'Lower Austria', 'Carinthia'] },
+  'Italy': { code: '+39', states: ['Lazio', 'Lombardy', 'Tuscany', 'Veneto', 'Campania', 'Piedmont', 'Sicily'] },
+  'Germany': { code: '+49', states: ['Berlin', 'Bavaria', 'Hamburg', 'Hesse', 'Saxony', 'North Rhine-Westphalia'] },
+  'USA': { code: '+1', states: ['California', 'New York', 'Texas', 'Florida', 'Illinois', 'Washington'] },
+  'United Kingdom': { code: '+44', states: ['England', 'Scotland', 'Wales', 'Northern Ireland'] },
+  'France': { code: '+33', states: ['Île-de-France', 'Provence-Alpes-Côte d\'Azur', 'Auvergne-Rhône-Alpes', 'Occitanie'] },
+};
+
+const mapCountryName = (country: string): string => {
+  if (!country) return '';
+  const c = country.toLowerCase().trim();
+  if (c === 'united states' || c === 'united states of america' || c === 'us' || c === 'usa') {
+    return 'USA';
+  }
+  if (c === 'united kingdom' || c === 'uk' || c === 'gb' || c === 'great britain') {
+    return 'United Kingdom';
+  }
+  // Try to find case-insensitive match in countryData
+  const matchedKey = Object.keys(countryData).find(key => key.toLowerCase() === c);
+  if (matchedKey) return matchedKey;
+  
+  return country; // Fallback
+};
+
 const PartnersPage: React.FC = () => {
     const navigate = useNavigate();
     const [searchText, setSearchText] = useState('');
@@ -84,6 +114,98 @@ const PartnersPage: React.FC = () => {
     const [partnerTypes] = useState<string[]>(['DSO', 'Contractor', 'Sub Contractor', 'Municipality']);
     const [partnerSearchValue, setPartnerSearchValue] = useState('');
     const [form] = Form.useForm();
+    const [selectedCountry, setSelectedCountry] = useState<string>('Italy');
+    const [countriesList, setCountriesList] = useState<string[]>(Object.keys(countryData));
+    const [customStatesByCountry, setCustomStatesByCountry] = useState<Record<string, string[]>>({});
+    const [cityOptions, setCityOptions] = useState<{ value: string; label: string; city: string; state: string; country: string }[]>([]);
+    const [isSearchingCity, setIsSearchingCity] = useState(false);
+    const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+    const currentStates = useMemo(() => {
+        const defaultStates = countryData[selectedCountry]?.states || [];
+        const customStates = customStatesByCountry[selectedCountry] || [];
+        return Array.from(new Set([...defaultStates, ...customStates]));
+    }, [selectedCountry, customStatesByCountry]);
+
+    useEffect(() => {
+        return () => {
+            if (searchTimeoutRef.current) {
+                clearTimeout(searchTimeoutRef.current);
+            }
+        };
+    }, []);
+
+    const handleCitySearch = (value: string) => {
+        if (searchTimeoutRef.current) {
+            clearTimeout(searchTimeoutRef.current);
+        }
+
+        if (!value || value.trim().length < 2) {
+            setCityOptions([]);
+            return;
+        }
+
+        searchTimeoutRef.current = setTimeout(async () => {
+            setIsSearchingCity(true);
+            try {
+                const response = await fetch(
+                    `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(value)}&featuretype=settlement&addressdetails=1&limit=8`
+                );
+                const data = await response.json();
+                if (Array.isArray(data)) {
+                    const options = data.map((item: any) => {
+                        const city = item.address.city || item.address.town || item.address.village || item.address.municipality || '';
+                        const state = item.address.state || item.address.region || '';
+                        const country = item.address.country || '';
+                        const label = [city, state, country].filter(Boolean).join(', ');
+                        return {
+                            value: city,
+                            label: label,
+                            city,
+                            state,
+                            country
+                        };
+                    }).filter(opt => opt.city);
+                    setCityOptions(options);
+                }
+            } catch (error) {
+                console.error('Error fetching cities:', error);
+            } finally {
+                setIsSearchingCity(false);
+            }
+        }, 250);
+    };
+
+    const handleCitySelect = (value: string, option: any) => {
+        const mappedCountry = mapCountryName(option.country);
+        
+        if (mappedCountry && !countriesList.includes(mappedCountry)) {
+            setCountriesList(prev => [...prev, mappedCountry]);
+        }
+        
+        if (option.state) {
+            setCustomStatesByCountry(prev => ({
+                ...prev,
+                [mappedCountry]: Array.from(new Set([...(prev[mappedCountry] || []), option.state]))
+            }));
+        }
+
+        setSelectedCountry(mappedCountry);
+        
+        form.setFieldsValue({
+            city: option.city,
+            state: option.state,
+            country: mappedCountry
+        });
+    };
+
+    const handleCountryChange = (country: string) => {
+        if (country && !countriesList.includes(country)) {
+            setCountriesList(prev => [...prev, country]);
+        }
+        setSelectedCountry(country);
+        form.setFieldsValue({ state: undefined });
+    };
 
     const [partners, setPartners] = useState<PartnerData[]>([
         {
@@ -221,6 +343,7 @@ const PartnersPage: React.FC = () => {
                 city: values.city,
                 state: values.state,
                 country: values.country,
+                pincode: values.pincode,
                 gstNumber: values.gstNumber,
                 status: 'Active',
                 rating: 0,
@@ -383,13 +506,30 @@ const PartnersPage: React.FC = () => {
                             type="text"
                             icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
                             size="small"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                setEditingPartner(record);
-                                form.setFieldsValue(record);
-                                setPartnerContacts(record.contacts);
-                                setIsAddModalOpen(true);
-                            }}
+                             onClick={(e) => {
+                                 e.stopPropagation();
+                                 setEditingPartner(record);
+                                 
+                                 if (record.country) {
+                                     const mappedCountry = mapCountryName(record.country);
+                                     if (mappedCountry) {
+                                         if (!countriesList.includes(mappedCountry)) {
+                                             setCountriesList(prev => [...prev, mappedCountry]);
+                                         }
+                                         if (record.state) {
+                                             setCustomStatesByCountry(prev => ({
+                                                 ...prev,
+                                                 [mappedCountry]: Array.from(new Set([...(prev[mappedCountry] || []), record.state!]))
+                                             }));
+                                         }
+                                         setSelectedCountry(mappedCountry);
+                                     }
+                                 }
+                                 
+                                 form.setFieldsValue(record);
+                                 setPartnerContacts(record.contacts);
+                                 setIsAddModalOpen(true);
+                             }}
                         />
                     </Tooltip>
                 </Space>
@@ -529,14 +669,85 @@ const PartnersPage: React.FC = () => {
                         </Form.Item>
 
 
-                        <div style={{ padding: 12, backgroundColor: '#f9f9f9', borderRadius: 8, border: '1px dashed #d9d9d9', marginBottom: 16 }}>
-                            <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8, color: '#666' }}>Address Details</div>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                                <Form.Item name="mainAddress" style={{ marginBottom: 8 }}><Input placeholder="Street Address" /></Form.Item>
-                                <Form.Item name="city" style={{ marginBottom: 8 }}><Input placeholder="City" /></Form.Item>
-                                <Form.Item name="state" style={{ marginBottom: 0 }}><Input placeholder="State" /></Form.Item>
-                                <Form.Item name="country" style={{ marginBottom: 0 }}><Input placeholder="Country" /></Form.Item>
+                        {/* Address Section */}
+                        <div style={{ marginBottom: 16 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16 }}>
+                                <h4 style={{ margin: 0, fontWeight: 600 }}>Address</h4>
                             </div>
+                            
+                            <Form.Item
+                                name="mainAddress"
+                                rules={[{ required: true, message: 'Please enter Address Line 1' }]}
+                                style={{ marginBottom: 12 }}
+                            >
+                                <Input placeholder="Address Line 1" />
+                            </Form.Item>
+                            
+                            <Row gutter={12}>
+                                <Col span={12}>
+                                    <Form.Item
+                                        name="area"
+                                        rules={[{ required: true, message: 'Please enter Address Line 2' }]}
+                                        style={{ marginBottom: 12 }}
+                                    >
+                                        <Input placeholder="Address Line 2" />
+                                    </Form.Item>
+                                </Col>
+                                <Col span={12}>
+                                    <Form.Item
+                                        name="city"
+                                        rules={[{ required: true, message: 'Please enter city' }]}
+                                        style={{ marginBottom: 12 }}
+                                    >
+                                        <AutoComplete
+                                            style={{ width: '100%' }}
+                                            placeholder="City"
+                                            options={cityOptions}
+                                            onSearch={handleCitySearch}
+                                            onSelect={handleCitySelect}
+                                        />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                            <Row gutter={12}>
+                                <Col span={12}>
+                                    <Form.Item
+                                        name="state"
+                                        rules={[{ required: true, message: 'Please enter state' }]}
+                                        style={{ marginBottom: 12 }}
+                                    >
+                                        <Select placeholder="State/Province" showSearch>
+                                            {currentStates.map(state => (
+                                                <Select.Option key={state} value={state}>{state}</Select.Option>
+                                            ))}
+                                        </Select>
+                                    </Form.Item>
+                                </Col>
+                                <Col span={12}>
+                                    <Form.Item
+                                        name="country"
+                                        rules={[{ required: true, message: 'Please enter country' }]}
+                                        style={{ marginBottom: 12 }}
+                                    >
+                                        <Select 
+                                            placeholder="Country" 
+                                            showSearch
+                                            onChange={handleCountryChange}
+                                        >
+                                            {countriesList.map(country => (
+                                                <Select.Option key={country} value={country}>{country}</Select.Option>
+                                            ))}
+                                        </Select>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                            <Form.Item
+                                name="pincode"
+                                rules={[{ required: true, message: 'Please enter Pin Code' }]}
+                                style={{ marginBottom: 12 }}
+                            >
+                                <Input placeholder="Pin Code" />
+                            </Form.Item>
                         </div>
 
                         <Form.Item name="gstNumber" label="Tax Number">
