@@ -3691,25 +3691,51 @@ const MasterDataPage: React.FC = () => {
         connectorDetails: normalizedConnectorDetails
       }
 
-      if (editingCharger) {
-        setChargerCatalog(prev => prev.map(charger =>
-          charger.key === editingCharger.key
-            ? normalizeChargerCatalogItem({ ...charger, ...chargerPayload })
-            : charger
-        ))
-        message.success('Charger updated successfully')
-      } else {
-        setChargerCatalog(prev => [
-          ...prev,
-          normalizeChargerCatalogItem({
-            key: `charger-${Date.now()}`,
-            ...chargerPayload
-          })
-        ])
-        message.success('Charger added successfully')
+      const saveAction = () => {
+        if (editingCharger) {
+          setChargerCatalog(prev => prev.map(charger =>
+            charger.key === editingCharger.key
+              ? normalizeChargerCatalogItem({ ...charger, ...chargerPayload })
+              : charger
+          ))
+          message.success('Charger updated successfully')
+        } else {
+          setChargerCatalog(prev => [
+            ...prev,
+            normalizeChargerCatalogItem({
+              key: `charger-${Date.now()}`,
+              ...chargerPayload
+            })
+          ])
+          message.success('Charger added successfully')
+        }
+        handleCloseChargerModal()
       }
 
-      handleCloseChargerModal()
+      const assetCarePlanValues = Array.isArray(values.assetCarePlan) ? values.assetCarePlan : []
+      const hasAcp = assetCarePlanValues.some((plan: ChargerAssetCarePlanItem) => {
+        return (
+          plan &&
+          typeof plan.work === 'string' &&
+          plan.work.trim() !== '' &&
+          plan.frequencyMonths !== undefined &&
+          plan.frequencyMonths !== null
+        )
+      })
+
+      if (!hasAcp) {
+        Modal.confirm({
+          title: 'Asset Care Plan Warning',
+          content: 'Are you sure you want to proceed creating the charger without Asset Care Plan which will not create preventive maintenance record when the charger is taken live?',
+          okText: 'Yes',
+          cancelText: 'No',
+          onOk: () => {
+            saveAction()
+          }
+        })
+      } else {
+        saveAction()
+      }
     } catch (error) {
       console.error('Failed to save charger:', error)
     }
