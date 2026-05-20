@@ -2499,12 +2499,12 @@ function AlertsPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>H</div>
                 {(() => {
-                  const cellData = getMatrixCellData('H', 'H')
+                  const cellData = getMatrixCellData('H', 'L')
                   const isHighlighted = matrixFilter.some(filter => 
-                    filter.energyLevel === 'H' && filter.criticality === 'H'
+                    filter.energyLevel === 'H' && filter.criticality === 'L'
                   )
                   return (
-                    <Tooltip title={renderMatrixTooltip(cellData, 'H', 'H')}>
+                    <Tooltip title={renderMatrixTooltip(cellData, 'H', 'L')}>
                       <div style={{
                         flex: 1,
                         height: 20,
@@ -2528,7 +2528,7 @@ function AlertsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
                         }}
-                        onClick={() => handleMatrixCellClick('H', 'H')}
+                        onClick={() => handleMatrixCellClick('H', 'L')}
                       >
                         {cellData?.chargerCount || 0}
                       </div>
@@ -2573,12 +2573,12 @@ function AlertsPage() {
                   )
                 })()}
                 {(() => {
-                  const cellData = getMatrixCellData('H', 'L')
+                  const cellData = getMatrixCellData('H', 'H')
                   const isHighlighted = matrixFilter.some(filter => 
-                    filter.energyLevel === 'H' && filter.criticality === 'L'
+                    filter.energyLevel === 'H' && filter.criticality === 'H'
                   )
                   return (
-                    <Tooltip title={renderMatrixTooltip(cellData, 'H', 'L')}>
+                    <Tooltip title={renderMatrixTooltip(cellData, 'H', 'H')}>
                       <div style={{
                         flex: 1,
                         height: 20,
@@ -2602,7 +2602,7 @@ function AlertsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
                         }}
-                        onClick={() => handleMatrixCellClick('H', 'L')}
+                        onClick={() => handleMatrixCellClick('H', 'H')}
                       >
                         {cellData?.chargerCount || 0}
                       </div>
@@ -2614,12 +2614,12 @@ function AlertsPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>M</div>
                 {(() => {
-                  const cellData = getMatrixCellData('M', 'H')
+                  const cellData = getMatrixCellData('M', 'L')
                   const isHighlighted = matrixFilter.some(filter => 
-                    filter.energyLevel === 'M' && filter.criticality === 'H'
+                    filter.energyLevel === 'M' && filter.criticality === 'L'
                   )
                   return (
-                    <Tooltip title={renderMatrixTooltip(cellData, 'M', 'H')}>
+                    <Tooltip title={renderMatrixTooltip(cellData, 'M', 'L')}>
                       <div style={{
                         flex: 1,
                         height: 20,
@@ -2643,7 +2643,7 @@ function AlertsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
                         }}
-                        onClick={() => handleMatrixCellClick('M', 'H')}
+                        onClick={() => handleMatrixCellClick('M', 'L')}
                       >
                         {cellData?.chargerCount || 0}
                       </div>
@@ -2688,12 +2688,12 @@ function AlertsPage() {
                   )
                 })()}
                 {(() => {
-                  const cellData = getMatrixCellData('M', 'L')
+                  const cellData = getMatrixCellData('M', 'H')
                   const isHighlighted = matrixFilter.some(filter => 
-                    filter.energyLevel === 'M' && filter.criticality === 'L'
+                    filter.energyLevel === 'M' && filter.criticality === 'H'
                   )
                   return (
-                    <Tooltip title={renderMatrixTooltip(cellData, 'M', 'L')}>
+                    <Tooltip title={renderMatrixTooltip(cellData, 'M', 'H')}>
                       <div style={{
                         flex: 1,
                         height: 20,
@@ -2717,7 +2717,7 @@ function AlertsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
                         }}
-                        onClick={() => handleMatrixCellClick('M', 'L')}
+                        onClick={() => handleMatrixCellClick('M', 'H')}
                       >
                         {cellData?.chargerCount || 0}
                       </div>
@@ -2729,12 +2729,12 @@ function AlertsPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>L</div>
                 {(() => {
-                  const cellData = getMatrixCellData('L', 'H')
+                  const cellData = getMatrixCellData('L', 'L')
                   const isHighlighted = matrixFilter.some(filter => 
-                    filter.energyLevel === 'L' && filter.criticality === 'H'
+                    filter.energyLevel === 'L' && filter.criticality === 'L'
                   )
                   return (
-                    <Tooltip title={renderMatrixTooltip(cellData, 'L', 'H')}>
+                    <Tooltip title={renderMatrixTooltip(cellData, 'L', 'L')}>
                       <div style={{
                         flex: 1,
                         height: 20,
@@ -2758,7 +2758,7 @@ function AlertsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
                         }}
-                        onClick={() => handleMatrixCellClick('L', 'H')}
+                        onClick={() => handleMatrixCellClick('L', 'L')}
                       >
                         {cellData?.chargerCount || 0}
                       </div>
@@ -2803,12 +2803,12 @@ function AlertsPage() {
                   )
                 })()}
                 {(() => {
-                  const cellData = getMatrixCellData('L', 'L')
+                  const cellData = getMatrixCellData('L', 'H')
                   const isHighlighted = matrixFilter.some(filter => 
-                    filter.energyLevel === 'L' && filter.criticality === 'L'
+                    filter.energyLevel === 'L' && filter.criticality === 'H'
                   )
                   return (
-                    <Tooltip title={renderMatrixTooltip(cellData, 'L', 'L')}>
+                    <Tooltip title={renderMatrixTooltip(cellData, 'L', 'H')}>
                       <div style={{
                         flex: 1,
                         height: 20,
@@ -2832,7 +2832,7 @@ function AlertsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
                         }}
-                        onClick={() => handleMatrixCellClick('L', 'L')}
+                        onClick={() => handleMatrixCellClick('L', 'H')}
                       >
                         {cellData?.chargerCount || 0}
                       </div>
@@ -2844,9 +2844,9 @@ function AlertsPage() {
             {/* X-axis labels and title */}
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, marginTop: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-around', width: '100%', paddingLeft: 14 }}>
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>L</span>
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>M</span>
                 <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>H</span>
-                        <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>M</span>
-                        <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>L</span>
               </div>
               <div style={{
                 display: 'flex',

@@ -54,12 +54,6 @@ const Sidebar: React.FC = () => {
             path: '/notifications',
         },
         {
-            key: '1.2',
-            icon: <FontAwesomeIcon icon={faMapPin} />,
-            label: 'Demo: Poggio Rusco',
-            path: '/poggio-rusco',
-        },
-        {
             key: '2',
             icon: <AlertIcon />,
             label: t('alerts') || 'Alerts',
@@ -169,8 +163,7 @@ const Sidebar: React.FC = () => {
                         location.pathname === '/dashboard' ? '0' :
                             location.pathname === '/installation' ? '1' :
                                 location.pathname === '/notifications' ? '1.1' :
-                                    location.pathname === '/poggio-rusco' ? '1.2' :
-                                        location.pathname === '/alerts' ? '2' :
+                                    location.pathname === '/alerts' ? '2' :
                                         location.pathname === '/charging-sessions' ? '3' :
                                             location.pathname === '/work-management' ? '4' :
                                                 location.pathname === '/preventive-maintenance' ? '4.1' :
