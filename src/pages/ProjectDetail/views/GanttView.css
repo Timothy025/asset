@@ -237,7 +237,6 @@
 .gantt-stage-cell,
 .gantt-task-cell {
   display: flex;
-<<<<<<< HEAD
   align-items: center;
   gap: 8px;
   width: 100%;
