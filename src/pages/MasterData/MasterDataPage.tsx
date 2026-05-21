@@ -24,7 +24,8 @@ import {
   Upload,
   Divider,
   AutoComplete,
-  Input as AntInput
+  Input as AntInput,
+  App
 } from 'antd'
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
@@ -496,7 +497,7 @@ const normalizePartnerTypes = (types: PartnerType[]): PartnerType[] => {
 
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
-  const [modal, contextHolder] = Modal.useModal()
+  const { modal } = App.useApp()
 
   // DND setup
   const sensors = useSensors(
@@ -4122,7 +4123,6 @@ const MasterDataPage: React.FC = () => {
 
   return (
     <div className="master-data-page">
-      {contextHolder}
       {/* Page Header */}
       <div className="page-header">
         <Breadcrumb
