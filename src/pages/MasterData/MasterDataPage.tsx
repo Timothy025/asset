@@ -24,8 +24,7 @@ import {
   Upload,
   Divider,
   AutoComplete,
-  Input as AntInput,
-  App
+  Input as AntInput
 } from 'antd'
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
@@ -497,7 +496,8 @@ const normalizePartnerTypes = (types: PartnerType[]): PartnerType[] => {
 
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
-  const { modal } = App.useApp()
+  const [isAcpWarningOpen, setIsAcpWarningOpen] = useState(false)
+  const pendingSaveRef = React.useRef<(() => void) | null>(null)
 
   // DND setup
   const sensors = useSensors(
@@ -3726,15 +3726,8 @@ const MasterDataPage: React.FC = () => {
       })
 
       if (!hasAcp) {
-        modal.confirm({
-          title: 'Asset Care Plan Warning',
-          content: 'Are you sure you want to proceed creating the charger without Asset Care Plan which will not create preventive maintenance record when the charger is taken live?',
-          okText: 'Yes',
-          cancelText: 'No',
-          onOk: () => {
-            saveAction()
-          }
-        })
+        pendingSaveRef.current = saveAction
+        setIsAcpWarningOpen(true)
       } else {
         saveAction()
       }
@@ -4970,8 +4963,57 @@ const MasterDataPage: React.FC = () => {
               </div>
             ))}
           </div>
-        </Form>
       </Modal>
+
+      {/* Asset Care Plan Warning Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <FontAwesomeIcon icon={faFlag} style={{ color: '#faad14', fontSize: 16 }} />
+            <span style={{ fontSize: 16, fontWeight: 600 }}>Asset Care Plan Warning</span>
+          </div>
+        }
+        open={isAcpWarningOpen}
+        onOk={() => {
+          setIsAcpWarningOpen(false)
+          if (pendingSaveRef.current) {
+            pendingSaveRef.current()
+            pendingSaveRef.current = null
+          }
+        }}
+        onCancel={() => {
+          setIsAcpWarningOpen(false)
+          pendingSaveRef.current = null
+        }}
+        okText="Yes"
+        cancelText="No"
+        okButtonProps={{
+          danger: true,
+          style: {
+            height: 32,
+            borderRadius: 6,
+            fontSize: 12,
+            fontWeight: 500,
+            padding: '0 16px'
+          }
+        }}
+        cancelButtonProps={{
+          style: {
+            height: 32,
+            borderRadius: 6,
+            fontSize: 12,
+            fontWeight: 500,
+            padding: '0 16px'
+          }
+        }}
+        width={440}
+        destroyOnClose
+      >
+        <div style={{ padding: '12px 0 8px 0', fontSize: 13, lineHeight: '1.6', color: '#555555' }}>
+          Are you sure you want to proceed creating the charger without Asset Care Plan which will not create preventive maintenance record when the charger is taken live?
+        </div>
+      </Modal>
+
 
       {/* Add Spare Part Modal */}
       <Modal
