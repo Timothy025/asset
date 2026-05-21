@@ -496,6 +496,7 @@ const normalizePartnerTypes = (types: PartnerType[]): PartnerType[] => {
 
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
+  const [modal, contextHolder] = Modal.useModal()
 
   // DND setup
   const sensors = useSensors(
@@ -3724,7 +3725,7 @@ const MasterDataPage: React.FC = () => {
       })
 
       if (!hasAcp) {
-        Modal.confirm({
+        modal.confirm({
           title: 'Asset Care Plan Warning',
           content: 'Are you sure you want to proceed creating the charger without Asset Care Plan which will not create preventive maintenance record when the charger is taken live?',
           okText: 'Yes',
@@ -4121,6 +4122,7 @@ const MasterDataPage: React.FC = () => {
 
   return (
     <div className="master-data-page">
+      {contextHolder}
       {/* Page Header */}
       <div className="page-header">
         <Breadcrumb
