@@ -4963,6 +4963,7 @@ const MasterDataPage: React.FC = () => {
               </div>
             ))}
           </div>
+        </Form>
       </Modal>
 
       {/* Asset Care Plan Warning Modal */}
