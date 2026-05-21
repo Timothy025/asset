@@ -12,20 +12,43 @@ import {
   Modal,
   Form,
   Tabs,
+  Collapse,
   Popconfirm,
   Space,
   Tooltip,
   Typography,
   Popover,
   Radio,
-  Checkbox
+  Switch,
+  Checkbox,
+  Upload,
+  Divider,
+  AutoComplete,
+  Input as AntInput
 } from 'antd'
+import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faCopy } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
+import {
+  DndContext,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+  closestCenter,
+  useDroppable,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  verticalListSortingStrategy,
+  useSortable,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import './MasterDataPage.css'
 
 const { TextArea } = Input
@@ -36,6 +59,7 @@ export interface MilestoneTemplateMilestone {
   id: string
   name: string
   description?: string
+  isPromotedToFC?: boolean
   dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date'
   startDateSource?: 'actual' | 'planned'
   offsetDirection?: 'after' | 'before'
@@ -48,45 +72,15 @@ export interface MilestoneTemplateMilestone {
 }
 
 // Master Data Interfaces
-interface Supplier {
-  key: string
-  supplierId: string
-  supplierName: string
-  contactPerson: string
-  email: string
-  phone: string
-  mainAddress: string
-  area: string
-  city: string
-  state: string
-  country: string
-  gstNumber: string
-  status: 'Active' | 'Inactive' | 'Suspended'
-  rating: number
-  lastOrderDate: string
-  totalOrders: number
-  paymentTerms: string
-  notes?: string
-}
 
-interface DSOContact {
-  contactPersonName: string
-  contactNumber: string
-}
 
-interface DSO {
-  key: string
-  dsoName: string
-  region: string
-  contacts: DSOContact[]
-}
 
 interface SparePart {
   key: string
   partNumberSeries: string
   partName: string
   category: string
-  supplier: string
+  partner: string
   stock: number
   minStock: number
   skuUnits: string
@@ -123,24 +117,532 @@ interface MilestoneTemplate {
 interface CustomField {
   id: string
   title: string
-  datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'image' | 'video' | 'document' | 'checkbox' | 'radio'
+  datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'multiselect' | 'image' | 'video' | 'document' | 'checkbox' | 'radio'
   value?: any
   options?: string[] // For select, checkbox, radio
   mandatory?: boolean
-  category: 'charging-stations' | 'project-details' | 'dso-details'
+  category: 'charging-stations' | 'project-details'
+  partnerType?: string | string[]
+  sectionName?: string
+  optionSource?: CustomFieldOptionSource
+}
+
+interface ChargerCatalogItem {
+  key: string
+  oem: string
+  model: string
+  type: ChargerCurrentType
+  powerKw: number
+  connectors: number
+  connectorTypes: ChargerConnectorType[]
+  slaEmail?: string
+  slaContactCountryCode?: string
+  slaContactNumber?: string
+  slaDurationDays?: number
+  warrantyDurationMonths?: number
+  assetCarePlan?: ChargerAssetCarePlanItem[]
+  acOutputCurrent?: number
+  acOutputVoltage?: number
+  acInputCurrent?: number
+  acInputVoltage?: number
+  skipPreparingStatus?: boolean
+  connectorDetails?: ChargerConnectorDetail[]
+}
+
+type ChargerCurrentType = 'AC' | 'DC'
+type ChargerConnectorType = 'type2' | 'css2' | 'chademo'
+
+interface ChargerAssetCarePlanItem {
+  work: string
+  frequencyMonths?: number
+}
+
+interface ChargerConnectorDetail {
+  currentType: ChargerCurrentType
+  type: ChargerConnectorType
+  peakPowerKw?: number
+}
+
+type CustomFieldOptionSource =
+  | 'manual'
+  | 'spares-list'
+  | 'partner-list'
+
+const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields'
+const MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY = 'masterDataProjectDetailsSections'
+const MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY = 'masterDataMilestoneTemplates'
+const MASTER_DATA_CHARGER_CATALOG_STORAGE_KEY = 'masterDataChargerCatalog'
+
+const DEFAULT_PROJECT_DETAIL_SECTIONS = [
+  'Project details',
+  'DSO',
+  'Other Details'
+] as const
+
+const DEFAULT_CHARGER_CATALOG: ChargerCatalogItem[] = [
+  { key: 'charger-1', oem: 'ABB', model: 'TerraDCWallBox24KW', type: 'DC', powerKw: 24, connectors: 2, connectorTypes: ['css2', 'type2'] },
+  { key: 'charger-2', oem: 'ABB', model: 'Terra54', type: 'DC', powerKw: 50, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  { key: 'charger-3', oem: 'Exicom', model: 'EVDC Harmony 30kW', type: 'DC', powerKw: 33, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  { key: 'charger-4', oem: 'Exicom', model: 'EVDC Harmony 60kW.', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  { key: 'charger-5', oem: 'TellusPower', model: 'Green Fast Charger TP', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  { key: 'charger-6', oem: 'ADORDigatron', model: 'Quench 60', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  { key: 'charger-7', oem: 'Chatura Energies', model: '60kW DC', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  { key: 'charger-8', oem: 'ABB', model: 'Terra54HV', type: 'DC', powerKw: 50, connectors: 1, connectorTypes: ['css2'] },
+  { key: 'charger-9', oem: 'ABB', model: 'TerraACWallbox22KW', type: 'AC', powerKw: 22, connectors: 1, connectorTypes: ['type2'] },
+  { key: 'charger-10', oem: 'ABB', model: 'Terra54HVCJG', type: 'DC', powerKw: 50, connectors: 3, connectorTypes: ['css2', 'css2', 'chademo'] }
+]
+
+const getDefaultConnectorTypes = (
+  type: ChargerCurrentType,
+  connectors: number,
+  connectorTypes?: ChargerConnectorType[]
+): ChargerConnectorType[] => {
+  const sanitizedConnectorTypes = Array.isArray(connectorTypes)
+    ? connectorTypes.filter((connectorType): connectorType is ChargerConnectorType =>
+      connectorType === 'type2' || connectorType === 'css2' || connectorType === 'chademo'
+    )
+    : []
+
+  const normalizedConnectors = Math.max(Number(connectors) || 0, 0)
+  const fallbackConnectorType = type === 'AC' ? 'type2' : 'css2'
+
+  return Array.from({ length: normalizedConnectors }, (_, index) => {
+    if (sanitizedConnectorTypes[index]) return sanitizedConnectorTypes[index]
+    if (type === 'DC' && normalizedConnectors >= 3 && index === normalizedConnectors - 1) return 'chademo'
+    return fallbackConnectorType
+  })
+}
+
+const getDefaultAssetCarePlan = (assetCarePlan?: ChargerAssetCarePlanItem[]): ChargerAssetCarePlanItem[] => {
+  if (!Array.isArray(assetCarePlan) || assetCarePlan.length === 0) {
+    return [{ work: '', frequencyMonths: undefined }]
+  }
+
+  return assetCarePlan.map((plan) => ({
+    work: String(plan?.work || ''),
+    frequencyMonths: plan?.frequencyMonths !== undefined && plan?.frequencyMonths !== null
+      ? Number(plan.frequencyMonths) || undefined
+      : undefined
+  }))
+}
+
+const getDefaultConnectorDetails = (
+  type: ChargerCurrentType,
+  connectors: number,
+  connectorDetails?: ChargerConnectorDetail[],
+  connectorTypes?: ChargerConnectorType[]
+): ChargerConnectorDetail[] => {
+  const normalizedConnectorTypes = getDefaultConnectorTypes(
+    type,
+    connectors,
+    connectorTypes || connectorDetails?.map(detail => detail?.type).filter(Boolean) as ChargerConnectorType[] | undefined
+  )
+
+  return Array.from({ length: connectors }, (_, index) => {
+    const existingDetail = Array.isArray(connectorDetails) ? connectorDetails[index] : undefined
+
+    return {
+      currentType: existingDetail?.currentType === 'AC' || existingDetail?.currentType === 'DC'
+        ? existingDetail.currentType
+        : type,
+      type: normalizedConnectorTypes[index],
+      peakPowerKw: existingDetail?.peakPowerKw !== undefined && existingDetail?.peakPowerKw !== null
+        ? Number(existingDetail.peakPowerKw) || undefined
+        : undefined
+    }
+  })
+}
+
+const normalizeChargerCatalogItem = (charger: ChargerCatalogItem): ChargerCatalogItem => {
+  const normalizedType = charger.type === 'AC' ? 'AC' : 'DC'
+  const normalizedConnectors = Math.max(Number(charger.connectors) || 0, 0)
+  const normalizedConnectorTypes = getDefaultConnectorTypes(normalizedType, normalizedConnectors, charger.connectorTypes)
+  const normalizedConnectorDetails = getDefaultConnectorDetails(
+    normalizedType,
+    normalizedConnectors,
+    charger.connectorDetails,
+    normalizedConnectorTypes
+  )
+
+  return {
+    ...charger,
+    type: normalizedType,
+    powerKw: Number(charger.powerKw) || 0,
+    connectors: normalizedConnectors,
+    connectorTypes: normalizedConnectorTypes,
+    slaEmail: charger.slaEmail || '',
+    slaContactCountryCode: charger.slaContactCountryCode || '+91',
+    slaContactNumber: charger.slaContactNumber || '',
+    slaDurationDays: charger.slaDurationDays !== undefined && charger.slaDurationDays !== null
+      ? Number(charger.slaDurationDays) || undefined
+      : undefined,
+    warrantyDurationMonths: charger.warrantyDurationMonths !== undefined && charger.warrantyDurationMonths !== null
+      ? Number(charger.warrantyDurationMonths) || undefined
+      : undefined,
+    assetCarePlan: getDefaultAssetCarePlan(charger.assetCarePlan),
+    acOutputCurrent: charger.acOutputCurrent !== undefined && charger.acOutputCurrent !== null
+      ? Number(charger.acOutputCurrent) || undefined
+      : undefined,
+    acOutputVoltage: charger.acOutputVoltage !== undefined && charger.acOutputVoltage !== null
+      ? Number(charger.acOutputVoltage) || undefined
+      : undefined,
+    acInputCurrent: charger.acInputCurrent !== undefined && charger.acInputCurrent !== null
+      ? Number(charger.acInputCurrent) || undefined
+      : undefined,
+    acInputVoltage: charger.acInputVoltage !== undefined && charger.acInputVoltage !== null
+      ? Number(charger.acInputVoltage) || undefined
+      : undefined,
+    skipPreparingStatus: Boolean(charger.skipPreparingStatus),
+    connectorDetails: normalizedConnectorDetails
+  }
+}
+
+const CHARGER_TYPE_OPTIONS: Array<{ value: ChargerCurrentType; label: string }> = [
+  { value: 'AC', label: 'AC' },
+  { value: 'DC', label: 'DC' }
+]
+
+const CONNECTOR_CURRENT_TYPE_OPTIONS: Array<{ value: ChargerCurrentType; label: string }> = [
+  { value: 'AC', label: 'AC' },
+  { value: 'DC', label: 'DC' }
+]
+
+const CONNECTOR_TYPE_OPTIONS: Array<{ value: ChargerConnectorType; label: string }> = [
+  { value: 'type2', label: 'Type 2' },
+  { value: 'css2', label: 'CCS2' },
+  { value: 'chademo', label: 'CHAdeMO' }
+]
+
+const getDefaultChargerDraft = (type: ChargerCurrentType = 'DC', connectors = 1) => ({
+  oem: '',
+  model: '',
+  type,
+  powerKw: undefined,
+  connectors,
+  connectorTypes: getDefaultConnectorTypes(type, connectors),
+  slaEmail: '',
+  slaContactCountryCode: '+91',
+  slaContactNumber: '',
+  slaDurationDays: undefined,
+  warrantyDurationMonths: undefined,
+  assetCarePlan: getDefaultAssetCarePlan(),
+  acOutputCurrent: undefined,
+  acOutputVoltage: undefined,
+  acInputCurrent: undefined,
+  acInputVoltage: undefined,
+  skipPreparingStatus: false,
+  connectorDetails: getDefaultConnectorDetails(type, connectors)
+})
+
+const HIDDEN_PROJECT_DETAIL_SECTIONS = [
+  'Chargers',
+  'Team Details',
+  'Station Details',
+  'Charger Details',
+  'Attachments'
+] as const
+
+const isHiddenProjectDetailSection = (sectionName: string): boolean =>
+  HIDDEN_PROJECT_DETAIL_SECTIONS.some(
+    hiddenSection => hiddenSection.toLowerCase() === sectionName.trim().toLowerCase()
+  )
+
+const getUniqueVisibleProjectDetailSections = (sections: string[]): string[] => {
+  const seen = new Set<string>()
+  const uniqueSections: string[] = []
+
+  sections.forEach((sectionName) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+    if (!normalizedSectionName || isHiddenProjectDetailSection(normalizedSectionName)) return
+
+    const sectionKey = normalizedSectionName.toLowerCase()
+    if (seen.has(sectionKey)) return
+
+    seen.add(sectionKey)
+    uniqueSections.push(normalizedSectionName)
+  })
+
+  return uniqueSections
+}
+
+const getNormalizedProjectDetailSectionName = (sectionName: string): string => {
+  const normalizedSectionName = sectionName.trim()
+  if (!normalizedSectionName) return 'Other Details'
+
+  const matchedDefaultSection = DEFAULT_PROJECT_DETAIL_SECTIONS.find(
+    defaultSection => defaultSection.toLowerCase() === normalizedSectionName.toLowerCase()
+  )
+
+  return matchedDefaultSection || normalizedSectionName
+}
+
+const isDefaultProjectDetailSection = (sectionName: string): boolean =>
+  DEFAULT_PROJECT_DETAIL_SECTIONS.some(
+    defaultSection => defaultSection.toLowerCase() === getNormalizedProjectDetailSectionName(sectionName).toLowerCase()
+  )
+
+const resolveProjectDetailSectionName = (field: CustomField): string => {
+  const explicitSection = field.sectionName?.trim()
+  if (explicitSection) return getNormalizedProjectDetailSectionName(explicitSection)
+
+  const partnerTypes = Array.isArray(field.partnerType) ? field.partnerType : [field.partnerType || '']
+  if (partnerTypes.some(pt => (pt || '').trim().toLowerCase() === 'dso')) {
+    return 'DSO'
+  }
+
+  return 'Other Details'
+}
+
+const LINKED_OPTION_SOURCE_OPTIONS: Array<{ value: CustomFieldOptionSource; label: string }> = [
+  { value: 'spares-list', label: 'Spares' },
+  { value: 'partner-list', label: 'Partner' }
+]
+
+const STATIC_PARTNER_OPTIONS_BY_TYPE: Record<string, string[]> = {
+  'dso': ['Wiener Netze', 'Enel Distribuzione', 'A2A Reti Elettriche'],
+  'contractor': ['Rapid Logistics', 'EcoInstall Solutions'],
+  'sub contractor': ['BrightBlu Charging', 'FastNet Electrical'],
+  'municipality': ['City of Milan', 'City of Rome', 'Municipality of Turin']
+}
+
+const MASTER_DATA_PARTNERS_SECTION_SEED_STORAGE_KEY = 'masterDataPartnersSectionSeededV1'
+
+const DEFAULT_PARTNERS_SECTION_FIELD_TITLES = [
+  'OWNER ENG',
+  'OWNER INST',
+  'OWNER HSE',
+  'OWNER FRAZIONAMENTO (SE DOVUTO)',
+  'OWNER NON AGGRAVIO (SE DOVUTO)'
+] as const
+
+const DEFAULT_PARTNERS_SECTION_FIELD_OPTIONS = Array.from(
+  new Set(Object.values(STATIC_PARTNER_OPTIONS_BY_TYPE).flat())
+)
+
+const DEFAULT_PARTNERS_SECTION_FIELDS: CustomField[] = DEFAULT_PARTNERS_SECTION_FIELD_TITLES.map((title, index) => ({
+  id: `field-partners-${index + 1}`,
+  title,
+  datatype: 'select',
+  value: undefined,
+  options: DEFAULT_PARTNERS_SECTION_FIELD_OPTIONS,
+  mandatory: false,
+  category: 'project-details',
+  sectionName: 'Partners'
+}))
+
+const withDefaultPartnersSectionFields = (fields: CustomField[]): CustomField[] => {
+  const normalizedValue = (value?: string): string => (value || '').trim().toLowerCase()
+
+  const missingDefaultFields = DEFAULT_PARTNERS_SECTION_FIELDS.filter((defaultField) => {
+    return !fields.some((field) =>
+      field.category === 'project-details' &&
+      normalizedValue(field.sectionName) === normalizedValue(defaultField.sectionName) &&
+      normalizedValue(field.title) === normalizedValue(defaultField.title)
+    )
+  })
+
+  if (missingDefaultFields.length === 0) {
+    return fields
+  }
+
+  return [
+    ...fields,
+    ...missingDefaultFields.map(defaultField => ({
+      ...defaultField,
+      options: defaultField.options ? [...defaultField.options] : undefined
+    }))
+  ]
+}
+
+interface EmailTemplate {
+  key: string
+  id: string
+  name: string
+  subject: string
+  category: 'Notification' | 'Alert' | 'Report' | 'Welcome' | 'Other'
+  lastModified: string
+  modifiedBy: string
+  status: 'Active' | 'Inactive'
+}
+
+interface PartnerType {
+  id: string
+  name: string
+  description: string
+}
+
+const DSO_PARTNER_TYPE: PartnerType = {
+  id: '1',
+  name: 'DSO',
+  description: 'Distribution System Operator'
+}
+
+const normalizePartnerTypes = (types: PartnerType[]): PartnerType[] => {
+  const withoutHse = types.filter((partnerType) => partnerType.name.trim().toLowerCase() !== 'hse')
+  const dsoPartner = withoutHse.find((partnerType) => partnerType.name.trim().toLowerCase() === 'dso')
+  const otherPartnerTypes = withoutHse.filter((partnerType) => partnerType.name.trim().toLowerCase() !== 'dso')
+
+  return [
+    dsoPartner
+      ? {
+        ...dsoPartner,
+        name: 'DSO',
+        description: dsoPartner.description || DSO_PARTNER_TYPE.description
+      }
+      : { ...DSO_PARTNER_TYPE },
+    ...otherPartnerTypes
+  ]
 }
 
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<string>('templates')
+
+  // DND setup
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    })
+  )
+
+  const DroppableSection = ({ id, sectionName, children }: { id: string; sectionName: string; children: React.ReactNode }) => {
+    const { setNodeRef, isOver } = useDroppable({
+      id,
+      data: { sectionName }
+    });
+
+    return (
+      <div
+        ref={setNodeRef}
+        style={{
+          backgroundColor: isOver ? 'rgba(30, 151, 49, 0.05)' : 'transparent',
+          transition: 'background-color 0.2s',
+          borderRadius: 8,
+          minHeight: 40
+        }}
+      >
+        {children}
+      </div>
+    );
+  };
+
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over) return
+
+    const activeId = active.id as string
+    const overId = over.id as string
+
+    if (activeId !== overId) {
+      setCustomFields((prev) => {
+        const oldIndex = prev.findIndex((item) => item.id === activeId)
+        if (oldIndex === -1) return prev
+
+        const oldField = prev[oldIndex]
+
+        // Check if overId is another field's ID
+        const newIndex = prev.findIndex((item) => item.id === overId)
+        if (newIndex !== -1) {
+          const newField = prev[newIndex]
+
+          // If moving between sections in Project Details
+          if (oldField.category === 'project-details' && newField.category === 'project-details') {
+            const targetSection = newField.sectionName || resolveProjectDetailSectionName(newField)
+            if (oldField.sectionName !== targetSection) {
+              const updatedField = { ...oldField, sectionName: targetSection }
+              const newFields = [...prev]
+              newFields[oldIndex] = updatedField
+              return arrayMove(newFields, oldIndex, newIndex)
+            }
+          }
+          return arrayMove(prev, oldIndex, newIndex)
+        }
+
+        // Check if overId is a section container ID (e.g., "droppable-section-...")
+        if (overId.startsWith('droppable-section-')) {
+          const targetSection = overId.replace('droppable-section-', '')
+          if (oldField.category === 'project-details') {
+            const updatedField = { ...oldField, sectionName: targetSection }
+            const newFields = [...prev]
+            newFields[oldIndex] = updatedField
+
+            // Optionally move it to the end of that section in the array
+            let lastIndexInSection = -1
+            for (let i = 0; i < newFields.length; i++) {
+              if (newFields[i].category === 'project-details' && resolveProjectDetailSectionName(newFields[i]) === targetSection) {
+                lastIndexInSection = i
+              }
+            }
+
+            if (lastIndexInSection !== -1) {
+              return arrayMove(newFields, oldIndex, lastIndexInSection)
+            }
+
+            return newFields
+          }
+        }
+
+        return prev
+      })
+    }
+  }
+
+  const DraggableRow = ({ children, ...props }: any) => {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      transform,
+      transition,
+      isDragging,
+    } = useSortable({
+      id: props['data-row-key'],
+    })
+
+    const style: React.CSSProperties = {
+      ...props.style,
+      transform: CSS.Translate.toString(transform),
+      transition,
+      cursor: isDragging ? 'grabbing' : 'grab',
+      ...(isDragging ? { position: 'relative', zIndex: 999 } : {}),
+    }
+
+    return (
+      <tr 
+        {...props} 
+        ref={setNodeRef} 
+        style={style} 
+        {...attributes} 
+        {...listeners}
+      >
+        {children}
+      </tr>
+    )
+  }
+  const [searchValue, setSearchValue] = useState<string>('')
+  const [activeTab, setActiveTab] = useState<string>('chargers')
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
-  const [searchValue, setSearchValue] = useState<string>('')
-  const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
+  const [projectDetailsActiveKeys, setProjectDetailsActiveKeys] = useState<string[]>([])
+  const [partnerTypes, setPartnerTypes] = useState<PartnerType[]>(() => normalizePartnerTypes([
+    { id: '1', name: 'DSO', description: 'Distribution System Operator' },
+    { id: '2', name: 'Contractor', description: 'Main Contractor' },
+    { id: '3', name: 'Sub Contractor', description: 'Secondary Contractor' },
+    { id: '4', name: 'Municipality', description: 'Local Government Body' }
+  ]))
+  const normalizedPartnerTypes = useMemo(() => normalizePartnerTypes(partnerTypes), [partnerTypes])
+  const [isAddPartnerTypeModalOpen, setIsAddPartnerTypeModalOpen] = useState(false)
+  const [editingPartnerType, setEditingPartnerType] = useState<PartnerType | null>(null)
+  const [partnerTypeForm] = Form.useForm()
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
+  const [isChargerModalOpen, setIsChargerModalOpen] = useState(false)
   const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
   const [isMilestoneTemplateModalOpen, setIsMilestoneTemplateModalOpen] = useState(false)
-  const [isAddDsoModalOpen, setIsAddDsoModalOpen] = useState(false)
+  const [editingCharger, setEditingCharger] = useState<ChargerCatalogItem | null>(null)
+  const [chargerCatalog, setChargerCatalog] = useState<ChargerCatalogItem[]>(
+    DEFAULT_CHARGER_CATALOG.map(normalizeChargerCatalogItem)
+  )
+  const [hasLoadedChargerCatalog, setHasLoadedChargerCatalog] = useState(false)
   const [kpiData, setKpiData] = useState<Array<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }>>([
     { key: '1', name: 'Time to ground', startMilestoneId: 'mt-1-m1', endMilestoneId: 'mt-1-m2' },
     { key: '2', name: 'Awaiting connection', startMilestoneId: 'mt-1-m3', endMilestoneId: 'mt-1-m4' },
@@ -170,31 +672,47 @@ const MasterDataPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kpiData.length]) // Only check when length changes to avoid infinite loop
 
+  // Keep DSO available and pinned first in Partner Type list.
+  useEffect(() => {
+    setPartnerTypes((prev) => {
+      const normalized = normalizePartnerTypes(prev)
+      const isSame =
+        normalized.length === prev.length &&
+        normalized.every((partnerType, index) => (
+          partnerType.id === prev[index]?.id &&
+          partnerType.name === prev[index]?.name &&
+          partnerType.description === prev[index]?.description
+        ))
+      return isSame ? prev : normalized
+    })
+  }, [])
+
   const [isAddKpiModalOpen, setIsAddKpiModalOpen] = useState(false)
   const [editingKpi, setEditingKpi] = useState<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string } | null>(null)
   const [kpiNameInput, setKpiNameInput] = useState('')
   const [selectedStartMilestoneId, setSelectedStartMilestoneId] = useState<string | undefined>(undefined)
   const [selectedEndMilestoneId, setSelectedEndMilestoneId] = useState<string | undefined>(undefined)
-  const [addSupplierForm] = Form.useForm()
   const [addSpareForm] = Form.useForm()
+  const [chargerForm] = Form.useForm()
   const [addTemplateForm] = Form.useForm()
-  const [addDsoForm] = Form.useForm()
   const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
-  const [customFields, setCustomFields] = useState<CustomField[]>([
+  const [customFields, setCustomFields] = useState<CustomField[]>(withDefaultPartnersSectionFields([
     // Project Details fields
+    { id: 'field-pd-1', title: 'FOC', datatype: 'date', value: '2024-05-20', mandatory: false, category: 'project-details', sectionName: 'Project details' },
+    { id: 'field-pd-2', title: 'COD', datatype: 'date', value: '2024-05-20', mandatory: false, category: 'project-details', sectionName: 'Project details' },
     { id: 'field-1', title: 'BD - INFORMAZIONI BASE', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
-    { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', value: null, mandatory: true, category: 'project-details' },
+    { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', value: '2024-05-20', mandatory: true, category: 'project-details' },
     { id: 'field-3', title: 'Landlord', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
     { id: 'field-4', title: 'STELLANTIS', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
     { id: 'field-5', title: 'ID Hubspot', datatype: 'number', value: undefined, mandatory: false, category: 'project-details' },
     { id: 'field-6', title: 'PLANIMETRIA', datatype: 'document', value: null, mandatory: true, category: 'project-details' },
     { id: 'field-7', title: 'CONVENZIONE', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
     { id: 'field-8', title: 'PROGETTO ELETTRICO', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
-    { id: 'field-9', title: 'DICO', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
+    { id: 'field-9', title: 'DICO', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details', partnerType: 'DSO' },
     { id: 'field-10', title: 'Visura Catastale', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
-    { id: 'field-11', title: "PROPRIETA' PARCHEGGIO", datatype: 'select', value: undefined, options: ['PUBBLICO', 'PRIVATO'], mandatory: false, category: 'project-details' },
+    { id: 'field-11', title: "PROPRIETA' PARCHEGGIO", datatype: 'select', value: undefined, options: ['PUBBLICO', 'PRIVATO'], mandatory: false, category: 'project-details', partnerType: 'Spare' },
     { id: 'field-12', title: 'CPI', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
-    { id: 'field-13', title: 'POD', datatype: 'select', value: undefined, options: ['SHARED', 'DEDICATED'], mandatory: false, category: 'project-details' },
+    { id: 'field-13', title: 'POD', datatype: 'select', value: undefined, options: ['SHARED', 'DEDICATED'], mandatory: false, category: 'project-details', partnerType: 'DSO' },
     { id: 'field-14', title: 'STATUS PROGETTO', datatype: 'text', value: '', mandatory: true, category: 'project-details' },
     { id: 'field-15', title: 'ASSEGNAZIONE', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
     { id: 'field-16', title: 'PM', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
@@ -208,15 +726,120 @@ const MasterDataPage: React.FC = () => {
     { id: 'field-23', title: 'Model', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
     { id: 'field-24', title: 'Power Rating', datatype: 'number', value: undefined, mandatory: false, category: 'charging-stations' },
     { id: 'field-25', title: 'Installation Date', datatype: 'date', value: null, mandatory: false, category: 'charging-stations' },
-    // DSO Details fields
-    { id: 'field-26', title: 'DSO Name', datatype: 'text', value: '', mandatory: true, category: 'dso-details' },
-    { id: 'field-27', title: 'Region', datatype: 'text', value: '', mandatory: true, category: 'dso-details' },
-    { id: 'field-28', title: 'Contact Person', datatype: 'text', value: '', mandatory: false, category: 'dso-details' },
-    { id: 'field-29', title: 'Contact Number', datatype: 'text', value: '', mandatory: false, category: 'dso-details' }
-  ])
+  ]))
   const [isAddCustomFieldModalOpen, setIsAddCustomFieldModalOpen] = useState(false)
   const [editingCustomField, setEditingCustomField] = useState<CustomField | null>(null)
   const [customFieldForm] = Form.useForm()
+  const [showMasterDataLinkSelector, setShowMasterDataLinkSelector] = useState(false)
+  const [lockedProjectDetailsSection, setLockedProjectDetailsSection] = useState<string | null>(null)
+  const [manualProjectDetailSections, setManualProjectDetailSections] = useState<string[]>([])
+  const [isAddProjectDetailsSectionModalOpen, setIsAddProjectDetailsSectionModalOpen] = useState(false)
+  const [editingProjectDetailsSectionName, setEditingProjectDetailsSectionName] = useState<string | null>(null)
+  const [projectDetailsSectionNameDraft, setProjectDetailsSectionNameDraft] = useState('')
+  const [addProjectDetailsSectionForm] = Form.useForm()
+  const watchedChargerType = Form.useWatch('type', chargerForm) as ChargerCurrentType | undefined
+  const watchedConnectorCount = Form.useWatch('connectors', chargerForm) as number | undefined
+
+  useEffect(() => {
+    try {
+      const storedChargerCatalog = localStorage.getItem(MASTER_DATA_CHARGER_CATALOG_STORAGE_KEY)
+      if (storedChargerCatalog) {
+        const parsedChargerCatalog = JSON.parse(storedChargerCatalog)
+        if (Array.isArray(parsedChargerCatalog) && parsedChargerCatalog.length > 0) {
+          setChargerCatalog((parsedChargerCatalog as ChargerCatalogItem[]).map(normalizeChargerCatalogItem))
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load charger catalog from localStorage:', error)
+    } finally {
+      setHasLoadedChargerCatalog(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!hasLoadedChargerCatalog) return
+
+    try {
+      localStorage.setItem(MASTER_DATA_CHARGER_CATALOG_STORAGE_KEY, JSON.stringify(chargerCatalog))
+    } catch (error) {
+      console.error('Failed to save charger catalog to localStorage:', error)
+    }
+  }, [chargerCatalog, hasLoadedChargerCatalog])
+
+  useEffect(() => {
+    if (!isChargerModalOpen) return
+
+    const normalizedType: ChargerCurrentType = watchedChargerType === 'AC' ? 'AC' : 'DC'
+    const normalizedConnectors = Math.max(Number(watchedConnectorCount) || 0, 1)
+    const currentConnectorDetails = chargerForm.getFieldValue('connectorDetails') as ChargerConnectorDetail[] | undefined
+    const nextConnectorDetails = getDefaultConnectorDetails(
+      normalizedType,
+      normalizedConnectors,
+      currentConnectorDetails
+    )
+
+    if (JSON.stringify(currentConnectorDetails || []) !== JSON.stringify(nextConnectorDetails)) {
+      chargerForm.setFieldValue('connectorDetails', nextConnectorDetails)
+    }
+  }, [chargerForm, isChargerModalOpen, watchedChargerType, watchedConnectorCount])
+
+  useEffect(() => {
+    try {
+      const storedCustomFields = localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY)
+      if (!storedCustomFields) return
+      const parsedCustomFields = JSON.parse(storedCustomFields)
+      if (Array.isArray(parsedCustomFields) && parsedCustomFields.length > 0) {
+        const isPartnersSectionSeeded = localStorage.getItem(MASTER_DATA_PARTNERS_SECTION_SEED_STORAGE_KEY) === '1'
+        const mergedCustomFields = isPartnersSectionSeeded
+          ? (parsedCustomFields as CustomField[])
+          : withDefaultPartnersSectionFields(parsedCustomFields as CustomField[])
+
+        setCustomFields(mergedCustomFields)
+
+        if (!isPartnersSectionSeeded) {
+          localStorage.setItem(MASTER_DATA_PARTNERS_SECTION_SEED_STORAGE_KEY, '1')
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load custom fields from localStorage:', error)
+    }
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY, JSON.stringify(customFields))
+    } catch (error) {
+      console.error('Failed to save custom fields to localStorage:', error)
+    }
+  }, [customFields])
+
+  useEffect(() => {
+    try {
+      const storedProjectDetailSections = localStorage.getItem(MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY)
+      if (!storedProjectDetailSections) return
+
+      const parsedProjectDetailSections = JSON.parse(storedProjectDetailSections)
+      if (!Array.isArray(parsedProjectDetailSections)) return
+
+      const normalizedSections = getUniqueVisibleProjectDetailSections(
+        parsedProjectDetailSections
+          .map((sectionName) => String(sectionName || '').trim())
+          .filter((sectionName) => sectionName !== '')
+      )
+
+      setManualProjectDetailSections(normalizedSections)
+    } catch (error) {
+      console.error('Failed to load project detail sections from localStorage:', error)
+    }
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY, JSON.stringify(manualProjectDetailSections))
+    } catch (error) {
+      console.error('Failed to save project detail sections to localStorage:', error)
+    }
+  }, [manualProjectDetailSections])
 
   // Milestone configuration state (matching Project Detail)
   const [templateNameInput, setTemplateNameInput] = useState<string>('')
@@ -259,12 +882,6 @@ const MasterDataPage: React.FC = () => {
   const [skuFilter, setSkuFilter] = useState<string>('')
   const [templateTypeFilter, setTemplateTypeFilter] = useState<string[]>([])
   const [createdByFilter, setCreatedByFilter] = useState<string[]>([])
-  const [regionFilter, setRegionFilter] = useState<string>('')
-  // DSO column filters
-  const [dsoNameFilter, setDsoNameFilter] = useState<string>('')
-  const [regionFilterColumn, setRegionFilterColumn] = useState<string>('')
-  const [contactPersonFilter, setContactPersonFilter] = useState<string>('')
-  // const [contactNumberFilter, setContactNumberFilter] = useState<string>('') // Unused - filter UI removed
 
   // Stage labels and order (matching Project Detail)
   const stageLabels: Record<ProjectStage, string> = {
@@ -376,8 +993,18 @@ const MasterDataPage: React.FC = () => {
     )
   }
 
+  const renderTableFilterIcon = (isActive: boolean) => (
+    <FilterFilled
+      style={{
+        color: isActive ? colors.primary.main : '#bfbfbf',
+        cursor: 'pointer'
+      }}
+    />
+  )
+
   // Series generation states
   const [sequenceNumber, setSequenceNumber] = useState<number>(1)
+  const [hasLoadedMilestoneTemplates, setHasLoadedMilestoneTemplates] = useState(false)
 
   const [milestoneTemplates, setMilestoneTemplates] = useState<MilestoneTemplate[]>([
     {
@@ -459,219 +1086,88 @@ const MasterDataPage: React.FC = () => {
     }
   ])
 
-  // Mock data
-  const suppliersData: Supplier[] = useMemo(() => [
-    {
-      key: '1',
-      supplierId: 'SUP001',
-      supplierName: 'TechCorp Solutions',
-      contactPerson: 'John Smith',
-      email: 'john@techcorp.com',
-      phone: '+1-555-0123',
-      mainAddress: '123 Tech Street',
-      area: 'Downtown',
-      city: 'San Francisco',
-      state: 'California',
-      country: 'USA',
-      gstNumber: '22ABCDE1234F1Z5',
-      status: 'Active',
-      rating: 4.5,
-      lastOrderDate: '2024-01-15',
-      totalOrders: 25,
-      paymentTerms: 'Net 30',
-      notes: 'Reliable supplier for electronic components'
-    },
-    {
-      key: '2',
-      supplierId: 'SUP002',
-      supplierName: 'Global Parts Ltd',
-      contactPerson: 'Sarah Johnson',
-      email: 'sarah@globalparts.com',
-      phone: '+1-555-0456',
-      mainAddress: '456 Industrial Ave',
-      area: 'Industrial District',
-      city: 'Chicago',
-      state: 'Illinois',
-      country: 'USA',
-      gstNumber: '22FGHIJ5678K2L6',
-      status: 'Active',
-      rating: 4.2,
-      lastOrderDate: '2024-01-10',
-      totalOrders: 18,
-      paymentTerms: 'Net 15',
-      notes: 'Specializes in mechanical components'
-    },
-    {
-      key: '3',
-      supplierId: 'SUP003',
-      supplierName: 'ElectroMax Inc',
-      contactPerson: 'Mike Chen',
-      email: 'mike@electromax.com',
-      phone: '+1-555-0789',
-      mainAddress: '789 Electric Blvd',
-      area: 'Tech Hub',
-      city: 'Austin',
-      state: 'Texas',
-      country: 'USA',
-      gstNumber: '22MNOPQ9012R3S7',
-      status: 'Inactive',
-      rating: 3.8,
-      lastOrderDate: '2023-12-20',
-      totalOrders: 12,
-      paymentTerms: 'COD',
-      notes: 'Temporarily suspended due to quality issues'
+  useEffect(() => {
+    try {
+      const storedMilestoneTemplates = localStorage.getItem(MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY)
+      if (storedMilestoneTemplates) {
+        const parsedMilestoneTemplates = JSON.parse(storedMilestoneTemplates)
+        if (Array.isArray(parsedMilestoneTemplates) && parsedMilestoneTemplates.length > 0) {
+          setMilestoneTemplates(parsedMilestoneTemplates as MilestoneTemplate[])
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load milestone templates from localStorage:', error)
+    } finally {
+      setHasLoadedMilestoneTemplates(true)
     }
-  ], [])
+  }, [])
 
-  const [dsoContacts, setDsoContacts] = useState<Array<{ contactPersonName: string; countryCode: string; contactNumber: string }>>([
-    { contactPersonName: '', countryCode: '+91', contactNumber: '' }
-  ])
+  useEffect(() => {
+    if (!hasLoadedMilestoneTemplates) return
 
-  const [dsoData, setDsoData] = useState<DSO[]>([
+    try {
+      localStorage.setItem(MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY, JSON.stringify(milestoneTemplates))
+    } catch (error) {
+      console.error('Failed to save milestone templates to localStorage:', error)
+    }
+  }, [hasLoadedMilestoneTemplates, milestoneTemplates])
+
+  // Mock data
+
+
+
+  const emailTemplatesData: EmailTemplate[] = [
     {
       key: '1',
-      dsoName: 'North America Distribution',
-      region: 'United States',
-      contacts: [{ contactPersonName: 'James Anderson', contactNumber: '+1-555-234-5678' }]
+      id: 'et-001',
+      name: 'Welcome Email',
+      subject: 'Welcome to Iris Suite!',
+      category: 'Welcome',
+      lastModified: '2024-02-01',
+      modifiedBy: 'Sarah Johnson',
+      status: 'Active'
     },
     {
       key: '2',
-      dsoName: 'European Operations Center',
-      region: 'United Kingdom',
-      contacts: [
-        { contactPersonName: 'Emma Thompson', contactNumber: '+44-20-7946-0958' },
-        { contactPersonName: 'David Williams', contactNumber: '+44-20-7946-0959' },
-        { contactPersonName: 'Sarah Johnson', contactNumber: '+44-20-7946-0960' }
-      ]
+      id: 'et-002',
+      name: 'Maintenance Alert',
+      subject: 'Scheduled Maintenance Notification',
+      category: 'Alert',
+      lastModified: '2024-01-28',
+      modifiedBy: 'Mike Wilson',
+      status: 'Active'
     },
     {
       key: '3',
-      dsoName: 'Asia Pacific Hub',
-      region: 'Singapore',
-      contacts: [{ contactPersonName: 'Wei Chen', contactNumber: '+65-6123-4567' }]
+      id: 'et-003',
+      name: 'Monthly Report',
+      subject: 'Your Monthly Performance Report',
+      category: 'Report',
+      lastModified: '2024-01-15',
+      modifiedBy: 'Emily Davis',
+      status: 'Active'
     },
     {
       key: '4',
-      dsoName: 'Middle East Distribution',
-      region: 'United Arab Emirates',
-      contacts: [{ contactPersonName: 'Ahmed Al-Mansoori', contactNumber: '+971-4-123-4567' }]
+      id: 'et-004',
+      name: 'Password Reset',
+      subject: 'Reset Your Password',
+      category: 'Notification',
+      lastModified: '2023-12-10',
+      modifiedBy: 'System Admin',
+      status: 'Active'
     },
     {
       key: '5',
-      dsoName: 'Latin America Network',
-      region: 'Brazil',
-      contacts: [
-        { contactPersonName: 'Maria Silva', contactNumber: '+55-11-9876-5432' },
-        { contactPersonName: 'Carlos Mendez', contactNumber: '+55-11-9876-5433' }
-      ]
-    },
-    {
-      key: '6',
-      dsoName: 'Nordic Region Office',
-      region: 'Sweden',
-      contacts: [{ contactPersonName: 'Erik Johansson', contactNumber: '+46-8-123-4567' }]
-    },
-    {
-      key: '7',
-      dsoName: 'Central Europe Division',
-      region: 'Germany',
-      contacts: [
-        { contactPersonName: 'Klaus Mueller', contactNumber: '+49-30-1234-5678' },
-        { contactPersonName: 'Anna Schmidt', contactNumber: '+49-30-1234-5679' },
-        { contactPersonName: 'Thomas Weber', contactNumber: '+49-30-1234-5680' },
-        { contactPersonName: 'Lisa Fischer', contactNumber: '+49-30-1234-5681' }
-      ]
-    },
-    {
-      key: '8',
-      dsoName: 'South Asia Operations',
-      region: 'India',
-      contacts: [{ contactPersonName: 'Priya Sharma', contactNumber: '+91-11-2345-6789' }]
-    },
-    {
-      key: '9',
-      dsoName: 'East Asia Distribution',
-      region: 'Japan',
-      contacts: [{ contactPersonName: 'Yuki Tanaka', contactNumber: '+81-3-1234-5678' }]
-    },
-    {
-      key: '10',
-      dsoName: 'Oceania Regional Office',
-      region: 'Australia',
-      contacts: [{ contactPersonName: 'Sarah Mitchell', contactNumber: '+61-2-9876-5432' }]
-    },
-    {
-      key: '11',
-      dsoName: 'Southern Europe Hub',
-      region: 'Spain',
-      contacts: [
-        { contactPersonName: 'Carlos Rodriguez', contactNumber: '+34-91-123-4567' },
-        { contactPersonName: 'Isabella Garcia', contactNumber: '+34-91-123-4568' }
-      ]
-    },
-    {
-      key: '12',
-      dsoName: 'Eastern Europe Network',
-      region: 'Poland',
-      contacts: [{ contactPersonName: 'Anna Kowalski', contactNumber: '+48-22-123-4567' }]
-    },
-    {
-      key: '13',
-      dsoName: 'African Operations',
-      region: 'South Africa',
-      contacts: [{ contactPersonName: 'Thabo Mbeki', contactNumber: '+27-11-234-5678' }]
-    },
-    {
-      key: '14',
-      dsoName: 'Southeast Asia Division',
-      region: 'Thailand',
-      contacts: [{ contactPersonName: 'Somsak Chai', contactNumber: '+66-2-123-4567' }]
-    },
-    {
-      key: '15',
-      dsoName: 'Canadian Distribution',
-      region: 'Canada',
-      contacts: [
-        { contactPersonName: 'Michael Brown', contactNumber: '+1-416-555-1234' },
-        { contactPersonName: 'Jennifer Lee', contactNumber: '+1-416-555-1235' },
-        { contactPersonName: 'Robert Wilson', contactNumber: '+1-416-555-1236' }
-      ]
-    },
-    {
-      key: '16',
-      dsoName: 'Benelux Regional Office',
-      region: 'Netherlands',
-      contacts: [{ contactPersonName: 'Sophie van der Berg', contactNumber: '+31-20-123-4567' }]
-    },
-    {
-      key: '17',
-      dsoName: 'Scandinavian Network',
-      region: 'Norway',
-      contacts: [{ contactPersonName: 'Lars Hansen', contactNumber: '+47-22-123-4567' }]
-    },
-    {
-      key: '18',
-      dsoName: 'Mediterranean Operations',
-      region: 'Italy',
-      contacts: [
-        { contactPersonName: 'Giuseppe Rossi', contactNumber: '+39-02-1234-5678' },
-        { contactPersonName: 'Francesca Bianchi', contactNumber: '+39-02-1234-5679' },
-        { contactPersonName: 'Marco Romano', contactNumber: '+39-02-1234-5680' }
-      ]
-    },
-    {
-      key: '19',
-      dsoName: 'Central Asia Hub',
-      region: 'Turkey',
-      contacts: [{ contactPersonName: 'Mehmet Yılmaz', contactNumber: '+90-212-123-4567' }]
-    },
-    {
-      key: '20',
-      dsoName: 'Caribbean Distribution',
-      region: 'Mexico',
-      contacts: [{ contactPersonName: 'Roberto Martinez', contactNumber: '+52-55-1234-5678' }]
+      id: 'et-005',
+      name: 'Charger Offline Alert',
+      subject: 'URGENT: Charger {{chargerId}} is Offline',
+      category: 'Alert',
+      lastModified: '2024-02-03',
+      modifiedBy: 'David Brown',
+      status: 'Inactive'
     }
-  ])
+  ]
 
   const sparePartsData: SparePart[] = useMemo(() => [
     {
@@ -679,7 +1175,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CBL-SERIES-A',
       partName: 'Charging Cable Type 2',
       category: 'Cables',
-      supplier: 'TechCorp Solutions',
+      partner: 'TechCorp Solutions',
       stock: 45,
       minStock: 20,
       skuUnits: 'mts',
@@ -698,7 +1194,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'PWR-SERIES-B',
       partName: 'Power Module 22kW',
       category: 'Power Components',
-      supplier: 'Global Parts Ltd',
+      partner: 'Global Parts Ltd',
       stock: 12,
       minStock: 15,
       skuUnits: 'Nos',
@@ -717,7 +1213,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'DSP-SERIES-C',
       partName: 'Display Screen 7"',
       category: 'Display Components',
-      supplier: 'TechCorp Solutions',
+      partner: 'TechCorp Solutions',
       stock: 0,
       minStock: 5,
       skuUnits: 'Nos',
@@ -736,7 +1232,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CON-SERIES-D',
       partName: 'Connector Type 2 Male',
       category: 'Connectors',
-      supplier: 'Global Parts Ltd',
+      partner: 'Global Parts Ltd',
       stock: 78,
       minStock: 30,
       skuUnits: 'Nos',
@@ -755,7 +1251,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CTL-SERIES-E',
       partName: 'Control Board Main',
       category: 'Control Components',
-      supplier: 'ElectroMax Inc',
+      partner: 'ElectroMax Inc',
       stock: 8,
       minStock: 10,
       skuUnits: 'boards',
@@ -774,7 +1270,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CHG-SERIES-A',
       partName: 'AC/DC Converter Module 22kW',
       category: 'Charging Modules',
-      supplier: 'ABB Ltd',
+      partner: 'ABB Ltd',
       stock: 15,
       minStock: 8,
       skuUnits: 'Nos',
@@ -793,7 +1289,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CHG-SERIES-B',
       partName: 'DC Fast Charging Module 50kW',
       category: 'Charging Modules',
-      supplier: 'Tesla Energy',
+      partner: 'Tesla Energy',
       stock: 8,
       minStock: 5,
       skuUnits: 'Nos',
@@ -812,7 +1308,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'COM-SERIES-A',
       partName: 'OCPP Communication Module',
       category: 'Communication Modules',
-      supplier: 'ChargePoint Technologies',
+      partner: 'ChargePoint Technologies',
       stock: 25,
       minStock: 12,
       skuUnits: 'Nos',
@@ -831,7 +1327,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'COM-SERIES-B',
       partName: '4G/5G Communication Board',
       category: 'Communication Modules',
-      supplier: 'Siemens',
+      partner: 'Siemens',
       stock: 12,
       minStock: 8,
       skuUnits: 'Nos',
@@ -850,7 +1346,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'COOL-SERIES-A',
       partName: 'Cooling Fan 12V DC',
       category: 'Cooling Systems',
-      supplier: 'Delta Electronics',
+      partner: 'Delta Electronics',
       stock: 35,
       minStock: 15,
       skuUnits: 'Nos',
@@ -869,7 +1365,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'COOL-SERIES-B',
       partName: 'Heat Sink Aluminum 200x150mm',
       category: 'Cooling Systems',
-      supplier: 'Thermal Solutions Inc',
+      partner: 'Thermal Solutions Inc',
       stock: 20,
       minStock: 10,
       skuUnits: 'Nos',
@@ -888,7 +1384,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'PROT-SERIES-A',
       partName: 'Ground Fault Circuit Interrupter (GFCI)',
       category: 'Protection Devices',
-      supplier: 'Schneider Electric',
+      partner: 'Schneider Electric',
       stock: 18,
       minStock: 8,
       skuUnits: 'Nos',
@@ -907,7 +1403,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'PROT-SERIES-B',
       partName: 'Surge Protection Device (SPD)',
       category: 'Protection Devices',
-      supplier: 'Phoenix Contact',
+      partner: 'Phoenix Contact',
       stock: 22,
       minStock: 10,
       skuUnits: 'Nos',
@@ -926,7 +1422,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'MTR-SERIES-A',
       partName: 'Energy Meter 3-Phase',
       category: 'Metering Components',
-      supplier: 'Landis+Gyr',
+      partner: 'Landis+Gyr',
       stock: 14,
       minStock: 8,
       skuUnits: 'Nos',
@@ -945,7 +1441,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'ENC-SERIES-A',
       partName: 'Charging Station Enclosure Door',
       category: 'Enclosure Components',
-      supplier: 'Rittal',
+      partner: 'Rittal',
       stock: 8,
       minStock: 5,
       skuUnits: 'Nos',
@@ -964,7 +1460,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'ENC-SERIES-B',
       partName: 'IP65 Gland Kit for Cable Entry',
       category: 'Enclosure Components',
-      supplier: 'Phoenix Contact',
+      partner: 'Phoenix Contact',
       stock: 30,
       minStock: 15,
       skuUnits: 'sets',
@@ -980,7 +1476,7 @@ const MasterDataPage: React.FC = () => {
     }
   ], [])
 
-  const templatesData: Template[] = useMemo(() => [
+  const [templatesData, setTemplatesData] = useState<Template[]>([
     {
       key: '1',
       templateId: 'TMP002',
@@ -1069,7 +1565,7 @@ const MasterDataPage: React.FC = () => {
       lastModified: '2024-02-03',
       createdBy: 'Mike Wilson'
     }
-  ], [])
+  ])
 
   // Get unique created by values
   const uniqueCreatedByValues = useMemo(() => {
@@ -1078,6 +1574,8 @@ const MasterDataPage: React.FC = () => {
   }, [templatesData])
 
   const buildMockTemplateData = (template: Template) => {
+
+
     // Mock project template with all 5 stages used in Draft Project
     const baseStages = [
       // Executive Project
@@ -1365,63 +1863,39 @@ const MasterDataPage: React.FC = () => {
       templateTitle: template.templateTitle,
       templateType: template.templateType,
       stages: baseStages,
-      milestones: baseMilestones
+      milestones: baseMilestones,
+      kpiTargets: undefined
     }
   }
 
+  const getTemplateEditorRoute = (template: Template) => '/template-builder'
+
   // Filtered data
-  const filteredSuppliers = useMemo(() => {
-    if (!searchValue) return suppliersData
-    return suppliersData.filter(supplier =>
-      supplier.supplierName.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.contactPerson.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.email.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.city.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.gstNumber.toLowerCase().includes(searchValue.toLowerCase())
+
+
+
+  const filteredEmailTemplates = useMemo(() => {
+    if (!searchValue) return emailTemplatesData
+    return emailTemplatesData.filter(template =>
+      template.name.toLowerCase().includes(searchValue.toLowerCase()) ||
+      template.subject.toLowerCase().includes(searchValue.toLowerCase()) ||
+      template.category.toLowerCase().includes(searchValue.toLowerCase()) ||
+      template.status.toLowerCase().includes(searchValue.toLowerCase())
     )
-  }, [searchValue, suppliersData])
+  }, [searchValue, emailTemplatesData])
 
-  const filteredDSOs = useMemo(() => {
-    let filtered = dsoData
+  const filteredChargerCatalog = useMemo(() => {
+    if (!searchValue) return chargerCatalog
 
-    // Apply search filter
-    if (searchValue) {
-      filtered = filtered.filter(dso => {
-        const contactPersons = dso.contacts.map(c => c.contactPersonName).join(' ')
-        const contactNumbers = dso.contacts.map(c => c.contactNumber).join(' ')
-        return dso.dsoName.toLowerCase().includes(searchValue.toLowerCase()) ||
-          dso.region.toLowerCase().includes(searchValue.toLowerCase()) ||
-          contactPersons.toLowerCase().includes(searchValue.toLowerCase()) ||
-          contactNumbers.toLowerCase().includes(searchValue.toLowerCase())
-      })
-    }
-
-    // Apply header region filter (from header dropdown)
-    if (regionFilter) {
-      filtered = filtered.filter(dso => dso.region === regionFilter)
-    }
-
-    // Apply column filters
-    if (dsoNameFilter) {
-      filtered = filtered.filter(dso =>
-        dso.dsoName.toLowerCase().includes(dsoNameFilter.toLowerCase())
-      )
-    }
-
-    if (regionFilterColumn) {
-      filtered = filtered.filter(dso => dso.region === regionFilterColumn)
-    }
-
-    if (contactPersonFilter) {
-      filtered = filtered.filter(dso =>
-        dso.contacts.some(c => c.contactPersonName.toLowerCase().includes(contactPersonFilter.toLowerCase()))
-      )
-    }
-
-    // Contact number filter removed - can be re-added if needed
-
-    return filtered
-  }, [searchValue, regionFilter, dsoNameFilter, regionFilterColumn, contactPersonFilter, dsoData])
+    const normalizedSearchValue = searchValue.trim().toLowerCase()
+    return chargerCatalog.filter(charger =>
+      charger.oem.toLowerCase().includes(normalizedSearchValue) ||
+      charger.model.toLowerCase().includes(normalizedSearchValue) ||
+      charger.type.toLowerCase().includes(normalizedSearchValue) ||
+      String(charger.powerKw).includes(normalizedSearchValue) ||
+      String(charger.connectors).includes(normalizedSearchValue)
+    )
+  }, [chargerCatalog, searchValue])
 
   const filteredSpareParts = useMemo(() => {
     let filtered = sparePartsData
@@ -1431,7 +1905,7 @@ const MasterDataPage: React.FC = () => {
       filtered = filtered.filter(part =>
         part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
         part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
-        part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
+        part.partner.toLowerCase().includes(searchValue.toLowerCase()) ||
         part.skuUnits.toLowerCase().includes(searchValue.toLowerCase())
       )
     }
@@ -1517,6 +1991,106 @@ const MasterDataPage: React.FC = () => {
   }, [searchValue, kpiData])
 
   // Spare Parts columns
+  const chargerCatalogColumns: ColumnsType<ChargerCatalogItem> = [
+    {
+      title: 'OEM',
+      dataIndex: 'oem',
+      key: 'oem',
+      width: 220,
+      sorter: (a, b) => a.oem.localeCompare(b.oem),
+      render: (text: string) => <Text style={{ fontWeight: 500 }}>{text}</Text>
+    },
+    {
+      title: 'Model',
+      dataIndex: 'model',
+      key: 'model',
+      width: 280,
+      sorter: (a, b) => a.model.localeCompare(b.model),
+      render: (text: string) => <Text>{text}</Text>
+    },
+    {
+      title: 'Type',
+      dataIndex: 'type',
+      key: 'type',
+      width: 90,
+      sorter: (a, b) => a.type.localeCompare(b.type)
+    },
+    {
+      title: 'Power (kW)',
+      dataIndex: 'powerKw',
+      key: 'powerKw',
+      width: 120,
+      sorter: (a, b) => a.powerKw - b.powerKw
+    },
+    {
+      title: 'Connectors',
+      dataIndex: 'connectors',
+      key: 'connectors',
+      width: 180,
+      sorter: (a, b) => a.connectors - b.connectors,
+      render: (_: number, record: ChargerCatalogItem) => (
+        record.connectorTypes.length > 0 ? (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+            <Space size={10}>
+              {record.connectorTypes.map((connectorType, index) => (
+                <img
+                  key={`${record.key}-${connectorType}-${index}`}
+                  src={`/connectors/${connectorType}.svg`}
+                  alt={connectorType}
+                  style={{
+                    width: 24,
+                    height: 25,
+                    objectFit: 'contain',
+                    display: 'block'
+                  }}
+                />
+              ))}
+            </Space>
+            <Tag color="blue" style={{ margin: 0, fontSize: '11px', padding: '1px 6px', flexShrink: 0 }}>
+              {record.connectors}
+            </Tag>
+          </div>
+        ) : (
+          <Text type="secondary">-</Text>
+        )
+      )
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      render: (_: unknown, record: ChargerCatalogItem) => (
+        <Space size="small">
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditCharger(record)}
+              size="small"
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete">
+            <Popconfirm
+              title="Delete this charger?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={() => handleDeleteCharger(record.key)}
+            >
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                size="small"
+                style={{ color: '#E23151' }}
+              />
+            </Popconfirm>
+          </Tooltip>
+        </Space>
+      )
+    }
+  ]
+
   const sparePartColumns: ColumnsType<SparePart> = [
     {
       title: 'Part',
@@ -1574,13 +2148,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: categoryFilter ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
+            {renderTableFilterIcon(Boolean(categoryFilter))}
           </Popover>
         </div>
       ),
@@ -1623,13 +2191,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: skuFilter ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
+            {renderTableFilterIcon(Boolean(skuFilter))}
           </Popover>
         </div>
       ),
@@ -1660,7 +2222,7 @@ const MasterDataPage: React.FC = () => {
           <Tooltip title="Edit">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />}
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
               size="small"
             />
           </Tooltip>
@@ -1682,308 +2244,62 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
-  // Supplier columns
-  const supplierColumns: ColumnsType<Supplier> = [
+  const emailTemplateColumns: ColumnsType<EmailTemplate> = [
     {
-      title: 'Supplier Name',
-      dataIndex: 'supplierName',
-      key: 'supplierName',
-      sorter: (a, b) => a.supplierName.localeCompare(b.supplierName),
-      render: (text: string, record: Supplier) => (
-        <div>
-          <div style={{ fontWeight: 500 }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.contactPerson}</div>
-        </div>
-      )
+      title: 'Name',
+      dataIndex: 'name',
+      key: 'name',
+      sorter: (a, b) => a.name.localeCompare(b.name),
+      render: (text: string) => <Text style={{ fontWeight: 500 }}>{text}</Text>
     },
     {
-      title: 'Contact',
-      dataIndex: 'email',
-      key: 'email',
-      render: (text: string, record: Supplier) => (
-        <div>
-          <div style={{ fontSize: '13px' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.phone}</div>
-        </div>
-      )
+      title: 'Subject',
+      dataIndex: 'subject',
+      key: 'subject',
+      ellipsis: true
     },
     {
-      title: 'Location',
-      dataIndex: 'city',
-      key: 'city',
-      render: (text: string, record: Supplier) => (
-        <div>
-          <div style={{ fontSize: '13px' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.country}</div>
-        </div>
-      )
+      title: 'Last Modified',
+      dataIndex: 'lastModified',
+      key: 'lastModified',
+      sorter: (a, b) => dayjs(a.lastModified).unix() - dayjs(b.lastModified).unix(),
+      render: (date: string) => <Text>{dayjs(date).format('D MMM YYYY')}</Text>
     },
     {
-      title: 'GST Number',
-      dataIndex: 'gstNumber',
-      key: 'gstNumber',
-      sorter: (a, b) => a.gstNumber.localeCompare(b.gstNumber),
-      render: (text: string) => (
-        <div style={{ fontSize: '13px', fontFamily: 'monospace' }}>{text || '-'}</div>
-      )
-    },
-    {
-      title: 'Actions',
-      key: 'actions',
-      width: 100,
+      title: 'Action',
+      key: 'action',
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="Edit">
+          <Tooltip title="Edit Template">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />}
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
+              onClick={() => navigate('/master-data/email-template-editor', { state: { templateId: record.id } })}
               size="small"
             />
           </Tooltip>
-          <Popconfirm
-            title="Delete this supplier?"
-            okText="Yes"
-            cancelText="No"
-          >
-            <Tooltip title="Delete">
+          <Tooltip title="Delete Template">
+            <Popconfirm
+              title="Delete this template?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={() => message.success('Template deleted')}
+            >
               <Button
                 type="text"
-                icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />}
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
                 size="small"
               />
-            </Tooltip>
-          </Popconfirm>
+            </Popconfirm>
+          </Tooltip>
         </Space>
       )
     }
   ]
 
-  // DSO columns
-  const dsoColumns: ColumnsType<DSO> = [
-    {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>DSO Name</span>
-          <Popover
-            content={
-              <div style={{ width: 200 }}>
-                <Input
-                  placeholder="Filter by DSO Name"
-                  value={dsoNameFilter}
-                  onChange={(e) => setDsoNameFilter(e.target.value)}
-                  size="small"
-                  allowClear
-                  prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999', fontSize: '12px' }} />}
-                />
-              </div>
-            }
-            title="Filter by DSO Name"
-            trigger="click"
-            placement="bottomRight"
-          >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: dsoNameFilter ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
-          </Popover>
-        </div>
-      ),
-      dataIndex: 'dsoName',
-      key: 'dsoName',
-      sorter: (a, b) => a.dsoName.localeCompare(b.dsoName),
-      render: (text: string) => (
-        <div style={{ fontWeight: 500, color: '#262626' }}>{text}</div>
-      )
-    },
-    {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>Region</span>
-          <Popover
-            content={
-              <div style={{ width: 200 }}>
-                <Select
-                  placeholder="Filter by Region"
-                  value={regionFilterColumn || undefined}
-                  onChange={(value) => setRegionFilterColumn(value || '')}
-                  style={{ width: '100%' }}
-                  size="small"
-                  allowClear
-                  showSearch
-                  filterOption={(input, option) =>
-                    (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
-                  }
-                >
-                  {Array.from(new Set(dsoData.map(dso => dso.region))).map(region => (
-                    <Select.Option key={region} value={region}>{region}</Select.Option>
-                  ))}
-                </Select>
-              </div>
-            }
-            title="Filter by Region"
-            trigger="click"
-            placement="bottomRight"
-          >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: regionFilterColumn ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
-          </Popover>
-        </div>
-      ),
-      dataIndex: 'region',
-      key: 'region',
-      sorter: (a, b) => a.region.localeCompare(b.region),
-      render: (text: string) => (
-        <div style={{ fontSize: '13px', color: '#262626' }}>{text}</div>
-      )
-    },
-    {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>Contact Person Name</span>
-          <Popover
-            content={
-              <div style={{ width: 200 }}>
-                <Input
-                  placeholder="Filter by Contact Person"
-                  value={contactPersonFilter}
-                  onChange={(e) => setContactPersonFilter(e.target.value)}
-                  size="small"
-                  allowClear
-                  prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999', fontSize: '12px' }} />}
-                />
-              </div>
-            }
-            title="Filter by Contact Person Name"
-            trigger="click"
-            placement="bottomRight"
-          >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: contactPersonFilter ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
-          </Popover>
-        </div>
-      ),
-      dataIndex: 'contactPersonName',
-      key: 'contactPersonName',
-      sorter: (a, b) => {
-        const aNames = a.contacts.map(c => c.contactPersonName).join(', ')
-        const bNames = b.contacts.map(c => c.contactPersonName).join(', ')
-        return aNames.localeCompare(bNames)
-      },
-      render: (_: any, record: DSO) => {
-        const firstContact = record.contacts[0]
-        const additionalCount = record.contacts.length - 1
-        
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <div>
-              <div style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-                {firstContact.contactPersonName}
-              </div>
-              <div style={{ fontSize: '12px', color: '#666' }}>
-                {firstContact.contactNumber}
-              </div>
-            </div>
-            {additionalCount > 0 && (
-              <Popover
-                content={
-                  <div style={{ maxWidth: '320px' }}>
-                    <div style={{
-                      color: '#666',
-                      fontSize: '13px',
-                      padding: '8px',
-                      backgroundColor: '#f8f9fa',
-                      borderRadius: '4px',
-                      border: '1px solid #e9ecef'
-                    }}>
-                      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                        Contact Person Details
-                      </div>
-                      {record.contacts.map((contact, idx) => (
-                        <div key={idx} style={{
-                          marginBottom: idx < record.contacts.length - 1 ? '4px' : 0,
-                          padding: '4px',
-                          backgroundColor: 'white',
-                          borderRadius: '3px',
-                          border: '1px solid #e9ecef'
-                        }}>
-                          <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
-                            <div><strong>Name:</strong> {contact.contactPersonName}</div>
-                            <div><strong>Phone:</strong> {contact.contactNumber}</div>
-                          </div>
-                        </div>
-                      ))}
-                      <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #e9ecef' }}>
-                        <strong>Total: {record.contacts.length} {record.contacts.length === 1 ? 'contact' : 'contacts'}</strong>
-                      </div>
-                    </div>
-                  </div>
-                }
-                trigger="hover"
-                placement="right"
-              >
-                <Tag
-                  style={{
-                    margin: 0,
-                    cursor: 'pointer',
-                    fontSize: '11px',
-                    padding: '2px 6px',
-                    borderRadius: '4px',
-                    backgroundColor: '#f0f0f0',
-                    color: '#666',
-                    border: '1px solid #d9d9d9'
-                  }}
-                >
-                  +{additionalCount}
-                </Tag>
-              </Popover>
-            )}
-          </div>
-        )
-      }
-    },
-    {
-      title: 'Actions',
-      key: 'actions',
-      width: 100,
-      render: (_, record) => (
-        <Space size="small">
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />}
-              size="small"
-            />
-          </Tooltip>
-          <Popconfirm
-            title="Delete this DSO?"
-            okText="Yes"
-            cancelText="No"
-          >
-            <Tooltip title="Delete">
-              <Button
-                type="text"
-                icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />}
-                size="small"
-              />
-            </Tooltip>
-          </Popconfirm>
-        </Space>
-      )
-    }
-  ]
+
+
 
   // Template columns
   const templateColumns: ColumnsType<Template> = [
@@ -2008,8 +2324,8 @@ const MasterDataPage: React.FC = () => {
                     style={{
                       padding: '6px 12px',
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Installation') ? '#e6f7ff' : 'transparent',
-                      color: templateTypeFilter.includes('Installation') ? '#1890ff' : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Installation') ? colors.primary.light : 'transparent',
+                      color: templateTypeFilter.includes('Installation') ? colors.primary.main : '#262626',
                       borderRadius: '4px',
                       fontSize: '12px',
                       display: 'flex',
@@ -2023,7 +2339,7 @@ const MasterDataPage: React.FC = () => {
                       height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Installation') ? '#1890ff' : 'transparent',
+                      backgroundColor: templateTypeFilter.includes('Installation') ? colors.primary.main : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -2038,8 +2354,8 @@ const MasterDataPage: React.FC = () => {
                     style={{
                       padding: '6px 12px',
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Service') ? '#e6f7ff' : 'transparent',
-                      color: templateTypeFilter.includes('Service') ? '#1890ff' : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Service') ? colors.primary.light : 'transparent',
+                      color: templateTypeFilter.includes('Service') ? colors.primary.main : '#262626',
                       borderRadius: '4px',
                       fontSize: '12px',
                       display: 'flex',
@@ -2053,7 +2369,7 @@ const MasterDataPage: React.FC = () => {
                       height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Service') ? '#1890ff' : 'transparent',
+                      backgroundColor: templateTypeFilter.includes('Service') ? colors.primary.main : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -2068,8 +2384,8 @@ const MasterDataPage: React.FC = () => {
                     style={{
                       padding: '6px 12px',
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Preventive') ? '#e6f7ff' : 'transparent',
-                      color: templateTypeFilter.includes('Preventive') ? '#1890ff' : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Preventive') ? colors.primary.light : 'transparent',
+                      color: templateTypeFilter.includes('Preventive') ? colors.primary.main : '#262626',
                       borderRadius: '4px',
                       fontSize: '12px',
                       display: 'flex',
@@ -2083,7 +2399,7 @@ const MasterDataPage: React.FC = () => {
                       height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Preventive') ? '#1890ff' : 'transparent',
+                      backgroundColor: templateTypeFilter.includes('Preventive') ? colors.primary.main : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -2116,13 +2432,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: templateTypeFilter.length > 0 ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
+            {renderTableFilterIcon(templateTypeFilter.length > 0)}
           </Popover>
         </div>
       ),
@@ -2159,8 +2469,8 @@ const MasterDataPage: React.FC = () => {
                       style={{
                         padding: '6px 12px',
                         cursor: 'pointer',
-                        backgroundColor: createdByFilter.includes(createdBy) ? '#e6f7ff' : 'transparent',
-                        color: createdByFilter.includes(createdBy) ? '#1890ff' : '#262626',
+                        backgroundColor: createdByFilter.includes(createdBy) ? colors.primary.light : 'transparent',
+                        color: createdByFilter.includes(createdBy) ? colors.primary.main : '#262626',
                         borderRadius: '4px',
                         fontSize: '12px',
                         display: 'flex',
@@ -2174,7 +2484,7 @@ const MasterDataPage: React.FC = () => {
                         height: '12px',
                         border: '1px solid #d9d9d9',
                         borderRadius: '2px',
-                        backgroundColor: createdByFilter.includes(createdBy) ? '#1890ff' : 'transparent',
+                        backgroundColor: createdByFilter.includes(createdBy) ? colors.primary.main : 'transparent',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -2208,13 +2518,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: createdByFilter.length > 0 ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
+            {renderTableFilterIcon(createdByFilter.length > 0)}
           </Popover>
         </div>
       ),
@@ -2225,13 +2529,41 @@ const MasterDataPage: React.FC = () => {
       title: 'Created Date',
       dataIndex: 'createdDate',
       key: 'createdDate',
-      render: (date: string) => dayjs(date).format('DD MMM YYYY')
+      render: (date: string) => dayjs(date).format('D MMM YYYY')
     },
     {
       title: 'Action',
       key: 'action',
       render: (_, record: Template) => (
         <Space size="small">
+          <Tooltip title="Edit Template">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation()
+                console.log('Edit template:', record.templateId)
+                navigate(getTemplateEditorRoute(record), {
+                  state: {
+                    templateData: buildMockTemplateData(record),
+                    isEditMode: true
+                  }
+                })
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Duplicate">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faCopy} style={{ color: '#000000' }} />}
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation()
+                handleDuplicateTemplate(record)
+              }}
+            />
+          </Tooltip>
           <Tooltip title="Delete Template">
             <Popconfirm
               title="Are you sure you want to delete this template?"
@@ -2250,27 +2582,38 @@ const MasterDataPage: React.FC = () => {
               />
             </Popconfirm>
           </Tooltip>
-          <Tooltip title="Edit Template">
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faEdit} />}
-              size="small"
-              onClick={(e) => {
-                e.stopPropagation()
-                console.log('Edit template:', record.templateId)
-                navigate('/template-builder', {
-                  state: {
-                    templateData: buildMockTemplateData(record),
-                    isEditMode: true
-                  }
-                })
-              }}
-            />
-          </Tooltip>
         </Space>
       )
     }
   ]
+
+  const handleMilestoneFCPromotion = (
+    templateId: string,
+    milestoneId: string,
+    milestoneName: string,
+    shouldPromote: boolean
+  ) => {
+    setMilestoneTemplates(prev =>
+      prev.map(template => (
+        template.id === templateId
+          ? {
+            ...template,
+            milestones: template.milestones.map(milestone => (
+              milestone.id === milestoneId
+                ? { ...milestone, isPromotedToFC: shouldPromote }
+                : milestone
+            ))
+          }
+          : template
+      ))
+    )
+
+    message.success(
+      shouldPromote
+        ? `${milestoneName} promoted to FC.`
+        : `${milestoneName} removed from FC.`
+    )
+  }
 
   const milestoneColumns: ColumnsType<MilestoneTemplateMilestone & { templateId: string; templateName: string }> = [
     {
@@ -2300,6 +2643,25 @@ const MasterDataPage: React.FC = () => {
       )
     },
     {
+      title: 'Promote as FC',
+      key: 'promoteFc',
+      width: 140,
+      render: (_: any, record: MilestoneTemplateMilestone & { templateId: string }) => (
+        <Button
+          type="default"
+          danger={!!record.isPromotedToFC}
+          size="small"
+          icon={<FontAwesomeIcon icon={record.isPromotedToFC ? faXmark : faCheck} />}
+          onClick={(e) => {
+            e.stopPropagation()
+            handleMilestoneFCPromotion(record.templateId, record.id, record.name, !record.isPromotedToFC)
+          }}
+        >
+          {record.isPromotedToFC ? 'Depromote' : 'Promote'}
+        </Button>
+      )
+    },
+    {
       title: 'Actions',
       key: 'actions',
       width: 100,
@@ -2308,7 +2670,7 @@ const MasterDataPage: React.FC = () => {
           <Tooltip title="Edit Milestone">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faEdit} />}
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
               size="small"
               onClick={(e) => {
                 e.stopPropagation()
@@ -2353,44 +2715,8 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
-  const handleAddSupplier = (values: any) => {
-    console.log('Add supplier:', values)
-    message.success('Supplier added successfully')
-    setIsAddSupplierModalOpen(false)
-    addSupplierForm.resetFields()
-  }
 
-  const handleAddDso = (values: any) => {
-    // Filter out empty contacts and build contacts array
-    const contacts: DSOContact[] = dsoContacts
-      .filter(contact => contact.contactPersonName.trim() && contact.contactNumber.trim())
-      .map(contact => {
-        const fullNumber = contact.countryCode && contact.contactNumber 
-          ? `${contact.countryCode}${contact.contactNumber}` 
-          : contact.contactNumber
-        return {
-          contactPersonName: contact.contactPersonName.trim(),
-          contactNumber: fullNumber.trim()
-        }
-      })
 
-    if (contacts.length === 0) {
-      message.error('Please add at least one contact person with a contact number')
-      return
-    }
-
-    const newDso: DSO = {
-      key: String(dsoData.length + 1),
-      dsoName: values.dsoName,
-      region: values.region,
-      contacts: contacts
-    }
-    setDsoData([...dsoData, newDso])
-    message.success('DSO added successfully')
-    setIsAddDsoModalOpen(false)
-    addDsoForm.resetFields()
-    setDsoContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '' }])
-  }
 
 
   const handleAddSparePart = (values: any) => {
@@ -2505,6 +2831,9 @@ const MasterDataPage: React.FC = () => {
       message.warning('Please enter a milestone name')
       return
     }
+    const existingMilestone = editingMilestoneIndex !== null
+      ? templateMilestones[editingMilestoneIndex]
+      : null
 
     // Build milestone rules object
     let dateType: string = 'signature-date'
@@ -2532,6 +2861,7 @@ const MasterDataPage: React.FC = () => {
         : `mt-${Date.now()}-${templateMilestones.length + 1}`,
       name: name,
       description: milestoneDescriptionInput.trim() || undefined,
+      isPromotedToFC: existingMilestone?.isPromotedToFC ?? false,
       dateType: dateType as any,
       startDateSource: milestoneReferenceDateSource || 'actual',
       offsetDirection: milestoneOffsetDirection || undefined,
@@ -2641,6 +2971,7 @@ const MasterDataPage: React.FC = () => {
       id: `mt-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       name: name,
       description: standaloneMilestoneDescription.trim() || undefined,
+      isPromotedToFC: false,
       dateType: 'signature-date',
       startDateSource: 'actual'
     }
@@ -2792,8 +3123,7 @@ const MasterDataPage: React.FC = () => {
   }
 
   const getAddButtonText = () => {
-    if (activeTab === 'suppliers') return 'Add Supplier'
-    if (activeTab === 'dso') return 'Add DSO'
+    if (activeTab === 'chargers') return 'Add Charger'
     if (activeTab === 'templates') return 'Add Template'
     if (activeTab === 'milestone-templates') return 'Add Milestone Template'
     if (activeTab === 'rules') {
@@ -2801,6 +3131,8 @@ const MasterDataPage: React.FC = () => {
       if (rulesSubTab === 'kpi') return 'Add KPI'
     }
     if (activeTab === 'custom-fields') return 'Add Field'
+    if (activeTab === 'partner-type') return 'Add Partner Type'
+    if (activeTab === 'email-templates') return 'Create Email Template'
     return 'Add Spare Part'
   }
 
@@ -2810,6 +3142,7 @@ const MasterDataPage: React.FC = () => {
     { value: 'textarea', label: 'Long Text' },
     { value: 'date', label: 'Date' },
     { value: 'select', label: 'Dropdown' },
+    { value: 'multiselect', label: 'Multiselect Dropdown' },
     { value: 'image', label: 'Image' },
     { value: 'video', label: 'Video' },
     { value: 'document', label: 'Document' },
@@ -2817,11 +3150,344 @@ const MasterDataPage: React.FC = () => {
     { value: 'radio', label: 'Radio' }
   ]
 
+  const projectDetailSectionOptions = useMemo(() => {
+    const existingSections = customFields
+      .filter(field => field.category === 'project-details' && field.sectionName && field.sectionName.trim() !== '')
+      .map(field => field.sectionName!.trim())
+
+    const uniqueSections = getUniqueVisibleProjectDetailSections([
+      ...DEFAULT_PROJECT_DETAIL_SECTIONS,
+      ...manualProjectDetailSections,
+      ...existingSections
+    ])
+
+    return uniqueSections.map(section => ({ value: section }))
+  }, [customFields, manualProjectDetailSections])
+
+  const projectDetailsSectionData = useMemo(() => {
+    const groupedSections = new Map<string, CustomField[]>(
+      getUniqueVisibleProjectDetailSections([...DEFAULT_PROJECT_DETAIL_SECTIONS, ...manualProjectDetailSections])
+        .map(sectionName => [sectionName, []] as [string, CustomField[]])
+    )
+
+    customFields
+      .filter(field => field.category === 'project-details')
+      .forEach((field) => {
+        const sectionName = resolveProjectDetailSectionName(field)
+        if (isHiddenProjectDetailSection(sectionName)) return
+
+        if (!groupedSections.has(sectionName)) {
+          groupedSections.set(sectionName, [])
+        }
+        groupedSections.get(sectionName)!.push(field)
+      })
+
+    const customSections = Array.from(groupedSections.keys())
+      .filter(sectionName => !DEFAULT_PROJECT_DETAIL_SECTIONS.includes(sectionName as typeof DEFAULT_PROJECT_DETAIL_SECTIONS[number]))
+      .filter(sectionName => !isHiddenProjectDetailSection(sectionName))
+      .sort((a, b) => a.localeCompare(b))
+
+    const orderedSections = [...DEFAULT_PROJECT_DETAIL_SECTIONS, ...customSections]
+
+    return orderedSections.map(sectionName => ({
+      sectionName,
+      fields: groupedSections.get(sectionName) || []
+    }))
+  }, [customFields, manualProjectDetailSections])
+
+  const handleDeleteProjectDetailsSectionFields = (sectionName: string) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+    const isDefaultSection = isDefaultProjectDetailSection(normalizedSectionName)
+
+    setCustomFields((prev) =>
+      prev.filter((field) => {
+        if (field.category !== 'project-details') return true
+        return resolveProjectDetailSectionName(field) !== normalizedSectionName
+      })
+    )
+
+    setManualProjectDetailSections((prev) =>
+      prev.filter((existingSectionName) =>
+        getNormalizedProjectDetailSectionName(existingSectionName).toLowerCase() !== normalizedSectionName.toLowerCase()
+      )
+    )
+
+    if (!isDefaultSection) {
+      setProjectDetailsActiveKeys((prev) =>
+        prev.filter((activeKey) => activeKey.toLowerCase() !== normalizedSectionName.toLowerCase())
+      )
+    }
+
+    if (
+      editingCustomField &&
+      editingCustomField.category === 'project-details' &&
+      resolveProjectDetailSectionName(editingCustomField) === normalizedSectionName
+    ) {
+      setEditingCustomField(null)
+    }
+
+    if (editingProjectDetailsSectionName?.toLowerCase() === normalizedSectionName.toLowerCase()) {
+      handleCancelProjectDetailsSectionEdit()
+    }
+
+    message.success(isDefaultSection
+      ? `Deleted all fields in ${normalizedSectionName}`
+      : `Deleted section ${normalizedSectionName}`)
+  }
+
+  const handleStartProjectDetailsSectionEdit = (sectionName: string) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+    if (isDefaultProjectDetailSection(normalizedSectionName)) {
+      message.warning('Default section names cannot be edited')
+      return
+    }
+
+    setEditingProjectDetailsSectionName(normalizedSectionName)
+    setProjectDetailsSectionNameDraft(normalizedSectionName)
+  }
+
+  const handleCancelProjectDetailsSectionEdit = () => {
+    setEditingProjectDetailsSectionName(null)
+    setProjectDetailsSectionNameDraft('')
+  }
+
+  const handleSaveProjectDetailsSectionEdit = (sectionName: string) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+
+    if (isDefaultProjectDetailSection(normalizedSectionName)) {
+      message.warning('Default section names cannot be edited')
+      return
+    }
+
+    const draftName = projectDetailsSectionNameDraft.trim()
+    if (!draftName) {
+      message.error('Please enter a section name')
+      return
+    }
+
+    const normalizedDraftName = getNormalizedProjectDetailSectionName(draftName)
+
+    if (isHiddenProjectDetailSection(normalizedDraftName)) {
+      message.warning(`${normalizedDraftName} section cannot be used here`)
+      return
+    }
+
+    const sectionAlreadyExists = projectDetailsSectionData.some(
+      section =>
+        section.sectionName.toLowerCase() === normalizedDraftName.toLowerCase() &&
+        section.sectionName.toLowerCase() !== normalizedSectionName.toLowerCase()
+    )
+    if (sectionAlreadyExists) {
+      message.warning('Section already exists')
+      return
+    }
+
+    if (normalizedDraftName.toLowerCase() === normalizedSectionName.toLowerCase()) {
+      handleCancelProjectDetailsSectionEdit()
+      return
+    }
+
+    setCustomFields((prev) =>
+      prev.map((field) => {
+        if (field.category !== 'project-details') return field
+        return resolveProjectDetailSectionName(field).toLowerCase() === normalizedSectionName.toLowerCase()
+          ? { ...field, sectionName: normalizedDraftName }
+          : field
+      })
+    )
+
+    setManualProjectDetailSections((prev) =>
+      getUniqueVisibleProjectDetailSections(
+        prev.map(existingSection =>
+          getNormalizedProjectDetailSectionName(existingSection).toLowerCase() === normalizedSectionName.toLowerCase()
+            ? normalizedDraftName
+            : existingSection
+        )
+      )
+    )
+
+    setProjectDetailsActiveKeys((prev) =>
+      Array.from(new Set(
+        prev.map(activeKey =>
+          activeKey.toLowerCase() === normalizedSectionName.toLowerCase()
+            ? normalizedDraftName
+            : activeKey
+        )
+      ))
+    )
+
+    if (lockedProjectDetailsSection?.toLowerCase() === normalizedSectionName.toLowerCase()) {
+      setLockedProjectDetailsSection(normalizedDraftName)
+    }
+
+    if (
+      editingCustomField &&
+      editingCustomField.category === 'project-details' &&
+      resolveProjectDetailSectionName(editingCustomField).toLowerCase() === normalizedSectionName.toLowerCase()
+    ) {
+      setEditingCustomField({ ...editingCustomField, sectionName: normalizedDraftName })
+    }
+
+    handleCancelProjectDetailsSectionEdit()
+    message.success(`Section renamed to ${normalizedDraftName}`)
+  }
+
+  const handleOpenAddProjectDetailsSectionModal = () => {
+    addProjectDetailsSectionForm.resetFields()
+    setIsAddProjectDetailsSectionModalOpen(true)
+  }
+
+  const handleSaveProjectDetailsSection = (values: { sectionName: string }) => {
+    const rawSectionName = values.sectionName?.trim()
+    if (!rawSectionName) {
+      message.error('Please enter a section name')
+      return
+    }
+
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(rawSectionName)
+    if (isHiddenProjectDetailSection(normalizedSectionName)) {
+      message.warning(`${normalizedSectionName} section cannot be added here`)
+      return
+    }
+
+    const sectionAlreadyExists = projectDetailsSectionData.some(
+      (section) => section.sectionName.toLowerCase() === normalizedSectionName.toLowerCase()
+    )
+    if (sectionAlreadyExists) {
+      message.warning('Section already exists')
+      return
+    }
+
+    setManualProjectDetailSections((prev) =>
+      getUniqueVisibleProjectDetailSections([...prev, normalizedSectionName])
+    )
+    setProjectDetailsActiveKeys((prev) => (
+      prev.includes(normalizedSectionName) ? prev : [...prev, normalizedSectionName]
+    ))
+
+    setIsAddProjectDetailsSectionModalOpen(false)
+    addProjectDetailsSectionForm.resetFields()
+    message.success(`Section ${normalizedSectionName} added`)
+  }
+
+  const handleOpenAddProjectDetailsFieldModal = (sectionName: string) => {
+    const normalizedSectionName = getNormalizedProjectDetailSectionName(sectionName)
+    setEditingCustomField(null)
+    setLockedProjectDetailsSection(normalizedSectionName)
+    setShowMasterDataLinkSelector(false)
+    customFieldForm.resetFields()
+    customFieldForm.setFieldsValue({
+      title: '',
+      category: 'project-details',
+      sectionName: normalizedSectionName,
+      datatype: 'text',
+      mandatory: false,
+      optionSource: undefined,
+      partnerType: undefined,
+      options: []
+    })
+    setIsAddCustomFieldModalOpen(true)
+  }
+
+  const projectDetailsSectionKeys = useMemo(
+    () => projectDetailsSectionData.map(section => section.sectionName),
+    [projectDetailsSectionData]
+  )
+
+  useEffect(() => {
+    setProjectDetailsActiveKeys((prev) => {
+      if (projectDetailsSectionKeys.length === 0) return []
+      if (prev.length === 0) return projectDetailsSectionKeys
+
+      const existingKeys = prev.filter(key => projectDetailsSectionKeys.includes(key))
+      const addedKeys = projectDetailsSectionKeys.filter(key => !existingKeys.includes(key))
+      return [...existingKeys, ...addedKeys]
+    })
+  }, [projectDetailsSectionKeys])
+
+  const areAllProjectDetailsSectionsCollapsed =
+    projectDetailsSectionKeys.length === 0 ||
+    projectDetailsSectionKeys.every((key) => !projectDetailsActiveKeys.includes(key))
+
+  const projectDetailsToggleAllLabel = areAllProjectDetailsSectionsCollapsed ? 'Expand all' : 'Collapse all'
+
+  const handleProjectDetailsToggleAll = () => {
+    if (areAllProjectDetailsSectionsCollapsed) {
+      setProjectDetailsActiveKeys(projectDetailsSectionKeys)
+      return
+    }
+    setProjectDetailsActiveKeys([])
+  }
+
+  const renderChargingStationsCustomFieldsTable = () => {
+    const dataSource = customFields.filter(f => f.category === 'charging-stations')
+    return (
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={dataSource.map(f => f.id)} strategy={verticalListSortingStrategy}>
+          <Table
+            columns={chargingStationsCustomFieldColumns}
+            dataSource={dataSource}
+            rowKey="id"
+            pagination={false}
+            size="small"
+            bordered={false}
+            components={{
+              body: {
+                row: DraggableRow,
+              },
+            }}
+            locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
+          />
+        </SortableContext>
+      </DndContext>
+    )
+  }
+
+  const getLinkedOptionValues = (source: CustomFieldOptionSource | undefined, selectedPartnerType?: string | string[]): string[] => {
+    if (!source || source === 'manual') return []
+
+    if (source === 'spares-list') {
+      return Array.from(
+        new Set(
+          sparePartsData
+            .map(part => part.partName?.trim())
+            .filter((name): name is string => Boolean(name))
+        )
+      )
+    }
+
+    if (source === 'partner-list') {
+      if (!selectedPartnerType || selectedPartnerType.length === 0) return []
+
+      const partnerTypes = Array.isArray(selectedPartnerType) ? selectedPartnerType : [selectedPartnerType]
+
+      const options = partnerTypes.flatMap(pt => {
+        const normalizedPartnerType = (pt || '').trim().toLowerCase()
+        return STATIC_PARTNER_OPTIONS_BY_TYPE[normalizedPartnerType] || []
+      })
+
+      return Array.from(new Set(options))
+    }
+
+    return []
+  }
+
   const handleSaveCustomField = (values: any) => {
-    // Filter out empty options
-    const options = values.options && Array.isArray(values.options) 
+    const isOptionsDatatype = values.datatype === 'select' || values.datatype === 'multiselect' || values.datatype === 'checkbox' || values.datatype === 'radio'
+    const optionSource = isOptionsDatatype ? ((values.optionSource || 'manual') as CustomFieldOptionSource) : undefined
+    const isLinkedProjectDetailsSource = isOptionsDatatype && values.category === 'project-details' && optionSource !== 'manual'
+    const linkedOptions = isOptionsDatatype ? getLinkedOptionValues(optionSource, values.partnerType) : []
+    const manualOptions = !isLinkedProjectDetailsSource && values.options && Array.isArray(values.options)
       ? values.options.filter((opt: string) => opt && opt.trim() !== '')
-      : undefined
+      : []
+    const combinedOptions = isLinkedProjectDetailsSource
+      ? linkedOptions
+      : Array.from(new Set([...linkedOptions, ...manualOptions]))
+
+    if (isOptionsDatatype && combinedOptions.length === 0) {
+      message.error('Please add at least one option or link options from a list')
+      return
+    }
 
     if (editingCustomField) {
       // Update existing field
@@ -2830,9 +3496,10 @@ const MasterDataPage: React.FC = () => {
         datatype: values.datatype,
         mandatory: values.mandatory || false,
         category: values.category,
-        options: (values.datatype === 'select' || values.datatype === 'checkbox' || values.datatype === 'radio') 
-          ? (options && options.length > 0 ? options : undefined)
-          : undefined
+        sectionName: values.category === 'project-details' ? values.sectionName?.trim() : undefined,
+        partnerType: optionSource === 'partner-list' ? values.partnerType : undefined,
+        optionSource,
+        options: isOptionsDatatype ? combinedOptions : undefined
       })
     } else {
       // Create new field
@@ -2843,30 +3510,38 @@ const MasterDataPage: React.FC = () => {
         value: '',
         mandatory: values.mandatory || false,
         category: values.category,
-        options: (values.datatype === 'select' || values.datatype === 'checkbox' || values.datatype === 'radio')
-          ? (options && options.length > 0 ? options : undefined)
-          : undefined
+        sectionName: values.category === 'project-details' ? values.sectionName?.trim() : undefined,
+        partnerType: optionSource === 'partner-list' ? values.partnerType : undefined,
+        optionSource,
+        options: isOptionsDatatype ? combinedOptions : undefined
       }
       setCustomFields([...customFields, newField])
     }
     setIsAddCustomFieldModalOpen(false)
     setEditingCustomField(null)
+    setLockedProjectDetailsSection(null)
+    setShowMasterDataLinkSelector(false)
     customFieldForm.resetFields()
   }
 
   const handleEditCustomField = (field: CustomField) => {
     setEditingCustomField(field)
+    setLockedProjectDetailsSection(null)
     const formValues: any = {
       title: field.title,
       datatype: field.datatype,
       mandatory: field.mandatory || false,
-      category: field.category
+      category: field.category,
+      sectionName: field.category === 'project-details' ? (field.sectionName || 'Other Details') : undefined,
+      partnerType: Array.isArray(field.partnerType) ? field.partnerType : (field.partnerType ? [field.partnerType] : []),
+      optionSource: field.optionSource && field.optionSource !== 'manual' ? field.optionSource : undefined
     }
     // Only set options if the datatype requires them
-    if (field.datatype === 'select' || field.datatype === 'checkbox' || field.datatype === 'radio') {
+    if (field.datatype === 'select' || field.datatype === 'multiselect' || field.datatype === 'checkbox' || field.datatype === 'radio') {
       formValues.options = field.options && field.options.length > 0 ? field.options : ['']
     }
     customFieldForm.setFieldsValue(formValues)
+    setShowMasterDataLinkSelector(Boolean(field.optionSource && field.optionSource !== 'manual'))
     setIsAddCustomFieldModalOpen(true)
   }
 
@@ -2875,15 +3550,19 @@ const MasterDataPage: React.FC = () => {
       if (field.id === id) {
         const updatedField = { ...field, ...updates }
         // If datatype is being changed to select/checkbox/radio, initialize options if not present
-        if (updates.datatype && (updates.datatype === 'select' || updates.datatype === 'checkbox' || updates.datatype === 'radio')) {
+        if (updates.datatype && (updates.datatype === 'select' || updates.datatype === 'multiselect' || updates.datatype === 'checkbox' || updates.datatype === 'radio')) {
           if (!updatedField.options || updatedField.options.length === 0) {
             updatedField.options = ['']
           }
+          if (!updatedField.optionSource) {
+            updatedField.optionSource = 'manual'
+          }
         }
         // If datatype is being changed away from select/checkbox/radio, clear options
-        if (updates.datatype && updates.datatype !== 'select' && updates.datatype !== 'checkbox' && updates.datatype !== 'radio') {
-          if (field.datatype === 'select' || field.datatype === 'checkbox' || field.datatype === 'radio') {
+        if (updates.datatype && updates.datatype !== 'select' && updates.datatype !== 'multiselect' && updates.datatype !== 'checkbox' && updates.datatype !== 'radio') {
+          if (field.datatype === 'select' || field.datatype === 'multiselect' || field.datatype === 'checkbox' || field.datatype === 'radio') {
             updatedField.options = undefined
+            updatedField.optionSource = undefined
             updatedField.value = undefined
           }
         }
@@ -2893,6 +3572,40 @@ const MasterDataPage: React.FC = () => {
     }))
   }
 
+  const handleEditPartnerType = (record: PartnerType) => {
+    setEditingPartnerType(record)
+    partnerTypeForm.setFieldsValue(record)
+    setIsAddPartnerTypeModalOpen(true)
+  }
+
+  const handleDeletePartnerType = (id: string) => {
+    const typeToDelete = normalizedPartnerTypes.find((partnerType) => partnerType.id === id)
+    if (typeToDelete?.name.trim().toLowerCase() === 'dso') {
+      message.warning('DSO partner type cannot be deleted')
+      return
+    }
+
+    setPartnerTypes(prev => normalizePartnerTypes(prev.filter(p => p.id !== id)))
+    message.success('Partner type deleted successfully')
+  }
+
+  const handlePartnerTypeSubmit = (values: any) => {
+    if (editingPartnerType) {
+      setPartnerTypes(prev => normalizePartnerTypes(prev.map(p => p.id === editingPartnerType.id ? { ...p, ...values } : p)))
+      message.success('Partner type updated successfully')
+    } else {
+      const newPartnerType = {
+        id: String(Date.now()),
+        ...values
+      }
+      setPartnerTypes(prev => normalizePartnerTypes([...prev, newPartnerType]))
+      message.success('Partner type added successfully')
+    }
+    setIsAddPartnerTypeModalOpen(false)
+    setEditingPartnerType(null)
+    partnerTypeForm.resetFields()
+  }
+
   const handleDeleteCustomField = (id: string) => {
     setCustomFields(prev => prev.filter(field => field.id !== id))
     if (editingCustomField?.id === id) {
@@ -2900,11 +3613,150 @@ const MasterDataPage: React.FC = () => {
     }
   }
 
+  const handleCloseChargerModal = () => {
+    setIsChargerModalOpen(false)
+    setEditingCharger(null)
+    chargerForm.resetFields()
+  }
+
+  const handleOpenAddChargerModal = () => {
+    setEditingCharger(null)
+    chargerForm.setFieldsValue(getDefaultChargerDraft('DC', 1))
+    setIsChargerModalOpen(true)
+  }
+
+  const handleEditCharger = (charger: ChargerCatalogItem) => {
+    setEditingCharger(charger)
+    chargerForm.setFieldsValue(normalizeChargerCatalogItem(charger))
+    setIsChargerModalOpen(true)
+  }
+
+  const handleDeleteCharger = (chargerKey: string) => {
+    setChargerCatalog(prev => prev.filter(charger => charger.key !== chargerKey))
+    if (editingCharger?.key === chargerKey) {
+      handleCloseChargerModal()
+    }
+    message.success('Charger deleted successfully')
+  }
+
+  const handleSaveCharger = async () => {
+    try {
+      const values = await chargerForm.validateFields()
+      const normalizedType: ChargerCurrentType = values.type === 'AC' ? 'AC' : 'DC'
+      const normalizedConnectors = Math.max(Number(values.connectors) || 0, 1)
+      const normalizedConnectorDetails = getDefaultConnectorDetails(
+        normalizedType,
+        normalizedConnectors,
+        values.connectorDetails
+      )
+      const chargerPayload: Omit<ChargerCatalogItem, 'key'> = {
+        oem: values.oem.trim(),
+        model: values.model.trim(),
+        type: normalizedType,
+        powerKw: Number(values.powerKw),
+        connectors: normalizedConnectors,
+        connectorTypes: normalizedConnectorDetails.map(detail => detail.type),
+        slaEmail: String(values.slaEmail || '').trim(),
+        slaContactCountryCode: String(values.slaContactCountryCode || '+91').trim() || '+91',
+        slaContactNumber: String(values.slaContactNumber || '').trim(),
+        slaDurationDays: values.slaDurationDays !== undefined && values.slaDurationDays !== null
+          ? Number(values.slaDurationDays)
+          : undefined,
+        warrantyDurationMonths: values.warrantyDurationMonths !== undefined && values.warrantyDurationMonths !== null
+          ? Number(values.warrantyDurationMonths)
+          : undefined,
+        assetCarePlan: Array.isArray(values.assetCarePlan)
+          ? values.assetCarePlan
+            .map((plan: ChargerAssetCarePlanItem) => ({
+              work: String(plan?.work || '').trim(),
+              frequencyMonths: plan?.frequencyMonths !== undefined && plan?.frequencyMonths !== null
+                ? Number(plan.frequencyMonths)
+                : undefined
+            }))
+            .filter((plan: ChargerAssetCarePlanItem) => plan.work || plan.frequencyMonths !== undefined)
+          : [],
+        acOutputCurrent: values.acOutputCurrent !== undefined && values.acOutputCurrent !== null
+          ? Number(values.acOutputCurrent)
+          : undefined,
+        acOutputVoltage: values.acOutputVoltage !== undefined && values.acOutputVoltage !== null
+          ? Number(values.acOutputVoltage)
+          : undefined,
+        acInputCurrent: values.acInputCurrent !== undefined && values.acInputCurrent !== null
+          ? Number(values.acInputCurrent)
+          : undefined,
+        acInputVoltage: values.acInputVoltage !== undefined && values.acInputVoltage !== null
+          ? Number(values.acInputVoltage)
+          : undefined,
+        skipPreparingStatus: Boolean(values.skipPreparingStatus),
+        connectorDetails: normalizedConnectorDetails
+      }
+
+      const saveAction = () => {
+        if (editingCharger) {
+          setChargerCatalog(prev => prev.map(charger =>
+            charger.key === editingCharger.key
+              ? normalizeChargerCatalogItem({ ...charger, ...chargerPayload })
+              : charger
+          ))
+          message.success('Charger updated successfully')
+        } else {
+          setChargerCatalog(prev => [
+            ...prev,
+            normalizeChargerCatalogItem({
+              key: `charger-${Date.now()}`,
+              ...chargerPayload
+            })
+          ])
+          message.success('Charger added successfully')
+        }
+        handleCloseChargerModal()
+      }
+
+      const assetCarePlanValues = Array.isArray(values.assetCarePlan) ? values.assetCarePlan : []
+      const hasAcp = assetCarePlanValues.some((plan: ChargerAssetCarePlanItem) => {
+        return (
+          plan &&
+          typeof plan.work === 'string' &&
+          plan.work.trim() !== '' &&
+          plan.frequencyMonths !== undefined &&
+          plan.frequencyMonths !== null
+        )
+      })
+
+      if (!hasAcp) {
+        Modal.confirm({
+          title: 'Asset Care Plan Warning',
+          content: 'Are you sure you want to proceed creating the charger without Asset Care Plan which will not create preventive maintenance record when the charger is taken live?',
+          okText: 'Yes',
+          cancelText: 'No',
+          onOk: () => {
+            saveAction()
+          }
+        })
+      } else {
+        saveAction()
+      }
+    } catch (error) {
+      console.error('Failed to save charger:', error)
+    }
+  }
+
+  const handleDuplicateTemplate = (template: Template) => {
+    const newTemplate: Template = {
+      ...template,
+      key: `${Date.now()}`,
+      templateId: `${template.templateId}_copy`,
+      templateTitle: `${template.templateTitle} (Copy)`,
+      createdDate: dayjs().format('YYYY-MM-DD'),
+      lastModified: dayjs().format('YYYY-MM-DD'),
+    }
+    setTemplatesData(prev => [...prev, newTemplate])
+    message.success(`Template "${template.templateTitle}" duplicated successfully`)
+  }
+
   const handleAddClick = () => {
-    if (activeTab === 'suppliers') {
-      setIsAddSupplierModalOpen(true)
-    } else if (activeTab === 'dso') {
-      setIsAddDsoModalOpen(true)
+    if (activeTab === 'chargers') {
+      handleOpenAddChargerModal()
     } else if (activeTab === 'templates') {
       setIsAddTemplateModalOpen(true)
     } else if (activeTab === 'milestone-templates') {
@@ -2925,14 +3777,24 @@ const MasterDataPage: React.FC = () => {
       }
     } else if (activeTab === 'custom-fields') {
       setEditingCustomField(null)
+      setLockedProjectDetailsSection(null)
+      setShowMasterDataLinkSelector(false)
       customFieldForm.resetFields()
       customFieldForm.setFieldsValue({
         category: customFieldsSubTab,
         mandatory: false,
         datatype: 'text',
+        sectionName: customFieldsSubTab === 'project-details' ? 'Other Details' : undefined,
+        optionSource: undefined,
         options: []
       })
       setIsAddCustomFieldModalOpen(true)
+    } else if (activeTab === 'email-templates') {
+      navigate('/master-data/email-template-editor')
+    } else if (activeTab === 'partner-type') {
+      setEditingPartnerType(null)
+      partnerTypeForm.resetFields()
+      setIsAddPartnerTypeModalOpen(true)
     } else {
       setIsAddSpareModalOpen(true)
     }
@@ -3023,6 +3885,239 @@ const MasterDataPage: React.FC = () => {
     // Just update the sequence number, don't set part number
   }
 
+  const projectDetailsColumnCellStyle: React.CSSProperties = {
+    fontSize: '13px',
+    color: '#262626',
+    fontFamily: 'IBM Plex Sans, sans-serif'
+  }
+
+  const projectDetailsColumnHeaderStyle: React.CSSProperties = {
+    fontSize: '13px',
+    fontWeight: 600,
+    color: '#262626',
+    fontFamily: 'IBM Plex Sans, sans-serif'
+  }
+
+  const projectDetailsCustomFieldColumns: ColumnsType<CustomField> = [
+    {
+      title: '#',
+      key: 'sort',
+      width: 70,
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      render: (_: any, __: any, index: number) => (
+        <div className="draggable-handle-cell">
+          <FontAwesomeIcon icon={faGripVertical} className="drag-handle-icon" />
+          <Text style={{ ...projectDetailsColumnCellStyle, color: '#8c8c8c' }}>{index + 1}</Text>
+        </div>
+      )
+    },
+    {
+      title: 'Name',
+      key: 'name',
+      dataIndex: 'title',
+      width: '25%',
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      render: (text: string) => (
+        <Text style={projectDetailsColumnCellStyle}>{text || 'Untitled Field'}</Text>
+      )
+    },
+    {
+      title: 'Type',
+      key: 'type',
+      dataIndex: 'datatype',
+      width: '25%',
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      sorter: (a: CustomField, b: CustomField) => {
+        const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
+        const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
+        const aLabel = aOption ? aOption.label : a.datatype
+        const bLabel = bOption ? bOption.label : b.datatype
+        return aLabel.localeCompare(bLabel)
+      },
+      filters: getDataTypeOptions().map(opt => ({
+        text: opt.label,
+        value: opt.value
+      })),
+      onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
+      render: (datatype: string) => {
+        const option = getDataTypeOptions().find(opt => opt.value === datatype)
+        return (
+          <Tag color="blue" style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+            {option ? option.label : datatype}
+          </Tag>
+        )
+      }
+    },
+    {
+      title: 'Mandatory',
+      key: 'mandatory',
+      dataIndex: 'mandatory',
+      width: '25%',
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      filters: [
+        { text: 'Yes', value: true },
+        { text: 'No', value: false }
+      ],
+      onFilter: (value: boolean | React.Key, record: CustomField) => {
+        if (value === true) return record.mandatory === true
+        if (value === false) return record.mandatory !== true
+        return true
+      },
+      render: (mandatory: boolean | undefined) => (
+        <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
+          {mandatory ? 'Yes' : 'No'}
+        </Text>
+      )
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      width: '25%',
+      onCell: () => ({ style: projectDetailsColumnCellStyle }),
+      onHeaderCell: () => ({ style: projectDetailsColumnHeaderStyle }),
+      render: (_: any, record: CustomField) => (
+        <Space size="small">
+          <Tooltip title="Edit Field">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditCustomField(record)}
+              size="small"
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete Field">
+            <Popconfirm
+              title="Are you sure you want to delete this field?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={() => handleDeleteCustomField(record.id)}
+            >
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                size="small"
+                style={{ color: '#E23151' }}
+              />
+            </Popconfirm>
+          </Tooltip>
+        </Space>
+      )
+    }
+  ]
+
+  const chargingStationsCustomFieldColumns: ColumnsType<CustomField> = [
+    {
+      title: '#',
+      key: 'sort',
+      width: 70,
+      render: (_: any, __: any, index: number) => (
+        <div className="draggable-handle-cell">
+          <FontAwesomeIcon icon={faGripVertical} className="drag-handle-icon" />
+          <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>{index + 1}</Text>
+        </div>
+      )
+    },
+    {
+      title: 'Name',
+      key: 'name',
+      dataIndex: 'title',
+      render: (text: string) => (
+        <Text style={{ fontSize: '13px' }}>{text || 'Untitled Field'}</Text>
+      )
+    },
+    {
+      title: 'Type',
+      key: 'type',
+      dataIndex: 'datatype',
+      sorter: (a: CustomField, b: CustomField) => {
+        const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
+        const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
+        const aLabel = aOption ? aOption.label : a.datatype
+        const bLabel = bOption ? bOption.label : b.datatype
+        return aLabel.localeCompare(bLabel)
+      },
+      filters: getDataTypeOptions().map(opt => ({
+        text: opt.label,
+        value: opt.value
+      })),
+      onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
+      render: (datatype: string) => {
+        const option = getDataTypeOptions().find(opt => opt.value === datatype)
+        return (
+          <Tag color="blue" style={{ fontSize: '12px' }}>
+            {option ? option.label : datatype}
+          </Tag>
+        )
+      }
+    },
+    {
+      title: 'Section',
+      key: 'sectionName',
+      dataIndex: 'sectionName',
+      render: (text: string) => (
+        text ? <Tag color="geekblue">{text}</Tag> : <Text type="secondary">-</Text>
+      )
+    },
+    {
+      title: 'Mandatory',
+      key: 'mandatory',
+      dataIndex: 'mandatory',
+      filters: [
+        { text: 'Yes', value: true },
+        { text: 'No', value: false }
+      ],
+      onFilter: (value: boolean | React.Key, record: CustomField) => {
+        if (value === true) return record.mandatory === true
+        if (value === false) return record.mandatory !== true
+        return true
+      },
+      render: (mandatory: boolean | undefined) => (
+        <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
+          {mandatory ? 'Yes' : 'No'}
+        </Text>
+      )
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      render: (_: any, record: CustomField) => (
+        <Space size="small">
+          <Tooltip title="Edit Field">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditCustomField(record)}
+              size="small"
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete Field">
+            <Popconfirm
+              title="Are you sure you want to delete this field?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={() => handleDeleteCustomField(record.id)}
+            >
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                size="small"
+                style={{ color: '#E23151' }}
+              />
+            </Popconfirm>
+          </Tooltip>
+        </Space>
+      )
+    }
+  ]
+
 
   return (
     <div className="master-data-page">
@@ -3056,7 +4151,7 @@ const MasterDataPage: React.FC = () => {
             margin: '0 24px'
           }}>
             <Input
-              placeholder={activeTab === 'dso' ? "Search for all fields" : "Search master data..."}
+              placeholder="Search master data..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               style={{ width: 400 }}
@@ -3072,8 +4167,8 @@ const MasterDataPage: React.FC = () => {
               icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={handleAddClick}
               style={{
-                backgroundColor: activeTab === 'rules' ? '#E23151' : colors.primary.main,
-                borderColor: activeTab === 'rules' ? '#E23151' : colors.primary.main
+                backgroundColor: (activeTab === 'rules' || activeTab === 'partner-type') ? '#E23151' : colors.primary.main,
+                borderColor: (activeTab === 'rules' || activeTab === 'partner-type') ? '#E23151' : colors.primary.main
               }}
             >
               {getAddButtonText()}
@@ -3089,6 +4184,31 @@ const MasterDataPage: React.FC = () => {
           onChange={setActiveTab}
           size="small"
           items={[
+            {
+              key: 'chargers',
+              label: 'Charger',
+              children: (
+                <Table
+                  columns={chargerCatalogColumns}
+                  dataSource={filteredChargerCatalog}
+                  rowKey="key"
+                  pagination={{
+                    total: filteredChargerCatalog.length,
+                    pageSize: 10,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
+                    showLessItems: true
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                  locale={{ emptyText: 'No chargers found' }}
+                />
+              )
+            },
             {
               key: 'templates',
               label: 'Template',
@@ -3112,7 +4232,7 @@ const MasterDataPage: React.FC = () => {
                   showHeader={true}
                   onRow={(record) => ({
                     onClick: () => {
-                      navigate('/template-builder', {
+                      navigate(getTemplateEditorRoute(record), {
                         state: {
                           templateData: buildMockTemplateData(record),
                           // Open in preview mode first; user can click "Edit Template" to switch
@@ -3149,54 +4269,7 @@ const MasterDataPage: React.FC = () => {
                 />
               )
             },
-            {
-              key: 'suppliers',
-              label: 'Suppliers',
-              children: (
-                <Table
-                  columns={supplierColumns}
-                  dataSource={filteredSuppliers}
-                  rowKey="key"
-                  pagination={{
-                    total: filteredSuppliers.length,
-                    pageSize: 15,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                    size: 'small',
-                    showLessItems: true
-                  }}
-                  scroll={{ x: 'max-content' }}
-                  size="small"
-                  bordered={false}
-                  showHeader={true}
-                />
-              )
-            },
-            {
-              key: 'dso',
-              label: 'DSO',
-              children: (
-                <Table
-                  columns={dsoColumns}
-                  dataSource={filteredDSOs}
-                  rowKey="key"
-                  pagination={{
-                    total: filteredDSOs.length,
-                    pageSize: 10,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    showTotal: (total) => `Total ${total} items`,
-                    size: 'small',
-                    showLessItems: true
-                  }}
-                  scroll={{ x: 'max-content' }}
-                  size="small"
-                  bordered={false}
-                  showHeader={true}
-                />
-              )
-            },
+
             {
               key: 'rules',
               label: 'Project Metrics',
@@ -3207,154 +4280,219 @@ const MasterDataPage: React.FC = () => {
                     onChange={setRulesSubTab}
                     size="small"
                     items={[
+                      {
+                        key: 'milestone',
+                        label: 'Milestone',
+                        children: (
+                          <Table
+                            columns={milestoneColumns}
+                            dataSource={filteredMilestones}
+                            rowKey="id"
+                            pagination={{
+                              total: filteredMilestones.length,
+                              pageSize: 15,
+                              showSizeChanger: true,
+                              showQuickJumper: true,
+                              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                              size: 'small',
+                              showLessItems: true
+                            }}
+                            scroll={{ x: 'max-content' }}
+                            size="small"
+                            bordered={false}
+                            showHeader={true}
+                          />
+                        )
+                      },
+                      {
+                        key: 'kpi',
+                        label: 'KPI',
+                        children: (
+                          <Table
+                            columns={[
+                              {
+                                title: '#',
+                                key: 'sno',
+                                width: 60,
+                                render: (_: any, __: any, index: number) => (
+                                  <Text style={{ fontSize: '12px', color: '#262626' }}>
+                                    {index + 1}
+                                  </Text>
+                                )
+                              },
+                              {
+                                title: 'KPI Name',
+                                key: 'name',
+                                dataIndex: 'name',
+                                render: (text: string) => (
+                                  <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+                                    {text}
+                                  </Text>
+                                )
+                              },
+                              {
+                                title: 'Start Milestone',
+                                key: 'startMilestone',
+                                width: 200,
+                                render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
+                                  const startMilestone = record.startMilestoneId
+                                    ? allMilestones.find(m => m.id === record.startMilestoneId)
+                                    : null
+
+                                  if (!startMilestone) {
+                                    return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
+                                  }
+
+                                  return (
+                                    <Text style={{ fontSize: '12px', color: '#262626' }}>
+                                      {startMilestone.name}
+                                    </Text>
+                                  )
+                                }
+                              },
+                              {
+                                title: 'End Milestone',
+                                key: 'endMilestone',
+                                width: 200,
+                                render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
+                                  const endMilestone = record.endMilestoneId
+                                    ? allMilestones.find(m => m.id === record.endMilestoneId)
+                                    : null
+
+                                  if (!endMilestone) {
+                                    return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
+                                  }
+
+                                  return (
+                                    <Text style={{ fontSize: '12px', color: '#262626' }}>
+                                      {endMilestone.name}
+                                    </Text>
+                                  )
+                                }
+                              },
+                              {
+                                title: 'Actions',
+                                key: 'actions',
+                                width: 100,
+                                render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => (
+                                  <Space size="small">
+                                    <Tooltip title="Edit KPI">
+                                      <Button
+                                        type="text"
+                                        icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
+                                        size="small"
+                                        onClick={(e) => {
+                                          e.stopPropagation()
+                                          handleEditKpi(record)
+                                        }}
+                                      />
+                                    </Tooltip>
+                                    <Tooltip title="Delete KPI">
+                                      <Popconfirm
+                                        title="Are you sure you want to delete this KPI?"
+                                        okText="Yes"
+                                        cancelText="No"
+                                        onConfirm={(e) => {
+                                          e?.stopPropagation()
+                                          // Prevent deleting "Time to ground"
+                                          if (record.name === 'Time to ground' && record.key === '1') {
+                                            message.warning('Cannot delete "Time to ground" KPI')
+                                            return
+                                          }
+                                          setKpiData(prev => prev.filter(kpi => kpi.key !== record.key))
+                                          message.success('KPI deleted successfully.')
+                                        }}
+                                      >
+                                        <Button
+                                          type="text"
+                                          danger
+                                          icon={<FontAwesomeIcon icon={faTrash} />}
+                                          size="small"
+                                          onClick={(e) => e.stopPropagation()}
+                                        />
+                                      </Popconfirm>
+                                    </Tooltip>
+                                  </Space>
+                                )
+                              }
+                            ]}
+                            dataSource={filteredKpiData}
+                            rowKey={(record) => record.key}
+                            pagination={false}
+                            size="small"
+                            bordered={false}
+                            showHeader={true}
+                          />
+                        )
+                      }
+                    ]}
+                  />
+                </div>
+              )
+            },
+            {
+              key: 'partner-type',
+              label: 'Partner Type',
+              children: (
+                <Table
+                  columns={[
                     {
-                      key: 'milestone',
-                      label: 'Milestone',
-                      children: (
-                        <Table
-                          columns={milestoneColumns}
-                          dataSource={filteredMilestones}
-                          rowKey="id"
-                          pagination={{
-                            total: filteredMilestones.length,
-                            pageSize: 15,
-                            showSizeChanger: true,
-                            showQuickJumper: true,
-                            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                            size: 'small',
-                            showLessItems: true
-                          }}
-                          scroll={{ x: 'max-content' }}
-                          size="small"
-                          bordered={false}
-                          showHeader={true}
-                        />
+                      title: 'Partner Type',
+                      key: 'name',
+                      dataIndex: 'name',
+                      render: (text: string) => (
+                        <Text style={{ fontSize: '13px', fontWeight: 500 }}>{text}</Text>
                       )
                     },
                     {
-                      key: 'kpi',
-                      label: 'KPI',
-                      children: (
-                        <Table
-                          columns={[
-                            {
-                              title: '#',
-                              key: 'sno',
-                              width: 60,
-                              render: (_: any, __: any, index: number) => (
-                                <Text style={{ fontSize: '12px', color: '#262626' }}>
-                                  {index + 1}
-                                </Text>
-                              )
-                            },
-                            {
-                              title: 'KPI Name',
-                              key: 'name',
-                              dataIndex: 'name',
-                              render: (text: string) => (
-                                <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-                                  {text}
-                                </Text>
-                              )
-                            },
-                            {
-                              title: 'Start Milestone',
-                              key: 'startMilestone',
-                              width: 200,
-                              render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
-                                const startMilestone = record.startMilestoneId
-                                  ? allMilestones.find(m => m.id === record.startMilestoneId)
-                                  : null
-
-                                if (!startMilestone) {
-                                  return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
-                                }
-
-                                return (
-                                  <Text style={{ fontSize: '12px', color: '#262626' }}>
-                                    {startMilestone.name}
-                                  </Text>
-                                )
-                              }
-                            },
-                            {
-                              title: 'End Milestone',
-                              key: 'endMilestone',
-                              width: 200,
-                              render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
-                                const endMilestone = record.endMilestoneId
-                                  ? allMilestones.find(m => m.id === record.endMilestoneId)
-                                  : null
-
-                                if (!endMilestone) {
-                                  return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
-                                }
-
-                                return (
-                                  <Text style={{ fontSize: '12px', color: '#262626' }}>
-                                    {endMilestone.name}
-                                  </Text>
-                                )
-                              }
-                            },
-                            {
-                              title: 'Actions',
-                              key: 'actions',
-                              width: 100,
-                              render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => (
-                                <Space size="small">
-                                  <Tooltip title="Edit KPI">
-                                    <Button
-                                      type="text"
-                                      icon={<FontAwesomeIcon icon={faEdit} />}
-                                      size="small"
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        handleEditKpi(record)
-                                      }}
-                                    />
-                                  </Tooltip>
-                                  <Tooltip title="Delete KPI">
-                                    <Popconfirm
-                                      title="Are you sure you want to delete this KPI?"
-                                      okText="Yes"
-                                      cancelText="No"
-                                      onConfirm={(e) => {
-                                        e?.stopPropagation()
-                                        // Prevent deleting "Time to ground"
-                                        if (record.name === 'Time to ground' && record.key === '1') {
-                                          message.warning('Cannot delete "Time to ground" KPI')
-                                          return
-                                        }
-                                        setKpiData(prev => prev.filter(kpi => kpi.key !== record.key))
-                                        message.success('KPI deleted successfully.')
-                                      }}
-                                    >
-                                      <Button
-                                        type="text"
-                                        danger
-                                        icon={<FontAwesomeIcon icon={faTrash} />}
-                                        size="small"
-                                        onClick={(e) => e.stopPropagation()}
-                                      />
-                                    </Popconfirm>
-                                  </Tooltip>
-                                </Space>
-                              )
-                            }
-                          ]}
-                          dataSource={filteredKpiData}
-                          rowKey={(record) => record.key}
-                          pagination={false}
-                          size="small"
-                          bordered={false}
-                          showHeader={true}
-                        />
+                      title: 'Description',
+                      key: 'description',
+                      dataIndex: 'description',
+                      render: (text: string) => (
+                        <Text style={{ fontSize: '13px', color: '#666' }}>{text || '-'}</Text>
+                      )
+                    },
+                    {
+                      title: 'Action',
+                      key: 'action',
+                      width: 100,
+                      render: (_: any, record: PartnerType) => (
+                        <Space size="small">
+                          <Tooltip title="Edit">
+                            <Button
+                              type="text"
+                              icon={<FontAwesomeIcon icon={faEdit} />}
+                              onClick={() => handleEditPartnerType(record)}
+                              size="small"
+                              style={{ color: '#000000' }}
+                            />
+                          </Tooltip>
+                          <Tooltip title="Delete">
+                            <Popconfirm
+                              title="Are you sure you want to delete this partner type?"
+                              onConfirm={() => handleDeletePartnerType(record.id)}
+                              okText="Yes"
+                              cancelText="No"
+                            >
+                              <Button
+                                type="text"
+                                danger
+                                icon={<FontAwesomeIcon icon={faTrash} />}
+                                size="small"
+                                style={{ color: '#E23151' }}
+                              />
+                            </Popconfirm>
+                          </Tooltip>
+                        </Space>
                       )
                     }
                   ]}
+                  dataSource={normalizedPartnerTypes}
+                  rowKey="id"
+                  pagination={false}
+                  size="small"
+                  bordered={false}
                 />
-                </div>
               )
             },
             {
@@ -3370,627 +4508,465 @@ const MasterDataPage: React.FC = () => {
                       {
                         key: 'charging-stations',
                         label: 'Charging Stations',
-                        children: (
-                          <Table
-                            columns={[
-                              {
-                                title: 'Name',
-                                key: 'name',
-                                dataIndex: 'title',
-                                render: (text: string) => (
-                                  <Text style={{ fontSize: '13px' }}>{text || 'Untitled Field'}</Text>
-                                )
-                              },
-                              {
-                                title: 'Type',
-                                key: 'type',
-                                dataIndex: 'datatype',
-                                sorter: (a: CustomField, b: CustomField) => {
-                                  const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
-                                  const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
-                                  const aLabel = aOption ? aOption.label : a.datatype
-                                  const bLabel = bOption ? bOption.label : b.datatype
-                                  return aLabel.localeCompare(bLabel)
-                                },
-                                filters: getDataTypeOptions().map(opt => ({
-                                  text: opt.label,
-                                  value: opt.value
-                                })),
-                                onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
-                                render: (datatype: string) => {
-                                  const option = getDataTypeOptions().find(opt => opt.value === datatype)
-                                  return (
-                                    <Tag color="blue" style={{ fontSize: '12px' }}>
-                                      {option ? option.label : datatype}
-                                    </Tag>
-                                  )
-                                }
-                              },
-                              {
-                                title: 'Mandatory',
-                                key: 'mandatory',
-                                dataIndex: 'mandatory',
-                                filters: [
-                                  { text: 'Yes', value: true },
-                                  { text: 'No', value: false }
-                                ],
-                                onFilter: (value: boolean | React.Key, record: CustomField) => {
-                                  if (value === true) return record.mandatory === true
-                                  if (value === false) return record.mandatory !== true
-                                  return true
-                                },
-                                render: (mandatory: boolean | undefined) => (
-                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
-                                    {mandatory ? 'Yes' : 'No'}
-                                  </Text>
-                                )
-                              },
-                              {
-                                title: 'Action',
-                                key: 'action',
-                                render: (_: any, record: CustomField) => (
-                                  <Space size="small">
-                                    <Tooltip title="Edit Field">
-                                      <Button
-                                        type="text"
-                                        icon={<FontAwesomeIcon icon={faEdit} />}
-                                        onClick={() => handleEditCustomField(record)}
-                                        size="small"
-                                        style={{ color: '#000000' }}
-                                      />
-                                    </Tooltip>
-                                    <Tooltip title="Delete Field">
-                                      <Popconfirm
-                                        title="Are you sure you want to delete this field?"
-                                        okText="Yes"
-                                        cancelText="No"
-                                        onConfirm={() => handleDeleteCustomField(record.id)}
-                                      >
-                                        <Button
-                                          type="text"
-                                          danger
-                                          icon={<FontAwesomeIcon icon={faTrash} />}
-                                          size="small"
-                                          style={{ color: '#E23151' }}
-                                        />
-                                      </Popconfirm>
-                                    </Tooltip>
-                                  </Space>
-                                )
-                              }
-                            ]}
-                            dataSource={customFields.filter(f => f.category === 'charging-stations')}
-                            rowKey="id"
-                            pagination={false}
-                            size="small"
-                            bordered={false}
-                            locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
-                          />
-                        )
+                        children: renderChargingStationsCustomFieldsTable()
                       },
                       {
                         key: 'project-details',
                         label: 'Project Details',
                         children: (
-                          <Table
-                            columns={[
-                              {
-                                title: 'Name',
-                                key: 'name',
-                                dataIndex: 'title',
-                                render: (text: string) => (
-                                  <Text style={{ fontSize: '13px' }}>{text || 'Untitled Field'}</Text>
-                                )
-                              },
-                              {
-                                title: 'Type',
-                                key: 'type',
-                                dataIndex: 'datatype',
-                                sorter: (a: CustomField, b: CustomField) => {
-                                  const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
-                                  const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
-                                  const aLabel = aOption ? aOption.label : a.datatype
-                                  const bLabel = bOption ? bOption.label : b.datatype
-                                  return aLabel.localeCompare(bLabel)
-                                },
-                                filters: getDataTypeOptions().map(opt => ({
-                                  text: opt.label,
-                                  value: opt.value
-                                })),
-                                onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
-                                render: (datatype: string) => {
-                                  const option = getDataTypeOptions().find(opt => opt.value === datatype)
-                                  return (
-                                    <Tag color="blue" style={{ fontSize: '12px' }}>
-                                      {option ? option.label : datatype}
-                                    </Tag>
+                          <div>
+                            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                              <Button
+                                type="link"
+                                size="small"
+                                icon={<FontAwesomeIcon icon={faPlus} />}
+                                style={{ padding: 0, height: 'auto', color: colors.primary.main }}
+                                onClick={handleOpenAddProjectDetailsSectionModal}
+                              >
+                                Add Section
+                              </Button>
+                              <Button
+                                type="link"
+                                size="small"
+                                style={{ padding: 0, height: 'auto', color: colors.primary.main }}
+                                onClick={handleProjectDetailsToggleAll}
+                              >
+                                {projectDetailsToggleAllLabel}
+                              </Button>
+                            </div>
+                            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                              <Collapse
+                              bordered={false}
+                              activeKey={projectDetailsActiveKeys}
+                              onChange={(keys) => {
+                                const normalizedKeys = Array.isArray(keys) ? keys.map(String) : [String(keys)]
+                                setProjectDetailsActiveKeys(normalizedKeys)
+                              }}
+                              items={projectDetailsSectionData.map((section) => {
+                                const isEditingSectionName = editingProjectDetailsSectionName?.toLowerCase() === section.sectionName.toLowerCase()
+                                const isDefaultSection = isDefaultProjectDetailSection(section.sectionName)
+
+                                return {
+                                  key: section.sectionName,
+                                  label: (
+                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                                      {isEditingSectionName ? (
+                                        <Space
+                                          size={6}
+                                          onMouseDown={(event) => event.stopPropagation()}
+                                          onClick={(event) => event.stopPropagation()}
+                                        >
+                                          <Input
+                                            size="small"
+                                            autoFocus
+                                            value={projectDetailsSectionNameDraft}
+                                            onChange={(event) => setProjectDetailsSectionNameDraft(event.target.value)}
+                                            onPressEnter={() => handleSaveProjectDetailsSectionEdit(section.sectionName)}
+                                            onKeyDown={(event) => {
+                                              if (event.key === 'Escape') {
+                                                handleCancelProjectDetailsSectionEdit()
+                                              }
+                                            }}
+                                            style={{ width: 220 }}
+                                          />
+                                          <Button
+                                            type="text"
+                                            size="small"
+                                            icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />}
+                                            onClick={() => handleSaveProjectDetailsSectionEdit(section.sectionName)}
+                                          />
+                                          <Button
+                                            type="text"
+                                            size="small"
+                                            icon={<FontAwesomeIcon icon={faXmark} style={{ color: '#ff4d4f' }} />}
+                                            onClick={handleCancelProjectDetailsSectionEdit}
+                                          />
+                                        </Space>
+                                      ) : (
+                                        <span style={{ fontSize: '13px', fontWeight: 600, color: '#262626' }}>
+                                          {section.sectionName}
+                                        </span>
+                                      )}
+                                      <Space size={0}>
+                                        <Tooltip title={isDefaultSection ? 'Default section names cannot be edited' : 'Edit Section Name'}>
+                                          <Button
+                                            type="text"
+                                            size="small"
+                                            icon={<FontAwesomeIcon icon={faEdit} />}
+                                            disabled={isDefaultSection}
+                                            onMouseDown={(event) => event.stopPropagation()}
+                                            onClick={(event) => {
+                                              event.stopPropagation()
+                                              handleStartProjectDetailsSectionEdit(section.sectionName)
+                                            }}
+                                            style={{ color: '#000000' }}
+                                          />
+                                        </Tooltip>
+                                        <Popconfirm
+                                          title={`Delete all fields in ${section.sectionName}?`}
+                                          okText="Yes"
+                                          cancelText="No"
+                                          onConfirm={() => handleDeleteProjectDetailsSectionFields(section.sectionName)}
+                                        >
+                                          <Button
+                                            type="text"
+                                            size="small"
+                                            danger
+                                            icon={<FontAwesomeIcon icon={faTrash} />}
+                                            onMouseDown={(event) => event.stopPropagation()}
+                                            onClick={(event) => event.stopPropagation()}
+                                            style={{ color: '#E23151' }}
+                                          />
+                                        </Popconfirm>
+                                      </Space>
+                                    </div>
+                                  ),
+                                  children: (
+                                    <DroppableSection id={`droppable-section-${section.sectionName}`} sectionName={section.sectionName}>
+                                      <SortableContext items={section.fields.map(f => f.id)} strategy={verticalListSortingStrategy}>
+                                        <Table
+                                          columns={projectDetailsCustomFieldColumns}
+                                          dataSource={section.fields}
+                                          rowKey="id"
+                                          pagination={false}
+                                          size="small"
+                                          tableLayout="fixed"
+                                          bordered={false}
+                                          components={{
+                                            body: {
+                                              row: DraggableRow,
+                                            },
+                                          }}
+                                          locale={{ emptyText: `No custom fields in ${section.sectionName}.` }}
+                                          footer={() => (
+                                            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                              <Button
+                                                type="link"
+                                                size="small"
+                                                icon={<FontAwesomeIcon icon={faPlus} />}
+                                                style={{ padding: 0, height: 'auto', color: colors.primary.main }}
+                                                onClick={() => handleOpenAddProjectDetailsFieldModal(section.sectionName)}
+                                              >
+                                                Add Field
+                                              </Button>
+                                            </div>
+                                          )}
+                                        />
+                                      </SortableContext>
+                                    </DroppableSection>
                                   )
                                 }
-                              },
-                              {
-                                title: 'Mandatory',
-                                key: 'mandatory',
-                                dataIndex: 'mandatory',
-                                filters: [
-                                  { text: 'Yes', value: true },
-                                  { text: 'No', value: false }
-                                ],
-                                onFilter: (value: boolean | React.Key, record: CustomField) => {
-                                  if (value === true) return record.mandatory === true
-                                  if (value === false) return record.mandatory !== true
-                                  return true
-                                },
-                                render: (mandatory: boolean | undefined) => (
-                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
-                                    {mandatory ? 'Yes' : 'No'}
-                                  </Text>
-                                )
-                              },
-                              {
-                                title: 'Action',
-                                key: 'action',
-                                render: (_: any, record: CustomField) => (
-                                  <Space size="small">
-                                    <Tooltip title="Edit Field">
-                                      <Button
-                                        type="text"
-                                        icon={<FontAwesomeIcon icon={faEdit} />}
-                                        onClick={() => handleEditCustomField(record)}
-                                        size="small"
-                                        style={{ color: '#000000' }}
-                                      />
-                                    </Tooltip>
-                                    <Tooltip title="Delete Field">
-                                      <Popconfirm
-                                        title="Are you sure you want to delete this field?"
-                                        okText="Yes"
-                                        cancelText="No"
-                                        onConfirm={() => handleDeleteCustomField(record.id)}
-                                      >
-                                        <Button
-                                          type="text"
-                                          danger
-                                          icon={<FontAwesomeIcon icon={faTrash} />}
-                                          size="small"
-                                          style={{ color: '#E23151' }}
-                                        />
-                                      </Popconfirm>
-                                    </Tooltip>
-                                  </Space>
-                                )
-                              }
-                            ]}
-                            dataSource={customFields.filter(f => f.category === 'project-details')}
-                            rowKey="id"
-                            pagination={false}
-                            size="small"
-                            bordered={false}
-                            locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
-                          />
+                              })}
+                            />
+                          </DndContext>
+                          </div>
                         )
                       },
-                      {
-                        key: 'dso-details',
-                        label: 'DSO Details',
-                        children: (
-                          <Table
-                            columns={[
-                              {
-                                title: 'Name',
-                                key: 'name',
-                                dataIndex: 'title',
-                                render: (text: string) => (
-                                  <Text style={{ fontSize: '13px' }}>{text || 'Untitled Field'}</Text>
-                                )
-                              },
-                              {
-                                title: 'Type',
-                                key: 'type',
-                                dataIndex: 'datatype',
-                                sorter: (a: CustomField, b: CustomField) => {
-                                  const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
-                                  const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
-                                  const aLabel = aOption ? aOption.label : a.datatype
-                                  const bLabel = bOption ? bOption.label : b.datatype
-                                  return aLabel.localeCompare(bLabel)
-                                },
-                                filters: getDataTypeOptions().map(opt => ({
-                                  text: opt.label,
-                                  value: opt.value
-                                })),
-                                onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
-                                render: (datatype: string) => {
-                                  const option = getDataTypeOptions().find(opt => opt.value === datatype)
-                                  return (
-                                    <Tag color="blue" style={{ fontSize: '12px' }}>
-                                      {option ? option.label : datatype}
-                                    </Tag>
-                                  )
-                                }
-                              },
-                              {
-                                title: 'Mandatory',
-                                key: 'mandatory',
-                                dataIndex: 'mandatory',
-                                filters: [
-                                  { text: 'Yes', value: true },
-                                  { text: 'No', value: false }
-                                ],
-                                onFilter: (value: boolean | React.Key, record: CustomField) => {
-                                  if (value === true) return record.mandatory === true
-                                  if (value === false) return record.mandatory !== true
-                                  return true
-                                },
-                                render: (mandatory: boolean | undefined) => (
-                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
-                                    {mandatory ? 'Yes' : 'No'}
-                                  </Text>
-                                )
-                              },
-                              {
-                                title: 'Action',
-                                key: 'action',
-                                render: (_: any, record: CustomField) => (
-                                  <Space size="small">
-                                    <Tooltip title="Edit Field">
-                                      <Button
-                                        type="text"
-                                        icon={<FontAwesomeIcon icon={faEdit} />}
-                                        onClick={() => handleEditCustomField(record)}
-                                        size="small"
-                                        style={{ color: '#000000' }}
-                                      />
-                                    </Tooltip>
-                                    <Tooltip title="Delete Field">
-                                      <Popconfirm
-                                        title="Are you sure you want to delete this field?"
-                                        okText="Yes"
-                                        cancelText="No"
-                                        onConfirm={() => handleDeleteCustomField(record.id)}
-                                      >
-                                        <Button
-                                          type="text"
-                                          danger
-                                          icon={<FontAwesomeIcon icon={faTrash} />}
-                                          size="small"
-                                          style={{ color: '#E23151' }}
-                                        />
-                                      </Popconfirm>
-                                    </Tooltip>
-                                  </Space>
-                                )
-                              }
-                            ]}
-                            dataSource={customFields.filter(f => f.category === 'dso-details')}
-                            rowKey="id"
-                            pagination={false}
-                            size="small"
-                            bordered={false}
-                            locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
-                          />
-                        )
-                      }
                     ]}
                   />
                 </div>
+              )
+            },
+            {
+              key: 'email-templates',
+              label: 'Email Templates',
+              children: (
+                <Table
+                  columns={emailTemplateColumns}
+                  dataSource={filteredEmailTemplates}
+                  rowKey="id"
+                  pagination={{
+                    total: filteredEmailTemplates.length,
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
+                    showLessItems: true
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                  locale={{ emptyText: 'No email templates found' }}
+                />
               )
             }
           ]}
         />
       </div>
 
-      {/* Add Supplier Modal */}
       <Modal
-        title="Add Supplier"
-        open={isAddSupplierModalOpen}
-        onCancel={() => {
-          setIsAddSupplierModalOpen(false)
-          addSupplierForm.resetFields()
-        }}
-        footer={null}
-        width={800}
+        title={editingCharger ? 'Edit Charger Make/Model' : 'Add New Charger Make/Model'}
+        open={isChargerModalOpen}
+        onCancel={handleCloseChargerModal}
+        onOk={handleSaveCharger}
+        okText="OK"
+        cancelText="Cancel"
+        width={1080}
+        className="charger-catalog-modal"
         destroyOnClose
+        cancelButtonProps={{
+          style: {
+            height: 36,
+            borderRadius: 8,
+            fontSize: 13,
+            fontWeight: 500,
+            padding: '0 20px'
+          }
+        }}
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main,
+            height: 36,
+            borderRadius: 8,
+            fontSize: 13,
+            fontWeight: 500,
+            padding: '0 24px'
+          }
+        }}
       >
         <Form
-          form={addSupplierForm}
+          form={chargerForm}
           layout="vertical"
-          onFinish={handleAddSupplier}
-          style={{ marginTop: 16 }}
+          size="middle"
+          initialValues={getDefaultChargerDraft('DC', 1)}
+          className="charger-catalog-form"
         >
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '8px' }}>
+          {/* Row 1: Make / OEM | Model Name */}
+          <div className="charger-modal-grid charger-modal-grid--two">
             <Form.Item
-              name="supplierName"
-              label="Supplier Name"
-              rules={[{ required: true, message: 'Please enter supplier name' }]}
-              style={{ marginBottom: '8px' }}
+              name="oem"
+              label="Make / OEM"
+              rules={[{ required: true, message: 'Please enter OEM name' }]}
             >
-              <Input placeholder="Enter supplier name" />
+              <Input placeholder="Enter OEM Name" />
             </Form.Item>
-
             <Form.Item
-              name="contactPerson"
-              label="Contact Person"
-              rules={[{ required: true, message: 'Please enter contact person' }]}
-              style={{ marginBottom: '8px' }}
+              name="model"
+              label="Model Name"
+              rules={[{ required: true, message: 'Please enter model name' }]}
             >
-              <Input placeholder="Enter contact person name" />
-            </Form.Item>
-
-            <Form.Item
-              name="email"
-              label="Email"
-              rules={[
-                { required: true, message: 'Please enter email' },
-                { type: 'email', message: 'Please enter valid email' }
-              ]}
-              style={{ marginBottom: '8px' }}
-            >
-              <Input placeholder="Enter email address" />
-            </Form.Item>
-
-            <Form.Item
-              name="phone"
-              label="Phone"
-              rules={[{ required: true, message: 'Please enter phone number' }]}
-              style={{ marginBottom: '8px' }}
-            >
-              <Input placeholder="Enter phone number" />
+              <Input placeholder="Enter Model Name" />
             </Form.Item>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="mainAddress"
-              label="Address"
-              rules={[{ required: true, message: 'Please enter address' }]}
-            >
-              <Input placeholder="Enter address" />
+          {/* Row 2: SLA mail-id | SLA Contact | SLA duration */}
+          <div className="charger-modal-grid charger-modal-grid--three charger-modal-grid--sla">
+            <Form.Item name="slaEmail" label="SLA mail-id">
+              <Input placeholder="Enter SLA Contact mail-id" />
             </Form.Item>
-
-            <Form.Item
-              name="area"
-              label="Area"
-              rules={[{ required: true, message: 'Please enter area' }]}
-            >
-              <Input placeholder="Area" />
-            </Form.Item>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="city"
-              label="City"
-              rules={[{ required: true, message: 'Please enter city' }]}
-            >
-              <Input placeholder="City" />
-            </Form.Item>
-
-            <Form.Item
-              name="state"
-              label="State"
-              rules={[{ required: true, message: 'Please enter state' }]}
-            >
-              <Input placeholder="State" />
-            </Form.Item>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="country"
-              label="Country"
-              rules={[{ required: true, message: 'Please enter country' }]}
-            >
-              <Input placeholder="Country" />
-            </Form.Item>
-
-            <Form.Item
-              name="gstNumber"
-              label="GST Number"
-              rules={[
-                {
-                  pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
-                  message: 'Please enter valid GST number format (e.g., 22ABCDE1234F1Z5)'
-                }
-              ]}
-            >
-              <Input placeholder="Enter GST number" />
-            </Form.Item>
-          </div>
-
-          <div style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: '12px',
-            marginTop: '24px',
-            paddingTop: '16px',
-            borderTop: '1px solid #f0f0f0'
-          }}>
-            <Button onClick={() => {
-              setIsAddSupplierModalOpen(false)
-              addSupplierForm.resetFields()
-            }}>
-              Cancel
-            </Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              style={{
-                backgroundColor: colors.primary.main,
-                borderColor: colors.primary.main
-              }}
-            >
-              Add Supplier
-            </Button>
-          </div>
-        </Form>
-      </Modal>
-
-      {/* Add DSO Modal */}
-      <Modal
-        title="Create New DSO"
-        open={isAddDsoModalOpen}
-        onCancel={() => {
-          setIsAddDsoModalOpen(false)
-          addDsoForm.resetFields()
-          setDsoContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '' }])
-        }}
-        footer={null}
-        width={600}
-        destroyOnClose
-      >
-        <Form
-          form={addDsoForm}
-          layout="vertical"
-          onFinish={handleAddDso}
-          style={{ marginTop: 16 }}
-        >
-          <Form.Item
-            name="dsoName"
-            label={
-              <span>
-                <span style={{ color: '#ff4d4f' }}>*</span> DSO Name
-              </span>
-            }
-            rules={[{ required: true, message: 'Please enter DSO name' }]}
-            style={{ marginBottom: '16px' }}
-          >
-            <Input
-              placeholder="Enter DSO name"
-              maxLength={150}
-              showCount
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="region"
-            label={
-              <span>
-                <span style={{ color: '#ff4d4f' }}>*</span> Region
-              </span>
-            }
-            rules={[{ required: true, message: 'Please enter region' }]}
-            style={{ marginBottom: '16px' }}
-          >
-            <Input
-              placeholder="Enter region"
-              maxLength={100}
-              showCount
-            />
-          </Form.Item>
-
-          <div style={{ marginBottom: '16px' }}>
-            <div style={{ marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontWeight: 500 }}>
-                <span style={{ color: '#ff4d4f' }}>*</span> Contact Persons
-              </span>
-              <Button
-                type="dashed"
-                size="small"
-                icon={<FontAwesomeIcon icon={faPlus} />}
-                onClick={() => {
-                  setDsoContacts([...dsoContacts, { contactPersonName: '', countryCode: '+91', contactNumber: '' }])
-                }}
-              >
-                Add Contact
-              </Button>
-            </div>
-            {dsoContacts.map((contact, index) => (
-              <div key={index} style={{ marginBottom: '12px', padding: '12px', border: '1px solid #d9d9d9', borderRadius: '4px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                  <Input
-                    placeholder="Contact Person Name"
-                    value={contact.contactPersonName}
-                    onChange={(e) => {
-                      const newContacts = [...dsoContacts]
-                      newContacts[index].contactPersonName = e.target.value
-                      setDsoContacts(newContacts)
-                    }}
-                    style={{ flex: 1 }}
-                  />
-                  {dsoContacts.length > 1 && (
-                    <Button
-                      type="text"
-                      danger
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() => {
-                        setDsoContacts(dsoContacts.filter((_, i) => i !== index))
-                      }}
+            <Form.Item label="SLA Contact">
+              <Input
+                placeholder="Enter SLA Contact"
+                addonBefore={
+                  <Form.Item name="slaContactCountryCode" noStyle>
+                    <Input
+                      readOnly
+                      style={{ width: 48, textAlign: 'center', border: 'none', background: 'transparent', padding: 0 }}
                     />
-                  )}
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Select
-                    value={contact.countryCode}
-                    onChange={(value) => {
-                      const newContacts = [...dsoContacts]
-                      newContacts[index].countryCode = value
-                      setDsoContacts(newContacts)
-                    }}
-                    style={{ width: '120px' }}
-                    showSearch
-                    filterOption={(input, option) =>
-                      (option?.label as string)?.toLowerCase().includes(input.toLowerCase())
-                    }
+                  </Form.Item>
+                }
+                onChange={(e) => chargerForm.setFieldsValue({ slaContactNumber: e.target.value })}
+                value={chargerForm.getFieldValue('slaContactNumber')}
+              />
+            </Form.Item>
+            <Form.Item label="SLA duration">
+              <InputNumber min={0} controls={false} placeholder="" addonAfter="days" style={{ width: '100%' }} />
+            </Form.Item>
+          </div>
+
+          {/* Row 3: Charger Type | Peak Power */}
+          <div className="charger-modal-grid charger-modal-grid--two">
+            <Form.Item
+              name="type"
+              label="Charger Type"
+              rules={[{ required: true, message: 'Please select charger type' }]}
+            >
+              <Select placeholder="Select Charger Type">
+                {CHARGER_TYPE_OPTIONS.map(option => (
+                  <Select.Option key={option.value} value={option.value}>
+                    {option.label}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+            <Form.Item
+              name="powerKw"
+              label="Peak Power"
+              rules={[{ required: true, message: 'Please enter peak power' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Enter Peak Power" addonAfter="kW" style={{ width: '100%' }} />
+            </Form.Item>
+          </div>
+
+          {/* Row 4: Warranty Duration */}
+          <div className="charger-modal-grid charger-modal-grid--two">
+            <Form.Item
+              name="warrantyDurationMonths"
+              label="Warranty Duration (in months)"
+              rules={[{ required: true, message: 'Please enter warranty duration' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Duration in months" style={{ width: '100%' }} />
+            </Form.Item>
+          </div>
+
+          {/* Asset Care Plan */}
+          <Form.List name="assetCarePlan">
+            {(fields, { add, remove }) => (
+              <div className="charger-modal-section-card">
+                <div className="charger-modal-section-card-header">
+                  <Text className="charger-modal-section-card-title">Asset Care Plan</Text>
+                  <Button
+                    type="link"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faPlus} style={{ fontSize: 11 }} />}
+                    onClick={() => add({ work: '', frequencyMonths: undefined })}
+                    className="charger-modal-link-btn"
                   >
-                    <Select.Option value="+1" label="🇺🇸 +1">🇺🇸 +1</Select.Option>
-                    <Select.Option value="+44" label="🇬🇧 +44">🇬🇧 +44</Select.Option>
-                    <Select.Option value="+91" label="🇮🇳 +91">🇮🇳 +91</Select.Option>
-                    <Select.Option value="+65" label="🇸🇬 +65">🇸🇬 +65</Select.Option>
-                    <Select.Option value="+971" label="🇦🇪 +971">🇦🇪 +971</Select.Option>
-                    <Select.Option value="+55" label="🇧🇷 +55">🇧🇷 +55</Select.Option>
-                    <Select.Option value="+46" label="🇸🇪 +46">🇸🇪 +46</Select.Option>
-                    <Select.Option value="+49" label="🇩🇪 +49">🇩🇪 +49</Select.Option>
-                    <Select.Option value="+81" label="🇯🇵 +81">🇯🇵 +81</Select.Option>
-                    <Select.Option value="+61" label="🇦🇺 +61">🇦🇺 +61</Select.Option>
-                    <Select.Option value="+34" label="🇪🇸 +34">🇪🇸 +34</Select.Option>
-                    <Select.Option value="+48" label="🇵🇱 +48">🇵🇱 +48</Select.Option>
-                    <Select.Option value="+27" label="🇿🇦 +27">🇿🇦 +27</Select.Option>
-                    <Select.Option value="+66" label="🇹🇭 +66">🇹🇭 +66</Select.Option>
-                    <Select.Option value="+31" label="🇳🇱 +31">🇳🇱 +31</Select.Option>
-                    <Select.Option value="+47" label="🇳🇴 +47">🇳🇴 +47</Select.Option>
-                    <Select.Option value="+39" label="🇮🇹 +39">🇮🇹 +39</Select.Option>
-                    <Select.Option value="+90" label="🇹🇷 +90">🇹🇷 +90</Select.Option>
-                    <Select.Option value="+52" label="🇲🇽 +52">🇲🇽 +52</Select.Option>
-                  </Select>
-                  <Input
-                    placeholder="Contact Number"
-                    value={contact.contactNumber}
-                    onChange={(e) => {
-                      const newContacts = [...dsoContacts]
-                      newContacts[index].contactNumber = e.target.value
-                      setDsoContacts(newContacts)
-                    }}
-                    style={{ flex: 1 }}
-                  />
+                    Add Work
+                  </Button>
+                </div>
+
+                <div className="charger-modal-plan">
+                  <div className="charger-modal-plan-header">
+                    <div>Work</div>
+                    <div>Frequency</div>
+                  </div>
+
+                  {fields.length === 0 && (
+                    <div className="charger-modal-plan-empty">
+                      <Text type="secondary" style={{ fontSize: 13 }}>No items yet. Click "Add Work" to add one.</Text>
+                    </div>
+                  )}
+
+                  {fields.map((field) => (
+                    <div key={field.key} className="charger-modal-plan-row">
+                      <div className="charger-modal-plan-cell">
+                        <Form.Item
+                          name={[field.name, 'work']}
+                          style={{ marginBottom: 0 }}
+                        >
+                          <Input placeholder="Enter work descriptions" />
+                        </Form.Item>
+                      </div>
+                      <div className="charger-modal-plan-cell charger-modal-plan-cell--actions">
+                        <Form.Item
+                          name={[field.name, 'frequencyMonths']}
+                          style={{ marginBottom: 0, flex: 1 }}
+                        >
+                          <InputNumber min={0} controls={false} placeholder="Frequency in months" style={{ width: '100%' }} />
+                        </Form.Item>
+                        <Button
+                          type="text"
+                          danger
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faTrash} style={{ fontSize: 12 }} />}
+                          onClick={() => remove(field.name)}
+                          style={{ width: 32, height: 32, borderRadius: 6 }}
+                        />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            ))}
+            )}
+          </Form.List>
+
+          {/* Row 5: AC specs (4-col) */}
+          <div className="charger-modal-grid charger-modal-grid--four">
+            <Form.Item
+              name="acOutputCurrent"
+              label="AC Output Current"
+              rules={[{ required: true, message: 'Required' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Enter AC Output Current" style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item
+              name="acOutputVoltage"
+              label="AC Output Voltage"
+              rules={[{ required: true, message: 'Required' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Enter AC Output Voltage" style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item
+              name="acInputCurrent"
+              label="AC Input Current"
+              rules={[{ required: true, message: 'Required' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Enter AC Input Current" style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item
+              name="acInputVoltage"
+              label="AC Input Voltage"
+              rules={[{ required: true, message: 'Required' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Enter AC Input Voltage" style={{ width: '100%' }} />
+            </Form.Item>
           </div>
 
-          <div style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: '12px',
-            marginTop: '24px',
-            paddingTop: '16px',
-            borderTop: '1px solid #f0f0f0'
-          }}>
-            <Button onClick={() => {
-              setIsAddDsoModalOpen(false)
-              addDsoForm.resetFields()
-            }}>
-              Cancel
-            </Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              style={{
-                backgroundColor: colors.primary.main,
-                borderColor: colors.primary.main
-              }}
-            >
-              Save DSO
-            </Button>
+          {/* Row 6: Skip Preparing Status */}
+          <Form.Item
+            name="skipPreparingStatus"
+            label="Will Your Charger Skip Preparing Status?"
+            valuePropName="checked"
+            className="charger-modal-switch-item"
+          >
+            <Switch />
+          </Form.Item>
+
+          {/* Row 7: Number of Connectors */}
+          <Form.Item
+            name="connectors"
+            label="Number of Connectors"
+            rules={[{ required: true, message: 'Please enter number of connectors' }]}
+          >
+            <InputNumber min={1} max={8} style={{ width: 80 }} />
+          </Form.Item>
+
+          {/* Connector Rows */}
+          <div className="charger-modal-connector-list">
+            {Array.from({ length: Math.max(Number(watchedConnectorCount) || 0, 1) }).map((_, index) => (
+              <div
+                key={`connector-row-${index}`}
+                className="charger-modal-grid charger-modal-grid--connector"
+              >
+                <Form.Item
+                  name={['connectorDetails', index, 'currentType']}
+                  label={`Connector ${index + 1} Current Type`}
+                  rules={[{ required: true, message: 'Please select current type' }]}
+                >
+                  <Select placeholder="Select Current Type">
+                    {CONNECTOR_CURRENT_TYPE_OPTIONS.map(option => (
+                      <Select.Option key={option.value} value={option.value}>
+                        {option.label}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+                <Form.Item
+                  name={['connectorDetails', index, 'type']}
+                  label={`Connector ${index + 1} Type`}
+                  rules={[{ required: true, message: 'Please select connector type' }]}
+                >
+                  <Select placeholder="Select Connector Type">
+                    {CONNECTOR_TYPE_OPTIONS.map(option => (
+                      <Select.Option key={option.value} value={option.value}>
+                        {option.label}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+                <Form.Item
+                  name={['connectorDetails', index, 'peakPowerKw']}
+                  label={`Connector ${index + 1} Peak Power`}
+                  rules={[{ required: true, message: 'Required' }]}
+                >
+                  <InputNumber min={0} controls={false} placeholder="Enter Peak Power" addonAfter="kW" style={{ width: '100%' }} />
+                </Form.Item>
+              </div>
+            ))}
           </div>
         </Form>
       </Modal>
@@ -4165,6 +5141,7 @@ const MasterDataPage: React.FC = () => {
               <Select.Option value="Installation">Installation</Select.Option>
               <Select.Option value="Service">Service</Select.Option>
               <Select.Option value="Preventive">Preventive</Select.Option>
+
             </Select>
           </Form.Item>
 
@@ -4286,7 +5263,7 @@ const MasterDataPage: React.FC = () => {
                         type="link"
                         size="small"
                         onClick={() => handleEditMilestone(index)}
-                        icon={<FontAwesomeIcon icon={faEdit} />}
+                        icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
                       />
                       <Popconfirm
                         title="Are you sure you want to delete this milestone?"
@@ -5273,17 +6250,76 @@ const MasterDataPage: React.FC = () => {
         </div>
       </Modal>
 
+      <Modal
+        title="Add Section"
+        open={isAddProjectDetailsSectionModalOpen}
+        onCancel={() => {
+          setIsAddProjectDetailsSectionModalOpen(false)
+          addProjectDetailsSectionForm.resetFields()
+        }}
+        onOk={() => addProjectDetailsSectionForm.submit()}
+        okText="Add Section"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        destroyOnClose
+      >
+        <Form
+          form={addProjectDetailsSectionForm}
+          layout="vertical"
+          onFinish={handleSaveProjectDetailsSection}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="sectionName"
+            label="Section Name"
+            rules={[{ required: true, message: 'Please enter section name' }]}
+          >
+            <Input placeholder="Enter section name" />
+          </Form.Item>
+        </Form>
+      </Modal>
+
       {/* Add/Edit Custom Field Modal */}
       <Modal
-        title={editingCustomField ? 'Edit Custom Field' : 'Add Custom Field'}
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span>{editingCustomField ? 'Edit Custom Field' : 'Add Custom Field'}</span>
+            <Tag color="default" style={{ borderRadius: '12px', fontWeight: 500 }}>
+              S.no: {(() => {
+                if (editingCustomField) {
+                  const fields = customFields.filter(f =>
+                    f.category === editingCustomField.category &&
+                    f.sectionName === editingCustomField.sectionName
+                  )
+                  const index = fields.findIndex(f => f.id === editingCustomField.id)
+                  return index !== -1 ? index + 1 : fields.length + 1
+                } else {
+                  const category = customFieldsSubTab as 'charging-stations' | 'project-details'
+                  const sectionName = lockedProjectDetailsSection || 'Other Details'
+                  const count = customFields.filter(f =>
+                    f.category === category &&
+                    (category === 'project-details' ? f.sectionName === sectionName : true)
+                  ).length
+                  return count + 1
+                }
+              })()}
+            </Tag>
+          </div>
+        }
         open={isAddCustomFieldModalOpen}
         onCancel={() => {
           setIsAddCustomFieldModalOpen(false)
           setEditingCustomField(null)
+          setLockedProjectDetailsSection(null)
+          setShowMasterDataLinkSelector(false)
           customFieldForm.resetFields()
         }}
         footer={null}
-        width={600}
+        width={680}
         destroyOnClose
       >
         <Form
@@ -5308,8 +6344,30 @@ const MasterDataPage: React.FC = () => {
             <Select placeholder="Select category" disabled={!!editingCustomField}>
               <Select.Option value="charging-stations">Charging Stations</Select.Option>
               <Select.Option value="project-details">Project Details</Select.Option>
-              <Select.Option value="dso-details">DSO Details</Select.Option>
             </Select>
+          </Form.Item>
+
+          <Form.Item
+            noStyle
+            shouldUpdate={(prevValues, currentValues) => prevValues.category !== currentValues.category}
+          >
+            {({ getFieldValue }) =>
+              getFieldValue('category') === 'project-details' && !lockedProjectDetailsSection ? (
+                <Form.Item
+                  name="sectionName"
+                  label="Section"
+                  rules={[{ required: true, message: 'Please select or enter a section' }]}
+                >
+                  <AutoComplete
+                    placeholder="Select default section or type a custom section"
+                    options={projectDetailSectionOptions}
+                    filterOption={(input, option) =>
+                      String(option?.value ?? '').toLowerCase().includes(input.toLowerCase())
+                    }
+                  />
+                </Form.Item>
+              ) : null
+            }
           </Form.Item>
 
           <Form.Item
@@ -5328,64 +6386,124 @@ const MasterDataPage: React.FC = () => {
 
           <Form.Item
             noStyle
-            shouldUpdate={(prevValues, currentValues) => prevValues.datatype !== currentValues.datatype}
+            shouldUpdate={(prevValues, currentValues) =>
+              prevValues.category !== currentValues.category ||
+              prevValues.datatype !== currentValues.datatype ||
+              prevValues.optionSource !== currentValues.optionSource ||
+              prevValues.partnerType !== currentValues.partnerType
+            }
           >
             {({ getFieldValue }) => {
+              const category = getFieldValue('category')
               const datatype = getFieldValue('datatype')
-              if (datatype === 'select' || datatype === 'checkbox' || datatype === 'radio') {
+              if (datatype === 'select' || datatype === 'multiselect' || datatype === 'checkbox' || datatype === 'radio') {
+                const isProjectDetailsCategory = category === 'project-details'
+                const optionSource = (getFieldValue('optionSource') || 'manual') as CustomFieldOptionSource
+                const isLinkedToMasterData = isProjectDetailsCategory && optionSource !== 'manual'
+                const isExistingDataLinkMode = isProjectDetailsCategory && (showMasterDataLinkSelector || isLinkedToMasterData)
+
                 return (
-                  <Form.Item
-                    name="options"
-                    label="Options"
-                    rules={[
-                      { required: true, message: 'Please add at least one option' },
-                      {
-                        validator: (_: any, value: string[]) => {
-                          if (!value || value.length === 0) {
-                            return Promise.reject(new Error('Please add at least one option'))
-                          }
-                          const nonEmptyOptions = value.filter(opt => opt && opt.trim() !== '')
-                          if (nonEmptyOptions.length === 0) {
-                            return Promise.reject(new Error('Please add at least one option'))
-                          }
-                          return Promise.resolve()
-                        }
-                      }
-                    ]}
-                  >
-                    <Form.List name="options">
-                      {(fields, { add, remove }) => (
-                        <>
-                          {fields.map((field) => (
-                            <Space key={field.key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
-                              <Form.Item
-                                {...field}
-                                rules={[{ required: true, message: 'Please enter option text' }]}
-                              >
-                                <Input placeholder="Option text" style={{ width: 300 }} />
-                              </Form.Item>
-                              {fields.length > 1 && (
-                                <Button
-                                  type="text"
-                                  danger
-                                  icon={<FontAwesomeIcon icon={faTrash} />}
-                                  onClick={() => remove(field.name)}
-                                />
-                              )}
-                            </Space>
-                          ))}
-                          <Button
-                            type="dashed"
-                            onClick={() => add('')}
-                            icon={<FontAwesomeIcon icon={faPlus} />}
-                            style={{ width: '100%' }}
+                  <>
+                    {isProjectDetailsCategory && (
+                      <div style={{ marginBottom: 12 }}>
+                        <Button
+                          type="link"
+                          style={{ padding: 0, fontSize: 13, height: 'auto', color: colors.primary.main }}
+                          onClick={() => {
+                            if (isExistingDataLinkMode) {
+                              setShowMasterDataLinkSelector(false)
+                              customFieldForm.setFieldsValue({
+                                optionSource: undefined,
+                                partnerType: undefined
+                              })
+                              return
+                            }
+
+                            setShowMasterDataLinkSelector(true)
+                          }}
+                        >
+                          {isExistingDataLinkMode ? 'unlink existing data' : 'link to existing data'}
+                        </Button>
+                      </div>
+                    )}
+
+                    {isExistingDataLinkMode && (
+                      <>
+                        <Form.Item
+                          name="optionSource"
+                          label="Existing Data"
+                          tooltip="Options will be pulled from the selected existing data source."
+                        >
+                          <Select
+                            options={LINKED_OPTION_SOURCE_OPTIONS}
+                            placeholder="Choose master data heading"
+                            allowClear
+                            onChange={(value) => {
+                              if (value !== 'partner-list') {
+                                customFieldForm.setFieldsValue({ partnerType: undefined })
+                              }
+                              if (value) {
+                                customFieldForm.setFieldsValue({ options: [] })
+                              }
+                              if (!value) {
+                                setShowMasterDataLinkSelector(false)
+                              }
+                            }}
+                          />
+                        </Form.Item>
+
+                        {optionSource === 'partner-list' && (
+                          <Form.Item
+                            name="partnerType"
+                            label="Partner Type"
+                            rules={[{ required: true, message: 'Please select partner type' }]}
                           >
-                            Add Option
-                          </Button>
-                        </>
-                      )}
-                    </Form.List>
-                  </Form.Item>
+                            <Select
+                              mode="multiple"
+                              placeholder="Select partner type(s)"
+                              options={normalizedPartnerTypes.map((partnerType) => ({ label: partnerType.name, value: partnerType.name }))}
+                              allowClear
+                            />
+                          </Form.Item>
+                        )}
+                      </>
+                    )}
+
+                    {!isExistingDataLinkMode && (
+                      <Form.Item name="options" label="Options">
+                        <Form.List name="options">
+                          {(fields, { add, remove }) => (
+                            <>
+                              {fields.map((field) => (
+                                <Space key={field.key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                                  <Form.Item
+                                    {...field}
+                                    rules={[{ required: true, message: 'Please enter option text' }]}
+                                  >
+                                    <Input placeholder="Option text" style={{ width: 360 }} />
+                                  </Form.Item>
+                                  <Button
+                                    type="text"
+                                    danger
+                                    icon={<FontAwesomeIcon icon={faTrash} />}
+                                    onClick={() => remove(field.name)}
+                                  />
+                                </Space>
+                              ))}
+                              <Button
+                                type="dashed"
+                                onClick={() => add('')}
+                                icon={<FontAwesomeIcon icon={faPlus} />}
+                                style={{ width: '100%' }}
+                              >
+                                Add Option
+                              </Button>
+                            </>
+                          )}
+                        </Form.List>
+                      </Form.Item>
+                    )}
+                  </>
                 )
               }
               return null
@@ -5411,6 +6529,8 @@ const MasterDataPage: React.FC = () => {
             <Button onClick={() => {
               setIsAddCustomFieldModalOpen(false)
               setEditingCustomField(null)
+              setLockedProjectDetailsSection(null)
+              setShowMasterDataLinkSelector(false)
               customFieldForm.resetFields()
             }}>
               Cancel
@@ -5426,6 +6546,45 @@ const MasterDataPage: React.FC = () => {
               {editingCustomField ? 'Update Field' : 'Add Field'}
             </Button>
           </div>
+        </Form>
+      </Modal>
+      {/* Add Partner Type Modal */}
+      <Modal
+        title={editingPartnerType ? 'Edit Partner Type' : 'Add Partner Type'}
+        open={isAddPartnerTypeModalOpen}
+        onCancel={() => {
+          setIsAddPartnerTypeModalOpen(false)
+          setEditingPartnerType(null)
+          partnerTypeForm.resetFields()
+        }}
+        onOk={() => partnerTypeForm.submit()}
+        okText={editingPartnerType ? 'Update' : 'Add'}
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+      >
+        <Form
+          form={partnerTypeForm}
+          layout="vertical"
+          onFinish={handlePartnerTypeSubmit}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="name"
+            label="Partner Type Name"
+            rules={[{ required: true, message: 'Please enter partner type name' }]}
+          >
+            <Input placeholder="e.g. DSO, Contractor, Sub Contractor" />
+          </Form.Item>
+          <Form.Item
+            name="description"
+            label="Description"
+          >
+            <TextArea rows={4} placeholder="Enter description" />
+          </Form.Item>
         </Form>
       </Modal>
     </div>

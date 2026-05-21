@@ -85,7 +85,7 @@ const RoleManagement: React.FC = () => {
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [hierarchySearch, setHierarchySearch] = useState('');
   const [form] = Form.useForm();
-  
+
   // Country code mapping
   const countryCodeMap: Record<string, string> = {
     'United States': '+1',
@@ -98,6 +98,7 @@ const RoleManagement: React.FC = () => {
     'Italy': '+39',
     'Spain': '+34',
     'Netherlands': '+31',
+    'Russia': '+7',
   };
 
   // Mock hierarchy data matching actual product structure
@@ -107,7 +108,7 @@ const RoleManagement: React.FC = () => {
     states: ['Tamil Nadu', 'Kerala', 'Karnataka', 'Telangana', 'Andhra Pradesh', 'Maharashtra', 'Delhi', 'Gujarat'],
     stations: [
       'PSG College of Technology',
-      'Coimbatore Airport', 
+      'Coimbatore Airport',
       'KMCH',
       'Goa | Azora by Ayatana',
       'Ayyappaa Weigh Bridge | Pollachi',
@@ -406,7 +407,7 @@ const RoleManagement: React.FC = () => {
     return roles.filter(role =>
       role.name.toLowerCase().includes(searchText.toLowerCase())
     );
-  }, [searchText]);
+  }, [searchText, roles]);
 
   const filteredUsers = useMemo(() => {
     return users.filter(user =>
@@ -414,7 +415,7 @@ const RoleManagement: React.FC = () => {
       user.email.toLowerCase().includes(searchText.toLowerCase()) ||
       user.role.toLowerCase().includes(searchText.toLowerCase())
     );
-  }, [searchText]);
+  }, [searchText, users]);
 
   const handleCreateRole = () => {
     navigate('/role-management/new');
@@ -453,7 +454,7 @@ const RoleManagement: React.FC = () => {
     const phoneNumber = user.phoneNumber;
     if (phoneNumber && typeof phoneNumber === 'string') {
       // Check if phoneNumber already includes country code
-      const hasCountryCode = Object.values(countryCodeMap).some(code => 
+      const hasCountryCode = Object.values(countryCodeMap).some(code =>
         phoneNumber.startsWith(code)
       );
       if (!hasCountryCode && user.country && countryCodeMap[user.country]) {
@@ -462,7 +463,7 @@ const RoleManagement: React.FC = () => {
         formValues.phone = phoneNumber;
       } else if (hasCountryCode) {
         // Extract country code and phone number
-        const code = Object.values(countryCodeMap).find(c => 
+        const code = Object.values(countryCodeMap).find(c =>
           phoneNumber.startsWith(c)
         );
         if (code) {
@@ -988,6 +989,7 @@ const RoleManagement: React.FC = () => {
                 { label: 'Italy', value: 'Italy' },
                 { label: 'Spain', value: 'Spain' },
                 { label: 'Netherlands', value: 'Netherlands' },
+                { label: 'Russia', value: 'Russia' },
               ]}
             />
           </Form.Item>

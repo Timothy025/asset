@@ -577,6 +577,52 @@
   outline: none;
 }
 
+/* 3-phase voltage row */
+.template-builder-page .three-phase-voltage-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.template-builder-page .three-phase-voltage-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 240px;
+}
+
+.template-builder-page .three-phase-voltage-label {
+  font-size: 12px;
+  color: #434343;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.template-builder-page .three-phase-voltage-value {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.template-builder-page .three-phase-voltage-value .ant-input {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.template-builder-page .three-phase-voltage-unit .ant-select-selector {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+.template-builder-page .three-phase-voltage-unit.ant-select-disabled .ant-select-selector {
+  background: #f5f5f5 !important;
+}
+
 /* Button styling consistency */
 .template-builder-page .ant-btn-dashed {
   border-color: rgba(0,0,0,0.12);
@@ -600,6 +646,38 @@
   height: 26px;
   background: rgba(255, 255, 255, 0.9);
   transition: all 0.15s ease;
+}
+
+/* Email datatype: border, radius and height match other task-options inputs (3px radius, 26px height) */
+.template-builder-page .task-options-container-email .ant-select-filled .ant-select-selector,
+.template-builder-page .task-options-container-email .ant-select .ant-select-selector {
+  background: #f5f5f5 !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 3px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  line-height: 24px !important;
+}
+.template-builder-page .task-options-container-email .ant-select .ant-select-selection-item,
+.template-builder-page .task-options-container-email .ant-select .ant-select-selection-placeholder {
+  line-height: 24px !important;
+}
+.template-builder-page .task-options-container-email .ant-select-focused .ant-select-selector {
+  background: #f5f5f5 !important;
+  border-color: #E23151 !important;
+  border-width: 2px !important;
+}
+.template-builder-page .task-options-container-email .ant-input-filled,
+.template-builder-page .task-options-container-email .ant-input {
+  background: #f5f5f5 !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 3px !important;
+  height: 26px !important;
+  font-size: 12px !important;
+}
+.template-builder-page .task-options-container-email .ant-input[disabled] {
+  background: #f5f5f5 !important;
+  cursor: not-allowed;
 }
 
 /* Disabled inputs (preview placeholders) should have light grey background */
@@ -1074,4 +1152,33 @@
   border-color: #1890ff !important;
   border-width: 2px !important;
   outline: none !important;
+}
+
+/* Grid Pill/Tag Styling for Template Gantt */
+.template-gantt-container .gantt-duration-pill {
+  background: #FFF3E6;
+  color: #333;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.template-gantt-container .gantt-dependency-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+
+.template-gantt-container .gantt-dep-pill {
+  background: #E6F7FF;
+  color: #1890FF;
+  border: 1px solid #91D5FF;
+  padding: 0px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
 }

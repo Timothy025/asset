@@ -1,12 +1,11 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { 
-  Breadcrumb, 
-  Button, 
-  Input, 
-  Select, 
-  message, 
-  Card,
+import {
+  Breadcrumb,
+  Button,
+  Input,
+  Select,
+  message,
   Space,
   Typography,
   Tag,
@@ -18,22 +17,27 @@ import {
   Radio,
   InputNumber,
   Tooltip,
-  Checkbox,
-  Popconfirm,
   Table,
-  Tabs
+  Tabs,
+  Alert,
+  Segmented,
+  ConfigProvider,
+  Divider
 } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { 
-  faHome, 
-  faPlus, 
-  faTrash, 
-  faSave, 
-  faChevronDown,
-  faChevronUp,
-  faGripVertical,
+import {
+  faHome,
+  faPlus,
+  faTrash,
+  faSave,
+  faCaretDown,
+  faCaretUp,
+  faCaretRight,
   faEdit,
-  faFlag
+  faRotateLeft,
+  faCircleCheck,
+  faBan,
+  faCopy
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -54,12 +58,13 @@ import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-  useSortable
+  verticalListSortingStrategy
 } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
 import DragPreview from '../../components/DragPreview/DragPreview'
+import { Gantt } from 'iris-gantt'
+import 'iris-gantt/gantt.css'
 import './TemplateBuilderPage.css'
+import SortableChecklistItem from './SortableChecklistItem'
 
 dayjs.extend(isoWeek)
 
@@ -67,20 +72,61 @@ const { Title, Text } = Typography
 const { Panel } = Collapse
 const { TabPane } = Tabs
 
-type ProjectStage = 'executive-project' | 'permitting' | 'installation-planning' | 'in-installation' | 'operational'
+type ProjectStage = 'technical-site-survey' | 'preliminary-quotation' | 'executive-design' | 'quotation' | 'permitting' | 'installation-planning' | 'installation' | 'grid-connection-waiting' | 'commissioning'
 
-interface ChecklistItem {
+/** Schedule trigger for email data type: when to send (template-only, no actual date/time) */
+export type EmailScheduleType = 'project-end' | 'checklist-end' | 'stage-end' | 'custom-date-time'
+
+export interface ChecklistItem {
   id: string
   description: string
-  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown'
+  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown' | 'none' | 'three_phase_voltage' | 'email' | 'rating'
   required?: boolean
   options?: string[]
+  /** Email data type: which email (template key or label) */
+  emailChoice?: string
+  /** Email data type: when to send – project end, checklist end, stage end, or custom date/time */
+  emailScheduleType?: EmailScheduleType
+  isMultiple?: boolean
 }
 
-interface SubStage {
+export const AVAILABLE_USERS = [
+  'Sarah Johnson',
+  'Mike Chen',
+  'Emma Davis',
+  'David Wilson',
+  'Lisa Rodriguez',
+  'Alex Thompson',
+  'Maria Garcia',
+  'John Smith',
+  'Anna Lee',
+  'Robert Brown',
+  'Jennifer White',
+  'Dr. Michael Chang',
+  'Nurse Sarah Park',
+  'Carlos Mendez',
+  'Sophie Turner',
+  'Ryan Adams',
+  'Tom Anderson',
+  'Jessica Kim',
+  'Amanda Foster',
+  'Daniel Lee',
+  'Rachel Green',
+  'Kevin Martinez',
+  'Lisa Wang',
+  'Mark Johnson',
+  'Patricia Davis',
+  'Steve Wilson',
+  'Karen Brown'
+];
+
+export interface SubStage {
   id: string
   title: string
   assignees: string[]
+  approvers: string[]
+  partner?: string
+  defaultAssignee?: string
   dateRange: [Dayjs | null, Dayjs | null] | null
   items: ChecklistItem[]
   milestoneStartDateId?: string
@@ -96,6 +142,8 @@ interface SubStage {
   endDateDays?: number
   endDateSource?: 'planned' | 'actual'
   endChecklistId?: string
+  duration?: number // Added for Gantt editing
+  dependencies?: { targetId: string; type: string; lag?: number }[]
   isMilestoneChecklist?: boolean
 }
 
@@ -105,24 +153,30 @@ interface Stage {
   stageLabel: string
   dateRange: [Dayjs | null, Dayjs | null] | null
   subStages: SubStage[]
+  notApplicable?: boolean
 }
 
 interface KPITargetItem {
   id: string
   name: string
   targetDays?: number
-  dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'
+  dateType?: 'start-date' | 'signature-date' | 'project-end-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date' | 'actual-project-start-date' | 'planned-project-start-date' | 'actual-project-end-date' | 'planned-project-end-date'
+  endDateType?: 'signature-date' | 'project-end-date' | 'actual-project-start-date' | 'planned-project-start-date' | 'actual-project-end-date' | 'planned-project-end-date'
+  startCustomDateFieldId?: string
+  endCustomDateFieldId?: string
   startDateSource?: 'actual' | 'planned'
   offsetDirection?: 'after' | 'before'
   offsetDays?: number
   linkedStageKeys?: ProjectStage[]
-  linkedChecklistItemIds?: string[]
+  linkedChecklistItemIds?: string[] // Deprecated - use startChecklistId and endChecklistId instead
+  startChecklistId?: string // For start milestone checklist
+  endChecklistId?: string // For end milestone checklist
   linkedMilestoneId?: string
   completionTargetType?: 'checklist' | 'stage' | 'project'
   completionTrigger?: 'start-date' | 'end-date'
 }
 
-interface MilestoneItem {
+export interface MilestoneItem {
   id: string
   name: string
   dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'
@@ -146,48 +200,146 @@ interface TemplateData {
   milestones?: MilestoneItem[]
 }
 
+type KpiDefinitionRowType = 'start' | 'end'
+type KpiReferenceMode = 'date' | 'checklist'
+type CustomDateReferenceValue = `custom-date-field:${string}`
+type KpiDateReferenceType = 'signature-date' | 'project-end-date' | 'actual-project-start-date' | 'planned-project-start-date' | 'actual-project-end-date' | 'planned-project-end-date' | CustomDateReferenceValue
+
+interface ChecklistReferenceOption {
+  id: string
+  title: string
+  stageLabel: string
+  label: string
+}
+
+interface DateFieldReferenceOption {
+  id: string
+  label: string
+}
+
+interface MasterDataCustomField {
+  id: string
+  title?: string
+  datatype?: string
+  dataType?: string
+}
+
+const KPI_MASTER_DATA: Record<string, { startMilestoneName: string; endMilestoneName: string }> = {
+  'kpi_time_to_ground': {
+    startMilestoneName: 'Project Start',
+    endMilestoneName: 'Permits approved'
+  },
+  'kpi_time_to_market': {
+    startMilestoneName: 'Project Start',
+    endMilestoneName: 'Go-live'
+  },
+  'kpi_awaiting_connection': {
+    startMilestoneName: 'Installation completed',
+    endMilestoneName: 'Go-live'
+  }
+}
+
+const KPI_DATE_REFERENCE_OPTIONS: Array<{ value: KpiDateReferenceType; label: string }> = [
+  { value: 'signature-date', label: 'Signature Date' },
+  { value: 'planned-project-start-date', label: 'Planned Project Start Date' },
+  { value: 'actual-project-start-date', label: 'Actual Project Start Date' },
+  { value: 'planned-project-end-date', label: 'Planned Project End Date' },
+  { value: 'actual-project-end-date', label: 'Actual Project End Date' }
+]
+
+const CUSTOM_DATE_REFERENCE_PREFIX = 'custom-date-field:'
+const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields'
+
+const getCustomDateReferenceValue = (id: string): CustomDateReferenceValue =>
+  `${CUSTOM_DATE_REFERENCE_PREFIX}${id}`
+
+const getCustomDateReferenceId = (dateType: KpiDateReferenceType): string | undefined =>
+  dateType.startsWith(CUSTOM_DATE_REFERENCE_PREFIX)
+    ? dateType.slice(CUSTOM_DATE_REFERENCE_PREFIX.length)
+    : undefined
+
+const loadMasterDataCustomFields = (): MasterDataCustomField[] => {
+  if (typeof window === 'undefined') return []
+
+  try {
+    const storedCustomFields = window.localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY)
+    if (!storedCustomFields) return []
+
+    const parsedCustomFields = JSON.parse(storedCustomFields)
+    return Array.isArray(parsedCustomFields) ? parsedCustomFields : []
+  } catch (error) {
+    console.error('Failed to load master data custom fields:', error)
+    return []
+  }
+}
+
+const THREE_PHASE_VOLTAGE_FIELDS = ['L-N', 'L-E', 'L-L', 'N-E'] as const
+
+const stageOrder: ProjectStage[] = [
+  'technical-site-survey',
+  'preliminary-quotation',
+  'executive-design',
+  'quotation',
+  'permitting',
+  'installation-planning',
+  'installation',
+  'grid-connection-waiting',
+  'commissioning'
+]
+
+const stageLabels: Record<ProjectStage, string> = {
+  'technical-site-survey': 'Technical Site Survey',
+  'preliminary-quotation': 'Preliminary Quotation',
+  'executive-design': 'Executive Design',
+  'quotation': 'Quotation',
+  'permitting': 'Permitting',
+  'installation-planning': 'Installation Planning',
+  'installation': 'Installation',
+  'grid-connection-waiting': 'Grid Connection Waiting',
+  'commissioning': 'Commissioning'
+}
+
+const getStageColor = (stage: ProjectStage): string => {
+  const stageColors = {
+    'technical-site-survey': '#1890ff',
+    'preliminary-quotation': '#52c41a',
+    'executive-design': '#faad14',
+    'quotation': '#722ed1',
+    'permitting': '#13c2c2',
+    'installation-planning': '#ff4d4f',
+    'installation': '#f5222d',
+    'grid-connection-waiting': '#fa8c16',
+    'commissioning': '#2f54eb'
+  }
+  return stageColors[stage] || '#000000'
+}
+
+const getStageDateRange = (stage: ProjectStage): [Dayjs, Dayjs] => {
+  const ranges: Record<ProjectStage, [string, string]> = {
+    'technical-site-survey': ['2024-01-15', '2024-02-15'],
+    'preliminary-quotation': ['2024-02-16', '2024-02-28'],
+    'executive-design': ['2024-03-01', '2024-03-31'],
+    'quotation': ['2024-04-01', '2024-04-15'],
+    'permitting': ['2024-04-16', '2024-05-31'],
+    'installation-planning': ['2024-06-01', '2024-06-15'],
+    'installation': ['2024-06-16', '2024-08-31'],
+    'grid-connection-waiting': ['2024-09-01', '2024-10-31'],
+    'commissioning': ['2024-11-01', '2024-12-31']
+  }
+  const range = ranges[stage]
+  if (!range) {
+    return [dayjs('2024-01-01'), dayjs('2024-12-31')]
+  }
+  const [start, end] = range
+  return [dayjs(start), dayjs(end)]
+}
+
 const TemplateBuilderPage: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [activeTab, setActiveTab] = useState<string>('template')
-  
-  // Stage configuration
-  const stageOrder: ProjectStage[] = ['executive-project', 'permitting', 'installation-planning', 'in-installation', 'operational']
-  const stageLabels: Record<ProjectStage, string> = {
-    'executive-project': 'Executive Project',
-    'permitting': 'Permitting',
-    'installation-planning': 'Installation Planning',
-    'in-installation': 'In Installation',
-    'operational': 'Operational'
-  }
 
-  const getStageColor = (stage: ProjectStage): string => {
-    const colors = {
-      'executive-project': '#1890ff',
-      'permitting': '#52c41a',
-      'installation-planning': '#faad14',
-      'in-installation': '#722ed1',
-      'operational': '#13c2c2'
-    }
-    return colors[stage]
-  }
 
-  const getStageDateRange = (stage: ProjectStage): [Dayjs, Dayjs] => {
-    const ranges: Record<ProjectStage, [string, string]> = {
-      'executive-project': ['2024-01-15', '2024-02-28'],
-      'permitting': ['2024-03-01', '2024-05-15'],
-      'installation-planning': ['2024-05-16', '2024-08-31'],
-      'in-installation': ['2024-07-01', '2024-11-30'],
-      'operational': ['2024-12-01', '2024-12-31']
-    }
-    const range = ranges[stage]
-    if (!range) {
-      // Fallback for unknown stages - return a default date range
-      return [dayjs('2024-01-01'), dayjs('2024-12-31')]
-    }
-    const [start, end] = range
-    return [dayjs(start), dayjs(end)]
-  }
 
   // Get template data from navigation state or use default
   const getInitialStages = (): Stage[] => {
@@ -199,29 +351,30 @@ const TemplateBuilderPage: React.FC = () => {
           : getStageDateRange(stage.stageKey),
         subStages: stage.subStages.map((subStage: SubStage, subIndex: number) => ({
           ...subStage,
-          dateRange: subStage.dateRange 
+          dateRange: subStage.dateRange
             ? [dayjs(subStage.dateRange[0]), dayjs(subStage.dateRange[1])] as [Dayjs, Dayjs]
             : null,
-          // Preserve milestone flag, or set it for first checklist in executive-project and permitting stages as mock data
-          isMilestoneChecklist: subStage.isMilestoneChecklist !== undefined 
-            ? subStage.isMilestoneChecklist 
-            : (stage.stageKey === 'executive-project' && subIndex === 0) || (stage.stageKey === 'permitting' && subIndex === 0)
+          // Preserve milestone flag, or set it for first checklist in early stages as mock data
+          isMilestoneChecklist: subStage.isMilestoneChecklist !== undefined
+            ? subStage.isMilestoneChecklist
+            : (stage.stageKey === 'technical-site-survey' && subIndex === 0) || (stage.stageKey === 'permitting' && subIndex === 0)
         }))
       }))
     }
-    
+
     // Default: initialize with stages and some mock checklists with milestones
     return stageOrder.map((stageKey, stageIndex) => {
       const [startDate, endDate] = getStageDateRange(stageKey)
       const subStages: SubStage[] = []
-      
+
       // Add mock checklists for demonstration
-      if (stageKey === 'executive-project') {
+      if (stageKey === 'technical-site-survey') {
         // Add a milestone checklist
         subStages.push({
           id: `substage_milestone_${stageKey}_1`,
           title: 'Project Charter Development',
           assignees: [],
+          approvers: [],
           dateRange: null,
           items: [
             { id: 'item_1', description: 'Create comprehensive project charter with scope, timeline, and budget', dataType: 'text', required: false },
@@ -235,6 +388,7 @@ const TemplateBuilderPage: React.FC = () => {
           id: `substage_milestone_${stageKey}_1`,
           title: 'Permits & Approvals',
           assignees: [],
+          approvers: [],
           dateRange: null,
           items: [
             { id: 'item_3', description: 'Submit permit applications to all required authorities', dataType: 'text', required: false },
@@ -248,6 +402,7 @@ const TemplateBuilderPage: React.FC = () => {
           id: `substage_regular_${stageKey}_1`,
           title: 'Installation Schedule & Resources',
           assignees: [],
+          approvers: [],
           dateRange: null,
           items: [
             { id: 'item_5', description: 'Plan installation schedule', dataType: 'text', required: false }
@@ -255,7 +410,7 @@ const TemplateBuilderPage: React.FC = () => {
           isMilestoneChecklist: false // Regular checklist
         })
       }
-      
+
       return {
         id: `stage_${stageKey}_${Date.now()}`,
         stageKey,
@@ -276,6 +431,7 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const [templateData, setTemplateData] = useState<TemplateData>(initialTemplateData)
+
   const [isEditingTitle, setIsEditingTitle] = useState(false)
   const [tempTitle, setTempTitle] = useState(templateData.templateTitle)
   const [stages, setStages] = useState<Stage[]>(getInitialStages())
@@ -283,7 +439,9 @@ const TemplateBuilderPage: React.FC = () => {
     if (location.state?.templateData?.kpiTargets) {
       return location.state.templateData.kpiTargets as KPITargetItem[]
     }
-    
+
+
+
     // Default KPI targets
     return [
       {
@@ -308,21 +466,369 @@ const TemplateBuilderPage: React.FC = () => {
   const [milestones, setMilestones] = useState<MilestoneItem[]>(
     (location.state?.templateData?.milestones as MilestoneItem[] | undefined) || []
   )
-  // Track which checklist is selected for each KPI target
-  const [kpiTargetChecklistMap, setKpiTargetChecklistMap] = useState<Record<string, string>>({})
-  // Track which checklist is selected for each milestone
-  const [milestoneChecklistMap, setMilestoneChecklistMap] = useState<Record<string, string>>({})
   const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null)
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
   const [expandedChecklists, setExpandedChecklists] = useState<string[]>([])
   const [expandedStages, setExpandedStages] = useState<string[]>([])
+  const [masterDataCustomFields, setMasterDataCustomFields] = useState<MasterDataCustomField[]>(loadMasterDataCustomFields)
   const [hasInitializedExpansion, setHasInitializedExpansion] = useState<boolean>(false)
   // Edit mode: respect isEditMode from state if provided, otherwise false by default when viewing existing template, true when creating new
   const [isEditMode, setIsEditMode] = useState<boolean>(
-    location.state?.isEditMode !== undefined 
-      ? location.state.isEditMode 
+    location.state?.isEditMode !== undefined
+      ? location.state.isEditMode
       : !location.state?.templateData
   )
+  // Track checklists with duration validation errors
+  const [checklistsWithDurationError, setChecklistsWithDurationError] = useState<Set<string>>(new Set())
+  const [viewScale, setViewScale] = useState<'day' | 'week' | 'month'>('day')
+  const templateGanttRef = useRef<HTMLDivElement | null>(null)
+  const templateGanttBaseDate = useMemo(() => dayjs().startOf('week'), [])
+
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY) {
+        setMasterDataCustomFields(loadMasterDataCustomFields())
+      }
+    }
+
+    window.addEventListener('storage', handleStorageChange)
+    return () => window.removeEventListener('storage', handleStorageChange)
+  }, [])
+
+  useLayoutEffect(() => {
+    if (activeTab !== 'timeline') return
+
+    const ganttContainer = templateGanttRef.current
+    if (!ganttContainer) return
+
+    let frameId = 0
+    let fallbackFrameId = 0
+    let timeoutId = 0
+
+    const getTimelineCellLabel = (index: number) => {
+      if (viewScale === 'week') {
+        return `Week ${index + 1}`
+      }
+
+      return String(index + 1).padStart(2, '0')
+    }
+
+    const syncTemplateGanttScaleLabels = () => {
+      const timelineCells = ganttContainer.querySelectorAll<HTMLElement>(
+        '.gantt-timeline-header .gantt-timeline-scale-day .gantt-timeline-cell'
+      )
+
+      if (timelineCells.length === 0) return false
+
+      timelineCells.forEach((cell, index) => {
+        const nextLabel = getTimelineCellLabel(index)
+        if (cell.textContent !== nextLabel) {
+          cell.textContent = nextLabel
+        }
+      })
+
+      return true
+    }
+
+    const scheduleScaleLabelSync = () => {
+      window.cancelAnimationFrame(frameId)
+      window.cancelAnimationFrame(fallbackFrameId)
+      window.clearTimeout(timeoutId)
+
+      frameId = window.requestAnimationFrame(() => {
+        const didSync = syncTemplateGanttScaleLabels()
+
+        if (!didSync) {
+          fallbackFrameId = window.requestAnimationFrame(syncTemplateGanttScaleLabels)
+        }
+      })
+
+      timeoutId = window.setTimeout(syncTemplateGanttScaleLabels, 50)
+    }
+
+    scheduleScaleLabelSync()
+
+    const observer = new MutationObserver(() => {
+      scheduleScaleLabelSync()
+    })
+
+    observer.observe(ganttContainer, {
+      childList: true,
+      subtree: true
+    })
+
+    return () => {
+      observer.disconnect()
+      window.cancelAnimationFrame(frameId)
+      window.cancelAnimationFrame(fallbackFrameId)
+      window.clearTimeout(timeoutId)
+    }
+  }, [activeTab, viewScale, stages])
+
+  const checklistReferenceOptions = useMemo<ChecklistReferenceOption[]>(
+    () =>
+      stages.flatMap(stage =>
+        stage.subStages.map(subStage => {
+          const title = subStage.title || 'Untitled checklist'
+          return {
+            id: subStage.id,
+            title,
+            stageLabel: stage.stageLabel,
+            label: `${stage.stageLabel} - ${title}`
+          }
+        })
+      ),
+    [stages]
+  )
+
+  const dateFieldReferenceOptions = useMemo<DateFieldReferenceOption[]>(
+    () => {
+      const optionsById = new Map<string, DateFieldReferenceOption>()
+
+      masterDataCustomFields.forEach(field => {
+        const fieldType = field.datatype || field.dataType
+        const fieldTitle = field.title?.trim()
+
+        if (fieldType !== 'date' || !fieldTitle) return
+
+        optionsById.set(field.id, {
+          id: field.id,
+          label: fieldTitle
+        })
+      })
+
+      return Array.from(optionsById.values())
+    },
+    [masterDataCustomFields]
+  )
+
+  const getKpiChecklistValue = useCallback(
+    (kpi: KPITargetItem, rowType: KpiDefinitionRowType) =>
+      rowType === 'start'
+        ? kpi.startChecklistId || kpi.linkedChecklistItemIds?.[0]
+        : kpi.endChecklistId || kpi.linkedChecklistItemIds?.[0],
+    []
+  )
+
+  const getKpiDateReferenceValue = useCallback(
+    (kpi: KPITargetItem, rowType: KpiDefinitionRowType): KpiDateReferenceType => {
+      const customDateFieldId = rowType === 'start'
+        ? kpi.startCustomDateFieldId
+        : kpi.endCustomDateFieldId
+
+      if (customDateFieldId) {
+        return getCustomDateReferenceValue(customDateFieldId)
+      }
+
+      if (rowType === 'start') {
+        return kpi.dateType === 'project-end-date' ? 'project-end-date' : 'signature-date'
+      }
+
+      return kpi.endDateType === 'signature-date' ? 'signature-date' : 'project-end-date'
+    },
+    []
+  )
+
+  const getKpiDateReferenceLabel = useCallback(
+    (dateType: KpiDateReferenceType) => {
+      const customDateFieldId = getCustomDateReferenceId(dateType)
+
+      if (customDateFieldId) {
+        return dateFieldReferenceOptions.find(option => option.id === customDateFieldId)?.label || 'Custom date field'
+      }
+
+      const option = KPI_DATE_REFERENCE_OPTIONS.find(option => option.value === dateType)
+      if (option) return option.label
+      if (dateType === 'project-end-date') return 'Project End Date'
+      
+      return 'Signature Date'
+    },
+    [dateFieldReferenceOptions]
+  )
+
+  const getKpiReferenceMode = useCallback(
+    (kpi: KPITargetItem, rowType: KpiDefinitionRowType): KpiReferenceMode => {
+      const checklistValue = getKpiChecklistValue(kpi, rowType)
+
+      if (rowType === 'start') {
+        if (kpi.dateType === 'checklist-start-date' || checklistValue) {
+          return 'checklist'
+        }
+        return 'date'
+      }
+
+      if (kpi.completionTargetType === 'checklist' || checklistValue) {
+        return 'checklist'
+      }
+      return 'date'
+    },
+    [getKpiChecklistValue]
+  )
+
+  const getKpiReferenceLabel = useCallback(
+    (kpi: KPITargetItem, rowType: KpiDefinitionRowType) => {
+      if (getKpiReferenceMode(kpi, rowType) === 'date') {
+        return getKpiDateReferenceLabel(getKpiDateReferenceValue(kpi, rowType))
+      }
+
+      const checklistValue = getKpiChecklistValue(kpi, rowType)
+      if (!checklistValue) return undefined
+
+      return checklistReferenceOptions.find(option => option.id === checklistValue)?.label
+    },
+    [
+      checklistReferenceOptions,
+      getKpiDateReferenceLabel,
+      getKpiDateReferenceValue,
+      getKpiChecklistValue,
+      getKpiReferenceMode
+    ]
+  )
+
+  const updateKpiReferenceMode = useCallback(
+    (kpiId: string, rowType: KpiDefinitionRowType, nextMode: KpiReferenceMode) => {
+      setKpiTargets(prev =>
+        prev.map(kpi => {
+          if (kpi.id !== kpiId) return kpi
+
+          if (nextMode === 'date') {
+            const nextDateReference = getKpiDateReferenceValue(kpi, rowType)
+            const customDateFieldId = getCustomDateReferenceId(nextDateReference)
+
+            if (rowType === 'start') {
+              return {
+                ...kpi,
+                dateType: customDateFieldId ? 'signature-date' : nextDateReference as 'signature-date' | 'project-end-date',
+                startCustomDateFieldId: customDateFieldId,
+                startDateSource: undefined,
+                startChecklistId: undefined,
+                linkedChecklistItemIds: undefined
+              }
+            }
+
+            return {
+              ...kpi,
+              completionTargetType: 'project',
+              endDateType: customDateFieldId ? 'project-end-date' : nextDateReference as 'signature-date' | 'project-end-date',
+              endCustomDateFieldId: customDateFieldId,
+              endChecklistId: undefined,
+              linkedChecklistItemIds: undefined
+            }
+          }
+
+          if (rowType === 'start') {
+            return {
+              ...kpi,
+              dateType: 'checklist-start-date',
+              startDateSource: 'actual',
+              startCustomDateFieldId: undefined,
+              linkedChecklistItemIds: undefined
+            }
+          }
+
+          return {
+            ...kpi,
+            completionTargetType: 'checklist',
+            endCustomDateFieldId: undefined,
+            linkedChecklistItemIds: undefined
+          }
+        })
+      )
+    },
+    [getKpiDateReferenceValue]
+  )
+
+  const updateKpiChecklistReference = useCallback(
+    (kpiId: string, rowType: KpiDefinitionRowType, checklistId?: string) => {
+      setKpiTargets(prev =>
+        prev.map(kpi => {
+          if (kpi.id !== kpiId) return kpi
+
+          if (rowType === 'start') {
+            return {
+              ...kpi,
+              dateType: 'checklist-start-date',
+              startDateSource: checklistId ? 'actual' : undefined,
+              startChecklistId: checklistId,
+              startCustomDateFieldId: undefined,
+              linkedChecklistItemIds: undefined
+            }
+          }
+
+          return {
+            ...kpi,
+            completionTargetType: 'checklist',
+            endChecklistId: checklistId,
+            endCustomDateFieldId: undefined,
+            linkedChecklistItemIds: undefined
+          }
+        })
+      )
+    },
+    []
+  )
+
+  const updateKpiDateReference = useCallback(
+    (kpiId: string, rowType: KpiDefinitionRowType, dateType: KpiDateReferenceType) => {
+      setKpiTargets(prev =>
+        prev.map(kpi => {
+          if (kpi.id !== kpiId) return kpi
+
+          const customDateFieldId = getCustomDateReferenceId(dateType)
+
+          if (rowType === 'start') {
+            return {
+              ...kpi,
+              dateType: customDateFieldId ? 'signature-date' : dateType as any,
+              startCustomDateFieldId: customDateFieldId,
+              startDateSource: undefined,
+              startChecklistId: undefined,
+              linkedChecklistItemIds: undefined
+            }
+          }
+
+          return {
+            ...kpi,
+            completionTargetType: 'project',
+            endDateType: customDateFieldId ? 'project-end-date' : dateType as any,
+            endCustomDateFieldId: customDateFieldId,
+            endChecklistId: undefined,
+            linkedChecklistItemIds: undefined
+          }
+        })
+      )
+    },
+    []
+  )
+
+  const getKpiReferenceDay = useCallback(
+    (
+      kpi: KPITargetItem,
+      rowType: KpiDefinitionRowType,
+      checklistEndDays: Map<string, number>,
+      projectTotalDays: number
+    ) => {
+      if (getKpiReferenceMode(kpi, rowType) === 'checklist') {
+        const checklistId = getKpiChecklistValue(kpi, rowType)
+        return checklistId ? checklistEndDays.get(checklistId) || 0 : 0
+      }
+
+      const dateReferenceValue = getKpiDateReferenceValue(kpi, rowType)
+      const customDateFieldId = getCustomDateReferenceId(dateReferenceValue)
+
+      if (customDateFieldId) {
+        return 0
+      }
+
+      const isEndDate = dateReferenceValue === 'project-end-date' || 
+                       dateReferenceValue === 'planned-project-end-date' || 
+                       dateReferenceValue === 'actual-project-end-date'
+      
+      return isEndDate ? projectTotalDays : 0
+    },
+    [getKpiChecklistValue, getKpiDateReferenceValue, getKpiReferenceMode]
+  )
+
 
   // Drag and drop sensors
   const sensors = useSensors(
@@ -338,14 +844,16 @@ const TemplateBuilderPage: React.FC = () => {
       setTemplateData(prev => ({
         ...prev,
         templateTitle: tempTitle,
-        stages
+        stages,
+        kpiTargets,
+        milestones
       }))
       // Silent auto-save - no message to avoid spam while typing
     }
 
     const timeoutId = setTimeout(autoSave, 2000)
     return () => clearTimeout(timeoutId)
-  }, [tempTitle, stages])
+  }, [tempTitle, stages, kpiTargets, milestones])
 
   // Set stage colors on collapse items
   useEffect(() => {
@@ -353,7 +861,7 @@ const TemplateBuilderPage: React.FC = () => {
     collapseItems.forEach((item, index) => {
       if (index < stages.length) {
         const stageColor = getStageColor(stages[index].stageKey)
-        ;(item as HTMLElement).style.setProperty('--stage-color', stageColor)
+          ; (item as HTMLElement).style.setProperty('--stage-color', stageColor)
       }
     })
   }, [stages])
@@ -361,10 +869,10 @@ const TemplateBuilderPage: React.FC = () => {
   // Expand all checklists and stages by default on initial load or when stages change
   useEffect(() => {
     // Get all subStage IDs from all stages
-    const allChecklistIds = stages.flatMap(stage => 
+    const allChecklistIds = stages.flatMap(stage =>
       stage.subStages.map(subStage => subStage.id)
     )
-    const allStageIds = stages.map(stage => stage.id)
+    const allStageIds = stages.filter(stage => !stage.notApplicable).map(stage => stage.id)
 
     // Only auto-expand once on initial load
     if (allChecklistIds.length > 0 && !hasInitializedExpansion) {
@@ -411,8 +919,10 @@ const TemplateBuilderPage: React.FC = () => {
       id: `substage_${Date.now()}`,
       title: '',
       assignees: [],
+      approvers: [],
       dateRange: null,
-      items: []
+      items: [],
+      startDateDays: 0
     }
 
     setStages(prev =>
@@ -437,61 +947,64 @@ const TemplateBuilderPage: React.FC = () => {
     message.success('Sub-stage deleted')
   }
 
+  const handleDuplicateSubStage = (stageId: string, subStage: SubStage) => {
+    const newSubStage: SubStage = {
+      ...subStage,
+      id: `substage_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      title: `${subStage.title} (Copy)`,
+      items: subStage.items.map(item => ({ ...item, id: `item_${Date.now()}_${Math.random().toString(36).substr(2, 9)}` }))
+    }
+    setStages(prev => prev.map(s => {
+      if (s.id === stageId) {
+        const index = s.subStages.findIndex(sub => sub.id === subStage.id)
+        const nextSubStages = [...s.subStages]
+        nextSubStages.splice(index + 1, 0, newSubStage)
+        return { ...s, subStages: nextSubStages }
+      }
+      return s
+    }))
+    message.success(`Checklist "${subStage.title}" duplicated successfully`)
+  }
+
+  const handleDuplicateChecklistItem = (stageId: string, subStageId: string, item: ChecklistItem) => {
+    const newItem: ChecklistItem = {
+      ...item,
+      id: `item_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      description: `${item.description} (Copy)`
+    }
+    setStages(prev => prev.map(s => {
+      if (s.id === stageId) {
+        return {
+          ...s,
+          subStages: s.subStages.map(sub => {
+            if (sub.id === subStageId) {
+              const index = sub.items.findIndex(i => i.id === item.id)
+              const nextItems = [...sub.items]
+              nextItems.splice(index + 1, 0, newItem)
+              return { ...sub, items: nextItems }
+            }
+            return sub
+          })
+        }
+      }
+      return s
+    }))
+    message.success('Task duplicated')
+  }
+
   const handleUpdateSubStage = (stageId: string, subStageId: string, updates: Partial<SubStage>) => {
     setStages(prev =>
       prev.map(stage =>
         stage.id === stageId
           ? {
-              ...stage,
-              subStages: stage.subStages.map(sub =>
-                sub.id === subStageId ? { ...sub, ...updates } : sub
-              )
-            }
+            ...stage,
+            subStages: stage.subStages.map(sub =>
+              sub.id === subStageId ? { ...sub, ...updates } : sub
+            )
+          }
           : stage
       )
     )
-  }
-
-  const handleUpdateStage = (stageId: string, updates: Partial<Stage>) => {
-    setStages(prev =>
-      prev.map(stage =>
-        stage.id === stageId ? { ...stage, ...updates } : stage
-      )
-    )
-  }
-
-  // Calculate project duration in days
-  const calculateProjectDuration = (): number | null => {
-    const validStages = stages.filter(stage => 
-      stage.dateRange && 
-      stage.dateRange[0] && 
-      stage.dateRange[1]
-    )
-    
-    if (validStages.length === 0) return null
-    
-    const startDates = validStages.map(stage => stage.dateRange![0]!)
-    const endDates = validStages.map(stage => stage.dateRange![1]!)
-    
-    // Find earliest start date
-    let earliestStart = startDates[0]
-    for (const date of startDates) {
-      if (date.isBefore(earliestStart)) {
-        earliestStart = date
-      }
-    }
-    
-    // Find latest end date
-    let latestEnd = endDates[0]
-    for (const date of endDates) {
-      if (date.isAfter(latestEnd)) {
-        latestEnd = date
-      }
-    }
-    
-    if (!earliestStart || !latestEnd) return null
-    
-    return latestEnd.diff(earliestStart, 'day') + 1 // +1 to include both start and end days
   }
 
   const handleAddChecklistItem = (stageId: string, subStageId: string) => {
@@ -506,13 +1019,13 @@ const TemplateBuilderPage: React.FC = () => {
       prev.map(stage =>
         stage.id === stageId
           ? {
-              ...stage,
-              subStages: stage.subStages.map(sub =>
-                sub.id === subStageId
-                  ? { ...sub, items: [...sub.items, newItem] }
-                  : sub
-              )
-            }
+            ...stage,
+            subStages: stage.subStages.map(sub =>
+              sub.id === subStageId
+                ? { ...sub, items: [...sub.items, newItem] }
+                : sub
+            )
+          }
           : stage
       )
     )
@@ -523,13 +1036,13 @@ const TemplateBuilderPage: React.FC = () => {
       prev.map(stage =>
         stage.id === stageId
           ? {
-              ...stage,
-              subStages: stage.subStages.map(sub =>
-                sub.id === subStageId
-                  ? { ...sub, items: sub.items.filter(item => item.id !== itemId) }
-                  : sub
-              )
-            }
+            ...stage,
+            subStages: stage.subStages.map(sub =>
+              sub.id === subStageId
+                ? { ...sub, items: sub.items.filter(item => item.id !== itemId) }
+                : sub
+            )
+          }
           : stage
       )
     )
@@ -545,46 +1058,141 @@ const TemplateBuilderPage: React.FC = () => {
       prev.map(stage =>
         stage.id === stageId
           ? {
-              ...stage,
-              subStages: stage.subStages.map(sub =>
-                sub.id === subStageId
-                  ? {
-                      ...sub,
-                      items: sub.items.map(item => {
-                        if (item.id === itemId) {
-                          // If dataType is being changed to multiple_choice, radio, checkbox, or dropdown, initialize options
-                          if ((updates.dataType === 'multiple_choice' || updates.dataType === 'radio' || updates.dataType === 'checkbox' || updates.dataType === 'dropdown') && !item.options) {
-                            return { ...item, ...updates, options: [''] }
-                          }
-                          // If dataType is being changed away from multiple_choice, radio, checkbox, or dropdown, remove options
-                          if (updates.dataType && 
-                              updates.dataType !== 'multiple_choice' && 
-                              updates.dataType !== 'radio' && 
-                              updates.dataType !== 'checkbox' &&
-                              updates.dataType !== 'dropdown' &&
-                              (item.dataType === 'multiple_choice' || item.dataType === 'radio' || item.dataType === 'checkbox' || item.dataType === 'dropdown')) {
-                            const { options, ...rest } = item
-                            return { ...rest, ...updates }
-                          }
-                          return { ...item, ...updates }
-                        }
-                        return item
-                      })
+            ...stage,
+            subStages: stage.subStages.map(sub =>
+              sub.id === subStageId
+                ? {
+                  ...sub,
+                  items: sub.items.map(item => {
+                    if (item.id === itemId) {
+                      // If dataType is being changed to multiple_choice, radio, checkbox, or dropdown, initialize options
+                      if ((updates.dataType === 'multiple_choice' || updates.dataType === 'radio' || updates.dataType === 'checkbox' || updates.dataType === 'dropdown') && !item.options) {
+                        return { ...item, ...updates, options: [''] }
+                      }
+                      // If dataType is being changed away from multiple_choice, radio, checkbox, or dropdown, remove options
+                      if (updates.dataType &&
+                        updates.dataType !== 'multiple_choice' &&
+                        updates.dataType !== 'radio' &&
+                        updates.dataType !== 'checkbox' &&
+                        updates.dataType !== 'dropdown' &&
+                        (item.dataType === 'multiple_choice' || item.dataType === 'radio' || item.dataType === 'checkbox' || item.dataType === 'dropdown')) {
+                        const { options, ...rest } = item
+                        return { ...rest, ...updates }
+                      }
+                      // If dataType is being changed to email, keep email fields; when changing away from email, clear email-specific fields
+                      if (updates.dataType && updates.dataType !== 'email' && item.dataType === 'email') {
+                        const { emailChoice, emailScheduleType, ...rest } = item
+                        return { ...rest, ...updates }
+                      }
+                      return { ...item, ...updates }
                     }
-                  : sub
-              )
-            }
+                    return item
+                  })
+                }
+                : sub
+            )
+          }
           : stage
       )
     )
   }
 
+  const handleDuplicateFullTemplate = () => {
+    message.success(`Template "${templateData.templateTitle}" duplicated successfully`)
+  }
+
   const handleSaveTemplate = () => {
+    // Validation 1: Check if at least one milestone or KPI is linked to the template
+    const hasLinkedMilestones = stages.some(stage =>
+      stage.subStages.some(sub => sub.linkedMilestoneId)
+    )
+    const hasLinkedKPIs = kpiTargets.length > 0
+
+    if (!hasLinkedMilestones && !hasLinkedKPIs) {
+      message.error('No Milestone/KPI is linked to the template')
+      return
+    }
+
+    // Validation 2: Check if all milestones are linked with checklists
+    const unlinkedMilestones = milestones.filter(milestone => {
+      // Check if any checklist is linked to this milestone
+      const hasLinkedChecklist = stages.some(stage =>
+        stage.subStages.some(sub => sub.linkedMilestoneId === milestone.id)
+      )
+      return !hasLinkedChecklist
+    })
+
+    if (unlinkedMilestones.length > 0) {
+      // Error is displayed as a warning banner in the KPI/Milestone section
+      return
+    }
+
+    // Validation 3: Check if checklists with dependencies have duration set
+    const checklistsWithoutDuration: Array<{ stageId: string; subStageId: string; subStageTitle: string }> = []
+
+    stages.forEach(stage => {
+      stage.subStages.forEach(subStage => {
+        // Check if this checklist has dependencies but no duration
+        if (subStage.dependencies && subStage.dependencies.length > 0 && !subStage.duration) {
+          checklistsWithoutDuration.push({
+            stageId: stage.id,
+            subStageId: subStage.id,
+            subStageTitle: subStage.title || 'Untitled checklist'
+          })
+        }
+      })
+    })
+
+    if (checklistsWithoutDuration.length > 0) {
+      // Set error state for highlighting
+      const errorIds = new Set(checklistsWithoutDuration.map(c => c.subStageId))
+      setChecklistsWithDurationError(errorIds)
+
+      // Show error message
+      message.error('Duration is not set for the configured checklist.')
+
+      // Navigate to the first checklist with error
+      const firstError = checklistsWithoutDuration[0]
+
+      // Switch to template tab
+      // setActiveTab('template') // Assuming setActiveTab exists
+
+      // Expand the stage containing the error
+      setExpandedStages(prev => {
+        if (!prev.includes(firstError.stageId)) {
+          return [...prev, firstError.stageId]
+        }
+        return prev
+      })
+
+      // Expand the checklist with error
+      setExpandedChecklists(prev => {
+        if (!prev.includes(firstError.subStageId)) {
+          return [...prev, firstError.subStageId]
+        }
+        return prev
+      })
+
+      // Scroll to the checklist after a short delay to allow expansion
+      setTimeout(() => {
+        const element = document.getElementById(`checklist-${firstError.subStageId}`)
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }
+      }, 300)
+
+      return
+    }
+
+    // Clear any previous duration errors
+    setChecklistsWithDurationError(new Set())
+
     // Keep TemplateData in state using Dayjs-based stages
     const finalTemplateData: TemplateData = {
       ...templateData,
       templateTitle: tempTitle,
       stages,
+      kpiTargets,
       milestones
     }
 
@@ -604,7 +1212,7 @@ const TemplateBuilderPage: React.FC = () => {
         }))
       }))
     }
-    
+
     console.log('Saving template:', serializedPayload)
     message.success('Template saved successfully')
 
@@ -615,14 +1223,17 @@ const TemplateBuilderPage: React.FC = () => {
 
   const getDataTypeOptions = () => [
     { value: 'text', label: 'Text' },
-    { value: 'multiple_choice', label: 'Multiple Choice' },
-    { value: 'image', label: 'Image' },
     { value: 'number', label: 'Number' },
     { value: 'date', label: 'Date' },
-    { value: 'checkbox', label: 'Checkbox' },
+    { value: 'textarea', label: 'Long Text' },
+    { value: 'image', label: 'Image' },
+    { value: 'multiple_choice', label: 'Multiple Choice' },
     { value: 'radio', label: 'Radio' },
+    { value: 'checkbox', label: 'Checkbox' },
     { value: 'dropdown', label: 'Dropdown' },
-    { value: 'textarea', label: 'Long Text' }
+    { value: 'none', label: 'None' },
+    { value: 'three_phase_voltage', label: '3 Phase Voltage' },
+    { value: 'email', label: 'Email' }
   ]
 
   const getDataTypeLabel = (dataType: string): string => {
@@ -634,10 +1245,13 @@ const TemplateBuilderPage: React.FC = () => {
     const colorMap: Record<string, string> = {
       'text': 'blue',
       'textarea': 'cyan',
+      'email': 'cyan',
       'multiple_choice': 'purple',
       'radio': 'purple',
       'checkbox': 'purple',
       'dropdown': 'purple',
+      'none': 'default',
+      'three_phase_voltage': 'geekblue',
       'image': 'green',
       'number': 'orange',
       'date': 'magenta'
@@ -654,95 +1268,37 @@ const TemplateBuilderPage: React.FC = () => {
     return colors[type as keyof typeof colors] || 'default'
   }
 
-  // Sortable Task Item Component
-  const SortableTaskItem = React.memo(function SortableTaskItem({
-    stageId,
-    subStageId,
-    item,
-    editMode,
-    renderChecklistItem
-  }: {
-    stageId: string
-    subStageId: string
-    item: ChecklistItem
-    editMode: boolean
-    renderChecklistItem: (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => React.ReactNode
-  }) {
-    const {
-      attributes,
-      listeners,
-      setNodeRef,
-      transform,
-      transition,
-      isDragging
-    } = useSortable({
-      id: `${stageId}-checklist-${subStageId}-item-${item.id}`,
-    })
-
-    const style = {
-      transform: CSS.Transform.toString(transform),
-      transition,
-      opacity: isDragging ? 0.5 : 1,
-    }
-
-    return (
-      <div ref={setNodeRef} style={style} {...attributes}>
-        <div className="checklist-task-item" style={{ position: 'relative' }}>
-          {editMode && (
-            <div
-              {...listeners}
-              style={{
-                cursor: 'grab',
-                position: 'absolute',
-                left: '4px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                padding: '4px',
-                color: '#999',
-                zIndex: 1
-              }}
-            >
-              <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
-            </div>
-          )}
-          <div style={{ marginLeft: editMode ? '24px' : '0' }}>
-            {renderChecklistItem(stageId, subStageId, item, editMode)}
-          </div>
-        </div>
-      </div>
-    )
-  })
 
   // Option Input Component with local state
-  const OptionInput = React.memo(({ 
-    value, 
-    optionIndex, 
-    placeholder, 
-    onSave 
-  }: { 
+  const OptionInput = React.memo(({
+    value,
+    optionIndex,
+    placeholder,
+    onSave
+  }: {
     value: string
     optionIndex: number
     placeholder: string
     onSave: (newValue: string) => void
   }) => {
     const [localValue, setLocalValue] = useState(value)
-    
+
     useEffect(() => {
       setLocalValue(value)
     }, [value])
-    
+
     const handleBlur = () => {
       if (localValue !== value) {
         onSave(localValue)
       }
     }
-    
+
     const handlePressEnter = () => {
       if (localValue !== value) {
         onSave(localValue)
       }
     }
-    
+
     return (
       <Input
         value={localValue}
@@ -758,99 +1314,58 @@ const TemplateBuilderPage: React.FC = () => {
   })
 
   // Number Input Component with local state for auto-save on blur/enter
-  const NumberInput = React.memo(({ 
-    value, 
-    placeholder, 
-    onSave,
-    style
-  }: { 
-    value: number | undefined
-    placeholder: string
-    onSave: (newValue: number | null) => void
-    style?: React.CSSProperties
-  }) => {
-    const [localValue, setLocalValue] = useState<number | null>(value ?? null)
-    
-    useEffect(() => {
-      setLocalValue(value ?? null)
-    }, [value])
-    
-    const handleBlur = () => {
-      if (localValue !== value) {
-        onSave(localValue)
-      }
-    }
-    
-    const handlePressEnter = () => {
-      if (localValue !== value) {
-        onSave(localValue)
-      }
-    }
-    
-    return (
-      <InputNumber
-        value={localValue ?? undefined}
-        onChange={(val) => setLocalValue(typeof val === 'number' ? val : null)}
-        onBlur={handleBlur}
-        onPressEnter={handlePressEnter}
-        placeholder={placeholder}
-        size="small"
-        style={style}
-        onClick={(e) => e.stopPropagation()}
-      />
-    )
-  })
 
   const renderChecklistItem = (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => {
     return (
       <div
         key={item.id}
+        style={{ marginBottom: 16 }}
       >
         <Row gutter={[6, 6]} align="middle">
           <Col flex="1">
-          {editMode ? (
-          <Input
-            placeholder="Enter task description"
-            defaultValue={item.description || ''}
-            onBlur={(e) => {
-              const newValue = e.target.value
-              if (newValue !== item.description) {
-                handleUpdateChecklistItem(stageId, subStageId, item.id, { description: newValue })
-              }
-            }}
-            onPressEnter={(e) => {
-              const newValue = e.currentTarget.value
-              if (newValue !== item.description) {
-                handleUpdateChecklistItem(stageId, subStageId, item.id, { description: newValue })
-              }
-            }}
-            style={{ fontSize: '13px', fontWeight: 500 }}
-            bordered={false}
-          />
-          ) : (
-            <div style={{ fontSize: '13px', fontWeight: 500, padding: '4px 0' }}>
-              {item.description || 'No description'}
-            </div>
-          )}
+            {editMode ? (
+              <Input
+                placeholder="Enter task description"
+                defaultValue={item.description || ''}
+                onBlur={(e) => {
+                  const newValue = e.target.value
+                  if (newValue !== item.description) {
+                    handleUpdateChecklistItem(stageId, subStageId, item.id, { description: newValue })
+                  }
+                }}
+                onPressEnter={(e) => {
+                  const newValue = e.currentTarget.value
+                  if (newValue !== item.description) {
+                    handleUpdateChecklistItem(stageId, subStageId, item.id, { description: newValue })
+                  }
+                }}
+                style={{ fontSize: '13px', fontWeight: 500 }}
+                bordered={false}
+              />
+            ) : (
+              <div style={{ fontSize: '13px', fontWeight: 500, padding: '4px 0' }}>
+                {item.description || 'No description'}
+              </div>
+            )}
           </Col>
-          
+
           <Col style={{ width: '160px' }}>
             {editMode ? (
-            <Select
-              placeholder="Data Type"
-              style={{ width: '100%' }}
-              value={item.dataType}
-              onChange={(value) => handleUpdateChecklistItem(stageId, subStageId, item.id, { dataType: value })}
-              size="small"
-            >
-              {getDataTypeOptions().map(opt => (
-                <Select.Option key={opt.value} value={opt.value}>{opt.label}</Select.Option>
-              ))}
-            </Select>
+              <Select
+                placeholder="Data Type"
+                style={{ width: '100%' }}
+                value={item.dataType}
+                onChange={(value) => handleUpdateChecklistItem(stageId, subStageId, item.id, { dataType: value })}
+                size="small"
+              >
+                {getDataTypeOptions().map(opt => (
+                  <Select.Option key={opt.value} value={opt.value}>{opt.label}</Select.Option>
+                ))}
+              </Select>
             ) : (
-              <Tag 
-                color={getDataTypeColor(item.dataType)} 
-                style={{ 
+              <Tag
+                color={getDataTypeColor(item.dataType)}
+                style={{
                   fontSize: '11px',
                   fontWeight: 500,
                   padding: '2px 8px',
@@ -863,69 +1378,84 @@ const TemplateBuilderPage: React.FC = () => {
               </Tag>
             )}
           </Col>
-          
+
           {editMode && (
-          <Col>
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faTrash} />}
-              onClick={() => handleDeleteChecklistItem(stageId, subStageId, item.id)}
-              size="small"
-              style={{ 
-                color: '#E23151',
-                border: 'none',
-                boxShadow: 'none'
-              }}
-            />
-          </Col>
+            <Col>
+              <Space size="small">
+                <Tooltip title="Duplicate">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faCopy} />}
+                    onClick={() => handleDuplicateChecklistItem(stageId, subStageId, item)}
+                    size="small"
+                    style={{
+                      color: '#1890ff',
+                      border: 'none',
+                      boxShadow: 'none'
+                    }}
+                  />
+                </Tooltip>
+                <Button
+                  type="text"
+                  icon={<FontAwesomeIcon icon={faTrash} />}
+                  onClick={() => handleDeleteChecklistItem(stageId, subStageId, item.id)}
+                  size="small"
+                  style={{
+                    color: '#E23151',
+                    border: 'none',
+                    boxShadow: 'none'
+                  }}
+                />
+              </Space>
+            </Col>
           )}
         </Row>
-        
+
         {/* Show options input fields for multiple_choice data type */}
         {item.dataType === 'multiple_choice' && (
           <div className="task-options-container">
             {editMode ? (
-            <Space direction="vertical" style={{ width: '100%' }} size={4}>
-              {(item.options || ['']).map((option, optionIndex) => (
-                <div key={optionIndex} className="task-option-item">
-                  <input type="radio" disabled className="task-option-indicator" />
-                  <Input
-                    value={option}
-                    onChange={(e) => {
-                      const newOptions = [...(item.options || [''])]
-                      newOptions[optionIndex] = e.target.value
-                      handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                    }}
-                    placeholder="Option text"
-                    size="small"
-                    bordered={false}
-                    style={{ flex: 1, fontSize: '12px' }}
-                  />
-                  {(item.options || []).length > 1 && (
-                    <Button
-                      type="text"
-                      danger
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() => {
-                        const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
-                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+              <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                {(item.options || ['']).map((option, optionIndex) => (
+                  <div key={optionIndex} className="task-option-item">
+                    <input type="radio" disabled className="task-option-indicator" />
+                    <Input
+                      value={option}
+                      onChange={(e) => {
+                        const newOptions = [...(item.options || [''])]
+                        newOptions[optionIndex] = e.target.value
+                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
                       }}
+                      placeholder="Option text"
+                      size="small"
+                      bordered={false}
+                      style={{ flex: 1, fontSize: '12px' }}
                     />
-                  )}
-                </div>
-              ))}
-              <Button
-                type="text"
-                onClick={() => {
-                  const newOptions = [...(item.options || ['']), '']
-                  handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                }}
-                className="add-option-button"
-              >
-                + Add Option
-              </Button>
-            </Space>
+                    {(item.options || []).length > 1 && (
+                      <Button
+                        type="text"
+                        danger
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faTrash} />}
+                        onClick={() => {
+                          const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
+                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                        }}
+                      />
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="text"
+                  onClick={() => {
+                    const newOptions = [...(item.options || ['']), '']
+                    handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                  }}
+                  className="add-option-button"
+                >
+                  + Add Option
+                </Button>
+              </Space>
             ) : (
               <div style={{ padding: '4px 0' }}>
                 {(item.options || []).map((option, idx) => (
@@ -937,97 +1467,252 @@ const TemplateBuilderPage: React.FC = () => {
             )}
           </div>
         )}
-        
+
         {/* Preview-only inputs for text and textarea data types */}
-        {(item.dataType === 'text' || item.dataType === 'textarea') && (
+        {item.dataType === 'textarea' && (
           <div className="task-options-container">
-            {item.dataType === 'textarea' ? (
-              <Input.TextArea
-                placeholder="User will type a longer answer here"
-                rows={3}
-                style={{ fontSize: '12px', minHeight: '60px' }}
-                bordered={false}
-                disabled
-              />
-            ) : (
-              <Input
-                placeholder="User will type an answer here"
-                style={{ fontSize: '12px' }}
-                bordered={false}
-                disabled
-              />
-            )}
-          </div>
-        )}
-        
-        {/* Preview-only input for number data type */}
-        {item.dataType === 'number' && (
-          <div className="task-options-container">
-            <Input
-              type="number"
-              placeholder="User will enter a number"
-              style={{ fontSize: '12px' }}
+            <Input.TextArea
+              placeholder="User will type a longer answer here"
+              rows={3}
+              style={{ fontSize: '12px', minHeight: '60px' }}
               bordered={false}
               disabled
             />
           </div>
         )}
-        
-        {/* Preview-only date picker for date data type */}
-        {item.dataType === 'date' && (
+
+        {(item.dataType === 'text' || item.dataType === 'number' || item.dataType === 'date') && (
           <div className="task-options-container">
-            <DatePicker
-              placeholder="User will select a date"
-              style={{ width: '100%', fontSize: '12px' }}
-              size="small"
-              disabled
-            />
+            {editMode ? (
+              <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                {(item.options || ['']).map((option, optionIndex) => (
+                  <div key={optionIndex} className="task-option-item" style={{ display: 'flex', gap: '8px' }}>
+                    <div style={{ flex: 3 }}>
+                      {item.dataType === 'text' && (
+                        <Input placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
+                      )}
+                      {item.dataType === 'number' && (
+                        <Input type="number" placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
+                      )}
+                      {item.dataType === 'date' && (
+                        <DatePicker placeholder="Response" size="small" disabled style={{ width: '100%', fontSize: '11px' }} />
+                      )}
+                    </div>
+                    {(item.options || []).length > 1 && (
+                      <Input
+                        value={option}
+                        onChange={(e) => {
+                          const newOptions = [...(item.options || [''])]
+                          newOptions[optionIndex] = e.target.value
+                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                        }}
+                        placeholder={`Remarks ${optionIndex + 1}`}
+                        size="small"
+                        bordered={false}
+                        style={{ flex: 1, fontSize: '12px', fontWeight: 500, textAlign: 'left' }}
+                      />
+                    )}
+                    {(item.options || []).length > 1 && (
+                      <Button
+                        type="text"
+                        danger
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faTrash} />}
+                        onClick={() => {
+                          const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
+                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                        }}
+                      />
+                    )}
+                  </div>
+                ))}
+                {(item.options || []).length < 4 && (
+                  <div style={{ marginTop: 4 }}>
+                    <Button
+                      type="text"
+                      block
+                      onClick={() => {
+                        const newOptions = [...(item.options || ['']), '']
+                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                      }}
+                      className="add-task-button"
+                    >
+                      + Add Another
+                    </Button>
+                  </div>
+                )}
+              </Space>
+            ) : (
+              <div style={{ padding: '4px 0' }}>
+                {(item.options || ['']).map((option, idx) => (
+                  <div key={idx} style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    marginBottom: idx < (item.options || ['']).length - 1 ? '12px' : 0
+                  }}>
+                    <div style={{ flex: 3 }}>
+                      {item.dataType === 'text' && (
+                        <Input placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
+                      )}
+                      {item.dataType === 'number' && (
+                        <Input type="number" placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
+                      )}
+                      {item.dataType === 'date' && (
+                        <DatePicker placeholder="Response" size="small" disabled style={{ width: '100%', fontSize: '11px' }} />
+                      )}
+                    </div>
+                    {(item.options || []).length > 1 && (
+                      <div style={{ flex: 1, fontSize: '12px', fontWeight: 500, color: '#666', textAlign: 'left' }}>
+                        {option || `Remarks ${idx + 1}`}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
-        
+
+        {item.dataType === 'three_phase_voltage' && (
+          <div className="task-options-container">
+            <div className="three-phase-voltage-row">
+              {THREE_PHASE_VOLTAGE_FIELDS.map((fieldLabel) => (
+                <div key={fieldLabel} className="three-phase-voltage-field">
+                  <span className="three-phase-voltage-label">{fieldLabel}</span>
+                  <div className="three-phase-voltage-value">
+                    <Input
+                      type="number"
+                      placeholder="Enter value"
+                      size="small"
+                      disabled
+                      style={{ fontSize: '11px' }}
+                    />
+                    <Select
+                      value="V"
+                      size="small"
+                      disabled
+                      style={{ width: 56 }}
+                      className="three-phase-voltage-unit"
+                      options={[{ value: 'V', label: 'V' }]}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Email data type: choose email + schedule (project end, checklist end, stage end, custom date/time) */}
+        {item.dataType === 'email' && (
+          <div className="task-options-container task-options-container-email">
+            {editMode ? (
+              <Row gutter={12} align="middle">
+                <Col flex="1 1 0" style={{ minWidth: 0 }}>
+                  <Select
+                    placeholder="Choose email"
+                    allowClear
+                    variant="filled"
+                    className="task-options-container-select"
+                    style={{ width: '100%', fontSize: '12px' }}
+                    size="small"
+                    value={item.emailChoice || undefined}
+                    onChange={(value) => handleUpdateChecklistItem(stageId, subStageId, item.id, { emailChoice: value ?? undefined })}
+                    options={[
+                      { value: 'notification', label: 'Notification' },
+                      { value: 'reminder', label: 'Reminder' },
+                      { value: 'follow-up', label: 'Follow-up' }
+                    ]}
+                  />
+                </Col>
+                <Col flex="1 1 0" style={{ minWidth: 0 }}>
+                  <Select
+                    placeholder="Schedule"
+                    variant="filled"
+                    className="task-options-container-select"
+                    style={{ width: '100%', fontSize: '12px' }}
+                    size="small"
+                    value={item.emailScheduleType ?? undefined}
+                    onChange={(value) => handleUpdateChecklistItem(stageId, subStageId, item.id, { emailScheduleType: value ?? undefined })}
+                    options={[
+                      { value: 'project-end', label: 'Project end' },
+                      { value: 'checklist-end', label: 'Checklist end' },
+                      { value: 'stage-end', label: 'Stage end' },
+                      { value: 'custom-date-time', label: 'Custom date and time' }
+                    ]}
+                  />
+                </Col>
+              </Row>
+            ) : (
+              <>
+                <Input
+                  type="email"
+                  placeholder="User will enter an email"
+                  variant="filled"
+                  className="task-options-container-input"
+                  style={{ fontSize: '12px' }}
+                  disabled
+                />
+                {(item.emailChoice || item.emailScheduleType) && (
+                  <div style={{ fontSize: '11px', color: 'rgba(0,0,0,0.45)', marginTop: 6 }}>
+                    {item.emailChoice && <span>Email: {item.emailChoice}</span>}
+                    {item.emailChoice && item.emailScheduleType && ' · '}
+                    {item.emailScheduleType && (
+                      <span>
+                        Schedule: {item.emailScheduleType === 'project-end' ? 'Project end' : item.emailScheduleType === 'checklist-end' ? 'Checklist end' : item.emailScheduleType === 'stage-end' ? 'Stage end' : 'Custom date and time'}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+
         {/* Show checkbox options for checkbox data type */}
         {item.dataType === 'checkbox' && (
           <div className="task-options-container">
             {editMode ? (
-            <Space direction="vertical" style={{ width: '100%' }} size={4}>
-              {(item.options || ['']).map((option, optionIndex) => (
-                <div key={optionIndex} className="task-option-item">
-                  <input type="checkbox" disabled className="task-option-indicator" />
-                  <OptionInput
-                    value={option}
-                    optionIndex={optionIndex}
-                    placeholder="Checkbox option text"
-                    onSave={(newValue) => {
-                      const newOptions = [...(item.options || [''])]
-                      newOptions[optionIndex] = newValue
-                      handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                    }}
-                  />
-                  {(item.options || []).length > 1 && (
-                    <Button
-                      type="text"
-                      danger
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() => {
-                        const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
-                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+              <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                {(item.options || ['']).map((option, optionIndex) => (
+                  <div key={optionIndex} className="task-option-item">
+                    <input type="checkbox" disabled className="task-option-indicator" />
+                    <OptionInput
+                      value={option}
+                      optionIndex={optionIndex}
+                      placeholder="Checkbox option text"
+                      onSave={(newValue) => {
+                        const newOptions = [...(item.options || [''])]
+                        newOptions[optionIndex] = newValue
+                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
                       }}
                     />
-                  )}
-                </div>
-              ))}
-              <Button
-                type="text"
-                onClick={() => {
-                  const newOptions = [...(item.options || ['']), '']
-                  handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                }}
-                className="add-option-button"
-              >
-                + Add Item
-              </Button>
-            </Space>
+                    {(item.options || []).length > 1 && (
+                      <Button
+                        type="text"
+                        danger
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faTrash} />}
+                        onClick={() => {
+                          const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
+                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                        }}
+                      />
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="text"
+                  onClick={() => {
+                    const newOptions = [...(item.options || ['']), '']
+                    handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                  }}
+                  className="add-option-button"
+                >
+                  + Add Item
+                </Button>
+              </Space>
             ) : (
               <div style={{ padding: '4px 0' }}>
                 {(item.options || []).map((option, idx) => (
@@ -1039,50 +1724,50 @@ const TemplateBuilderPage: React.FC = () => {
             )}
           </div>
         )}
-        
+
         {/* Show radio options for radio data type */}
         {item.dataType === 'radio' && (
           <div className="task-options-container">
             {editMode ? (
-            <Space direction="vertical" style={{ width: '100%' }} size={4}>
-              {(item.options || ['']).map((option, optionIndex) => (
-                <div key={optionIndex} className="task-option-item">
-                  <input type="radio" disabled className="task-option-indicator" />
-                  <OptionInput
-                    value={option}
-                    optionIndex={optionIndex}
-                    placeholder="Option text"
-                    onSave={(newValue) => {
-                      const newOptions = [...(item.options || [''])]
-                      newOptions[optionIndex] = newValue
-                      handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                    }}
-                  />
-                  {(item.options || []).length > 1 && (
-                    <Button
-                      type="text"
-                      danger
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() => {
-                        const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
-                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+              <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                {(item.options || ['']).map((option, optionIndex) => (
+                  <div key={optionIndex} className="task-option-item">
+                    <input type="radio" disabled className="task-option-indicator" />
+                    <OptionInput
+                      value={option}
+                      optionIndex={optionIndex}
+                      placeholder="Option text"
+                      onSave={(newValue) => {
+                        const newOptions = [...(item.options || [''])]
+                        newOptions[optionIndex] = newValue
+                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
                       }}
                     />
-                  )}
-                </div>
-              ))}
-              <Button
-                type="text"
-                onClick={() => {
-                  const newOptions = [...(item.options || ['']), '']
-                  handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                }}
-                className="add-option-button"
-              >
-                + Add Option
-              </Button>
-            </Space>
+                    {(item.options || []).length > 1 && (
+                      <Button
+                        type="text"
+                        danger
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faTrash} />}
+                        onClick={() => {
+                          const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
+                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                        }}
+                      />
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="text"
+                  onClick={() => {
+                    const newOptions = [...(item.options || ['']), '']
+                    handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                  }}
+                  className="add-option-button"
+                >
+                  + Add Option
+                </Button>
+              </Space>
             ) : (
               <div style={{ padding: '4px 0' }}>
                 {(item.options || []).map((option, idx) => (
@@ -1094,49 +1779,49 @@ const TemplateBuilderPage: React.FC = () => {
             )}
           </div>
         )}
-        
+
         {/* Show dropdown options for dropdown data type */}
         {item.dataType === 'dropdown' && (
           <div className="task-options-container">
             {editMode ? (
-            <Space direction="vertical" style={{ width: '100%' }} size={4}>
-              {(item.options || ['']).map((option, optionIndex) => (
-                <div key={optionIndex} className="task-option-item">
-                  <OptionInput
-                    value={option}
-                    optionIndex={optionIndex}
-                    placeholder="Option text"
-                    onSave={(newValue) => {
-                      const newOptions = [...(item.options || [''])]
-                      newOptions[optionIndex] = newValue
-                      handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                    }}
-                  />
-                  {(item.options || []).length > 1 && (
-                    <Button
-                      type="text"
-                      danger
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() => {
-                        const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
-                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+              <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                {(item.options || ['']).map((option, optionIndex) => (
+                  <div key={optionIndex} className="task-option-item">
+                    <OptionInput
+                      value={option}
+                      optionIndex={optionIndex}
+                      placeholder="Option text"
+                      onSave={(newValue) => {
+                        const newOptions = [...(item.options || [''])]
+                        newOptions[optionIndex] = newValue
+                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
                       }}
                     />
-                  )}
-                </div>
-              ))}
-              <Button
-                type="text"
-                onClick={() => {
-                  const newOptions = [...(item.options || ['']), '']
-                  handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                }}
-                className="add-option-button"
-              >
-                + Add Option
-              </Button>
-            </Space>
+                    {(item.options || []).length > 1 && (
+                      <Button
+                        type="text"
+                        danger
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faTrash} />}
+                        onClick={() => {
+                          const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
+                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                        }}
+                      />
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="text"
+                  onClick={() => {
+                    const newOptions = [...(item.options || ['']), '']
+                    handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                  }}
+                  className="add-option-button"
+                >
+                  + Add Option
+                </Button>
+              </Space>
             ) : (
               <div style={{ padding: '4px 0' }}>
                 <Select
@@ -1155,7 +1840,7 @@ const TemplateBuilderPage: React.FC = () => {
             )}
           </div>
         )}
-        
+
         {/* Preview-only image upload button for image data type */}
         {item.dataType === 'image' && (
           <div className="task-options-container">
@@ -1167,42 +1852,6 @@ const TemplateBuilderPage: React.FC = () => {
       </div>
     )
   }
-
-  // KPI Target state
-  const [isKpiTargetModalOpen, setIsKpiTargetModalOpen] = useState(false)
-  const [isKpiTargetEndDateModalOpen, setIsKpiTargetEndDateModalOpen] = useState(false)
-  const [isKpiTargetStartRuleModalOpen, setIsKpiTargetStartRuleModalOpen] = useState(false)
-  const [isKpiTargetStartReferenceModalOpen, setIsKpiTargetStartReferenceModalOpen] = useState(false)
-  const [isKpiTargetCompletionTargetModalOpen, setIsKpiTargetCompletionTargetModalOpen] = useState(false)
-  const [isKpiTargetNameModalOpen, setIsKpiTargetNameModalOpen] = useState(false)
-  const [isChecklistKpiTargetModalOpen, setIsChecklistKpiTargetModalOpen] = useState(false)
-  const [editingChecklistForKpiTarget, setEditingChecklistForKpiTarget] = useState<{ stageId: string; subStageId: string } | null>(null)
-  const [selectedChecklistKpiTargetId, setSelectedChecklistKpiTargetId] = useState<string | null>(null)
-  const [editingKpiTarget, setEditingKpiTarget] = useState<KPITargetItem | null>(null)
-  const [kpiTargetNameInput, setKpiTargetNameInput] = useState('')
-  const [kpiTargetDateType, setKpiTargetDateType] = useState<'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'>('signature-date')
-  const [kpiTargetStartDateSource, setKpiTargetStartDateSource] = useState<'actual' | 'planned'>('actual')
-  const [kpiTargetReferenceDateType, setKpiTargetReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'milestone-start-date' | 'milestone-end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date'>('signature')
-  const [kpiTargetReferenceDateSource, setKpiTargetReferenceDateSource] = useState<'actual' | 'planned' | null>(null)
-  const [kpiTargetReferenceChecklistId, setKpiTargetReferenceChecklistId] = useState<string | null>(null)
-  const [kpiTargetReferenceStageKey, setKpiTargetReferenceStageKey] = useState<ProjectStage | null>(null)
-  const [kpiTargetReferenceMilestoneId, setKpiTargetReferenceMilestoneId] = useState<string | null>(null)
-  const [kpiTargetOffsetDirection, setKpiTargetOffsetDirection] = useState<'after' | 'before' | null>('after')
-  const [kpiTargetOffsetDays, setKpiTargetOffsetDays] = useState<number | null>(150)
-  const [kpiTargetEndRuleDirection, setKpiTargetEndRuleDirection] = useState<'after' | 'before' | null>('after')
-  const [kpiTargetEndRuleDays, setKpiTargetEndRuleDays] = useState<number | null>(150)
-  const [kpiTargetEndRuleUnit, setKpiTargetEndRuleUnit] = useState<'days' | 'weeks' | 'months'>('days')
-  const [kpiTargetEndDateMode, setKpiTargetEndDateMode] = useState<'duration' | 'date-reference'>('duration')
-  const [kpiTargetEndReferenceDateType, setKpiTargetEndReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'milestone-start-date' | 'milestone-end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date'>('start-date')
-  const [kpiTargetEndReferenceDateSource, setKpiTargetEndReferenceDateSource] = useState<'actual' | 'planned' | null>('actual')
-  const [kpiTargetEndReferenceChecklistId, setKpiTargetEndReferenceChecklistId] = useState<string | null>(null)
-  const [kpiTargetEndReferenceStageKey, setKpiTargetEndReferenceStageKey] = useState<ProjectStage | null>(null)
-  const [kpiTargetEndReferenceMilestoneId, setKpiTargetEndReferenceMilestoneId] = useState<string | null>(null)
-  const [kpiTargetEndMode, setKpiTargetEndMode] = useState<'duration' | 'completion'>('duration')
-  const [kpiTargetLinkedStageKeys, setKpiTargetLinkedStageKeys] = useState<ProjectStage[]>([])
-  const [kpiTargetLinkedChecklistIds, setKpiTargetLinkedChecklistIds] = useState<string[]>([])
-  const [kpiTargetCompletionTargetType, setKpiTargetCompletionTargetType] = useState<'checklist' | 'stage' | 'project'>('stage')
-  const [kpiTargetCompletionTrigger, setKpiTargetCompletionTrigger] = useState<'start-date' | 'end-date'>('end-date')
 
   // Milestone state
   const [isMilestoneModalOpen, setIsMilestoneModalOpen] = useState(false)
@@ -1234,94 +1883,11 @@ const TemplateBuilderPage: React.FC = () => {
   const [milestoneEndReferenceChecklistId, setMilestoneEndReferenceChecklistId] = useState<string | null>(null)
   const [milestoneEndReferenceStageKey, setMilestoneEndReferenceStageKey] = useState<ProjectStage | null>(null)
   const [milestoneEndReferenceMilestoneId, setMilestoneEndReferenceMilestoneId] = useState<string | null>(null)
-  const [milestoneEndMode, setMilestoneEndMode] = useState<'duration' | 'completion'>('duration')
+  const [milestoneEndMode] = useState<'duration' | 'completion'>('duration')
   const [milestoneLinkedStageKeys, setMilestoneLinkedStageKeys] = useState<ProjectStage[]>([])
   const [milestoneLinkedChecklistIds, setMilestoneLinkedChecklistIds] = useState<string[]>([])
   const [completionTargetType, setCompletionTargetType] = useState<'checklist' | 'stage' | 'project'>('stage')
   const [completionTrigger, setCompletionTrigger] = useState<'start-date' | 'end-date'>('end-date')
-
-  const handleAddMilestoneClick = () => {
-    // Only allow adding milestones in edit mode
-    if (!isEditMode) return
-    setEditingMilestone(null)
-    setMilestoneNameInput('')
-    setMilestoneDateType('signature-date')
-    setMilestoneStartDateSource('actual')
-    setMilestoneReferenceDateType('signature')
-    setMilestoneReferenceDateSource(null)
-    setMilestoneReferenceChecklistId(null)
-    setMilestoneReferenceStageKey(null)
-    setMilestoneOffsetDirection(null)
-    setMilestoneOffsetDays(null)
-    setMilestoneEndRuleDirection('after')
-    setMilestoneEndRuleDays(150)
-    setMilestoneEndRuleUnit('days')
-    setMilestoneEndDateMode('duration')
-    setMilestoneEndReferenceDateType('start-date')
-    setMilestoneEndReferenceDateSource('actual')
-    setMilestoneEndReferenceChecklistId(null)
-    setMilestoneEndReferenceStageKey(null)
-    setMilestoneEndMode('duration')
-    setMilestoneLinkedStageKeys([])
-    setMilestoneLinkedChecklistIds([])
-    setCompletionTargetType('stage')
-    setCompletionTrigger('end-date')
-    setIsMilestoneModalOpen(true)
-  }
-
-  const handleEditMilestoneClick = (milestone: MilestoneItem) => {
-    setEditingMilestone(milestone)
-    setMilestoneNameInput(milestone.name)
-    setMilestoneDateType(milestone.dateType || 'signature-date')
-    setMilestoneStartDateSource(milestone.startDateSource || 'actual')
-    
-    // Infer reference date type from existing milestone data
-    if (milestone.dateType === 'signature-date') {
-      setMilestoneReferenceDateType('signature')
-      setMilestoneReferenceDateSource(null)
-    } else if (milestone.dateType === 'checklist-start-date') {
-      setMilestoneReferenceDateType('checklist-start-date')
-      setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
-      setMilestoneReferenceChecklistId(milestone.linkedChecklistItemIds?.[0] || null)
-    } else {
-      setMilestoneReferenceDateType('start-date')
-      setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
-    }
-    setMilestoneReferenceStageKey(milestone.linkedStageKeys?.[0] || null)
-    
-    setMilestoneOffsetDirection(milestone.offsetDirection || null)
-    setMilestoneOffsetDays(
-      typeof milestone.offsetDays === 'number' ? milestone.offsetDays : null
-    )
-    
-    // Initialize end date state (defaults for now, can be extended when milestone data structure includes end date info)
-    setMilestoneEndRuleDirection('after')
-    setMilestoneEndRuleDays(150)
-    setMilestoneEndRuleUnit('days')
-    setMilestoneEndDateMode('duration')
-    setMilestoneEndReferenceDateType('start-date')
-    setMilestoneEndReferenceDateSource('actual')
-    setMilestoneEndReferenceChecklistId(null)
-    setMilestoneEndReferenceStageKey(null)
-    
-    setMilestoneEndMode(
-      typeof milestone.offsetDays === 'number' ? 'duration' : 'completion'
-    )
-    setMilestoneLinkedStageKeys(milestone.linkedStageKeys || [])
-    setMilestoneLinkedChecklistIds(milestone.linkedChecklistItemIds || [])
-    // Infer completion target type
-    if (milestone.completionTargetType) {
-      setCompletionTargetType(milestone.completionTargetType)
-    } else if (milestone.linkedChecklistItemIds && milestone.linkedChecklistItemIds.length > 0) {
-      setCompletionTargetType('checklist')
-    } else if (milestone.linkedStageKeys && milestone.linkedStageKeys.length > 0) {
-      setCompletionTargetType('stage')
-    } else {
-      setCompletionTargetType('project')
-    }
-    setCompletionTrigger(milestone.completionTrigger || 'end-date')
-    setIsMilestoneModalOpen(true)
-  }
 
   const handleSaveMilestone = () => {
     const name = milestoneNameInput.trim()
@@ -1340,17 +1906,17 @@ const TemplateBuilderPage: React.FC = () => {
         prev.map(m =>
           m.id === editingMilestone.id
             ? {
-                ...m,
-                name,
-                dateType: milestoneDateType,
-                startDateSource: milestoneDateType === 'start-date' ? milestoneStartDateSource : undefined,
-                offsetDirection: offsetDirectionToSave,
-                offsetDays: offsetDaysToSave,
-                linkedStageKeys: milestoneLinkedStageKeys.length ? milestoneLinkedStageKeys : undefined,
-                linkedChecklistItemIds: milestoneLinkedChecklistIds.length ? milestoneLinkedChecklistIds : undefined,
-                completionTargetType,
-                completionTrigger
-              }
+              ...m,
+              name,
+              dateType: milestoneDateType,
+              startDateSource: milestoneDateType === 'start-date' ? milestoneStartDateSource : undefined,
+              offsetDirection: offsetDirectionToSave,
+              offsetDays: offsetDaysToSave,
+              linkedStageKeys: milestoneLinkedStageKeys.length ? milestoneLinkedStageKeys : undefined,
+              linkedChecklistItemIds: milestoneLinkedChecklistIds.length ? milestoneLinkedChecklistIds : undefined,
+              completionTargetType,
+              completionTrigger
+            }
             : m
         )
       )
@@ -1383,146 +1949,7 @@ const TemplateBuilderPage: React.FC = () => {
     setMilestoneLinkedChecklistIds([])
   }
 
-  const handleDeleteMilestone = (milestoneId: string) => {
-    setMilestones(prev => prev.filter(milestone => milestone.id !== milestoneId))
-  }
 
-  // KPI Target handlers (similar to milestone handlers)
-  const handleAddKpiTargetClick = () => {
-    if (!isEditMode) return
-    setIsKpiTargetModalOpen(true)
-    setEditingKpiTarget(null)
-    setKpiTargetNameInput('')
-    setKpiTargetDateType('signature-date')
-    setKpiTargetStartDateSource('actual')
-    setKpiTargetReferenceDateType('signature')
-    setKpiTargetReferenceDateSource(null)
-    setKpiTargetReferenceChecklistId(null)
-    setKpiTargetReferenceStageKey(null)
-    setKpiTargetOffsetDirection(null)
-    setKpiTargetOffsetDays(null)
-    setKpiTargetEndRuleDirection('after')
-    setKpiTargetEndRuleDays(150)
-    setKpiTargetEndRuleUnit('days')
-    setKpiTargetEndDateMode('duration')
-    setKpiTargetEndReferenceDateType('start-date')
-    setKpiTargetEndReferenceDateSource('actual')
-    setKpiTargetEndReferenceChecklistId(null)
-    setKpiTargetEndReferenceStageKey(null)
-    setKpiTargetEndMode('duration')
-    setKpiTargetLinkedStageKeys([])
-    setKpiTargetLinkedChecklistIds([])
-    setKpiTargetCompletionTargetType('stage')
-    setKpiTargetCompletionTrigger('end-date')
-  }
-
-  const handleEditKpiTargetClick = (kpiTarget: KPITargetItem) => {
-    setEditingKpiTarget(kpiTarget)
-    setKpiTargetNameInput(kpiTarget.name)
-    setKpiTargetDateType(kpiTarget.dateType || 'signature-date')
-    setKpiTargetStartDateSource(kpiTarget.startDateSource || 'actual')
-    
-    if (kpiTarget.dateType === 'signature-date') {
-      setKpiTargetReferenceDateType('signature')
-      setKpiTargetReferenceDateSource(null)
-    } else if (kpiTarget.dateType === 'checklist-start-date') {
-      setKpiTargetReferenceDateType('checklist-start-date')
-      setKpiTargetReferenceDateSource(kpiTarget.startDateSource || 'actual')
-      setKpiTargetReferenceChecklistId(kpiTarget.linkedChecklistItemIds?.[0] || null)
-    } else {
-      setKpiTargetReferenceDateType('start-date')
-      setKpiTargetReferenceDateSource(kpiTarget.startDateSource || 'actual')
-    }
-    setKpiTargetReferenceStageKey(kpiTarget.linkedStageKeys?.[0] || null)
-    setKpiTargetOffsetDirection(kpiTarget.offsetDirection || null)
-    setKpiTargetOffsetDays(typeof kpiTarget.offsetDays === 'number' ? kpiTarget.offsetDays : null)
-    setKpiTargetEndRuleDirection('after')
-    setKpiTargetEndRuleDays(150)
-    setKpiTargetEndRuleUnit('days')
-    setKpiTargetEndDateMode('duration')
-    setKpiTargetEndReferenceDateType('start-date')
-    setKpiTargetEndReferenceDateSource('actual')
-    setKpiTargetEndReferenceChecklistId(null)
-    setKpiTargetEndReferenceStageKey(null)
-    setKpiTargetEndMode(typeof kpiTarget.offsetDays === 'number' ? 'duration' : 'completion')
-    setKpiTargetLinkedStageKeys(kpiTarget.linkedStageKeys || [])
-    setKpiTargetLinkedChecklistIds(kpiTarget.linkedChecklistItemIds || [])
-    
-    if (kpiTarget.completionTargetType) {
-      setKpiTargetCompletionTargetType(kpiTarget.completionTargetType)
-    } else if (kpiTarget.linkedChecklistItemIds && kpiTarget.linkedChecklistItemIds.length > 0) {
-      setKpiTargetCompletionTargetType('checklist')
-    } else if (kpiTarget.linkedStageKeys && kpiTarget.linkedStageKeys.length > 0) {
-      setKpiTargetCompletionTargetType('stage')
-    } else {
-      setKpiTargetCompletionTargetType('project')
-    }
-    setKpiTargetCompletionTrigger(kpiTarget.completionTrigger || 'end-date')
-    setIsKpiTargetModalOpen(true)
-  }
-
-  const handleSaveKpiTarget = () => {
-    const name = kpiTargetNameInput.trim()
-    if (!name) {
-      message.error('Please enter a KPI target name')
-      return
-    }
-
-    const offsetDirectionToSave = kpiTargetEndMode === 'duration' ? kpiTargetOffsetDirection || undefined : undefined
-    const offsetDaysToSave = kpiTargetEndMode === 'duration' ? kpiTargetOffsetDays || undefined : undefined
-
-    if (editingKpiTarget) {
-      setKpiTargets(prev =>
-        prev.map(k =>
-          k.id === editingKpiTarget.id
-            ? {
-                ...k,
-                name,
-                targetDays: k.targetDays, // Preserve existing targetDays
-                dateType: kpiTargetDateType,
-                startDateSource: kpiTargetDateType === 'start-date' ? kpiTargetStartDateSource : undefined,
-                offsetDirection: offsetDirectionToSave,
-                offsetDays: offsetDaysToSave,
-                linkedStageKeys: kpiTargetLinkedStageKeys.length ? kpiTargetLinkedStageKeys : undefined,
-                linkedChecklistItemIds: kpiTargetLinkedChecklistIds.length ? kpiTargetLinkedChecklistIds : undefined,
-                completionTargetType: kpiTargetCompletionTargetType,
-                completionTrigger: kpiTargetCompletionTrigger
-              }
-            : k
-        )
-      )
-    } else {
-      setKpiTargets(prev => [
-        ...prev,
-        {
-          id: `kpi_target_${Date.now()}`,
-          name,
-          dateType: kpiTargetDateType,
-          startDateSource: kpiTargetDateType === 'start-date' ? kpiTargetStartDateSource : undefined,
-          offsetDirection: offsetDirectionToSave,
-          offsetDays: offsetDaysToSave,
-          linkedStageKeys: kpiTargetLinkedStageKeys.length ? kpiTargetLinkedStageKeys : undefined,
-          linkedChecklistItemIds: kpiTargetLinkedChecklistIds.length ? kpiTargetLinkedChecklistIds : undefined,
-          completionTargetType: kpiTargetCompletionTargetType,
-          completionTrigger: kpiTargetCompletionTrigger
-        }
-      ])
-    }
-
-    setIsKpiTargetModalOpen(false)
-    setEditingKpiTarget(null)
-    setKpiTargetNameInput('')
-    setKpiTargetDateType('start-date')
-    setKpiTargetStartDateSource('actual')
-    setKpiTargetOffsetDirection(null)
-    setKpiTargetOffsetDays(null)
-    setKpiTargetLinkedStageKeys([])
-    setKpiTargetLinkedChecklistIds([])
-  }
-
-  const handleDeleteKpiTarget = (kpiTargetId: string) => {
-    setKpiTargets(prev => prev.filter(kpiTarget => kpiTarget.id !== kpiTargetId))
-  }
 
   const handleChecklistDragStart = (event: DragStartEvent) => {
     const activeId = event.active.id as string
@@ -1539,13 +1966,13 @@ const TemplateBuilderPage: React.FC = () => {
   const handleChecklistDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
     const activeId = active.id as string
-    
+
     // Handle task/item drag
     if (activeId.includes('-item-')) {
       handleTaskDragEnd(event)
       return
     }
-    
+
     setActiveChecklistId(null)
 
     if (!over) return
@@ -1560,10 +1987,10 @@ const TemplateBuilderPage: React.FC = () => {
       if (activeParts.length === 2) {
         const sourceStageId = activeParts[0]
         const checklistId = activeParts[1]
-        
+
         const sourceStage = stages.find(s => s.id === sourceStageId)
         const checklist = sourceStage?.subStages.find(s => s.id === checklistId)
-        
+
         if (checklist && sourceStageId !== overStage.id) {
           // Moving between stages - add to end of target stage
           setStages(prev =>
@@ -1616,9 +2043,9 @@ const TemplateBuilderPage: React.FC = () => {
           prev.map(s =>
             s.id === activeParsed.stageId
               ? {
-                  ...s,
-                  subStages: arrayMove(s.subStages, oldIndex, newIndex)
-                }
+                ...s,
+                subStages: arrayMove(s.subStages, oldIndex, newIndex)
+              }
               : s
           )
         )
@@ -1700,9 +2127,10 @@ const TemplateBuilderPage: React.FC = () => {
         title: 'New Checklist',
         items: [sourceTask],
         dateRange: null as [Dayjs | null, Dayjs | null] | null,
-        assignees: []
+        assignees: [],
+        approvers: []
       }
-      
+
       setStages(prev =>
         prev.map(stage => {
           if (stage.id === activeParsed.stageId) {
@@ -1712,9 +2140,9 @@ const TemplateBuilderPage: React.FC = () => {
               subStages: stage.subStages.map(sub =>
                 sub.id === activeParsed.checklistId
                   ? {
-                      ...sub,
-                      items: sub.items.filter(item => item.id !== activeParsed.itemId)
-                    }
+                    ...sub,
+                    items: sub.items.filter(item => item.id !== activeParsed.itemId)
+                  }
                   : sub
               )
             }
@@ -1738,11 +2166,11 @@ const TemplateBuilderPage: React.FC = () => {
       // Moving to another checklist
       const targetStage = stages.find(s => s.id === overParsed.stageId)
       const targetChecklist = targetStage?.subStages.find(s => s.id === overParsed.checklistId)
-      
+
       if (targetChecklist) {
         // Find target task index
         const targetTaskIndex = targetChecklist.items.findIndex(i => i.id === overParsed.itemId)
-        
+
         setStages(prev =>
           prev.map(stage => {
             if (stage.id === activeParsed.stageId && stage.id === overParsed.stageId) {
@@ -1789,9 +2217,9 @@ const TemplateBuilderPage: React.FC = () => {
                 subStages: stage.subStages.map(sub =>
                   sub.id === activeParsed.checklistId
                     ? {
-                        ...sub,
-                        items: sub.items.filter(item => item.id !== activeParsed.itemId)
-                      }
+                      ...sub,
+                      items: sub.items.filter(item => item.id !== activeParsed.itemId)
+                    }
                     : sub
                 )
               }
@@ -1825,44 +2253,52 @@ const TemplateBuilderPage: React.FC = () => {
     if (checklistParts.length === 2) {
       const targetStageId = checklistParts[0]
       const targetChecklistId = checklistParts[1]
-      const targetStage = stages.find(s => s.id === targetStageId)
-      const targetChecklist = targetStage?.subStages.find(s => s.id === targetChecklistId)
-      
-      if (targetChecklist) {
-        setStages(prev =>
-          prev.map(stage => {
-            if (stage.id === activeParsed.stageId) {
-              // Remove from source
-              return {
-                ...stage,
-                subStages: stage.subStages.map(sub =>
-                  sub.id === activeParsed.checklistId
-                    ? {
-                        ...sub,
-                        items: sub.items.filter(item => item.id !== activeParsed.itemId)
-                      }
-                    : sub
-                )
+
+      setStages(prev => prev.map(stage => {
+        if (stage.id === activeParsed.stageId && stage.id === targetStageId) {
+          // Same stage - move between checklists
+          return {
+            ...stage,
+            subStages: stage.subStages.map(sub => {
+              if (sub.id === activeParsed.checklistId) {
+                return {
+                  ...sub,
+                  items: sub.items.filter(item => item.id !== activeParsed.itemId)
+                }
               }
-            }
-            if (stage.id === targetStageId) {
-              // Add to target checklist
-              return {
-                ...stage,
-                subStages: stage.subStages.map(sub =>
-                  sub.id === targetChecklistId
-                    ? {
-                        ...sub,
-                        items: [...sub.items, sourceTask]
-                      }
-                    : sub
-                )
+              if (sub.id === targetChecklistId) {
+                return {
+                  ...sub,
+                  items: [...sub.items, sourceTask]
+                }
               }
-            }
-            return stage
-          })
-        )
-      }
+              return sub
+            })
+          }
+        } else if (stage.id === activeParsed.stageId) {
+          // Remove from source stage
+          return {
+            ...stage,
+            subStages: stage.subStages.map(sub =>
+              sub.id === activeParsed.checklistId
+                ? { ...sub, items: sub.items.filter(item => item.id !== activeParsed.itemId) }
+                : sub
+            )
+          }
+        } else if (stage.id === targetStageId) {
+          // Add to target stage
+          return {
+            ...stage,
+            subStages: stage.subStages.map(sub =>
+              sub.id === targetChecklistId
+                ? { ...sub, items: [...sub.items, sourceTask] }
+                : sub
+            )
+          }
+        }
+        return stage
+      }))
+      return
     }
   }
 
@@ -1890,404 +2326,21 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
-  // Sortable Checklist Item Component
-  const SortableChecklistItem = React.memo(function SortableChecklistItem({
-    stageId,
-    subStage,
-    onUpdateSubStage,
-    onAddChecklistItem,
-    onDeleteSubStage,
-    renderChecklistItem,
-    isExpanded,
-    onToggleExpand,
-    isEditMode,
-    milestones,
-    checklistsInStage
-  }: {
-    stageId: string
-    subStage: SubStage
-    onUpdateSubStage: (stageId: string, subStageId: string, updates: Partial<SubStage>) => void
-    onAddChecklistItem: (stageId: string, subStageId: string) => void
-    onDeleteSubStage: (stageId: string, subStageId: string) => void
-    renderChecklistItem: (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => React.ReactNode
-    isExpanded: boolean
-    onToggleExpand: (checklistId: string, expanded: boolean) => void
-    isEditMode: boolean
-    milestones: MilestoneItem[]
-    checklistsInStage: SubStage[]
-  }) {
-    const {
-      attributes,
-      listeners,
-      setNodeRef,
-      transform,
-      transition,
-      isDragging
-    } = useSortable({
-      id: `${stageId}-checklist-${subStage.id}`,
-    })
-
-    // Local state for input to prevent focus loss
-    const [localTitle, setLocalTitle] = useState(subStage.title)
-    
-    // Sync local state when subStage.title changes externally
-    useEffect(() => {
-      setLocalTitle(subStage.title)
-    }, [subStage.title])
-
-    // Save handler - called on blur or Enter key
-    const handleSave = () => {
-      if (localTitle !== subStage.title && localTitle.trim() !== '') {
-        onUpdateSubStage(stageId, subStage.id, { title: localTitle })
-      } else if (localTitle.trim() === '') {
-        // Reset to original if empty
-        setLocalTitle(subStage.title)
-      }
-    }
-
-    // Memoize the activeKey to prevent unnecessary re-renders
-    const activeKey = useMemo(() => {
-      return isExpanded ? [subStage.id] : []
-    }, [isExpanded, subStage.id])
-
-    // Memoize the onChange handler
-    const handleCollapseChange = useCallback((keys: string | string[]) => {
-      if (Array.isArray(keys)) {
-        onToggleExpand(subStage.id, keys.includes(subStage.id))
-      }
-    }, [subStage.id, onToggleExpand])
-
-    // Format milestone text for display
-    const formatStartDate = (subStage: SubStage): string => {
-      if (subStage.startDateType === 'signature-date' && subStage.startDateDays != null) {
-        return `${subStage.startDateDays} day${subStage.startDateDays !== 1 ? 's' : ''} from signature date`
-      }
-      return ''
-    }
-
-    const formatEndDate = (subStage: SubStage): string => {
-      if (subStage.endDateType) {
-        if (subStage.endDateType === 'signature-date') {
-          return 'Signature Date'
-        } else if (subStage.endDateType === 'project-specific-day') {
-          const direction = subStage.endDateDirection === 'before' ? 'Before' : subStage.endDateDirection === 'after' ? 'After' : 'Exactly'
-          const source = subStage.endDateSource === 'planned' ? 'Planned' : 'Actual'
-          if (subStage.endDateDirection === 'exactly') {
-            return `Project ${source} Exactly`
-          } else {
-            const days = subStage.endDateDays || 0
-            return `Project ${source} ${direction} ${days} day${days !== 1 ? 's' : ''}`
-          }
-        } else if (subStage.endDateType === 'checklist-specific-day') {
-          const direction = subStage.endDateDirection === 'before' ? 'Before' : subStage.endDateDirection === 'after' ? 'After' : 'Exactly'
-          if (subStage.endDateDirection === 'exactly') {
-            return 'Checklist Exactly'
-          } else {
-            const days = subStage.endDateDays || 0
-            return `Checklist ${direction} ${days} day${days !== 1 ? 's' : ''}`
-          }
-        }
-      } else if (subStage.endDateDays) {
-        // If only duration is set (no endDateType), show duration
-        return `${subStage.endDateDays} day${subStage.endDateDays !== 1 ? 's' : ''}`
-      }
-      return ''
-    }
-
-    const formatMilestoneText = (subStage: SubStage): string => {
-      const parts: string[] = []
-      
-      const endText = formatEndDate(subStage)
-      if (endText) {
-        parts.push(`End: ${endText}`)
-      }
-      
-      return parts.join(' | ') || 'Milestone'
-    }
-
-    const style = {
-      transform: CSS.Transform.toString(transform),
-      transition,
-      opacity: isDragging ? 0.5 : 1,
-    }
-
-    return (
-      <div 
-        ref={setNodeRef} 
-        style={style} 
-        {...attributes}
-        className={subStage.linkedMilestoneId ? 'milestone-checklist-wrapper' : ''}
-      >
-        <Collapse
-          ghost
-          className="checklist-collapse"
-          activeKey={activeKey}
-          onChange={handleCollapseChange}
-          expandIconPosition="end"
-          expandIcon={({ isActive }) => (
-            <FontAwesomeIcon 
-              icon={faChevronDown} 
-              style={{ 
-                transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform 0.3s',
-                fontSize: '12px'
-              }} 
-            />
-          )}
-        >
-          <Collapse.Panel
-            key={subStage.id}
-            className={`checklist-panel ${subStage.linkedMilestoneId ? 'milestone-checklist' : ''}`}
-            header={
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 8 }}>
-                <div className="checklist-header-wrapper" style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  {isEditMode && (
-                    <div
-                      {...listeners}
-                      style={{
-                        cursor: 'grab',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        marginRight: '0',
-                        padding: '4px',
-                        color: '#999',
-                        flexShrink: 0
-                      }}
-                    >
-                      <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
-                    </div>
-                  )}
-                  {isEditMode ? (
-                    <>
-                      <Tooltip title={(subStage.isMilestoneChecklist || subStage.linkedMilestoneId) ? formatMilestoneText(subStage) || "Milestone Checklist" : "Click to select milestone"}>
-                        {subStage.linkedMilestoneId ? (
-                          <Popconfirm
-                            title="Are you sure you want to remove the milestone from this checklist?"
-                            okText="Yes"
-                            cancelText="No"
-                            onConfirm={(e?: React.MouseEvent) => {
-                              e?.stopPropagation()
-                              handleUpdateSubStage(stageId, subStage.id, { linkedMilestoneId: undefined })
-                              message.success('Milestone removed from checklist')
-                            }}
-                            onCancel={(e?: React.MouseEvent) => {
-                              e?.stopPropagation()
-                            }}
-                          >
-                            <Button
-                              type="text"
-                              size="small"
-                              icon={<FontAwesomeIcon icon={faFlag} />}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                              }}
-                              style={{
-                                padding: '0 7px',
-                                height: '24px',
-                                color: '#722ed1',
-                                background: 'rgba(114, 46, 209, 0.06)',
-                                border: 'none',
-                                borderRadius: '4px',
-                                transition: 'all 0.2s',
-                                flexShrink: 0,
-                                fontWeight: 500
-                              }}
-                              className="milestone-flag-button"
-                            />
-                          </Popconfirm>
-                        ) : (
-                          <Button
-                            type="text"
-                            size="small"
-                            icon={<FontAwesomeIcon icon={faFlag} />}
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setEditingChecklistForMilestone({ stageId, subStageId: subStage.id })
-                              setSelectedChecklistMilestoneId(subStage.linkedMilestoneId || null)
-                              setIsChecklistMilestoneModalOpen(true)
-                            }}
-                            style={{
-                              padding: '0 7px',
-                              height: '24px',
-                              color: '#595959',
-                              background: 'rgba(0, 0, 0, 0.06)',
-                              border: 'none',
-                              borderRadius: '4px',
-                              transition: 'all 0.2s',
-                              flexShrink: 0,
-                              fontWeight: 500
-                            }}
-                            className="milestone-flag-button"
-                          />
-                        )}
-                      </Tooltip>
-                    <Input
-                      value={localTitle}
-                      onChange={(e) => {
-                        e.stopPropagation()
-                        setLocalTitle(e.target.value)
-                      }}
-                      onBlur={handleSave}
-                      onPressEnter={handleSave}
-                      placeholder="Checklist title"
-                      className="checklist-title-input"
-                      onClick={(e) => e.stopPropagation()}
-                      onFocus={(e) => e.stopPropagation()}
-                      autoComplete="off"
-                      style={{ flex: 1, minWidth: 0 }}
-                    />
-                    </>
-                  ) : (
-                    <>
-                      {subStage.linkedMilestoneId && (
-                        <Tooltip title={formatMilestoneText(subStage) || "Milestone Checklist"}>
-                          <FontAwesomeIcon 
-                            icon={faFlag} 
-                            style={{ 
-                              fontSize: '12px', 
-                              color: '#722ed1',
-                              flexShrink: 0
-                            }} 
-                          />
-                        </Tooltip>
-                      )}
-                    <div style={{ fontSize: '14px', fontWeight: 500, padding: '4px 0' }}>
-                      {subStage.title || 'Untitled checklist'}
-                    </div>
-                    </>
-                  )}
-                </div>
-                <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
-                  {isEditMode ? (
-                    <>
-                      {/* Start: n days from signature date */}
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>start :</Text>
-                        <NumberInput
-                          value={subStage.startDateDays}
-                          onSave={(value) => {
-                            const updates: Partial<SubStage> = {
-                              startDateType: value != null ? 'signature-date' : undefined,
-                              startDateDays: value ?? undefined
-                            }
-                            onUpdateSubStage(stageId, subStage.id, updates)
-                          }}
-                          placeholder="enter no of days"
-                          style={{ width: 140 }}
-                        />
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>days from signature date</Text>
-                      </div>
-                      
-                      {/* Duration */}
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>Duration</Text>
-                        <NumberInput
-                          value={subStage.endDateDays}
-                          onSave={(value) => {
-                            onUpdateSubStage(stageId, subStage.id, { endDateDays: value ?? undefined })
-                          }}
-                          placeholder="enter no of days"
-                          style={{ width: 140 }}
-                        />
-              </div>
-                          </>
-                  ) : (
-                    (subStage.startDateType || subStage.endDateDays || subStage.endDateType || subStage.linkedMilestoneId) && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        {subStage.startDateType && (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                            <Text type="secondary" style={{ fontSize: 12, fontWeight: 500 }}>
-                              Start:
-                            </Text>
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              {formatStartDate(subStage)}
-                            </Text>
-                      </div>
-                        )}
-                        {subStage.linkedMilestoneId && (
-                          <FontAwesomeIcon
-                            icon={faFlag}
-                            style={{ fontSize: '12px', color: '#722ed1' }}
-                      />
-                        )}
-                    </div>
-                    )
-                  )}
-                </div>
-              </div>
-            }
-            extra={
-              isEditMode && (
-                <Space size="small" onClick={(e) => e.stopPropagation()}>
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faTrash} />}
-                    onClick={() => onDeleteSubStage(stageId, subStage.id)}
-                    size="small"
-                    className="delete-checklist-button"
-                  />
-                </Space>
-              )
-            }
-          >
-            <Card
-              className="checklist-card"
-              bodyStyle={{ padding: '10px' }}
-            >
-              {/* Checklist Tasks */}
-              <div className="checklist-tasks-container">
-                <SortableContext
-                  items={subStage.items.map(item => `${stageId}-checklist-${subStage.id}-item-${item.id}`)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {subStage.items.map((item) => (
-                    <SortableTaskItem
-                      key={item.id}
-                      stageId={stageId}
-                      subStageId={subStage.id}
-                      item={item}
-                      editMode={isEditMode}
-                      renderChecklistItem={renderChecklistItem}
-                    />
-                  ))}
-                </SortableContext>
-                
-                {subStage.items.length === 0 && (
-                  <div className="empty-checklist-message">
-                    No tasks yet. Click "Add Task" below to add a task to this checklist.
-                  </div>
-                )}
-
-                {isEditMode && (
-                  <div style={{ marginTop: 8 }}>
-                    <Button
-                      type="dashed"
-                      block
-                      onClick={() => onAddChecklistItem(stageId, subStage.id)}
-                      className="add-task-button"
-                    >
-                      + Add Task
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </Card>
-          </Collapse.Panel>
-        </Collapse>
-      </div>
-    )
-  }, (prevProps, nextProps) => {
-    // Return true if props are equal (skip re-render), false if different (should re-render)
-    // Only re-render if these specific props change
-    const propsEqual = (
-      prevProps.stageId === nextProps.stageId &&
-      prevProps.subStage.id === nextProps.subStage.id &&
-      prevProps.subStage.title === nextProps.subStage.title &&
-      prevProps.isExpanded === nextProps.isExpanded &&
-      prevProps.subStage.items.length === nextProps.subStage.items.length
-    )
-    return propsEqual
-  })
+  // Calculate all tasks for dependencies
+  const allTasks = useMemo(() => {
+    const tasks: Array<{ id: string, text: string, index: number }> = [];
+    let taskIdx = 2; // Start from 2 as Project is 1
+    stages.forEach(stage => {
+      stage.subStages.forEach(sub => {
+        tasks.push({
+          id: sub.id,
+          text: sub.title || 'Untitled checklist',
+          index: taskIdx++
+        });
+      });
+    });
+    return tasks;
+  }, [stages]);
 
   // Memoize the toggle expand handler to prevent unnecessary re-renders
   const handleToggleExpand = useCallback((checklistId: string, expanded: boolean) => {
@@ -2300,17 +2353,17 @@ const TemplateBuilderPage: React.FC = () => {
 
   // Toggle expand/collapse all stages and checklists
   const handleToggleExpandCollapseAll = useCallback(() => {
-    const allChecklistIds = stages.flatMap(stage => 
+    const allChecklistIds = stages.flatMap(stage =>
       stage.subStages.map(subStage => subStage.id)
     )
-    const allStageIds = stages.map(stage => stage.id)
-    
-    const allChecklistsExpanded = allChecklistIds.length > 0 && 
+    const allStageIds = stages.filter(stage => !stage.notApplicable).map(stage => stage.id)
+
+    const allChecklistsExpanded = allChecklistIds.length > 0 &&
       allChecklistIds.every(id => expandedChecklists.includes(id))
-    const allStagesExpanded = allStageIds.length > 0 && 
+    const allStagesExpanded = allStageIds.length > 0 &&
       allStageIds.every(id => expandedStages.includes(id))
     const allExpanded = allChecklistsExpanded && allStagesExpanded
-    
+
     if (allExpanded) {
       // Collapse all stages and checklists
       setExpandedChecklists([])
@@ -2324,20 +2377,20 @@ const TemplateBuilderPage: React.FC = () => {
 
   // Check if all checklists and stages are expanded
   const areAllExpanded = useMemo(() => {
-    const allChecklistIds = stages.flatMap(stage => 
+    const allChecklistIds = stages.flatMap(stage =>
       stage.subStages.map(subStage => subStage.id)
     )
-    const allStageIds = stages.map(stage => stage.id)
-    const allChecklistsExpanded = allChecklistIds.length > 0 && 
+    const allStageIds = stages.filter(stage => !stage.notApplicable).map(stage => stage.id)
+    const allChecklistsExpanded = allChecklistIds.length > 0 &&
       allChecklistIds.every(id => expandedChecklists.includes(id))
-    const allStagesExpanded = allStageIds.length > 0 && 
+    const allStagesExpanded = allStageIds.length > 0 &&
       allStageIds.every(id => expandedStages.includes(id))
     return allChecklistsExpanded && allStagesExpanded
   }, [stages, expandedChecklists, expandedStages])
 
   const renderProjectTemplateContent = () => {
     // Collect all checklist IDs for the sortable context
-    const allChecklistIds = stages.flatMap(stage => 
+    const allChecklistIds = stages.flatMap(stage =>
       stage.subStages.map(sub => `${stage.id}-checklist-${sub.id}`)
     )
     // Collect all task/item IDs for the sortable context
@@ -2359,314 +2412,577 @@ const TemplateBuilderPage: React.FC = () => {
           items={[...allStageIds, ...allChecklistIds, ...allTaskIds]}
           strategy={verticalListSortingStrategy}
         >
-        {/* KPI Target Definition and Milestone Definition Section - Accordion */}
-        <Collapse
-          ghost
-          className="template-stages-collapse"
-          expandIconPosition="end"
-          expandIcon={({ isActive }) => (
-            <FontAwesomeIcon 
-              icon={faChevronDown} 
-              style={{ 
-                transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform 0.3s'
-              }} 
-            />
-          )}
-          style={{ marginBottom: 16 }}
-        >
-          <Panel
-            key="kpi-milestone-definition"
-            header={
-              <Title level={4} className="stage-title" style={{ margin: 0, color: '#262626' }}>
-                KPI Target Definition & Milestone Definition
-              </Title>
-            }
-            className="template-stage-panel"
-          >
-            <div style={{ display: 'flex', flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
-              {/* KPI Target Definition Table */}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <Title level={5} style={{ margin: '0 0 12px 0', color: '#262626', fontSize: '14px', fontWeight: 600 }}>
-                  KPI Target Definition
-                </Title>
-                <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
-                  <Table
-                    dataSource={kpiTargets}
-                    rowKey="id"
-                    pagination={false}
-                    size="small"
-                    bordered={false}
-                    scroll={{ x: 'max-content' }}
-                    columns={[
-                {
-                  title: '#',
-                  key: 'sno',
-                  width: 60,
-                  render: (_: any, __: any, index: number) => (
-                    <Text style={{ fontSize: '12px', color: '#262626' }}>
-                      {index + 1}
-                    </Text>
-                  )
-                },
-                {
-                  title: 'KPI Target Name',
-                  key: 'name',
-                  dataIndex: 'name',
-                  render: (text: string) => (
-                    <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-                      {text}
-                    </Text>
-                  )
-                },
-                {
-                  title: 'Target Days',
-                  key: 'targetDays',
-                  width: 150,
-                  render: (_: any, record: KPITargetItem) => {
-                    if (!isEditMode) {
-                      return (
-                        <Text style={{ fontSize: '13px', color: '#262626' }}>
-                          {record.targetDays != null ? record.targetDays : '-'}
-                        </Text>
-                      )
-                    }
-                    
-                    return (
-                      <InputNumber
-                        min={0}
-                        placeholder="Enter days"
-                        value={record.targetDays ?? undefined}
-                        onChange={(value) => {
-                          setKpiTargets(prev =>
-                            prev.map(kpiTarget =>
-                              kpiTarget.id === record.id
-                                ? { ...kpiTarget, targetDays: typeof value === 'number' ? value : undefined }
-                                : kpiTarget
-                            )
-                          )
-                        }}
-                        style={{ width: '100%' }}
-                        size="small"
-                      />
-                    )
-                  }
-                }
-              ]}
-                  />
-                </div>
-              </div>
+          {/* Warning banner for no KPI/Milestone linked */}
+          {isEditMode && (() => {
+            const hasLinkedMilestones = stages.some(stage =>
+              stage.subStages.some(sub => sub.linkedMilestoneId)
+            )
+            const hasLinkedKPIs = kpiTargets.length > 0
 
-              {/* Milestone Definition Table */}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <Title level={5} style={{ margin: '0 0 12px 0', color: '#262626', fontSize: '14px', fontWeight: 600 }}>
-                  Milestone Definition
-                </Title>
-                <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
+            if (!hasLinkedMilestones && !hasLinkedKPIs) {
+              return (
+                <Alert
+                  message="Pending: No milestone / KPI is linked to the template"
+                  type="warning"
+                  showIcon
+                  style={{ marginBottom: 16 }}
+                />
+              )
+            }
+            return null
+          })()}
+
+          {/* Warning banner for rules configured but no project start date used */}
+          {isEditMode && (() => {
+            // Check if any checklist has rules configured (start date type, end date type, or dependencies)
+            const hasAnyRulesConfigured = stages.some(stage =>
+              stage.subStages.some(sub =>
+                sub.startDateType || sub.endDateType || (sub.dependencies && sub.dependencies.length > 0)
+              )
+            )
+
+            // Check if any checklist uses project start date
+            const hasProjectStartDateUsed = stages.some(stage =>
+              stage.subStages.some(sub => sub.startDateType === 'project-date')
+            )
+
+            if (hasAnyRulesConfigured && !hasProjectStartDateUsed) {
+              return (
+                <Alert
+                  message="Pending: At least one checklist should be linked with project start date when rules for checklist is configured"
+                  type="warning"
+                  showIcon
+                  style={{ marginBottom: 16 }}
+                />
+              )
+            }
+            return null
+          })()}
+
+          {/* Warning banner for unlinked milestones */}
+          {milestones.length > 0 && (() => {
+            const unlinkedMilestones = milestones.filter(milestone => {
+              const hasLinkedChecklist = stages.some(stage =>
+                stage.subStages.some(sub => sub.linkedMilestoneId === milestone.id)
+              )
+              return !hasLinkedChecklist
+            })
+
+            // Check if user has started configuring checklists (i.e., has added any checklists)
+            const hasAnyChecklists = stages.some(stage => stage.subStages.length > 0)
+
+            // Show warning validation when user has started configuring checklists ("Once user starts to enter to configure the checklists")
+            // and there are still unlinked milestones
+            if (unlinkedMilestones.length > 0 && hasAnyChecklists) {
+              return (
+                <Alert
+                  message="Pending: All milestone is not linked with checklist"
+                  type="warning"
+                  showIcon
+                  style={{ marginBottom: 16 }}
+                />
+              )
+            }
+            return null
+          })()}
+
+          {/* KPI Target Definition and Milestone Definition Section - Accordion */}
+          {true && (
+            <Collapse
+              ghost
+              className="template-stages-collapse"
+              expandIconPosition="end"
+              expandIcon={({ isActive }) => (
+                <FontAwesomeIcon
+                  icon={faCaretDown}
+                  style={{
+                    transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                    transition: 'transform 0.3s'
+                  }}
+                />
+              )}
+              style={{ marginBottom: 16 }}
+            >
+              <Panel
+                key="kpi-milestone-definition"
+                header={
+                  <Title level={4} className="stage-title" style={{ margin: 0, color: '#262626' }}>
+                    KPI Target Definition & Milestone Definition
+                  </Title>
+                }
+                className="template-stage-panel"
+              >
+
+
+                <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden', width: '100%' }}>
                   <Table
-                    dataSource={milestones}
-                    rowKey="id"
-                    pagination={false}
-                    size="small"
-                    bordered={false}
-                    scroll={{ x: 'max-content' }}
-                    columns={[
-                {
-                  title: '#',
-                  key: 'sno',
-                  width: 60,
-                  render: (_: any, __: any, index: number) => (
-                    <Text style={{ fontSize: '12px', color: '#262626' }}>
-                      {index + 1}
-                    </Text>
-                  )
-                },
-                {
-                  title: 'Milestone Name',
-                  key: 'name',
-                  dataIndex: 'name',
-                  render: (text: string) => (
-                    <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-                      {text}
-                    </Text>
-                  )
-                },
-                {
-                  title: 'Checklist',
-                  key: 'checklist',
-                  width: 300,
-                  render: (_: any, record: MilestoneItem) => {
-                    // Get all checklists from all stages
-                    const allChecklists = stages.flatMap(stage =>
-                      stage.subStages.map(subStage => ({
-                        id: subStage.id,
-                        title: subStage.title || 'Untitled checklist',
-                        stageLabel: stage.stageLabel,
-                        stageId: stage.id
-                      }))
-                    )
-                    
-                    if (!isEditMode) {
-                      // Show selected checklist name in view mode
-                      const selectedChecklistId = milestoneChecklistMap[record.id]
-                      const selectedChecklist = allChecklists.find(c => c.id === selectedChecklistId)
-                      return selectedChecklist ? (
-                        <Text style={{ fontSize: '13px', color: '#262626' }}>
-                          {selectedChecklist.stageLabel} - {selectedChecklist.title}
-                        </Text>
-                      ) : (
-                        <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>
-                      )
-                    }
-                    
-                    return (
-                      <Select
-                        placeholder="Select checklist"
-                        value={milestoneChecklistMap[record.id] || undefined}
-                        onChange={(value) => {
-                          // Only allow one checklist per milestone
-                          // If selecting a checklist, unlink it from other milestones first
-                          if (value) {
-                            setMilestoneChecklistMap(prev => {
-                              const newMap = { ...prev }
-                              // Remove this checklist from other milestones
-                              Object.keys(newMap).forEach(milestoneId => {
-                                if (newMap[milestoneId] === value && milestoneId !== record.id) {
-                                  delete newMap[milestoneId]
-                                }
-                              })
-                              // Set for current milestone
-                              newMap[record.id] = value
-                              return newMap
-                            })
-                          } else {
-                            setMilestoneChecklistMap(prev => {
-                              const newMap = { ...prev }
-                              delete newMap[record.id]
-                              return newMap
-                            })
+                    dataSource={kpiTargets.map((kpi, index) => {
+                      const masterKpi = KPI_MASTER_DATA[kpi.id as keyof typeof KPI_MASTER_DATA];
+                      return {
+                        key: kpi.id,
+                        id: kpi.id,
+                        name: kpi.name,
+                        type: 'kpi',
+                        targetDays: kpi.targetDays,
+                        index: index + 1,
+                        original: kpi,
+                        children: [
+                          {
+                            key: `${kpi.id}-start`,
+                            id: `${kpi.id}-start`,
+                            name: masterKpi?.startMilestoneName || 'Start Milestone',
+                            type: 'start',
+                            parentId: kpi.id,
+                            original: kpi
+                          },
+                          {
+                            key: `${kpi.id}-end`,
+                            id: `${kpi.id}-end`,
+                            name: masterKpi?.endMilestoneName || 'End Milestone',
+                            type: 'end',
+                            parentId: kpi.id,
+                            original: kpi
                           }
-                        }}
-                        style={{ width: '100%' }}
-                        size="small"
-                        allowClear
-                        showSearch
-                        disabled={!isEditMode}
-                        filterOption={(input, option) =>
-                          String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-                        }
-                      >
-                        {allChecklists.map(checklist => (
-                          <Select.Option
-                            key={checklist.id}
-                            value={checklist.id}
-                            label={`${checklist.stageLabel} - ${checklist.title}`}
-                          >
-                            {checklist.stageLabel} - {checklist.title}
-                          </Select.Option>
-                        ))}
-                      </Select>
-                    )
-                  }
-                }
-              ]}
-                  />
-                </div>
-              </div>
-            </div>
-          </Panel>
-        </Collapse>
-    <Collapse 
-      activeKey={expandedStages}
-      onChange={(keys) => {
-        if (Array.isArray(keys)) {
-          setExpandedStages(keys as string[])
-        } else {
-          setExpandedStages(keys ? [keys as string] : [])
-        }
-      }}
-      ghost
-      className="template-stages-collapse"
-            expandIconPosition="end"
-      expandIcon={({ isActive }) => (
-        <FontAwesomeIcon 
-          icon={faChevronDown} 
-          style={{ 
-            transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-            transition: 'transform 0.3s'
-          }} 
-        />
-      )}
-    >
-      {stages.map((stage) => {
-              const stageColor = getStageColor(stage.stageKey)
-        return (
-          <Panel
-            key={stage.id}
-                  id={stage.id}
-                  className={`template-stage-panel stage-${stage.stageKey}`}
-                  style={{ 
-                    '--stage-color': stageColor 
-                  } as React.CSSProperties}
-            header={
-              <div className="stage-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                <Title level={4} className="stage-title" style={{ color: getStageColor(stage.stageKey), margin: 0 }}>
-                  {stage.stageLabel}
-                </Title>
-              </div>
-            }
-          >
-            <DroppableStageContent stageId={stage.id}>
-              <div style={{ '--stage-color': stageColor } as React.CSSProperties}>
-            {stage.subStages.length === 0 && (
-              <div className="empty-stage-message">
-                No checklists yet. Click "Add Checklist" below to create a new checklist.
-              </div>
-            )}
-                <SortableContext
-                  items={stage.subStages.map(sub => `${stage.id}-checklist-${sub.id}`)}
-                  strategy={verticalListSortingStrategy}
-                >
-            {stage.subStages.map((subStage) => (
-                    <SortableChecklistItem
-                      key={subStage.id}
-                      stageId={stage.id}
-                      subStage={subStage}
-                      onUpdateSubStage={handleUpdateSubStage}
-                      onAddChecklistItem={handleAddChecklistItem}
-                      onDeleteSubStage={handleDeleteSubStage}
-                      renderChecklistItem={(stageId, subStageId, item) => renderChecklistItem(stageId, subStageId, item, isEditMode)}
-                      isExpanded={expandedChecklists.includes(subStage.id)}
-                      onToggleExpand={handleToggleExpand}
-                      isEditMode={isEditMode}
-                      milestones={milestones}
-                      checklistsInStage={stage.subStages}
-                    />
-                  ))}
-                </SortableContext>
+                        ]
+                      };
+                    })}
+                    rowKey="key"
+                    pagination={false}
+                    size="small"
+                    bordered={false}
+                    defaultExpandAllRows={true}
+                    indentSize={24}
+                    tableLayout="fixed"
 
-                {isEditMode && (
-                  <div style={{ marginTop: 8 }}>
-                    <Button
-                      type="dashed"
-                      block
-                      icon={<FontAwesomeIcon icon={faPlus} />}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleAddSubStage(stage.id)
-                      }}
-                      className="add-checklist-button"
-                    >
-                      Add Checklist
-                    </Button>
-                  </div>
-                )}
+                    columns={[
+                      {
+                        title: '#',
+                        key: 'sno',
+                        width: 50,
+                        render: (_: any, record: any) => {
+                          if (record.type === 'kpi') {
+                            return <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>{record.index}</Text>;
+                          }
+                          return null;
+                        }
+                      },
+                      {
+                        title: 'KPI Name',
+                        key: 'name',
+                        dataIndex: 'name',
+                        width: 190,
+                        render: (text: string, record: any) => {
+                          if (record.type === 'kpi') {
+                            return <Text strong>{text}</Text>
+                          }
+                          return null;
+                        }
+                      },
+                      {
+                        title: 'Milestones',
+                        key: 'milestones',
+                        width: 220,
+                        render: (_: any, record: any) => {
+                          if (record.type === 'start' || record.type === 'end') {
+                            const prefix = record.type === 'start' ? 'Start - ' : 'End - ';
+                            return <Text type="secondary" style={{ paddingLeft: 8 }}>{prefix}{record.name}</Text>;
+                          }
+                          return null;
+                        }
+                      },
+                      {
+                        title: 'Reference Type',
+                        key: 'referenceType',
+                        width: 170,
+                        render: (_: any, record: any) => {
+                          if (record.type === 'kpi') return null
+
+                          const rowType = record.type as KpiDefinitionRowType
+                          const kpi = record.original as KPITargetItem
+                          const referenceMode = getKpiReferenceMode(kpi, rowType)
+
+                          if (!isEditMode) {
+                            return (
+                              <Text style={{ fontSize: 13 }}>
+                                {referenceMode === 'checklist' ? 'Checklist' : 'Date'}
+                              </Text>
+                            )
+                          }
+
+                          return (
+                            <Radio.Group
+                              size="small"
+                              value={referenceMode}
+                              onChange={event =>
+                                updateKpiReferenceMode(
+                                  kpi.id,
+                                  rowType,
+                                  event.target.value as KpiReferenceMode
+                                )
+                              }
+                              style={{ display: 'flex', width: '100%' }}
+                            >
+                              <Radio.Button value="checklist" style={{ flex: 1, textAlign: 'center' }}>
+                                Checklist
+                              </Radio.Button>
+                              <Radio.Button value="date" style={{ flex: 1, textAlign: 'center' }}>
+                                Date
+                              </Radio.Button>
+                            </Radio.Group>
+                          )
+                        }
+                      },
+                      {
+                        title: 'Reference Value',
+                        key: 'referenceValue',
+                        width: 220,
+                        render: (_: any, record: any) => {
+                          if (record.type === 'kpi') return null
+
+                          const rowType = record.type as KpiDefinitionRowType
+                          const kpi = record.original as KPITargetItem
+                          const referenceMode = getKpiReferenceMode(kpi, rowType)
+                          const checklistValue = getKpiChecklistValue(kpi, rowType)
+                          const dateValue = getKpiDateReferenceValue(kpi, rowType)
+                          const referenceLabel = getKpiReferenceLabel(kpi, rowType)
+
+                          if (!isEditMode) {
+                            return referenceLabel
+                              ? <Text style={{ fontSize: 13 }}>{referenceLabel}</Text>
+                              : <Text type="secondary">-</Text>
+                          }
+
+                          if (referenceMode === 'checklist') {
+                            return (
+                              <Select
+                                placeholder="Select checklist"
+                                value={checklistValue}
+                                onChange={value =>
+                                  updateKpiChecklistReference(
+                                    kpi.id,
+                                    rowType,
+                                    value || undefined
+                                  )
+                                }
+                                style={{ width: '100%' }}
+                                size="small"
+                                allowClear
+                                showSearch
+                                filterOption={(input, option) =>
+                                  String(option?.label ?? '')
+                                    .toLowerCase()
+                                    .includes(input.toLowerCase())
+                                }
+                              >
+                                {checklistReferenceOptions.map(option => (
+                                  <Select.Option
+                                    key={option.id}
+                                    value={option.id}
+                                    label={option.label}
+                                  >
+                                    {option.label}
+                                  </Select.Option>
+                                ))}
+                              </Select>
+                            )
+                          }
+
+                          return (
+                            <Select
+                              placeholder="Select date"
+                              value={dateValue}
+                              onChange={value =>
+                                updateKpiDateReference(
+                                  kpi.id,
+                                  rowType,
+                                  value as KpiDateReferenceType
+                                )
+                              }
+                              style={{ width: '100%' }}
+                              size="small"
+                              showSearch
+                              optionFilterProp="label"
+                            >
+                              {KPI_DATE_REFERENCE_OPTIONS.map(option => (
+                                <Select.Option
+                                  key={option.value}
+                                  value={option.value}
+                                  label={option.label}
+                                >
+                                  {option.label}
+                                </Select.Option>
+                              ))}
+                              {dateFieldReferenceOptions.map(option => (
+                                <Select.Option
+                                  key={option.id}
+                                  value={getCustomDateReferenceValue(option.id)}
+                                  label={option.label}
+                                >
+                                  {option.label}
+                                </Select.Option>
+                              ))}
+                            </Select>
+                          )
+                        }
+                      },
+                      {
+                        title: 'Target Days',
+                        key: 'targetDays',
+                        width: 120,
+                        render: (_: any, record: any) => {
+                          if (record.type === 'kpi') {
+                            // Calculate expected target days logic
+                            const kpi = record.original;
+                            let cumulativeDays = 0;
+                            const checklistEndDays = new Map<string, number>();
+
+                            stages.forEach(stage => {
+                              stage.subStages.forEach(sub => {
+                                const duration = sub.endDateDays || 0;
+                                cumulativeDays += duration;
+                                checklistEndDays.set(sub.id, cumulativeDays);
+                              })
+                            });
+
+                            const projectTotalDays = cumulativeDays;
+                            const startDay = getKpiReferenceDay(kpi, 'start', checklistEndDays, projectTotalDays)
+                            const endDay = getKpiReferenceDay(kpi, 'end', checklistEndDays, projectTotalDays)
+
+                            const calculatedDays = Math.max(0, endDay - startDay);
+                            const isModified = record.targetDays !== calculatedDays;
+
+                            if (isEditMode) {
+                              return (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                  <InputNumber
+                                    min={0}
+                                    value={record.targetDays}
+                                    onChange={(val) => {
+                                      setKpiTargets(prev =>
+                                        prev.map(k => k.id === record.id ? { ...k, targetDays: typeof val === 'number' ? val : undefined } : k)
+                                      )
+                                    }}
+                                    size="small"
+                                    style={{ width: '100%', backgroundColor: '#FAFAFA', border: '1px solid #D9D9D9', borderRadius: '4px' }}
+                                  />
+                                  {isModified && (
+                                    <Tooltip title={`Reset to calculated: ${calculatedDays} days`}>
+                                      <Button
+                                        type="text"
+                                        size="small"
+                                        onClick={() => {
+                                          setKpiTargets(prev => prev.map(k => k.id === record.id ? { ...k, targetDays: calculatedDays } : k))
+                                        }}
+                                        style={{ padding: 0, minWidth: 24, height: 24, color: '#8c8c8c' }}
+                                      >
+                                        <FontAwesomeIcon icon={faRotateLeft} />
+                                      </Button>
+                                    </Tooltip>
+                                  )}
+                                </div>
+                              );
+                            } else {
+                              return (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                  <Text>{record.targetDays ?? '-'}</Text>
+                                  {isModified && (
+                                    <Tooltip title={`Default calculation: ${calculatedDays} days`}>
+                                      <FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: 10, color: '#bfbfbf' }} />
+                                    </Tooltip>
+                                  )}
+                                </div>
+                              );
+                            }
+                          }
+                          return null
+                        }
+                      },
+                    ]}
+                    expandable={{
+                      expandIconColumnIndex: 0,
+                      expandIcon: ({ expanded, onExpand, record }) => {
+                        // Only show icon if there are children (implicit in antd table tree data, but good to be safe)
+                        // In this case, KPIs always have children (Start/End milestones)
+                        if (!record.children || record.children.length === 0) return null;
+
+                        return (
+                          <FontAwesomeIcon
+                            icon={expanded ? faCaretDown : faCaretRight}
+                            onClick={e => onExpand(record, e as any)}
+                            style={{
+                              cursor: 'pointer',
+                              fontSize: '12px',
+                              marginRight: 8,
+                              width: 12,
+                              transition: 'transform 0.3s'
+                            }}
+                          />
+                        );
+                      }
+                    }}
+                  />
+                  {isEditMode && (
+                    <div style={{ padding: '12px 16px', display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #f0f0f0' }}>
+                      <Button
+                        type="primary"
+                        onClick={() => {
+                          let cumulativeDays = 0
+                          const checklistEndDays = new Map<string, number>()
+
+                          stages.forEach(stage => {
+                            stage.subStages.forEach(sub => {
+                              const duration = sub.endDateDays || 0
+                              cumulativeDays += duration
+                              checklistEndDays.set(sub.id, cumulativeDays)
+                            })
+                          })
+
+                          const projectTotalDays = cumulativeDays
+
+                          setKpiTargets(prev => prev.map(kpi => {
+                            const startDay = getKpiReferenceDay(kpi, 'start', checklistEndDays, projectTotalDays)
+                            const endDay = getKpiReferenceDay(kpi, 'end', checklistEndDays, projectTotalDays)
+                            const newTarget = Math.max(0, endDay - startDay)
+                            return { ...kpi, targetDays: newTarget }
+                          }))
+                          message.success('Target days calculated successfully')
+                        }}
+                      >
+                        Calculate Target Days
+                      </Button>
+                    </div>
+                  )}
                 </div>
-            </DroppableStageContent>
-          </Panel>
-        )
-      })}
-    </Collapse>
+              </Panel>
+            </Collapse>
+          )}
+          {(() => {            const renderStage = (stage: Stage) => {
+              const stageColor = getStageColor(stage.stageKey)
+              return (
+                <Panel
+                  key={stage.id}
+                  id={stage.id}
+                  className={`template-stage-panel stage-${stage.stageKey} ${stage.notApplicable ? 'stage-not-applicable' : ''}`}
+                  style={{
+                    '--stage-color': stage.notApplicable ? '#8c8c8c' : stageColor,
+                    opacity: stage.notApplicable ? 0.7 : 1,
+                    transition: 'all 0.3s ease'
+                  } as React.CSSProperties}
+                  header={
+                    <div className="stage-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                      <Title level={4} className="stage-title" style={{ color: stage.notApplicable ? '#8c8c8c' : stageColor, margin: 0 }}>
+                        {stage.stageLabel}
+                      </Title>
+                      <Space size="small">
+                        <Tooltip title={stage.notApplicable ? "Mark as applicable" : "Mark as not applicable"}>
+                          <Button
+                            type="text"
+                            icon={<FontAwesomeIcon icon={stage.notApplicable ? faCircleCheck : faBan} />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const newNotApplicable = !stage.notApplicable;
+                              setStages(prevStages => prevStages.map(s => s.id === stage.id ? { ...s, notApplicable: newNotApplicable } : s));
+                              if (newNotApplicable) {
+                                setExpandedStages(prev => prev.filter(key => key !== stage.id));
+                              } else {
+                                setExpandedStages(prev => Array.from(new Set([...prev, stage.id])));
+                              }
+                            }}
+                            size="small"
+                            style={{
+                              color: stage.notApplicable ? '#1890ff' : '#E23151',
+                              marginLeft: '8px'
+                            }}
+                          />
+                        </Tooltip>
+                      </Space>
+                    </div>
+                  }
+                >
+                  <DroppableStageContent stageId={stage.id}>
+                    <div style={{ '--stage-color': stageColor } as React.CSSProperties}>
+                      {stage.subStages.length === 0 && (
+                        <div className="empty-stage-message">
+                          No checklists yet. Click "Add Checklist" below to create a new checklist.
+                        </div>
+                      )}
+                      <SortableContext
+                        items={stage.subStages.map(sub => `${stage.id}-checklist-${sub.id}`)}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        {stage.subStages.map((subStage) => (
+                          <div key={subStage.id} id={`checklist-${subStage.id}`}>
+                            <SortableChecklistItem
+                              stageId={stage.id}
+                              subStage={subStage}
+                              onUpdateSubStage={handleUpdateSubStage}
+                              onAddChecklistItem={handleAddChecklistItem}
+                              onDeleteSubStage={handleDeleteSubStage}
+                              onDuplicateSubStage={handleDuplicateSubStage}
+                              renderChecklistItem={renderChecklistItem}
+                              isExpanded={expandedChecklists.includes(subStage.id)}
+                              onToggleExpand={handleToggleExpand}
+                              isEditMode={isEditMode}
+                              milestones={milestones}
+                              allTasks={allTasks}
+                              setEditingChecklistForMilestone={setEditingChecklistForMilestone}
+                              setSelectedChecklistMilestoneId={setSelectedChecklistMilestoneId}
+                              setIsChecklistMilestoneModalOpen={setIsChecklistMilestoneModalOpen}
+                              hasDurationError={checklistsWithDurationError.has(subStage.id)}
+                            />
+                          </div>
+                        ))}
+                      </SortableContext>
+
+                      {isEditMode && (
+                        <div style={{ marginTop: 8 }}>
+                          <Button
+                            type="dashed"
+                            block
+                            icon={<FontAwesomeIcon icon={faPlus} />}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handleAddSubStage(stage.id)
+                            }}
+                            className="add-checklist-button"
+                          >
+                            Add Checklist
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </DroppableStageContent>
+                </Panel>
+              )
+            }
+
+            return (
+              <Collapse
+                activeKey={expandedStages}
+                onChange={(keys) => {
+                  if (Array.isArray(keys)) {
+                    setExpandedStages(keys as string[])
+                  } else {
+                    setExpandedStages(keys ? [keys as string] : [])
+                  }
+                }}
+                ghost
+                className="template-stages-collapse"
+                expandIconPosition="end"
+                expandIcon={({ isActive }) => (
+                  <FontAwesomeIcon
+                    icon={faCaretDown}
+                    style={{
+                      transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.3s'
+                    }}
+                  />
+                )}
+              >
+                {stages.map(renderStage)}
+              </Collapse>
+            )
+          })()}
         </SortableContext>
         <DragOverlay>
           {activeChecklistId ? (() => {
@@ -2678,7 +2994,7 @@ const TemplateBuilderPage: React.FC = () => {
               const stage = stages.find(s => s.id === stageId)
               const checklist = stage?.subStages.find(s => s.id === checklistId)
               const checklistName = checklist?.title || 'Untitled checklist'
-              
+
               return <DragPreview title={checklistName} />
             }
             return null
@@ -2695,7 +3011,7 @@ const TemplateBuilderPage: React.FC = () => {
                 const checklist = stage?.subStages.find(s => s.id === checklistId)
                 const task = checklist?.items.find(i => i.id === itemId)
                 const taskName = task?.description || 'Untitled task'
-                
+
                 return <DragPreview title={taskName} />
               }
             }
@@ -2706,497 +3022,377 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
-  // Helper function to generate declarative sentence for milestone (without name)
-  const getMilestoneSentence = (milestone: MilestoneItem): string => {
-    // Start rule: exactly / before n days / after n days
-    let startRule = 'exactly'
-    if (milestone.offsetDirection && milestone.offsetDays != null) {
-      const days = milestone.offsetDays
-      const directionLabel = milestone.offsetDirection === 'after' ? 'after' : 'before'
-      startRule = `${directionLabel} ${days} day${days === 1 ? '' : 's'}`
-    }
-    
-    // Start reference date
-    let startReference = 'on project signature date'
-    const sourceLabel = milestone.startDateSource === 'planned' ? 'planned' : 'actual'
-    if (milestone.dateType === 'signature-date') {
-      startReference = 'on project signature date'
-    } else if (milestone.dateType === 'start-date') {
-      startReference = `on project ${sourceLabel} start date`
-    } else if (milestone.dateType === 'milestone-start-date') {
-      startReference = `on milestone ${sourceLabel} start date`
-    } else if (milestone.dateType === 'milestone-end-date') {
-      startReference = `on milestone ${sourceLabel} end date`
-    } else if (milestone.dateType === 'checklist-start-date') {
-      startReference = `on checklist ${sourceLabel} start date`
-    } else if (milestone.dateType === 'checklist-end-date') {
-      startReference = `on checklist ${sourceLabel} end date`
-    } else if (milestone.dateType === 'stage-start-date') {
-      startReference = `on stage ${sourceLabel} start date`
-    } else if (milestone.dateType === 'stage-end-date') {
-      startReference = `on stage ${sourceLabel} end date`
-    }
-    
-    // End date rule - for now, default to "exactly from start" since duration might not be stored
-    let endRule = 'exactly from start'
-    
-    // Completion target
-    let completionTarget = 'site survey (stage/checklist)'
-    if (milestone.completionTargetType === 'project') {
-      completionTarget = 'project (project)'
-    } else if (milestone.linkedChecklistItemIds && milestone.linkedChecklistItemIds.length > 0) {
-      completionTarget = 'checklist (checklist)'
-    } else if (milestone.linkedStageKeys && milestone.linkedStageKeys.length > 0) {
-      const stage = stageOrder.find(key => milestone.linkedStageKeys?.includes(key))
-      completionTarget = `${stage ? stageLabels[stage] : 'stage'} (stage)`
-    }
-    
-    return `Milestone starts ${startRule} ${startReference} and ends ${endRule}. The milestone is considered to be completed when ${completionTarget} is completed.`
-  }
+
+
 
   const renderMilestoneTemplateContent = () => {
-    // Generate timeline weeks (8 weeks) - matching GanttView exactly
-    const weeks = []
-    const currentDate = new Date()
-    const firstMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1)
-    const secondMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1)
+    // 1. Data Transformation for Template (Baseline Only)
+    const irisTasks: any[] = []
 
-    // Add Pre Kick Off column before Week 1
-    weeks.push({
-      week: 'Pre Kick Off',
-      month: firstMonth.toLocaleDateString('en-US', { month: 'long' })
+    // Fixed 8-week project window for templates
+    // Baseline date for relative offsets
+    const baseDate = templateGanttBaseDate
+    const projectStart = baseDate.toDate()
+    const projectEnd = baseDate.add(8, 'week').toDate()
+    const getTaskStartLabel = (taskStart: Date): string => {
+      const taskStartDate = dayjs(taskStart)
+      const dayOffset = taskStartDate.diff(baseDate, 'day')
+
+      if (viewScale === 'week') {
+        return `Week ${Math.floor(dayOffset / 7) + 1}`
+      }
+
+      if (viewScale === 'month') {
+        return String(taskStartDate.diff(baseDate.startOf('month'), 'month') + 1).padStart(2, '0')
+      }
+
+      return String(dayOffset + 1).padStart(2, '0')
+    }
+
+    stages.forEach(stage => {
+      const stageId = `stage-${stage.id}`
+
+      // Add Stage row
+      irisTasks.push({
+        id: stageId,
+        text: stage.stageLabel,
+        start: baseDate.toDate(),
+        end: baseDate.add(6, 'week').toDate(), // Dummy span for stage
+        type: 'project',
+        color: '#BFBFBF', // Gray for baseline
+        open: true
+      })
+
+      // Add SubStages (Checklists) as tasks
+      stage.subStages.forEach(subStage => {
+        const subId = `sub-${subStage.id}`
+
+        // New and legacy checklists should start at the first timeline slot unless explicitly moved.
+        const startOffsetDays = subStage.startDateDays ?? 0
+
+        const taskStart = baseDate.add(startOffsetDays, 'day').toDate()
+        const duration = subStage.duration || 7;
+        const taskEnd = baseDate.add(startOffsetDays + duration, 'day').toDate() // Approximate end based on duration
+
+        irisTasks.push({
+          id: subId,
+          text: subStage.title || 'Untitled Checklist',
+          start: taskStart,
+          end: taskEnd,
+          duration: duration,
+          type: 'task',
+          parent: stageId,
+          color: '#BFBFBF'
+        })
+      })
     })
 
-    for (let i = 1; i <= 8; i++) {
-      const month = i <= 4 ? firstMonth : secondMonth
-      const monthName = month.toLocaleDateString('en-US', { month: 'long' })
-      weeks.push({
-        week: `Week ${i}`,
-        month: monthName
-      })
-    }
-    const timelineWeeks = weeks
+    // Generate Links from dependencies
+    const irisLinks: any[] = [];
+    stages.forEach(stage => {
+      stage.subStages.forEach(sub => {
+        if (sub.dependencies) {
+          sub.dependencies.forEach((dep, idx) => {
+            irisLinks.push({
+              id: `link-${sub.id}-${idx}`,
+              source: `sub-${sub.id}`,
+              target: `sub-${dep.targetId}`,
+              type: dep.type === 'FS' ? '0' : dep.type === 'SS' ? '1' : dep.type === 'FF' ? '2' : '3'
+            });
+          });
+        }
+      });
+    });
 
-    // Status colors matching GanttView
-    const statusColors: Record<string, string> = {
-      'unassigned': '#C2C2C2',
-      'accepted': '#DAF1D5',
-      'working': '#D0E4FF',
-      'under-review': '#FAF1CE',
-      'completed': '#1890ff'
-    }
+    // 2. Gantt Configuration
+    const config = {
+      scales: viewScale === 'month' ? [
+        { unit: 'year' as const, step: 1, format: 'YYYY' },
+        { unit: 'month' as const, step: 1, format: 'MM' } // Numeric month structure '01', '02', etc.
+      ] : viewScale === 'week' ? [
+        { unit: 'month' as const, step: 1, format: 'MMM YYYY' },
+        {
+          unit: 'week' as const,
+          step: 1,
+          // iris-gantt expects a string token format here and calls `.replace()` internally.
+          format: 'Week D MMM'
+        }
+      ] : [
+        { unit: 'month' as const, step: 1, format: 'MMM YYYY' },
+        { unit: 'day' as const, step: 1, format: 'D' }
+      ],
+      relativeDayNumbering: viewScale === 'day',
+      showMonthHeading: false,
+      showRangeHeading: false,
+      columns: [
+        {
+          name: 'w_id',
+          label: '#',
+          width: 40,
+          align: 'center' as const,
+          template: (task: any): string => (irisTasks.indexOf(task) + 1).toString()
+        },
+        {
+          name: 'text',
+          label: 'Name',
+          width: 200,
+          tree: true
+        },
+        {
+          name: 'depends',
+          label: 'Depends on',
+          width: 80,
+          align: 'center' as const,
+          template: (task: any): any => {
+            if (task.type === 'project') return '';
 
-    // Get task status - matching GanttView logic
-    const getTaskStatus = (item: any): string => {
-      // Distribute tasks across different statuses based on ID
-      const itemId = parseInt(item.id?.split('-').pop() || '0')
-      if (itemId % 5 === 0) return 'unassigned'
-      if (itemId % 5 === 1) return 'accepted'
-      if (itemId % 5 === 2) return 'working'
-      if (itemId % 5 === 3) return 'under-review'
-      return 'completed'
-    }
+            // Find dependencies for this task
+            if (!task.id.startsWith('sub-')) return '';
+            const subId = task.id.replace('sub-', '');
 
-    // Calculate stage progress - matching GanttView
-    const getStageProgress = (stage: Stage): number => {
-      const allItems = stage.subStages.flatMap(ss => ss.items)
-      if (allItems.length === 0) return 0
-      // For templates, show 0% progress (no completion tracking in templates)
-      return 0
-    }
+            let substage = null;
+            for (const s of stages) {
+              substage = s.subStages.find(sub => sub.id === subId);
+              if (substage) break;
+            }
 
-    // Get baseline bar style for different row types - varying start positions
-    // Timeline has 9 columns: Pre Kick Off (index 0) + Week 1-8 (index 1-8)
-    const getBaselineBarStyle = (rowType: 'stage' | 'checklist' | 'task', rowIndex: number, itemId?: string) => {
-      // Ensure rowIndex is a valid number
-      const safeRowIndex = isNaN(rowIndex) || rowIndex < 0 ? 0 : rowIndex
-      
-      // Use row index to calculate varied positions
-      if (rowType === 'stage') {
-        // Stages span wider but start at different points
-        const stageStarts = [1, 2, 3, 4, 2]
-        const stageDurations = [6, 5, 4, 4, 5]
-        const idx = safeRowIndex % stageStarts.length
-        const start = stageStarts[idx]
-        const duration = stageDurations[idx]
-        const end = Math.min(start + duration - 1, 8)
-        
-        const left = (start / 9) * 100
-        const width = ((end - start + 1) / 9) * 100
-        return { left: `${left}%`, width: `${width}%`, startsInPreKickOff: false }
-      } else if (rowType === 'checklist') {
-        // Checklists: use item ID for varied positioning
-        const id = parseInt(itemId?.split('-').pop() || '0') || 0
-        const seed = (id + safeRowIndex) % 8
-        // Allow some checklists to start at Pre Kick Off (week 0)
-        const startsInPreKickOff = seed % 5 === 0
-        const start = startsInPreKickOff ? 0 : (seed % 6) + 1  // 0 = Pre Kick Off, 1-6 = Weeks
-        const duration = (seed % 3) + 2  // Duration 2-4 weeks
-        const end = Math.min(start + duration - 1, 8)
-        
-        const left = (start / 9) * 100
-        const width = ((end - start + 1) / 9) * 100
-        return { left: `${left}%`, width: `${width}%`, startsInPreKickOff }
-      } else {
-        // Tasks: use item ID for varied positioning
-        const id = parseInt(itemId?.split('-').pop() || '0') || 0
-        const seed = (id * 3 + safeRowIndex * 2) % 10
-        // Allow some tasks to start at Pre Kick Off (week 0)
-        const startsInPreKickOff = seed % 5 === 0
-        const start = startsInPreKickOff ? 0 : (seed % 7) + 1  // 0 = Pre Kick Off, 1-7 = Weeks
-        const duration = (seed % 2) + 1  // Duration 1-2 weeks
-        const end = Math.min(start + duration - 1, 8)
-        
-        const left = (start / 9) * 100
-        const width = ((end - start + 1) / 9) * 100
-        return { left: `${left}%`, width: `${width}%`, startsInPreKickOff }
+            if (!substage || !substage.dependencies || substage.dependencies.length === 0) return '';
+
+            return (
+              <div className="gantt-dependency-tags">
+                {substage.dependencies.map((dep, i) => {
+                  const targetIdx = irisTasks.findIndex(t => t.id === `sub-${dep.targetId}`) + 1;
+                  return <span key={i} className="gantt-dep-pill">{targetIdx}{dep.type}</span>;
+                })}
+              </div>
+            );
+          }
+        },
+        {
+          name: 'duration',
+          label: 'Duration',
+          width: 80,
+          align: 'center' as const,
+          template: (task: any): any => {
+            const days = task.duration || 7;
+            return (
+              <div className="gantt-duration-pill">{days} days</div>
+            );
+          }
+        },
+        {
+          name: 'start_date',
+          label: viewScale === 'week' ? 'Start (Week)' : viewScale === 'month' ? 'Start (Month)' : 'Start (Day)',
+          width: 80,
+          align: 'center' as const,
+          template: (task: any): string => {
+            if (task.type === 'project') return '';
+            return getTaskStartLabel(task.start)
+          }
+        }
+      ],
+      readonly: false,
+      start: projectStart,
+      end: projectEnd,
+      rowHeight: 46,
+      taskHeight: 24,
+      scaleHeight: 30,
+      gridWidth: 480 as any,
+      showVerticalBorders: true,
+      showHorizontalBorders: true,
+      showTodayLine: false,
+      showProjectStartLine: false,
+      baselines: true,
+      onTaskUpdate: (updatedTask: any) => {
+        const { id, start, duration } = updatedTask;
+        if (!id.startsWith('sub-')) return;
+
+        const subStageId = id.replace('sub-', '');
+
+        setStages(prevStages => {
+          return prevStages.map(stage => ({
+            ...stage,
+            subStages: stage.subStages.map(sub => {
+              if (sub.id === subStageId) {
+                // Calculate new offsets relative to baseDate
+                const newStart = dayjs(start);
+                const diffDays = newStart.diff(baseDate, 'day');
+
+                return {
+                  ...sub,
+                  startDateDays: diffDays,
+                  duration: duration
+                };
+              }
+              return sub;
+            })
+          }));
+        });
       }
     }
 
-    // Build timeline data: stages, checklists, and tasks - matching GanttView structure
-    const data: Array<{
-      type: 'stage' | 'checklist' | 'task'
-      id: string
-      title: string
-      stage?: Stage
-      subStage?: SubStage
-      item?: any
-      progress?: number
-      stageIndex?: number
-    }> = []
+    const handleLinkCreate = (link: any) => {
+      const { source, target, type } = link;
+      if (!source.startsWith('sub-') || !target.startsWith('sub-')) return;
 
-    stageOrder.forEach((stageKey, stageIndex) => {
-      const stage = stages.find(s => s.stageKey === stageKey)
-      if (!stage) return
+      const sourceId = source.replace('sub-', '');
+      const targetId = target.replace('sub-', '');
 
-      // Add stage row
-      const stageProgress = getStageProgress(stage)
-      data.push({
-        type: 'stage',
-        id: `stage-${stage.id}`,
-        title: stage.stageLabel,
-        stage,
-        progress: stageProgress,
-        stageIndex
-      })
+      const typeMap: Record<string, string> = { '0': 'FS', '1': 'SS', '2': 'FF', '3': 'SF' };
+      const mappedType = typeMap[type] || 'FS';
 
-      // Add checklist and task rows under this stage
-      stage.subStages.forEach(subStage => {
-        // Checklist row
-        data.push({
-          type: 'checklist',
-          id: `checklist-${subStage.id}`,
-          title: subStage.title || stage.stageLabel,
-          stage,
-          subStage,
-          stageIndex
-        })
+      setStages(prevStages => {
+        return prevStages.map(stage => {
+          const subIndex = stage.subStages.findIndex(s => s.id === sourceId);
+          if (subIndex === -1) return stage;
 
-        // Task/Item rows under this checklist
-        subStage.items.forEach(item => {
-          data.push({
-            type: 'task',
-            id: `task-${subStage.id}-${item.id}`,
-            title: item.description || 'Untitled Task',
-            stage,
-            subStage,
-            item,
-            stageIndex
-          })
-        })
-      })
-    })
+          const updatedSubStages = [...stage.subStages];
+          const sourceSub = updatedSubStages[subIndex];
 
-    const timelineData = data
+          if (sourceSub.dependencies?.some(d => d.targetId === targetId)) return stage;
 
-    if (timelineData.length === 0) {
-      return (
-        <div style={{ padding: '40px', textAlign: 'center' }}>
-          <Text type="secondary">No stages or checklists configured in this template.</Text>
-        </div>
-      )
-    }
+          updatedSubStages[subIndex] = {
+            ...sourceSub,
+            dependencies: [
+              ...(sourceSub.dependencies || []),
+              { targetId, type: mappedType }
+            ]
+          };
 
-    return (
-      <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-        {/* Header with Legend - matching GanttView */}
-        <div style={{
-          marginBottom: '16px',
-          display: 'flex',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-          gap: '6px',
-          flexWrap: 'wrap'
-        }}>
-          {/* Legend */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 16,
-            marginRight: 'auto'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 16, height: 8, backgroundColor: '#096dd9', borderRadius: 2 }} />
-              <Text style={{ fontSize: '12px' }}>Stage Progress</Text>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 16, height: 8, backgroundColor: '#C2C2C2', borderRadius: 2 }} />
-              <Text style={{ fontSize: '12px' }}>Unassigned</Text>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 16, height: 8, backgroundColor: '#DAF1D5', borderRadius: 2 }} />
-              <Text style={{ fontSize: '12px' }}>Assigned</Text>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 16, height: 8, backgroundColor: '#D0E4FF', borderRadius: 2 }} />
-              <Text style={{ fontSize: '12px' }}>Working</Text>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 16, height: 8, backgroundColor: '#FAF1CE', borderRadius: 2 }} />
-              <Text style={{ fontSize: '12px' }}>Under Review</Text>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 16, height: 8, backgroundColor: '#1890ff', borderRadius: 2 }} />
-              <Text style={{ fontSize: '12px' }}>Completed</Text>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 16, height: 8, backgroundColor: '#bfbfbf', borderRadius: 2 }} />
-              <Text style={{ fontSize: '12px' }}>Baseline</Text>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 16, height: 8, backgroundColor: '#fa8c16', borderRadius: 2 }} />
-              <Text style={{ fontSize: '12px' }}>Rebaselined</Text>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 16, height: 8, backgroundColor: '#722ed1', borderRadius: 2 }} />
-              <Text style={{ fontSize: '12px' }}>Milestone</Text>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{
-                width: 18,
-                height: 18,
-                borderRadius: '50%',
-                backgroundColor: '#E23151',
-                color: '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '11px',
-                fontWeight: 'bold'
-              }}>S</div>
-              <Text style={{ fontSize: '12px' }}>Signature Date</Text>
-            </div>
-          </div>
-        </div>
+          return {
+            ...stage,
+            subStages: updatedSubStages
+          };
+        });
+      });
+    };
 
-        {/* Gantt Chart Container - matching GanttView exactly */}
-        <div style={{ flex: 1, display: 'flex', overflow: 'auto' }}>
-          {/* Left Panel - Stages with Tasks - matching GanttView */}
-          <div style={{
-            width: 300,
-            borderRight: '1px solid #f0f0f0',
-            backgroundColor: 'white',
-            display: 'flex',
-            flexDirection: 'column'
-          }}>
-            {/* Stages Header */}
-            <div style={{
-              padding: '12px 16px',
-              borderBottom: '1px solid #f0f0f0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: '60px'
-            }}>
-              <Text strong style={{ fontSize: '14px' }}>Stages</Text>
-            </div>
+    const handleLinkDelete = (linkId: string) => {
+      if (!linkId.startsWith('link-')) return;
+      const lastDash = linkId.lastIndexOf('-');
+      if (lastDash === -1) return;
 
-            {/* Stages and Tasks - Flat Structure - matching GanttView */}
-            <div style={{ flex: 1, overflow: 'hidden' }}>
-              {timelineData.map((item, index) => (
-                <div key={item.id} style={{
-                  height: 40,
-                  borderBottom: '1px solid #f0f0f0',
-                  display: 'flex',
-                  alignItems: 'center',
-                  padding: '0 16px',
-                  backgroundColor: item.type === 'stage' ? '#fafafa' : 'white'
-                }}>
-                  {item.type === 'stage' ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
-                      <div style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: '50%',
-                        backgroundColor: getStageColor(item.stage!.stageKey)
-                      }} />
-                      <Text strong style={{ fontSize: '13px', flex: 1 }}>
-                        {item.title}
-            </Text>
-                      <Text style={{ fontSize: '11px', color: '#666' }}>
-                        {(() => {
-                          const allItems = item.stage!.subStages.flatMap(ss => ss.items)
-                          return `0/${allItems.length}`
-                        })()}
-            </Text>
-          </div>
-                  ) : (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', paddingLeft: '20px' }}>
-                      <div style={{
-                        width: 6,
-                        height: 6,
-                        borderRadius: '2px',
-                        backgroundColor: item.type === 'checklist' ? '#1890ff' : statusColors[getTaskStatus(item.item!)]
-                      }} />
-                      <Text style={{ fontSize: '12px', flex: 1 }}>
-                        {item.title}
-                      </Text>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
+      const subId = linkId.substring(5, lastDash);
+      const indexStr = linkId.substring(lastDash + 1);
+      const depIndex = parseInt(indexStr, 10);
 
-          {/* Right Panel - Timeline - matching GanttView */}
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: '800px' }}>
-            {/* Timeline Header */}
-            <div style={{
-              display: 'flex',
-              borderBottom: '1px solid #f0f0f0',
-              backgroundColor: 'white',
-              height: '60px'
-            }}>
-              {/* Timeline weeks */}
-              <div style={{ flex: 1, display: 'flex' }}>
-                {timelineWeeks.map((weekData, index) => (
-                  <div key={index} style={{
-                    flex: 1,
-                    padding: '12px 8px',
-                    textAlign: 'center',
-                    borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
-                    backgroundColor: 'white',
-                    position: 'relative'
-                  }}>
-                    <div style={{ position: 'relative', zIndex: 1 }}>
-                      <Text style={{ fontSize: '12px', fontWeight: 'bold', color: '#262626', display: 'block' }}>
-                        {weekData.week}
-                      </Text>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+      if (isNaN(depIndex)) return;
 
-            {/* Gantt Chart Content - matching GanttView */}
-            <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
-              {/* Timeline grid */}
-              <div style={{ position: 'relative', height: `${timelineData.length * 40}px`, minHeight: '100%' }}>
-                {/* Grid lines */}
-                <div style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  display: 'flex'
-                }}>
-                  {timelineWeeks.map((weekData, index) => (
-                    <div key={index} style={{
-                      flex: 1,
-                      borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
-                      backgroundColor: 'white'
-                    }} />
-                  ))}
-                </div>
+      setStages(prevStages => {
+        return prevStages.map(stage => {
+          const subIndex = stage.subStages.findIndex(s => s.id === subId);
+          if (subIndex === -1) return stage;
 
-                {/* Timeline bars - baseline only */}
-                {timelineData.map((item, index) => {
-                  // Track stage index for proper positioning
-                  let stageIndex = 0
-                  for (let i = 0; i < index; i++) {
-                    if (timelineData[i].type === 'stage') stageIndex++
-                  }
-                  
-                  const barStyle = getBaselineBarStyle(
-                    item.type, 
-                    item.type === 'stage' ? stageIndex : index,
-                    item.type === 'task' ? item.item?.id : item.subStage?.id
-                  )
-                  
-                  // Check if this is a milestone checklist or task in a milestone checklist
-                  const isMilestone = !!item.subStage?.linkedMilestoneId
+          const updatedSubStages = [...stage.subStages];
+          const sourceSub = updatedSubStages[subIndex];
+
+          if (!sourceSub.dependencies || !sourceSub.dependencies[depIndex]) return stage;
+
+          const newDeps = [...sourceSub.dependencies];
+          newDeps.splice(depIndex, 1);
+
+          updatedSubStages[subIndex] = {
+            ...sourceSub,
+            dependencies: newDeps
+          };
+
+          return { ...stage, subStages: updatedSubStages };
+        });
+      });
+    };
 
     return (
-                    <div key={item.id} style={{
-                      position: 'absolute',
-                      top: index * 40,
-                      left: 0,
-                      right: 0,
-                      height: 40,
-                      display: 'flex',
-                      alignItems: 'center'
-                    }}>
-                      {/* Signature Date indicator for items starting in Pre Kick Off */}
-                      {barStyle.startsInPreKickOff && item.type !== 'stage' && (
-                        <Tooltip title="Starts from Signature Date">
-                          <div style={{
-                            position: 'absolute',
-                            left: barStyle.left,
-                            top: 2,
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '2px',
-                            fontSize: '10px',
-                            color: '#E23151',
-                            fontWeight: 600,
-                            whiteSpace: 'nowrap',
-                            zIndex: 5
-                          }}>
-                            <span style={{
-                              width: '18px',
-                              height: '18px',
-                              borderRadius: '50%',
-                              backgroundColor: '#E23151',
-                              color: '#fff',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: '11px',
-                              fontWeight: 'bold'
-                            }}>S</span>
-                          </div>
-                        </Tooltip>
-                      )}
-                      {/* Baseline bar only */}
-                      <div style={{
-                        position: 'absolute',
-                        left: barStyle.left,
-                        width: barStyle.width,
-                        height: item.type === 'stage' ? 16 : 12,
-                        backgroundColor: isMilestone ? '#722ed1' : '#bfbfbf', // Purple for milestone checklists
-                        borderRadius: item.type === 'stage' ? 4 : 2,
-                        cursor: 'pointer'
-                      }} />
-      </div>
-    )
-                })}
+      <div
+        ref={templateGanttRef}
+        className="template-gantt-container"
+        style={{ height: '600px', width: '100%', maxWidth: '100%', overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}
+      >
+        <div className="gantt-toolbar-target" style={{ marginBottom: 16, display: 'flex', justifyContent: 'flex-end', padding: '0 16px' }}>
+          <ConfigProvider
+            theme={{
+              token: {
+                colorPrimary: '#E23151',
+              },
+              components: {
+                Segmented: {
+                  itemSelectedColor: '#E23151',
+                  itemSelectedBg: '#fff1f0',
+                  trackBg: '#f5f5f5',
+                },
+              },
+            }}
+          >
+            <Segmented
+              options={['Day', 'Week', 'Month']}
+              value={viewScale === 'day' ? 'Day' : viewScale === 'week' ? 'Week' : 'Month'}
+              onChange={value => setViewScale(value.toString().toLowerCase() as any)}
+            />
+          </ConfigProvider>
+        </div>
+        <style>
+          {`
+            /* Hide the default "Iris Gantt" header */
+            .template-gantt-container .gantt-page-header,
+            .template-gantt-container .gantt-page-title,
+            .template-gantt-container .wx-header-panel,
+            .template-gantt-container .wx-header {
+               display: none !important;
+            }
+             /* Ensure column headers are still visible if they were hidden by the generic selector */
+            .template-gantt-container .wx-grid-header {
+               display: block !important;
+            }
+             /* Show a single visible timeline header row in template mode */
+             .template-gantt-container .gantt-timeline-scale-month,
+             .template-gantt-container .gantt-timeline-scale-range {
+                display: none !important;
+             }
 
+             /* Synchronize Both Headers (Grid and Timeline) */
+             .template-gantt-container .gantt-grid-header,
+             .template-gantt-container .gantt-timeline-header,
+             .template-gantt-container .gantt-timeline-scale-day {
+                height: 30px !important;
+                min-height: 30px !important;
+                background-color: #fafafa !important;
+                border-bottom: 1px solid #f0f0f0 !important;
+             }
 
-                {/* Horizontal grid lines - matching GanttView */}
-                {timelineData.map((_, index) => (
-                  <div key={index} style={{
-                    position: 'absolute',
-                    top: (index + 1) * 40,
-                    left: 0,
-                    right: 0,
-                    height: 1,
-                    backgroundColor: '#f0f0f0'
-                  }} />
-                ))}
+             .template-gantt-container .gantt-timeline-header {
+                overflow: hidden !important;
+             }
 
-              </div>
-            </div>
+             .template-gantt-container .gantt-grid-header-cell,
+             .template-gantt-container .gantt-timeline-cell {
+                height: 30px !important;
+                font-size: 11px !important;
+                padding: 0 8px !important;
+                color: #64748b !important;
+                font-weight: 600 !important;
+                display: flex !important;
+                align-items: center !important;
+                border-bottom: none !important;
+             }
+          `}
+        </style>
+        <div style={{ flex: 1, border: '1px solid #f0f0f0', borderRadius: '8px', overflow: 'auto', minWidth: 0 }}>
+          <div style={{ minWidth: '100%', height: '100%' }}>
+            <Gantt
+              tasks={irisTasks}
+              links={irisLinks}
+              config={config as any}
+              // Direct props for 1.5.6+
+              // @ts-ignore
+              showMonthHeading={false}
+              // @ts-ignore
+              showRangeHeading={false}
+              // @ts-ignore
+              relativeDayNumbering={viewScale === 'day'}
+              // @ts-ignore
+              onLinkCreate={handleLinkCreate}
+              // @ts-ignore
+              onLinkDelete={handleLinkDelete}
+            />
           </div>
         </div>
       </div>
@@ -3206,19 +3402,19 @@ const TemplateBuilderPage: React.FC = () => {
   return (
     <div className="template-builder-page">
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
-                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
+            {
+              title: <Button
+                type="text"
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
             },
-            { 
-              title: <span 
-                onClick={() => navigate('/master-data')} 
+            {
+              title: <span
+                onClick={() => navigate('/master-data')}
                 style={{ cursor: 'pointer', color: colors.primary.main }}
               >
                 Master Data
@@ -3241,14 +3437,14 @@ const TemplateBuilderPage: React.FC = () => {
                     autoFocus
                     style={{ fontSize: '24px', fontWeight: 600 }}
                   />
-                  <Button 
-                    type="primary" 
-                    size="small" 
-                    icon={<FontAwesomeIcon icon={faSave} />} 
+                  <Button
+                    type="primary"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faSave} />}
                     onClick={handleTitleSave}
-                    style={{ 
-                      backgroundColor: colors.primary.main, 
-                      borderColor: colors.primary.main 
+                    style={{
+                      backgroundColor: colors.primary.main,
+                      borderColor: colors.primary.main
                     }}
                   >
                     Save
@@ -3259,7 +3455,7 @@ const TemplateBuilderPage: React.FC = () => {
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <h1 
+                  <h1
                     style={{ margin: 0, cursor: isEditMode ? 'pointer' : 'default' }}
                     onClick={() => isEditMode && setIsEditingTitle(true)}
                   >
@@ -3268,6 +3464,14 @@ const TemplateBuilderPage: React.FC = () => {
                   <Tag color={getTemplateTypeColor(templateData.templateType)}>
                     {templateData.templateType}
                   </Tag>
+                  <Tooltip title="Duplicate Template">
+                    <Button
+                      type="text"
+                      icon={<FontAwesomeIcon icon={faCopy} />}
+                      onClick={handleDuplicateFullTemplate}
+                      style={{ color: '#666', padding: '4px 8px', height: 'auto' }}
+                    />
+                  </Tooltip>
                   {isEditMode && <Text type="secondary">(Click title to edit)</Text>}
                 </div>
               )}
@@ -3275,302 +3479,66 @@ const TemplateBuilderPage: React.FC = () => {
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             {/* Checklist actions */}
-                {!isEditMode && location.state?.templateData ? (
-                  <Button 
-                    onClick={() => setIsEditMode(true)} 
-                    type="primary" 
-                    icon={<FontAwesomeIcon icon={faEdit} />}
-                    style={{ 
-                      backgroundColor: colors.primary.main, 
-                      borderColor: colors.primary.main 
-                    }}
-                  >
-                    Edit Template
-                  </Button>
-                ) : (
-                  <Button 
-                    onClick={handleSaveTemplate} 
-                    type="primary" 
-                    icon={<FontAwesomeIcon icon={faSave} />}
-                    style={{ 
-                      backgroundColor: colors.primary.main, 
-                      borderColor: colors.primary.main 
-                    }}
-                  >
-                    Save Template
-                  </Button>
-                )}
+            {!isEditMode && location.state?.templateData ? (
+              <Button
+                onClick={() => setIsEditMode(true)}
+                type="primary"
+                icon={<FontAwesomeIcon icon={faEdit} />}
+                style={{
+                  backgroundColor: colors.primary.main,
+                  borderColor: colors.primary.main
+                }}
+              >
+                Edit Template
+              </Button>
+            ) : (
+              <Button
+                onClick={handleSaveTemplate}
+                type="primary"
+                icon={<FontAwesomeIcon icon={faSave} />}
+                style={{
+                  backgroundColor: colors.primary.main,
+                  borderColor: colors.primary.main
+                }}
+              >
+                Save Template
+              </Button>
+            )}
           </div>
-      </div>
-      </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0', marginTop: '-4px' }}>
-            <Tabs
-              activeKey={activeTab}
-              onChange={setActiveTab}
-              size="small"
-              style={{ margin: 0, flex: 1 }}
-            >
-              <TabPane tab="Template" key="template">
-                <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0' }}>
-                  <Button 
-                    type="link"
-                    onClick={handleToggleExpandCollapseAll}
-                    size="small"
-                    icon={<FontAwesomeIcon icon={areAllExpanded ? faChevronUp : faChevronDown} style={{ fontSize: '10px' }} />}
-                    style={{ 
-                      padding: '0',
-                      height: 'auto',
-                      fontSize: '11px',
-                      color: colors.primary.main
-                    }}
-                  >
-                    {areAllExpanded ? 'Collapse All' : 'Expand All'}
-                  </Button>
-                </div>
-                {renderProjectTemplateContent()}
-              </TabPane>
-              <TabPane tab="Timeline" key="timeline">
-                {renderMilestoneTemplateContent()}
-              </TabPane>
-            </Tabs>
-          </div>
-
-      {/* KPI Target Modal */}
-      <Modal
-        title={editingKpiTarget ? 'Edit KPI Target' : 'Add KPI Target'}
-        open={isKpiTargetModalOpen}
-        centered
-        width={820}
-        onCancel={() => {
-          setIsKpiTargetModalOpen(false)
-          setEditingKpiTarget(null)
-          setKpiTargetNameInput('')
-        }}
-        onOk={handleSaveKpiTarget}
-        okText="Save"
-        okButtonProps={{
-          style: {
-            backgroundColor: colors.primary.main,
-            borderColor: colors.primary.main
-          }
-        }}
-        destroyOnClose
-      >
-        <div style={{ marginTop: 8 }}>
-          <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
-            {/* KPI Target name */}
-            <Button
-              type="link"
-              size="small"
-              onClick={() => setIsKpiTargetNameModalOpen(true)}
-              style={{
-                padding: '0 6px',
-                height: 'auto',
-                fontSize: 16,
-                color: colors.primary.main,
-                fontWeight: 500,
-                backgroundColor: '#f5f5f5',
-                borderRadius: 4
-              }}
-            >
-              {kpiTargetNameInput || 'KPI Target name'}
-            </Button>
-            {' KPI target starts '}
-            {/* Start rule: exactly / before n days / after n days */}
-            <Button
-              type="link"
-              size="small"
-              onClick={() => setIsKpiTargetStartRuleModalOpen(true)}
-              style={{
-                padding: '0 6px',
-                height: 'auto',
-                fontSize: 16,
-                color: colors.primary.main,
-                fontWeight: 500,
-                backgroundColor: '#f5f5f5',
-                borderRadius: 4
-              }}
-            >
-              {(() => {
-                if (!kpiTargetOffsetDirection || kpiTargetOffsetDays == null) return 'exactly'
-                const days = kpiTargetOffsetDays
-                const directionLabel =
-                  kpiTargetOffsetDirection === 'after' ? 'after' : 'before'
-                return `${directionLabel} ${days} day${days === 1 ? '' : 's'}`
-              })()}
-            </Button>
-            {' '}
-            {/* Start reference date: hierarchical dropdown */}
-            <Button
-              type="link"
-              size="small"
-              onClick={() => setIsKpiTargetStartReferenceModalOpen(true)}
-              style={{
-                padding: '0 6px',
-                height: 'auto',
-                fontSize: 16,
-                color: colors.primary.main,
-                fontWeight: 500,
-                backgroundColor: '#f5f5f5',
-                borderRadius: 4
-              }}
-            >
-              {(() => {
-                if (kpiTargetReferenceDateType === 'signature') {
-                  return 'on project signature date'
-                }
-                
-                const sourceLabel = kpiTargetReferenceDateSource === 'planned' ? 'planned' : 'actual'
-                
-                if (kpiTargetReferenceDateType === 'start-date') {
-                  return `on project ${sourceLabel} start date`
-                }
-                
-                if (kpiTargetReferenceDateType === 'end-date') {
-                  return `on project ${sourceLabel} end date`
-                }
-                
-                if (kpiTargetReferenceDateType === 'checklist-start-date' || kpiTargetReferenceDateType === 'checklist-end-date') {
-                  const dateType = kpiTargetReferenceDateType === 'checklist-start-date' ? 'start' : 'end'
-                  if (kpiTargetReferenceChecklistId) {
-                    const foundStage = stages.find(stage =>
-                      stage.subStages.some(sub => sub.id === kpiTargetReferenceChecklistId)
-                    )
-                    const foundSub = foundStage?.subStages.find(
-                      sub => sub.id === kpiTargetReferenceChecklistId
-                    )
-                    return `on ${foundSub?.title || 'checklist'} ${sourceLabel} ${dateType} date`
-                  }
-                  return `on checklist ${sourceLabel} ${dateType} date`
-                }
-                
-                if (kpiTargetReferenceDateType === 'stage-start-date' || kpiTargetReferenceDateType === 'stage-end-date') {
-                  const dateType = kpiTargetReferenceDateType === 'stage-start-date' ? 'start' : 'end'
-                  if (kpiTargetReferenceStageKey) {
-                    const stage = stages.find(s => s.stageKey === kpiTargetReferenceStageKey)
-                    return `on ${stage?.stageLabel || 'stage'} ${sourceLabel} ${dateType} date`
-                  }
-                  return `on stage ${sourceLabel} ${dateType} date`
-                }
-                
-                // Fallback to old logic
-                if (kpiTargetDateType === 'signature-date') {
-                  return 'on project signature date'
-                }
-                if (kpiTargetStartDateSource === 'planned') {
-                  return 'on project planned start date'
-                }
-                return 'on project actual start date'
-              })()}
-            </Button>
-            {' and ends '}
-            {/* End date configuration - opens modal */}
-            <Button
-              type="link"
-              size="small"
-              onClick={() => setIsKpiTargetEndDateModalOpen(true)}
-              style={{
-                padding: '0 6px',
-                height: 'auto',
-                fontSize: 16,
-                color: colors.primary.main,
-                fontWeight: 500,
-                backgroundColor: '#f5f5f5',
-                borderRadius: 4
-              }}
-            >
-              {(() => {
-                if (kpiTargetEndDateMode === 'duration') {
-                  if (!kpiTargetEndRuleDirection || kpiTargetEndRuleDays == null) return 'exactly from start'
-                  const value = kpiTargetEndRuleDays
-                  const directionLabel =
-                    kpiTargetEndRuleDirection === 'after' ? 'after' : 'before'
-                  const unitLabel = kpiTargetEndRuleUnit === 'days' 
-                    ? `day${value === 1 ? '' : 's'}`
-                    : kpiTargetEndRuleUnit === 'weeks'
-                    ? `week${value === 1 ? '' : 's'}`
-                    : `month${value === 1 ? '' : 's'}`
-                  return `${directionLabel} ${value} ${unitLabel} from start`
-                } else {
-                  if (!kpiTargetEndRuleDirection || kpiTargetEndRuleDays == null) {
-                    if (kpiTargetEndReferenceDateType === 'signature') {
-                      return 'exactly on project signature date'
-                    }
-                    const sourceLabel = kpiTargetEndReferenceDateSource === 'planned' ? 'planned' : 'actual'
-                    if (kpiTargetEndReferenceDateType === 'start-date') {
-                      return `exactly on project ${sourceLabel} start date`
-                    }
-                    if (kpiTargetEndReferenceDateType === 'end-date') {
-                      return `exactly on project ${sourceLabel} end date`
-                    }
-                    return 'exactly on date'
-                  }
-                  const days = kpiTargetEndRuleDays
-                  const directionLabel =
-                    kpiTargetEndRuleDirection === 'after' ? 'after' : 'before'
-                  if (kpiTargetEndReferenceDateType === 'signature') {
-                    return `${directionLabel} ${days} day${days === 1 ? '' : 's'} on project signature date`
-                  }
-                  const sourceLabel = kpiTargetEndReferenceDateSource === 'planned' ? 'planned' : 'actual'
-                  if (kpiTargetEndReferenceDateType === 'start-date') {
-                    return `${directionLabel} ${days} day${days === 1 ? '' : 's'} on project ${sourceLabel} start date`
-                  }
-                  if (kpiTargetEndReferenceDateType === 'end-date') {
-                    return `${directionLabel} ${days} day${days === 1 ? '' : 's'} on project ${sourceLabel} end date`
-                  }
-                  return `${directionLabel} ${days} day${days === 1 ? '' : 's'} on date`
-                }
-              })()}
-            </Button>
-            {'.'}
-            <div style={{ marginTop: 12 }}>
-              {'The KPI target is considered to be completed when '}
-            <Button
-              type="link"
-              size="small"
-              onClick={() => setIsKpiTargetCompletionTargetModalOpen(true)}
-              style={{
-                padding: '0 6px',
-                height: 'auto',
-                fontSize: 16,
-                color: colors.primary.main,
-                fontWeight: 500,
-                backgroundColor: '#f5f5f5',
-                borderRadius: 4
-              }}
-            >
-              {(() => {
-                const completionChecklistId = kpiTargetLinkedChecklistIds[0]
-                const completionStageKey = kpiTargetLinkedStageKeys[0]
-                
-                if (kpiTargetCompletionTargetType === 'project') {
-                  return 'project (project)'
-                }
-                
-                if (completionChecklistId) {
-                  const foundStage = stages.find(stage =>
-                    stage.subStages.some(sub => sub.id === completionChecklistId)
-                  )
-                  const foundSub = foundStage?.subStages.find(
-                    sub => sub.id === completionChecklistId
-                  )
-                  return `${foundSub?.title || 'checklist group'} (checklist)`
-                }
-                
-                if (completionStageKey) {
-                  const stage = stages.find(s => s.stageKey === completionStageKey)
-                  return `${stage?.stageLabel || 'stage'} (stage)`
-                }
-                
-                return 'site survey (stage/checklist)'
-              })()}
-            </Button>
-            {' is completed.'}
-            </div>
-          </Typography.Paragraph>
         </div>
-      </Modal>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0', marginTop: '-4px', width: '100%', minWidth: 0 }}>
+        <Tabs
+          activeKey={activeTab}
+          onChange={setActiveTab}
+          size="small"
+          style={{ margin: 0, flex: 1, minWidth: 0, width: '100%' }}
+        >
+          <TabPane tab="Template" key="template">
+            <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0' }}>
+              <Button
+                type="link"
+                onClick={handleToggleExpandCollapseAll}
+                size="small"
+                icon={<FontAwesomeIcon icon={areAllExpanded ? faCaretUp : faCaretDown} style={{ fontSize: '10px' }} />}
+                style={{
+                  padding: '0',
+                  height: 'auto',
+                  fontSize: '11px',
+                  color: colors.primary.main
+                }}
+              >
+                {areAllExpanded ? 'Collapse All' : 'Expand All'}
+              </Button>
+            </div>
+            {renderProjectTemplateContent()}
+          </TabPane>
+          <TabPane tab="Timeline" key="timeline">
+            {renderMilestoneTemplateContent()}
+          </TabPane>
+        </Tabs>
+      </div>
 
       <Modal
         title={editingMilestone ? 'Edit Milestone' : 'Add Milestone'}
@@ -3655,17 +3623,17 @@ const TemplateBuilderPage: React.FC = () => {
                 if (milestoneReferenceDateType === 'signature') {
                   return 'on project signature date'
                 }
-                
+
                 const sourceLabel = milestoneReferenceDateSource === 'planned' ? 'planned' : 'actual'
-                
+
                 if (milestoneReferenceDateType === 'start-date') {
                   return `on project ${sourceLabel} start date`
                 }
-                
+
                 if (milestoneReferenceDateType === 'end-date') {
                   return `on project ${sourceLabel} end date`
                 }
-                
+
                 if (milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') {
                   const dateType = milestoneReferenceDateType === 'checklist-start-date' ? 'start' : 'end'
                   if (milestoneReferenceChecklistId) {
@@ -3679,7 +3647,7 @@ const TemplateBuilderPage: React.FC = () => {
                   }
                   return `on checklist ${sourceLabel} ${dateType} date`
                 }
-                
+
                 if (milestoneReferenceDateType === 'stage-start-date' || milestoneReferenceDateType === 'stage-end-date') {
                   const dateType = milestoneReferenceDateType === 'stage-start-date' ? 'start' : 'end'
                   if (milestoneReferenceStageKey) {
@@ -3688,7 +3656,7 @@ const TemplateBuilderPage: React.FC = () => {
                   }
                   return `on stage ${sourceLabel} ${dateType} date`
                 }
-                
+
                 // Fallback to old logic
                 if (milestoneDateType === 'signature-date') {
                   return 'on project signature date'
@@ -3721,11 +3689,11 @@ const TemplateBuilderPage: React.FC = () => {
                   const value = milestoneEndRuleDays
                   const directionLabel =
                     milestoneEndRuleDirection === 'after' ? 'after' : 'before'
-                  const unitLabel = milestoneEndRuleUnit === 'days' 
+                  const unitLabel = milestoneEndRuleUnit === 'days'
                     ? `day${value === 1 ? '' : 's'}`
                     : milestoneEndRuleUnit === 'weeks'
-                    ? `week${value === 1 ? '' : 's'}`
-                    : `month${value === 1 ? '' : 's'}`
+                      ? `week${value === 1 ? '' : 's'}`
+                      : `month${value === 1 ? '' : 's'}`
                   return `${directionLabel} ${value} ${unitLabel} from start`
                 } else {
                   if (!milestoneEndRuleDirection || milestoneEndRuleDays == null) {
@@ -3761,47 +3729,47 @@ const TemplateBuilderPage: React.FC = () => {
             {'.'}
             <div style={{ marginTop: 12 }}>
               {'The milestone is considered to be completed when '}
-            <Button
-              type="link"
-              size="small"
-              onClick={() => setIsCompletionTargetModalOpen(true)}
-              style={{
-                padding: '0 6px',
-                height: 'auto',
-                fontSize: 16,
-                color: colors.primary.main,
-                fontWeight: 500,
-                backgroundColor: '#f5f5f5',
-                borderRadius: 4
-              }}
-            >
-              {(() => {
-                const completionChecklistId = milestoneLinkedChecklistIds[0]
-                const completionStageKey = milestoneLinkedStageKeys[0]
-                
-                if (completionTargetType === 'project') {
-                  return 'project (project)'
-                }
-                
-                if (completionChecklistId) {
-                  const foundStage = stages.find(stage =>
-                    stage.subStages.some(sub => sub.id === completionChecklistId)
-                  )
-                  const foundSub = foundStage?.subStages.find(
-                    sub => sub.id === completionChecklistId
-                  )
-                  return `${foundSub?.title || 'checklist group'} (checklist)`
-                }
-                
-                if (completionStageKey) {
-                  const stage = stages.find(s => s.stageKey === completionStageKey)
-                  return `${stage?.stageLabel || 'stage'} (stage)`
-                }
-                
-                return 'site survey (stage/checklist)'
-              })()}
-            </Button>
-            {' is completed.'}
+              <Button
+                type="link"
+                size="small"
+                onClick={() => setIsCompletionTargetModalOpen(true)}
+                style={{
+                  padding: '0 6px',
+                  height: 'auto',
+                  fontSize: 16,
+                  color: colors.primary.main,
+                  fontWeight: 500,
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: 4
+                }}
+              >
+                {(() => {
+                  const completionChecklistId = milestoneLinkedChecklistIds[0]
+                  const completionStageKey = milestoneLinkedStageKeys[0]
+
+                  if (completionTargetType === 'project') {
+                    return 'project (project)'
+                  }
+
+                  if (completionChecklistId) {
+                    const foundStage = stages.find(stage =>
+                      stage.subStages.some(sub => sub.id === completionChecklistId)
+                    )
+                    const foundSub = foundStage?.subStages.find(
+                      sub => sub.id === completionChecklistId
+                    )
+                    return `${foundSub?.title || 'checklist group'} (checklist)`
+                  }
+
+                  if (completionStageKey) {
+                    const stage = stages.find(s => s.stageKey === completionStageKey)
+                    return `${stage?.stageLabel || 'stage'} (stage)`
+                  }
+
+                  return 'site survey (stage/checklist)'
+                })()}
+              </Button>
+              {' is completed.'}
             </div>
           </Typography.Paragraph>
         </div>
@@ -3960,22 +3928,22 @@ const TemplateBuilderPage: React.FC = () => {
                     milestoneEndReferenceDateType === 'signature'
                       ? 'signature'
                       : milestoneEndReferenceDateType === 'start-date'
-                      ? `start-date-${milestoneEndReferenceDateSource || 'actual'}`
-                      : milestoneEndReferenceDateType === 'end-date'
-                      ? `end-date-${milestoneEndReferenceDateSource || 'actual'}`
-                      : milestoneEndReferenceDateType === 'milestone-start-date'
-                      ? `milestone-start-date-${milestoneEndReferenceDateSource || 'actual'}`
-                      : milestoneEndReferenceDateType === 'milestone-end-date'
-                      ? `milestone-end-date-${milestoneEndReferenceDateSource || 'actual'}`
-                      : milestoneEndReferenceDateType === 'checklist-start-date'
-                      ? `checklist-start-date-${milestoneEndReferenceDateSource || 'actual'}`
-                      : milestoneEndReferenceDateType === 'checklist-end-date'
-                      ? `checklist-end-date-${milestoneEndReferenceDateSource || 'actual'}`
-                      : milestoneEndReferenceDateType === 'stage-start-date'
-                      ? `stage-start-date-${milestoneEndReferenceDateSource || 'actual'}`
-                      : milestoneEndReferenceDateType === 'stage-end-date'
-                      ? `stage-end-date-${milestoneEndReferenceDateSource || 'actual'}`
-                      : undefined
+                        ? `start-date-${milestoneEndReferenceDateSource || 'actual'}`
+                        : milestoneEndReferenceDateType === 'end-date'
+                          ? `end-date-${milestoneEndReferenceDateSource || 'actual'}`
+                          : milestoneEndReferenceDateType === 'milestone-start-date'
+                            ? `milestone-start-date-${milestoneEndReferenceDateSource || 'actual'}`
+                            : milestoneEndReferenceDateType === 'milestone-end-date'
+                              ? `milestone-end-date-${milestoneEndReferenceDateSource || 'actual'}`
+                              : milestoneEndReferenceDateType === 'checklist-start-date'
+                                ? `checklist-start-date-${milestoneEndReferenceDateSource || 'actual'}`
+                                : milestoneEndReferenceDateType === 'checklist-end-date'
+                                  ? `checklist-end-date-${milestoneEndReferenceDateSource || 'actual'}`
+                                  : milestoneEndReferenceDateType === 'stage-start-date'
+                                    ? `stage-start-date-${milestoneEndReferenceDateSource || 'actual'}`
+                                    : milestoneEndReferenceDateType === 'stage-end-date'
+                                      ? `stage-end-date-${milestoneEndReferenceDateSource || 'actual'}`
+                                      : undefined
                   }
                   onChange={value => {
                     if (value === 'signature') {
@@ -3984,11 +3952,12 @@ const TemplateBuilderPage: React.FC = () => {
                       setMilestoneEndReferenceChecklistId(null)
                       setMilestoneEndReferenceStageKey(null)
                     } else {
+                      if (!value) return;
                       const parts = value.split('-')
                       const source = parts[parts.length - 1]
                       const dateSource = source === 'planned' ? 'planned' : 'actual'
                       const typePart = parts.slice(0, -1).join('-')
-                      
+
                       if (typePart === 'start-date') {
                         setMilestoneEndReferenceDateType('start-date')
                         setMilestoneEndReferenceDateSource(dateSource)
@@ -4101,7 +4070,7 @@ const TemplateBuilderPage: React.FC = () => {
                     </Select.Option>
                   </Select.OptGroup>
                 </Select>
-                
+
                 {/* Dependent dropdown for checklist selection */}
                 {(milestoneEndReferenceDateType === 'checklist-start-date' || milestoneEndReferenceDateType === 'checklist-end-date') && (
                   <div style={{ marginTop: 16 }}>
@@ -4134,7 +4103,7 @@ const TemplateBuilderPage: React.FC = () => {
                     </Select>
                   </div>
                 )}
-                
+
                 {/* Dependent dropdown for stage selection */}
                 {(milestoneEndReferenceDateType === 'stage-start-date' || milestoneEndReferenceDateType === 'stage-end-date') && (
                   <div style={{ marginTop: 16 }}>
@@ -4163,7 +4132,7 @@ const TemplateBuilderPage: React.FC = () => {
                     </Select>
                   </div>
                 )}
-                
+
                 {/* Dependent dropdown for milestone selection */}
                 {(milestoneEndReferenceDateType === 'milestone-start-date' || milestoneEndReferenceDateType === 'milestone-end-date') && (
                   <div style={{ marginTop: 16 }}>
@@ -4183,14 +4152,14 @@ const TemplateBuilderPage: React.FC = () => {
                       {milestones
                         .filter(m => m.id !== editingMilestone?.id)
                         .map(milestone => (
-                        <Select.Option
-                          key={milestone.id}
-                          value={milestone.id}
-                          label={milestone.name}
-                        >
-                          {milestone.name}
-                        </Select.Option>
-                      ))}
+                          <Select.Option
+                            key={milestone.id}
+                            value={milestone.id}
+                            label={milestone.name}
+                          >
+                            {milestone.name}
+                          </Select.Option>
+                        ))}
                     </Select>
                   </div>
                 )}
@@ -4330,22 +4299,22 @@ const TemplateBuilderPage: React.FC = () => {
                 milestoneReferenceDateType === 'signature'
                   ? 'signature'
                   : milestoneReferenceDateType === 'start-date'
-                  ? `start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'end-date'
-                  ? `end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'milestone-start-date'
-                  ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'milestone-end-date'
-                  ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'checklist-start-date'
-                  ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'checklist-end-date'
-                  ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'stage-start-date'
-                  ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'stage-end-date'
-                  ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : undefined
+                    ? `start-date-${milestoneReferenceDateSource || 'actual'}`
+                    : milestoneReferenceDateType === 'end-date'
+                      ? `end-date-${milestoneReferenceDateSource || 'actual'}`
+                      : milestoneReferenceDateType === 'milestone-start-date'
+                        ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
+                        : milestoneReferenceDateType === 'milestone-end-date'
+                          ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
+                          : milestoneReferenceDateType === 'checklist-start-date'
+                            ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
+                            : milestoneReferenceDateType === 'checklist-end-date'
+                              ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
+                              : milestoneReferenceDateType === 'stage-start-date'
+                                ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
+                                : milestoneReferenceDateType === 'stage-end-date'
+                                  ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
+                                  : undefined
               }
               onChange={value => {
                 if (value === 'signature') {
@@ -4356,11 +4325,12 @@ const TemplateBuilderPage: React.FC = () => {
                   setMilestoneDateType('signature-date')
                   setMilestoneStartDateSource('actual')
                 } else {
+                  if (!value) return;
                   const parts = value.split('-')
                   const source = parts[parts.length - 1]
                   const dateSource = source === 'planned' ? 'planned' : 'actual'
                   const typePart = parts.slice(0, -1).join('-')
-                  
+
                   if (typePart === 'start-date') {
                     setMilestoneReferenceDateType('start-date')
                     setMilestoneReferenceDateSource(dateSource)
@@ -4489,7 +4459,7 @@ const TemplateBuilderPage: React.FC = () => {
                 </Select.Option>
               </Select.OptGroup>
             </Select>
-            
+
             {/* Dependent dropdown for checklist selection */}
             {(milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -4522,7 +4492,7 @@ const TemplateBuilderPage: React.FC = () => {
                 </Select>
               </div>
             )}
-            
+
             {/* Dependent dropdown for stage selection */}
             {(milestoneReferenceDateType === 'stage-start-date' || milestoneReferenceDateType === 'stage-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -4551,7 +4521,7 @@ const TemplateBuilderPage: React.FC = () => {
                 </Select>
               </div>
             )}
-            
+
             {/* Dependent dropdown for milestone selection */}
             {(milestoneReferenceDateType === 'milestone-start-date' || milestoneReferenceDateType === 'milestone-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -4571,14 +4541,14 @@ const TemplateBuilderPage: React.FC = () => {
                   {milestones
                     .filter(m => m.id !== editingMilestone?.id)
                     .map(milestone => (
-                    <Select.Option
-                      key={milestone.id}
-                      value={milestone.id}
-                      label={milestone.name}
-                    >
-                      {milestone.name}
-                    </Select.Option>
-                  ))}
+                      <Select.Option
+                        key={milestone.id}
+                        value={milestone.id}
+                        label={milestone.name}
+                      >
+                        {milestone.name}
+                      </Select.Option>
+                    ))}
                 </Select>
               </div>
             )}
@@ -4607,7 +4577,7 @@ const TemplateBuilderPage: React.FC = () => {
           <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 12 }}>
             What marks the milestone as completed?
           </Text>
-          
+
           <div style={{ marginBottom: 16 }}>
             <Radio.Group
               value={completionTargetType}
@@ -4692,25 +4662,54 @@ const TemplateBuilderPage: React.FC = () => {
             </div>
           )}
 
-          {(completionTargetType === 'project' || 
+          {(completionTargetType === 'project' ||
             (completionTargetType === 'checklist' && milestoneLinkedChecklistIds.length > 0) ||
             (completionTargetType === 'stage' && milestoneLinkedStageKeys.length > 0)) && (
-            <div>
-              <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
-                Completion trigger
-              </Text>
-              <Radio.Group
-                value={completionTrigger}
-                onChange={e => setCompletionTrigger(e.target.value)}
-                style={{ width: '100%' }}
+              <div>
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  Completion trigger
+                </Text>
+                <Radio.Group
+                  value={completionTrigger}
+                  onChange={e => setCompletionTrigger(e.target.value)}
+                  style={{ width: '100%' }}
+                >
+                  <Radio value="start-date" style={{ fontSize: 14, marginBottom: 8 }}>
+                    Actual start date
+                  </Radio>
+                  <Radio value="end-date" style={{ fontSize: 14 }}>
+                    Actual end date
+                  </Radio>
+                </Radio.Group>
+              </div>
+            )}
+
+          {completionTargetType === 'checklist' && milestoneLinkedChecklistIds[0] && (
+            <div style={{ marginTop: 24, display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #f0f0f0', paddingTop: 16 }}>
+              <Button
+                type="primary"
+                onClick={() => {
+                  const checklistId = milestoneLinkedChecklistIds[0]
+                  let targetChecklist = null
+                  for (const stage of stages) {
+                    const sub = stage.subStages.find(s => s.id === checklistId)
+                    if (sub) {
+                      targetChecklist = sub
+                      break
+                    }
+                  }
+
+                  if (targetChecklist && targetChecklist.endDateDays) {
+                    setMilestoneOffsetDays(targetChecklist.endDateDays)
+                    setMilestoneOffsetDirection('after')
+                    message.success(`Set target days to ${targetChecklist.endDateDays}`)
+                  } else {
+                    message.warning("Selected checklist doesn't have a duration set.")
+                  }
+                }}
               >
-                <Radio value="start-date" style={{ fontSize: 14, marginBottom: 8 }}>
-                  Actual start date
-                </Radio>
-                <Radio value="end-date" style={{ fontSize: 14 }}>
-                  Actual end date
-                </Radio>
-              </Radio.Group>
+                Calculate Target Days
+              </Button>
             </div>
           )}
         </div>
@@ -4727,21 +4726,7 @@ const TemplateBuilderPage: React.FC = () => {
         }}
         onOk={() => {
           if (editingChecklistForMilestone) {
-            // Only allow one milestone per checklist
-            // If selecting a milestone, unlink it from other checklists first
-            if (selectedChecklistMilestoneId) {
-              // Unlink from other checklists in all stages
-              setStages(prev =>
-                prev.map(stage => ({
-                  ...stage,
-                  subStages: stage.subStages.map(sub =>
-                    sub.id !== editingChecklistForMilestone.subStageId && sub.linkedMilestoneId === selectedChecklistMilestoneId
-                      ? { ...sub, linkedMilestoneId: undefined }
-                      : sub
-                  )
-                }))
-              )
-            }
+            // Allow same milestone to be assigned to multiple checklists
             handleUpdateSubStage(
               editingChecklistForMilestone.stageId,
               editingChecklistForMilestone.subStageId,
@@ -4769,70 +4754,46 @@ const TemplateBuilderPage: React.FC = () => {
             Select Milestone
           </Text>
           {(() => {
-            // Get all checklists that currently have a milestone assigned
-            const assignedMilestoneIds = new Set<string>()
-            stages.forEach(stage => {
-              stage.subStages.forEach(subStage => {
-                // Skip the current checklist being edited
-                if (editingChecklistForMilestone && 
-                    subStage.id === editingChecklistForMilestone.subStageId) {
-                  return
-                }
-                if (subStage.linkedMilestoneId) {
-                  assignedMilestoneIds.add(subStage.linkedMilestoneId)
-                }
-              })
-            })
-            
-            // Get the current milestone for this checklist (if any)
-            const currentChecklist = editingChecklistForMilestone 
-              ? stages
-                  .find(s => s.id === editingChecklistForMilestone.stageId)
-                  ?.subStages.find(sub => sub.id === editingChecklistForMilestone.subStageId)
-              : null
-            const currentMilestoneId = currentChecklist?.linkedMilestoneId
-            
-            // Filter milestones: show only unassigned ones OR the one currently assigned to this checklist
-            const availableMilestones = milestones.filter(milestone => 
-              !assignedMilestoneIds.has(milestone.id) || milestone.id === currentMilestoneId
-            )
-            
+
+            // Show all milestones - allow same milestone to be assigned to multiple checklists
+            const availableMilestones = milestones
+
             return (
               <>
-          <Select
-            placeholder="Select milestone"
-            value={selectedChecklistMilestoneId || undefined}
-            onChange={(value) => setSelectedChecklistMilestoneId(value)}
-            style={{ width: '100%' }}
-            showSearch
-            allowClear
-            filterOption={(input, option) =>
-              String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-            }
-          >
+                <Select
+                  placeholder="Select milestone"
+                  value={selectedChecklistMilestoneId || undefined}
+                  onChange={(value) => setSelectedChecklistMilestoneId(value)}
+                  style={{ width: '100%' }}
+                  showSearch
+                  allowClear
+                  filterOption={(input, option) =>
+                    String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                  }
+                >
                   {availableMilestones.map(milestone => (
-              <Select.Option
-                key={milestone.id}
-                value={milestone.id}
-                label={milestone.name}
-              >
-                {milestone.name}
-              </Select.Option>
-            ))}
-          </Select>
+                    <Select.Option
+                      key={milestone.id}
+                      value={milestone.id}
+                      label={milestone.name}
+                    >
+                      {milestone.name}
+                    </Select.Option>
+                  ))}
+                </Select>
                 {availableMilestones.length === 0 && (
-            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
-                    {milestones.length === 0 
+                  <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+                    {milestones.length === 0
                       ? 'No milestones available. Please create milestones first.'
                       : 'All milestones are already assigned to other checklists.'}
-            </Text>
-          )}
+                  </Text>
+                )}
               </>
             )
           })()}
         </div>
       </Modal>
-    </div>
+    </div >
   )
 }
 

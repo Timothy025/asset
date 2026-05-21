@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { 
-  Breadcrumb, 
-  Button, 
-  Input, 
+import {
+  Breadcrumb,
+  Button,
+  Input,
   InputNumber,
-  Table, 
-  Tag, 
-  message, 
-  Select, 
-  Modal, 
-  DatePicker, 
+  Table,
+  Tag,
+  message,
+  Select,
+  Modal,
+  DatePicker,
   Typography,
   Form,
   Checkbox,
@@ -23,7 +23,7 @@ import {
 } from 'antd'
 import type { Key } from 'antd/es/table/interface'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faSearch, faEllipsisVertical, faEdit, faTrash, faUpload, faFile, faImage, faVideo, faFileExport, faDownload, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faSearch, faEllipsisVertical, faEdit, faTrash, faUpload, faFile, faImage, faVideo, faFileExport, faDownload, faCaretLeft, faCaretRight } from '@fortawesome/free-solid-svg-icons';
 import { WarningOutlined, RightOutlined, EditOutlined, DeleteOutlined, HomeOutlined, UploadOutlined, PictureOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs'
 import './SpareManagementPage.css'
@@ -39,7 +39,7 @@ interface SparePart {
   partNumber: string
   partName: string
   category: string
-  supplier: string
+  partner: string
   currentStock: number
   minStock: number
   maxStock: number
@@ -90,7 +90,7 @@ function SpareManagementPage() {
   const [searchValue, setSearchValue] = useState('')
   const [tableFilters, setTableFilters] = useState<{
     category?: string | string[]
-    supplier?: string | string[]
+    partner?: string | string[]
     status?: string | string[]
     criticality?: string | string[]
   }>({})
@@ -114,10 +114,10 @@ function SpareManagementPage() {
   const [showDamageWarning, setShowDamageWarning] = useState(false)
   const [selectedPartNumbers, setSelectedPartNumbers] = useState<string[]>([])
   const [attachmentFileList, setAttachmentFileList] = useState<any[]>([])
-  
+
   // Watch part number changes in edit form
   const watchedPartNumbers = Form.useWatch('partNumber', editForm)
-  
+
   // Update selected part numbers when form value changes
   useEffect(() => {
     if (watchedPartNumbers && Array.isArray(watchedPartNumbers)) {
@@ -126,13 +126,13 @@ function SpareManagementPage() {
       setSelectedPartNumbers([])
     }
   }, [watchedPartNumbers])
-  
+
   // Add spare part modal states
   const [partsList, setPartsList] = useState<any[]>([])
   const [editingPart, setEditingPart] = useState<any>(null)
   const [isEditingPart, setIsEditingPart] = useState(false)
   const [isAddingNewPart, setIsAddingNewPart] = useState(false)
-  
+
   // Edit part modal states
   const [isEditPartModalOpen, setIsEditPartModalOpen] = useState(false)
   const [selectedPartForEdit, setSelectedPartForEdit] = useState<any>(null)
@@ -140,18 +140,18 @@ function SpareManagementPage() {
 
   // Tab state
   const [activeTab, setActiveTab] = useState('all')
-  
+
   // Export Stock date picker state
   const [isExportStockModalOpen, setIsExportStockModalOpen] = useState(false)
   const [exportDateRange, setExportDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null)
   const [tempExportDateRange, setTempExportDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null)
-  
+
   // Auto-filter state for navigation from Stock tab
   const [autoFilters, setAutoFilters] = useState<{
     partName?: string
     status?: string[]
   }>({})
-  
+
   // Handle navigation from Stock tab to All tab with auto-filters
   const handleNavigateToAllTab = (partName: string) => {
     setAutoFilters({
@@ -160,12 +160,12 @@ function SpareManagementPage() {
     })
     setActiveTab('all')
   }
-  
+
   // Clear auto-filters when tab changes or user manually filters
   const clearAutoFilters = () => {
     setAutoFilters({})
   }
-  
+
   // Part details modal state
   const [isPartDetailsModalOpen, setIsPartDetailsModalOpen] = useState(false)
   const [selectedGroupedPart, setSelectedGroupedPart] = useState<any>(null)
@@ -190,7 +190,7 @@ function SpareManagementPage() {
 
   // Watch move reason for conditional fields
   const moveReason = Form.useWatch('reason', moveForm)
-  
+
   // Watch charger type for conditional fields
   const chargerType = Form.useWatch('chargerType', moveForm)
 
@@ -217,7 +217,7 @@ function SpareManagementPage() {
   // Edit part in list
   const editPartInList = (partData: any) => {
     console.log('Editing part in list:', partData) // Debug log
-    const updatedParts = partsList.map(part => 
+    const updatedParts = partsList.map(part =>
       part.id === editingPart.id ? { ...part, ...partData } : part
     )
     setPartsList(updatedParts)
@@ -258,7 +258,7 @@ function SpareManagementPage() {
           partNumber: part.partNumber,
           partName: part.partName,
           category: part.category,
-          supplier: part.supplier,
+          partner: part.partner,
           currentStock: 0,
           minStock: part.minStock,
           maxStock: part.maxStock,
@@ -358,7 +358,7 @@ function SpareManagementPage() {
         type: 'document' as const,
         url: '/attachments/spec-sheet.docx',
         size: '342 KB',
-        uploadedBy: 'Supplier',
+        uploadedBy: 'Partner',
         uploadedAt: '2024-08-10T15:45:00Z'
       },
       {
@@ -367,7 +367,7 @@ function SpareManagementPage() {
         type: 'document' as const,
         url: '/attachments/warranty-cert.pdf',
         size: '567 KB',
-        uploadedBy: 'Supplier',
+        uploadedBy: 'Partner',
         uploadedAt: '2024-08-11T09:30:00Z'
       },
       {
@@ -398,20 +398,20 @@ function SpareManagementPage() {
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000))
-      
+
       if (values.markAsDamaged) {
         message.success('Part marked as damaged and removed from stock!')
         // Remove part from list
         setPartsList(partsList.filter(part => part.id !== selectedPartForEdit.id))
       } else {
         // Update part in list
-        const updatedParts = partsList.map(part => 
+        const updatedParts = partsList.map(part =>
           part.id === selectedPartForEdit.id ? { ...part, ...values } : part
         )
         setPartsList(updatedParts)
         message.success('Part updated successfully!')
       }
-      
+
       setIsEditPartModalOpen(false)
       editPartForm.resetFields()
       setShowDamageWarning(false)
@@ -422,8 +422,8 @@ function SpareManagementPage() {
     }
   }
 
-  // Supplier options for dropdown
-  const supplierOptions = [
+  // Partner options for dropdown
+  const partnerOptions = [
     { value: 'abb', label: 'ABB Ltd' },
     { value: 'siemens', label: 'Siemens AG' },
     { value: 'delta', label: 'Delta Electronics' },
@@ -518,10 +518,10 @@ function SpareManagementPage() {
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000))
-      
+
       // Get current live CPID (this would come from the serial number context in real implementation)
       const currentLiveCPID = 'CPID001' // This should be dynamically determined from the serial number page context
-      
+
       // Process each selected part number
       const selectedParts = values.partNumbers || []
       const assignmentData = {
@@ -532,14 +532,14 @@ function SpareManagementPage() {
         serialNumber: selectedPart?.partNumber || 'Current Serial', // This should come from the serial number page context
         timestamp: new Date().toISOString()
       }
-      
+
       console.log('Assigning parts:', assignmentData)
-      
+
       // Show success message with details
       const partCount = selectedParts.length
       const partList = selectedParts.join(', ')
       message.success(`${partCount} part(s) assigned successfully to ${currentLiveCPID}! Parts: ${partList}`)
-      
+
       setIsMoveModalOpen(false)
       moveForm.resetFields()
     } catch (error) {
@@ -586,13 +586,13 @@ function SpareManagementPage() {
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000))
-      
+
       if (values.markAsDamaged) {
         message.success('Item marked as damaged and removed from stock!')
       } else {
         message.success('Part updated successfully!')
       }
-      
+
       setIsEditModalOpen(false)
       editForm.resetFields()
       setShowDamageWarning(false)
@@ -609,7 +609,7 @@ function SpareManagementPage() {
     setSelectedPart(part)
     setIsEditModalOpen(true)
     setShowDamageWarning(false)
-    
+
     // Mock attachment data for parts with attachments
     const mockAttachments = part.invoiceNumber ? [
       {
@@ -627,16 +627,16 @@ function SpareManagementPage() {
         size: 342000
       }
     ] : []
-    
+
     // Set attachment file list
     setAttachmentFileList(mockAttachments)
-    
+
     // Pre-populate form with current values
     editForm.setFieldsValue({
       partNumber: [part.partNumber], // Changed to array for multiple select
       partName: part.partName,
       category: part.category,
-      supplier: part.supplier,
+      partner: part.partner,
       batchNumber: part.batch,
       minStock: part.minStock,
       sizeValue: part.sizeValue,
@@ -662,17 +662,17 @@ function SpareManagementPage() {
     try {
       setLoading(true)
       const values = await unassignForm.validateFields()
-      
+
       // Here you would typically make an API call to unassign the part
       console.log('Unassigning part:', values)
-      
+
       message.success('Part unassigned successfully')
       setIsUnassignModalOpen(false)
       unassignForm.resetFields()
-      
+
       // Refresh the data or update the part status
       // You might want to update the part status to 'In Stock' or similar
-      
+
     } catch (error) {
       message.error('Failed to unassign part')
     } finally {
@@ -704,7 +704,7 @@ function SpareManagementPage() {
       partNumber: 'SP001',
       partName: 'DC Connector Type 2',
       category: 'Connectors',
-      supplier: 'ABB Ltd',
+      partner: 'ABB Ltd',
       currentStock: 15,
       minStock: 10,
       maxStock: 50,
@@ -746,7 +746,7 @@ function SpareManagementPage() {
       partNumber: 'SP002',
       partName: 'AC Wallbox Controller',
       category: 'Controllers',
-      supplier: 'Siemens AG',
+      partner: 'Siemens AG',
       currentStock: 3,
       minStock: 5,
       maxStock: 20,
@@ -788,7 +788,7 @@ function SpareManagementPage() {
       partNumber: 'SP003',
       partName: 'Power Module 50kW',
       category: 'Power Modules',
-      supplier: 'Delta Electronics',
+      partner: 'Delta Electronics',
       currentStock: 0,
       minStock: 2,
       maxStock: 10,
@@ -828,7 +828,7 @@ function SpareManagementPage() {
       partNumber: 'SP004',
       partName: 'Cooling Fan 120mm',
       category: 'Cooling Systems',
-      supplier: 'Noctua',
+      partner: 'Noctua',
       currentStock: 25,
       minStock: 15,
       maxStock: 40,
@@ -869,7 +869,7 @@ function SpareManagementPage() {
       partNumber: 'SP005',
       partName: 'Communication Board',
       category: 'Communication',
-      supplier: 'Tesla Inc',
+      partner: 'Tesla Inc',
       currentStock: 8,
       minStock: 5,
       maxStock: 15,
@@ -908,7 +908,7 @@ function SpareManagementPage() {
       partNumber: 'SP006',
       partName: 'Cable Assembly 3m',
       category: 'Cables',
-      supplier: 'Phoenix Contact',
+      partner: 'Phoenix Contact',
       currentStock: 12,
       minStock: 8,
       maxStock: 25,
@@ -949,7 +949,7 @@ function SpareManagementPage() {
       partNumber: 'SP007',
       partName: 'Display Panel 7"',
       category: 'Displays',
-      supplier: 'Samsung Electronics',
+      partner: 'Samsung Electronics',
       currentStock: 2,
       minStock: 3,
       maxStock: 12,
@@ -989,7 +989,7 @@ function SpareManagementPage() {
       partNumber: 'SP008',
       partName: 'Safety Relay Module',
       category: 'Safety Systems',
-      supplier: 'Schneider Electric',
+      partner: 'Schneider Electric',
       currentStock: 6,
       minStock: 4,
       maxStock: 15,
@@ -1032,7 +1032,7 @@ function SpareManagementPage() {
       partNumber: 'SP-ARCH-001',
       partName: 'Legacy AC Connector',
       category: 'Connectors',
-      supplier: 'Legacy Electronics',
+      partner: 'Legacy Electronics',
       currentStock: 0,
       minStock: 0,
       maxStock: 0,
@@ -1070,7 +1070,7 @@ function SpareManagementPage() {
       partNumber: 'SP-ARCH-002',
       partName: 'Old DC Cable',
       category: 'Cables',
-      supplier: 'Old Tech Corp',
+      partner: 'Old Tech Corp',
       currentStock: 0,
       minStock: 0,
       maxStock: 0,
@@ -1108,7 +1108,7 @@ function SpareManagementPage() {
       partNumber: 'SP-ARCH-003',
       partName: 'Vintage Charging Module',
       category: 'Modules',
-      supplier: 'Vintage Electronics',
+      partner: 'Vintage Electronics',
       currentStock: 0,
       minStock: 0,
       maxStock: 0,
@@ -1148,63 +1148,63 @@ function SpareManagementPage() {
     if (activeTab === 'all') {
       // Combine both spare parts and archived data
       let allData = [...sparePartsData, ...archivedSpareItemsData]
-      
+
       // Apply auto-filters first
       if (autoFilters.partName) {
         allData = allData.filter(part =>
           part.partName.toLowerCase().includes(autoFilters.partName!.toLowerCase())
         )
       }
-      
+
       if (autoFilters.status && autoFilters.status.length > 0) {
         allData = allData.filter(part =>
           autoFilters.status!.includes(part.status)
         )
       }
-      
+
       // Search filter
       if (searchValue) {
         allData = allData.filter(part =>
           part.partNumber.toLowerCase().includes(searchValue.toLowerCase()) ||
           part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
           part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
-          part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
+          part.partner.toLowerCase().includes(searchValue.toLowerCase()) ||
           part.location.toLowerCase().includes(searchValue.toLowerCase())
         )
       }
-      
+
       // Group identical parts for all tab
       return groupIdenticalParts(allData)
     } else if (activeTab === 'spare-parts') {
       let filtered = sparePartsData
-      
+
       // Search filter
       if (searchValue) {
         filtered = filtered.filter(part =>
           part.partNumber.toLowerCase().includes(searchValue.toLowerCase()) ||
           part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
           part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
-          part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
+          part.partner.toLowerCase().includes(searchValue.toLowerCase()) ||
           part.location.toLowerCase().includes(searchValue.toLowerCase())
         )
       }
-      
+
       // Group identical parts for spare-parts tab
       return groupIdenticalParts(filtered)
     } else {
       let filtered = archivedSpareItemsData
-      
+
       // Search filter for archived items
       if (searchValue) {
         filtered = filtered.filter(part =>
           part.partNumber.toLowerCase().includes(searchValue.toLowerCase()) ||
           part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
           part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
-          part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
+          part.partner.toLowerCase().includes(searchValue.toLowerCase()) ||
           part.location.toLowerCase().includes(searchValue.toLowerCase())
         )
       }
-      
+
       return filtered
     }
   }, [activeTab, sparePartsData, archivedSpareItemsData, searchValue, autoFilters])
@@ -1439,12 +1439,12 @@ function SpareManagementPage() {
       ),
     },
     {
-      title: 'Supplier',
-      dataIndex: 'supplier',
-      key: 'supplier',
+      title: 'Partner',
+      dataIndex: 'partner',
+      key: 'partner',
       width: 150,
       ellipsis: true,
-      sorter: (a: SparePart, b: SparePart) => a.supplier.localeCompare(b.supplier),
+      sorter: (a: SparePart, b: SparePart) => a.partner.localeCompare(b.partner),
       filters: [
         { text: 'ABB Ltd', value: 'ABB Ltd' },
         { text: 'Siemens AG', value: 'Siemens AG' },
@@ -1455,7 +1455,7 @@ function SpareManagementPage() {
         { text: 'Samsung Electronics', value: 'Samsung Electronics' },
         { text: 'Schneider Electric', value: 'Schneider Electric' },
       ],
-      onFilter: (value: boolean | Key, record: SparePart) => record.supplier === value,
+      onFilter: (value: boolean | Key, record: SparePart) => record.partner === value,
     },
     {
       title: 'Warehouse',
@@ -1579,9 +1579,9 @@ function SpareManagementPage() {
           </div>
         </div>
       ),
-      onFilter: (value: boolean | Key, record: SparePart) => 
+      onFilter: (value: boolean | Key, record: SparePart) =>
         dayjs(record.lastUpdated).format('YYYY-MM-DD') === String(value),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
     },
     {
       title: 'Invoice Number',
@@ -1668,9 +1668,9 @@ function SpareManagementPage() {
           </div>
         </div>
       ),
-      onFilter: (value: boolean | Key, record: SparePart) => 
+      onFilter: (value: boolean | Key, record: SparePart) =>
         record.purchaseDate ? dayjs(record.purchaseDate).format('YYYY-MM-DD') === String(value) : false,
-      render: (date: string) => date ? dayjs(date).format('DD MMM YYYY') : '-',
+      render: (date: string) => date ? dayjs(date).format('D MMM YYYY') : '-',
     },
     {
       title: 'Size',
@@ -1693,8 +1693,8 @@ function SpareManagementPage() {
       key: 'activity',
       width: 120,
       render: (text: string, record: SparePart) => (
-        <Button 
-          type="link" 
+        <Button
+          type="link"
           size="small"
           onClick={(e) => {
             e.stopPropagation();
@@ -1711,13 +1711,13 @@ function SpareManagementPage() {
       key: 'actions',
       width: 200,
       render: (text: string, record: SparePart) => (
-        <div 
+        <div
           style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}
           onClick={(e) => e.stopPropagation()}
         >
-          <Button 
-            type="text" 
-            icon={<EditOutlined style={{ color: '#E23151' }} />} 
+          <Button
+            type="text"
+            icon={<EditOutlined style={{ color: '#E23151' }} />}
             size="small"
             onClick={(e) => {
               e.stopPropagation();
@@ -1725,9 +1725,9 @@ function SpareManagementPage() {
             }}
             title="Edit Part"
           />
-          <Button 
-            type="text" 
-            icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
+          <Button
+            type="text"
+            icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />}
             size="small"
             onClick={(e) => {
               e.stopPropagation();
@@ -1750,8 +1750,8 @@ function SpareManagementPage() {
       ellipsis: true,
       sorter: (a: any, b: any) => a.partName.localeCompare(b.partName),
       render: (text: string, record: any) => (
-        <Button 
-          type="link" 
+        <Button
+          type="link"
           onClick={() => handleNavigateToAllTab(text)}
           style={{ padding: 0, fontWeight: 500, color: '#000000' }}
         >
@@ -1814,15 +1814,15 @@ function SpareManagementPage() {
       width: 120,
       ellipsis: true,
       sorter: (a: any, b: any) => dayjs(a.lastUpdated).unix() - dayjs(b.lastUpdated).unix(),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
     },
     {
       title: 'Activity',
       key: 'activity',
       width: 120,
       render: (text: string, record: any) => (
-        <Button 
-          type="link" 
+        <Button
+          type="link"
           size="small"
           onClick={(e) => {
             e.stopPropagation();
@@ -1879,8 +1879,8 @@ function SpareManagementPage() {
       onFilter: (value: any, record: any) =>
         record.partName.toLowerCase().includes(value.toLowerCase()),
       render: (text: string, record: any) => (
-        <Button 
-          type="link" 
+        <Button
+          type="link"
           onClick={() => openPartDetailsModal(record)}
           style={{ padding: 0, fontWeight: 500, color: '#000000' }}
         >
@@ -2013,15 +2013,15 @@ function SpareManagementPage() {
       width: 120,
       ellipsis: true,
       sorter: (a: any, b: any) => dayjs(a.lastUpdated).unix() - dayjs(b.lastUpdated).unix(),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
     },
     {
       title: 'Activity',
       key: 'activity',
       width: 120,
       render: (text: string, record: any) => (
-        <Button 
-          type="link" 
+        <Button
+          type="link"
           size="small"
           onClick={(e) => {
             e.stopPropagation();
@@ -2079,12 +2079,12 @@ function SpareManagementPage() {
       onFilter: (value: boolean | Key, record: SparePart) => record.category === value,
     },
     {
-      title: 'Supplier',
-      dataIndex: 'supplier',
-      key: 'supplier',
+      title: 'Partner',
+      dataIndex: 'partner',
+      key: 'partner',
       width: 150,
       ellipsis: true,
-      sorter: (a: SparePart, b: SparePart) => a.supplier.localeCompare(b.supplier),
+      sorter: (a: SparePart, b: SparePart) => a.partner.localeCompare(b.partner),
       filters: [
         { text: 'ABB Ltd', value: 'ABB Ltd' },
         { text: 'Delta Electronics', value: 'Delta Electronics' },
@@ -2096,7 +2096,7 @@ function SpareManagementPage() {
         { text: 'Old Tech Corp', value: 'Old Tech Corp' },
         { text: 'Vintage Electronics', value: 'Vintage Electronics' }
       ],
-      onFilter: (value: boolean | Key, record: SparePart) => record.supplier === value,
+      onFilter: (value: boolean | Key, record: SparePart) => record.partner === value,
     },
     {
       title: 'Warehouse',
@@ -2137,7 +2137,7 @@ function SpareManagementPage() {
           </div>
         </div>
       ),
-      onFilter: (value: boolean | Key, record: SparePart) => 
+      onFilter: (value: boolean | Key, record: SparePart) =>
         record.location.toLowerCase().includes(String(value).toLowerCase()),
     },
     {
@@ -2199,9 +2199,9 @@ function SpareManagementPage() {
           </div>
         </div>
       ),
-      onFilter: (value: boolean | Key, record: SparePart) => 
+      onFilter: (value: boolean | Key, record: SparePart) =>
         dayjs(record.lastUpdated).format('YYYY-MM-DD') === String(value),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
     },
     // Updated by column already added above; avoid duplicate
     {
@@ -2209,8 +2209,8 @@ function SpareManagementPage() {
       key: 'activity',
       width: 120,
       render: (text: string, record: SparePart) => (
-        <Button 
-          type="link" 
+        <Button
+          type="link"
           size="small"
           onClick={(e) => {
             e.stopPropagation();
@@ -2227,12 +2227,12 @@ function SpareManagementPage() {
   return (
     <div className="spare-management-page">
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+            {
+              title: <Button
+                type="text"
+                icon={<HomeOutlined style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -2245,17 +2245,17 @@ function SpareManagementPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <h1>Spare Parts Management</h1>
           </div>
-          
+
           {/* Search Bar - Center aligned */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
             alignItems: 'center',
             flex: 1,
             margin: '0 24px'
           }}>
             <Input
-              placeholder="Search for parts, suppliers, locations..."
+              placeholder="Search for parts, partners, locations..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               style={{
@@ -2265,7 +2265,7 @@ function SpareManagementPage() {
               allowClear
             />
           </div>
-          
+
           <div style={{ display: 'flex', gap: 12 }}>
             <Button
               type="primary"
@@ -2371,12 +2371,12 @@ function SpareManagementPage() {
                         // Check if the click target is within the Actions column
                         const target = event.target as HTMLElement;
                         const actionsCell = target.closest('td[data-column-key="actions"]');
-                        
+
                         // If clicked on Actions column, don't open details modal
                         if (actionsCell) {
                           return;
                         }
-                        
+
                         // Otherwise, open the part details modal
                         openPartDetailsModal(record);
                       },
@@ -2411,12 +2411,12 @@ function SpareManagementPage() {
                         // Check if the click target is within the Actions column
                         const target = event.target as HTMLElement;
                         const actionsCell = target.closest('td[data-column-key="actions"]');
-                        
+
                         // If clicked on Actions column, don't open details modal
                         if (actionsCell) {
                           return;
                         }
-                        
+
                         // Otherwise, open the part details modal
                         openPartDetailsModal(record);
                       },
@@ -2425,9 +2425,9 @@ function SpareManagementPage() {
                   />
                 )
               },
-                {
-                  key: 'archive',
-                  label: 'Archive',
+              {
+                key: 'archive',
+                label: 'Archive',
                 children: (
                   <Table
                     columns={archiveColumns}
@@ -2451,12 +2451,12 @@ function SpareManagementPage() {
                         // Check if the click target is within the Activity column
                         const target = event.target as HTMLElement;
                         const activityCell = target.closest('td[data-column-key="activity"]');
-                        
+
                         // If clicked on Activity column, don't open details modal
                         if (activityCell) {
                           return;
                         }
-                        
+
                         // Otherwise, open the part details modal
                         openPartDetailsModal(record);
                       },
@@ -2478,10 +2478,10 @@ function SpareManagementPage() {
           setIsAddSpareModalOpen(false)
           addSpareForm.resetFields()
           setSelectedCategory('')
-            setPartsList([])
-            setEditingPart(null)
-            setIsEditingPart(false)
-            setIsAddingNewPart(false)
+          setPartsList([])
+          setEditingPart(null)
+          setIsEditingPart(false)
+          setIsAddingNewPart(false)
         }}
         footer={null}
         width={1800}
@@ -2497,7 +2497,7 @@ function SpareManagementPage() {
           }}
           style={{ marginTop: 16 }}
         >
-          {/* Header Fields - Invoice, Purchase Date, Batch, Supplier, Warehouse, Attachments */}
+          {/* Header Fields - Invoice, Purchase Date, Batch, Partner, Warehouse, Attachments */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginBottom: '24px' }}>
             <Form.Item
               name="invoiceNumber"
@@ -2525,12 +2525,12 @@ function SpareManagementPage() {
             </Form.Item>
 
             <Form.Item
-              name="supplier"
-              label="Supplier"
+              name="partner"
+              label="Partner"
               rules={[]}
             >
               <Select
-                placeholder="Select supplier"
+                placeholder="Select partner"
                 showSearch
                 filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
                 options={[
@@ -2591,15 +2591,15 @@ function SpareManagementPage() {
                 <Button block size="middle" icon={<FontAwesomeIcon icon={faUpload} />}>Add Attachment</Button>
               </Upload>
             </Form.Item>
-            
+
           </div>
 
           {/* Parts Table Section */}
           <div style={{ marginBottom: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h4 style={{ margin: 0 }}>Parts</h4>
-              <Button 
-                type="primary" 
+              <Button
+                type="primary"
                 icon={<FontAwesomeIcon icon={faPlus} />}
                 onClick={() => {
                   const newPart = {
@@ -2637,22 +2637,22 @@ function SpareManagementPage() {
                       // Auto-generate part number series based on total quantity
                       const totalQty = record.totalQuantity || 1
                       const baseNumber = 1000 + partsList.indexOf(record)
-                      const partNumbers = Array.from({ length: totalQty }, (_, i) => 
+                      const partNumbers = Array.from({ length: totalQty }, (_, i) =>
                         `ITM${String(baseNumber + i).padStart(4, '0')}`
                       )
-                      
+
                       // Update the part number in the record
                       if (!Array.isArray(record.partNumber) || record.partNumber.length !== partNumbers.length) {
-                        const updatedParts = partsList.map(part => 
+                        const updatedParts = partsList.map(part =>
                           part.id === record.id ? { ...part, partNumber: partNumbers } : part
                         )
                         setPartsList(updatedParts)
                       }
-                      
+
                       return (
-                        <div style={{ 
-                          padding: '8px 12px', 
-                          backgroundColor: '#f5f5f5', 
+                        <div style={{
+                          padding: '8px 12px',
+                          backgroundColor: '#f5f5f5',
                           borderRadius: '4px',
                           border: '1px solid #d9d9d9',
                           fontSize: '12px',
@@ -2676,12 +2676,12 @@ function SpareManagementPage() {
                         <Select
                           placeholder="Select category"
                           value={text}
-                           onChange={(value) => {
-                             const updatedParts = partsList.map(part => 
-                               part.id === record.id ? { ...part, category: value } : part
-                             )
-                             setPartsList(updatedParts)
-                           }}
+                          onChange={(value) => {
+                            const updatedParts = partsList.map(part =>
+                              part.id === record.id ? { ...part, category: value } : part
+                            )
+                            setPartsList(updatedParts)
+                          }}
                           style={{ width: '100%' }}
                           options={categoryOptions}
                         />
@@ -2702,11 +2702,11 @@ function SpareManagementPage() {
                           placeholder="Select part name"
                           value={text}
                           onChange={(value) => {
-                            const updatedParts = partsList.map(part => 
+                            const updatedParts = partsList.map(part =>
                               part.id === record.id ? { ...part, partName: value } : part
                             )
                             setPartsList(updatedParts)
-                            
+
                             // Auto-save when all required fields are filled
                             const updatedPart = { ...record, partName: value }
                             if (updatedPart.category && updatedPart.partName && updatedPart.totalQuantity && updatedPart.partNumber && updatedPart.partNumber.length > 0) {
@@ -2715,7 +2715,7 @@ function SpareManagementPage() {
                                 isNew: false,
                                 isEditing: false
                               }
-                              const finalParts = partsList.map(part => 
+                              const finalParts = partsList.map(part =>
                                 part.id === record.id ? finalPart : part
                               )
                               setPartsList(finalParts)
@@ -2747,10 +2747,10 @@ function SpareManagementPage() {
                           placeholder="Total qty"
                           value={text}
                           onChange={(value) => {
-                             const updatedParts = partsList.map(part => 
-                               part.id === record.id ? { ...part, totalQuantity: value || 0 } : part
-                             )
-                             setPartsList(updatedParts)
+                            const updatedParts = partsList.map(part =>
+                              part.id === record.id ? { ...part, totalQuantity: value || 0 } : part
+                            )
+                            setPartsList(updatedParts)
                           }}
                           style={{ width: '100%' }}
                           min={1}
@@ -2771,24 +2771,24 @@ function SpareManagementPage() {
                           <InputNumber
                             placeholder="Value"
                             value={record.sizeValue}
-                             onChange={(value) => {
-                               const updatedParts = partsList.map(part => 
-                                 part.id === record.id ? { ...part, sizeValue: value || 0 } : part
-                               )
-                               setPartsList(updatedParts)
-                             }}
+                            onChange={(value) => {
+                              const updatedParts = partsList.map(part =>
+                                part.id === record.id ? { ...part, sizeValue: value || 0 } : part
+                              )
+                              setPartsList(updatedParts)
+                            }}
                             style={{ width: '60%' }}
                             min={0}
                           />
                           <Select
                             placeholder="Unit"
                             value={record.sizeUnit}
-                             onChange={(value) => {
-                               const updatedParts = partsList.map(part => 
-                                 part.id === record.id ? { ...part, sizeUnit: value } : part
-                               )
-                               setPartsList(updatedParts)
-                             }}
+                            onChange={(value) => {
+                              const updatedParts = partsList.map(part =>
+                                part.id === record.id ? { ...part, sizeUnit: value } : part
+                              )
+                              setPartsList(updatedParts)
+                            }}
                             style={{ width: '40%' }}
                             options={getSizeUnitOptions(record.category)}
                           />
@@ -2809,18 +2809,18 @@ function SpareManagementPage() {
                         <DatePicker
                           placeholder="Select date"
                           value={date ? dayjs(date) : null}
-                           onChange={(date) => {
-                             const updatedParts = partsList.map(part => 
-                               part.id === record.id ? { ...part, warrantyExpiry: date ? date.format('YYYY-MM-DD') : null } : part
-                             )
-                             setPartsList(updatedParts)
-                           }}
+                          onChange={(date) => {
+                            const updatedParts = partsList.map(part =>
+                              part.id === record.id ? { ...part, warrantyExpiry: date ? date.format('YYYY-MM-DD') : null } : part
+                            )
+                            setPartsList(updatedParts)
+                          }}
                           style={{ width: '100%' }}
                           format="YYYY-MM-DD"
                         />
                       )
                     }
-                    return date ? dayjs(date).format('DD MMM YYYY') : '-'
+                    return date ? dayjs(date).format('D MMM YYYY') : '-'
                   }
                 },
                 {
@@ -2831,8 +2831,8 @@ function SpareManagementPage() {
                     if (record.isNew && record.isEditing) {
                       return (
                         <div style={{ display: 'flex', gap: '4px' }}>
-                          <Button 
-                            type="link" 
+                          <Button
+                            type="link"
                             size="small"
                             onClick={() => {
                               removePartFromList(record.id)
@@ -2846,16 +2846,16 @@ function SpareManagementPage() {
                     }
                     return (
                       <div style={{ display: 'flex', gap: '4px' }}>
-                        <Button 
-                          type="link" 
+                        <Button
+                          type="link"
                           size="small"
                           onClick={() => openEditPartModal(record)}
                           style={{ padding: 0, color: '#E23151' }}
                         >
                           Edit
                         </Button>
-                        <Button 
-                          type="link" 
+                        <Button
+                          type="link"
                           size="small"
                           onClick={() => removePartFromList(record.id)}
                           style={{ padding: 0, color: '#ff4d4f' }}
@@ -2874,28 +2874,28 @@ function SpareManagementPage() {
           </div>
 
           {/* Save All Button */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
             marginTop: '24px',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
           }}>
-            <Button 
+            <Button
               onClick={() => {
                 setIsAddSpareModalOpen(false)
                 addSpareForm.resetFields()
                 setSelectedCategory('')
-                 setPartsList([])
-                 setEditingPart(null)
-                 setIsEditingPart(false)
+                setPartsList([])
+                setEditingPart(null)
+                setIsEditingPart(false)
               }}
             >
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               onClick={handleAddSpareSubmit}
               loading={loading}
               disabled={partsList.length === 0}
@@ -2982,7 +2982,7 @@ function SpareManagementPage() {
                     </div>
                     <div style={{ fontSize: 12, color: '#333' }}>{spare.partName}</div>
                     <div style={{ fontSize: 11, color: '#777' }}>
-                      {spare.category} • {spare.supplier} • Loc {spare.location} • Batch {spare.batch}
+                      {spare.category} • {spare.partner} • Loc {spare.location} • Batch {spare.batch}
                     </div>
                   </div>
                 )
@@ -3066,7 +3066,7 @@ function SpareManagementPage() {
             <DatePicker
               style={{ width: '100%' }}
               placeholder="Select date of assigning"
-              format="DD MMM YYYY"
+              format="D MMM YYYY"
             />
           </Form.Item>
 
@@ -3075,7 +3075,7 @@ function SpareManagementPage() {
             label="Assignment Reason (optional)"
             rules={[]}
           >
-            <Select 
+            <Select
               placeholder="Select assignment reason"
             >
               <Select.Option value="Installation">Installation</Select.Option>
@@ -3086,10 +3086,10 @@ function SpareManagementPage() {
             </Select>
           </Form.Item>
 
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
             marginTop: '24px',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
@@ -3178,10 +3178,10 @@ function SpareManagementPage() {
             <Input.TextArea placeholder="Replacement notes (optional)" rows={3} />
           </Form.Item>
 
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
             marginTop: '24px',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
@@ -3189,8 +3189,8 @@ function SpareManagementPage() {
             <Button onClick={() => setIsReplaceModalOpen(false)}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
               loading={loading}
               style={{
@@ -3306,7 +3306,7 @@ function SpareManagementPage() {
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap'
                       }}>
-                        {dayjs(date).format('DD MMM YYYY HH:mm')}
+                        {dayjs(date).format('D MMM YYYY HH:mm')}
                       </div>
                     )
                   },
@@ -3461,7 +3461,7 @@ function SpareManagementPage() {
                 // Sum of column widths: 150 + 220 + 250 + 120 + 150 + 150 + 150 + 150 + 200 = 1540
                 scroll={{ y: 500, x: 1540 }}
                 tableLayout="fixed"
-                style={{ 
+                style={{
                   width: '100%',
                   tableLayout: 'fixed'
                 }}
@@ -3469,10 +3469,10 @@ function SpareManagementPage() {
                 components={{
                   header: {
                     cell: (props: any) => (
-                      <th 
-                        {...props} 
-                        style={{ 
-                          ...props.style, 
+                      <th
+                        {...props}
+                        style={{
+                          ...props.style,
                           height: '32px',
                           padding: '8px 16px',
                           verticalAlign: 'middle',
@@ -3486,10 +3486,10 @@ function SpareManagementPage() {
                   },
                   body: {
                     cell: (props: any) => (
-                      <td 
-                        {...props} 
-                        style={{ 
-                          ...props.style, 
+                      <td
+                        {...props}
+                        style={{
+                          ...props.style,
                           height: '32px',
                           padding: '8px 16px',
                           verticalAlign: 'middle'
@@ -3526,7 +3526,7 @@ function SpareManagementPage() {
           style={{ marginTop: 16 }}
         >
 
-          {/* Header Fields - Invoice, Purchase Date, Batch, Supplier, Warehouse */}
+          {/* Header Fields - Invoice, Purchase Date, Batch, Partner, Warehouse */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginBottom: '24px' }}>
             <Form.Item
               name="invoiceNumber"
@@ -3554,12 +3554,12 @@ function SpareManagementPage() {
             </Form.Item>
 
             <Form.Item
-              name="supplier"
-              label="Supplier"
+              name="partner"
+              label="Partner"
               rules={[]}
             >
               <Select
-                placeholder="Select supplier"
+                placeholder="Select partner"
                 showSearch
                 filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
                 options={[
@@ -3633,7 +3633,7 @@ function SpareManagementPage() {
           </div>
 
           {/* Mark as Damaged Section */}
-          <div style={{ 
+          <div style={{
             marginTop: '24px',
             padding: '16px',
             background: '#fff2e8',
@@ -3644,9 +3644,9 @@ function SpareManagementPage() {
               <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#fa8c16' }} />
               <Text strong style={{ color: '#d46b08' }}>Mark as Damaged</Text>
             </div>
-            
+
             <Form.Item name="markAsDamaged" valuePropName="checked">
-              <Checkbox 
+              <Checkbox
                 onChange={(e: any) => setShowDamageWarning(e.target.checked)}
                 style={{ color: '#d46b08' }}
               >
@@ -3655,7 +3655,7 @@ function SpareManagementPage() {
             </Form.Item>
 
             {showDamageWarning && (
-              <div style={{ 
+              <div style={{
                 background: '#fafafa',
                 border: '1px solid #d9d9d9',
                 borderRadius: '6px',
@@ -3665,7 +3665,7 @@ function SpareManagementPage() {
                 <Text strong style={{ color: '#cf1322', marginBottom: '16px', display: 'block' }}>
                   Damage Details:
                 </Text>
-                
+
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <Form.Item
                     name="damageReason"
@@ -3695,7 +3695,7 @@ function SpareManagementPage() {
                   {/* Damaged Quantity removed as requested */}
                   {/* Reported By removed as requested */}
 
-                  
+
                 </div>
 
                 {/* Damage Description removed as requested */}
@@ -3703,10 +3703,10 @@ function SpareManagementPage() {
             )}
           </div>
 
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
             marginTop: '24px',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
@@ -3718,8 +3718,8 @@ function SpareManagementPage() {
             }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
               loading={loading}
               style={{
@@ -3834,7 +3834,7 @@ function SpareManagementPage() {
           </div>
 
           {/* Mark as Damaged Section */}
-          <div style={{ 
+          <div style={{
             marginTop: '24px',
             padding: '16px',
             background: '#fff2e8',
@@ -3845,9 +3845,9 @@ function SpareManagementPage() {
               <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#fa8c16' }} />
               <Text strong style={{ color: '#d46b08' }}>Mark as Damaged</Text>
             </div>
-            
+
             <Form.Item name="markAsDamaged" valuePropName="checked">
-              <Checkbox 
+              <Checkbox
                 onChange={(e: any) => setShowDamageWarning(e.target.checked)}
                 style={{ color: '#d46b08' }}
               >
@@ -3856,7 +3856,7 @@ function SpareManagementPage() {
             </Form.Item>
 
             {showDamageWarning && (
-              <div style={{ 
+              <div style={{
                 background: '#fafafa',
                 border: '1px solid #d9d9d9',
                 borderRadius: '6px',
@@ -3866,7 +3866,7 @@ function SpareManagementPage() {
                 <Text strong style={{ color: '#cf1322', marginBottom: '16px', display: 'block' }}>
                   Damage Details:
                 </Text>
-                
+
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <Form.Item
                     name="damageReason"
@@ -3923,10 +3923,10 @@ function SpareManagementPage() {
             )}
           </div>
 
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
             marginTop: '24px',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
@@ -3938,8 +3938,8 @@ function SpareManagementPage() {
             }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
               loading={loading}
               style={{
@@ -3976,13 +3976,13 @@ function SpareManagementPage() {
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <h3 style={{ margin: 0, marginBottom: '8px' }}>{selectedGroupedPart.partName}</h3>
                     <p style={{ margin: 0, color: '#666' }}>
-                      <strong>Category:</strong> {selectedGroupedPart.category} | 
+                      <strong>Category:</strong> {selectedGroupedPart.category} |
                       <strong> Total Stock:</strong> {selectedGroupedPart.currentStock}
                     </p>
                   </div>
 
                   {/* Right attachments - Gallery */}
-                  <div style={{ 
+                  <div style={{
                     flex: '0 0 auto',
                     minWidth: 0,
                     maxWidth: '60%',
@@ -3997,7 +3997,7 @@ function SpareManagementPage() {
                         {/* Left Arrow */}
                         <Button
                           type="text"
-                          icon={<FontAwesomeIcon icon={faChevronLeft} />}
+                          icon={<FontAwesomeIcon icon={faCaretLeft} />}
                           onClick={() => {
                             const container = attachmentCarouselRef.current?.querySelector('[class*="AttachmentGalleryScroll"]') as HTMLElement;
                             if (container) {
@@ -4019,7 +4019,7 @@ function SpareManagementPage() {
                             marginRight: '8px'
                           }}
                         />
-                        <div style={{ 
+                        <div style={{
                           flex: 1,
                           overflow: 'hidden',
                           position: 'relative'
@@ -4078,9 +4078,9 @@ function SpareManagementPage() {
                 </div>
               </div>
             </div>
-            
+
             <Table
-              dataSource={selectedGroupedPart.currentStock === 15 ? 
+              dataSource={selectedGroupedPart.currentStock === 15 ?
                 // When stock is 15, create 15 individual rows
                 Array.from({ length: 15 }, (_, index) => ({
                   ...selectedGroupedPart.detailedParts[0], // Use first part as template
@@ -4103,9 +4103,9 @@ function SpareManagementPage() {
                   ),
                 },
                 {
-                  title: 'Supplier',
-                  dataIndex: 'supplier',
-                  key: 'supplier',
+                  title: 'Partner',
+                  dataIndex: 'partner',
+                  key: 'partner',
                   width: 150,
                 },
                 {
@@ -4132,7 +4132,7 @@ function SpareManagementPage() {
                   dataIndex: 'purchaseDate',
                   key: 'purchaseDate',
                   width: 120,
-                  render: (date: string) => date ? dayjs(date).format('DD MMM YYYY') : '-',
+                  render: (date: string) => date ? dayjs(date).format('D MMM YYYY') : '-',
                 },
                 {
                   title: 'Size',
@@ -4166,16 +4166,16 @@ function SpareManagementPage() {
                   width: 120,
                   render: (text: string, record: SparePart) => (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Button 
-                        type="text" 
-                        icon={<EditOutlined style={{ color: '#E23151' }} />} 
+                      <Button
+                        type="text"
+                        icon={<EditOutlined style={{ color: '#E23151' }} />}
                         size="small"
                         onClick={() => openEditModal(record)}
                         title="Edit Part"
                       />
-                      <Button 
-                        type="text" 
-                        icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
+                      <Button
+                        type="text"
+                        icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />}
                         size="small"
                         onClick={() => handleDeletePart(record)}
                         title="Delete Part"
@@ -4211,9 +4211,9 @@ function SpareManagementPage() {
           }}>
             Cancel
           </Button>,
-          <Button 
-            key="unassign" 
-            type="primary" 
+          <Button
+            key="unassign"
+            type="primary"
             loading={loading}
             onClick={handleUnassign}
             style={primaryButtonStyle}
@@ -4269,7 +4269,7 @@ function SpareManagementPage() {
             label="Unassignment Reason"
             rules={[{ required: true, message: 'Please enter unassignment reason' }]}
           >
-            <Input.TextArea 
+            <Input.TextArea
               placeholder="Enter reason for unassignment"
               rows={3}
             />
@@ -4279,7 +4279,7 @@ function SpareManagementPage() {
             name="notes"
             label="Additional Notes (Optional)"
           >
-            <Input.TextArea 
+            <Input.TextArea
               placeholder="Enter any additional notes"
               rows={2}
             />
@@ -4332,12 +4332,12 @@ function SpareManagementPage() {
       >
         <div style={{ padding: '0' }}>
           <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8, color: '#222' }}>Start date & end date</div>
-            <RangePicker
-              value={tempExportDateRange}
-              onChange={(dates) => {
-                setTempExportDateRange(dates)
-                // Don't auto-close when both dates are selected - let user click OK
-              }}
+          <RangePicker
+            value={tempExportDateRange}
+            onChange={(dates) => {
+              setTempExportDateRange(dates)
+              // Don't auto-close when both dates are selected - let user click OK
+            }}
             style={{
               width: '100%',
               height: 40,

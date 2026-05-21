@@ -9,27 +9,30 @@ import {
   Tag,
   Tooltip,
   message,
+  Badge,
+  Table,
+  Radio,
+  Select,
+  InputNumber,
+  Checkbox,
   Dropdown,
   Menu,
   Modal,
   Input,
   Row,
   Col,
-  Badge,
-  Table,
-  DatePicker,
-  Radio,
-  Select,
-  InputNumber,
-  Checkbox
+  DatePicker
 } from 'antd';
+import { t } from '../../utils/i18n';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronDown, faGear, faCalendar, faUser, faUsers, faDollarSign, faChartBar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faFileLines, faMapMarkerAlt, faBell, faPaperclip, faEye, faDownload, faPlus, faBars, faXmark, faCheck, faArrowRight, faCirclePlay, faCirclePause, faStop, faRotateRight, faHome, faInbox, faTrash, faRightLeft, faBolt, faInfoCircle, faImage, faRepeat, faFlag, faEdit } from '@fortawesome/free-solid-svg-icons';
+import FilterModal from '../../components/FilterModal/FilterModal';
+import { faCaretDown, faGear, faCalendar, faUser, faUsers, faDollarSign, faChartBar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faFileLines, faMapMarkerAlt, faBell, faPaperclip, faEye, faDownload, faPlus, faBars, faXmark, faCheck, faArrowRight, faCirclePlay, faCirclePause, faStop, faRotateRight, faHome, faInbox, faTrash, faRightLeft, faBolt, faInfoCircle, faImage, faRepeat, faFlag, faEdit, faChargingStation, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { HomeOutlined, ReloadOutlined, DeleteOutlined, DownOutlined, PlusOutlined, FlagFilled } from '@ant-design/icons';
 
-import { colors, spacing, typography } from '../../styles/theme';
+import { colors } from '../../styles/theme';
 import DraftListView from './views/DraftListView';
 import GanttView from './views/GanttView';
+import KanbanView from './views/KanbanView';
 import FinanceView, { BudgetData } from './views/FinanceView';
 import { FilterState } from '../../components/FilterModal';
 import AttachmentModal from '../../components/AttachmentModal';
@@ -40,6 +43,12 @@ import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
+
+const dsoContacts = [
+  { id: '1', name: 'Christian Wagner', phone: '+43 664 1234567', email: 'c.wagner@wienernetze.at' },
+  { id: '2', name: 'Thomas Müller', phone: '+43 676 9876543', email: 't.mueller@evn.at' },
+  { id: '3', name: 'Stefan Leitner', phone: '+43 650 5551111', email: 's.leitner@netznoe.at' }
+];
 
 const DraftProjectDetail: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -62,10 +71,8 @@ const DraftProjectDetail: React.FC = () => {
     isLive: false
   });
   const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
-  const [isFCModalVisible, setIsFCModalVisible] = useState(false);
-  const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
+  const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
   const [selectedFCDate, setSelectedFCDate] = useState<string>('');
-  const [archiveReason, setArchiveReason] = useState<string>('');
   const [isTakeLiveModalVisible, setIsTakeLiveModalVisible] = useState(false);
   const [isRebaselineModalVisible, setIsRebaselineModalVisible] = useState(false);
   const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
@@ -79,7 +86,7 @@ const DraftProjectDetail: React.FC = () => {
   const [isAddMilestoneModalVisible, setIsAddMilestoneModalVisible] = useState(false);
   const [isEditMilestoneModalVisible, setIsEditMilestoneModalVisible] = useState(false);
   const [milestoneData, setMilestoneData] = useState<any[]>([]);
-  
+
   // Baseline modal state
   const [baselineSignatureDate, setBaselineSignatureDate] = useState<string>('');
   const [baselinePlannedStartDate, setBaselinePlannedStartDate] = useState<string>(mockProjectData.startDate || '');
@@ -87,7 +94,7 @@ const DraftProjectDetail: React.FC = () => {
   const [tempBaselinePlannedStartDate, setTempBaselinePlannedStartDate] = useState<string>(mockProjectData.startDate || '');
   const [editingMilestone, setEditingMilestone] = useState<any>(null);
   const [isEditing, setIsEditing] = useState(false);
-  
+
   // Declarative milestone interface state
   const [milestoneNameInput, setMilestoneNameInput] = useState('');
   const [milestoneOffsetDirection, setMilestoneOffsetDirection] = useState<'after' | 'before' | null>(null);
@@ -97,11 +104,24 @@ const DraftProjectDetail: React.FC = () => {
   const [milestoneEndRuleDirection, setMilestoneEndRuleDirection] = useState<'after' | 'before' | null>('after');
   const [milestoneEndRuleDays, setMilestoneEndRuleDays] = useState<number | null>(150);
   const [milestoneEndRuleUnit, setMilestoneEndRuleUnit] = useState<'days' | 'weeks' | 'months'>('days');
+
+  // Calculate project duration and check if end date has been manually changed
+  const originalDurationDays = useMemo(() => {
+    const originalStart = dayjs(mockProjectData.startDate || project.startDate);
+    const originalEnd = dayjs(mockProjectData.endDate || project.endDate);
+    return originalEnd.diff(originalStart, 'day');
+  }, [project.startDate, project.endDate]);
+
+  const isEndDateChanged = useMemo(() => {
+    if (!baselinePlannedStartDate || !baselinePlannedEndDate) return false;
+    const autoCalculatedEndDate = dayjs(baselinePlannedStartDate).add(originalDurationDays, 'day').format('YYYY-MM-DD');
+    return baselinePlannedEndDate !== autoCalculatedEndDate;
+  }, [baselinePlannedStartDate, baselinePlannedEndDate, originalDurationDays]);
   const [milestoneEndDateMode, setMilestoneEndDateMode] = useState<'duration' | 'date-reference'>('duration');
   const [milestoneLinkedStageKeys, setMilestoneLinkedStageKeys] = useState<ProjectStage[]>([]);
   const [milestoneLinkedChecklistIds, setMilestoneLinkedChecklistIds] = useState<string[]>([]);
   const [completionTargetType, setCompletionTargetType] = useState<'checklist' | 'stage' | 'project'>('stage');
-  
+
   // Modal visibility states
   const [isMilestoneNameModalOpen, setIsMilestoneNameModalOpen] = useState(false);
   const [isStartRuleModalOpen, setIsStartRuleModalOpen] = useState(false);
@@ -112,7 +132,12 @@ const DraftProjectDetail: React.FC = () => {
     name: project.name,
     description: project.description,
     manager: project.manager,
-    budget: project.budget
+    budget: project.budget,
+    dsoName: 'Wiener Netze',
+    dsoApplicationNumber: 'DSO-2024-001',
+    dsoContactName: dsoContacts[0].name,
+    dsoContactPhone: dsoContacts[0].phone,
+    dsoContactEmail: dsoContacts[0].email,
   });
   const [filters, setFilters] = useState<FilterState>({
     keyword: '',
@@ -170,10 +195,10 @@ const DraftProjectDetail: React.FC = () => {
   // Calculate milestone status based on date (only completed or delayed)
   const calculateMilestoneStatus = (milestone: any): 'completed' | 'delayed' => {
     if (!milestone.date) return 'delayed';
-    
+
     const milestoneDate = dayjs(milestone.date);
     const today = dayjs();
-    
+
     if (milestoneDate.isBefore(today, 'day') || milestoneDate.isSame(today, 'day')) {
       return 'completed';
     } else {
@@ -211,10 +236,10 @@ const DraftProjectDetail: React.FC = () => {
       message.warning('Please enter a milestone name');
       return;
     }
-    
+
     // Calculate start date from rules
     let calculatedStartDate: string | null = null;
-    
+
     if (milestoneReferenceDateType === 'signature') {
       calculatedStartDate = project.startDate;
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -224,7 +249,7 @@ const DraftProjectDetail: React.FC = () => {
           : baseDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
       }
     } else if (milestoneReferenceDateType === 'start-date') {
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -235,25 +260,25 @@ const DraftProjectDetail: React.FC = () => {
         calculatedStartDate = refDate.format('YYYY-MM-DD');
       }
     }
-    
+
     if (!calculatedStartDate) {
       calculatedStartDate = project.startDate;
     }
-    
+
     // Calculate end date from duration
     let endDate: string | undefined;
     if (milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null && milestoneEndRuleDirection) {
       const startDate = dayjs(calculatedStartDate);
-      const days = milestoneEndRuleUnit === 'days' 
+      const days = milestoneEndRuleUnit === 'days'
         ? milestoneEndRuleDays
         : milestoneEndRuleUnit === 'weeks'
-        ? milestoneEndRuleDays * 7
-        : milestoneEndRuleDays * 30;
+          ? milestoneEndRuleDays * 7
+          : milestoneEndRuleDays * 30;
       endDate = milestoneEndRuleDirection === 'after'
         ? startDate.add(days, 'day').format('YYYY-MM-DD')
         : startDate.subtract(days, 'day').format('YYYY-MM-DD');
     }
-    
+
     // Build milestone rules object
     const rules: any = {
       dateType: milestoneReferenceDateType === 'signature' ? 'signature-date' : 'start-date',
@@ -263,14 +288,14 @@ const DraftProjectDetail: React.FC = () => {
       linkedStageKeys: milestoneLinkedStageKeys.length > 0 ? milestoneLinkedStageKeys : undefined,
       linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 ? milestoneLinkedChecklistIds : undefined,
       duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
-        ? (milestoneEndRuleUnit === 'days' 
-            ? milestoneEndRuleDays
-            : milestoneEndRuleUnit === 'weeks'
+        ? (milestoneEndRuleUnit === 'days'
+          ? milestoneEndRuleDays
+          : milestoneEndRuleUnit === 'weeks'
             ? milestoneEndRuleDays * 7
             : milestoneEndRuleDays * 30)
         : undefined,
     };
-    
+
     // Add new milestone
     const newMilestone = {
       id: `milestone-${Date.now()}`,
@@ -285,14 +310,14 @@ const DraftProjectDetail: React.FC = () => {
       endDate: endDate,
       duration: rules.duration || 30,
     };
-    
+
     // Update milestone data state
     setMilestoneData(prev => [...prev, newMilestone].sort((a, b) => {
       const dateA = a.date ? new Date(a.date).getTime() : 0;
       const dateB = b.date ? new Date(b.date).getTime() : 0;
       return dateB - dateA;
     }));
-    
+
     message.success('Milestone added successfully');
     setIsAddMilestoneModalVisible(false);
     setMilestoneNameInput('');
@@ -310,16 +335,16 @@ const DraftProjectDetail: React.FC = () => {
 
   const handleEditMilestoneSave = () => {
     if (!editingMilestone) return;
-    
+
     const name = milestoneNameInput.trim();
     if (!name) {
       message.warning('Please enter a milestone name');
       return;
     }
-    
+
     // Calculate start date from rules
     let calculatedStartDate: string | null = null;
-    
+
     if (milestoneReferenceDateType === 'signature') {
       calculatedStartDate = project.startDate;
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -329,7 +354,7 @@ const DraftProjectDetail: React.FC = () => {
           : baseDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
       }
     } else if (milestoneReferenceDateType === 'start-date') {
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -340,25 +365,25 @@ const DraftProjectDetail: React.FC = () => {
         calculatedStartDate = refDate.format('YYYY-MM-DD');
       }
     }
-    
+
     if (!calculatedStartDate) {
       calculatedStartDate = editingMilestone.date || project.startDate;
     }
-    
+
     // Calculate end date from duration
     let endDate: string | undefined;
     if (milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null && milestoneEndRuleDirection) {
       const startDate = dayjs(calculatedStartDate);
-      const days = milestoneEndRuleUnit === 'days' 
+      const days = milestoneEndRuleUnit === 'days'
         ? milestoneEndRuleDays
         : milestoneEndRuleUnit === 'weeks'
-        ? milestoneEndRuleDays * 7
-        : milestoneEndRuleDays * 30;
+          ? milestoneEndRuleDays * 7
+          : milestoneEndRuleDays * 30;
       endDate = milestoneEndRuleDirection === 'after'
         ? startDate.add(days, 'day').format('YYYY-MM-DD')
         : startDate.subtract(days, 'day').format('YYYY-MM-DD');
     }
-    
+
     // Build milestone rules object
     const rules: any = {
       dateType: milestoneReferenceDateType === 'signature' ? 'signature-date' : 'start-date',
@@ -368,14 +393,14 @@ const DraftProjectDetail: React.FC = () => {
       linkedStageKeys: milestoneLinkedStageKeys.length > 0 ? milestoneLinkedStageKeys : undefined,
       linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 ? milestoneLinkedChecklistIds : undefined,
       duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
-        ? (milestoneEndRuleUnit === 'days' 
-            ? milestoneEndRuleDays
-            : milestoneEndRuleUnit === 'weeks'
+        ? (milestoneEndRuleUnit === 'days'
+          ? milestoneEndRuleDays
+          : milestoneEndRuleUnit === 'weeks'
             ? milestoneEndRuleDays * 7
             : milestoneEndRuleDays * 30)
         : undefined,
     };
-    
+
     // Update milestone
     setMilestoneData(prev => {
       const updated = prev.map(m => {
@@ -397,7 +422,7 @@ const DraftProjectDetail: React.FC = () => {
       });
       return updated;
     });
-    
+
     message.success('Milestone updated successfully');
     setIsEditMilestoneModalVisible(false);
     setEditingMilestone(null);
@@ -430,16 +455,105 @@ const DraftProjectDetail: React.FC = () => {
     }
   }, [isMilestoneModalVisible, project.milestoneHistory]);
 
-  const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
+  const handleTaskUpdate = (taskId: string | any, updates: Partial<Task>) => {
+    // Check if it's an iris-gantt update object (might need transformation)
+    const updatedTask = typeof taskId === 'object' ? taskId : { id: taskId, ...updates };
+    const id = updatedTask.id;
+
+    setTasks(prev => prev.map(task => {
+      if (task.id === id) {
+        const newStart = updatedTask.start ? dayjs(updatedTask.start).format('YYYY-MM-DD') : task.startDate;
+        const newEnd = updatedTask.end ? dayjs(updatedTask.end).format('YYYY-MM-DD') : task.dueDate;
+        return {
+          ...task,
+          startDate: newStart,
+          dueDate: newEnd,
+          ...updates
+        };
+      }
+      return task;
+    }));
+  };
+
+  const handleTaskMove = (taskId: string, newStage: ProjectStage, newStatus?: string) => {
     setTasks(prev => prev.map(task =>
-      task.id === taskId ? { ...task, ...updates } : task
+      task.id === taskId ? { ...task, stage: newStage, status: newStatus || (task as any).status } : task
     ));
   };
 
-  const handleTaskMove = (taskId: string, newStage: ProjectStage) => {
-    setTasks(prev => prev.map(task =>
-      task.id === taskId ? { ...task, stage: newStage } : task
-    ));
+  const handleKanbanTaskAdd = (stage: ProjectStage, task: Partial<Task>) => {
+    const now = dayjs().format('YYYY-MM-DD');
+    const newTask: Task = {
+      id: `task-${Date.now()}`,
+      title: task.title || '',
+      description: task.description || '',
+      assignee: task.assignee || '',
+      stage: stage,
+      priority: task.priority || 'medium',
+      completed: false,
+      dueDate: task.dueDate || now,
+      createdAt: now,
+      updatedAt: now
+    };
+    setTasks(prev => [...prev, newTask]);
+  };
+
+  const allAssignees = useMemo(() => {
+    const unique = new Set<string>();
+    tasks.forEach(t => {
+      if (t.assignee) unique.add(t.assignee);
+    });
+    return Array.from(unique).sort();
+  }, [tasks]);
+
+  const allStatuses = useMemo(() => {
+    const unique = new Set<string>();
+    tasks.forEach(t => {
+      const status = t.completed ? 'completed' : 'working'; // Simplified for draft
+      unique.add(status);
+    });
+    return Array.from(unique);
+  }, [tasks]);
+
+  const allStages = useMemo(() => {
+    return stageOrder;
+  }, [stageOrder]);
+
+  const handleLinkCreate = (link: any) => {
+    const sourceTaskId = link.source;
+    const targetTaskId = link.target;
+    const typeMap: Record<string, string> = { '0': 'FS', '1': 'SS', '2': 'FF', '3': 'SF' };
+    const type = (typeMap[link.type] || 'FS') as "FS" | "SS" | "FF" | "SF";
+
+    setTasks(prev => prev.map(task => {
+      if (task.id === sourceTaskId) {
+        // Prevent duplicates
+        const exists = task.dependencies?.some(d => d.taskId === targetTaskId);
+        if (exists) return task;
+
+        const newDeps = [...(task.dependencies || []), { taskId: targetTaskId, type }];
+        return { ...task, dependencies: newDeps };
+      }
+      return task;
+    }));
+  };
+
+  const handleLinkDelete = (linkId: string) => {
+    const parts = linkId.split('-dep-');
+    if (parts.length < 2) return;
+    const taskId = parts[0];
+    const depIndex = parseInt(parts[1], 10);
+
+    setTasks(prev => prev.map(task => {
+      if (task.id === taskId && task.dependencies) {
+        const newDeps = [...task.dependencies];
+        if (newDeps[depIndex]) {
+          newDeps.splice(depIndex, 1);
+          return { ...task, dependencies: newDeps };
+        }
+      }
+      return task;
+    }));
   };
 
   const handleActionClick = (key: string) => {
@@ -482,6 +596,40 @@ const DraftProjectDetail: React.FC = () => {
   };
 
   const handleFieldChange = (field: string, value: string | string[]) => {
+    if (field === 'dsoContactName') {
+      const contact = dsoContacts.find(c => c.name === value);
+      if (contact) {
+        setEditableData(prev => ({
+          ...prev,
+          dsoContactName: contact.name,
+          dsoContactPhone: contact.phone,
+          dsoContactEmail: contact.email
+        }));
+        return;
+      }
+    } else if (field === 'dsoContactPhone') {
+      const contact = dsoContacts.find(c => c.phone === value);
+      if (contact) {
+        setEditableData(prev => ({
+          ...prev,
+          dsoContactName: contact.name,
+          dsoContactPhone: contact.phone,
+          dsoContactEmail: contact.email
+        }));
+        return;
+      }
+    } else if (field === 'dsoContactEmail') {
+      const contact = dsoContacts.find(c => c.email === value);
+      if (contact) {
+        setEditableData(prev => ({
+          ...prev,
+          dsoContactName: contact.name,
+          dsoContactPhone: contact.phone,
+          dsoContactEmail: contact.email
+        }));
+        return;
+      }
+    }
     setEditableData(prev => ({
       ...prev,
       [field]: value
@@ -502,8 +650,45 @@ const DraftProjectDetail: React.FC = () => {
 
   // Filter tasks based on current filters
   const filteredTasks = useMemo(() => {
-    return tasks; // For draft projects, show all tasks
-  }, [tasks]);
+    return tasks.filter(task => {
+      // Keyword search
+      if (filters.keyword) {
+        const searchLower = filters.keyword.toLowerCase();
+        const matchesTitle = task.title.toLowerCase().includes(searchLower);
+        const matchesDescription = task.description?.toLowerCase().includes(searchLower);
+        const matchesAssignee = task.assignee?.toLowerCase().includes(searchLower);
+        
+        if (!matchesTitle && !matchesDescription && !matchesAssignee) {
+          return false;
+        }
+      }
+
+      // Stage filter
+      if (filters.stage.length > 0 && !filters.stage.includes(task.stage)) {
+        return false;
+      }
+
+      // Priority filter
+      if (filters.priority.length > 0 && !filters.priority.includes(task.priority)) {
+        return false;
+      }
+
+      // Status filter
+      if (filters.status.length > 0) {
+        const taskStatus = task.completed ? 'completed' : 'working';
+        if (!filters.status.includes(taskStatus)) {
+          return false;
+        }
+      }
+
+      // Assignee filter
+      if (filters.assignee.length > 0 && (!task.assignee || !filters.assignee.includes(task.assignee))) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [tasks, filters]);
 
   // Update tasksByStage to use filtered tasks
   const filteredTasksByStage = useMemo(() => {
@@ -552,6 +737,18 @@ const DraftProjectDetail: React.FC = () => {
                 <Tag color="default" style={{ fontSize: '12px', padding: '2px 8px' }}>
                   Draft
                 </Tag>
+                {/* Search Bar - Integrated in header */}
+                <div style={{ marginLeft: '24px', flex: 1, maxWidth: '300px' }}>
+                  <Input
+                    placeholder={t('Search for checklists')}
+                    value={filters.keyword}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFilters(prev => ({ ...prev, keyword: e.target.value }))}
+                    style={{ width: '100%', maxWidth: 450, minWidth: 200 }}
+                    size="middle"
+                    allowClear
+                    prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c', marginRight: '8px' }} />}
+                  />
+                </div>
               </div>
             </Col>
 
@@ -608,7 +805,7 @@ const DraftProjectDetail: React.FC = () => {
                 <Tooltip title="View Location">
                   <Button
                     type="text"
-                    icon={<FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '16px' }} />}
+                    icon={<FontAwesomeIcon icon={faChargingStation} style={{ fontSize: '16px' }} />}
                     onClick={() => setIsMapModalVisible(true)}
                     style={{
                       width: '40px',
@@ -648,7 +845,7 @@ const DraftProjectDetail: React.FC = () => {
                         icon: <DeleteOutlined />
                       }
                     ],
-                    onClick: ({ key }) => handleActionClick(key)
+                    onClick: ({ key }: { key: string }) => handleActionClick(key)
                   }}
                 >
                   <Button icon={<DownOutlined />}>
@@ -693,12 +890,32 @@ const DraftProjectDetail: React.FC = () => {
               checklistsWithSignatureDate={[]}
             />
           </TabPane>
+          <TabPane tab="Kanban" key="kanban">
+            <KanbanView
+              tasks={filteredTasks}
+              tasksByStage={filteredTasksByStage}
+              stageOrder={stageOrder}
+              stageLabels={stageLabels}
+              getStageColor={getStageColor}
+              getPriorityColor={getPriorityColor}
+              onTaskUpdate={handleTaskUpdate}
+              onTaskMove={handleTaskMove}
+              expandAll={expandAll}
+              project={project}
+              onTaskAdd={handleKanbanTaskAdd}
+              searchKeyword={filters.keyword}
+            />
+          </TabPane>
           <TabPane tab="Timeline" key="gantt">
             <GanttView
               tasks={filteredTasks}
               project={project}
               stageLabels={stageLabels}
               getStageColor={getStageColor}
+              isEditable={true}
+              onTaskUpdate={handleTaskUpdate}
+              onLinkCreate={handleLinkCreate}
+              onLinkDelete={handleLinkDelete}
             />
           </TabPane>
           <TabPane tab="Finance" key="finance">
@@ -709,6 +926,133 @@ const DraftProjectDetail: React.FC = () => {
           </TabPane>
         </Tabs>
       </div>
+
+      {/* Filter Tags Display */}
+      {(filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+          flexWrap: 'wrap',
+          marginTop: '12px',
+          padding: '8px 12px',
+          backgroundColor: '#fafafa',
+          borderRadius: '6px',
+          border: '1px solid #e8e8e8'
+        }}>
+          {filters.stage.map((stage, index) => (
+            <Tag
+              key={`stage-${stage}`}
+              closable
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                stage: prev.stage.filter((_, i) => i !== index)
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Stage:</span> {stageLabels[stage as ProjectStage] || stage}
+            </Tag>
+          ))}
+          {filters.assignee.map((assignee, index) => (
+            <Tag
+              key={`assignee-${assignee}`}
+              closable
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                assignee: prev.assignee.filter((_, i) => i !== index)
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Assignee:</span> {assignee}
+            </Tag>
+          ))}
+          {filters.priority.map((priority, index) => (
+            <Tag
+              key={`priority-${priority}`}
+              closable
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                priority: prev.priority.filter((_, i) => i !== index)
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Priority:</span> {priority}
+            </Tag>
+          ))}
+          {filters.status.map((status, index) => (
+            <Tag
+              key={`status-${status}`}
+              closable
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                status: prev.status.filter((_, i) => i !== index)
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Status:</span> {status === 'completed' ? 'Completed' : 'Working'}
+            </Tag>
+          ))}
+        </div>
+      )}
+
+      {/* Filter Modal */}
+      <FilterModal
+        visible={isFilterModalVisible}
+        onClose={() => setIsFilterModalVisible(false)}
+        filters={filters}
+        onFiltersChange={setFilters}
+        assignees={allAssignees}
+        stages={allStages}
+        statuses={allStatuses}
+      />
 
       {/* Delete Draft Confirmation Modal */}
       <Modal
@@ -918,8 +1262,8 @@ const DraftProjectDetail: React.FC = () => {
       {/* Baseline Modal */}
       <Modal
         title={
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <ReloadOutlined style={{ color: '#E23151' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <ReloadOutlined style={{ color: '#E23151' }} />
             <span>Baseline Project - {project.name}</span>
           </div>
         }
@@ -947,7 +1291,7 @@ const DraftProjectDetail: React.FC = () => {
           </Text>
           <Text style={{ fontSize: '13px', color: '#262626', display: 'flex', alignItems: 'center', gap: '6px' }}>
             No. of Assignees: <span style={{ fontWeight: 600 }}>{project.team?.length || 0}</span>
-            <Tooltip 
+            <Tooltip
               title={
                 <div style={{ padding: '4px 0' }}>
                   <div style={{ fontWeight: 600, marginBottom: '8px', borderBottom: '1px solid rgba(255,255,255,0.2)', paddingBottom: '4px' }}>Assignees</div>
@@ -963,7 +1307,7 @@ const DraftProjectDetail: React.FC = () => {
           </Text>
           <Text style={{ fontSize: '13px', color: '#262626', display: 'flex', alignItems: 'center', gap: '6px' }}>
             No. of Chargers: <span style={{ fontWeight: 600 }}>5</span>
-            <Tooltip 
+            <Tooltip
               title={
                 <div style={{ padding: '4px 0' }}>
                   <div style={{ fontWeight: 600, marginBottom: '8px', borderBottom: '1px solid rgba(255,255,255,0.2)', paddingBottom: '4px' }}>Chargers</div>
@@ -1002,28 +1346,16 @@ const DraftProjectDetail: React.FC = () => {
 
         {/* Date Fields Row */}
         <div style={{ display: 'flex', gap: '16px' }}>
-          {/* Signature Date */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
-            <Text style={{ fontSize: '12px', color: '#666' }}>Signature Date</Text>
-            <DatePicker
-              value={baselineSignatureDate ? dayjs(baselineSignatureDate) : null}
-              onChange={(date) => setBaselineSignatureDate(date ? date.format('YYYY-MM-DD') : '')}
-              placeholder="Select date"
-              style={{ width: '100%' }}
-              format="DD MMM YYYY"
-            />
-          </div>
-
           {/* Planned Start Date */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
             <Text style={{ fontSize: '12px', color: '#666' }}>Planned Start Date <span style={{ color: '#ff4d4f' }}>*</span></Text>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
               <DatePicker
                 value={tempBaselinePlannedStartDate ? dayjs(tempBaselinePlannedStartDate) : null}
-                onChange={(date) => setTempBaselinePlannedStartDate(date ? date.format('YYYY-MM-DD') : '')}
+                onChange={(date: any) => setTempBaselinePlannedStartDate(date ? date.format('YYYY-MM-DD') : '')}
                 placeholder="Select date"
                 style={{ flex: 1 }}
-                format="DD MMM YYYY"
+                format="D MMM YYYY"
               />
               <Button
                 type="primary"
@@ -1033,19 +1365,19 @@ const DraftProjectDetail: React.FC = () => {
                     message.warning('Please select a start date first');
                     return;
                   }
-                  
+
                   // Confirm the start date
                   setBaselinePlannedStartDate(tempBaselinePlannedStartDate);
-                  
+
                   // Calculate end date based on original project duration
                   const originalStart = dayjs(mockProjectData.startDate || project.startDate);
                   const originalEnd = dayjs(mockProjectData.endDate || project.endDate);
                   const durationDays = originalEnd.diff(originalStart, 'day');
-                  
+
                   // Calculate new end date based on new start date and original duration
                   const newStartDate = dayjs(tempBaselinePlannedStartDate);
                   const newEndDate = newStartDate.add(durationDays, 'day');
-                  
+
                   setBaselinePlannedEndDate(newEndDate.format('YYYY-MM-DD'));
                   message.success('Start date confirmed. End date updated automatically.');
                 }}
@@ -1069,13 +1401,44 @@ const DraftProjectDetail: React.FC = () => {
           {/* Planned End Date */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
             <Text style={{ fontSize: '12px', color: '#666' }}>Planned End Date <span style={{ color: '#ff4d4f' }}>*</span></Text>
-            <DatePicker
-              value={baselinePlannedEndDate ? dayjs(baselinePlannedEndDate) : null}
-              onChange={(date) => setBaselinePlannedEndDate(date ? date.format('YYYY-MM-DD') : '')}
-              placeholder="Select date"
-              style={{ width: '100%' }}
-              format="DD MMM YYYY"
-            />
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <DatePicker
+                value={baselinePlannedEndDate ? dayjs(baselinePlannedEndDate) : null}
+                onChange={(date: any) => setBaselinePlannedEndDate(date ? date.format('YYYY-MM-DD') : '')}
+                placeholder="Select date"
+                style={{ flex: 1 }}
+                format="D MMM YYYY"
+              />
+              {isEndDateChanged && (
+                <Tooltip title="Reset to auto-calculated end date">
+                  <Button
+                    type="text"
+                    icon={<ReloadOutlined style={{ fontSize: '12px', color: '#666' }} />}
+                    onClick={() => {
+                      if (!baselinePlannedStartDate) {
+                        message.warning('Please confirm the start date first');
+                        return;
+                      }
+
+                      // Calculate and set reset end date
+                      const resetEndDate = dayjs(baselinePlannedStartDate).add(originalDurationDays, 'day');
+                      setBaselinePlannedEndDate(resetEndDate.format('YYYY-MM-DD'));
+                      message.success('End date reset to auto-calculated value');
+                    }}
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      padding: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: '4px'
+                    }}
+                  />
+                </Tooltip>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1272,23 +1635,23 @@ const DraftProjectDetail: React.FC = () => {
                 render: (_: any, record: any) => {
                   const status = record.status || calculateMilestoneStatus(record);
                   const statusConfig: Record<string, { backgroundColor: string; color: string; borderColor: string; text: string }> = {
-                    'completed': { 
-                      backgroundColor: '#f6ffed', 
-                      color: '#52c41a', 
+                    'completed': {
+                      backgroundColor: '#f6ffed',
+                      color: '#52c41a',
                       borderColor: '#52c41a',
-                      text: 'Completed' 
+                      text: 'Completed'
                     },
-                    'delayed': { 
-                      backgroundColor: '#fff2f0', 
-                      color: '#ff4d4f', 
+                    'delayed': {
+                      backgroundColor: '#fff2f0',
+                      color: '#ff4d4f',
                       borderColor: '#ff4d4f',
-                      text: 'Delayed' 
+                      text: 'Delayed'
                     }
                   };
                   const config = statusConfig[status] || statusConfig.delayed;
                   return (
-                    <Tag 
-                      style={{ 
+                    <Tag
+                      style={{
                         backgroundColor: config.backgroundColor,
                         color: config.color,
                         borderColor: config.borderColor,
@@ -1314,7 +1677,7 @@ const DraftProjectDetail: React.FC = () => {
                 width: 150,
                 render: (_: string, record: any) => (
                   <Text style={{ fontSize: '12px', color: '#262626' }}>
-                    {record.date ? dayjs(record.date).format('DD MMM YYYY') : '-'}
+                    {record.date ? dayjs(record.date).format('D MMM YYYY') : '-'}
                   </Text>
                 )
               },
@@ -1399,7 +1762,7 @@ const DraftProjectDetail: React.FC = () => {
                           setMilestoneLinkedChecklistIds(milestone.linkedSubStageIds || []);
                           setCompletionTargetType(
                             milestone.linkedSubStageIds?.length ? 'checklist' :
-                            milestone.linkedStageKeys?.length ? 'stage' : 'stage'
+                              milestone.linkedStageKeys?.length ? 'stage' : 'stage'
                           );
                           setIsEditMilestoneModalVisible(true);
                         }
@@ -1544,11 +1907,11 @@ const DraftProjectDetail: React.FC = () => {
                   const value = milestoneEndRuleDays
                   const directionLabel =
                     milestoneEndRuleDirection === 'after' ? 'after' : 'before'
-                  const unitLabel = milestoneEndRuleUnit === 'days' 
+                  const unitLabel = milestoneEndRuleUnit === 'days'
                     ? `day${value === 1 ? '' : 's'}`
                     : milestoneEndRuleUnit === 'weeks'
-                    ? `week${value === 1 ? '' : 's'}`
-                    : `month${value === 1 ? '' : 's'}`
+                      ? `week${value === 1 ? '' : 's'}`
+                      : `month${value === 1 ? '' : 's'}`
                   return `${directionLabel} ${value} ${unitLabel} from start`
                 }
                 return 'exactly from start'
@@ -1614,7 +1977,7 @@ const DraftProjectDetail: React.FC = () => {
           <Input
             value={milestoneNameInput}
             placeholder="Enter milestone name"
-            onChange={(e) => setMilestoneNameInput(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMilestoneNameInput(e.target.value)}
             onPressEnter={() => {
               setIsMilestoneNameModalOpen(false);
             }}
@@ -1722,8 +2085,8 @@ const DraftProjectDetail: React.FC = () => {
                 milestoneReferenceDateType === 'signature'
                   ? 'signature'
                   : milestoneReferenceDateType === 'start-date'
-                  ? `start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : undefined
+                    ? `start-date-${milestoneReferenceDateSource || 'actual'}`
+                    : undefined
               }
               onChange={(value) => {
                 if (value === 'signature') {
@@ -1734,7 +2097,7 @@ const DraftProjectDetail: React.FC = () => {
                   const source = parts[parts.length - 1]
                   const dateSource = source === 'planned' ? 'planned' : 'actual'
                   const typePart = parts.slice(0, -1).join('-')
-                  
+
                   if (typePart === 'start-date') {
                     setMilestoneReferenceDateType('start-date')
                     setMilestoneReferenceDateSource(dateSource)
@@ -2052,11 +2415,11 @@ const DraftProjectDetail: React.FC = () => {
                   const value = milestoneEndRuleDays
                   const directionLabel =
                     milestoneEndRuleDirection === 'after' ? 'after' : 'before'
-                  const unitLabel = milestoneEndRuleUnit === 'days' 
+                  const unitLabel = milestoneEndRuleUnit === 'days'
                     ? `day${value === 1 ? '' : 's'}`
                     : milestoneEndRuleUnit === 'weeks'
-                    ? `week${value === 1 ? '' : 's'}`
-                    : `month${value === 1 ? '' : 's'}`
+                      ? `week${value === 1 ? '' : 's'}`
+                      : `month${value === 1 ? '' : 's'}`
                   return `${directionLabel} ${value} ${unitLabel} from start`
                 }
                 return 'exactly from start'

@@ -119,9 +119,177 @@
 
 .country-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 32px;
+  max-width: 100%;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 260px;
+}
+
+.country-row .settings-field:nth-child(2) {
+  animation: fieldFadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fieldFadeIn {
+  from { 
+    opacity: 0; 
+    transform: translateX(-12px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateX(0); 
+  }
+}
+
+.static-timezone-display {
+  height: 40px; /* Large Select height */
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background-color: #fafafa;
+  border-radius: 4px;
+  border: 1px solid #f0f0f0;
+}
+
+.settings-notification-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.settings-notification-toolbar-link {
+  padding-inline: 0 !important;
+  height: auto !important;
+  font-size: 13px;
+}
+
+.settings-notification-accordion {
+  background: transparent;
+}
+
+.settings-notification-accordion > .ant-collapse-item {
+  margin-bottom: 16px;
+  border: 1px solid #f0f0f0 !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.settings-notification-accordion > .ant-collapse-item:last-child {
+  margin-bottom: 0;
+}
+
+.settings-notification-accordion > .ant-collapse-item > .ant-collapse-header {
+  align-items: flex-start !important;
+  padding: 16px 20px !important;
+  background-color: #fafafa;
+}
+
+.settings-notification-accordion > .ant-collapse-item.ant-collapse-item-active > .ant-collapse-header {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.settings-notification-accordion .ant-collapse-expand-icon {
+  align-self: flex-start;
+  padding-inline-end: 12px !important;
+  margin-top: 2px;
+}
+
+.settings-notification-accordion .ant-collapse-content {
+  border-top: none !important;
+}
+
+.settings-notification-accordion .ant-collapse-content-box {
+  padding: 0 !important;
+}
+
+.settings-notification-module-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.settings-notification-module-title {
+  font-size: 15px;
+  color: #262626;
+  line-height: 1.4;
+}
+
+.settings-notification-module-columns {
+  display: flex;
+  gap: 40px;
+  padding-right: 10px;
+  flex-shrink: 0;
+}
+
+.settings-notification-column-label {
+  display: block;
+  width: 80px;
+  text-align: center;
+  color: #8c8c8c;
+  font-size: 13px;
+}
+
+.settings-notification-column-label-offset {
+  width: 248px;
+}
+
+.settings-notification-row {
+  padding: 16px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.settings-notification-row-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-notification-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 40px;
+  padding-right: 10px;
+  flex-shrink: 0;
+}
+
+.settings-notification-offset-controls {
+  width: 248px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: 12px;
-  max-width: 580px;
+}
+
+.settings-notification-offset-placeholder {
+  width: 248px;
+  flex-shrink: 0;
+}
+
+.settings-notification-offset-days {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-notification-checkbox-cell {
+  width: 80px;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 /* Responsive Design */
@@ -146,5 +314,38 @@
     flex-direction: column;
     max-width: 100%;
   }
-}
 
+  .settings-notification-module-header {
+    gap: 12px;
+  }
+
+  .settings-notification-module-columns {
+    padding-right: 0;
+  }
+
+  .settings-notification-toolbar {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .settings-notification-module-columns {
+    display: none;
+  }
+
+  .settings-notification-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .settings-notification-row-actions {
+    width: 100%;
+    padding-right: 0;
+    gap: 12px;
+    justify-content: space-between;
+  }
+
+  .settings-notification-offset-controls,
+  .settings-notification-offset-placeholder {
+    width: auto;
+  }
+}

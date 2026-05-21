@@ -1,15 +1,48 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
-import type { SortOrder } from 'antd/es/table/interface'
+import type { ColumnsType, SortOrder } from 'antd/es/table/interface'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faDownload, faGear, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faEllipsisVertical, faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faDownload, faGear, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faEllipsisVertical, faCaretDown } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import './AlertsPage.css'
 
 // import { primaryButtonStyle } from '../../styles/theme' // Unused
 
 const { RangePicker } = DatePicker
+
+type AlertOccurrenceRow = {
+  key: string
+  serialNumber: number
+  receivedOn: Date
+  transactionId: string
+  customerId: string
+  vehicle: string
+  errorCode: string
+  stopReason: string
+  occurrenceGroup: number
+}
+
+const POSITIVE_STOP_REASON_KEYWORDS = ['completed', 'success', 'finished', 'normal', 'available', 'ready', 'user', 'remote']
+const NEGATIVE_STOP_REASON_KEYWORDS = ['failed', 'error', 'fault', 'offline', 'timeout', 'lost', 'wear', 'fluctuation', 'overheat', 'overcurrent', 'ground', 'voltage', 'temperature', 'communication', 'emergency', 'power', 'hardware']
+
+function hasStopReasonKeyword(value: string, keywords: string[]) {
+  const normalizedValue = value.toLowerCase()
+
+  return keywords.some((keyword) => normalizedValue.includes(keyword))
+}
+
+function getStopReasonMeta(value: string) {
+  if (hasStopReasonKeyword(value, POSITIVE_STOP_REASON_KEYWORDS)) {
+    return { color: 'success', icon: faCircleCheck }
+  }
+
+  if (hasStopReasonKeyword(value, NEGATIVE_STOP_REASON_KEYWORDS)) {
+    return { color: 'error', icon: faCircleXmark }
+  }
+
+  return { color: 'processing', icon: faCircleInfo }
+}
 
 function AlertsPage() {
   const navigate = useNavigate()
@@ -19,19 +52,19 @@ function AlertsPage() {
   const [chartFilter, setChartFilter] = useState<'active' | 'promoted' | null>(null)
 
   const [matrixFilter, setMatrixFilter] = useState<{ energyLevel: string, criticality: string }[]>([])
-  const [chargerTypeFilter, setChargerTypeFilter] = useState<'AC' | 'DC' | null>('AC')
+  const [chargerTypeFilter, setChargerTypeFilter] = useState<'AC' | 'DC' | null>(null)
   const [tableFilters, setTableFilters] = useState<{
     charger?: string | string[]
     chargerDetails?: string | string[]
     chargerType?: string | string[]
-    alert?: string
-    type?: string
-    priority?: string
-    status?: string
-    linked?: string
-    transaction?: string
-    alertScope?: string
-    stopReason?: string
+    alert?: string | string[]
+    type?: string | string[]
+    priority?: string | string[]
+    status?: string | string[]
+    linked?: string | string[]
+    transaction?: string | string[]
+    alertScope?: string | string[]
+    stopReason?: string | string[]
   }>({})
 
   // Key to force table re-render when clearing filters
@@ -144,20 +177,6 @@ function AlertsPage() {
     }
   ]
 
-  // Filter risk matrix data based on charger type
-  const filteredRiskMatrixData = riskMatrixData.map(cell => {
-    if (chargerTypeFilter === null) {
-      return cell // Show all chargers when no filter is selected
-    }
-    
-    const filteredChargers = cell.chargers.filter(charger => charger.chargerType === chargerTypeFilter)
-    return {
-      ...cell,
-      chargerCount: filteredChargers.length,
-      chargers: filteredChargers
-    }
-  })
-
   function getMatrixCellData(energyLevel: string, criticality: string) {
     return filteredRiskMatrixData.find(cell => cell.energyLevel === energyLevel && cell.criticality === criticality)
   }
@@ -247,7 +266,7 @@ function AlertsPage() {
           color: '#fff',
           marginBottom: '2px'
         }}>
-          {cellData.chargerCount} chargers
+          {cellData.chargerCount} alerts
         </div>
         <div style={{
           fontSize: '13px',
@@ -1632,6 +1651,7 @@ function AlertsPage() {
     setHeaderDateFilter('today')
     setTableFilters({})
     setMatrixFilter([])
+    setChargerTypeFilter(null)
     setSearchValue('')
 
     // Force table re-render to clear internal filters
@@ -1714,20 +1734,21 @@ function AlertsPage() {
     // Convert Ant Design filter format to our format
     Object.keys(filters).forEach(key => {
       if (filters[key] && filters[key].length > 0) {
+        const normalizedValues = filters[key].map((value: React.Key) => String(value))
+
         if (key === 'transaction') {
-          // Handle transaction filter specially
-          newTableFilters[key] = filters[key][0]
+          newTableFilters[key] = normalizedValues.length === 1 ? normalizedValues[0] : normalizedValues
         } else if (key === 'station') {
           // Handle tree filter - preserve array format for multiple selections
-          newTableFilters.charger = filters[key]
+          newTableFilters.charger = normalizedValues
         } else if (key === 'charger') {
           // Handle charger details tree filter - preserve array format for multiple selections
-          newTableFilters.chargerDetails = filters[key]
+          newTableFilters.chargerDetails = normalizedValues
         } else if (key === 'chargerType') {
           // Handle charger type tree filter - preserve array format for multiple selections
-          newTableFilters.chargerType = filters[key]
+          newTableFilters.chargerType = normalizedValues
         } else {
-          newTableFilters[key] = filters[key][0]
+          newTableFilters[key] = normalizedValues.length === 1 ? normalizedValues[0] : normalizedValues
         }
       }
     })
@@ -1735,12 +1756,30 @@ function AlertsPage() {
     setTableFilters(newTableFilters)
   }
 
+  function getAlertMatrixCell(alert: any) {
+    const priority = getPriority(alert)
+    const energyLevel = priority === 'High' ? 'H' : priority === 'Medium' ? 'M' : 'L'
+    const occurrences = Number(alert.occurrences || 0)
+    const criticality = occurrences >= 10 ? 'H' : occurrences >= 4 ? 'M' : 'L'
 
+    return { energyLevel, criticality }
+  }
 
+  function getSelectedFilterValues(value?: string | string[]) {
+    if (!value) {
+      return []
+    }
 
+    return Array.isArray(value) ? value : [value]
+  }
 
-  // Tab filtering with additional filters
-  const filteredAlerts = alerts.filter((a: any) => {
+  function getControlledFilterValue(value?: string | string[]) {
+    const selectedValues = getSelectedFilterValues(value)
+    return selectedValues.length > 0 ? selectedValues : null
+  }
+
+  // Tab filtering with additional filters except the risk matrix filter itself.
+  const baseFilteredAlerts = alerts.filter((a: any) => {
     // First, ensure the alert object is valid and complete
     if (!a || !a.key || !a.alertId || !a.charger || !a.charger.station) {
       return false
@@ -1753,18 +1792,10 @@ function AlertsPage() {
     }
 
     const matchesTab = a.state === activeTab
-    const matchesPriority = !priorityFilter || a.priority.toLowerCase() === priorityFilter
+    const matchesPriority = !priorityFilter || getPriority(a).toLowerCase() === priorityFilter
     const matchesStatus = !statusFilter || a.state === statusFilter
     const matchesChartFilter = !chartFilter || a.state === chartFilter
-
-    // Matrix filtering - check if alert's charger is in any of the selected matrix cells
-    const matchesMatrixFilter = matrixFilter.length === 0 || (() => {
-      return matrixFilter.some(filter => {
-        const cellData = getMatrixCellData(filter.energyLevel, filter.criticality)
-        if (!cellData) return false
-        return cellData.chargers.some(charger => charger.cpid === a.charger.cpid)
-      })
-    })()
+    const matchesSelectedChargerType = chargerTypeFilter === null || a.charger.type === chargerTypeFilter
 
     // Table column filters
     const matchesChargerFilter = !tableFilters.charger || (() => {
@@ -1822,33 +1853,27 @@ function AlertsPage() {
       })
     })()
 
-    const matchesAlertFilter = !tableFilters.alert || (a.alert || a.alertId) === tableFilters.alert
-    const matchesTypeFilter = !tableFilters.type || a.type === tableFilters.type
-    const matchesPriorityFilter = !tableFilters.priority || getPriority(a) === tableFilters.priority
+    const matchesAlertFilter = !tableFilters.alert || getSelectedFilterValues(tableFilters.alert).some((value) => (a.alert || a.alertId) === value)
+    const matchesTypeFilter = !tableFilters.type || getSelectedFilterValues(tableFilters.type).some((value) => a.type === value)
+    const matchesPriorityFilter = !tableFilters.priority || getSelectedFilterValues(tableFilters.priority).some((value) => getPriority(a) === value)
     // Status filter removed since there's no Status column in the table
-    const matchesLinkedFilter = !tableFilters.linked || getLinkedAlert(a) === tableFilters.linked
+    const matchesLinkedFilter = !tableFilters.linked || getSelectedFilterValues(tableFilters.linked).some((value) => getLinkedAlert(a) === value)
 
     // Transaction filter
     const matchesTransactionFilter = !tableFilters.transaction || (() => {
       const transactions = Array.isArray(a.transaction) ? a.transaction : [a.transaction]
       const transactionCount = transactions.length > 0 && transactions[0] !== '-' ? transactions.length : 0
 
-      if (tableFilters.transaction === '0') {
-        return transactionCount === 0
-      } else if (tableFilters.transaction === '1') {
-        return transactionCount === 1
-      } else if (tableFilters.transaction === '2') {
-        return transactionCount === 2
-      } else if (tableFilters.transaction === '3') {
-        return transactionCount === 3
-      } else if (tableFilters.transaction === '4') {
-        return transactionCount === 4
-      } else if (tableFilters.transaction === '5') {
-        return transactionCount === 5
-      } else if (tableFilters.transaction === '6+') {
-        return transactionCount >= 6
-      }
-      return true
+      return getSelectedFilterValues(tableFilters.transaction).some((value) => {
+        if (value === '0') return transactionCount === 0
+        if (value === '1') return transactionCount === 1
+        if (value === '2') return transactionCount === 2
+        if (value === '3') return transactionCount === 3
+        if (value === '4') return transactionCount === 4
+        if (value === '5') return transactionCount === 5
+        if (value === '6+') return transactionCount >= 6
+        return false
+      })
     })()
 
     // Alert Scope filter
@@ -1857,7 +1882,7 @@ function AlertsPage() {
       const hasValidTransactions = transactions.length > 0 && transactions[0] !== '-' && transactions[0] !== null && transactions[0] !== undefined
 
       const scope = hasValidTransactions ? 'session' : 'non-session'
-      return scope === tableFilters.alertScope
+      return getSelectedFilterValues(tableFilters.alertScope).some((value) => scope === value)
     })()
 
     // Stop Reason filter
@@ -1904,7 +1929,7 @@ function AlertsPage() {
         reason = 'negative';
       }
 
-      return reason === tableFilters.stopReason;
+      return getSelectedFilterValues(tableFilters.stopReason).some((value) => reason === value)
     })()
 
     // Search filter
@@ -1921,10 +1946,58 @@ function AlertsPage() {
       )
     })()
 
-    return matchesTab && matchesPriority && matchesStatus && matchesChartFilter && matchesMatrixFilter &&
+    return matchesTab && matchesPriority && matchesStatus && matchesChartFilter && matchesSelectedChargerType &&
       matchesChargerFilter && matchesChargerDetailsFilter && matchesChargerTypeFilter && matchesAlertFilter && matchesTypeFilter && matchesPriorityFilter &&
       matchesLinkedFilter && matchesTransactionFilter && matchesAlertScopeFilter && matchesStopReasonFilter && matchesSearch
   })
+
+  const filteredRiskMatrixData = riskMatrixData.map((cell) => {
+    const matchingAlerts = baseFilteredAlerts.filter((alert) => {
+      const matrixCell = getAlertMatrixCell(alert)
+
+      return (
+        matrixCell.energyLevel === cell.energyLevel &&
+        matrixCell.criticality === cell.criticality
+      )
+    })
+
+    return {
+      ...cell,
+      chargerCount: matchingAlerts.length,
+      chargers: matchingAlerts.map((alert) => ({
+        stationName: alert.charger.station,
+        cpid: alert.charger.cpid,
+        make: alert.charger.make,
+        model: alert.charger.model,
+        activeAlerts: alert.occurrences || 0,
+        chargerType: alert.charger.type
+      }))
+    }
+  })
+
+  const filteredAlerts = baseFilteredAlerts.filter((alert) => {
+    if (matrixFilter.length === 0) {
+      return true
+    }
+
+    const matrixCell = getAlertMatrixCell(alert)
+
+    return (
+      matrixFilter.some((filter) =>
+        filter.energyLevel === matrixCell.energyLevel && filter.criticality === matrixCell.criticality
+      )
+    )
+  })
+
+  const alertsTablePagination = matrixFilter.length > 0
+    ? false
+    : {
+        pageSize: 20,
+        showSizeChanger: true,
+        showQuickJumper: true,
+        style: { padding: '16px 24px 16px 0' },
+        showTotal: (total: number, range: [number, number]) => `${range[0]}-${range[1]} of ${total} items`
+      }
 
 
 
@@ -1944,6 +2017,138 @@ function AlertsPage() {
   const [showCustomDatePicker, setShowCustomDatePicker] = useState(false)
   const [highlightedRow, setHighlightedRow] = useState<number | null>(null)
   const [showRiskMatrixPopover, setShowRiskMatrixPopover] = useState(false)
+
+  const alertOccurrenceData = useMemo(() => {
+    if (!detailsModal.alert) {
+      return { timeline: [], tableRows: [], totalCount: 0 }
+    }
+
+    const baseTime = new Date(detailsModal.alert.received || new Date())
+    const totalOccurrences = Math.min(8, Math.max(1, Number(getOccurrences(detailsModal.alert)) || 1))
+    const occurrenceSlots = [
+      { hour: 2, minute: 15, severity: 'High' },
+      { hour: 4, minute: 30, severity: 'Medium' },
+      { hour: 8, minute: 45, severity: 'High' },
+      { hour: 11, minute: 20, severity: 'Medium' },
+      { hour: 14, minute: 10, severity: 'High' },
+      { hour: 16, minute: 55, severity: 'Medium' },
+      { hour: 19, minute: 30, severity: 'High' },
+      { hour: 22, minute: 5, severity: 'Medium' }
+    ].slice(0, Math.min(8, totalOccurrences))
+
+    const sampleData = [
+      {
+        transactionId: 'TRX-2024-001',
+        customerId: 'CUST-8248829188',
+        vehicle: 'Tata Nexon',
+        errorCode: 'Connection Lost: WebSocket timeout after 30s',
+        stopReason: 'User stopped charging session'
+      },
+      {
+        transactionId: 'TRX-2024-002',
+        customerId: 'CUST-8248829189',
+        vehicle: 'MG ZS EV',
+        errorCode: 'Authentication Failed: Invalid credentials',
+        stopReason: 'Authentication error occurred'
+      },
+      {
+        transactionId: '',
+        customerId: 'CUST-8248829190',
+        vehicle: 'Hyundai Kona',
+        errorCode: 'Charging Error: Overcurrent protection triggered',
+        stopReason: ''
+      },
+      {
+        transactionId: 'TRX-2024-004',
+        customerId: '',
+        vehicle: 'Nissan Leaf',
+        errorCode: 'Communication Error: OCPP message format invalid',
+        stopReason: 'Communication failure'
+      },
+      {
+        transactionId: 'TRX-2024-005',
+        customerId: 'CUST-8248829191',
+        vehicle: 'Tata Nexon',
+        errorCode: 'Hardware Fault: Connector temperature exceeded limit',
+        stopReason: 'Hardware fault detected'
+      },
+      {
+        transactionId: '',
+        customerId: '',
+        vehicle: 'MG ZS EV',
+        errorCode: 'Network Error: DNS resolution failed',
+        stopReason: ''
+      },
+      {
+        transactionId: 'TRX-2024-007',
+        customerId: 'CUST-8248829192',
+        vehicle: 'Hyundai Kona',
+        errorCode: 'Session Error: Transaction already in progress',
+        stopReason: 'Session completed successfully'
+      },
+      {
+        transactionId: 'TRX-2024-008',
+        customerId: 'CUST-8248829193',
+        vehicle: 'Nissan Leaf',
+        errorCode: 'System Error: Internal server error 500',
+        stopReason: 'System error occurred'
+      }
+    ]
+
+    const baseCountPerSlot = Math.floor(totalOccurrences / occurrenceSlots.length)
+    const remainingOccurrences = totalOccurrences % occurrenceSlots.length
+
+    const occurrenceGroups = occurrenceSlots.map((slot, index) => {
+      const count = baseCountPerSlot + (index < remainingOccurrences ? 1 : 0)
+      const time = new Date(baseTime)
+      time.setHours(slot.hour, slot.minute, 0, 0)
+
+      const occurrence = {
+        time,
+        minutesFromStart: slot.hour * 60 + slot.minute,
+        alertId: detailsModal.alert?.alertId || 'ERR_101',
+        severity: slot.severity,
+        count
+      }
+
+      return occurrence
+    })
+
+    let serialNumber = 1
+    const tableRows = occurrenceGroups.flatMap((occurrence, occurrenceIndex) =>
+      Array.from({ length: occurrence.count }, (_, rowIndex) => {
+        const sample = sampleData[(serialNumber - 1) % sampleData.length]
+        const minuteOffset = Math.round((rowIndex - (occurrence.count - 1) / 2) * 12)
+        const row: AlertOccurrenceRow = {
+          key: `${detailsModal.alert?.key || detailsModal.alert?.alertId || 'alert'}-${serialNumber}`,
+          serialNumber,
+          receivedOn: new Date(occurrence.time.getTime() + minuteOffset * 60000),
+          transactionId: sample.transactionId || '—',
+          customerId: sample.customerId || '—',
+          vehicle: sample.vehicle,
+          errorCode: sample.errorCode,
+          stopReason: sample.stopReason || '',
+          occurrenceGroup: occurrenceIndex
+        }
+
+        serialNumber += 1
+
+        return row
+      })
+    )
+
+    const timeline = tableRows.map((row) => ({
+      serialNumber: row.serialNumber,
+      time: row.receivedOn,
+      minutesFromStart: row.receivedOn.getHours() * 60 + row.receivedOn.getMinutes()
+    }))
+
+    return {
+      timeline,
+      tableRows,
+      totalCount: tableRows.length
+    }
+  }, [detailsModal.alert])
 
 
   // Blinking effect for warning icon
@@ -2294,12 +2499,12 @@ function AlertsPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>H</div>
                 {(() => {
-                  const cellData = getMatrixCellData('H', 'H')
+                  const cellData = getMatrixCellData('H', 'L')
                   const isHighlighted = matrixFilter.some(filter => 
-                    filter.energyLevel === 'H' && filter.criticality === 'H'
+                    filter.energyLevel === 'H' && filter.criticality === 'L'
                   )
                   return (
-                    <Tooltip title={renderMatrixTooltip(cellData, 'H', 'H')}>
+                    <Tooltip title={renderMatrixTooltip(cellData, 'H', 'L')}>
                       <div style={{
                         flex: 1,
                         height: 20,
@@ -2323,7 +2528,7 @@ function AlertsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
                         }}
-                        onClick={() => handleMatrixCellClick('H', 'H')}
+                        onClick={() => handleMatrixCellClick('H', 'L')}
                       >
                         {cellData?.chargerCount || 0}
                       </div>
@@ -2368,12 +2573,12 @@ function AlertsPage() {
                   )
                 })()}
                 {(() => {
-                  const cellData = getMatrixCellData('H', 'L')
+                  const cellData = getMatrixCellData('H', 'H')
                   const isHighlighted = matrixFilter.some(filter => 
-                    filter.energyLevel === 'H' && filter.criticality === 'L'
+                    filter.energyLevel === 'H' && filter.criticality === 'H'
                   )
                   return (
-                    <Tooltip title={renderMatrixTooltip(cellData, 'H', 'L')}>
+                    <Tooltip title={renderMatrixTooltip(cellData, 'H', 'H')}>
                       <div style={{
                         flex: 1,
                         height: 20,
@@ -2397,7 +2602,7 @@ function AlertsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
                         }}
-                        onClick={() => handleMatrixCellClick('H', 'L')}
+                        onClick={() => handleMatrixCellClick('H', 'H')}
                       >
                         {cellData?.chargerCount || 0}
                       </div>
@@ -2409,12 +2614,12 @@ function AlertsPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>M</div>
                 {(() => {
-                  const cellData = getMatrixCellData('M', 'H')
+                  const cellData = getMatrixCellData('M', 'L')
                   const isHighlighted = matrixFilter.some(filter => 
-                    filter.energyLevel === 'M' && filter.criticality === 'H'
+                    filter.energyLevel === 'M' && filter.criticality === 'L'
                   )
                   return (
-                    <Tooltip title={renderMatrixTooltip(cellData, 'M', 'H')}>
+                    <Tooltip title={renderMatrixTooltip(cellData, 'M', 'L')}>
                       <div style={{
                         flex: 1,
                         height: 20,
@@ -2438,7 +2643,7 @@ function AlertsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
                         }}
-                        onClick={() => handleMatrixCellClick('M', 'H')}
+                        onClick={() => handleMatrixCellClick('M', 'L')}
                       >
                         {cellData?.chargerCount || 0}
                       </div>
@@ -2483,12 +2688,12 @@ function AlertsPage() {
                   )
                 })()}
                 {(() => {
-                  const cellData = getMatrixCellData('M', 'L')
+                  const cellData = getMatrixCellData('M', 'H')
                   const isHighlighted = matrixFilter.some(filter => 
-                    filter.energyLevel === 'M' && filter.criticality === 'L'
+                    filter.energyLevel === 'M' && filter.criticality === 'H'
                   )
                   return (
-                    <Tooltip title={renderMatrixTooltip(cellData, 'M', 'L')}>
+                    <Tooltip title={renderMatrixTooltip(cellData, 'M', 'H')}>
                       <div style={{
                         flex: 1,
                         height: 20,
@@ -2512,7 +2717,7 @@ function AlertsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
                         }}
-                        onClick={() => handleMatrixCellClick('M', 'L')}
+                        onClick={() => handleMatrixCellClick('M', 'H')}
                       >
                         {cellData?.chargerCount || 0}
                       </div>
@@ -2524,12 +2729,12 @@ function AlertsPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>L</div>
                 {(() => {
-                  const cellData = getMatrixCellData('L', 'H')
+                  const cellData = getMatrixCellData('L', 'L')
                   const isHighlighted = matrixFilter.some(filter => 
-                    filter.energyLevel === 'L' && filter.criticality === 'H'
+                    filter.energyLevel === 'L' && filter.criticality === 'L'
                   )
                   return (
-                    <Tooltip title={renderMatrixTooltip(cellData, 'L', 'H')}>
+                    <Tooltip title={renderMatrixTooltip(cellData, 'L', 'L')}>
                       <div style={{
                         flex: 1,
                         height: 20,
@@ -2553,7 +2758,7 @@ function AlertsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
                         }}
-                        onClick={() => handleMatrixCellClick('L', 'H')}
+                        onClick={() => handleMatrixCellClick('L', 'L')}
                       >
                         {cellData?.chargerCount || 0}
                       </div>
@@ -2598,12 +2803,12 @@ function AlertsPage() {
                   )
                 })()}
                 {(() => {
-                  const cellData = getMatrixCellData('L', 'L')
+                  const cellData = getMatrixCellData('L', 'H')
                   const isHighlighted = matrixFilter.some(filter => 
-                    filter.energyLevel === 'L' && filter.criticality === 'L'
+                    filter.energyLevel === 'L' && filter.criticality === 'H'
                   )
                   return (
-                    <Tooltip title={renderMatrixTooltip(cellData, 'L', 'L')}>
+                    <Tooltip title={renderMatrixTooltip(cellData, 'L', 'H')}>
                       <div style={{
                         flex: 1,
                         height: 20,
@@ -2627,7 +2832,7 @@ function AlertsPage() {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
                         }}
-                        onClick={() => handleMatrixCellClick('L', 'L')}
+                        onClick={() => handleMatrixCellClick('L', 'H')}
                       >
                         {cellData?.chargerCount || 0}
                       </div>
@@ -2640,8 +2845,8 @@ function AlertsPage() {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, marginTop: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-around', width: '100%', paddingLeft: 14 }}>
                 <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>L</span>
-                        <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>M</span>
-                        <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>H</span>
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>M</span>
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>H</span>
               </div>
               <div style={{
                 display: 'flex',
@@ -2712,10 +2917,10 @@ function AlertsPage() {
     }
   }
 
-  function handleGraphAlertClick(occurrenceIndex: number) {
-    setHighlightedRow(occurrenceIndex + 1) // +1 because serial numbers start from 1
-    setExpandedAccordionKey(occurrenceIndex.toString())
-    message.info(`Highlighting occurrence ${occurrenceIndex + 1} in table`)
+  function handleGraphAlertClick(serialNumber: number) {
+    setHighlightedRow(serialNumber)
+    setExpandedAccordionKey((serialNumber - 1).toString())
+    message.info(`Highlighting occurrence ${serialNumber} in table`)
   }
 
 
@@ -2758,7 +2963,7 @@ function AlertsPage() {
       sorter: (a: any, b: any) => new Date(a.received).getTime() - new Date(b.received).getTime(),
       render: (val: string) => {
         const date = new Date(val)
-        const dateStr = dayjs(val).format('DD MMM YYYY')
+        const dateStr = dayjs(val).format('D MMM YYYY')
         const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
         return (
           <div>
@@ -2775,26 +2980,11 @@ function AlertsPage() {
       width: '15%',
       ellipsis: true,
       filters: chargingStationTreeData,
+      filteredValue: getControlledFilterValue(tableFilters.charger),
       filterMode: 'tree' as const,
       filterSearch: true,
       filterMultiple: true,
       treeDefaultExpandAll: false,
-      onFilter: (value: boolean | React.Key, record: any) => {
-        // This function is called for tree filters
-        const selectedValues = Array.isArray(value) ? value : [value]
-        return selectedValues.some(selectedValue => {
-          if (selectedValue === record.charger.station) {
-            return true
-          } else if (selectedValue.includes('-') && selectedValue.startsWith(record.charger.station)) {
-            const cpid = selectedValue.split('-')[1]
-            return record.charger.cpid === cpid
-          } else if (selectedValue.includes('_')) {
-            const [cpid, connectorId] = selectedValue.split('_')
-            return record.charger.cpid === cpid && record.charger.connectorId.toString() === connectorId
-          }
-          return false
-        })
-      },
       render: (charger: any) => (
           <div>
             <div>{charger.station}</div>
@@ -2816,25 +3006,11 @@ function AlertsPage() {
       width: '18%',
       ellipsis: true,
       filters: chargerDetailsTreeData,
+      filteredValue: getControlledFilterValue(tableFilters.chargerDetails),
       filterMode: 'tree' as const,
       filterSearch: true,
       filterMultiple: true,
       treeDefaultExpandAll: false,
-      onFilter: (value: boolean | React.Key, record: any) => {
-        // This function is called for tree filters
-        const selectedValues = Array.isArray(value) ? value : [value]
-        return selectedValues.some(selectedValue => {
-          if (selectedValue === record.charger.make) {
-            // Make level - match any model from this make
-            return true
-          } else if (selectedValue.includes('_')) {
-            // Model level - match specific make and model
-            const [make, model] = selectedValue.split('_')
-            return record.charger.make === make && record.charger.model === model
-          }
-          return false
-        })
-      },
       render: (charger: any, record: any) => {
         const serialId = record.serialId || '2190192948213221'
         return (
@@ -2866,25 +3042,11 @@ function AlertsPage() {
       width: '10%',
       ellipsis: true,
       filters: chargerTypeTreeData,
+      filteredValue: getControlledFilterValue(tableFilters.chargerType),
       filterMode: 'tree' as const,
       filterSearch: true,
       filterMultiple: true,
       treeDefaultExpandAll: false,
-      onFilter: (value: boolean | React.Key, record: any) => {
-        // This function is called for tree filters
-        const selectedValues = Array.isArray(value) ? value : [value]
-        return selectedValues.some(selectedValue => {
-          if (selectedValue === record.charger.type) {
-            // Type level - match any capacity from this type
-            return true
-          } else if (selectedValue.includes('_')) {
-            // Capacity level - match specific type and capacity
-            const [type, capacity] = selectedValue.split('_')
-            return record.charger.type === type && record.charger.capacity === capacity
-          }
-          return false
-        })
-      },
       render: (charger: any) => (
         <div>
           <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>
@@ -2925,6 +3087,7 @@ function AlertsPage() {
         { text: 'Failed charging attempt (No error)', value: 'Failed charging attempt (No error)' }
         // { text: 'Unnamed', value: 'Unnamed' } // Removed since unnamed alerts are filtered out
       ],
+      filteredValue: getControlledFilterValue(tableFilters.alert),
       filterSearch: true,
       render: (text: string, record: any) => {
         const alertText = text || record.alertId
@@ -3033,6 +3196,7 @@ function AlertsPage() {
         { text: 'Medium', value: 'Medium' },
         { text: 'Low', value: 'Low' }
       ],
+      filteredValue: getControlledFilterValue(tableFilters.priority),
       render: (_: any, record: any) => {
         const priority = getPriority(record)
         const isHigh = priority === 'High'
@@ -3080,6 +3244,7 @@ function AlertsPage() {
         { text: '5', value: '5' },
         { text: '6+', value: '6+' }
       ],
+      filteredValue: getControlledFilterValue(tableFilters.transaction),
       render: (_: any, record: any) => {
         const transactions = Array.isArray(record.transaction) ? record.transaction : [record.transaction]
         const transactionCount = transactions.length > 0 && transactions[0] !== '-' ? transactions.length : 0
@@ -3113,6 +3278,7 @@ function AlertsPage() {
         { text: 'Mixed', value: 'mixed' },
         { text: 'None', value: 'none' }
       ],
+      filteredValue: getControlledFilterValue(tableFilters.stopReason),
       render: (_: any, record: any) => {
         // Determine stop reason based on alert characteristics
         const alertText = record.alert || '';
@@ -3311,472 +3477,121 @@ function AlertsPage() {
     { start: 840, end: 1440, status: 'Available' },   // 14:00-24:00
   ]
 
-  // Static alert occurrences for the graph with counts
-  function generateAlertOccurrences() {
-    const baseTime = new Date(detailsModal.alert?.received || new Date())
-
-    // Static alert times throughout the day with alert counts
-    const staticOccurrences = [
-      { hour: 2, minute: 15, severity: 'High', count: 3 },     // 02:15 - 3 alerts
-      { hour: 4, minute: 30, severity: 'Medium', count: 1 },   // 04:30 - 1 alert
-      { hour: 8, minute: 45, severity: 'High', count: 5 },     // 08:45 - 5 alerts
-      { hour: 11, minute: 20, severity: 'Medium', count: 2 },  // 11:20 - 2 alerts
-      { hour: 14, minute: 10, severity: 'High', count: 4 },    // 14:10 - 4 alerts
-      { hour: 16, minute: 55, severity: 'Medium', count: 1 },  // 16:55 - 1 alert
-      { hour: 19, minute: 30, severity: 'High', count: 6 },    // 19:30 - 6 alerts
-      { hour: 22, minute: 5, severity: 'Medium', count: 2 }    // 22:05 - 2 alerts
-    ]
-
-    return staticOccurrences.map((occurrence, index) => {
-      const occurrenceTime = new Date(baseTime)
-      occurrenceTime.setHours(occurrence.hour, occurrence.minute, 0, 0)
-
-      const minutesFromStart = occurrence.hour * 60 + occurrence.minute
-
-      return {
-        time: occurrenceTime,
-        minutesFromStart,
-        alertId: detailsModal.alert?.alertId || 'ERR_101',
-        severity: occurrence.severity,
-        count: occurrence.count
-      }
-    }).sort((a, b) => a.minutesFromStart - b.minutesFromStart)
-  }
-
   // 3. OCPP logs table columns - Removed as we now display JSON format
 
-  // 4. Occurrences table columns with filters
-  const occurrencesColumns = [
-    { 
-      title: 'S.No', 
-      dataIndex: 'serialNumber', 
-      key: 'serialNumber', 
-      width: 32,
-      render: (val: number) => (
-        <span style={{ 
-          fontSize: 13,
-          color: '#666',
-          fontWeight: 500
-        }}>
-          {val}
-        </span>
-      )
+  const getOccurrenceCellProps = (record: AlertOccurrenceRow, isFirstColumn = false) => {
+    if (record.serialNumber !== highlightedRow) {
+      return {}
+    }
+
+    return {
+      style: {
+        backgroundColor: '#fff2f0',
+        ...(isFirstColumn ? { boxShadow: 'inset 3px 0 0 #E23151' } : {})
+      }
+    }
+  }
+
+  const eventOccurrencesColumns: ColumnsType<AlertOccurrenceRow> = [
+    {
+      title: 'S.No',
+      dataIndex: 'serialNumber',
+      key: 'serialNumber',
+      width: 80,
+      align: 'center',
+      onCell: (record) => getOccurrenceCellProps(record, true),
+      render: (value: number) => <Typography.Text>{value}</Typography.Text>
     },
-    { 
-      title: 'Received on', 
-      dataIndex: 'receivedOn', 
-      key: 'receivedOn', 
-      width: 120,
-      render: (val: Date) => {
-        const formattedDate = val.toLocaleString('en-GB', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: false
-        });
+    {
+      title: 'Received on',
+      dataIndex: 'receivedOn',
+      key: 'receivedOn',
+      width: 220,
+      onCell: (record) => getOccurrenceCellProps(record),
+      render: (value: Date) => {
+        const formattedDate = dayjs(value).format('D MMM YYYY, HH:mm:ss')
+
         return (
-          <Tooltip title={formattedDate}>
-            <span style={{ 
-              fontSize: 13,
-              overflow: 'hidden', 
-              textOverflow: 'ellipsis', 
-              whiteSpace: 'nowrap',
-              display: 'block'
-            }}>
-              {formattedDate}
-            </span>
-          </Tooltip>
-        );
-      },
-      filters: [
-        { text: 'Today', value: 'today' },
-        { text: 'Yesterday', value: 'yesterday' },
-        { text: 'This Week', value: 'this_week' }
-      ],
-      onFilter: (value: boolean | React.Key, record: any) => {
-        const today = new Date().toDateString();
-        const yesterday = new Date(Date.now() - 86400000).toDateString();
-        const recordDate = new Date(record.receivedOn).toDateString();
-        const filterValue = String(value);
-        
-        if (filterValue === 'today') return recordDate === today;
-        if (filterValue === 'yesterday') return recordDate === yesterday;
-        if (filterValue === 'this_week') {
-          const weekAgo = new Date(Date.now() - 7 * 86400000);
-          return new Date(record.receivedOn) >= weekAgo;
-        }
-        return true;
+          <Typography.Text strong ellipsis={{ tooltip: formattedDate }} style={{ display: 'block', color: '#172b4d' }}>
+            {formattedDate}
+          </Typography.Text>
+        )
       }
     },
-    { 
-      title: 'Transaction Id', 
-      dataIndex: 'transactionId', 
-      key: 'transactionId', 
-      width: 120,
-      render: (val: string) => (
-        <Tooltip title={val}>
-          <span style={{ 
-            fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
-            whiteSpace: 'nowrap',
-            display: 'block'
-          }}>
-            {val}
-          </span>
-        </Tooltip>
-      ),
-      filters: [
-        { text: 'With Transaction ID', value: 'with' },
-        { text: 'Without Transaction ID', value: 'without' }
-      ],
-      onFilter: (value: boolean | React.Key, record: any) => {
-        const filterValue = String(value);
-        const hasTransactionId = record.transactionId && record.transactionId.trim() !== '' && record.transactionId !== '—';
-        
-        if (filterValue === 'with') return hasTransactionId;
-        if (filterValue === 'without') return !hasTransactionId;
-        return true;
-      }
+    {
+      title: 'Transaction Id',
+      dataIndex: 'transactionId',
+      key: 'transactionId',
+      width: 160,
+      onCell: (record) => getOccurrenceCellProps(record),
+      render: (value: string) => (
+        <Typography.Text ellipsis={{ tooltip: value || '—' }} style={{ display: 'block' }}>
+          {value || '—'}
+        </Typography.Text>
+      )
     },
     {
       title: 'Stop Reason',
       dataIndex: 'stopReason',
       key: 'stopReason',
-      width: 100,
-      render: (val: string, record: any) => {
-        // Only show stop reason if there's a transaction ID
+      width: 280,
+      onCell: (record) => getOccurrenceCellProps(record),
+      render: (value: string, record: AlertOccurrenceRow) => {
         if (!record.transactionId || record.transactionId === '—' || record.transactionId.trim() === '') {
-          return <span style={{ color: '#999', fontSize: 13 }}>—</span>;
+          return <Typography.Text type="secondary">—</Typography.Text>
         }
 
-        // Determine if it's a positive or negative reason
-        const isPositive = val && (
-          val.toLowerCase().includes('completed') ||
-          val.toLowerCase().includes('success') ||
-          val.toLowerCase().includes('finished') ||
-          val.toLowerCase().includes('normal') ||
-          val.toLowerCase().includes('available') ||
-          val.toLowerCase().includes('ready') ||
-          val.toLowerCase().includes('user') ||
-          val.toLowerCase().includes('remote')
-        );
-
-        const isNegative = val && (
-          val.toLowerCase().includes('failed') ||
-          val.toLowerCase().includes('error') ||
-          val.toLowerCase().includes('fault') ||
-          val.toLowerCase().includes('offline') ||
-          val.toLowerCase().includes('timeout') ||
-          val.toLowerCase().includes('lost') ||
-          val.toLowerCase().includes('wear') ||
-          val.toLowerCase().includes('fluctuation') ||
-          val.toLowerCase().includes('overheat') ||
-          val.toLowerCase().includes('overcurrent') ||
-          val.toLowerCase().includes('ground') ||
-          val.toLowerCase().includes('voltage') ||
-          val.toLowerCase().includes('temperature') ||
-          val.toLowerCase().includes('communication') ||
-          val.toLowerCase().includes('emergency') ||
-          val.toLowerCase().includes('power') ||
-          val.toLowerCase().includes('hardware')
-        );
-
-        const icon = isPositive ? <FontAwesomeIcon icon={faCircleCheck} /> : isNegative ? <FontAwesomeIcon icon={faCircleXmark} /> : <FontAwesomeIcon icon={faCircleInfo} />;
-        const color = isPositive ? '#52c41a' : isNegative ? '#ff4d4f' : '#1890ff';
-        const backgroundColor = isPositive ? '#f6ffed' : isNegative ? '#fff2f0' : '#f0f8ff';
-        const borderColor = isPositive ? '#b7eb8f' : isNegative ? '#ffccc7' : '#91d5ff';
+        const label = value || 'Unknown'
+        const { color, icon } = getStopReasonMeta(label)
 
         return (
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '4px 8px',
-            borderRadius: '6px',
-            backgroundColor: backgroundColor,
-            border: `1px solid ${borderColor}`,
-            fontSize: 12
-          }}>
-            <span style={{ color: color }}>{icon}</span>
-            <span style={{
-              color: '#262626',
-              fontSize: 12,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap'
-            }}>
-              {val || 'Unknown'}
-            </span>
-          </div>
-        );
-      },
-      filters: [
-        { text: 'Positive', value: 'positive' },
-        { text: 'Negative', value: 'negative' },
-        { text: 'Mixed', value: 'mixed' },
-        { text: 'None', value: 'none' }
-      ],
-      onFilter: (value: boolean | React.Key, record: any) => {
-        const filterValue = String(value);
-        const stopReason = record.stopReason || '';
-
-        if (filterValue === 'positive') {
-          return stopReason.toLowerCase().includes('completed') ||
-            stopReason.toLowerCase().includes('success') ||
-            stopReason.toLowerCase().includes('finished') ||
-            stopReason.toLowerCase().includes('normal') ||
-            stopReason.toLowerCase().includes('available') ||
-            stopReason.toLowerCase().includes('ready') ||
-            stopReason.toLowerCase().includes('user') ||
-            stopReason.toLowerCase().includes('remote');
-        }
-        if (filterValue === 'negative') {
-          return stopReason.toLowerCase().includes('failed') ||
-            stopReason.toLowerCase().includes('error') ||
-            stopReason.toLowerCase().includes('fault') ||
-            stopReason.toLowerCase().includes('offline') ||
-            stopReason.toLowerCase().includes('timeout') ||
-            stopReason.toLowerCase().includes('lost') ||
-            stopReason.toLowerCase().includes('wear') ||
-            stopReason.toLowerCase().includes('fluctuation') ||
-            stopReason.toLowerCase().includes('overheat') ||
-            stopReason.toLowerCase().includes('overcurrent') ||
-            stopReason.toLowerCase().includes('ground') ||
-            stopReason.toLowerCase().includes('voltage') ||
-            stopReason.toLowerCase().includes('temperature') ||
-            stopReason.toLowerCase().includes('communication') ||
-            stopReason.toLowerCase().includes('emergency') ||
-            stopReason.toLowerCase().includes('power') ||
-            stopReason.toLowerCase().includes('hardware');
-        }
-        if (filterValue === 'mixed') {
-          const hasPositive = stopReason.toLowerCase().includes('completed') ||
-            stopReason.toLowerCase().includes('success') ||
-            stopReason.toLowerCase().includes('finished') ||
-            stopReason.toLowerCase().includes('normal') ||
-            stopReason.toLowerCase().includes('available') ||
-            stopReason.toLowerCase().includes('ready') ||
-            stopReason.toLowerCase().includes('user') ||
-            stopReason.toLowerCase().includes('remote');
-          const hasNegative = stopReason.toLowerCase().includes('failed') ||
-            stopReason.toLowerCase().includes('error') ||
-            stopReason.toLowerCase().includes('fault') ||
-            stopReason.toLowerCase().includes('offline') ||
-            stopReason.toLowerCase().includes('timeout') ||
-            stopReason.toLowerCase().includes('lost') ||
-            stopReason.toLowerCase().includes('wear') ||
-            stopReason.toLowerCase().includes('fluctuation') ||
-            stopReason.toLowerCase().includes('overheat') ||
-            stopReason.toLowerCase().includes('overcurrent') ||
-            stopReason.toLowerCase().includes('ground') ||
-            stopReason.toLowerCase().includes('voltage') ||
-            stopReason.toLowerCase().includes('temperature') ||
-            stopReason.toLowerCase().includes('communication') ||
-            stopReason.toLowerCase().includes('emergency') ||
-            stopReason.toLowerCase().includes('power') ||
-            stopReason.toLowerCase().includes('hardware');
-          return hasPositive && hasNegative;
-        }
-        if (filterValue === 'none') {
-          return !stopReason.toLowerCase().includes('completed') &&
-            !stopReason.toLowerCase().includes('success') &&
-            !stopReason.toLowerCase().includes('finished') &&
-            !stopReason.toLowerCase().includes('normal') &&
-            !stopReason.toLowerCase().includes('available') &&
-            !stopReason.toLowerCase().includes('ready') &&
-            !stopReason.toLowerCase().includes('user') &&
-            !stopReason.toLowerCase().includes('remote') &&
-            !stopReason.toLowerCase().includes('failed') &&
-            !stopReason.toLowerCase().includes('error') &&
-            !stopReason.toLowerCase().includes('fault') &&
-            !stopReason.toLowerCase().includes('offline') &&
-            !stopReason.toLowerCase().includes('timeout') &&
-            !stopReason.toLowerCase().includes('lost') &&
-            !stopReason.toLowerCase().includes('wear') &&
-            !stopReason.toLowerCase().includes('fluctuation') &&
-            !stopReason.toLowerCase().includes('overheat') &&
-            !stopReason.toLowerCase().includes('overcurrent') &&
-            !stopReason.toLowerCase().includes('ground') &&
-            !stopReason.toLowerCase().includes('voltage') &&
-            !stopReason.toLowerCase().includes('temperature') &&
-            !stopReason.toLowerCase().includes('communication') &&
-            !stopReason.toLowerCase().includes('emergency') &&
-            !stopReason.toLowerCase().includes('power') &&
-            !stopReason.toLowerCase().includes('hardware');
-        }
-        return true;
+          <Tooltip title={label}>
+            <Tag color={color} icon={<FontAwesomeIcon icon={icon} />} style={{ marginInlineEnd: 0, maxWidth: '100%' }}>
+              <span style={{ display: 'inline-block', maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', verticalAlign: 'bottom' }}>
+                {label}
+              </span>
+            </Tag>
+          </Tooltip>
+        )
       }
     },
-    { 
-      title: 'Cust ID', 
-      dataIndex: 'customerId', 
-      key: 'customerId', 
-      width: 100,
-      render: (val: string) => (
-        <Tooltip title={val}>
-          <span style={{ 
-            fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
-            whiteSpace: 'nowrap',
-            display: 'block'
-          }}>
-            {val}
-          </span>
-        </Tooltip>
-      ),
-      filters: [
-        { text: 'With Customer ID', value: 'with' },
-        { text: 'Without Customer ID', value: 'without' }
-      ],
-      onFilter: (value: boolean | React.Key, record: any) => {
-        const filterValue = String(value);
-        const hasCustomerId = record.customerId && record.customerId.trim() !== '' && record.customerId !== '—';
-        
-        if (filterValue === 'with') return hasCustomerId;
-        if (filterValue === 'without') return !hasCustomerId;
-        return true;
-      }
+    {
+      title: 'Cust ID',
+      dataIndex: 'customerId',
+      key: 'customerId',
+      width: 160,
+      onCell: (record) => getOccurrenceCellProps(record),
+      render: (value: string) => (
+        <Typography.Text ellipsis={{ tooltip: value || '—' }} style={{ display: 'block' }}>
+          {value || '—'}
+        </Typography.Text>
+      )
     },
-    { 
-      title: 'Vehicle', 
-      dataIndex: 'vehicle', 
-      key: 'vehicle', 
-      width: 80,
-      render: (val: string) => (
-        <Tooltip title={val}>
-          <span style={{ 
-            fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
-            whiteSpace: 'nowrap',
-            display: 'block'
-          }}>
-            {val}
-          </span>
-        </Tooltip>
-      ),
-      filters: [
-        { text: 'Tata Nexon', value: 'Tata Nexon' },
-        { text: 'MG ZS EV', value: 'MG ZS EV' },
-        { text: 'Hyundai Kona', value: 'Hyundai Kona' },
-        { text: 'Nissan Leaf', value: 'Nissan Leaf' }
-      ],
-      onFilter: (value: boolean | React.Key, record: any) => record.vehicle === String(value),
-      filterSearch: true
+    {
+      title: 'Vehicle',
+      dataIndex: 'vehicle',
+      key: 'vehicle',
+      width: 160,
+      onCell: (record) => getOccurrenceCellProps(record),
+      render: (value: string) => (
+        <Typography.Text ellipsis={{ tooltip: value || '—' }} style={{ display: 'block' }}>
+          {value || '—'}
+        </Typography.Text>
+      )
     },
-    { 
-      title: 'View OCPP log', 
-      dataIndex: 'errorCode', 
-      key: 'errorCode', 
-      width: 120,
-      render: (val: string, record: any) => (
-        <span
-          style={{ 
-            color: '#d72660', 
-            textDecoration: 'underline', 
-            cursor: 'pointer', 
-            fontSize: 13
-          }}
-          onClick={() => handleViewLogs(record)}
-        >
+    {
+      title: 'View OCPP log',
+      key: 'action',
+      width: 140,
+      align: 'center',
+      onCell: (record) => getOccurrenceCellProps(record),
+      render: (_value: unknown, record: AlertOccurrenceRow) => (
+        <Button type="link" size="small" style={{ padding: 0, fontWeight: 600 }} onClick={() => handleViewLogs(record)}>
           View Logs
-        </span>
-      ),
-      filterSearch: true,
-      onFilter: (value: boolean | React.Key, record: any) => record.errorCode.toLowerCase().includes(String(value).toLowerCase())
-    },
+        </Button>
+      )
+    }
   ]
-
-  // 5. Generate occurrences table data
-  function generateOccurrencesTableData() {
-    const data: any[] = [];
-    let serialNumber = 1;
-    
-    // Sample data for more realistic occurrences
-    const sampleData = [
-      {
-        transactionId: 'TRX-2024-001',
-        customerId: 'CUST-8248829188',
-        vehicle: 'Tata Nexon',
-        errorCode: 'Connection Lost: WebSocket timeout after 30s',
-        stopReason: 'User stopped charging session'
-      },
-      {
-        transactionId: 'TRX-2024-002',
-        customerId: 'CUST-8248829189',
-        vehicle: 'MG ZS EV',
-        errorCode: 'Authentication Failed: Invalid credentials',
-        stopReason: 'Authentication error occurred'
-      },
-      {
-        transactionId: '',
-        customerId: 'CUST-8248829190',
-        vehicle: 'Hyundai Kona',
-        errorCode: 'Charging Error: Overcurrent protection triggered',
-        stopReason: ''
-      },
-      {
-        transactionId: 'TRX-2024-004',
-        customerId: '',
-        vehicle: 'Nissan Leaf',
-        errorCode: 'Communication Error: OCPP message format invalid',
-        stopReason: 'Communication failure'
-      },
-      {
-        transactionId: 'TRX-2024-005',
-        customerId: 'CUST-8248829191',
-        vehicle: 'Tata Nexon',
-        errorCode: 'Hardware Fault: Connector temperature exceeded limit',
-        stopReason: 'Hardware fault detected'
-      },
-      {
-        transactionId: '',
-        customerId: '',
-        vehicle: 'MG ZS EV',
-        errorCode: 'Network Error: DNS resolution failed',
-        stopReason: ''
-      },
-      {
-        transactionId: 'TRX-2024-007',
-        customerId: 'CUST-8248829192',
-        vehicle: 'Hyundai Kona',
-        errorCode: 'Session Error: Transaction already in progress',
-        stopReason: 'Session completed successfully'
-      },
-      {
-        transactionId: 'TRX-2024-008',
-        customerId: 'CUST-8248829193',
-        vehicle: 'Nissan Leaf',
-        errorCode: 'System Error: Internal server error 500',
-        stopReason: 'System error occurred'
-      }
-    ];
-
-    generateAlertOccurrences().forEach((occurrence, index) => {
-      Array.from({ length: occurrence.count }, (_, i) => {
-        const sampleIndex = (index + i) % sampleData.length;
-        const sample = sampleData[sampleIndex];
-        
-        data.push({
-          key: `${index}-${i}`,
-          serialNumber: serialNumber++,
-          receivedOn: new Date(occurrence.time.getTime() + i * 60000),
-          transactionId: sample.transactionId || '—',
-          customerId: sample.customerId || '—',
-          vehicle: sample.vehicle,
-          errorCode: sample.errorCode,
-          stopReason: sample.stopReason || ''
-        });
-        return null; // Add return statement to fix eslint warning
-      });
-    });
-    return data;
-  }
 
 
 
@@ -4359,13 +4174,7 @@ function AlertsPage() {
                       selectedRowKeys,
                       ...rowSelection,
                     }}
-                    pagination={{
-                      pageSize: 20,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      style: { padding: '16px 24px 16px 0' },
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                    }}
+                    pagination={alertsTablePagination}
                     scroll={{ x: 'max-content' }}
                     showHeader={true}
                     style={{ 
@@ -4594,13 +4403,7 @@ function AlertsPage() {
                     })()}
                     size="middle"
                     rowKey="key"
-                    pagination={{
-                      pageSize: 20,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      style: { padding: '16px 24px 16px 0' },
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                    }}
+                    pagination={alertsTablePagination}
                     scroll={{ x: 'max-content' }}
                     showHeader={true}
                     style={{ 
@@ -4893,13 +4696,7 @@ function AlertsPage() {
                     })()}
                     size="middle"
                     rowKey="key"
-                    pagination={{
-                      pageSize: 20,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      style: { padding: '16px 24px 16px 0' },
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                    }}
+                    pagination={alertsTablePagination}
                     scroll={{ x: 'max-content' }}
                     showHeader={true}
                     style={{ 
@@ -5096,7 +4893,7 @@ function AlertsPage() {
                         transform: 'translateY(-50%)',
                         pointerEvents: 'none'
                       }}>
-                        <FontAwesomeIcon icon={faChevronDown} style={{ fontSize: 12, color: '#666' }} />
+                        <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: 12, color: '#666' }} />
                       </div>
                     </div>
                     {configForm.errors.criticality && (
@@ -5313,7 +5110,7 @@ function AlertsPage() {
           title={null}
           onCancel={closeDetailsModal}
           footer={null}
-          width={1200}
+          width={1400}
           zIndex={1000}
           maskStyle={{ backgroundColor: (configModal.open || ocppLogsModal.open) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(0, 0, 0, 0.45)' }}
           destroyOnClose={false}
@@ -5428,7 +5225,7 @@ function AlertsPage() {
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Occurrences</div>
                     <div>
                       <span style={{ background: '#ff4d4f', color: '#fff', borderRadius: 3, padding: '1px 6px', fontWeight: 600, fontSize: 11 }}>
-                        {generateAlertOccurrences().length}
+                        {alertOccurrenceData.totalCount}
                               </span>
                             </div>
                           </div>
@@ -5441,7 +5238,7 @@ function AlertsPage() {
                   <div style={{ fontWeight: 600, fontSize: 14, color: '#262626' }}>Availability Timeline</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <FontAwesomeIcon icon={faTriangleExclamation} style={{ fontSize: 14, color: blinkState ? '#ff4d4f' : '#faad14' }} />
-                    <span style={{ fontSize: 12, color: '#666' }}>{generateAlertOccurrences().length} alerts</span>
+                    <span style={{ fontSize: 12, color: '#666' }}>{alertOccurrenceData.totalCount} alerts</span>
                   </div>
                 </div>
                 
@@ -5471,46 +5268,56 @@ function AlertsPage() {
                     )
                   })}
 
-                  {/* Compact Alert Occurrence Lines */}
-                  {detailsModal.alert && generateAlertOccurrences().map((occurrence, index) => {
+                  {/* Compact Alert Occurrence Points */}
+                  {detailsModal.alert && alertOccurrenceData.timeline.map((occurrence) => {
                     const leftPct = (occurrence.minutesFromStart / 1440) * 100
+                    const occurrenceTimestamp = occurrence.time.toLocaleString('en-GB', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hour12: false
+                    })
                     return (
-                      <div key={index} style={{
-                        position: 'absolute',
-                        left: `calc(${leftPct}% - 1px)`,
-                        top: 0,
-                        width: 2,
-                        height: '100%',
-                        background: '#ff4d4f',
-                        zIndex: 3,
-                        cursor: 'pointer',
-                        boxShadow: '0 0 4px #ff4d4f',
-                        borderRadius: '1px'
-                      }}
-                        onClick={() => handleGraphAlertClick(index)}
-                      >
+                      <Tooltip key={occurrence.serialNumber} title={`Occurrence #${occurrence.serialNumber} • ${occurrenceTimestamp}`}>
                         <div style={{
                           position: 'absolute',
-                          top: '50%',
-                          left: '50%',
-                          transform: 'translate(-50%, -50%)',
-                          width: '16px',
-                          height: '16px',
+                          left: `calc(${leftPct}% - 1px)`,
+                          top: 0,
+                          width: 2,
+                          height: '100%',
                           background: '#ff4d4f',
-                          borderRadius: '50%',
-                          border: '1px solid #fff',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontSize: '9px',
-                          fontWeight: 'bold',
-                          color: '#fff',
-                          boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
-                          zIndex: 4
-                        }}>
-                          {index + 1}
+                          zIndex: 3,
+                          cursor: 'pointer',
+                          boxShadow: '0 0 4px rgba(255,77,79,0.4)',
+                          borderRadius: '1px'
+                        }}
+                          onClick={() => handleGraphAlertClick(occurrence.serialNumber)}
+                        >
+                          <div style={{
+                            position: 'absolute',
+                            top: '50%',
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            width: '16px',
+                            height: '16px',
+                            background: '#ff4d4f',
+                            borderRadius: '50%',
+                            border: '1px solid #fff',
+                            boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
+                            zIndex: 4,
+                            color: '#fff',
+                            fontSize: '9px',
+                            fontWeight: 'bold',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}>
+                            {occurrence.serialNumber}
+                          </div>
                         </div>
-                      </div>
+                      </Tooltip>
                     )
                   })}
                 </div>
@@ -5525,29 +5332,18 @@ function AlertsPage() {
                 </div>
               </div>
 
-              {/* Compact Occurrences Table */}
-              <div style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0', width: '100%' }}>
-                <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8, color: '#262626' }}>Event Occurrences</div>
-                <div style={{ maxHeight: '350px', overflowY: 'auto' }}>
-                  <Table
-                    columns={occurrencesColumns}
-                    dataSource={generateOccurrencesTableData()}
-                    pagination={false}
-                    size="small"
-                    style={{ fontSize: 13 }}
-                    scroll={{ y: 300 }}
-                    className="compact-table"
-                    rowClassName={(record) => record.serialNumber === highlightedRow ? 'highlighted-row' : ''}
-                    components={{
-                      header: {
-                        cell: (props: any) => (
-                          <th {...props} style={{ ...props.style, fontSize: 13, fontWeight: 600 }} />
-                        )
-                      }
-                    }}
-                  />
-                </div>
-              </div>
+               {/* Compact Occurrences Table */}
+               <div style={{ padding: '16px 0', borderBottom: '1px solid #f0f0f0', width: '100%' }}>
+                 <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 12, color: '#262626' }}>Event Occurrences</div>
+                 <Table
+                   size="small"
+                   pagination={false}
+                   scroll={{ x: 1200 }}
+                   dataSource={alertOccurrenceData.tableRows}
+                   rowKey="key"
+                   columns={eventOccurrencesColumns}
+                 />
+               </div>
 
               {/* Compact Action Buttons */}
               <div style={{ padding: '16px 0', width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>

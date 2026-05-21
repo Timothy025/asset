@@ -60,6 +60,7 @@ export interface AttachmentGalleryProps {
   workpackId?: number;
   subTaskId?: number;
   wrap?: boolean;
+  appendItem?: React.ReactNode;
 }
 
 // File type detection utilities
@@ -903,6 +904,7 @@ const AttachmentGallery: React.FC<AttachmentGalleryProps> = ({
   onPin,
   simpleMode = false,
   wrap = false,
+  appendItem,
 }) => {
   const validAttachments = attachments.filter(attachment =>
     attachment &&
@@ -1113,7 +1115,7 @@ const AttachmentGallery: React.FC<AttachmentGalleryProps> = ({
 
   const formatDate = (date?: string) => {
     if (!date) return 'N/A';
-    return dayjs(date).format('DD MMM YYYY HH:mm');
+    return dayjs(date).format('D MMM YYYY HH:mm');
   };
 
   const handleDelete = (e: React.MouseEvent, attachment: Attachment, _index: number) => {
@@ -1385,6 +1387,8 @@ const AttachmentGallery: React.FC<AttachmentGalleryProps> = ({
 
   const showZoomControls = currentFileType === 'image';
   const maxZoom = simpleMode ? 3 : 5;
+  const hasAppendItem = Boolean(appendItem);
+  const shouldShowGalleryItems = validAttachments.length > 0 || hasAppendItem;
 
   return (
     <div className={className}>
@@ -1392,7 +1396,7 @@ const AttachmentGallery: React.FC<AttachmentGalleryProps> = ({
       {simpleMode && title && (
         <div style={{ marginBottom: '0.5rem', color: '#A6A6A6', fontSize: '0.875rem' }}>{title}</div>
       )}
-      {!validAttachments || validAttachments.length === 0 ? (
+      {!shouldShowGalleryItems ? (
         simpleMode ? (
           <SimpleEmptyContainer>
             {emptyMessage}
@@ -1408,6 +1412,7 @@ const AttachmentGallery: React.FC<AttachmentGalleryProps> = ({
       ) : (
         <AttachmentGalleryScroll $wrap={wrap}>
           {validAttachments.map((attachment, index) => renderThumbnail(attachment, index))}
+          {appendItem}
         </AttachmentGalleryScroll>
       )}
       {lightboxOpen && <GlassOverlay onClick={handleOverlayClick} />}
@@ -1523,4 +1528,3 @@ const AttachmentGallery: React.FC<AttachmentGalleryProps> = ({
 };
 
 export default AttachmentGallery;
-

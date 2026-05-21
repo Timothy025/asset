@@ -289,7 +289,7 @@ function ChargePointDetail() {
       title: 'Date',
       dataIndex: 'date',
       key: 'date',
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
       sorter: (a: any, b: any) => dayjs(a.date).unix() - dayjs(b.date).unix(),
     },
     {
@@ -341,7 +341,7 @@ function ChargePointDetail() {
       title: 'Timestamp',
       dataIndex: 'timestamp',
       key: 'timestamp',
-      render: (timestamp: string) => dayjs(timestamp).format('DD MMM YYYY HH:mm'),
+      render: (timestamp: string) => dayjs(timestamp).format('D MMM YYYY HH:mm'),
       sorter: (a: any, b: any) => dayjs(a.timestamp).unix() - dayjs(b.timestamp).unix(),
     },
     {
@@ -590,19 +590,19 @@ function ChargePointDetail() {
                     <div>
                       <Text strong style={{ fontSize: '11px' }}>Last Maintenance:</Text>
                       <Text style={{ marginLeft: 8, fontSize: '12px' }}>
-                        {dayjs(chargePointData.lastMaintenance).format('DD MMM YYYY')}
+                        {dayjs(chargePointData.lastMaintenance).format('D MMM YYYY')}
                       </Text>
                     </div>
                     <div>
                       <Text strong style={{ fontSize: '11px' }}>Next Maintenance:</Text>
                       <Text style={{ marginLeft: 8, fontSize: '12px' }}>
-                        {dayjs(chargePointData.nextMaintenance).format('DD MMM YYYY')}
+                        {dayjs(chargePointData.nextMaintenance).format('D MMM YYYY')}
                       </Text>
                     </div>
                     <div>
                       <Text strong style={{ fontSize: '11px' }}>Warranty Expiry:</Text>
                       <Text style={{ marginLeft: 8, fontSize: '12px' }}>
-                        {dayjs(chargePointData.warrantyExpiry).format('DD MMM YYYY')}
+                        {dayjs(chargePointData.warrantyExpiry).format('D MMM YYYY')}
                       </Text>
                     </div>
                   </Space>

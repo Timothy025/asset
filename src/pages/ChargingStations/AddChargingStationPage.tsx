@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import dayjs from 'dayjs'
-import { Breadcrumb, Button, Input, Form, DatePicker, Row, Col, Select, message, Tabs } from 'antd'
+import { Breadcrumb, Button, Input, Form, DatePicker, Row, Col, Select, message, Tabs, AutoComplete } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHome } from '@fortawesome/free-solid-svg-icons'
 import { HomeOutlined } from '@ant-design/icons'
@@ -11,6 +11,7 @@ import 'leaflet/dist/leaflet.css'
 import './AddChargingStationPage.css'
 
 import { primaryButtonStyle } from '../../styles/theme'
+import { t } from '../../utils/i18n';
 
 // Fix for default markers in react-leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl
@@ -37,8 +38,34 @@ function AddChargingStationPage() {
       const date = dayjs(value)
       return date.isValid() ? date : undefined
     }
-    return undefined
+  return undefined
+}
+
+const countryData: Record<string, { code: string, states: string[] }> = {
+  'India': { code: '+91', states: ['Maharashtra', 'Karnataka', 'Tamil Nadu', 'Delhi', 'Gujarat', 'Uttar Pradesh', 'West Bengal', 'Rajasthan'] },
+  'Austria': { code: '+43', states: ['Vienna', 'Salzburg', 'Tyrol', 'Styria', 'Upper Austria', 'Lower Austria', 'Carinthia'] },
+  'Italy': { code: '+39', states: ['Lazio', 'Lombardy', 'Tuscany', 'Veneto', 'Campania', 'Piedmont', 'Sicily'] },
+  'Germany': { code: '+49', states: ['Berlin', 'Bavaria', 'Hamburg', 'Hesse', 'Saxony', 'North Rhine-Westphalia'] },
+  'USA': { code: '+1', states: ['California', 'New York', 'Texas', 'Florida', 'Illinois', 'Washington'] },
+  'United Kingdom': { code: '+44', states: ['England', 'Scotland', 'Wales', 'Northern Ireland'] },
+  'France': { code: '+33', states: ['Île-de-France', 'Provence-Alpes-Côte d\'Azur', 'Auvergne-Rhône-Alpes', 'Occitanie'] },
+}
+
+const mapCountryName = (country: string): string => {
+  if (!country) return '';
+  const c = country.toLowerCase().trim();
+  if (c === 'united states' || c === 'united states of america' || c === 'us' || c === 'usa') {
+    return 'USA';
   }
+  if (c === 'united kingdom' || c === 'uk' || c === 'gb' || c === 'great britain') {
+    return 'United Kingdom';
+  }
+  // Try to find case-insensitive match in countryData
+  const matchedKey = Object.keys(countryData).find(key => key.toLowerCase() === c);
+  if (matchedKey) return matchedKey;
+  
+  return country; // Fallback
+};
   
   // Process form data before creating form to ensure dates are valid
   const processedFormData = editData?.editMode && editData?.formData ? (() => {
@@ -57,17 +84,125 @@ function AddChargingStationPage() {
   const [markerPosition, setMarkerPosition] = useState<[number, number]>(initialMarkerPosition)
   const [isLoadingAddress, setIsLoadingAddress] = useState(false)
   const [isMapLoaded, setIsMapLoaded] = useState(true)
+  const [selectedCountry, setSelectedCountry] = useState<string>('India')
+  const [countriesList, setCountriesList] = useState<string[]>(Object.keys(countryData))
+  const [customStatesByCountry, setCustomStatesByCountry] = useState<Record<string, string[]>>({})
+  const [cityOptions, setCityOptions] = useState<{ value: string; label: string; city: string; state: string; country: string }[]>([])
+  const [isSearchingCity, setIsSearchingCity] = useState(false)
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  const currentStates = useMemo(() => {
+    const defaultStates = countryData[selectedCountry]?.states || []
+    const customStates = customStatesByCountry[selectedCountry] || []
+    return Array.from(new Set([...defaultStates, ...customStates]))
+  }, [selectedCountry, customStatesByCountry])
+
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current)
+      }
+    }
+  }, [])
+
+  const handleCitySearch = (value: string) => {
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current)
+    }
+
+    if (!value || value.trim().length < 2) {
+      setCityOptions([])
+      return
+    }
+
+    searchTimeoutRef.current = setTimeout(async () => {
+      setIsSearchingCity(true)
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(value)}&featuretype=settlement&addressdetails=1&limit=8`
+        )
+        const data = await response.json()
+        if (Array.isArray(data)) {
+          const options = data.map((item: any) => {
+            const city = item.address.city || item.address.town || item.address.village || item.address.municipality || ''
+            const state = item.address.state || item.address.region || ''
+            const country = item.address.country || ''
+            const label = [city, state, country].filter(Boolean).join(', ')
+            return {
+              value: city,
+              label: label,
+              city,
+              state,
+              country
+            }
+          }).filter(opt => opt.city)
+          setCityOptions(options)
+        }
+      } catch (error) {
+        console.error('Error fetching cities:', error)
+      } finally {
+        setIsSearchingCity(false)
+      }
+    }, 250) // Reduced debounce for instant response
+  }
+
+  const handleCitySelect = (value: string, option: any) => {
+    const mappedCountry = mapCountryName(option.country)
+    
+    if (mappedCountry && !countriesList.includes(mappedCountry)) {
+      setCountriesList(prev => [...prev, mappedCountry])
+    }
+    
+    if (option.state) {
+      setCustomStatesByCountry(prev => ({
+        ...prev,
+        [mappedCountry]: Array.from(new Set([...(prev[mappedCountry] || []), option.state]))
+      }))
+    }
+
+    setSelectedCountry(mappedCountry)
+    
+    form.setFieldsValue({
+      city: option.city,
+      state: option.state,
+      country: mappedCountry
+    })
+  }
+  
+
+  
+  // Watch for country changes to update phone code and reset state
+  const handleCountryChange = (country: string) => {
+    if (country && !countriesList.includes(country)) {
+      setCountriesList(prev => [...prev, country])
+    }
+    setSelectedCountry(country)
+    form.setFieldsValue({ state: undefined })
+  }
 
   // Pre-fill form when editing
   useEffect(() => {
     if (processedFormData) {
-      // Create a safe copy of form data, ensuring dates are valid dayjs objects
       const safeFormData: any = { ...processedFormData }
       
-      // Only set commissionedDate if it's a valid dayjs object
+      if (safeFormData.country) {
+        const mappedCountry = mapCountryName(safeFormData.country)
+        if (mappedCountry) {
+          if (!countriesList.includes(mappedCountry)) {
+            setCountriesList(prev => [...prev, mappedCountry])
+          }
+          if (safeFormData.state) {
+            setCustomStatesByCountry(prev => ({
+              ...prev,
+              [mappedCountry]: Array.from(new Set([...(prev[mappedCountry] || []), safeFormData.state]))
+            }))
+          }
+          setSelectedCountry(mappedCountry)
+        }
+      }
+      
       if (safeFormData.commissionedDate) {
         if (!dayjs.isDayjs(safeFormData.commissionedDate) || !safeFormData.commissionedDate.isValid()) {
-          // Remove invalid date
           delete safeFormData.commissionedDate
         }
       }
@@ -77,8 +212,7 @@ function AddChargingStationPage() {
         setMarkerPosition(editData.markerPosition)
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [processedFormData, form, editData, countriesList])
 
   // Handle form submission
   const handleFormSubmit = (values: any) => {
@@ -130,13 +264,27 @@ function AddChargingStationPage() {
           country: country,
           pincode: pincode
         })
+
+        const mappedCountry = mapCountryName(country)
+        if (mappedCountry) {
+          if (!countriesList.includes(mappedCountry)) {
+            setCountriesList(prev => [...prev, mappedCountry])
+          }
+          if (state) {
+            setCustomStatesByCountry(prev => ({
+              ...prev,
+              [mappedCountry]: Array.from(new Set([...(prev[mappedCountry] || []), state]))
+            }))
+          }
+          setSelectedCountry(mappedCountry)
+        }
       }
     } catch (error) {
       console.error('Error reverse geocoding:', error)
     } finally {
       setIsLoadingAddress(false)
     }
-  }, [form])
+  }, [form, countriesList])
 
   // Map click handler component
   const MapClickHandler = () => {
@@ -339,18 +487,18 @@ function AddChargingStationPage() {
               
               <Form.Item
                 name="mainAddress"
-                rules={[{ required: true, message: 'Please enter address' }]}
+                rules={[{ required: true, message: 'Please enter Address Line 1' }]}
               >
-                <Input placeholder="Enter address" />
+                <Input placeholder="Address Line 1" />
               </Form.Item>
               
               <Row gutter={16}>
                 <Col span={12}>
                   <Form.Item
                     name="area"
-                    rules={[{ required: true, message: 'Please enter area' }]}
+                    rules={[{ required: true, message: 'Please enter Address Line 2' }]}
                   >
-                    <Input placeholder="Area" />
+                    <Input placeholder="Address Line 2" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -358,7 +506,13 @@ function AddChargingStationPage() {
                     name="city"
                     rules={[{ required: true, message: 'Please enter city' }]}
                   >
-                    <Input placeholder="City" />
+                    <AutoComplete
+                      style={{ width: '100%' }}
+                      placeholder="City"
+                      options={cityOptions}
+                      onSearch={handleCitySearch}
+                      onSelect={handleCitySelect}
+                    />
                   </Form.Item>
                 </Col>
               </Row>
@@ -368,7 +522,11 @@ function AddChargingStationPage() {
                     name="state"
                     rules={[{ required: true, message: 'Please enter state' }]}
                   >
-                    <Input placeholder="State" />
+                    <Select placeholder="State/Province" showSearch>
+                      {currentStates.map(state => (
+                        <Select.Option key={state} value={state}>{state}</Select.Option>
+                      ))}
+                    </Select>
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -376,15 +534,23 @@ function AddChargingStationPage() {
                     name="country"
                     rules={[{ required: true, message: 'Please enter country' }]}
                   >
-                    <Input placeholder="Country" />
+                    <Select 
+                      placeholder="Country" 
+                      showSearch
+                      onChange={handleCountryChange}
+                    >
+                      {countriesList.map(country => (
+                        <Select.Option key={country} value={country}>{country}</Select.Option>
+                      ))}
+                    </Select>
                   </Form.Item>
                 </Col>
               </Row>
               <Form.Item
                 name="pincode"
-                rules={[{ required: true, message: 'Please enter pincode' }]}
+                rules={[{ required: true, message: 'Please enter Pin Code' }]}
               >
-                <Input placeholder="Enter Pincode" />
+                <Input placeholder="Pin Code" />
               </Form.Item>
             </div>
 
@@ -567,7 +733,7 @@ function AddChargingStationPage() {
               fontWeight: 500
             }}
           >
-            Cancel
+            {t('cancel')}
           </Button>
           <Button 
             type="primary" 
@@ -575,7 +741,7 @@ function AddChargingStationPage() {
             style={primaryButtonStyle}
             onClick={() => form.submit()}
           >
-            Save
+            {t('save')}
           </Button>
         </div>
       </div>

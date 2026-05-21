@@ -49,6 +49,34 @@
     overflow: visible;
 }
 
+.dashboard-refresh-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.dashboard-last-updated {
+    color: #666666 !important;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.dashboard-refresh-button {
+    width: 40px;
+    min-width: 40px !important;
+    padding: 0 !important;
+    color: #E23151 !important;
+    border-color: #E23151 !important;
+}
+
+.dashboard-refresh-button:hover,
+.dashboard-refresh-button:focus {
+    color: #F04161 !important;
+    border-color: #F04161 !important;
+    background: rgba(226, 49, 81, 0.05) !important;
+}
+
 /* Ensure sticky filters work properly */
 .ant-tabs-content-holder {
     overflow: visible !important;
@@ -163,6 +191,11 @@
 @media (max-width: 768px) {
     .dashboard-content {
         padding: 16px;
+    }
+
+    .dashboard-refresh-status {
+        justify-content: center;
+        width: 100%;
     }
     
     .dashboard-card {

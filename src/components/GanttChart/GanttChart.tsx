@@ -66,7 +66,7 @@ const GanttChart: React.FC<GanttChartProps> = ({
   };
 
   const formatDate = (dateString: string) => {
-    return dayjs(dateString).format('DD MMM YYYY');
+    return dayjs(dateString).format('D MMM YYYY');
   };
 
   // Group tasks by stage

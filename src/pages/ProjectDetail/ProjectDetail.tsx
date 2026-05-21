@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import ReactECharts from 'echarts-for-react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   Tabs,
@@ -29,12 +30,12 @@ import {
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faTriangleExclamation, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faCaretDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip, faUpload, faPhone, faEnvelope, faChargingStation, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { ClockCircleOutlined, FlagFilled, PlusOutlined, MenuOutlined, InboxOutlined, PlayCircleOutlined, ArrowUpOutlined, ReloadOutlined, DownOutlined, UploadOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { colors, spacing, typography } from '../../styles/theme';
+import { colors, spacing, typography, primaryButtonStyle, secondaryButtonStyle } from '../../styles/theme';
 import KanbanView from './views/KanbanView';
 import ListView from './views/ListView';
 import GanttView from './views/GanttView';
@@ -46,16 +47,69 @@ import AttachmentModal from '../../components/AttachmentModal';
 import ChargerDetailsTable, { ChargerData } from '../../components/ChargerDetailsTable';
 import ProjectDetailChargerTable from '../../components/ChargerDetailsTable/ProjectDetailChargerTable';
 import CompleteProjectModal from '../../components/CompleteProjectModal';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { mockProjectData, mockTasksData } from './data/mockData';
 import prototypeData from '../../assets/prototypeData.json';
 import './ProjectDetail.css';
 import dayjs from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
+import { t } from '../../utils/i18n';
+
+dayjs.extend(customParseFormat);
 
 const { Title, Text } = Typography;
+
+const DATE_DISPLAY_FORMAT = 'D MMM YYYY';
+const PROJECT_END_DATE_FC_FILTER = 'project-completion';
+const MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY = 'masterDataMilestoneTemplates';
+function formatDateDisplay(value: string | undefined): string {
+  if (!value || !value.trim()) return value || '-';
+  const parsed = dayjs(value, ['DD/MM/YYYY', 'YYYY-MM-DD', 'D MMM YYYY'], true);
+  return parsed.isValid() ? parsed.format(DATE_DISPLAY_FORMAT) : value;
+}
 const { TextArea } = Input;
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { Option } = Select;
+
+const SPARE_OPTIONS = [
+  "AC-Socket type-2 22kW/32A with shutter",
+  "AC-type 2 cable 3,5m",
+  "AC-type 2 cable 5m",
+  "Fondazione in Cemento",
+  "KIT RETROFIT",
+  "Assieme plinto stand OPT compact",
+  "OPT Compact Embedded LTE",
+  "Stand. Mod.",
+  "Kit Wall Mount per Opt Compact (accessorio backlight retroilluminato)",
+  "Kit retrofit PAX IM-30 per HYC50 Alpitronic",
+  "Smart OPT Compact Wallmount",
+  "7KM2200-2EA30-1EA1 (SIEMENS)",
+  "7KM2200-2EA40-1EA1 (SIEMENS)",
+  "LinkRay 32 Charger Versione",
+  "Reduxi Controller STANDARD",
+  "Reduxi controller STANDARD DIN",
+  "Gateway Plug & Play",
+  "Ground Sensor - LoRa",
+  "NB- IoT Ground Sensor",
+  "OPT Stands (generic)",
+  "Solar gateway"
+];
+
+const OPT_INST_OPTIONS = ['EMBEDDED', 'STAND ALONE', 'WALLMOUNT'];
+const POS_OPTIONS = ['SI', 'NO'];
+const PARTNER_LIST_OPTIONS = [
+  'WOLFTANK', 'DP', 'PROGER', 'MIDES', 'HEMAG', 'TSG', 'CARGOVE', 'JAM',
+  'ALTERECO', 'GRUPHELCO', 'ALL PROJECTS', 'VIATEK', 'RT', 'ARCHIGIA',
+  'INGINIUS 2000', 'VOLTING', 'CANARY CHARGER', 'COX', 'MADIC', 'EVECTRA',
+  'SELEKTRA', 'LANDLORD'
+];
+
+const dsoContacts = [
+  { id: '1', name: 'Christian Wagner', phone: '+43 664 1234567', email: 'c.wagner@wienernetze.at' },
+  { id: '2', name: 'Thomas Müller', phone: '+43 676 9876543', email: 't.mueller@evn.at' },
+  { id: '3', name: 'Stefan Leitner', phone: '+43 650 5551111', email: 's.leitner@netznoe.at' }
+];
 
 interface DsoValidationErrors {
   connectionOwnership?: string;
@@ -94,16 +148,69 @@ const SortableRow: React.FC<SortableRowProps> = ({ children, id }) => {
   );
 };
 
+const KPI_MILESTONE_FALLBACKS: Record<string, { startMilestoneName: string; endMilestoneName: string; startChecklistName?: string; endChecklistName?: string }> = {
+  kpi_time_to_ground: {
+    startMilestoneName: 'Project Start',
+    endMilestoneName: 'Permits approved',
+    startChecklistName: 'Project Initiation',
+    endChecklistName: 'Permitting Checklist'
+  },
+  kpi_time_to_market: {
+    startMilestoneName: 'Project Start',
+    endMilestoneName: 'Go-live',
+    startChecklistName: 'Project Initiation',
+    endChecklistName: 'Final Commissioning'
+  },
+  kpi_awaiting_connection: {
+    startMilestoneName: 'Installation completed',
+    endMilestoneName: 'Go-live',
+    startChecklistName: 'Installation Checklist',
+    endChecklistName: 'Final Commissioning'
+  },
+  kpi_permitting_duration: {
+    startMilestoneName: 'Permitting start',
+    endMilestoneName: 'Permitting complete',
+    startChecklistName: 'Permitting Checklist',
+    endChecklistName: 'Permitting Checklist'
+  },
+  kpi_installation_time: {
+    startMilestoneName: 'Installation start',
+    endMilestoneName: 'Installation complete',
+    startChecklistName: 'Installation Checklist',
+    endChecklistName: 'Installation Checklist'
+  },
+  kpi_commissioning_time: {
+    startMilestoneName: 'Commissioning start',
+    endMilestoneName: 'Commissioning complete',
+    startChecklistName: 'Commissioning Checklist',
+    endChecklistName: 'Commissioning Checklist'
+  },
+  kpi_design_completion: {
+    startMilestoneName: 'Design start',
+    endMilestoneName: 'Design complete'
+  },
+  kpi_procurement_time: {
+    startMilestoneName: 'Quotation start',
+    endMilestoneName: 'Quotation complete'
+  }
+};
+
 export interface Task {
   id: string;
   title: string;
   description?: string;
   stage: ProjectStage;
   completed: boolean;
+  status?: 'not-started' | 'in-progress' | 'completed' | 'delayed' | 'under-review' | 'working' | 'blocked' | 'on-hold';
   dueDate: string;
+  startDate?: string; // Task start date for dependency calculations
+  dateRange?: [string, string];
   assignee?: string;
   priority: 'low' | 'medium' | 'high' | 'urgent';
   tags?: string[];
+  dataType?: 'text' | 'textarea' | 'number' | 'date' | 'multiple_choice' | 'dropdown' | 'radio' | 'checkbox' | 'image' | 'video' | 'document' | 'email' | 'phone' | 'url' | 'currency' | 'percentage';
+  value?: any;
+  options?: string[];
   estimatedHours?: number;
   actualHours?: number;
   workgroup?: string;
@@ -111,7 +218,6 @@ export interface Task {
   updatedAt: string;
   rebaselinedStartDate?: string;
   rebaselinedEndDate?: string;
-  startDate?: string; // Task start date for dependency calculations
   baselineStartDate?: string; // Baseline start date
   baselineEndDate?: string; // Baseline end date
   dependencies?: Array<{
@@ -122,23 +228,141 @@ export interface Task {
     leadLagUnit?: 'days' | 'hours' | 'weeks' | 'months';
   }>;
   isCritical?: boolean; // Calculated field for critical path
+  notApplicable?: boolean;
+  comments?: Array<{
+    id: string;
+    user: string;
+    avatar: string;
+    content: string;
+    timestamp: string;
+  }>;
 }
+
 
 export type ProjectStage = 'technical-site-survey' | 'preliminary-quotation' | 'executive-design' | 'quotation' | 'permitting' | 'installation-planning' | 'installation' | 'grid-connection-waiting' | 'commissioning';
 
-export interface ProjectDetailData {
+const stageLabels: Record<ProjectStage, string> = {
+  'technical-site-survey': 'Technical Site Survey',
+  'preliminary-quotation': 'Preliminary Quotation',
+  'executive-design': 'Executive Design',
+  'quotation': 'Quotation',
+  'permitting': 'Permitting',
+  'installation-planning': 'Installation Planning',
+  'installation': 'Installation',
+  'grid-connection-waiting': 'Grid Connection Waiting',
+  'commissioning': 'Commissioning'
+};
+
+const stageOrder: ProjectStage[] = [
+  'technical-site-survey',
+  'preliminary-quotation',
+  'executive-design',
+  'quotation',
+  'permitting',
+  'installation-planning',
+  'installation',
+  'grid-connection-waiting',
+  'commissioning'
+];
+
+const getStageColor = (stage: ProjectStage) => {
+  const stageColors = {
+    'technical-site-survey': '#1890ff',
+    'preliminary-quotation': '#52c41a',
+    'executive-design': '#faad14',
+    'quotation': '#722ed1',
+    'permitting': '#13c2c2',
+    'installation-planning': '#ff4d4f',
+    'installation': '#f5222d',
+    'grid-connection-waiting': '#fa8c16',
+    'commissioning': '#2f54eb'
+  };
+  return stageColors[stage] || '#000000';
+};
+
+const defaultChargerData: ChargerData[] = [
+  {
+    key: '1',
+    cpid: 'NED-30012',
+    make: 'ABB',
+    model: 'ModelA',
+    type: 'DC',
+    power: 120,
+    serialNumber: '',
+    numberOfConnectors: 2,
+    operatedBy: 'Company',
+    requestStatus: 'not-requested'
+  },
+  {
+    key: '2',
+    cpid: 'NED-30012',
+    make: 'Delta',
+    model: 'ModelZ',
+    type: 'AC',
+    power: 30,
+    serialNumber: '',
+    numberOfConnectors: 1,
+    operatedBy: 'Client',
+    requestStatus: 'approved'
+  },
+  {
+    key: '3',
+    cpid: '',
+    make: 'Siemens',
+    model: 'VersiCharge',
+    type: 'AC',
+    power: 22,
+    serialNumber: 'SVC-77281',
+    numberOfConnectors: 2,
+    operatedBy: 'Company',
+    requestStatus: 'approved'
+  }
+];
+
+const project1ChargerDataWithoutSerial: ChargerData[] = [
+  { key: 'p1-c1', cpid: 'NED-31001', make: 'ABB', model: 'Terra 184', type: 'DC', power: 150, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'not-requested' },
+  { key: 'p1-c2', cpid: 'NED-31002', make: 'Tesla', model: 'Supercharger V3', type: 'DC', power: 250, serialNumber: '', numberOfConnectors: 1, operatedBy: 'Company', requestStatus: 'not-requested' },
+  { key: 'p1-c3', cpid: '', make: 'Siemens', model: 'VersiCharge', type: 'AC', power: 22, serialNumber: 'SVC-77281', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'approved' }
+];
+
+type ProjectAttachment = {
   id: string;
   name: string;
+  type: 'image' | 'video' | 'document';
+  url: string;
+  size: string;
+  uploadedBy: string;
+  uploadedAt: string;
+  thumbnail?: string;
+};
+
+export interface ProjectDetailData {
+  id: string;
+  key?: string;
+  projectId?: string;
+  name: string;
+  stationName?: string;
   description: string;
-  status: 'active' | 'completed' | 'on-hold' | 'cancelled';
+  status: 'active' | 'completed' | 'on-hold' | 'cancelled' | any;
+  lifecycleStatus?: 'not-started' | 'in-progress' | 'completed' | 'delayed';
   startDate: string;
   endDate: string;
+  plannedStart?: string;
+  plannedEnd?: string;
+  actualStart?: string;
+  actualEnd?: string;
+  signatureDate?: string;
+  projectPlannedStart?: string;
+  projectActualStart?: string;
+  projectPlannedEnd?: string;
+  projectActualEnd?: string;
   progress: number;
-  manager: string;
-  team: string[];
-  budget: number;
-  actualCost: number;
-  isLive: boolean;
+  manager?: string;
+  assignees?: string[];
+  team?: string[];
+  budget?: number;
+  actualCost?: number;
+  isLive?: boolean;
   liveFromDate?: string;
   avgEnergySold?: number;
   fcVersion: number;
@@ -153,40 +377,334 @@ export interface ProjectDetailData {
     id: string;
     name: string;
     condition: string;
-    date: string;
-    changedAt: string;
-    changedBy: string;
-    status?: 'completed' | 'delayed';
-    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date';
-    startDateSource?: 'actual' | 'planned';
-    offsetDirection?: 'after' | 'before';
-    offsetDays?: number;
-    linkedStageKeys?: ProjectStage[];
+    date?: string;
+    changedAt?: string;
+    changedBy?: string;
+    isPromotedToFC?: boolean;
+    fcHistory?: Array<{
+      version: number;
+      date: string;
+      changedAt: string;
+      changedBy: string;
+    }>;
+    status?: 'completed' | 'delayed' | 'not-started';
+    plannedStart?: string;
+    plannedEnd?: string;
+    plannedStartDate?: string;
+    plannedEndDate?: string;
+    actualStart?: string;
+    actualEnd?: string;
+    actualStartDate?: string;
+    actualEndDate?: string;
+    calculatedDate?: string;
+    duration?: number;
     linkedSubStageIds?: string[];
-    linkedMilestoneId?: string; // ID of the milestone being referenced
-    duration?: number; // Duration in days
-    endDate?: string;
-    calculatedDate?: string; // Date calculated from rules
-  }>;
-  holdHistory?: Array<{
-    id: string;
-    type: 'on-hold' | 'archived';
-    startDate: string;
-    endDate?: string; // Optional if still on hold
-    reason?: string;
-    changedBy: string;
+    linkedStageKeys?: string[];
   }>;
   stages: {
-    [key in ProjectStage]: {
+    [key in ProjectStage]?: {
       status: 'not-started' | 'in-progress' | 'completed' | 'delayed';
       progress: number;
       startDate?: string;
       endDate?: string;
     };
-  };
+  } | Record<string, any>;
+  customFields?: any[];
+  holdHistory?: Array<{
+    id: string;
+    type: 'on-hold' | 'archived';
+    startDate: string;
+    endDate?: string;
+    reason?: string;
+    changedBy: string;
+  }>;
+  chargers?: ChargerData[];
 }
 
-const ProjectDetail: React.FC = () => {
+export interface ProjectDetailProps {
+  project?: ProjectDetailData;
+  onUpdateProject?: (project: ProjectDetailData) => void;
+}
+
+interface MasterDataCustomField {
+  id: string;
+  title: string;
+  datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'image' | 'video' | 'document' | 'checkbox' | 'radio';
+  value?: any;
+  options?: string[];
+  mandatory?: boolean;
+  category: 'charging-stations' | 'project-details';
+  sectionName?: string;
+  selectionMode?: 'single' | 'multiple';
+  optionSource?: 'manual' | 'spares-list' | 'partner-list' | 'partners-dso' | 'partners-supplier' | 'partners-municipality';
+}
+
+const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields';
+
+const DEFAULT_PROJECT_DETAIL_SECTIONS = [
+  'Station Details',
+  'Team Details',
+  'DSO',
+  'Contractor Details',
+  'Sub Contractor Details',
+  'Other Details'
+];
+
+interface ProjectPartnerForCompletion {
+  name: string;
+  role: string;
+}
+
+interface MasterDataMilestoneTemplateSnapshot {
+  id: string;
+  name: string;
+  milestones: Array<{
+    id: string;
+    name: string;
+    description?: string;
+    isPromotedToFC?: boolean;
+  }>;
+}
+
+type MilestoneFCEntry = NonNullable<ProjectDetailData['milestoneHistory']>[number] & {
+  linkedProjectMilestoneId?: string;
+  templateMilestoneName?: string;
+  templateMilestoneDescription?: string;
+};
+
+
+// Project timeline bar rendered with ECharts. It shows planned baseline, actual activity, holds/delays, and milestone dates.
+const ProjectGanttBar: React.FC<{ project: ProjectDetailData }> = ({ project }) => {
+  const plannedStart = project.plannedStart || project.startDate;
+  const plannedEnd = project.plannedEnd || project.endDate || project.fcDate;
+  const actualStart = project.actualStart || project.liveFromDate || project.startDate;
+  const actualEnd = project.actualEnd || (project.status === 'completed' ? project.endDate : dayjs().format('YYYY-MM-DD'));
+
+  const toDay = (value?: string | null) => {
+    if (!value) return null;
+    const parsed = dayjs(value, ['YYYY-MM-DD', 'DD/MM/YYYY', 'D MMM YYYY'], true);
+    const fallback = dayjs(value);
+    const date = parsed.isValid() ? parsed : fallback;
+    return date.isValid() ? date.startOf('day') : null;
+  };
+
+  const plannedStartDate = toDay(plannedStart) || dayjs().startOf('day');
+  const plannedEndDate = toDay(plannedEnd) || plannedStartDate.add(90, 'day');
+  const actualStartDate = toDay(actualStart) || plannedStartDate;
+  const rawActualEndDate = toDay(actualEnd) || dayjs().startOf('day');
+  const actualEndDate = rawActualEndDate.isBefore(actualStartDate) ? actualStartDate.add(1, 'day') : rawActualEndDate;
+
+  const milestoneMarkers = (project.milestoneHistory || [])
+    .map((milestone, index) => {
+      const plannedStart = toDay(milestone.plannedStart || milestone.plannedStartDate || milestone.calculatedDate || milestone.date);
+      const plannedEnd = toDay(milestone.plannedEnd || milestone.plannedEndDate) || plannedStart;
+      const actualStart = toDay(milestone.actualStart || milestone.actualStartDate || milestone.date);
+      const actualEnd = toDay(milestone.actualEnd || milestone.actualEndDate) || actualStart;
+      
+      const pinDate = actualEnd || plannedEnd;
+
+      // Determine Status
+      let status = 'Not started';
+      if (milestone.actualEnd || milestone.actualEndDate) {
+        status = 'Completed';
+      } else if (milestone.actualStart || milestone.actualStartDate) {
+        status = 'In-Progress';
+      } else if (actualEnd) { // fallback if only 'date' is present but we consider it actual
+        status = 'Completed';
+      } else if (plannedEnd && plannedEnd.isBefore(dayjs(), 'day')) {
+        status = 'Delayed';
+      } else if (plannedStart) {
+        status = 'In-Progress';
+      }
+
+      // Find Linked KPI
+      const milestoneName = milestone.name || milestone.condition;
+      const linkedKPI = Object.entries(KPI_MILESTONE_FALLBACKS).find(([_, config]) => 
+        config.startMilestoneName === milestoneName || config.endMilestoneName === milestoneName
+      )?.[0];
+      
+      const kpiLabel = linkedKPI ? linkedKPI.replace('kpi_', '').replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'General Milestone';
+
+      return { 
+        index: index + 1, 
+        milestone, 
+        plannedStart,
+        plannedEnd,
+        actualStart,
+        actualEnd,
+        pinDate,
+        status,
+        kpiLabel,
+        checklist: milestone.condition || 'No checklist linked'
+      };
+    })
+    .filter(marker => marker.pinDate);
+
+  const timelineDates = [plannedStartDate, plannedEndDate, actualStartDate, actualEndDate, 
+    ...milestoneMarkers.map(m => m.pinDate).filter((date): date is dayjs.Dayjs => Boolean(date))
+  ];
+  const dataMin = dayjs(Math.min(...timelineDates.map(date => date.valueOf())));
+  const dataMax = dayjs(Math.max(...timelineDates.map(date => date.valueOf())));
+  const center = dataMin.add(dataMax.diff(dataMin, 'day') / 2, 'day');
+  const minWindow = 96;
+  const currentDiff = dataMax.diff(dataMin, 'day');
+  const axisStart = currentDiff < minWindow ? center.subtract(minWindow/2, 'day') : dataMin.subtract(5, 'day');
+  const axisEnd = currentDiff < minWindow ? center.add(minWindow/2, 'day') : dataMax.add(5, 'day');
+
+  const getProjectColor = () => {
+    if (project.status === 'completed') return '#1890ff';
+    if (actualEndDate.isAfter(plannedEndDate)) return '#ff4d4f';
+    return '#52c41a';
+  };
+
+  const holdPeriods = (project.holdHistory || [])
+    .map(hold => {
+      const start = toDay(hold.startDate);
+      const end = toDay(hold.endDate) || dayjs().startOf('day');
+      if (!start || !end || end.isBefore(start)) return null;
+      return { start, end };
+    })
+    .filter(Boolean) as Array<{ start: dayjs.Dayjs; end: dayjs.Dayjs }>;
+
+  const activeSegments: Array<{ start: dayjs.Dayjs; end: dayjs.Dayjs }> = [];
+  let currentPos = actualStartDate;
+  const sortedHolds = [...holdPeriods].sort((a, b) => a.start.diff(b.start));
+
+  sortedHolds.forEach(hold => {
+    if (hold.start.isAfter(currentPos)) {
+      activeSegments.push({ start: currentPos, end: hold.start });
+    }
+    currentPos = hold.end.isAfter(currentPos) ? hold.end : currentPos;
+  });
+  if (actualEndDate.isAfter(currentPos)) {
+    activeSegments.push({ start: currentPos, end: actualEndDate });
+  }
+
+  const segmentData = [
+    { 
+      name: 'Overall Planned Schedule', 
+      value: [plannedStartDate.valueOf(), plannedEndDate.valueOf(), 0, 'bg'], 
+      itemStyle: { color: '#e8e8e8' },
+      dates: { start: plannedStartDate.format(DATE_DISPLAY_FORMAT), end: plannedEndDate.format(DATE_DISPLAY_FORMAT) }
+    },
+    ...activeSegments.map(seg => ({ 
+      name: 'Actual Progress', 
+      value: [seg.start.valueOf(), seg.end.valueOf(), 0, 'active'], 
+      itemStyle: { color: getProjectColor() },
+      dates: { start: seg.start.format(DATE_DISPLAY_FORMAT), end: seg.end.format(DATE_DISPLAY_FORMAT) }
+    })),
+    ...holdPeriods.map(hold => ({ 
+      name: 'Project On Hold', 
+      value: [hold.start.valueOf(), hold.end.valueOf(), 0, 'hold'], 
+      itemStyle: { color: '#ff7875' },
+      dates: { start: hold.start.format(DATE_DISPLAY_FORMAT), end: hold.end.format(DATE_DISPLAY_FORMAT) }
+    }))
+  ];
+
+  const milestoneData = milestoneMarkers.map(m => ({
+    name: m.milestone.name || m.milestone.condition,
+    value: [m.pinDate!.valueOf(), 0],
+    markerIndex: m.index,
+    plannedStartLabel: m.plannedStart ? m.plannedStart.format(DATE_DISPLAY_FORMAT) : 'N/A',
+    plannedEndLabel: m.plannedEnd ? m.plannedEnd.format(DATE_DISPLAY_FORMAT) : 'N/A',
+    actualStartLabel: m.actualStart ? m.actualStart.format(DATE_DISPLAY_FORMAT) : 'Pending',
+    actualEndLabel: m.actualEnd ? m.actualEnd.format(DATE_DISPLAY_FORMAT) : 'Pending',
+    condition: m.checklist,
+    status: m.status,
+    kpi: m.kpiLabel
+  }));
+
+  const option = {
+    animation: false,
+    tooltip: { 
+      trigger: 'item', 
+      confine: true,
+      formatter: (params: any) => {
+        // Detect Milestone series (scatter)
+        if (params.data && params.data.markerIndex) {
+          const d = params.data;
+          const statusColor = d.status === 'Completed' ? '#1890ff' : d.status === 'Delayed' ? '#ff4d4f' : '#52c41a';
+          
+          return `<div style="font-weight:600;margin-bottom:4px;color:#172b4d;padding-bottom:4px;border-bottom:1px solid #ebecf0">Milestone ${d.markerIndex}: ${params.name}</div>
+                  <div style="margin-bottom:4px">
+                    <div style="font-size:11px;color:#8c8c8c;margin-bottom:2px">Planned: <span style="font-weight:500;color:#172b4d">${d.plannedStartLabel}</span> to <span style="font-weight:500;color:#172b4d">${d.plannedEndLabel}</span></div>
+                    <div style="font-size:11px;color:#8c8c8c">Actual: <span style="font-weight:500;color:#1890ff">${d.actualStartLabel}</span> to <span style="font-weight:500;color:#1890ff">${d.actualEndLabel}</span></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px dashed #ebecf0">
+                    <div style="font-size:11px;color:#8c8c8c">KPI: <span style="color:#172b4d">${d.kpi}</span></div>
+                    <div style="font-size:11px;font-weight:600;color:${statusColor}">${d.status}</div>
+                  </div>`;
+        }
+        // Timeline segments (custom series) - Unified Project Level Popper
+        if (params.data && params.data.dates) {
+          return `<div style="font-weight:600;margin-bottom:4px;color:#172b4d;padding-bottom:4px;border-bottom:1px solid #ebecf0">Project Timeline Summary</div>
+                  <div style="margin-bottom:4px">
+                    <div style="font-size:11px;color:#8c8c8c;margin-bottom:2px">Planned: <span style="font-weight:500;color:#172b4d">${plannedStartDate.format(DATE_DISPLAY_FORMAT)}</span> to <span style="font-weight:500;color:#172b4d">${plannedEndDate.format(DATE_DISPLAY_FORMAT)}</span></div>
+                    <div style="font-size:11px;color:#8c8c8c">Actual: <span style="font-weight:500;color:#1890ff">${actualStartDate.format(DATE_DISPLAY_FORMAT)}</span> to <span style="font-weight:500;color:#1890ff">${actualEndDate.format(DATE_DISPLAY_FORMAT)}</span></div>
+                  </div>
+                  ${params.name === 'Project On Hold' ? `<div style="margin-top:4px;padding:2px 6px;background:#fff1f0;border-radius:3px;color:#cf1322;font-size:10px;font-weight:500;text-align:center">Hovering On-Hold segment</div>` : ''}`;
+        }
+        return params.name;
+      }
+    },
+    legend: {
+      show: true, top: 0, right: 20, itemWidth: 12, itemHeight: 12, textStyle: { color: '#8c8c8c', fontSize: 11 },
+      data: [
+        { name: 'Planned', icon: 'roundRect', itemStyle: { color: '#e8e8e8' } },
+        { name: 'Actual', icon: 'roundRect', itemStyle: { color: '#52c41a' } },
+        { name: 'On Hold', icon: 'roundRect', itemStyle: { color: '#ff7875' } }
+      ]
+    },
+    grid: { top: 35, right: 20, bottom: 25, left: 20, containLabel: false },
+    xAxis: {
+      type: 'time', min: axisStart.valueOf(), max: axisEnd.valueOf(),
+      axisLine: { lineStyle: { color: '#d9d9d9' } },
+      axisTick: { show: false }, splitLine: { show: false },
+      axisLabel: { color: '#8c8c8c', fontSize: 10, formatter: (v: number) => dayjs(v).format('D MMM') }
+    },
+    yAxis: { type: 'category', data: ['Timeline'], show: false },
+    series: [
+      {
+        name: 'Timeline', type: 'custom',
+        renderItem: (_params: any, api: any) => {
+          const y = api.value(2);
+          const start = api.coord([api.value(0), y]);
+          const end = api.coord([api.value(1), y]);
+          const type = api.value(3);
+          const bgHeight = 22;
+          const barHeight = 8;
+          if (type === 'bg') {
+            return {
+              type: 'rect',
+              shape: { x: start[0], y: start[1] - bgHeight / 2, width: Math.max(end[0] - start[0], 2), height: bgHeight, r: 4 },
+              style: api.style()
+            };
+          }
+          return {
+            type: 'rect',
+            shape: { x: start[0], y: start[1] - barHeight / 2, width: Math.max(end[0] - start[0], 2), height: barHeight, r: 2 },
+            style: api.style()
+          };
+        },
+        encode: { x: [0, 1], y: 2 }, data: segmentData, z: 2
+      },
+      { name: 'Milestones', type: 'scatter', symbol: 'circle', symbolSize: 18, data: milestoneData, itemStyle: { color: '#ff4d4f', borderColor: '#fff', borderWidth: 2, shadowBlur: 4, shadowColor: 'rgba(0,0,0,0.2)' }, label: { show: true, formatter: (p: any) => p.data.markerIndex, color: '#fff', fontSize: 10, fontWeight: 700 }, z: 12 }
+    ]
+  };
+
+  return (
+    <div style={{ width: '100%', height: 100, backgroundColor: '#fff', borderRadius: 8, marginBottom: 8, padding: '4px 0' }}>
+      <ReactECharts option={option} style={{ height: '100%', width: '100%' }} />
+    </div>
+  );
+};
+
+const ProjectProgressBar = ProjectGanttBar;
+
+
+
+
+const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, onUpdateProject }) => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -211,16 +729,22 @@ const ProjectDetail: React.FC = () => {
   // Try to find project from prototypeData first, fallback to mockProjectData
   const getInitialProjectData = (): ProjectDetailData => {
     const prototypeProject = (prototypeData.projects as any[]).find(p => p.key === projectId);
-    
+
     if (prototypeProject) {
       // Map prototypeData project to ProjectDetailData format
       return {
         id: prototypeProject.key,
         name: prototypeProject.stationName,
+        stationName: prototypeProject.stationName,
         description: '',
         status: prototypeProject.lifecycleStatus === 'completed' ? 'completed' : 'active',
         startDate: prototypeProject.plannedStart || '2024-01-15',
         endDate: prototypeProject.plannedEnd || '2024-12-31',
+        plannedStart: prototypeProject.plannedStart,
+        plannedEnd: prototypeProject.plannedEnd,
+        actualStart: prototypeProject.actualStart,
+        actualEnd: prototypeProject.actualEnd,
+        signatureDate: prototypeProject.signatureDate,
         progress: prototypeProject.progress || 0,
         manager: prototypeProject.assignees?.[0] || 'Sarah Johnson',
         team: prototypeProject.assignees || [],
@@ -237,7 +761,7 @@ const ProjectDetail: React.FC = () => {
         stages: mockProjectData.stages
       };
     }
-    
+
     return {
       ...mockProjectData,
       isLive: !isArchived,
@@ -246,22 +770,27 @@ const ProjectDetail: React.FC = () => {
     };
   };
 
-  const [project, setProject] = useState<ProjectDetailData>(getInitialProjectData());
+  const [project, setProject] = useState<ProjectDetailData>(propsProject || getInitialProjectData());
+
+  useEffect(() => {
+    if (propsProject) {
+      setProject(propsProject);
+    }
+  }, [propsProject]);
   const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
   const [isFCModalVisible, setIsFCModalVisible] = useState(false);
+  const [masterDataMilestoneTemplates, setMasterDataMilestoneTemplates] = useState<MasterDataMilestoneTemplateSnapshot[]>([]);
+  const [selectedFCFilterKey, setSelectedFCFilterKey] = useState<string>(PROJECT_END_DATE_FC_FILTER);
   const [isMilestoneModalVisible, setIsMilestoneModalVisible] = useState(false);
   const [isAddMilestoneModalVisible, setIsAddMilestoneModalVisible] = useState(false);
-  const [isMilestoneCalendarModalVisible, setIsMilestoneCalendarModalVisible] = useState(false);
   const [isActivityModalVisible, setIsActivityModalVisible] = useState(false);
   const [isKPIModalVisible, setIsKPIModalVisible] = useState(false);
   const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
   const [selectedFCDate, setSelectedFCDate] = useState<string>('');
   const [selectedMilestoneDate, setSelectedMilestoneDate] = useState<string>('');
-  const [tempSelectedMilestoneDate, setTempSelectedMilestoneDate] = useState<string>('');
   const [newMilestoneDescription, setNewMilestoneDescription] = useState<string>('');
   const [newMilestoneDate, setNewMilestoneDate] = useState<string>('');
   const [milestoneData, setMilestoneData] = useState<any[]>([]);
-  const milestoneModalRef = useRef<HTMLDivElement>(null);
   const [isEditMilestoneModalVisible, setIsEditMilestoneModalVisible] = useState(false);
   const [editingMilestone, setEditingMilestone] = useState<any>(null);
   const [editingMilestoneRules, setEditingMilestoneRules] = useState<string | null>(null);
@@ -276,7 +805,7 @@ const ProjectDetail: React.FC = () => {
     linkedSubStageIds?: string[];
     duration?: number;
   }>({});
-  
+
   // New milestone form state with rules
   const [newMilestoneRules, setNewMilestoneRules] = useState<{
     dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date';
@@ -304,21 +833,22 @@ const ProjectDetail: React.FC = () => {
   const [milestoneLinkedStageKeys, setMilestoneLinkedStageKeys] = useState<ProjectStage[]>([]);
   const [milestoneLinkedChecklistIds, setMilestoneLinkedChecklistIds] = useState<string[]>([]);
   const [completionTargetType, setCompletionTargetType] = useState<'checklist' | 'stage' | 'project'>('stage');
-  
+
   // Modal visibility states
   const [isMilestoneNameModalOpen, setIsMilestoneNameModalOpen] = useState(false);
   const [isStartRuleModalOpen, setIsStartRuleModalOpen] = useState(false);
   const [isStartReferenceModalOpen, setIsStartReferenceModalOpen] = useState(false);
   const [isEndDateModalOpen, setIsEndDateModalOpen] = useState(false);
+  const [ganttExpandAll, setGanttExpandAll] = useState(true);
   const [isCompletionTargetModalOpen, setIsCompletionTargetModalOpen] = useState(false);
 
   // Calculate milestone status based on date (only completed or delayed)
   const calculateMilestoneStatus = (milestone: any): 'completed' | 'delayed' => {
     if (!milestone.date) return 'delayed';
-    
+
     const milestoneDate = dayjs(milestone.date);
     const today = dayjs();
-    
+
     if (milestoneDate.isBefore(today, 'day') || milestoneDate.isSame(today, 'day')) {
       return 'completed';
     } else {
@@ -331,17 +861,17 @@ const ProjectDetail: React.FC = () => {
     if (!rules.dateType) return null;
 
     if (rules.dateType === 'start-date') {
-      const refDate = rules.startDateSource === 'planned' 
+      const refDate = rules.startDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate); // Use actual if available
-      
+
       if (!refDate.isValid()) return null;
-      
+
       const offset = rules.offsetDays || 0;
       const calculated = rules.offsetDirection === 'after'
         ? refDate.add(offset, 'day')
         : refDate.subtract(offset, 'day');
-      
+
       return calculated.format('YYYY-MM-DD');
     }
 
@@ -424,6 +954,120 @@ const ProjectDetail: React.FC = () => {
     setEditingDateValue(currentDate ? dayjs(currentDate) : null);
   };
 
+  const updateMilestoneFCDate = (
+    milestoneId: string,
+    newDate: string,
+    entrySeed?: MilestoneFCEntry,
+    forcePromote?: boolean
+  ) => {
+    const changedAt = dayjs().format('YYYY-MM-DD');
+    const projectMilestones = project.milestoneHistory || [];
+    const existingMilestoneIndex = projectMilestones.findIndex(m => m.id === milestoneId);
+    const existingMilestone = existingMilestoneIndex >= 0 ? projectMilestones[existingMilestoneIndex] : null;
+    const shouldTrackAsFC = Boolean(forcePromote || entrySeed?.isPromotedToFC || existingMilestone?.isPromotedToFC);
+
+    const buildHistory = (milestone?: NonNullable<ProjectDetailData['milestoneHistory']>[number] | null) => {
+      if (milestone?.fcHistory && milestone.fcHistory.length > 0) {
+        return [...milestone.fcHistory];
+      }
+
+      if (milestone?.date) {
+        return [{
+          version: 1,
+          date: milestone.date,
+          changedAt: milestone.changedAt,
+          changedBy: milestone.changedBy
+        }];
+      }
+
+      return [] as Array<{
+        version: number;
+        date: string;
+        changedAt: string;
+        changedBy: string;
+      }>;
+    };
+
+    const updatedHistory = existingMilestoneIndex >= 0
+      ? projectMilestones.map(m => {
+        if (m.id !== milestoneId) return m;
+
+        if (!shouldTrackAsFC) {
+          return {
+            ...m,
+            date: newDate,
+            changedAt,
+            changedBy: currentUserName,
+            status: calculateMilestoneStatus({ ...m, date: newDate })
+          };
+        }
+
+        const existingFCHistory = buildHistory(m);
+        const latestEntry = existingFCHistory[existingFCHistory.length - 1];
+        const nextFCHistory =
+          latestEntry?.date === newDate
+            ? existingFCHistory
+            : [
+              ...existingFCHistory,
+              {
+                version: (latestEntry?.version || 0) + 1,
+                date: newDate,
+                changedAt,
+                changedBy: currentUserName
+              }
+            ];
+        const currentFCEntry = nextFCHistory[nextFCHistory.length - 1];
+
+        return {
+          ...m,
+          date: newDate,
+          changedAt: currentFCEntry?.changedAt || changedAt,
+          changedBy: currentFCEntry?.changedBy || currentUserName,
+          isPromotedToFC: true,
+          fcHistory: nextFCHistory,
+          status: calculateMilestoneStatus({ ...m, date: newDate })
+        };
+      })
+      : [
+        ...projectMilestones,
+        {
+          id: milestoneId,
+          name: (entrySeed?.templateMilestoneName || entrySeed?.name || entrySeed?.condition || 'Milestone FC').trim(),
+          condition: (entrySeed?.templateMilestoneDescription || entrySeed?.condition || entrySeed?.templateMilestoneName || entrySeed?.name || 'Milestone FC').trim(),
+          date: newDate,
+          changedAt,
+          changedBy: currentUserName,
+          isPromotedToFC: shouldTrackAsFC,
+          fcHistory: shouldTrackAsFC ? [{
+            version: 1,
+            date: newDate,
+            changedAt,
+            changedBy: currentUserName
+          }] : undefined,
+          status: calculateMilestoneStatus({ date: newDate })
+        }
+      ];
+
+    setProject(prevProject => ({
+      ...prevProject,
+      milestoneHistory: updatedHistory as any
+    }));
+
+    setMilestoneData(
+      [...updatedHistory]
+        .map(m => ({
+          ...m,
+          status: m.status || calculateMilestoneStatus(m),
+          duration: m.duration || 30
+        }))
+        .sort((a, b) => {
+          const dateA = a.date ? dayjs(a.date).valueOf() : 0;
+          const dateB = b.date ? dayjs(b.date).valueOf() : 0;
+          return dateB - dateA;
+        })
+    );
+  };
+
   const handleMilestoneDateSave = (milestoneId: string) => {
     if (!editingDateValue) {
       message.warning('Please select a date');
@@ -431,23 +1075,10 @@ const ProjectDetail: React.FC = () => {
     }
 
     const newDate = editingDateValue.format('YYYY-MM-DD');
-    
-    // Update milestone data
-    setMilestoneData(prev => prev.map(m => 
-      m.id === milestoneId 
-        ? { ...m, date: newDate, changedAt: new Date().toISOString(), changedBy: 'Current User' }
-        : m
-    ));
-
-    // Update project milestone history if it exists
-    if (project.milestoneHistory) {
-      const updatedHistory = project.milestoneHistory.map(m => 
-        m.id === milestoneId 
-          ? { ...m, date: newDate, changedAt: new Date().toISOString(), changedBy: 'Current User' }
-          : m
-      );
-      // Note: In a real app, you'd update the project state here
-    }
+    const entrySeed = promotedMilestoneFCEntries.find(entry =>
+      entry.id === milestoneId || entry.linkedProjectMilestoneId === milestoneId
+    );
+    updateMilestoneFCDate(milestoneId, newDate, entrySeed, false);
 
     message.success('Milestone date updated successfully');
     setEditingDateMilestoneId(null);
@@ -460,19 +1091,17 @@ const ProjectDetail: React.FC = () => {
   };
 
   const handleMilestoneDelete = (id: string) => {
-    setMilestoneData(prev => {
-      const updated = prev.filter(milestone => milestone.id !== id);
+    const updatedHistory = (project.milestoneHistory || []).filter(milestone => milestone.id !== id);
 
-      setProject(prevProject => ({
-        ...prevProject,
-        milestoneHistory: updated
-      }));
+    setProject(prevProject => ({
+      ...prevProject,
+      milestoneHistory: updatedHistory as any
+    }));
 
-      return updated;
-    });
+    setMilestoneData(prev => prev.filter(milestone => milestone.id !== id));
     message.success('Milestone deleted successfully');
   };
-  
+
   // Initialize milestone data when modal opens
   useEffect(() => {
     if (isMilestoneModalVisible && project.milestoneHistory) {
@@ -488,7 +1117,7 @@ const ProjectDetail: React.FC = () => {
       }));
     }
   }, [isMilestoneModalVisible, project.milestoneHistory]);
-  
+
   // Drag and drop sensors
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -496,7 +1125,7 @@ const ProjectDetail: React.FC = () => {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
-  
+
   // Handle drag end
   const handleMilestoneDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -505,13 +1134,13 @@ const ProjectDetail: React.FC = () => {
         const oldIndex = items.findIndex((item) => item.id === active.id);
         const newIndex = items.findIndex((item) => item.id === over.id);
         const reordered = arrayMove(items, oldIndex, newIndex);
-        
+
         // Update project milestone history with reordered milestones
         setProject((prevProject) => ({
           ...prevProject,
           milestoneHistory: reordered
         }));
-        
+
         return reordered;
       });
     }
@@ -538,10 +1167,20 @@ const ProjectDetail: React.FC = () => {
     stationDetails: boolean;
     dsoDetails: boolean;
     otherDetails: boolean;
+    partnerDetails: boolean;
+    contractorDetails: boolean;
+    subContractorDetails: boolean;
+    chargersDetails: boolean;
+    partnersSectionDetails: boolean;
   }>({
     stationDetails: false,
     dsoDetails: false,
-    otherDetails: false
+    otherDetails: false,
+    partnerDetails: false,
+    contractorDetails: false,
+    subContractorDetails: false,
+    chargersDetails: false,
+    partnersSectionDetails: false
   });
   const [editableData, setEditableData] = useState({
     stationName: 'Sri Saravana Bhavan',
@@ -549,8 +1188,34 @@ const ProjectDetail: React.FC = () => {
     chargerType: 'AC | DC',
     scheduledDate: '2 Oct 2024 - 3 Oct 2024',
     signatureDate: '',
+    focDate: '',
+    codDate: '',
     dsoApplicationNumber: 'A10283999',
     dsoName: 'Wiener Netze',
+    dsoDataRichiestaDiAllaccio: '',
+    dsoRichiestaAllaccio: [] as any[],
+    dsoSpecificaTecnica: [] as any[],
+    dsoPreventivo: [] as any[],
+    dsoIstanzaUrbanistica: [] as any[],
+    dsoQuietanzaPagamento: [] as any[],
+    dsoCdr: '',
+    dsoScadenzaPreventivo: '',
+    dsoRichiestaConnessione: [] as any[],
+    dsoRichiestaConnessioneData: '',
+    dsoPreventivoRicevuto: [] as any[],
+    dsoPreventivoRicevutoData: '',
+    dsoPreventivoAccettato: [] as any[],
+    dsoPreventivoAccettatoData: '',
+    dsoPodPosatoData: '',
+    dsoPodAttivoData: '',
+    spares: [] as string[],
+    optInst: '',
+    pos: '',
+    ownerEng: '',
+    ownerInst: '',
+    ownerHse: '',
+    ownerFrazionamento: '',
+    ownerNonAggravio: '',
     country: 'Austria',
     processStartDate: '14/04/2023',
     contactPerson: 'Oliver Thompson',
@@ -562,6 +1227,9 @@ const ProjectDetail: React.FC = () => {
     voltageType: 'Low Voltage',
     requiredPower: 0,
     locationPower: 0,
+    dsoContactName: dsoContacts[0].name,
+    dsoContactPhone: dsoContacts[0].phone,
+    dsoContactEmail: dsoContacts[0].email,
     // Other Details fields
     baseInformation: '',
     landlord: '',
@@ -585,10 +1253,149 @@ const ProjectDetail: React.FC = () => {
     cpFirmatiTotali: 0,
     ac: 0,
     dc: 0,
+
     dcPlus: 0,
     hpc: 0,
-    totaleCpInstallati: 0
+    totaleCpInstallati: 0,
+    installationPartner: '',
+    projectManager: '',
+    sparesContactPerson: '',
+    sparesContactNumber: '',
+    contractorName: 'Rapid Logistics',
+    contractorContact: 'Rajesh Patel',
+    contractorPhone: '+91 91234 56789',
+    contractorEmail: 'rajesh@rapidlogistics.in',
+    subContractorName: 'BrightBlu Charging',
+    subContractorContact: 'Aditi Sharma',
+    subContractorPhone: '+91 99887 776655',
+    subContractorEmail: 'aditi.s@brightblu.com',
+    municipalityName: '',
+    municipalityContact: '',
+    // Additional partner fields matching the image
+    dsoRegion: 'Central',
+    dsoStatus: 'Application pending',
+    dsoStatusEndDate: '',
+    dsoDaysLeft: 'NA',
+    dsoAttachments: [] as any[]
   });
+  const [projectDetailCustomFields, setProjectDetailCustomFields] = useState<MasterDataCustomField[]>([]);
+
+  useEffect(() => {
+    try {
+      const storedCustomFields = localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY);
+      if (!storedCustomFields) {
+        setProjectDetailCustomFields([]);
+        return;
+      }
+
+      const parsedCustomFields = JSON.parse(storedCustomFields);
+      if (!Array.isArray(parsedCustomFields)) {
+        setProjectDetailCustomFields([]);
+        return;
+      }
+
+      setProjectDetailCustomFields(parsedCustomFields as MasterDataCustomField[]);
+    } catch (error) {
+      console.error('Failed to load master data custom fields:', error);
+      setProjectDetailCustomFields([]);
+    }
+  }, [isInfoModalVisible]);
+
+  const customProjectDetailSections = useMemo(() => {
+    const groupedFields = new Map<string, MasterDataCustomField[]>();
+
+    projectDetailCustomFields
+      .filter(field => field.category === 'project-details')
+      .forEach(field => {
+        const sectionName = field.sectionName?.trim();
+        if (!sectionName) return;
+
+        const isDefaultSection = DEFAULT_PROJECT_DETAIL_SECTIONS.some(
+          defaultSection => defaultSection.toLowerCase() === sectionName.toLowerCase()
+        );
+        if (isDefaultSection) return;
+
+        if (!groupedFields.has(sectionName)) {
+          groupedFields.set(sectionName, []);
+        }
+        groupedFields.get(sectionName)!.push(field);
+      });
+
+    return Array.from(groupedFields.entries()).map(([sectionName, fields]) => ({
+      sectionName,
+      fields
+    }));
+  }, [projectDetailCustomFields]);
+
+  const getCustomFieldDisplayValue = (field: MasterDataCustomField): string => {
+    const fieldValue = field.value;
+    if (Array.isArray(fieldValue)) {
+      return fieldValue.length > 0 ? fieldValue.join(', ') : '-';
+    }
+    if (fieldValue === null || fieldValue === undefined || fieldValue === '') {
+      return '-';
+    }
+    return String(fieldValue);
+  };
+
+  const projectPartnersForCompletion = useMemo<ProjectPartnerForCompletion[]>(() => {
+    const partnerCandidates: Array<{ name?: string; role: string }> = [
+      { name: editableData.dsoName, role: 'DSO' },
+      { name: editableData.contractorName, role: 'Contractor' },
+      { name: editableData.subContractorName, role: 'Sub Contractor' },
+      { name: editableData.installationPartner, role: 'Installation Partner' }
+    ];
+
+    const uniquePartners = new Map<string, ProjectPartnerForCompletion>();
+
+    partnerCandidates.forEach(({ name, role }) => {
+      const normalizedName = (name || '').trim();
+      if (!normalizedName) return;
+      const normalizedKey = normalizedName.toLowerCase();
+
+      if (!uniquePartners.has(normalizedKey)) {
+        uniquePartners.set(normalizedKey, { name: normalizedName, role });
+      }
+    });
+
+    return Array.from(uniquePartners.values());
+  }, [
+    editableData.dsoName,
+    editableData.contractorName,
+    editableData.subContractorName,
+    editableData.installationPartner
+  ]);
+
+  const mockSuppliers = [
+    {
+      name: 'Rapid Logistics',
+      type: 'Contractor',
+      contactPerson: 'Rajesh Patel',
+      phone: '+91 91234 56789',
+      email: 'rajesh@rapidlogistics.in'
+    },
+    {
+      name: 'EcoInstall Solutions',
+      type: 'Contractor',
+      contactPerson: 'Sanjay Kumar',
+      phone: '+43 6649918274',
+      email: 's.kumar@ecoinstall.at'
+    },
+    {
+      name: 'BrightBlu Charging',
+      type: 'Sub Contractor',
+      contactPerson: 'Aditi Sharma',
+      phone: '+91 99887 776655',
+      email: 'aditi.s@brightblu.com'
+    },
+    {
+      name: 'FastNet Electrical',
+      type: 'Sub Contractor',
+      contactPerson: 'Marco Rossi',
+      phone: '+39 345 678 9012',
+      email: 'm.rossi@fastnet.it'
+    }
+  ];
   const [dsoValidationErrors, setDsoValidationErrors] = useState<DsoValidationErrors>({});
   const [filters, setFilters] = useState<FilterState>({
     keyword: '',
@@ -598,31 +1405,16 @@ const ProjectDetail: React.FC = () => {
     status: []
   });
 
-  // Mock charger data
-  const [chargerData, setChargerData] = useState<ChargerData[]>([
-    {
-      key: '1',
-      cpid: 'NED-30012',
-      make: 'ABB',
-      model: 'ModelA',
-      type: 'DC',
-      power: 120,
-      serialNumber: 'AES-32134',
-      numberOfConnectors: 2,
-      operatedBy: 'Company'
-    },
-    {
-      key: '2',
-      cpid: 'NED-30012',
-      make: 'Delta',
-      model: 'ModelZ',
-      type: 'AC',
-      power: 30,
-      serialNumber: 'BFT-98765',
-      numberOfConnectors: 1,
-      operatedBy: 'Client'
+  const [chargerData, setChargerData] = useState<ChargerData[]>(defaultChargerData);
+
+  useEffect(() => {
+    if (projectId === '1') {
+      setChargerData(project1ChargerDataWithoutSerial);
+    } else {
+      setChargerData(defaultChargerData);
     }
-  ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only run when projectId changes
+  }, [projectId]);
 
 
   // Draft list view state variables
@@ -644,8 +1436,39 @@ const ProjectDetail: React.FC = () => {
     dataType: 'string'
   });
 
+  const getAttachmentTypeFromFile = (file: File): 'image' | 'video' | 'document' => {
+    const fileName = file.name.toLowerCase();
+    const mimeType = (file.type || '').toLowerCase();
+
+    if (
+      mimeType.startsWith('image/') ||
+      /\.(jpg|jpeg|png|gif|bmp|webp|svg|tiff|ico)$/.test(fileName)
+    ) {
+      return 'image';
+    }
+
+    if (
+      mimeType.startsWith('video/') ||
+      /\.(mp4|mov|avi|wmv|flv|webm|mkv|m4v|3gp)$/.test(fileName)
+    ) {
+      return 'video';
+    }
+
+    return 'document';
+  };
+
+  const formatAttachmentSize = (sizeInBytes: number): string => {
+    if (sizeInBytes >= 1024 * 1024) {
+      return `${(sizeInBytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+    if (sizeInBytes >= 1024) {
+      return `${Math.max(1, Math.round(sizeInBytes / 1024))} KB`;
+    }
+    return `${sizeInBytes} B`;
+  };
+
   // Mock attachment data for the project
-  const projectAttachments = [
+  const initialProjectAttachments: ProjectAttachment[] = [
     {
       id: '1',
       name: 'Site Survey Report.pdf',
@@ -723,6 +1546,33 @@ const ProjectDetail: React.FC = () => {
     }
   ];
 
+  const [projectAttachments, setProjectAttachments] = useState<ProjectAttachment[]>(initialProjectAttachments);
+
+  const handleProjectAttachmentUpload = (file: File) => {
+    const attachmentType = getAttachmentTypeFromFile(file);
+    const localUrl = URL.createObjectURL(file);
+
+    const newAttachment = {
+      id: `upload-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: file.name,
+      type: attachmentType,
+      url: localUrl,
+      size: formatAttachmentSize(file.size),
+      uploadedBy: project.manager || 'Current User',
+      uploadedAt: new Date().toISOString(),
+      thumbnail: attachmentType === 'image' ? localUrl : undefined
+    };
+
+    setProjectAttachments(prev => [...prev, newAttachment]);
+    message.success(`${file.name} uploaded successfully`);
+    return false;
+  };
+
+  const handleProjectAttachmentDelete = (fileUrl: string) => {
+    setProjectAttachments(prev => prev.filter(attachment => attachment.url !== fileUrl));
+    message.success('Attachment deleted successfully');
+  };
+
   // Convert projectAttachments to AttachmentGallery format
   const convertedProjectAttachments = projectAttachments.map(att => ({
     id: att.id,
@@ -735,45 +1585,6 @@ const ProjectDetail: React.FC = () => {
     updatedBy: att.uploadedBy,
   }));
 
-  const stageLabels: Record<ProjectStage, string> = {
-    'technical-site-survey': 'Tech Survey',
-    'preliminary-quotation': 'Prelim Quote',
-    'executive-design': 'Exec Design',
-    'quotation': 'Quotation',
-    'permitting': 'Permitting',
-    'installation-planning': 'Install Plan',
-    'installation': 'Installation',
-    'grid-connection-waiting': 'Grid Wait',
-    'commissioning': 'Commissioning'
-  };
-
-  const stageOrder: ProjectStage[] = [
-    'technical-site-survey',
-    'preliminary-quotation',
-    'executive-design',
-    'quotation',
-    'permitting',
-    'installation-planning',
-    'installation',
-    'grid-connection-waiting',
-    'commissioning'
-  ];
-
-  const getStageColor = (stage: ProjectStage) => {
-    const colors = {
-      'technical-site-survey': '#1890ff',
-      'preliminary-quotation': '#52c41a',
-      'executive-design': '#faad14',
-      'quotation': '#722ed1',
-      'permitting': '#13c2c2',
-      'installation-planning': '#ff4d4f',
-      'installation': '#f5222d',
-      'grid-connection-waiting': '#fa8c16',
-      'commissioning': '#2f54eb'
-    };
-    return colors[stage];
-  };
-
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed': return colors.semantic.success.main;
@@ -782,6 +1593,28 @@ const ProjectDetail: React.FC = () => {
       default: return colors.neutral[400];
     }
   };
+
+  const loadMasterDataMilestoneTemplates = () => {
+    try {
+      const storedMilestoneTemplates = localStorage.getItem(MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY);
+      if (!storedMilestoneTemplates) {
+        setMasterDataMilestoneTemplates([]);
+        return;
+      }
+
+      const parsedMilestoneTemplates = JSON.parse(storedMilestoneTemplates);
+      if (Array.isArray(parsedMilestoneTemplates)) {
+        setMasterDataMilestoneTemplates(parsedMilestoneTemplates as MasterDataMilestoneTemplateSnapshot[]);
+      }
+    } catch (error) {
+      console.error('Failed to load milestone templates from localStorage:', error);
+      setMasterDataMilestoneTemplates([]);
+    }
+  };
+
+  useEffect(() => {
+    loadMasterDataMilestoneTemplates();
+  }, []);
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -799,9 +1632,9 @@ const ProjectDetail: React.FC = () => {
     ));
   };
 
-  const handleTaskMove = (taskId: string, newStage: ProjectStage) => {
+  const handleTaskMove = (taskId: string, newStage: ProjectStage, newStatus?: string) => {
     setTasks(prev => prev.map(task =>
-      task.id === taskId ? { ...task, stage: newStage } : task
+      task.id === taskId ? { ...task, stage: newStage, status: (newStatus as any) || task.status } : task
     ));
   };
 
@@ -810,7 +1643,19 @@ const ProjectDetail: React.FC = () => {
   };
 
   const handleFCClick = () => {
+    loadMasterDataMilestoneTemplates();
+    setSelectedFCFilterKey(PROJECT_END_DATE_FC_FILTER);
     setSelectedFCDate(project.fcDate);
+    setTempSelectedFCDate('');
+    setEditingDateMilestoneId(null);
+    setEditingDateValue(null);
+    setIsCalendarModalVisible(false);
+    setIsFCModalVisible(true);
+  };
+
+  const openFCModalForMilestone = (milestoneId: string) => {
+    loadMasterDataMilestoneTemplates();
+    setSelectedFCFilterKey(`milestone:${milestoneId}`);
     setIsFCModalVisible(true);
   };
 
@@ -847,10 +1692,10 @@ const ProjectDetail: React.FC = () => {
       message.warning('Please enter a milestone name');
       return;
     }
-    
+
     // Calculate start date from rules
     let calculatedStartDate: string | null = null;
-    
+
     if (milestoneReferenceDateType === 'signature') {
       // Use project signature date (for now, use start date as placeholder)
       calculatedStartDate = project.startDate;
@@ -861,7 +1706,7 @@ const ProjectDetail: React.FC = () => {
           : baseDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
       }
     } else if (milestoneReferenceDateType === 'start-date') {
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -874,7 +1719,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'milestone-start-date') {
       // Reference to milestone start date (planned or actual)
       // For now, use project start date as placeholder - would need milestone selection in future
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -887,7 +1732,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'milestone-end-date') {
       // Reference to milestone end date (planned or actual)
       // For now, use project start date + 30 days as placeholder - would need milestone selection in future
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate).add(30, 'day')
         : dayjs(project.startDate).add(30, 'day');
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -900,7 +1745,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') {
       // Reference to checklist start/end date
       // For now, use project start date as placeholder - would need checklist date lookup in future
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -917,7 +1762,7 @@ const ProjectDetail: React.FC = () => {
         const stageDate = milestoneReferenceDateType === 'stage-start-date'
           ? (milestoneReferenceDateSource === 'planned' ? stageData.startDate : stageData.startDate)
           : (milestoneReferenceDateSource === 'planned' ? stageData.endDate : stageData.endDate)
-        
+
         if (stageDate) {
           const refDate = dayjs(stageDate)
           if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -941,7 +1786,7 @@ const ProjectDetail: React.FC = () => {
         }
       } else {
         // Fallback to stage date range
-         const [startDate, endDate] = getStageDateRange('technical-site-survey')
+        const [startDate, endDate] = getStageDateRange('technical-site-survey')
         const refDate = milestoneReferenceDateType === 'stage-start-date' ? startDate : endDate
         if (milestoneOffsetDirection && milestoneOffsetDays != null) {
           calculatedStartDate = milestoneOffsetDirection === 'after'
@@ -952,25 +1797,25 @@ const ProjectDetail: React.FC = () => {
         }
       }
     }
-    
+
     if (!calculatedStartDate) {
       calculatedStartDate = newMilestoneDate || project.startDate;
     }
-    
+
     // Calculate end date from duration
     let endDate: string | undefined;
     if (milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null && milestoneEndRuleDirection) {
       const startDate = dayjs(calculatedStartDate);
-      const days = milestoneEndRuleUnit === 'days' 
+      const days = milestoneEndRuleUnit === 'days'
         ? milestoneEndRuleDays
         : milestoneEndRuleUnit === 'weeks'
-        ? milestoneEndRuleDays * 7
-        : milestoneEndRuleDays * 30;
+          ? milestoneEndRuleDays * 7
+          : milestoneEndRuleDays * 30;
       endDate = milestoneEndRuleDirection === 'after'
         ? startDate.add(days, 'day').format('YYYY-MM-DD')
         : startDate.subtract(days, 'day').format('YYYY-MM-DD');
     }
-    
+
     // Build milestone rules object
     let dateType: string = 'signature-date';
     if (milestoneReferenceDateType === 'signature') {
@@ -990,7 +1835,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'stage-end-date') {
       dateType = 'stage-end-date';
     }
-    
+
     const rules: any = {
       dateType: dateType,
       startDateSource: milestoneReferenceDateSource || 'actual',
@@ -1000,14 +1845,14 @@ const ProjectDetail: React.FC = () => {
       linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 ? milestoneLinkedChecklistIds : (milestoneReferenceChecklistId ? [milestoneReferenceChecklistId] : undefined),
       linkedMilestoneId: milestoneReferenceMilestoneId || undefined,
       duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
-        ? (milestoneEndRuleUnit === 'days' 
-            ? milestoneEndRuleDays
-            : milestoneEndRuleUnit === 'weeks'
+        ? (milestoneEndRuleUnit === 'days'
+          ? milestoneEndRuleDays
+          : milestoneEndRuleUnit === 'weeks'
             ? milestoneEndRuleDays * 7
             : milestoneEndRuleDays * 30)
         : undefined,
     };
-    
+
     // Add new milestone to project data
     const newMilestone = {
       id: `milestone-${Date.now()}`,
@@ -1022,27 +1867,27 @@ const ProjectDetail: React.FC = () => {
       endDate: endDate,
       duration: rules.duration || (endDate && calculatedStartDate ? dayjs(endDate).diff(dayjs(calculatedStartDate), 'day') : 30), // Ensure duration is always set
     };
-    
+
     // Update project milestone history
     const updatedMilestones = [...(project.milestoneHistory || []), newMilestone];
     setProject((prevProject) => ({
       ...prevProject,
       milestoneHistory: updatedMilestones
     }));
-    
+
     // Update milestone data state - ensure all milestones have status and duration
     const dataWithStatus = updatedMilestones.map(m => ({
       ...m,
       status: m.status || calculateMilestoneStatus(m),
       duration: m.duration || 30 // Ensure duration is always set
     }));
-    
+
     setMilestoneData([...dataWithStatus].sort((a, b) => {
       const dateA = a.date ? new Date(a.date).getTime() : 0;
       const dateB = b.date ? new Date(b.date).getTime() : 0;
       return dateB - dateA;
     }));
-    
+
     message.success('Milestone added successfully');
     setIsAddMilestoneModalVisible(false);
     setNewMilestoneDescription('');
@@ -1063,16 +1908,16 @@ const ProjectDetail: React.FC = () => {
 
   const handleEditMilestoneSave = () => {
     if (!editingMilestone) return;
-    
+
     const name = milestoneNameInput.trim();
     if (!name) {
       message.warning('Please enter a milestone name');
       return;
     }
-    
+
     // Calculate start date from rules
     let calculatedStartDate: string | null = null;
-    
+
     if (milestoneReferenceDateType === 'signature') {
       calculatedStartDate = project.startDate;
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1082,7 +1927,7 @@ const ProjectDetail: React.FC = () => {
           : baseDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
       }
     } else if (milestoneReferenceDateType === 'start-date') {
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1095,7 +1940,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'milestone-start-date') {
       // Reference to milestone start date (planned or actual)
       // For now, use project start date as placeholder - would need milestone selection in future
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1108,7 +1953,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'milestone-end-date') {
       // Reference to milestone end date (planned or actual)
       // For now, use project start date + 30 days as placeholder - would need milestone selection in future
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate).add(30, 'day')
         : dayjs(project.startDate).add(30, 'day');
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1121,7 +1966,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') {
       // Reference to checklist start/end date
       // For now, use project start date as placeholder - would need checklist date lookup in future
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1138,7 +1983,7 @@ const ProjectDetail: React.FC = () => {
         const stageDate = milestoneReferenceDateType === 'stage-start-date'
           ? (milestoneReferenceDateSource === 'planned' ? stageData.startDate : stageData.startDate)
           : (milestoneReferenceDateSource === 'planned' ? stageData.endDate : stageData.endDate)
-        
+
         if (stageDate) {
           const refDate = dayjs(stageDate)
           if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1162,7 +2007,7 @@ const ProjectDetail: React.FC = () => {
         }
       } else {
         // Fallback to stage date range
-         const [startDate, endDate] = getStageDateRange('technical-site-survey')
+        const [startDate, endDate] = getStageDateRange('technical-site-survey')
         const refDate = milestoneReferenceDateType === 'stage-start-date' ? startDate : endDate
         if (milestoneOffsetDirection && milestoneOffsetDays != null) {
           calculatedStartDate = milestoneOffsetDirection === 'after'
@@ -1173,25 +2018,25 @@ const ProjectDetail: React.FC = () => {
         }
       }
     }
-    
+
     if (!calculatedStartDate) {
       calculatedStartDate = editingMilestone.date || project.startDate;
     }
-    
+
     // Calculate end date from duration
     let endDate: string | undefined;
     if (milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null && milestoneEndRuleDirection) {
       const startDate = dayjs(calculatedStartDate);
-      const days = milestoneEndRuleUnit === 'days' 
+      const days = milestoneEndRuleUnit === 'days'
         ? milestoneEndRuleDays
         : milestoneEndRuleUnit === 'weeks'
-        ? milestoneEndRuleDays * 7
-        : milestoneEndRuleDays * 30;
+          ? milestoneEndRuleDays * 7
+          : milestoneEndRuleDays * 30;
       endDate = milestoneEndRuleDirection === 'after'
         ? startDate.add(days, 'day').format('YYYY-MM-DD')
         : startDate.subtract(days, 'day').format('YYYY-MM-DD');
     }
-    
+
     // Build milestone rules object
     let dateType: string = 'signature-date';
     if (milestoneReferenceDateType === 'signature') {
@@ -1211,7 +2056,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'stage-end-date') {
       dateType = 'stage-end-date';
     }
-    
+
     const rules: any = {
       dateType: dateType,
       startDateSource: milestoneReferenceDateSource || 'actual',
@@ -1220,14 +2065,14 @@ const ProjectDetail: React.FC = () => {
       linkedStageKeys: milestoneLinkedStageKeys.length > 0 ? milestoneLinkedStageKeys : undefined,
       linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 ? milestoneLinkedChecklistIds : undefined,
       duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
-        ? (milestoneEndRuleUnit === 'days' 
-            ? milestoneEndRuleDays
-            : milestoneEndRuleUnit === 'weeks'
+        ? (milestoneEndRuleUnit === 'days'
+          ? milestoneEndRuleDays
+          : milestoneEndRuleUnit === 'weeks'
             ? milestoneEndRuleDays * 7
             : milestoneEndRuleDays * 30)
         : undefined,
     };
-    
+
     // Update milestone
     setMilestoneData(prev => {
       const updated = prev.map(m => {
@@ -1247,15 +2092,15 @@ const ProjectDetail: React.FC = () => {
         }
         return m;
       });
-      
+
       setProject(prevProject => ({
         ...prevProject,
         milestoneHistory: updated
       }));
-      
+
       return updated;
     });
-    
+
     message.success('Milestone updated successfully');
     setIsEditMilestoneModalVisible(false);
     setEditingMilestone(null);
@@ -1290,10 +2135,31 @@ const ProjectDetail: React.FC = () => {
 
   const handleFCConfirm = () => {
     if (selectedFCDate && selectedFCDate !== project.fcDate) {
-      message.success(`FC updated to ${selectedFCDate}`);
+      const newVersion = project.fcVersion + 1;
+      const changedAt = dayjs().format('YYYY-MM-DD');
+
+      setProject(prevProject => ({
+        ...prevProject,
+        fcDate: selectedFCDate,
+        fcVersion: newVersion,
+        fcHistory: [
+          ...(prevProject.fcHistory || []),
+          {
+            version: newVersion,
+            date: selectedFCDate,
+            changedAt,
+            changedBy: currentUserName
+          }
+        ]
+      }) as any);
+
+      message.success(`Project completion FC updated to ${selectedFCDate}`);
       setIsFCConfirmModalVisible(false);
       setIsFCModalVisible(false);
+      setSelectedFCFilterKey(PROJECT_END_DATE_FC_FILTER);
+      setIsCalendarModalVisible(false);
       setSelectedFCDate('');
+      setTempSelectedFCDate('');
     } else {
       message.warning('Please select a different date');
     }
@@ -1304,6 +2170,147 @@ const ProjectDetail: React.FC = () => {
     setSelectedFCDate('');
     setTempSelectedFCDate('');
   };
+
+  const sortedProjectFCHistory = useMemo(
+    () => [...(project.fcHistory || [])].sort((a, b) => b.version - a.version),
+    [project.fcHistory]
+  );
+
+  const getMilestoneFCLabel = (entry: MilestoneFCEntry, allTasks?: Task[]) => {
+    // Priority 1: Linked Checklist (Task) title from project context
+    if (allTasks && entry.linkedSubStageIds && entry.linkedSubStageIds.length > 0) {
+      const task = allTasks.find(t => t.id === entry.linkedSubStageIds?.[0]);
+      if (task) return task.title;
+    }
+
+    // Priority 2: Template-defined name/condition
+    const milestoneName = (entry.templateMilestoneName || entry.name || '').trim();
+    const milestoneCondition = (entry.templateMilestoneDescription || entry.condition || '').trim();
+    const hasGenericName = /^milestone\s+\d+$/i.test(milestoneName);
+
+    if (milestoneCondition && (hasGenericName || !milestoneName)) {
+      return milestoneCondition;
+    }
+
+    return milestoneName || milestoneCondition || 'Milestone FC';
+  };
+
+  const promotedMilestoneFCEntries = useMemo<MilestoneFCEntry[]>(() => {
+    const milestoneEntries = project.milestoneHistory || [];
+    const normalizeMilestoneText = (value?: string) => (value || '').trim().toLowerCase();
+
+    const promotedMasterDataMilestones = masterDataMilestoneTemplates.flatMap(template =>
+      (template.milestones || [])
+        .filter(milestone => milestone.isPromotedToFC)
+        .map(milestone => ({
+          templateId: template.id,
+          templateName: template.name,
+          ...milestone
+        }))
+    );
+
+    const masterDataEntries = promotedMasterDataMilestones.map((templateMilestone) => {
+      const matchedProjectMilestone = milestoneEntries.find(entry => {
+        const templateTexts = [templateMilestone.name, templateMilestone.description]
+          .map(normalizeMilestoneText)
+          .filter(Boolean);
+        const projectTexts = [entry.name, entry.condition]
+          .map(normalizeMilestoneText)
+          .filter(Boolean);
+        return templateTexts.some(text => projectTexts.includes(text));
+      });
+
+      if (matchedProjectMilestone) {
+        return {
+          ...matchedProjectMilestone,
+          isPromotedToFC: true,
+          linkedProjectMilestoneId: matchedProjectMilestone.id,
+          templateMilestoneName: templateMilestone.name,
+          templateMilestoneDescription: templateMilestone.description
+        };
+      }
+
+      return {
+        id: `master-data-${templateMilestone.id}`,
+        name: templateMilestone.name,
+        condition: templateMilestone.description || templateMilestone.name,
+        date: '',
+        changedAt: '',
+        changedBy: '',
+        isPromotedToFC: true,
+        linkedProjectMilestoneId: undefined,
+        templateMilestoneName: templateMilestone.name,
+        templateMilestoneDescription: templateMilestone.description
+      };
+    });
+
+    const explicitlyPromotedEntries = milestoneEntries.filter(entry =>
+      entry.isPromotedToFC || (entry.linkedSubStageIds && entry.linkedSubStageIds.length > 0)
+    );
+
+    // Merge them and remove duplicates based on linkedProjectMilestoneId or id
+    const resultEntries = [...masterDataEntries];
+    explicitlyPromotedEntries.forEach(entry => {
+      const alreadyIncluded = resultEntries.some(res =>
+        (res.linkedProjectMilestoneId && res.linkedProjectMilestoneId === entry.id) ||
+        res.id === entry.id
+      );
+      if (!alreadyIncluded) {
+        resultEntries.push({
+          ...entry,
+          isPromotedToFC: true,
+          linkedProjectMilestoneId: entry.id,
+          templateMilestoneName: entry.name || '',
+          templateMilestoneDescription: entry.condition || ''
+        });
+      }
+    });
+
+    return resultEntries.sort((a, b) => {
+      const dateA = a.date ? dayjs(a.date).valueOf() : 0;
+      const dateB = b.date ? dayjs(b.date).valueOf() : 0;
+      return dateB - dateA;
+    });
+  }, [masterDataMilestoneTemplates, project.milestoneHistory]);
+
+  const fcFilterOptions = useMemo(
+    () => [
+      { value: PROJECT_END_DATE_FC_FILTER, label: 'Project End Date FC' },
+      ...promotedMilestoneFCEntries.map(entry => ({
+        value: `milestone:${entry.id}`,
+        label: getMilestoneFCLabel(entry, tasks)
+      }))
+    ],
+    [promotedMilestoneFCEntries, getMilestoneFCLabel, tasks]
+  );
+
+  const selectedMilestoneFCEntry = useMemo(
+    () => promotedMilestoneFCEntries.find(entry => `milestone:${entry.id}` === selectedFCFilterKey) || null,
+    [promotedMilestoneFCEntries, selectedFCFilterKey]
+  );
+
+  const selectedMilestoneFCHistory = useMemo(() => {
+    if (!selectedMilestoneFCEntry) return [];
+
+    if (selectedMilestoneFCEntry.fcHistory && selectedMilestoneFCEntry.fcHistory.length > 0) {
+      return [...selectedMilestoneFCEntry.fcHistory].sort((a, b) => b.version - a.version);
+    }
+
+    return [
+      {
+        version: 1,
+        date: selectedMilestoneFCEntry.date || '',
+        changedAt: selectedMilestoneFCEntry.changedAt || '',
+        changedBy: selectedMilestoneFCEntry.changedBy || ''
+      }
+    ];
+  }, [selectedMilestoneFCEntry]);
+
+  useEffect(() => {
+    if (selectedFCFilterKey !== PROJECT_END_DATE_FC_FILTER && !selectedMilestoneFCEntry) {
+      setSelectedFCFilterKey(PROJECT_END_DATE_FC_FILTER);
+    }
+  }, [selectedFCFilterKey, selectedMilestoneFCEntry]);
 
   // Debug effect for FC modal
   useEffect(() => {
@@ -1320,7 +2327,7 @@ const ProjectDetail: React.FC = () => {
   // Ensure calendar modal closes when Milestone modal closes
   useEffect(() => {
     if (!isMilestoneModalVisible) {
-      setIsMilestoneCalendarModalVisible(false);
+      setIsCalendarModalVisible(false);
     }
   }, [isMilestoneModalVisible]);
 
@@ -1356,8 +2363,7 @@ const ProjectDetail: React.FC = () => {
       if (archiveStatus === 'reactivate') {
         message.success('Project re-activated successfully.');
         console.log(
-          `Project ${project.name} re-activated by ${currentUserName}. Reason: ${
-            archiveReason || 'No reason provided'
+          `Project ${project.name} re-activated by ${currentUserName}. Reason: ${archiveReason || 'No reason provided'
           }`
         );
         setIsArchiveModalVisible(false);
@@ -1370,8 +2376,7 @@ const ProjectDetail: React.FC = () => {
       if (archiveStatus === 'deactivate') {
         message.success('Project de-activated successfully.');
         console.log(
-          `Project ${project.name} de-activated by ${currentUserName}. Reason: ${
-            archiveReason || 'No reason provided'
+          `Project ${project.name} de-activated by ${currentUserName}. Reason: ${archiveReason || 'No reason provided'
           }`
         );
         setIsArchiveModalVisible(false);
@@ -1385,8 +2390,7 @@ const ProjectDetail: React.FC = () => {
     // Default archive flow (from non-archived tabs)
     message.success(`Project archived with status: ${archiveStatus}`);
     console.log(
-      `Project ${project.name} archived with status "${archiveStatus}" by ${currentUserName}. Reason: ${
-        archiveReason || 'No reason provided'
+      `Project ${project.name} archived with status "${archiveStatus}" by ${currentUserName}. Reason: ${archiveReason || 'No reason provided'
       }`
     );
     setIsArchiveModalVisible(false);
@@ -1426,10 +2430,30 @@ const ProjectDetail: React.FC = () => {
 
   const handleProjectComplete = (completionData: any) => {
     console.log('Project completed with data:', completionData);
-    // Here you would typically update the project status in your backend
-    // For now, we'll just show a success message
     message.success(`Project completed successfully on ${completionData.completionDate}`);
+
+    if (Array.isArray(completionData?.partnerRatings)) {
+      try {
+        localStorage.setItem(
+          `project-partner-ratings-${project.id}`,
+          JSON.stringify({
+            projectId: project.id,
+            savedAt: new Date().toISOString(),
+            partnerRatings: completionData.partnerRatings
+          })
+        );
+      } catch (error) {
+        console.error('Failed to save partner ratings:', error);
+      }
+    }
+
+    setProject(prevProject => ({
+      ...prevProject,
+      status: 'completed'
+    }));
     setIsCompleteProjectModalVisible(false);
+
+    navigate('/installation');
   };
 
   const handleActionClick = (key: string) => {
@@ -1455,50 +2479,28 @@ const ProjectDetail: React.FC = () => {
     setIsEditing(true);
   };
 
-  const handleSectionEdit = (section: 'stationDetails' | 'dsoDetails' | 'otherDetails') => {
+  const handleSectionEdit = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails') => {
     setEditingSections(prev => ({ ...prev, [section]: true }));
   };
 
-  const handleSectionSave = (section: 'stationDetails' | 'dsoDetails' | 'otherDetails') => {
+  const handleSectionSave = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails') => {
     setEditingSections(prev => ({ ...prev, [section]: false }));
-    message.success(`${section === 'stationDetails' ? 'Station' : section === 'dsoDetails' ? 'DSO' : 'Other'} details updated successfully`);
+    const sectionName = section === 'stationDetails' ? 'Project' :
+      section === 'partnerDetails' ? 'DSO' :
+        section === 'contractorDetails' ? 'Contractor' :
+          section === 'subContractorDetails' ? 'Sub Contractor' :
+            section === 'chargersDetails' ? 'Chargers' :
+              section === 'partnersSectionDetails' ? 'Partners' : 'Other';
+    message.success(`${sectionName} details updated successfully`);
   };
 
-  const handleSectionCancel = (section: 'stationDetails' | 'dsoDetails' | 'otherDetails') => {
+  const handleSectionCancel = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails') => {
     setEditingSections(prev => ({ ...prev, [section]: false }));
   };
 
   const handleSaveDetails = () => {
-    const nextErrors: DsoValidationErrors = {};
-
-    if (!editableData.connectionOwnership) nextErrors.connectionOwnership = 'Connection ownership is required';
-    if (!editableData.voltageType) nextErrors.voltageType = 'Voltage type is required';
-
-    const requiredPowerValue = editableData.requiredPower;
-    const locationPowerValue = editableData.locationPower;
-
-    const isInvalidNumber = (value: unknown) => {
-      if (value === '' || value === null || value === undefined) return true;
-      const numericValue = Number(value);
-      if (Number.isNaN(numericValue)) return true;
-      if (numericValue < 0) return true;
-      return false;
-    };
-
-    if (isInvalidNumber(requiredPowerValue)) {
-      nextErrors.requiredPower = 'Required power must be a number greater than or equal to 0';
-    }
-
-    if (isInvalidNumber(locationPowerValue)) {
-      nextErrors.locationPower = 'Location power must be a number greater than or equal to 0';
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setDsoValidationErrors(nextErrors);
-      message.error('Please correct the highlighted DSO fields before saving');
-      return;
-    }
-
+    // Current validation is for the old DSO section fields which are no longer in the UI.
+    // We'll reset errors and close editing mode for now.
     setDsoValidationErrors({});
     setIsEditing(false);
     message.success('Project details updated successfully');
@@ -1509,7 +2511,41 @@ const ProjectDetail: React.FC = () => {
     // Reset to original data if needed
   };
 
-  const handleFieldChange = (field: string, value: string | number | string[] | '') => {
+  const handleFieldChange = (field: string, value: any) => {
+    if (field === 'dsoContactName') {
+      const contact = dsoContacts.find(c => c.name === value);
+      if (contact) {
+        setEditableData(prev => ({
+          ...prev,
+          dsoContactName: contact.name,
+          dsoContactPhone: contact.phone,
+          dsoContactEmail: contact.email
+        }));
+        return;
+      }
+    } else if (field === 'dsoContactPhone') {
+      const contact = dsoContacts.find(c => c.phone === value);
+      if (contact) {
+        setEditableData(prev => ({
+          ...prev,
+          dsoContactName: contact.name,
+          dsoContactPhone: contact.phone,
+          dsoContactEmail: contact.email
+        }));
+        return;
+      }
+    } else if (field === 'dsoContactEmail') {
+      const contact = dsoContacts.find(c => c.email === value);
+      if (contact) {
+        setEditableData(prev => ({
+          ...prev,
+          dsoContactName: contact.name,
+          dsoContactPhone: contact.phone,
+          dsoContactEmail: contact.email
+        }));
+        return;
+      }
+    }
     setEditableData(prev => ({
       ...prev,
       [field]: value
@@ -1532,8 +2568,15 @@ const ProjectDetail: React.FC = () => {
   const filteredTasks = useMemo(() => {
     return tasks.filter(task => {
       // Keyword search
-      if (filters.keyword && !task.title.toLowerCase().includes(filters.keyword.toLowerCase())) {
-        return false;
+      if (filters.keyword) {
+        const searchLower = filters.keyword.toLowerCase();
+        const matchesTitle = task.title.toLowerCase().includes(searchLower);
+        const matchesDescription = task.description?.toLowerCase().includes(searchLower);
+        const matchesAssignee = task.assignee?.toLowerCase().includes(searchLower);
+        
+        if (!matchesTitle && !matchesDescription && !matchesAssignee) {
+          return false;
+        }
       }
 
       // Stage filter
@@ -1633,6 +2676,24 @@ const ProjectDetail: React.FC = () => {
     });
   };
 
+  const handleKanbanTaskAdd = (stage: ProjectStage, task: Partial<Task>) => {
+    const newTaskItem: Task = {
+      id: `task-${Date.now()}`,
+      title: task.title || 'New Task',
+      description: task.description || '',
+      assignee: task.assignee || '',
+      stage: stage,
+      dueDate: new Date().toISOString(),
+      completed: false,
+      priority: 'medium' as const,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      ...task // Include any extra fields like status
+    };
+
+    setTasks(prev => [...prev, newTaskItem]);
+  };
+
   const handleCancelAddTask = (stage: ProjectStage) => {
     setShowAddTaskForm(prev => ({ ...prev, [stage]: false }));
     setNewTask({
@@ -1668,13 +2729,17 @@ const ProjectDetail: React.FC = () => {
               style={{ width: '100%' }}
             >
               <Option value="text">Text</Option>
-              <Option value="multiple-choice">Multiple Choice</Option>
-              <Option value="image">Image</Option>
+              <Option value="textarea">Long Text</Option>
               <Option value="number">Number</Option>
               <Option value="date">Date</Option>
-              <Option value="checkbox">Checkbox</Option>
+              <Option value="multiple_choice">Multiple Choice</Option>
+              <Option value="dropdown">Dropdown</Option>
               <Option value="radio">Radio</Option>
-              <Option value="textarea">Long Text</Option>
+              <Option value="checkbox">Checkbox</Option>
+              <Option value="image">Image</Option>
+              <Option value="video">Video</Option>
+              <Option value="document">Document</Option>
+              <Option value="email">Email</Option>
             </Select>
           </Col>
 
@@ -1790,73 +2855,57 @@ const ProjectDetail: React.FC = () => {
                   </Tooltip>
                 )}
 
-                {/* Overall Project Completion Bar */}
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  marginLeft: '12px'
-                }}>
-                  <div style={{
-                    width: '120px',
-                    height: '8px',
-                    backgroundColor: '#f0f0f0',
-                    borderRadius: '4px',
-                    overflow: 'hidden'
-                  }}>
-                    <div style={{
-                      width: `${project.progress}%`,
-                      height: '100%',
-                      backgroundColor: '#1890ff',
-                      borderRadius: '4px',
-                      transition: 'width 0.3s ease'
-                    }} />
-                  </div>
-                  <Text style={{
-                    fontSize: '12px',
-                    color: '#666666',
-                    fontWeight: '500'
-                  }}>
-                    {project.progress}%
-                  </Text>
-                </div>
+
+
               </div>
+            </Col>
 
-
-
-
+            <Col flex="1" style={{ display: 'flex', justifyContent: 'center' }}>
+              <div style={{ width: '100%', maxWidth: '400px' }}>
+                <CommonSearchInput
+                  placeholder={t('Search for checklists')}
+                  value={filters.keyword}
+                  onChange={(val) => setFilters(prev => ({ ...prev, keyword: val }))}
+                />
+              </div>
             </Col>
 
             <Col>
               <Space size="middle">
                 <Tooltip title="Project Details">
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
-                    onClick={() => setIsInfoModalVisible(true)}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '8px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #1890ff';
-                      e.currentTarget.style.backgroundColor = '#f0f8ff';
-                      e.currentTarget.style.color = '#1890ff';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
+                  <Badge
+                    dot={chargerData.some(c => (!c.cpid || c.cpid.trim() === '') && c.requestStatus === 'approved')}
+                    offset={[-2, 5]}
+                    style={{ width: '10px', height: '10px', backgroundColor: '#ff4d4f' }}
+                  >
+                    <Button
+                      type="text"
+                      icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
+                      onClick={() => setIsInfoModalVisible(true)}
+                      style={{
+                        width: '40px',
+                        height: '40px',
+                        padding: '0',
+                        border: '1px solid #d9d9d9',
+                        borderRadius: '8px',
+                        backgroundColor: '#ffffff',
+                        color: '#666666',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.border = '1px solid #1890ff';
+                        e.currentTarget.style.backgroundColor = '#f0f8ff';
+                        e.currentTarget.style.color = '#1890ff';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.border = '1px solid #d9d9d9';
+                        e.currentTarget.style.backgroundColor = '#ffffff';
+                        e.currentTarget.style.color = '#666666';
+                      }}
+                    />
+                  </Badge>
                 </Tooltip>
                 <Tooltip title="KPI">
                   <Button
@@ -1887,10 +2936,10 @@ const ProjectDetail: React.FC = () => {
                     }}
                   />
                 </Tooltip>
-                <Tooltip title="View Location">
+                <Tooltip title="Station Details">
                   <Button
                     type="text"
-                    icon={<FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '16px' }} />}
+                    icon={<FontAwesomeIcon icon={faChargingStation} style={{ fontSize: '16px' }} />}
                     onClick={() => setIsMapModalVisible(true)}
                     style={{
                       width: '40px',
@@ -1980,34 +3029,18 @@ const ProjectDetail: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
-                    paddingRight: '32px',
-                    position: 'relative',
                     backgroundColor: '#f6f8fa',
                     border: '1px solid #e1e5e9',
                     color: '#172b4d'
                   }}
                 >
                   <span style={{ fontWeight: '600', color: '#172b4d' }}>FC</span>
-                  <span style={{
-                    color: '#1890ff',
-                    fontWeight: '700',
-                    fontSize: '13px'
-                  }}>
-                    {project.fcVersion}
-                  </span>
-                  <span style={{ color: '#6b778c', fontSize: '12px' }}>
-                    {dayjs(project.fcDate).format('DD MMM YYYY')}
-                  </span>
                   <Tooltip
                     title="Forecast (FC) represents the most current and accurate completion date for this project based on all available information and current progress."
                     placement="top"
                   >
                     <FontAwesomeIcon icon={faCircleInfo}
                       style={{
-                        position: 'absolute',
-                        top: '50%',
-                        right: '8px',
-                        transform: 'translateY(-50%)',
                         fontSize: '12px',
                         color: '#8c8c8c',
                         cursor: 'help',
@@ -2043,7 +3076,7 @@ const ProjectDetail: React.FC = () => {
                     onClick: ({ key }) => handleActionClick(key)
                   }}
                 >
-                  <Button icon={<FontAwesomeIcon icon={faChevronDown} />}>
+                  <Button icon={<FontAwesomeIcon icon={faCaretDown} />}>
                     Actions
                   </Button>
                 </Dropdown>
@@ -2052,6 +3085,7 @@ const ProjectDetail: React.FC = () => {
           </Row>
         </Space>
       </div>
+      
 
       {/* KPI Metrics and Timeline Section */}
       <Row gutter={[16, 16]}>
@@ -2061,216 +3095,545 @@ const ProjectDetail: React.FC = () => {
             <Title level={5} style={{ margin: 0, marginBottom: 0 }}>KPI Metrics</Title>
           </div>
           <Row gutter={[12, 12]}>
-              {(() => {
-                // Get KPI targets from master data (localStorage) or use defaults
-                const getKpiTargets = (): Array<{ id: string; name: string; targetDays: number }> => {
-                  try {
-                    // Try to get templates from localStorage (where master data stores them)
-                    const templatesData = localStorage.getItem('templatesData');
-                    if (templatesData) {
-                      const templates = JSON.parse(templatesData);
-                      // Find the first template with KPI targets (assuming projects use Installation template)
-                      const template = templates.find((t: any) => 
-                        t.templateType === 'Installation' && t.kpiTargets && t.kpiTargets.length > 0
-                      );
-                      if (template && template.kpiTargets) {
-                        return template.kpiTargets.map((kpi: any) => ({
-                          id: kpi.id || `kpi_${kpi.name.toLowerCase().replace(/\s+/g, '_')}`,
-                          name: kpi.name,
-                          targetDays: kpi.targetDays || 0
-                        }));
-                      }
+            {(() => {
+              type KPITargetCard = {
+                id: string;
+                name: string;
+                targetDays: number;
+                startMilestoneName?: string;
+                endMilestoneName?: string;
+                startChecklistName?: string;
+                endChecklistName?: string;
+              };
+
+              type KPILinkedMilestoneEntry = {
+                phase: 'Start' | 'End';
+                milestoneName: string;
+                checklistName: string;
+                plannedStart?: string;
+                actualStart?: string;
+                plannedEnd?: string;
+                actualEnd?: string;
+              };
+
+
+              // Get KPI targets from master data (localStorage) or use defaults
+              const getKpiTargets = (): KPITargetCard[] => {
+                try {
+                  // Try to get templates from localStorage (where master data stores them)
+                  const templatesData = localStorage.getItem('templatesData');
+                  if (templatesData) {
+                    const templates = JSON.parse(templatesData);
+                    // Find the first template with KPI targets (assuming projects use Installation template)
+                    const template = templates.find((t: any) =>
+                      t.templateType === 'Installation' && t.kpiTargets && t.kpiTargets.length > 0
+                    );
+                    if (template && template.kpiTargets) {
+                      const checklistNameById = new Map<string, string>();
+                      (template.stages || []).forEach((stage: any) => {
+                        const stageLabel = stage?.stageLabel || stage?.stageKey || 'Stage';
+                        (stage?.subStages || []).forEach((subStage: any) => {
+                          if (!subStage?.id) return;
+                          const checklistTitle = subStage?.title || 'Untitled checklist';
+                          checklistNameById.set(subStage.id, `${stageLabel} - ${checklistTitle}`);
+                        });
+                      });
+
+                      return template.kpiTargets.map((kpi: any) => ({
+                        id: kpi.id || `kpi_${String(kpi.name || '').toLowerCase().replace(/\s+/g, '_')}`,
+                        name: kpi.name,
+                        targetDays: kpi.targetDays || 0,
+                        startMilestoneName: kpi.startMilestoneName || KPI_MILESTONE_FALLBACKS[kpi.id]?.startMilestoneName,
+                        endMilestoneName: kpi.endMilestoneName || KPI_MILESTONE_FALLBACKS[kpi.id]?.endMilestoneName,
+                        startChecklistName: (() => {
+                          const linkedChecklistIds = Array.isArray(kpi.linkedChecklistItemIds) ? kpi.linkedChecklistItemIds : [];
+                          const startChecklistId = kpi.startChecklistId || linkedChecklistIds[0];
+                          if (startChecklistId) return checklistNameById.get(startChecklistId);
+                          const fallbackName = KPI_MILESTONE_FALLBACKS[kpi.id]?.startChecklistName;
+                          if (fallbackName) return fallbackName;
+                          return kpi.dateType === 'project-end-date' ? 'Project End Date' : 'Signature Date';
+                        })(),
+                        endChecklistName: (() => {
+                          const linkedChecklistIds = Array.isArray(kpi.linkedChecklistItemIds) ? kpi.linkedChecklistItemIds : [];
+                          const endChecklistId = kpi.endChecklistId || linkedChecklistIds[linkedChecklistIds.length - 1];
+                          if (endChecklistId) return checklistNameById.get(endChecklistId);
+                          const fallbackName = KPI_MILESTONE_FALLBACKS[kpi.id]?.endChecklistName;
+                          if (fallbackName) return fallbackName;
+                          if (kpi.completionTargetType === 'project' || kpi.endDateType) {
+                            return kpi.endDateType === 'signature-date' ? 'Signature Date' : 'Project End Date';
+                          }
+                          return undefined;
+                        })()
+                      }));
                     }
-                  } catch (error) {
-                    console.error('Error loading KPI targets from master data:', error);
                   }
-                  
-                  // Default KPI targets from master data
+                } catch (error) {
+                  console.error('Error loading KPI targets from master data:', error);
+                }
+
+                // Default KPI targets from master data
+                const isFirenzeNord = project.stationName === 'Centro Commerciale Firenze Nord';
+                const isPoggioRusco = project.stationName === 'Comune di Poggio Rusco - Via Dante Alighieri';
+
+                if (isFirenzeNord) {
                   return [
-                    { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90 },
-                    { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 },
-                    { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30 }
+                    { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90, ...KPI_MILESTONE_FALLBACKS.kpi_time_to_ground },
+                    { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120, ...KPI_MILESTONE_FALLBACKS.kpi_time_to_market },
+                    { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30, ...KPI_MILESTONE_FALLBACKS.kpi_awaiting_connection },
+                    { id: 'kpi_permitting_duration', name: 'Permitting duration', targetDays: 45, ...KPI_MILESTONE_FALLBACKS.kpi_permitting_duration },
+                    { id: 'kpi_installation_time', name: 'Installation time', targetDays: 60, ...KPI_MILESTONE_FALLBACKS.kpi_installation_time },
+                    { id: 'kpi_commissioning_time', name: 'Commissioning time', targetDays: 15, ...KPI_MILESTONE_FALLBACKS.kpi_commissioning_time },
+                    { id: 'kpi_design_completion', name: 'Design completion', targetDays: 30, ...KPI_MILESTONE_FALLBACKS.kpi_design_completion },
+                    { id: 'kpi_procurement_time', name: 'Procurement time', targetDays: 40, ...KPI_MILESTONE_FALLBACKS.kpi_procurement_time }
                   ];
-                };
+                }
 
-                const kpiTargets = getKpiTargets();
+                // Default 3 KPIs for all other projects
+                return [
+                  { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90, ...KPI_MILESTONE_FALLBACKS.kpi_time_to_ground },
+                  { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120, ...KPI_MILESTONE_FALLBACKS.kpi_time_to_market },
+                  { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30, ...KPI_MILESTONE_FALLBACKS.kpi_awaiting_connection }
+                ];
+              };
 
-                // Calculate actual days for each KPI based on milestones
-                const calculateKPIDays = (kpiId: string, targetDays: number): { actualDays: number | null; status: 'in-progress' | 'delayed' | 'not-started' } => {
-                  if (!project.milestoneHistory || project.milestoneHistory.length === 0) {
-                    return { actualDays: null, status: 'not-started' };
-                  }
+              const kpiTargets = getKpiTargets();
 
-                  // For Time to ground: from project start to first milestone completion
-                  if (kpiId === 'kpi_time_to_ground') {
-                    const projectStart = dayjs(project.startDate);
-                    const firstMilestone = project.milestoneHistory
-                      .filter(m => m.date)
-                      .sort((a, b) => dayjs(a.date).valueOf() - dayjs(b.date).valueOf())[0];
-                    
-                    if (firstMilestone && firstMilestone.date) {
-                      const actualDays = dayjs(firstMilestone.date).diff(projectStart, 'day');
-                      return {
-                        actualDays,
-                        status: actualDays <= targetDays ? 'in-progress' : 'delayed'
-                      };
-                    }
-                  }
-
-                  // For Time to market: from project start to last milestone or current date
-                  if (kpiId === 'kpi_time_to_market') {
-                    const projectStart = dayjs(project.startDate);
-                    const lastMilestone = project.milestoneHistory
-                      .filter(m => m.date)
-                      .sort((a, b) => dayjs(b.date).valueOf() - dayjs(a.date).valueOf())[0];
-                    
-                    if (lastMilestone && lastMilestone.date) {
-                      const actualDays = dayjs(lastMilestone.date).diff(projectStart, 'day');
-                      return {
-                        actualDays,
-                        status: actualDays <= targetDays ? 'in-progress' : 'delayed'
-                      };
-                    }
-                  }
-
-                  // For Awaiting connection: from grid connection waiting stage start to completion
-                  if (kpiId === 'kpi_awaiting_connection') {
-                    const gridStage = project.stages['grid-connection-waiting'];
-                    if (gridStage && gridStage.startDate && gridStage.endDate) {
-                      const actualDays = dayjs(gridStage.endDate).diff(dayjs(gridStage.startDate), 'day');
-                      return {
-                        actualDays,
-                        status: actualDays <= targetDays ? 'in-progress' : 'delayed'
-                      };
-                    } else if (gridStage && gridStage.startDate) {
-                      // If stage started but not completed, calculate from start to today
-                      const actualDays = dayjs().diff(dayjs(gridStage.startDate), 'day');
-                      return {
-                        actualDays,
-                        status: actualDays <= targetDays ? 'in-progress' : 'delayed'
-                      };
-                    }
-                  }
-
-                  return { actualDays: null, status: 'not-started' };
-                };
-
-                return kpiTargets.map((kpi, index) => {
-                  // Force different statuses for demonstration: first = in-progress, second = completed, third = delayed
-                  let { actualDays, status } = calculateKPIDays(kpi.id, kpi.targetDays);
+              const getKpiLinkedMilestones = (kpi: KPITargetCard): KPILinkedMilestoneEntry[] => {
+                const fallback = KPI_MILESTONE_FALLBACKS[kpi.id];
+                const startMilestoneName = kpi.startMilestoneName || fallback?.startMilestoneName || 'Start milestone';
+                const endMilestoneName = kpi.endMilestoneName || fallback?.endMilestoneName || 'End milestone';
+                
+                const findMilestoneDates = (name: string) => {
+                  let ps, as, pe, ae;
                   
-                  if (index === 0) {
-                    // First KPI: in-progress (not started or partially started)
-                    if (status === 'not-started') {
-                      actualDays = null;
-                      status = 'not-started';
-                    } else {
-                      // Make it in-progress by showing partial completion
-                      const partialDays = Math.floor(kpi.targetDays * 0.4);
-                      actualDays = partialDays;
-                      status = actualDays <= kpi.targetDays ? 'in-progress' : 'delayed';
-                    }
-                  } else if (index === 1) {
-                    // Second KPI: completed (at target)
-                    if (actualDays === null) {
-                      actualDays = kpi.targetDays; // Show as completed (at target)
-                    } else {
-                      // Ensure it's at target for completed status
-                      actualDays = kpi.targetDays;
-                    }
-                    status = 'in-progress'; // Will be recalculated as completed below
-                  } else if (index === 2) {
-                    // Third KPI: delayed (exceeds target)
-                    if (actualDays === null) {
-                      actualDays = Math.floor(kpi.targetDays * 1.5); // Show as delayed (exceeds target)
-                    } else {
-                      actualDays = Math.max(actualDays, Math.floor(kpi.targetDays * 1.2)); // Ensure it's delayed
-                    }
+                  if (name === 'Project Start' || name === 'Project start') {
+                    ps = project.startDate;
+                    as = project.startDate;
+                    pe = project.startDate;
+                    ae = project.startDate;
+                  }
+
+                  const m = (project.milestoneHistory || []).find(mh => (mh.name || mh.condition) === name);
+                  if (m) {
+                    ps = m.plannedStart || m.plannedStartDate || m.calculatedDate || m.date;
+                    as = m.actualStart || m.actualStartDate || m.date;
+                    pe = m.plannedEnd || m.plannedEndDate || m.date;
+                    ae = m.actualEnd || m.actualEndDate || m.date;
+                  }
+                  
+                  return { 
+                    plannedStart: ps, 
+                    actualStart: as, 
+                    plannedEnd: pe, 
+                    actualEnd: ae 
+                  };
+                };
+
+                const startDates = findMilestoneDates(startMilestoneName);
+                const endDates = findMilestoneDates(endMilestoneName);
+
+                const getFinalDates = (dates: any, isStartPhase: boolean) => {
+                  const fallback = isStartPhase ? project.startDate : project.endDate;
+                  return {
+                    plannedStart: dates.plannedStart || fallback,
+                    actualStart: dates.actualStart || fallback,
+                    plannedEnd: dates.plannedEnd || fallback,
+                    actualEnd: dates.actualEnd || fallback
+                  };
+                };
+
+                const finalStart = getFinalDates(startDates, true);
+                const finalEnd = getFinalDates(endDates, false);
+
+                return [
+                  {
+                    phase: 'Start',
+                    milestoneName: startMilestoneName,
+                    checklistName: kpi.startChecklistName || 'Not linked',
+                    ...finalStart
+                  },
+                  {
+                    phase: 'End',
+                    milestoneName: endMilestoneName,
+                    checklistName: kpi.endChecklistName || 'Not linked',
+                    ...finalEnd
+                  }
+                ];
+              };
+
+              // Calculate actual days for each KPI based on milestones
+              const calculateKPIDays = (kpiId: string, targetDays: number): { actualDays: number | null; status: 'in-progress' | 'delayed' | 'not-started' } => {
+                if (!project.milestoneHistory || project.milestoneHistory.length === 0) {
+                  return { actualDays: null, status: 'not-started' };
+                }
+
+                // For Time to ground: from project start to first milestone completion
+                if (kpiId === 'kpi_time_to_ground') {
+                  const projectStart = dayjs(project.startDate);
+                  const firstMilestone = project.milestoneHistory
+                    .filter(m => m.date)
+                    .sort((a, b) => dayjs(a.date).valueOf() - dayjs(b.date).valueOf())[0];
+
+                  if (firstMilestone && firstMilestone.date) {
+                    const actualDays = dayjs(firstMilestone.date).diff(projectStart, 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                // For Time to market: from project start to last milestone or current date
+                if (kpiId === 'kpi_time_to_market') {
+                  const projectStart = dayjs(project.startDate);
+                  const lastMilestone = project.milestoneHistory
+                    .filter(m => m.date)
+                    .sort((a, b) => dayjs(b.date).valueOf() - dayjs(a.date).valueOf())[0];
+
+                  if (lastMilestone && lastMilestone.date) {
+                    const actualDays = dayjs(lastMilestone.date).diff(projectStart, 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                // For Awaiting connection: from grid connection waiting stage start to completion
+                if (kpiId === 'kpi_awaiting_connection') {
+                  const gridStage = project.stages['grid-connection-waiting'];
+                  if (gridStage && gridStage.startDate && gridStage.endDate) {
+                    const actualDays = dayjs(gridStage.endDate).diff(dayjs(gridStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  } else if (gridStage && gridStage.startDate) {
+                    // If stage started but not completed, calculate from start to today
+                    const actualDays = dayjs().diff(dayjs(gridStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                // For Permitting duration: from permitting stage start to completion
+                if (kpiId === 'kpi_permitting_duration') {
+                  const permittingStage = project.stages['permitting'];
+                  if (permittingStage && permittingStage.startDate && permittingStage.endDate) {
+                    const actualDays = dayjs(permittingStage.endDate).diff(dayjs(permittingStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  } else if (permittingStage && permittingStage.startDate) {
+                    const actualDays = dayjs().diff(dayjs(permittingStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                // For Installation time: from installation stage start to completion
+                if (kpiId === 'kpi_installation_time') {
+                  const installationStage = project.stages['installation'];
+                  if (installationStage && installationStage.startDate && installationStage.endDate) {
+                    const actualDays = dayjs(installationStage.endDate).diff(dayjs(installationStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  } else if (installationStage && installationStage.startDate) {
+                    const actualDays = dayjs().diff(dayjs(installationStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                // For Commissioning time: from commissioning stage start to completion
+                if (kpiId === 'kpi_commissioning_time') {
+                  const commissioningStage = project.stages['commissioning'];
+                  if (commissioningStage && commissioningStage.startDate && commissioningStage.endDate) {
+                    const actualDays = dayjs(commissioningStage.endDate).diff(dayjs(commissioningStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  } else if (commissioningStage && commissioningStage.startDate) {
+                    const actualDays = dayjs().diff(dayjs(commissioningStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                // For Design completion: from executive-design stage start to completion
+                if (kpiId === 'kpi_design_completion') {
+                  const designStage = project.stages['executive-design'];
+                  if (designStage && designStage.startDate && designStage.endDate) {
+                    const actualDays = dayjs(designStage.endDate).diff(dayjs(designStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  } else if (designStage && designStage.startDate) {
+                    const actualDays = dayjs().diff(dayjs(designStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                // For Procurement time: from quotation stage start to completion
+                if (kpiId === 'kpi_procurement_time') {
+                  const procurementStage = project.stages['quotation'];
+                  if (procurementStage && procurementStage.startDate && procurementStage.endDate) {
+                    const actualDays = dayjs(procurementStage.endDate).diff(dayjs(procurementStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  } else if (procurementStage && procurementStage.startDate) {
+                    const actualDays = dayjs().diff(dayjs(procurementStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                return { actualDays: null, status: 'not-started' };
+              };
+
+              return kpiTargets.map((kpi, index) => {
+                const linkedMilestones = getKpiLinkedMilestones(kpi);
+
+                // Force different statuses for demonstration across all 8 KPIs
+                let { actualDays, status } = calculateKPIDays(kpi.id, kpi.targetDays);
+
+                const isPoggioRusco = project.stationName === 'Comune di Poggio Rusco - Via Dante Alighieri';
+                // Vary the statuses: in-progress, completed, delayed, in-progress, completed, in-progress, delayed, not-started
+                if (isPoggioRusco && kpi.name?.toLowerCase().includes('awaiting connection')) {
+                  actualDays = null;
+                  status = 'not-started';
+                } else if (index === 0) {
+                  // First KPI: in-progress
+                  if (actualDays === null) {
+                    actualDays = Math.floor(kpi.targetDays * 0.4);
+                  } else {
+                    actualDays = Math.floor(kpi.targetDays * 0.4);
+                  }
+                  status = 'in-progress';
+                } else if (index === 1) {
+                  // Second KPI: completed
+                  actualDays = kpi.targetDays;
+                  status = 'in-progress'; // Will be recalculated as completed below
+                } else if (index === 2) {
+                  // Third KPI: delayed (only if not Poggio Rusco)
+                  if (!isPoggioRusco) {
+                    actualDays = Math.floor(kpi.targetDays * 1.5);
                     status = 'delayed';
                   }
-                  
-                  const isDelayed = status === 'delayed';
-                  const isNotStarted = status === 'not-started';
-                  // In-progress: actual days is less than target days
-                  const isInProgress = !isNotStarted && !isDelayed && actualDays !== null && actualDays < kpi.targetDays;
-                  // Completed: actual days equals or is very close to target days (within 5% tolerance)
-                  const isCompleted = !isNotStarted && !isDelayed && actualDays !== null && actualDays >= kpi.targetDays * 0.95 && actualDays <= kpi.targetDays;
+                } else if (index === 3) {
+                  // Fourth KPI: in-progress
+                  actualDays = Math.floor(kpi.targetDays * 0.6);
+                  status = 'in-progress';
+                } else if (index === 4) {
+                  // Fifth KPI: completed
+                  actualDays = kpi.targetDays;
+                  status = 'in-progress'; // Will be recalculated as completed below
+                } else if (index === 5) {
+                  // Sixth KPI: in-progress
+                  actualDays = Math.floor(kpi.targetDays * 0.3);
+                  status = 'in-progress';
+                } else if (index === 6) {
+                  // Seventh KPI: delayed
+                  actualDays = Math.floor(kpi.targetDays * 1.3);
+                  status = 'delayed';
+                } else if (index === 7) {
+                  // Eighth KPI: not-started
+                  actualDays = null;
+                  status = 'not-started';
+                }
 
-                  // Calculate target date based on project start date and target days
-                  const getTargetDate = (kpiId: string, targetDays: number): string | null => {
-                    const projectStart = dayjs(project.startDate);
-                    
-                    // For Time to ground: from project start
-                    if (kpiId === 'kpi_time_to_ground') {
-                      return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
-                    }
-                    
-                    // For Time to market: from project start
-                    if (kpiId === 'kpi_time_to_market') {
-                      return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
-                    }
-                    
-                    // For Awaiting connection: from grid connection waiting stage start
-                    if (kpiId === 'kpi_awaiting_connection') {
-                      const gridStage = project.stages['grid-connection-waiting'];
-                      if (gridStage && gridStage.startDate) {
-                        return dayjs(gridStage.startDate).add(targetDays, 'day').format('MMM DD, YYYY');
-                      }
-                      // If stage hasn't started, calculate from project start as fallback
-                      return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
-                    }
-                    
-                    return null;
-                  };
+                const isDelayed = status === 'delayed';
+                const isNotStarted = status === 'not-started';
+                // In-progress: actual days is less than target days
+                const isInProgress = !isNotStarted && !isDelayed && actualDays !== null && actualDays < kpi.targetDays;
+                // Completed: actual days equals or is very close to target days (within 5% tolerance)
+                const isCompleted = !isNotStarted && !isDelayed && actualDays !== null && actualDays >= kpi.targetDays * 0.95 && actualDays <= kpi.targetDays;
 
-                  const targetDate = getTargetDate(kpi.id, kpi.targetDays);
+                const kpiStartName = kpi.startMilestoneName || KPI_MILESTONE_FALLBACKS[kpi.id]?.startMilestoneName || 'Start milestone';
+                const isStartMilestoneFound = (kpiStartName === 'Project Start' || kpiStartName === 'Project start') || 
+                  (project.milestoneHistory || []).some(mh => (mh.name || mh.condition) === kpiStartName && (mh.date || mh.plannedStart || mh.actualStart));
 
-                  return (
-                    <Col xs={24} sm={8} key={kpi.id}>
-                      <Card
-                        style={{
-                          height: '100%',
-                          border: '1px solid #d9d9d9',
-                          borderRadius: '8px'
-                        }}
-                        bodyStyle={{ padding: '10px 12px' }}
-                      >
-                        <div style={{ marginBottom: '4px' }}>
-                          <Text style={{ fontSize: '13px', color: '#8c8c8c', fontWeight: 500 }}>
-                            {kpi.name}
-                          </Text>
-                        </div>
-                        {!isNotStarted && actualDays !== null && (
-                          <div style={{ marginBottom: '8px', width: '100%' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', position: 'relative' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', zIndex: 2 }}>
-                                <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
-                                  Actual
-                                </Text>
-                                <Text style={{ fontSize: '10px', color: '#262626', fontWeight: 500 }}>
-                                  {actualDays} days
-                                </Text>
-                              </div>
-                              <div style={{ 
-                                position: 'relative', 
-                                flex: 1,
-                                height: '24px', 
+                // Calculate target date based on project start date and target days
+                const getTargetDate = (kpiId: string, targetDays: number): string | null => {
+                  const projectStart = dayjs(project.startDate);
+
+                  // For Time to ground: from project start
+                  if (kpiId === 'kpi_time_to_ground') {
+                    return projectStart.add(targetDays, 'day').format('D MMM YYYY');
+                  }
+
+                  // For Time to market: from project start
+                  if (kpiId === 'kpi_time_to_market') {
+                    return projectStart.add(targetDays, 'day').format('D MMM YYYY');
+                  }
+
+                  // For Awaiting connection: from grid connection waiting stage start
+                  if (kpiId === 'kpi_awaiting_connection') {
+                    const gridStage = project.stages['grid-connection-waiting'];
+                    if (gridStage && gridStage.startDate) {
+                      return dayjs(gridStage.startDate).add(targetDays, 'day').format('D MMM YYYY');
+                    }
+                    // If stage hasn't started, calculate from project start as fallback
+                    return projectStart.add(targetDays, 'day').format('D MMM YYYY');
+                  }
+
+                  return null;
+                };
+
+                const targetDate = getTargetDate(kpi.id, kpi.targetDays);
+
+                const isFirenzeNord = project.stationName === 'Centro Commerciale Firenze Nord';
+
+                return (
+                  <Col
+                    xs={24}
+                    sm={isFirenzeNord ? 12 : 8}
+                    md={isFirenzeNord ? 6 : 8}
+                    lg={isFirenzeNord ? 6 : 8}
+                    xl={isFirenzeNord ? 6 : 8}
+                    key={kpi.id}
+                  >
+                    <Card
+                      style={{
+                        height: '100%',
+                        border: '1px solid #d9d9d9',
+                        borderRadius: '8px'
+                      }}
+                      bodyStyle={{ padding: '10px 12px' }}
+                    >
+                      <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
+                        <Text style={{ fontSize: '13px', color: '#8c8c8c', fontWeight: 500 }}>
+                          {kpi.name}
+                        </Text>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          {!isNotStarted ? (
+                            <Tag
+                              color={isDelayed ? 'red' : isCompleted ? 'blue' : 'green'}
+                              style={{ fontSize: '11px', padding: '2px 8px', margin: 0 }}
+                            >
+                              {isDelayed ? 'Delayed' : isCompleted ? 'Completed' : 'In Progress'}
+                            </Tag>
+                          ) : (
+                            <Tag
+                              color="default"
+                              style={{ 
+                                fontSize: '11px', 
+                                padding: '2px 8px', 
+                                margin: 0, 
                                 backgroundColor: '#f0f0f0', 
-                                borderRadius: '2px',
-                                overflow: 'hidden'
+                                color: '#8c8c8c',
+                                border: '1px solid #d9d9d9'
+                              }}
+                            >
+                              Not Yet Started
+                            </Tag>
+                          )}
+                          
+                          {isNotStarted && (
+                            <Tooltip 
+                              overlayClassName="kpi-warning-tooltip"
+                              overlayInnerStyle={{ 
+                                backgroundColor: '#ffffff', 
+                                color: '#262626',
+                                borderRadius: '8px',
+                                border: '1px solid #d9d9d9',
+                                padding: '8px'
+                              }}
+                              color="#ffffff"
+                              title={
+                                <div style={{ padding: '0px' }}>
+                                  {!isStartMilestoneFound ? (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                      <div style={{ color: '#d48806', fontWeight: 600, fontSize: '11px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                        <FontAwesomeIcon icon={faTriangleExclamation} />
+                                        <span>Start date not available for calculation</span>
+                                      </div>
+                                      <div style={{ fontSize: '10px', color: '#595959', lineHeight: '1.4' }}>
+                                        Warning: Date value for the KPI start milestone is not available yet to begin KPI progress calculation
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div style={{ fontSize: '11px', color: '#595959' }}>
+                                      KPI data is ready for tracking
+                                    </div>
+                                  )}
+                                </div>
+                              }
+                            >
+                              <FontAwesomeIcon 
+                                icon={!isStartMilestoneFound ? faTriangleExclamation : faCircleInfo} 
+                                style={{ 
+                                  fontSize: '14px', 
+                                  color: !isStartMilestoneFound ? '#FAAD14' : '#bfbfbf', 
+                                  cursor: 'help'
+                                }} 
+                              />
+                            </Tooltip>
+                          )}
+                        </div>
+                      </div>
+                      
+                      <div style={{ marginBottom: '4px', width: '100%' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', position: 'relative' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '90px', zIndex: 2 }}>
+                            <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
+                              Actual
+                            </Text>
+                            <div style={{ display: 'flex', alignItems: 'baseline', gap: '2px' }}>
+                              <Text style={{ 
+                                fontSize: '14px', 
+                                fontWeight: 700, 
+                                color: isNotStarted ? '#bfbfbf' : (isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff') 
                               }}>
-                                {/* Target bar (baseline, reduced width when delayed, taller) */}
-                                <div style={{
-                                  position: 'absolute',
-                                  top: 0,
-                                  left: 0,
-                                  width: isDelayed ? `${(kpi.targetDays / actualDays) * 100}%` : '100%',
-                                  height: '100%',
-                                  backgroundColor: '#d9d9d9',
-                                  borderRadius: '2px',
-                                  transition: 'width 0.3s ease'
-                                }} />
-                                {/* Actual bar (colored, inside target bar, extends beyond when delayed) */}
+                                {actualDays !== null ? actualDays : 0}
+                              </Text>
+                              <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
+                                days
+                              </Text>
+                            </div>
+                          </div>
+                          <div style={{
+                            position: 'relative',
+                            flex: 1,
+                            height: '24px',
+                            backgroundColor: '#f0f0f0',
+                            borderRadius: '2px',
+                            overflow: 'hidden'
+                          }}>
+                            {/* Target bar (baseline, reduced width when delayed, taller) */}
+                            <div style={{
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              width: isDelayed && actualDays !== null ? `${(kpi.targetDays / actualDays) * 100}%` : '100%',
+                              height: '100%',
+                              backgroundColor: '#d9d9d9',
+                              borderRadius: '2px',
+                              transition: 'width 0.3s ease'
+                            }} />
+                            {/* Actual bar (colored, inside target bar, extends beyond when delayed) */}
+                            {!isNotStarted && actualDays !== null && (
+                              <>
                                 <div style={{
                                   position: 'absolute',
                                   top: '8px',
@@ -2296,56 +3659,66 @@ const ProjectDetail: React.FC = () => {
                                     zIndex: 1
                                   }} />
                                 )}
-                              </div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', justifyContent: 'flex-end', zIndex: 2 }}>
-                                <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
-                                  Target
-                                </Text>
-                                <Text style={{ fontSize: '10px', color: '#262626', fontWeight: 500 }}>
-                                  {kpi.targetDays} days
-                                </Text>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                          <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-                            {actualDays !== null ? (
-                              <>
-                                <Text style={{ fontSize: '24px', fontWeight: 600, color: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff' }}>
-                                  {actualDays}
-                                </Text>
-                                <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>days</Text>
                               </>
-                            ) : (
-                              <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>Not started</Text>
                             )}
                           </div>
-                          {!isNotStarted && (
-                            <Tag 
-                              color={isDelayed ? 'red' : isCompleted ? 'blue' : 'green'} 
-                              style={{ fontSize: '11px', padding: '2px 8px' }}
-                            >
-                              {isDelayed ? 'Delayed' : isCompleted ? 'Completed' : 'In Progress'}
-                            </Tag>
-                          )}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', justifyContent: 'flex-end', zIndex: 2 }}>
+                            <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
+                              Target
+                            </Text>
+                            <Text style={{ fontSize: '10px', color: '#262626', fontWeight: 500 }}>
+                              {kpi.targetDays} days
+                            </Text>
+                          </div>
                         </div>
-                      </Card>
-                    </Col>
-                  );
-                });
-              })()}
+                      </div>
+                      {linkedMilestones.length > 0 && (
+                        <div style={{ display: 'flex', flexDirection: 'row', gap: '8px', padding: '6px', background: '#f8f9fa', borderRadius: '6px', border: '1px solid #e9ecef', marginTop: '12px', width: '100%' }}>
+                          {linkedMilestones.map((milestone, idx) => (
+                            <React.Fragment key={idx}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, minWidth: 0 }}>
+                                <div style={{ fontSize: '11px', fontWeight: 600, color: '#172b4d', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={`${milestone.phase} Milestone: ${milestone.milestoneName}`}>
+                                  {milestone.phase} Milestone: {milestone.milestoneName}
+                                </div>
+                                <div style={{ fontSize: '10px', color: '#1890ff', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  Checklist: {milestone.checklistName}
+                                </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '9px', marginTop: '4px' }}>
+                                  <div style={{ display: 'flex', flexDirection: 'row', gap: '12px', whiteSpace: 'nowrap' }}>
+                                    <span style={{ color: '#8c8c8c' }}>Planned Start: <span style={{ color: '#172b4d', fontWeight: 500 }}>{milestone.plannedStart ? dayjs(milestone.plannedStart).format('D MMM YY') : '-'}</span></span>
+                                    <span style={{ color: '#8c8c8c' }}>Actual Start: <span style={{ color: '#1890ff', fontWeight: 500 }}>{milestone.actualStart ? dayjs(milestone.actualStart).format('D MMM YY') : '-'}</span></span>
+                                  </div>
+                                  <div style={{ display: 'flex', flexDirection: 'row', gap: '12px', whiteSpace: 'nowrap' }}>
+                                    <span style={{ color: '#8c8c8c' }}>Planned End: <span style={{ color: '#172b4d', fontWeight: 500 }}>{milestone.plannedEnd ? dayjs(milestone.plannedEnd).format('D MMM YY') : '-'}</span></span>
+                                    <span style={{ color: '#8c8c8c' }}>Actual End: <span style={{ color: '#1890ff', fontWeight: 500 }}>{milestone.actualEnd ? dayjs(milestone.actualEnd).format('D MMM YY') : '-'}</span></span>
+                                  </div>
+                                </div>
+                              </div>
+                              {idx < linkedMilestones.length - 1 && (
+                                <div style={{ width: '1px', background: '#d9d9d9', alignSelf: 'stretch' }} />
+                              )}
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      )}
+                    </Card>
+                  </Col>
+                );
+              });
+            })()}
           </Row>
         </Col>
       </Row>
+
+
 
       {/* Tabs with Search */}
       <div style={{
         marginTop: '0px',
         marginBottom: activeTab === 'kanban' ? '0px' : '0px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center'
+        display: 'block',
+        width: '100%',
+        minWidth: 0
       }}>
         <Tabs
           activeKey={activeTab}
@@ -2359,6 +3732,24 @@ const ProjectDetail: React.FC = () => {
             marginBottom: '4px',
             padding: '0 0 0 0'
           }}
+          tabBarExtraContent={activeTab === 'gantt' ? (
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <Button
+                type="text"
+                size="small"
+                onClick={() => setGanttExpandAll(!ganttExpandAll)}
+                style={{
+                  color: '#E23151',
+                  textDecoration: 'underline',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  padding: '0 4px'
+                }}
+              >
+                {ganttExpandAll ? 'Collapse All' : 'Expand All'}
+              </Button>
+            </div>
+          ) : null}
         >
           <TabPane tab="Kanban" key="kanban">
             <KanbanView
@@ -2370,16 +3761,37 @@ const ProjectDetail: React.FC = () => {
               getPriorityColor={getPriorityColor}
               onTaskUpdate={handleTaskUpdate}
               onTaskMove={handleTaskMove}
-              expandAll={expandAll}
               project={project}
+              onProjectUpdate={(updates) => setProject(prev => ({ ...prev, ...updates }))}
+              openFCModalForMilestone={openFCModalForMilestone}
+              onTaskAdd={(stage, task) => {
+                const now = new Date().toISOString();
+                const newTask: Task = {
+                  id: `task-${Date.now()}`,
+                  title: task.title || '',
+                  description: task.description || '',
+                  assignee: task.assignee || '',
+                  stage: stage,
+                  priority: task.priority || 'medium',
+                  completed: false,
+                  dueDate: task.dueDate || now,
+                  createdAt: now,
+                  updatedAt: now
+                };
+                setTasks(prev => [...prev, newTask]);
+              }}
+              searchKeyword={filters.keyword}
             />
           </TabPane>
           <TabPane tab="Timeline" key="gantt">
             <GanttView
               tasks={filteredTasks}
               project={project}
+              onProjectUpdate={(updates: Partial<ProjectDetailData>) => setProject(prev => prev ? { ...prev, ...updates } : prev)}
               stageLabels={stageLabels}
               getStageColor={getStageColor}
+              onTaskUpdate={handleTaskUpdate}
+              isAllExpanded={ganttExpandAll}
             />
           </TabPane>
           <TabPane tab="Finance" key="finance">
@@ -2407,7 +3819,7 @@ const ProjectDetail: React.FC = () => {
       </div>
 
       {/* Filter Tags Display */}
-      {(filters.keyword || filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
+      {(filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
         <div style={{
           display: 'flex',
           alignItems: 'center',
@@ -2419,27 +3831,6 @@ const ProjectDetail: React.FC = () => {
           borderRadius: '6px',
           border: '1px solid #e8e8e8'
         }}>
-          {filters.keyword && (
-            <Tag
-              closable
-              onClose={() => setFilters(prev => ({ ...prev, keyword: '' }))}
-              style={{
-                background: 'rgba(0, 0, 0, 0.10)',
-                color: '#000000',
-                border: 'none',
-                margin: 0,
-                fontSize: '12px',
-                padding: '1px 12px',
-                borderRadius: '50px',
-                fontWeight: 400,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              <span style={{ fontWeight: 600 }}>Search:</span> {filters.keyword}
-            </Tag>
-          )}
           {filters.stage.map((stage, index) => (
             <Tag
               key={`stage-${stage}`}
@@ -2551,7 +3942,7 @@ const ProjectDetail: React.FC = () => {
         open={isInfoModalVisible}
         onCancel={() => setIsInfoModalVisible(false)}
         footer={null}
-        width={1400}
+        width={1200}
         zIndex={1000}
         maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
         destroyOnClose={false}
@@ -2602,7 +3993,7 @@ const ProjectDetail: React.FC = () => {
             </div>
           </div>
 
-          {/* Split Content */}
+          {/* Content */}
           <div style={{
             display: 'flex',
             flex: 1,
@@ -2610,16 +4001,15 @@ const ProjectDetail: React.FC = () => {
             maxWidth: '100%',
             minHeight: 0
           }}>
-            {/* Left Side - Project Details */}
+            {/* Project Details */}
             <div style={{
-              flex: '1.0',
+              flex: 1,
               padding: '8px 0',
-              borderRight: '1px solid #f0f0f0',
               overflowY: 'auto',
               overflowX: 'hidden',
               minHeight: 0
             }}>
-              {/* Station Details Section */}
+              {/* Project Details Section */}
               <div style={{ marginBottom: '12px' }}>
                 <div style={{
                   display: 'flex',
@@ -2633,7 +4023,7 @@ const ProjectDetail: React.FC = () => {
                   border: '1px solid #e9ecef'
                 }}>
                   <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
-                    Station Details
+                    Project Details
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Status</span>
@@ -2697,16 +4087,7 @@ const ProjectDetail: React.FC = () => {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charge Station Name</span>
-                      {editingSections.stationDetails ? (
-                        <Input
-                          value={editableData.stationName}
-                          onChange={(e) => handleFieldChange('stationName', e.target.value)}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
-                          size="small"
-                        />
-                      ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.stationName}</span>
-                      )}
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.stationName}</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Scheduled Date</span>
@@ -2735,6 +4116,40 @@ const ProjectDetail: React.FC = () => {
                       ) : (
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
                           {editableData.signatureDate || '-'}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>FOC Date</span>
+                      {editingSections.stationDetails ? (
+                        <DatePicker
+                          value={editableData.focDate ? dayjs(editableData.focDate) : null}
+                          onChange={(date, dateString) => handleFieldChange('focDate', dateString as string)}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                          size="small"
+                          format="YYYY-MM-DD"
+                          placeholder="Select FOC date"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                          {editableData.focDate || '-'}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>COD Date</span>
+                      {editingSections.stationDetails ? (
+                        <DatePicker
+                          value={editableData.codDate ? dayjs(editableData.codDate) : null}
+                          onChange={(date, dateString) => handleFieldChange('codDate', dateString as string)}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                          size="small"
+                          format="YYYY-MM-DD"
+                          placeholder="Select COD date"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                          {editableData.codDate || '-'}
                         </span>
                       )}
                     </div>
@@ -2861,7 +4276,8 @@ const ProjectDetail: React.FC = () => {
                 </div>
               </div>
 
-              {/* DSO Details Section */}
+
+              {/* DSO Section (Replacing Partner Details) */}
               <div style={{ marginBottom: '12px' }}>
                 <div style={{
                   display: 'flex',
@@ -2870,24 +4286,20 @@ const ProjectDetail: React.FC = () => {
                   padding: '6px 12px',
                   background: '#f8f9fa',
                   borderRadius: '6px',
-                  marginBottom: '8px',
+                  marginBottom: '16px',
                   marginRight: '12px',
                   border: '1px solid #e9ecef'
                 }}>
                   <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                    DSO Details
+                    DSO
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>Progress</span>
-                    <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: 500 }}>
-                      180/200 days
-                    </span>
-                    {!editingSections.dsoDetails ? (
+                    {!editingSections.partnerDetails ? (
                       <Button
                         type="text"
                         size="small"
                         icon={<FontAwesomeIcon icon={faEdit} />}
-                        onClick={() => handleSectionEdit('dsoDetails')}
+                        onClick={() => handleSectionEdit('partnerDetails')}
                         style={{
                           width: '24px',
                           height: '24px',
@@ -2904,7 +4316,7 @@ const ProjectDetail: React.FC = () => {
                           type="text"
                           size="small"
                           icon={<FontAwesomeIcon icon={faCheck} />}
-                          onClick={() => handleSectionSave('dsoDetails')}
+                          onClick={() => handleSectionSave('partnerDetails')}
                           style={{
                             width: '24px',
                             height: '24px',
@@ -2919,7 +4331,7 @@ const ProjectDetail: React.FC = () => {
                           type="text"
                           size="small"
                           icon={<FontAwesomeIcon icon={faXmark} />}
-                          onClick={() => handleSectionCancel('dsoDetails')}
+                          onClick={() => handleSectionCancel('partnerDetails')}
                           style={{
                             width: '24px',
                             height: '24px',
@@ -2936,196 +4348,612 @@ const ProjectDetail: React.FC = () => {
                 </div>
 
                 <div style={{ padding: '0 12px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '12px', marginBottom: '20px' }}>
+
+                    {/* DSO Name & Application Number */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Application Number</span>
-                      {editingSections.dsoDetails ? (
-                        <Input
-                          value={editableData.dsoApplicationNumber}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, dsoApplicationNumber: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                          size="small"
-                        />
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>DSO Name</span>
+                      {editingSections.partnerDetails ? (
+                        <Select value={editableData.dsoName} onChange={val => handleFieldChange('dsoName', val)} size="small" style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                          <Option value="Wiener Netze">Wiener Netze</Option>
+                          <Option value="Enel Distribuzione">Enel Distribuzione</Option>
+                          <Option value="EVN">EVN</Option>
+                        </Select>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoApplicationNumber}</span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoName || '-'}</span>
                       )}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Name</span>
-                      {editingSections.dsoDetails ? (
-                        <Input
-                          value={editableData.dsoName}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, dsoName: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                          size="small"
-                        />
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Application Number</span>
+                      {editingSections.partnerDetails ? (
+                        <Input value={editableData.dsoApplicationNumber} onChange={e => handleFieldChange('dsoApplicationNumber', e.target.value)} size="small" style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }} />
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoName}</span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoApplicationNumber || '-'}</span>
                       )}
                     </div>
+
+                    {/* DSO Contact Person Fields */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Country</span>
-                      {editingSections.dsoDetails ? (
-                        <Input
-                          value={editableData.country}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, country: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Contact Person</span>
+                      {editingSections.partnerDetails ? (
+                        <Select
+                          value={editableData.dsoContactName}
+                          onChange={val => handleFieldChange('dsoContactName', val)}
                           size="small"
-                        />
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {dsoContacts.map(contact => (
+                            <Option key={contact.id} value={contact.name}>{contact.name}</Option>
+                          ))}
+                        </Select>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.country}</span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoContactName || '-'}</span>
                       )}
                     </div>
+
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Process Start Date</span>
-                      {editingSections.dsoDetails ? (
-                        <Input
-                          value={editableData.processStartDate}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, processStartDate: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Phone Number</span>
+                      {editingSections.partnerDetails ? (
+                        <Select
+                          value={editableData.dsoContactPhone}
+                          onChange={val => handleFieldChange('dsoContactPhone', val)}
                           size="small"
-                        />
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {dsoContacts.map(contact => (
+                            <Option key={`phone-${contact.id}`} value={contact.phone}>{contact.phone}</Option>
+                          ))}
+                        </Select>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.processStartDate}</span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoContactPhone || '-'}</span>
                       )}
                     </div>
+
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Person</span>
-                      {editingSections.dsoDetails ? (
-                        <Input
-                          value={editableData.contactPerson}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, contactPerson: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Email Address</span>
+                      {editingSections.partnerDetails ? (
+                        <Select
+                          value={editableData.dsoContactEmail}
+                          onChange={val => handleFieldChange('dsoContactEmail', val)}
                           size="small"
-                        />
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {dsoContacts.map(contact => (
+                            <Option key={`email-${contact.id}`} value={contact.email}>{contact.email}</Option>
+                          ))}
+                        </Select>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactPerson}</span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoContactEmail || '-'}</span>
                       )}
                     </div>
+
+                    {/* New Grid Fields */}
+                    {/* DATA RICHIESTA DI ALLACCIO */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Number</span>
-                      {editingSections.dsoDetails ? (
-                        <Input
-                          value={editableData.contactNumber}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, contactNumber: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                          size="small"
-                        />
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>DATA RICHIESTA DI ALLACCIO</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoDataRichiestaDiAllaccio ? dayjs(editableData.dsoDataRichiestaDiAllaccio) : null} onChange={(_, dateStr) => handleFieldChange('dsoDataRichiestaDiAllaccio', dateStr)} size="small" style={{ width: '100%' }} />
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactNumber}</span>
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoDataRichiestaDiAllaccio || '-'}</span>
                       )}
                     </div>
-                    {/* Connection Ownership */}
+
+                    {/* _RICHIESTA ALLACCIO */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
-                        Connection Ownership
-                      </span>
-                      {editingSections.dsoDetails ? (
-                        <>
-                          <Select
-                            value={editableData.connectionOwnership || undefined}
-                            onChange={(value) => handleFieldChange('connectionOwnership', value)}
-                            size="small"
-                            placeholder="Select ownership"
-                          >
-                            <Option value="Company">Company</Option>
-                            <Option value="Shared">Shared</Option>
-                          </Select>
-                          {dsoValidationErrors.connectionOwnership && (
-                            <span style={{ color: '#ff4d4f', fontSize: '11px', marginTop: '2px' }}>
-                              {dsoValidationErrors.connectionOwnership}
-                            </span>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_RICHIESTA ALLACCIO</span>
+                      <Upload fileList={editableData.dsoRichiestaAllaccio} onChange={({ fileList }) => handleFieldChange('dsoRichiestaAllaccio', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
+                      </Upload>
+                    </div>
+
+                    {/* _SPECIFICA TECNICA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_SPECIFICA TECNICA</span>
+                      <Upload fileList={editableData.dsoSpecificaTecnica} onChange={({ fileList }) => handleFieldChange('dsoSpecificaTecnica', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
+                      </Upload>
+                    </div>
+
+                    {/* _PREVENTIVO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_PREVENTIVO</span>
+                      <Upload fileList={editableData.dsoPreventivo} onChange={({ fileList }) => handleFieldChange('dsoPreventivo', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
+                      </Upload>
+                    </div>
+
+                    {/* _ISTANZA URBANISTICA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_ISTANZA URBANISTICA</span>
+                      <Upload fileList={editableData.dsoIstanzaUrbanistica} onChange={({ fileList }) => handleFieldChange('dsoIstanzaUrbanistica', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
+                      </Upload>
+                    </div>
+
+                    {/* _QUIETANZA PAGAMENTO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_QUIETANZA PAGAMENTO</span>
+                      <Upload fileList={editableData.dsoQuietanzaPagamento} onChange={({ fileList }) => handleFieldChange('dsoQuietanzaPagamento', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
+                      </Upload>
+                    </div>
+
+                    {/* CDR */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>CDR</span>
+                      {editingSections.partnerDetails ? (
+                        <Input value={editableData.dsoCdr} onChange={e => handleFieldChange('dsoCdr', e.target.value)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoCdr || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* SCADENZA PREVENTIVO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>SCADENZA PREVENTIVO</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoScadenzaPreventivo ? dayjs(editableData.dsoScadenzaPreventivo) : null} onChange={(_, dateStr) => handleFieldChange('dsoScadenzaPreventivo', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoScadenzaPreventivo || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* RICHIESTA CONNESSIONE */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>RICHIESTA CONNESSIONE</span>
+                      <Upload fileList={editableData.dsoRichiestaConnessione} onChange={({ fileList }) => handleFieldChange('dsoRichiestaConnessione', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
+                      </Upload>
+                    </div>
+
+                    {/* RICHIESTA CONNESSIONE DATA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>RICHIESTA CONNESSIONE DATA</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoRichiestaConnessioneData ? dayjs(editableData.dsoRichiestaConnessioneData) : null} onChange={(_, dateStr) => handleFieldChange('dsoRichiestaConnessioneData', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoRichiestaConnessioneData || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* PREVENTIVO RICEVUTO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>PREVENTIVO RICEVUTO</span>
+                      <Upload fileList={editableData.dsoPreventivoRicevuto} onChange={({ fileList }) => handleFieldChange('dsoPreventivoRicevuto', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
+                      </Upload>
+                    </div>
+
+                    {/* PREVENTIVO RICEVUTO DATA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>PREVENTIVO RICEVUTO DATA</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoPreventivoRicevutoData ? dayjs(editableData.dsoPreventivoRicevutoData) : null} onChange={(_, dateStr) => handleFieldChange('dsoPreventivoRicevutoData', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoPreventivoRicevutoData || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* PREVENTIVO ACCETTATO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>PREVENTIVO ACCETTATO</span>
+                      <Upload fileList={editableData.dsoPreventivoAccettato} onChange={({ fileList }) => handleFieldChange('dsoPreventivoAccettato', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
+                      </Upload>
+                    </div>
+
+                    {/* PREVENTIVO ACCETTATO + DATA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>PREVENTIVO ACCETTATO + DATA</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoPreventivoAccettatoData ? dayjs(editableData.dsoPreventivoAccettatoData) : null} onChange={(_, dateStr) => handleFieldChange('dsoPreventivoAccettatoData', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoPreventivoAccettatoData || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* POD POSATO DATA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>POD POSATO DATA</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoPodPosatoData ? dayjs(editableData.dsoPodPosatoData) : null} onChange={(_, dateStr) => handleFieldChange('dsoPodPosatoData', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoPodPosatoData || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* POD ATTIVO DATA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>POD ATTIVO DATA</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoPodAttivoData ? dayjs(editableData.dsoPodAttivoData) : null} onChange={(_, dateStr) => handleFieldChange('dsoPodAttivoData', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoPodAttivoData || '-'}</span>
+                      )}
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              {/* Attachments Section */}
+              <div style={{ marginBottom: '12px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '12px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                    Attachments
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Files</span>
+                    <span style={{ fontSize: '11px', color: '#faad14', fontWeight: 500 }}>
+                      {projectAttachments.length} total
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <AttachmentGallery
+                    attachments={convertedProjectAttachments}
+                    title=""
+                    emptyMessage="No attachments available"
+                    simpleMode={true}
+                    showDetails={false}
+                    wrap={true}
+                    appendItem={
+                      <Upload
+                        multiple
+                        showUploadList={false}
+                        beforeUpload={(file) => handleProjectAttachmentUpload(file as File)}
+                      >
+                        <Button
+                          type="dashed"
+                          icon={<FontAwesomeIcon icon={faPlus} />}
+                          style={{
+                            width: '5rem',
+                            height: '5rem',
+                            borderRadius: '6px',
+                            borderStyle: 'dashed',
+                            borderColor: '#d9d9d9',
+                            color: '#666',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexDirection: 'column',
+                            gap: '4px',
+                            background: '#fff'
+                          }}
+                        >
+                          <span style={{ fontSize: '11px', lineHeight: 1.1 }}>Add</span>
+                        </Button>
+                      </Upload>
+                    }
+                    onDelete={handleProjectAttachmentDelete}
+                  />
+                </div>
+              </div>
+
+              {/* Chargers Section */}
+              <div style={{ marginBottom: '12px' }}>
+
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '16px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                    Chargers
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {!editingSections.chargersDetails ? (
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faEdit} />}
+                        onClick={() => handleSectionEdit('chargersDetails')}
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          padding: '0',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#6b778c'
+                        }}
+                      />
+                    ) : (
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faCheck} />}
+                          onClick={() => handleSectionSave('chargersDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#52c41a'
+                          }}
+                        />
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faXmark} />}
+                          onClick={() => handleSectionCancel('chargersDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#ff4d4f'
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '20px' }}>
+
+                    {/* Spares Field */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Spares</span>
+                      {editingSections.chargersDetails ? (
+                        <Select
+                          mode="multiple"
+                          placeholder="Select spares"
+                          value={editableData.spares}
+                          onChange={val => handleFieldChange('spares', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          maxTagCount="responsive"
+                        >
+                          {SPARE_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                          {editableData.spares && editableData.spares.length > 0 ? (
+                            (editableData.spares as string[]).map((spare, idx) => (
+                              <Tag key={idx} style={{ margin: 0, fontSize: '12px' }}>{spare}</Tag>
+                            ))
+                          ) : (
+                            <span style={{ fontSize: '13px', color: '#8c8c8c', fontFamily: 'IBM Plex Sans, sans-serif', fontStyle: 'italic' }}>No spares selected</span>
                           )}
-                        </>
-                      ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                          {editableData.connectionOwnership}
-                        </span>
+                        </div>
                       )}
                     </div>
-                    {/* Voltage Type */}
+
+                    {/* OPT INST Field */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
-                        Voltage Type
-                      </span>
-                      {editingSections.dsoDetails ? (
-                        <>
-                          <Select
-                            value={editableData.voltageType || undefined}
-                            onChange={(value) => handleFieldChange('voltageType', value)}
-                            size="small"
-                            placeholder="Select voltage type"
-                          >
-                            <Option value="Low Voltage">Low Voltage</Option>
-                            <Option value="Medium Voltage">Medium Voltage</Option>
-                            <Option value="High Voltage">High Voltage</Option>
-                          </Select>
-                          {dsoValidationErrors.voltageType && (
-                            <span style={{ color: '#ff4d4f', fontSize: '11px', marginTop: '2px' }}>
-                              {dsoValidationErrors.voltageType}
-                            </span>
-                          )}
-                        </>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>OPT INST</span>
+                      {editingSections.chargersDetails ? (
+                        <Select
+                          placeholder="Select OPT INST"
+                          value={editableData.optInst}
+                          onChange={val => handleFieldChange('optInst', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {OPT_INST_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                          {editableData.voltageType}
-                        </span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.optInst || '-'}</span>
                       )}
                     </div>
-                    {/* Required Power */}
+
+                    {/* POS Field */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
-                        Required Power (kW)
-                      </span>
-                      {editingSections.dsoDetails ? (
-                        <>
-                          <Input
-                            type="number"
-                            min={0}
-                            value={editableData.requiredPower}
-                            onChange={(e) => handleFieldChange('requiredPower', e.target.value)}
-                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                            size="small"
-                            suffix="kW"
-                          />
-                          {dsoValidationErrors.requiredPower && (
-                            <span style={{ color: '#ff4d4f', fontSize: '11px', marginTop: '2px' }}>
-                              {dsoValidationErrors.requiredPower}
-                            </span>
-                          )}
-                        </>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>POS</span>
+                      {editingSections.chargersDetails ? (
+                        <Select
+                          placeholder="Select POS"
+                          value={editableData.pos}
+                          onChange={val => handleFieldChange('pos', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {POS_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                          {editableData.requiredPower} kW
-                        </span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.pos || '-'}</span>
                       )}
                     </div>
-                    {/* Location Power */}
+
+                  </div>
+                </div>
+              </div>
+
+              {/* Partners Section */}
+              <div style={{ marginBottom: '12px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '16px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                    Partners
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {!editingSections.partnersSectionDetails ? (
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faEdit} />}
+                        onClick={() => handleSectionEdit('partnersSectionDetails')}
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          padding: '0',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#6b778c'
+                        }}
+                      />
+                    ) : (
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faCheck} />}
+                          onClick={() => handleSectionSave('partnersSectionDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#52c41a'
+                          }}
+                        />
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faXmark} />}
+                          onClick={() => handleSectionCancel('partnersSectionDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#ff4d4f'
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '20px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
-                        Location Power (kW)
-                      </span>
-                      {editingSections.dsoDetails ? (
-                        <>
-                          <Input
-                            type="number"
-                            min={0}
-                            value={editableData.locationPower}
-                            onChange={(e) => handleFieldChange('locationPower', e.target.value)}
-                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                            size="small"
-                            suffix="kW"
-                          />
-                          {dsoValidationErrors.locationPower && (
-                            <span style={{ color: '#ff4d4f', fontSize: '11px', marginTop: '2px' }}>
-                              {dsoValidationErrors.locationPower}
-                            </span>
-                          )}
-                        </>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>OWNER ENG</span>
+                      {editingSections.partnersSectionDetails ? (
+                        <Select
+                          showSearch
+                          placeholder="Select Owner Eng"
+                          value={editableData.ownerEng}
+                          onChange={val => handleFieldChange('ownerEng', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {PARTNER_LIST_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                          {editableData.locationPower} kW
-                        </span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.ownerEng || '-'}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>OWNER INST</span>
+                      {editingSections.partnersSectionDetails ? (
+                        <Select
+                          showSearch
+                          placeholder="Select Owner Inst"
+                          value={editableData.ownerInst}
+                          onChange={val => handleFieldChange('ownerInst', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {PARTNER_LIST_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.ownerInst || '-'}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>OWNER HSE</span>
+                      {editingSections.partnersSectionDetails ? (
+                        <Select
+                          showSearch
+                          placeholder="Select Owner HSE"
+                          value={editableData.ownerHse}
+                          onChange={val => handleFieldChange('ownerHse', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {PARTNER_LIST_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.ownerHse || '-'}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>OWNER FRAZIONAMENTO (SE DOVUTO)</span>
+                      {editingSections.partnersSectionDetails ? (
+                        <Select
+                          showSearch
+                          placeholder="Select Owner Frazionamento"
+                          value={editableData.ownerFrazionamento}
+                          onChange={val => handleFieldChange('ownerFrazionamento', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {PARTNER_LIST_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.ownerFrazionamento || '-'}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>OWNER NON AGGRAVIO (SE DOVUTO)</span>
+                      {editingSections.partnersSectionDetails ? (
+                        <Select
+                          showSearch
+                          placeholder="Select Owner Non Aggravio"
+                          value={editableData.ownerNonAggravio}
+                          onChange={val => handleFieldChange('ownerNonAggravio', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {PARTNER_LIST_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.ownerNonAggravio || '-'}</span>
                       )}
                     </div>
                   </div>
@@ -3227,11 +5055,11 @@ const ProjectDetail: React.FC = () => {
                           onChange={(date) => setEditableData(prev => ({ ...prev, signatureDate: date ? date.format('YYYY-MM-DD') : '' }))}
                           style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
                           size="small"
-                          format="DD MMM YYYY"
+                          format="D MMM YYYY"
                         />
                       ) : (
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                          {editableData.signatureDate ? dayjs(editableData.signatureDate).format('DD MMM YYYY') : '-'}
+                          {editableData.signatureDate ? dayjs(editableData.signatureDate).format('D MMM YYYY') : '-'}
                         </span>
                       )}
                     </div>
@@ -3553,7 +5381,7 @@ const ProjectDetail: React.FC = () => {
                           onChange={(date) => setEditableData(prev => ({ ...prev, dataKo: date ? date.format('YYYY-MM-DD') : '' }))}
                           style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
                           size="small"
-                          format="DD MMM YYYY"
+                          format="D MMM YYYY"
                         />
                       ) : (
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dataKo || '-'}</span>
@@ -3575,70 +5403,45 @@ const ProjectDetail: React.FC = () => {
                     </div>
                   </div>
 
-                    </div>
+                </div>
               </div>
-            </div>
 
-            {/* Right Side - Attachments */}
-            <div style={{
-              flex: '0.6',
-              padding: '8px 0',
-              minWidth: 0,
-              overflow: 'hidden',
-              display: 'flex',
-              flexDirection: 'column'
-            }}>
-              <div style={{ 
-                padding: '0 12px',
-                display: 'flex',
-                flexDirection: 'column',
-                height: '100%',
-                overflow: 'hidden'
-              }}>
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '6px 12px',
-                  background: '#f8f9fa',
-                  borderRadius: '6px',
-                  marginBottom: '12px',
-                  border: '1px solid #e9ecef',
-                  flexShrink: 0
-                }}>
-                  <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
-                    Attachments
-                  </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Files</span>
-                    <span style={{ fontSize: '11px', color: '#faad14', fontWeight: 500 }}>
-                      {projectAttachments.length} total
+              {customProjectDetailSections.map(section => (
+                <div key={section.sectionName} style={{ marginBottom: '12px', marginTop: '12px' }}>
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '6px 12px',
+                    background: '#f8f9fa',
+                    borderRadius: '6px',
+                    marginBottom: '8px',
+                    marginRight: '12px',
+                    border: '1px solid #e9ecef'
+                  }}>
+                    <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                      {section.sectionName}
                     </span>
+                    <Tag color="geekblue" style={{ marginRight: 0, fontSize: '11px' }}>Custom Section</Tag>
                   </div>
-                </div>
 
-                <div style={{
-                  flex: 1,
-                  overflow: 'hidden',
-                  minHeight: 0,
-                  maxWidth: '100%',
-                  width: '100%'
-                }}>
-                  <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
-                    <AttachmentGallery
-                      attachments={convertedProjectAttachments}
-                      title=""
-                      emptyMessage="No attachments available"
-                      simpleMode={true}
-                      showDetails={false}
-                      wrap={true}
-                      onDelete={(url) => {
-                        message.success('Attachment deleted successfully');
-                      }}
-                    />
+                  <div style={{ padding: '0 12px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                      {section.fields.map(field => (
+                        <div key={field.id} style={{ display: 'flex', flexDirection: 'column' }}>
+                          <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
+                            {field.title}
+                            {field.mandatory ? <span style={{ color: '#ff4d4f' }}> *</span> : null}
+                          </span>
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                            {getCustomFieldDisplayValue(field)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
+              ))}
             </div>
           </div>
 
@@ -3722,8 +5525,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-12-31',
                 actual: '2024-12-28',
                 milestones: [
-                  { name: 'Start Milestone: Project Kickoff', assignee: 'Sarah Johnson' },
-                  { name: 'End Milestone: Final Review', assignee: 'Mike Chen' }
+                  { name: 'Start Milestone: Project Kickoff', assignee: 'Sarah Johnson', checklistName: 'Project Initiation' },
+                  { name: 'End Milestone: Final Review', assignee: 'Mike Chen', checklistName: 'Project Closeout' }
                 ]
               },
               {
@@ -3733,8 +5536,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-11-15',
                 actual: '2024-11-20',
                 milestones: [
-                  { name: 'Start Milestone: Budget Planning', assignee: 'Emily Davis' },
-                  { name: 'End Milestone: Approval Process', assignee: 'David Kim' }
+                  { name: 'Start Milestone: Budget Planning', assignee: 'Emily Davis', checklistName: 'Financial Planning' },
+                  { name: 'End Milestone: Approval Process', assignee: 'David Kim', checklistName: 'Management Review' }
                 ]
               },
               {
@@ -3744,8 +5547,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-12-15',
                 actual: '2024-12-12',
                 milestones: [
-                  { name: 'Start Milestone: Timeline Setup', assignee: 'Alex Rodriguez' },
-                  { name: 'End Milestone: Timeline Review', assignee: 'Lisa Chen' }
+                  { name: 'Start Milestone: Timeline Setup', assignee: 'Alex Rodriguez', checklistName: 'Project Schedule' },
+                  { name: 'End Milestone: Timeline Review', assignee: 'Lisa Chen', checklistName: 'Project Schedule' }
                 ]
               },
               {
@@ -3755,8 +5558,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-12-20',
                 actual: '2024-12-18',
                 milestones: [
-                  { name: 'Start Milestone: Quality Check', assignee: 'John Smith' },
-                  { name: 'End Milestone: Final Inspection', assignee: 'Sarah Johnson' }
+                  { name: 'Start Milestone: Quality Check', assignee: 'John Smith', checklistName: 'QA Checklist' },
+                  { name: 'End Milestone: Final Inspection', assignee: 'Sarah Johnson', checklistName: 'QA Checklist' }
                 ]
               },
               {
@@ -3766,8 +5569,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-12-10',
                 actual: '2024-12-10',
                 milestones: [
-                  { name: 'Start Milestone: Safety Audit', assignee: 'Mike Chen' },
-                  { name: 'End Milestone: Compliance Review', assignee: 'Emily Davis' }
+                  { name: 'Start Milestone: Safety Audit', assignee: 'Mike Chen', checklistName: 'Safety Checklist' },
+                  { name: 'End Milestone: Compliance Review', assignee: 'Emily Davis', checklistName: 'Safety Checklist' }
                 ]
               },
               {
@@ -3777,8 +5580,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-12-25',
                 actual: '2024-12-22',
                 milestones: [
-                  { name: 'Start Milestone: Client Meeting', assignee: 'David Kim' },
-                  { name: 'End Milestone: Sign-off Process', assignee: 'Sarah Johnson' }
+                  { name: 'Start Milestone: Client Meeting', assignee: 'David Kim', checklistName: 'Customer Relations' },
+                  { name: 'End Milestone: Sign-off Process', assignee: 'Sarah Johnson', checklistName: 'Customer Relations' }
                 ]
               },
               {
@@ -3788,8 +5591,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-11-30',
                 actual: '2024-12-05',
                 milestones: [
-                  { name: 'Start Milestone: Resource Planning', assignee: 'Alex Rodriguez' },
-                  { name: 'End Milestone: Allocation Review', assignee: 'Lisa Chen' }
+                  { name: 'Start Milestone: Resource Planning', assignee: 'Alex Rodriguez', checklistName: 'Resource Management' },
+                  { name: 'End Milestone: Allocation Review', assignee: 'Lisa Chen', checklistName: 'Resource Management' }
                 ]
               },
               {
@@ -3799,8 +5602,8 @@ const ProjectDetail: React.FC = () => {
                 target: '2024-12-30',
                 actual: '2024-12-28',
                 milestones: [
-                  { name: 'Start Milestone: Installation Start', assignee: 'John Smith' },
-                  { name: 'End Milestone: Installation Complete', assignee: 'Mike Chen' }
+                  { name: 'Start Milestone: Installation Start', assignee: 'John Smith', checklistName: 'Installation Checklist' },
+                  { name: 'End Milestone: Installation Complete', assignee: 'Mike Chen', checklistName: 'Installation Checklist' }
                 ]
               }
             ]}
@@ -3845,6 +5648,25 @@ const ProjectDetail: React.FC = () => {
                       milestones.map((milestone, index) => (
                         <Text key={index} style={{ fontSize: '12px', color: '#172b4d' }}>
                           {milestone.assignee}
+                        </Text>
+                      ))
+                    ) : (
+                      <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>-</Text>
+                    )}
+                  </div>
+                )
+              },
+              {
+                title: 'Linked Checklist',
+                dataIndex: 'milestones',
+                key: 'checklists',
+                width: 200,
+                render: (milestones: Array<{ name: string; assignee: string; checklistName?: string }>) => (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {milestones && milestones.length > 0 ? (
+                      milestones.map((milestone, index) => (
+                        <Text key={index} style={{ fontSize: '12px', color: '#1890ff', fontWeight: 500 }}>
+                          {milestone.checklistName || '-'}
                         </Text>
                       ))
                     ) : (
@@ -3905,12 +5727,12 @@ const ProjectDetail: React.FC = () => {
                 width: 120,
                 render: (text: string, record: any) => {
                   if (!text) return null;
-                  
+
                   // Calculate days from project start date
                   const projectStartDate = project?.startDate ? dayjs(project.startDate) : dayjs('2024-01-15');
                   const targetDate = dayjs(text);
                   const targetDays = Math.abs(targetDate.diff(projectStartDate, 'day'));
-                  
+
                   return (
                     <Text style={{ fontSize: '13px', color: '#172b4d' }}>
                       {targetDays} days
@@ -3925,27 +5747,27 @@ const ProjectDetail: React.FC = () => {
                 width: 150,
                 render: (text: string, record: any) => {
                   const status = record.status;
-                  
+
                   // If in progress, don't show actual
                   if (status === 'In Progress') {
                     return null;
                   }
-                  
+
                   if (!text || !record.target) {
                     return null;
                   }
-                  
+
                   // Calculate days from project start date
                   const projectStartDate = project?.startDate ? dayjs(project.startDate) : dayjs('2024-01-15');
                   const actualDate = dayjs(text);
                   const actualDays = Math.abs(actualDate.diff(projectStartDate, 'day'));
-                  
+
                   // Determine color based on delay status
                   const targetDate = dayjs(record.target);
                   const targetDays = Math.abs(targetDate.diff(projectStartDate, 'day'));
                   const isDelayed = actualDays > targetDays;
                   const textColor = isDelayed ? '#ff4d4f' : '#52c41a';
-                  
+
                   return (
                     <Text style={{ fontSize: '13px', color: textColor, fontWeight: 500 }}>
                       {actualDays} days
@@ -3974,20 +5796,50 @@ const ProjectDetail: React.FC = () => {
         onCancel={() => {
           console.log('FC Modal cancelled');
           setIsFCModalVisible(false);
+          setSelectedFCFilterKey(PROJECT_END_DATE_FC_FILTER);
           setIsCalendarModalVisible(false);
+          setEditingDateMilestoneId(null);
+          setEditingDateValue(null);
           setSelectedFCDate('');
           setTempSelectedFCDate('');
         }}
         footer={null}
-        width={500}
+        width={520}
       >
         <div style={{ padding: '8px' }}>
-          {/* FC History */}
-          <div style={{ marginBottom: '12px', marginTop: '16px' }}>
-            <div style={{ maxHeight: '200px', overflowY: 'auto', marginTop: '4px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              marginBottom: '12px',
+              marginTop: '8px'
+            }}
+          >
+            <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+              {selectedMilestoneFCEntry ? getMilestoneFCLabel(selectedMilestoneFCEntry, tasks) : 'View timeline by FC type'}
+            </Text>
+            <Select
+              value={selectedFCFilterKey}
+              onChange={(value) => {
+                setSelectedFCFilterKey(value);
+                setIsCalendarModalVisible(false);
+                setEditingDateMilestoneId(null);
+                setEditingDateValue(null);
+                setTempSelectedFCDate('');
+              }}
+              options={fcFilterOptions}
+              size="small"
+              style={{ minWidth: 220 }}
+            />
+          </div>
+
+          <div style={{ maxHeight: '240px', overflowY: 'auto', marginTop: '4px' }}>
+            {selectedFCFilterKey === PROJECT_END_DATE_FC_FILTER ? (
               <Timeline
                 style={{ margin: 0 }}
-                items={project.fcHistory.sort((a, b) => b.version - a.version).map((history, index) => ({
+                items={sortedProjectFCHistory.map((history, index) => ({
                   color: index === 0 ? '#1890ff' : '#d9d9d9',
                   children: (
                     <div style={{ padding: '4px 0px', marginTop: index === 0 ? '12px' : '0px' }}>
@@ -4015,7 +5867,7 @@ const ProjectDetail: React.FC = () => {
                             </Tag>
                           )}
                           <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
-                            {dayjs(history.date).format('DD MMM YYYY')}
+                            {dayjs(history.date).format('D MMM YYYY')}
                           </Text>
                         </div>
                         {index === 0 && (
@@ -4107,15 +5959,11 @@ const ProjectDetail: React.FC = () => {
                                             type="primary"
                                             disabled={!tempSelectedFCDate}
                                             onClick={() => {
-                                              console.log('OK button clicked, tempSelectedFCDate:', tempSelectedFCDate);
                                               if (tempSelectedFCDate) {
-                                                console.log('Setting FC confirm modal visible');
                                                 setSelectedFCDate(tempSelectedFCDate);
                                                 setIsCalendarModalVisible(false);
                                                 setIsFCConfirmModalVisible(true);
                                                 setTempSelectedFCDate('');
-                                              } else {
-                                                console.log('No date selected');
                                               }
                                             }}
                                             style={{
@@ -4135,12 +5983,9 @@ const ProjectDetail: React.FC = () => {
                                     )}
                                     onChange={(date) => {
                                       if (date) {
-                                        const dateString = date.format('YYYY-MM-DD');
-                                        console.log('Date selected:', dateString);
-                                        setTempSelectedFCDate(dateString);
+                                        setTempSelectedFCDate(date.format('YYYY-MM-DD'));
                                       }
                                     }}
-
                                   />
                                 </div>
                               </div>
@@ -4149,16 +5994,188 @@ const ProjectDetail: React.FC = () => {
                         )}
                       </div>
                       <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
-                        Changed by {history.changedBy} on {dayjs(history.changedAt).format('DD MMM YYYY')}
+                        Changed by {history.changedBy} on {dayjs(history.changedAt).format('D MMM YYYY')}
                       </Text>
                     </div>
                   )
                 }))}
               />
-            </div>
+            ) : selectedMilestoneFCEntry ? (
+              <Timeline
+                style={{ margin: 0 }}
+                items={selectedMilestoneFCHistory.map((history, index) => ({
+                  color: index === 0 ? '#1890ff' : '#d9d9d9',
+                  children: (
+                    <div style={{ padding: '4px 0px', marginTop: index === 0 ? '12px' : '0px' }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '4px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                            FC {history.version}
+                          </Text>
+                          {index === 0 && (
+                            <Tag
+                              style={{
+                                fontSize: '10px',
+                                padding: '2px 8px',
+                                height: '20px',
+                                lineHeight: '16px',
+                                backgroundColor: '#E23151',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '12px',
+                                fontWeight: '600'
+                              }}
+                            >
+                              CURRENT
+                            </Tag>
+                          )}
+                          <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                            {history.date ? dayjs(history.date).format('D MMM YYYY') : 'No FC date added'}
+                          </Text>
+                        </div>
+                        {index === 0 && (
+                          <div style={{ position: 'relative' }}>
+                            <Button
+                              type="text"
+                              icon={<FontAwesomeIcon icon={faPlus} />}
+                              onClick={() => setIsCalendarModalVisible(!isCalendarModalVisible)}
+                              style={{
+                                width: '24px',
+                                height: '24px',
+                                padding: '0',
+                                border: '1px solid #E23151',
+                                borderRadius: '6px',
+                                backgroundColor: '#fff2f0',
+                                color: '#E23151',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.backgroundColor = '#ffe7e6';
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = '#fff2f0';
+                              }}
+                            />
+                            {isCalendarModalVisible && (
+                              <div
+                                ref={calendarModalRef}
+                                style={{
+                                  position: 'absolute',
+                                  top: '100%',
+                                  right: 0,
+                                  zIndex: 9998,
+                                  marginTop: '4px',
+                                  padding: '0',
+                                  minWidth: '280px',
+                                  backgroundColor: 'white',
+                                  borderRadius: '8px',
+                                  border: '1px solid #e8e8e8',
+                                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                  overflow: 'hidden'
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                                onMouseLeave={() => setIsCalendarModalVisible(false)}
+                                onBlur={() => setIsCalendarModalVisible(false)}
+                              >
+                                <div style={{ padding: '0' }}>
+                                  <DatePicker
+                                    open={true}
+                                    showTime={false}
+                                    format="YYYY-MM-DD"
+                                    inputReadOnly={false}
+                                    allowClear={false}
+                                    suffixIcon={null}
+                                    showToday={true}
+                                    style={{
+                                      border: 'none',
+                                      backgroundColor: 'transparent',
+                                      width: '100%'
+                                    }}
+                                    popupStyle={{
+                                      border: 'none',
+                                      boxShadow: 'none',
+                                      backgroundColor: 'transparent',
+                                      zIndex: 9999,
+                                      padding: '0'
+                                    }}
+                                    panelRender={(panelNode) => (
+                                      <div style={{
+                                        backgroundColor: 'white',
+                                        borderRadius: '8px',
+                                        border: '1px solid #e8e8e8',
+                                        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                        overflow: 'hidden'
+                                      }}>
+                                        {panelNode}
+                                        <div style={{
+                                          display: 'flex',
+                                          gap: '8px',
+                                          justifyContent: 'flex-end',
+                                          padding: '12px',
+                                          borderTop: '1px solid #f0f0f0',
+                                          backgroundColor: '#fafafa'
+                                        }}>
+                                          <Button
+                                            size="small"
+                                            type="primary"
+                                            disabled={!tempSelectedFCDate}
+                                            onClick={() => {
+                                              if (tempSelectedFCDate) {
+                                                updateMilestoneFCDate(
+                                                  selectedMilestoneFCEntry.linkedProjectMilestoneId || selectedMilestoneFCEntry.id,
+                                                  tempSelectedFCDate,
+                                                  selectedMilestoneFCEntry,
+                                                  true
+                                                );
+                                                setIsCalendarModalVisible(false);
+                                                setTempSelectedFCDate('');
+                                                message.success(`Milestone FC updated to ${tempSelectedFCDate}`);
+                                              }
+                                            }}
+                                            style={{
+                                              fontSize: '12px',
+                                              padding: '4px 12px',
+                                              height: '28px',
+                                              borderRadius: '4px',
+                                              backgroundColor: '#E23151',
+                                              borderColor: '#E23151',
+                                              color: 'white'
+                                            }}
+                                          >
+                                            OK
+                                          </Button>
+                                        </div>
+                                      </div>
+                                    )}
+                                    onChange={(date) => {
+                                      if (date) {
+                                        setTempSelectedFCDate(date.format('YYYY-MM-DD'));
+                                      }
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
+                        {history.changedAt
+                          ? `Changed by ${history.changedBy || currentUserName} on ${dayjs(history.changedAt).format('D MMM YYYY')}`
+                          : 'No FC updates yet'}
+                      </Text>
+                    </div>
+                  )
+                }))}
+              />
+            ) : (
+              <div style={{ padding: '24px 0', textAlign: 'center' }}>
+                <Text type="secondary">No FC timeline available for the selected item.</Text>
+              </div>
+            )}
           </div>
-
-
         </div>
       </Modal>
 
@@ -4197,10 +6214,10 @@ const ProjectDetail: React.FC = () => {
               Add Milestone
             </Button>
           </div>
-              <Table
-                dataSource={milestoneData}
-                columns={[
-                  {
+          <Table
+            dataSource={milestoneData}
+            columns={[
+              {
                 title: '#',
                 key: 'sno',
                 width: 60,
@@ -4208,186 +6225,186 @@ const ProjectDetail: React.FC = () => {
                   <Text style={{ fontSize: '12px', color: '#262626' }}>
                     {index + 1}
                   </Text>
-                    )
-                  },
-                  {
-                    title: 'Milestone',
-                    dataIndex: 'condition',
-                    key: 'condition',
-                    render: (text: string, record: any) => (
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>
-                          {text}
-                        </Text>
-                      )
-                  },
-                  {
-                    title: 'Status',
-                    key: 'status',
-                    width: 100,
-                    render: (_: any, record: any) => {
-                      const status = record.status || calculateMilestoneStatus(record);
-                      const statusConfig: Record<string, { backgroundColor: string; color: string; borderColor: string; text: string }> = {
-                        'completed': { 
-                          backgroundColor: '#f6ffed', 
-                          color: '#52c41a', 
-                          borderColor: '#52c41a',
-                          text: 'Completed' 
-                        },
-                        'delayed': { 
-                          backgroundColor: '#fff2f0', 
-                          color: '#ff4d4f', 
-                          borderColor: '#ff4d4f',
-                          text: 'Delayed' 
-                        }
-                      };
-                      const config = statusConfig[status] || statusConfig.delayed;
-                      return (
-                        <Tag 
-                          style={{ 
-                            backgroundColor: config.backgroundColor,
-                            color: config.color,
-                            borderColor: config.borderColor,
-                            border: `1px solid ${config.borderColor}`,
-                            fontSize: '12px',
-                            fontWeight: 400,
-                            padding: '3px 10px',
-                            borderRadius: '4px',
-                            lineHeight: '18px',
-                            height: '24px',
-                            margin: 0
-                          }}
-                        >
-                          {config.text}
-                        </Tag>
-                      );
+                )
+              },
+              {
+                title: 'Milestone',
+                dataIndex: 'condition',
+                key: 'condition',
+                render: (text: string, record: any) => (
+                  <Text style={{ fontSize: '12px', color: '#262626' }}>
+                    {text}
+                  </Text>
+                )
+              },
+              {
+                title: 'Status',
+                key: 'status',
+                width: 100,
+                render: (_: any, record: any) => {
+                  const status = record.status || calculateMilestoneStatus(record);
+                  const statusConfig: Record<string, { backgroundColor: string; color: string; borderColor: string; text: string }> = {
+                    'completed': {
+                      backgroundColor: '#f6ffed',
+                      color: '#52c41a',
+                      borderColor: '#52c41a',
+                      text: 'Completed'
+                    },
+                    'delayed': {
+                      backgroundColor: '#fff2f0',
+                      color: '#ff4d4f',
+                      borderColor: '#ff4d4f',
+                      text: 'Delayed'
                     }
-                  },
-                  {
-                    title: 'Completion Date',
-                    dataIndex: 'date',
-                    key: 'date',
-                    width: 200,
-                    render: (_: string, record: any) => {
-                      const isEditing = editingDateMilestoneId === record.id;
-                      
-                      if (isEditing) {
-                        return (
-                          <Space size="small">
-                            <DatePicker
-                              value={editingDateValue}
-                              onChange={(date) => setEditingDateValue(date)}
-                              format="DD MMM YYYY"
+                  };
+                  const config = statusConfig[status] || statusConfig.delayed;
+                  return (
+                    <Tag
+                      style={{
+                        backgroundColor: config.backgroundColor,
+                        color: config.color,
+                        borderColor: config.borderColor,
+                        border: `1px solid ${config.borderColor}`,
+                        fontSize: '12px',
+                        fontWeight: 400,
+                        padding: '3px 10px',
+                        borderRadius: '4px',
+                        lineHeight: '18px',
+                        height: '24px',
+                        margin: 0
+                      }}
+                    >
+                      {config.text}
+                    </Tag>
+                  );
+                }
+              },
+              {
+                title: 'Completion Date',
+                dataIndex: 'date',
+                key: 'date',
+                width: 200,
+                render: (_: string, record: any) => {
+                  const isEditing = editingDateMilestoneId === record.id;
+
+                  if (isEditing) {
+                    return (
+                      <Space size="small">
+                        <DatePicker
+                          value={editingDateValue}
+                          onChange={(date) => setEditingDateValue(date)}
+                          format="D MMM YYYY"
                           size="small"
-                              style={{ width: 120 }}
+                          style={{ width: 120 }}
                           autoFocus
                         />
-                            <Button
-                              type="link"
-                              size="small"
-                              icon={<FontAwesomeIcon icon={faCheck} />}
-                              onClick={() => handleMilestoneDateSave(record.id)}
-                              style={{ color: '#52c41a', padding: 0 }}
-                            />
-                            <Button
-                              type="link"
-                              size="small"
-                              icon={<FontAwesomeIcon icon={faXmark} />}
-                              onClick={handleMilestoneDateCancel}
-                              style={{ color: '#ff4d4f', padding: 0 }}
-                              title="Cancel"
-                            />
-                          </Space>
-                        );
-                      }
-                      
-                      return (
-                        <Text 
-                          style={{ fontSize: '12px', color: '#262626', cursor: 'pointer' }}
-                          onClick={() => handleMilestoneDateEdit(record.id, record.date)}
-                        >
-                          {record.date ? dayjs(record.date).format('DD MMM YYYY') : '-'}
-                        </Text>
-                      );
-                    }
-                  },
-                  {
-                    title: 'Duration',
-                    key: 'duration',
-                    width: 120,
-                    render: (_: any, record: any) => {
-                      // Get total days from duration field (default to 30 if missing for mock data)
-                      let totalDays = record.duration || 30;
-                      
-                      // If duration is missing but endDate exists, calculate from dates
-                      if (!record.duration && record.endDate && record.date) {
-                        const startDate = dayjs(record.date);
-                        const endDate = dayjs(record.endDate);
-                        totalDays = endDate.diff(startDate, 'day');
-                      }
-                      
-                      // Calculate elapsed days from start date to today
-                      let currentDays = 0;
-                      if (record.date) {
-                        const startDate = dayjs(record.date);
-                        const today = dayjs();
-                        const elapsedDays = today.diff(startDate, 'day');
-                        // Ensure elapsed days doesn't exceed total days and is not negative
-                        currentDays = Math.min(Math.max(0, elapsedDays), totalDays);
-                      }
-                      
-                      return (
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>
-                          {currentDays}/{totalDays} days
-                        </Text>
-                      );
-                    }
-                  },
-                  {
-                    title: 'Updated By',
-                    dataIndex: 'changedBy',
-                    key: 'changedBy',
-                    width: 120,
-                    render: (_: string, record: any) => (
-                      record.date ? (
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>
-                          {record.changedBy}
-                        </Text>
-                      ) : null
-                    )
-                  },
-                  {
-                    title: 'Actions',
-                    key: 'actions',
-                    width: 120,
-                    render: (_: any, record: any) => (
-                      <Space size="small">
                         <Button
-                          type="text"
+                          type="link"
                           size="small"
-                          icon={<FontAwesomeIcon icon={faEdit} />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleMilestoneDateEdit(record.id, record.date);
-                          }}
-                          title="Edit date"
+                          icon={<FontAwesomeIcon icon={faCheck} />}
+                          onClick={() => handleMilestoneDateSave(record.id)}
+                          style={{ color: '#52c41a', padding: 0 }}
                         />
                         <Button
-                          type="text"
-                          danger
+                          type="link"
                           size="small"
-                          icon={<FontAwesomeIcon icon={faTrash} />}
-                          onClick={() => handleMilestoneDelete(record.id)}
-                          title="Delete"
+                          icon={<FontAwesomeIcon icon={faXmark} />}
+                          onClick={handleMilestoneDateCancel}
+                          style={{ color: '#ff4d4f', padding: 0 }}
+                          title="Cancel"
                         />
                       </Space>
-                    )
+                    );
                   }
-                ]}
-                pagination={false}
-                size="small"
-                rowKey="id"
-                style={{ marginTop: '8px' }}
-              />
+
+                  return (
+                    <Text
+                      style={{ fontSize: '12px', color: '#262626', cursor: 'pointer' }}
+                      onClick={() => handleMilestoneDateEdit(record.id, record.date)}
+                    >
+                      {record.date ? dayjs(record.date).format('D MMM YYYY') : '-'}
+                    </Text>
+                  );
+                }
+              },
+              {
+                title: 'Duration',
+                key: 'duration',
+                width: 120,
+                render: (_: any, record: any) => {
+                  // Get total days from duration field (default to 30 if missing for mock data)
+                  let totalDays = record.duration || 30;
+
+                  // If duration is missing but endDate exists, calculate from dates
+                  if (!record.duration && record.endDate && record.date) {
+                    const startDate = dayjs(record.date);
+                    const endDate = dayjs(record.endDate);
+                    totalDays = endDate.diff(startDate, 'day');
+                  }
+
+                  // Calculate elapsed days from start date to today
+                  let currentDays = 0;
+                  if (record.date) {
+                    const startDate = dayjs(record.date);
+                    const today = dayjs();
+                    const elapsedDays = today.diff(startDate, 'day');
+                    // Ensure elapsed days doesn't exceed total days and is not negative
+                    currentDays = Math.min(Math.max(0, elapsedDays), totalDays);
+                  }
+
+                  return (
+                    <Text style={{ fontSize: '12px', color: '#262626' }}>
+                      {currentDays}/{totalDays} days
+                    </Text>
+                  );
+                }
+              },
+              {
+                title: 'Updated By',
+                dataIndex: 'changedBy',
+                key: 'changedBy',
+                width: 120,
+                render: (_: string, record: any) => (
+                  record.date ? (
+                    <Text style={{ fontSize: '12px', color: '#262626' }}>
+                      {record.changedBy}
+                    </Text>
+                  ) : null
+                )
+              },
+              {
+                title: 'Actions',
+                key: 'actions',
+                width: 120,
+                render: (_: any, record: any) => (
+                  <Space size="small">
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faEdit} />}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleMilestoneDateEdit(record.id, record.date);
+                      }}
+                      title="Edit date"
+                    />
+                    <Button
+                      type="text"
+                      danger
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faTrash} />}
+                      onClick={() => handleMilestoneDelete(record.id)}
+                      title="Delete"
+                    />
+                  </Space>
+                )
+              }
+            ]}
+            pagination={false}
+            size="small"
+            rowKey="id"
+            style={{ marginTop: '8px' }}
+          />
         </div>
       </Modal>
 
@@ -4538,11 +6555,11 @@ const ProjectDetail: React.FC = () => {
                   const value = milestoneEndRuleDays
                   const directionLabel =
                     milestoneEndRuleDirection === 'after' ? 'after' : 'before'
-                  const unitLabel = milestoneEndRuleUnit === 'days' 
+                  const unitLabel = milestoneEndRuleUnit === 'days'
                     ? `day${value === 1 ? '' : 's'}`
                     : milestoneEndRuleUnit === 'weeks'
-                    ? `week${value === 1 ? '' : 's'}`
-                    : `month${value === 1 ? '' : 's'}`
+                      ? `week${value === 1 ? '' : 's'}`
+                      : `month${value === 1 ? '' : 's'}`
                   return `${directionLabel} ${value} ${unitLabel} from start`
                 }
                 return 'exactly from start'
@@ -4710,7 +6727,7 @@ const ProjectDetail: React.FC = () => {
           <div>
             <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
               Which date should this be based on?
-              </Text>
+            </Text>
             <Select
               showSearch
               placeholder="Select date type"
@@ -4718,20 +6735,20 @@ const ProjectDetail: React.FC = () => {
                 milestoneReferenceDateType === 'signature'
                   ? 'signature'
                   : milestoneReferenceDateType === 'start-date'
-                  ? `start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'milestone-start-date'
-                  ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'milestone-end-date'
-                  ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'checklist-start-date'
-                  ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'checklist-end-date'
-                  ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'stage-start-date'
-                  ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'stage-end-date'
-                  ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : undefined
+                    ? `start-date-${milestoneReferenceDateSource || 'actual'}`
+                    : milestoneReferenceDateType === 'milestone-start-date'
+                      ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
+                      : milestoneReferenceDateType === 'milestone-end-date'
+                        ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
+                        : milestoneReferenceDateType === 'checklist-start-date'
+                          ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
+                          : milestoneReferenceDateType === 'checklist-end-date'
+                            ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
+                            : milestoneReferenceDateType === 'stage-start-date'
+                              ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
+                              : milestoneReferenceDateType === 'stage-end-date'
+                                ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
+                                : undefined
               }
               onChange={(value) => {
                 if (value === 'signature') {
@@ -4739,11 +6756,12 @@ const ProjectDetail: React.FC = () => {
                   setMilestoneReferenceDateSource(null)
                   setNewMilestoneRules(prev => ({ ...prev, dateType: 'signature-date' }))
                 } else {
+                  if (!value) return;
                   const parts = value.split('-')
                   const source = parts[parts.length - 1]
                   const dateSource = source === 'planned' ? 'planned' : 'actual'
                   const typePart = parts.slice(0, -1).join('-')
-                  
+
                   if (typePart === 'start-date') {
                     setMilestoneReferenceDateType('start-date')
                     setMilestoneReferenceDateSource(dateSource)
@@ -4844,7 +6862,7 @@ const ProjectDetail: React.FC = () => {
                 </Select.Option>
               </Select.OptGroup>
             </Select>
-            
+
             {/* Dependent dropdown for checklist selection */}
             {(milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -4865,7 +6883,7 @@ const ProjectDetail: React.FC = () => {
                   {stageOrder.map(stage => {
                     const stageTasks = tasks.filter(t => t.stage === stage)
                     if (stageTasks.length === 0) return null
-                    
+
                     return (
                       <Select.OptGroup key={stage} label={stageLabels[stage]}>
                         {stageTasks.map((task, idx) => {
@@ -4884,9 +6902,9 @@ const ProjectDetail: React.FC = () => {
                     )
                   })}
                 </Select>
-            </div>
+              </div>
             )}
-            
+
             {/* Dependent dropdown for stage selection */}
             {(milestoneReferenceDateType === 'stage-start-date' || milestoneReferenceDateType === 'stage-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -4916,7 +6934,7 @@ const ProjectDetail: React.FC = () => {
                 </Select>
               </div>
             )}
-            
+
             {/* Dependent dropdown for milestone selection */}
             {(milestoneReferenceDateType === 'milestone-start-date' || milestoneReferenceDateType === 'milestone-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -4946,7 +6964,7 @@ const ProjectDetail: React.FC = () => {
                 </Select>
               </div>
             )}
-            </div>
+          </div>
         </div>
       </Modal>
 
@@ -5032,7 +7050,7 @@ const ProjectDetail: React.FC = () => {
                     Months
                   </Radio>
                 </Radio.Group>
-          </div>
+              </div>
             </>
           )}
         </div>
@@ -5059,7 +7077,7 @@ const ProjectDetail: React.FC = () => {
           <div>
             <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
               What should trigger milestone completion?
-              </Text>
+            </Text>
             <Radio.Group
               value={completionTargetType}
               onChange={(e) => {
@@ -5082,7 +7100,7 @@ const ProjectDetail: React.FC = () => {
                 Checklist completion
               </Radio>
             </Radio.Group>
-            </div>
+          </div>
 
           {completionTargetType === 'stage' && (
             <div>
@@ -5097,7 +7115,7 @@ const ProjectDetail: React.FC = () => {
                       const exists = milestoneLinkedStageKeys.includes(stageKey)
                       if (exists) {
                         setMilestoneLinkedStageKeys(prev => prev.filter(key => key !== stageKey))
-                } else {
+                      } else {
                         setMilestoneLinkedStageKeys(prev => [...prev, stageKey])
                       }
                     }}
@@ -5268,11 +7286,11 @@ const ProjectDetail: React.FC = () => {
                   const value = milestoneEndRuleDays
                   const directionLabel =
                     milestoneEndRuleDirection === 'after' ? 'after' : 'before'
-                  const unitLabel = milestoneEndRuleUnit === 'days' 
+                  const unitLabel = milestoneEndRuleUnit === 'days'
                     ? `day${value === 1 ? '' : 's'}`
                     : milestoneEndRuleUnit === 'weeks'
-                    ? `week${value === 1 ? '' : 's'}`
-                    : `month${value === 1 ? '' : 's'}`
+                      ? `week${value === 1 ? '' : 's'}`
+                      : `month${value === 1 ? '' : 's'}`
                   return `${directionLabel} ${value} ${unitLabel} from start`
                 }
                 return 'exactly from start'
@@ -5434,54 +7452,54 @@ const ProjectDetail: React.FC = () => {
                 />
                 {editingMilestoneRulesState.duration && milestone.date && (
                   <Text type="secondary" style={{ fontSize: '11px', marginTop: '4px', display: 'block' }}>
-                    End Date: {dayjs(milestone.date).add(editingMilestoneRulesState.duration, 'day').format('DD MMM YYYY')}
+                    End Date: {dayjs(milestone.date).add(editingMilestoneRulesState.duration, 'day').format('D MMM YYYY')}
                   </Text>
                 )}
-          </div>
+              </div>
 
-          <div style={{
-            display: 'flex',
-            gap: '8px',
-            justifyContent: 'flex-end',
-            paddingTop: '8px'
-          }}>
-            <Button
-              onClick={() => {
+              <div style={{
+                display: 'flex',
+                gap: '8px',
+                justifyContent: 'flex-end',
+                paddingTop: '8px'
+              }}>
+                <Button
+                  onClick={() => {
                     setEditingMilestoneRules(null);
                     setEditingMilestoneRulesState({});
-              }}
-              style={{
-                backgroundColor: '#f5f5f5',
-                border: '1px solid #f0f0f0',
-                borderRadius: '6px',
-                color: '#666',
-                fontSize: '12px',
-                padding: '4px 12px',
-                height: '28px'
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
+                  }}
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    border: '1px solid #f0f0f0',
+                    borderRadius: '6px',
+                    color: '#666',
+                    fontSize: '12px',
+                    padding: '4px 12px',
+                    height: '28px'
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
                   onClick={() => {
                     handleMilestoneRulesChange(editingMilestoneRules, editingMilestoneRulesState);
                     setEditingMilestoneRulesState({});
                   }}
-              style={{
-                backgroundColor: '#E23151',
-                borderColor: '#E23151',
-                borderRadius: '6px',
-                color: 'white',
-                fontSize: '12px',
-                padding: '4px 12px',
-                height: '28px'
-              }}
-            >
+                  style={{
+                    backgroundColor: '#E23151',
+                    borderColor: '#E23151',
+                    borderRadius: '6px',
+                    color: 'white',
+                    fontSize: '12px',
+                    padding: '4px 12px',
+                    height: '28px'
+                  }}
+                >
                   Save Rules
-            </Button>
-          </div>
-        </div>
-      </Modal>
+                </Button>
+              </div>
+            </div>
+          </Modal>
         );
       })()}
 
@@ -5514,7 +7532,7 @@ const ProjectDetail: React.FC = () => {
               Are you sure you want to update the FC?
             </div>
             <div style={{ fontSize: '11px', color: '#595959' }}>
-              This will change the Forecast date to {selectedFCDate ? dayjs(selectedFCDate).format('DD MMM YYYY') : ''}
+              This will change the Forecast date to {selectedFCDate ? dayjs(selectedFCDate).format('D MMM YYYY') : ''}
             </div>
           </div>
 
@@ -5857,6 +7875,7 @@ const ProjectDetail: React.FC = () => {
         onClose={() => setIsAttachmentModalVisible(false)}
         attachments={projectAttachments}
         taskName={project.name}
+        onDelete={handleProjectAttachmentDelete}
       />
 
       {/* Enhanced Activity Modal */}
@@ -5864,30 +7883,186 @@ const ProjectDetail: React.FC = () => {
         visible={isActivityModalVisible}
         onClose={() => setIsActivityModalVisible(false)}
         notificationCount={3}
+        tasks={tasks}
+        onTaskUpdate={handleTaskUpdate}
+        project={project}
+        onProjectUpdate={(updates) => setProject(prev => ({ ...prev, ...updates }))}
+        openFCModalForMilestone={openFCModalForMilestone}
       />
 
       {/* Map Modal with Google Street View */}
       <Modal
-        title="Project Location - Street View"
+        title={null}
         open={isMapModalVisible}
         onCancel={() => setIsMapModalVisible(false)}
         footer={null}
         width={1000}
         centered={true}
         destroyOnClose={true}
+        bodyStyle={{ padding: 0 }}
       >
-        <div style={{ height: '600px', width: '100%' }}>
-          <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2659.1234567890123!2d16.3738!3d48.2082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476d079e5136ca9f%3A0xfdc2e58a51a25b46!2sVienna%2C%20Austria!5e0!3m2!1sen!2sus!4v1234567890123"
-            width="100%"
-            height="100%"
-            style={{ border: 0, borderRadius: '8px' }}
-            title="Project Location Map"
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
+        {(() => {
+          // Mock data matching the Charging Station Detail UI
+          const stationDetailsData = {
+            contactPerson: 'John Smith',
+            phone: '+1 (555) 123-4567',
+            email: 'john.smith@company.com',
+            totalChargers: 9,
+            siteCapacity: '12',
+            operationalSince: '2024-01-01',
+            createdOn: '2023-12-15',
+            businessUnit: 'North America Operations',
+            codiceOperation: 'OP-12345',
+            landlordType: 'Company',
+            pnrr: 'PNRR-2024-001',
+            landlord: 'ABC Properties Ltd',
+            contattoLandlord: '+1 (555) 987-6543',
+            mailLandlord: 'contact@abcproperties.com',
+            address: '123 Main Street, Downtown Area, City, State 12345',
+            landmark: 'Near Central Park',
+            hierarchyLevel: 'India > South > Tamil Nadu > Coimbatore'
+          };
+
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              {/* Modal header styling to match requested UI look */}
+              <div style={{ padding: '16px 20px', borderBottom: '1px solid #f0f0f0' }}>
+                <Space size={8} align="center">
+                  <FontAwesomeIcon icon={faChargingStation} style={{ fontSize: '18px', color: '#666' }} />
+                  <Text strong style={{ fontSize: '18px' }}>Station Details</Text>
+                </Space>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'stretch' }}>
+                <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
+                  {/* Contact Information Section */}
+                  <div style={{ paddingTop: '0px' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Contact Information
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Contact Person:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.contactPerson}</span>
+                      </div>
+                      <div style={{ color: '#262626' }}>
+                        <Space size={4}>
+                          <FontAwesomeIcon icon={faPhone} style={{ fontSize: '11px', color: '#666' }} />
+                          <span>{stationDetailsData.phone}</span>
+                        </Space>
+                      </div>
+                      <div style={{ color: '#262626' }}>
+                        <Space size={4}>
+                          <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '11px', color: '#666' }} />
+                          <span>{stationDetailsData.email}</span>
+                        </Space>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Station Information Section */}
+                  <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Station Information
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Total Chargers:</span>
+                        <span style={{ marginLeft: '4px', fontWeight: 500, color: '#262626' }}>{stationDetailsData.totalChargers}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Site Capacity:</span>
+                        <span style={{ marginLeft: '4px', fontWeight: 500, color: '#262626' }}>{stationDetailsData.siteCapacity}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Operational Since:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetailsData.operationalSince).format('D MMM YYYY')}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Created On:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetailsData.createdOn).format('D MMM YYYY')}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Business Unit:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.businessUnit}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Other Details Section */}
+                  <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Other Details
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Codice Operation:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.codiceOperation}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Landlord Type:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.landlordType}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>PNRR:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.pnrr}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Landlord:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.landlord}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Contatto Landlord:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.contattoLandlord}</span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#8c8c8c' }}>Mail Landlord:</span>
+                        <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.mailLandlord}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right side Map */}
+                <div style={{ width: '380px', backgroundColor: '#f5f5f5', borderLeft: '1px solid #f0f0f0', display: 'flex', flexDirection: 'column' }}>
+                  <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2659.1234567890123!2d16.3738!3d48.2082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476d079e5136ca9f%3A0xfdc2e58a51a25b46!2sVienna%2C%20Austria!5e0!3m2!1sen%2sus!4v1234567890123"
+                    width="100%"
+                    height="250px"
+                    style={{ border: 0 }}
+                    title="Project Location Map"
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                  <div style={{ padding: '12px 20px', flex: 1, borderTop: '1px solid #e8e8e8' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Location Details
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px' }}>
+                      <div style={{ color: '#262626' }}>
+                        <Space size={4} align="center">
+                          <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '11px', color: '#666' }} />
+                          <span>{stationDetailsData.address}</span>
+                        </Space>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', fontSize: '12px', marginTop: '4px' }}>
+                        <div style={{ color: '#262626', display: 'flex', alignItems: 'center' }}>
+                          <span style={{ color: '#8c8c8c' }}>Landmark:</span>
+                          <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.landmark}</span>
+                        </div>
+                        <div style={{ color: '#262626', display: 'flex', alignItems: 'center' }}>
+                          <span style={{ color: '#8c8c8c' }}>Hierarchy Level:</span>
+                          <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetailsData.hierarchyLevel}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </Modal>
 
       {/* Rebaseline Modal with List View */}
@@ -5959,7 +8134,7 @@ const ProjectDetail: React.FC = () => {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
                         <Text style={{ fontSize: '11px' }}>
-                          {startDate.format('DD MMM YYYY')} - {endDate.format('DD MMM YYYY')}
+                          {startDate.format('D MMM YYYY')} - {endDate.format('D MMM YYYY')}
                         </Text>
                         <Button
                           type="text"
@@ -6302,6 +8477,8 @@ const ProjectDetail: React.FC = () => {
         onComplete={handleProjectComplete}
         projectName={project.name}
         chargerData={chargerData}
+        projectPartners={projectPartnersForCompletion}
+        defaultLiveFromDate={project.liveFromDate}
       />
     </div>
   );

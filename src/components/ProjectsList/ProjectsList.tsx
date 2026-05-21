@@ -11,11 +11,12 @@ const STAGE_ORDER = ['executive-project', 'permitting', 'installation-planning',
 
 const ALLOWED_STAGE_STATUSES = ['on-track', 'delayed', 'completed'];
 
-export type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed';
+export type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed' | 'approved' | 'assigned' | 'requested';
 export type StageStatusType = 'completed' | 'in-progress' | 'not-started' | 'on-track' | 'delayed' | 'at-risk';
 
 export interface ProjectData {
     key: string;
+    projectId?: string;
     stationName: string;
     status: StatusType;
     assignees: string[];
@@ -23,27 +24,67 @@ export interface ProjectData {
     progress: number;
     fcDate?: string;
     fcVersion?: number;
+    fcHistory?: Array<{
+        version: number;
+        date: string;
+        changedAt?: string;
+        changedBy?: string;
+    }>;
     milestoneHistory?: Array<{
         id: string;
         name: string;
         condition: string;
-        date: string;
-        changedAt: string;
-        changedBy: string;
+        date?: string;
+        endDate?: string;
+        plannedStart?: string;
+        plannedEnd?: string;
+        actualStart?: string;
+        actualEnd?: string;
+        plannedStartDate?: string;
+        plannedEndDate?: string;
+        actualStartDate?: string;
+        actualEndDate?: string;
+        startDate?: string;
+        startDateSource?: 'actual' | 'planned';
+        completedAt?: string;
+        completionDate?: string;
+        changedAt?: string;
+        changedBy?: string;
+        isPromotedToFC?: boolean;
+        fcHistory?: Array<{
+            version: number;
+            date: string;
+            changedAt: string;
+            changedBy: string;
+        }>;
+        linkedSubStageIds?: string[];
     }>;
-    stages: {
-        'executive-project': StageStatusType;
-        'permitting': StageStatusType;
-        'installation-planning': StageStatusType;
-        'in-installation': StageStatusType;
-        'operational': StageStatusType;
-    };
+    stages: Record<string, StageStatusType | {
+        progress: number;
+        isCompleted: boolean;
+        isDelayed: boolean;
+        startDate?: string;
+        endDate?: string;
+    }>;
     plannedStart?: string;
     plannedEnd?: string;
     actualStart?: string;
     actualEnd?: string;
+    projectPlannedStart?: string;
+    projectActualStart?: string;
+    projectPlannedEnd?: string;
+    projectActualEnd?: string;
+    signatureDate?: string;
+    id?: string;
+    startDate?: string;
+    endDate?: string;
     lifecycleStatus: 'draft' | 'in-progress' | 'completed' | 'archived';
     archivedType?: 'on-hold' | 'deactivated';
+    email?: string;
+    customFields?: any[] | Record<string, any>;
+    holdHistory?: any[];
+    name?: string;
+    description?: string;
 }
 
 interface ProgramGroup {
@@ -129,7 +170,7 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
 
     const formatDate = (dateString?: string) => {
         if (!dateString) return '-';
-        return dayjs(dateString).format('DD MMM YYYY');
+        return dayjs(dateString).format('D MMM YYYY');
     };
 
     const columns = [
@@ -306,7 +347,7 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
                             flexShrink: 0
                         }}
                     >
-                        FC {record.fcVersion || 1}
+                        Forecast {record.fcVersion || 1}
                     </Tag>
                 </div>
             ),

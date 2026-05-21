@@ -1,0 +1,69 @@
+.email-template-editor-page {
+    padding: 0;
+    max-width: 100%;
+}
+
+.email-template-editor-page .page-header {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0 0 16px 0;
+    width: 100%;
+}
+
+.email-template-editor-page .page-header>div:last-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: 16px;
+}
+
+.email-template-editor-page .page-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.email-template-editor-page .ant-breadcrumb .ant-breadcrumb-link {
+    color: #E23151 !important;
+}
+
+.email-template-editor-page .ant-breadcrumb a {
+    color: #E23151 !important;
+}
+
+.email-template-editor-page .ant-breadcrumb a:hover {
+    color: #F04161 !important;
+}
+
+/* Full height form item stretch */
+.full-height-body-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.full-height-body-item .ant-form-item-row {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.full-height-body-item .ant-form-item-control {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.full-height-body-item .ant-form-item-control-input {
+    flex: 1;
+}
+
+.full-height-body-item .ant-form-item-control-input-content {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}

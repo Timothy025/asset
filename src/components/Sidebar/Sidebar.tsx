@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Layout, Menu, Button } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { AiFillAlert } from 'react-icons/ai';
 import {
     faGlobe,
     faBell,
@@ -19,11 +20,14 @@ import {
     faChartLine,
     faCog,
     faGears,
+    faTruck,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
 import { useLocation, useNavigate } from 'react-router-dom'
+import { t } from '../../utils/i18n';
 
 const { Sider } = Layout;
+const AlertIcon = AiFillAlert as React.ComponentType<{ className?: string; size?: string | number }>;
 
 const Sidebar: React.FC = () => {
     const [collapsed, setCollapsed] = useState(true);
@@ -34,85 +38,97 @@ const Sidebar: React.FC = () => {
         {
             key: '0',
             icon: <FontAwesomeIcon icon={faChartLine} />,
-            label: 'Dashboard',
+            label: t('dashboard') || 'Dashboard',
             path: '/dashboard',
         },
         {
             key: '1',
             icon: <FontAwesomeIcon icon={faGlobe} />,
-            label: 'Installation',
+            label: t('installation'),
             path: '/installation',
         },
         {
-            key: '2',
+            key: '1.1',
             icon: <FontAwesomeIcon icon={faBell} />,
-            label: 'Alerts',
+            label: t('notifications'),
+            path: '/notifications',
+        },
+        {
+            key: '2',
+            icon: <AlertIcon />,
+            label: t('alerts') || 'Alerts',
             path: '/alerts',
         },
         {
             key: '3',
             icon: <FontAwesomeIcon icon={faClockRotateLeft} />,
-            label: 'Charging Sessions',
+            label: t('charging_sessions') || 'Charging Sessions',
             path: '/charging-sessions',
         },
         {
             key: '4',
             icon: <FontAwesomeIcon icon={faWrench} />,
-            label: 'Work Management',
+            label: t('work_management') || 'Work Management',
             path: '/work-management',
         },
         {
             key: '4.1',
             icon: <FontAwesomeIcon icon={faToolbox} />,
-            label: 'Preventive Maintenance',
+            label: t('preventive_maintenance') || 'Preventive Maintenance',
             path: '/preventive-maintenance',
         },
         {
             key: '5',
             icon: <FontAwesomeIcon icon={faMapPin} />,
-            label: 'Charging Station',
+            label: t('charging_stations'),
             path: '/charging-stations',
         },
         {
             key: '6',
             icon: <FontAwesomeIcon icon={faChargingStation} />,
-            label: 'Charge Points',
+            label: t('charge_points') || 'Charge Points',
             path: '/charge-points',
         },
         {
             key: '7',
             icon: <FontAwesomeIcon icon={faUsers} />,
-            label: 'Clients',
+            label: t('clients') || 'Clients',
             path: '/clients',
         },
         {
             key: '8',
             icon: <FontAwesomeIcon icon={faBox} />,
-            label: 'Inventory',
+            label: t('inventory') || 'Inventory',
             path: '/inventory',
         },
         {
             key: '8.1',
             icon: <FontAwesomeIcon icon={faGears} />,
-            label: 'Spare Management',
+            label: t('spare_management') || 'Spare Management',
             path: '/spare-management',
+        },
+        {
+            key: '8.2',
+            icon: <FontAwesomeIcon icon={faTruck} />,
+            label: t('partners'),
+            path: '/partners',
         },
         {
             key: '9',
             icon: <FontAwesomeIcon icon={faUserShield} />,
-            label: 'Role Management',
+            label: t('role_management') || 'Role Management',
             path: '/role-management',
         },
         {
             key: '10',
             icon: <FontAwesomeIcon icon={faDatabase} />,
-            label: 'Master Data',
+            label: t('master_data'),
             path: '/master-data',
         },
         {
             key: '11',
             icon: <FontAwesomeIcon icon={faCog} />,
-            label: 'Settings',
+            label: t('settings'),
             path: '/settings',
         },
     ];
@@ -122,7 +138,7 @@ const Sidebar: React.FC = () => {
         localStorage.removeItem('isAuthenticated');
         localStorage.removeItem('rememberMe');
         localStorage.removeItem('userEmail');
-        
+
         // Navigate to login page
         navigate('/login');
     };
@@ -145,17 +161,21 @@ const Sidebar: React.FC = () => {
                     mode="inline"
                     selectedKeys={[
                         location.pathname === '/dashboard' ? '0' :
-                            location.pathname === '/alerts' ? '2' :
-                                location.pathname === '/installation' ? '1' :
-                                    location.pathname === '/charging-sessions' ? '3' :
-                                        location.pathname === '/preventive-maintenance' ? '4.1' :
-                                            location.pathname === '/charging-stations' ? '5' :
-                                                location.pathname === '/clients' ? '7' :
-                                                    location.pathname === '/inventory' ? '8' :
-                                                        location.pathname === '/spare-management' ? '8.1' :
-                                                            location.pathname === '/role-management' ? '9' :
-                                                                location.pathname === '/master-data' ? '10' :
-                                                                    location.pathname === '/settings' ? '11' : ''
+                            location.pathname === '/installation' ? '1' :
+                                location.pathname === '/notifications' ? '1.1' :
+                                    location.pathname === '/alerts' ? '2' :
+                                        location.pathname === '/charging-sessions' ? '3' :
+                                            location.pathname === '/work-management' ? '4' :
+                                                location.pathname === '/preventive-maintenance' ? '4.1' :
+                                                    location.pathname === '/charging-stations' ? '5' :
+                                                        location.pathname === '/charge-points' ? '6' :
+                                                            location.pathname === '/clients' ? '7' :
+                                                                location.pathname === '/inventory' ? '8' :
+                                                                    location.pathname === '/spare-management' ? '8.1' :
+                                                                        location.pathname === '/partners' ? '8.2' :
+                                                                            location.pathname === '/role-management' ? '9' :
+                                                                                location.pathname === '/master-data' ? '10' :
+                                                                                    location.pathname === '/settings' ? '11' : ''
                     ]}
                     items={menuItems}
                     className="sidebar-menu"

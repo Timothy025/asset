@@ -543,7 +543,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
       {/* Footer */}
       <div className="report-footer">
         <Text type="secondary" style={{ fontSize: '10px' }}>
-          Report Generated: {dayjs().format('DD MMM YYYY')}
+          Report Generated: {dayjs().format('D MMM YYYY')}
         </Text>
       </div>
     </div>

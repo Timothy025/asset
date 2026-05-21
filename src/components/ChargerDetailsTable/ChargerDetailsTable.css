@@ -1,18 +1,13 @@
 /* Import Installation table styles */
 @import '../../pages/Installation/Installation.css';
 
-/* ChargerDetailsTable specific styles */
-.charger-details-table {
-  /* Use the same styles as Installation table */
-}
-
 /* Ensure the table uses Installation styling */
-.charger-details-table .ant-table-thead > tr > th {
-  padding: 8px 12px !important;
-  height: 40px !important;
-  line-height: 20px !important;
+.charger-details-table .ant-table-thead>tr>th {
+  padding: 6px 10px !important;
+  height: 32px !important;
+  line-height: 18px !important;
   border-bottom: 1px solid #f0f0f0 !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   display: table-cell !important;
   visibility: visible !important;
@@ -23,12 +18,12 @@
   z-index: 1 !important;
 }
 
-.charger-details-table .ant-table-tbody > tr > td {
-  padding: 4px 6px 0px 6px !important;
-  height: 24px !important;
-  line-height: 16px !important;
+.charger-details-table .ant-table-tbody>tr>td {
+  padding: 2px 8px !important;
+  height: 28px !important;
+  line-height: 14px !important;
   border-bottom: 1px solid #f0f0f0 !important;
-  font-size: 13px !important;
+  font-size: 11px !important;
   margin-bottom: 0 !important;
   vertical-align: middle !important;
   text-align: left !important;
@@ -44,7 +39,7 @@
   background-color: #fafafa !important;
 }
 
-.charger-details-table .ant-table-thead > tr {
+.charger-details-table .ant-table-thead>tr {
   display: table-row !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -72,7 +67,7 @@
   overflow: hidden !important;
 }
 
-.charger-details-table .ant-table-tbody > tr:empty {
+.charger-details-table .ant-table-tbody>tr:empty {
   display: none !important;
   height: 0 !important;
   min-height: 0 !important;
@@ -89,11 +84,6 @@
 .charger-details-table .ant-table-content,
 .charger-details-table .ant-table-wrapper {
   box-shadow: none !important;
-}
-
-/* Table body font size */
-.charger-details-table .ant-table-tbody > tr > td {
-  font-size: 13px !important;
 }
 
 /* Ensure no gaps in table structure */
@@ -155,31 +145,31 @@
   border-right: none !important;
 }
 
-.charger-details-table .ant-table-tbody > tr:first-child {
+.charger-details-table .ant-table-tbody>tr:first-child {
   margin-top: 0 !important;
   padding-top: 0 !important;
   border-top: none !important;
-  height: 24px !important;
-  min-height: 24px !important;
-  max-height: 24px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
 }
 
-.charger-details-table .ant-table-thead + .ant-table-tbody {
+.charger-details-table .ant-table-thead+.ant-table-tbody {
   margin-top: 0 !important;
   padding-top: 0 !important;
 }
 
 .charger-details-table .ant-table .ant-tag {
-  font-size: 12px !important;
-  padding: 1px 6px !important;
-  line-height: 16px !important;
-  height: 18px !important;
+  font-size: 10px !important;
+  padding: 0px 4px !important;
+  line-height: 14px !important;
+  height: 16px !important;
 }
 
 .charger-details-table .ant-table .ant-btn {
-  height: 20px !important;
-  padding: 0 6px !important;
-  font-size: 11px !important;
+  height: 18px !important;
+  padding: 0 4px !important;
+  font-size: 10px !important;
 }
 
 .charger-details-table .ant-table-cell {
@@ -191,7 +181,7 @@
   padding: 0 !important;
 }
 
-.charger-details-table .ant-table-row + .ant-table-row {
+.charger-details-table .ant-table-row+.ant-table-row {
   margin-top: 0 !important;
   padding-top: 0 !important;
 }
@@ -200,9 +190,9 @@
   border-top: none !important;
   margin-top: 0 !important;
   padding-top: 0 !important;
-  height: 24px !important;
-  min-height: 24px !important;
-  max-height: 24px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
 }
 
 /* Fix checkbox alignment */
@@ -269,4 +259,12 @@
   width: 100% !important;
   margin-right: 0 !important;
   padding-right: 0 !important;
+}
+
+.charger-details-table .ant-table-tbody .charger-row-no-cpid>td {
+  background-color: #fff1f0 !important;
+}
+
+.charger-details-table .ant-table-tbody .charger-row-no-cpid:hover>td {
+  background-color: #ffccc7 !important;
 }

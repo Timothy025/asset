@@ -1,5 +1,14 @@
 .project-detail {
   padding: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+/* Ensure all child containers respect the parent width */
+.project-detail>* {
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .project-header {
@@ -11,7 +20,7 @@
   overflow: hidden;
 }
 
-.project-detail .ant-tabs-card > .ant-tabs-nav .ant-tabs-tab {
+.project-detail .ant-tabs-card>.ant-tabs-nav .ant-tabs-tab {
   background: white;
   border: 1px solid #f0f0f0;
   border-radius: 6px 6px 0 0;
@@ -20,7 +29,7 @@
   font-weight: 500;
 }
 
-.project-detail .ant-tabs-card > .ant-tabs-nav .ant-tabs-tab-active {
+.project-detail .ant-tabs-card>.ant-tabs-nav .ant-tabs-tab-active {
   background: white;
   border-bottom-color: white;
   color: #E23151;
@@ -74,14 +83,12 @@
   .project-header {
     padding: 12px 0 0 0;
   }
-  
-  .project-detail .ant-tabs-content-holder {
-  }
-  
+
+
   .project-detail .ant-row {
     margin-bottom: 16px;
   }
-  
+
   .project-detail .ant-col {
     margin-bottom: 16px;
   }
@@ -116,7 +123,7 @@
     grid-template-columns: 1fr !important;
     overflow-x: auto !important;
   }
-  
+
   .board-stage-card {
     position: relative !important;
     min-height: calc(100vh - 500px + 120px) !important;
@@ -136,7 +143,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     overflow-x: auto !important;
   }
-  
+
   .board-stage-card {
     position: relative !important;
     min-height: calc(100vh - 470px + 120px) !important;
@@ -154,7 +161,7 @@
     min-height: calc(100vh - 380px + 120px) !important;
     max-height: calc(100vh - 280px + 120px) !important;
   }
-  
+
   .board-stage-card {
     position: relative !important;
     min-height: calc(100vh - 430px + 120px) !important;
@@ -471,4 +478,4 @@
 .kanban-task-item.dragging {
   opacity: 0.5;
   transform: rotate(5deg);
-} 
+}

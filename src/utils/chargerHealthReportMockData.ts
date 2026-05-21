@@ -86,7 +86,7 @@ export const generateChargerHealthReportMockData = (
   for (let i = 0; i < days; i++) {
     const date = start.add(i, 'day');
     dailyUptime.push({
-      date: date.format('DD MMM YYYY'),
+      date: date.format('D MMM YYYY'),
       uptime: 98.5 - i * 1.0, // Decreasing trend: 98.5%, 97.5%, 96.5%, 95.5%
     });
 
@@ -94,7 +94,7 @@ export const generateChargerHealthReportMockData = (
     if (i === 0) {
       // 01-11-2025: ~7 positive, ~1.5 negative
       dailySessions.push({
-        date: date.format('DD MMM YYYY'),
+        date: date.format('D MMM YYYY'),
         positive: 7,
         negative: 2,
         total: 9,
@@ -102,7 +102,7 @@ export const generateChargerHealthReportMockData = (
     } else if (i === 1) {
       // 02-11-2025: ~8 positive, 0 negative
       dailySessions.push({
-        date: date.format('DD MMM YYYY'),
+        date: date.format('D MMM YYYY'),
         positive: 8,
         negative: 0,
         total: 8,
@@ -110,7 +110,7 @@ export const generateChargerHealthReportMockData = (
     } else if (i === 2) {
       // 03-11-2025: ~3.5 positive, ~1.5 negative
       dailySessions.push({
-        date: date.format('DD MMM YYYY'),
+        date: date.format('D MMM YYYY'),
         positive: 4,
         negative: 1,
         total: 5,
@@ -118,7 +118,7 @@ export const generateChargerHealthReportMockData = (
     } else if (i === 3) {
       // 04-11-2025: ~4 positive, ~1 negative
       dailySessions.push({
-        date: date.format('DD MMM YYYY'),
+        date: date.format('D MMM YYYY'),
         positive: 4,
         negative: 1,
         total: 5,
@@ -208,8 +208,8 @@ export const generateChargerHealthReportMockData = (
   return {
     serialNumber,
     dateRange: {
-      start: start.format('DD MMM YYYY'),
-      end: end.format('DD MMM YYYY'),
+      start: start.format('D MMM YYYY'),
+      end: end.format('D MMM YYYY'),
     },
     make: 'ABB',
     model: 'Terra AC',

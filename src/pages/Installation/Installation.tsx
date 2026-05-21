@@ -1,12 +1,13 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
+import ExportReportModal from '../../components/ExportReportModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
-import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, message } from 'antd';
+import { Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, Tree, message, Popover } from 'antd';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
-import update from 'immutability-helper';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faPlus, faCheck, faClock, faFolderPlus, faFileExport, faCircleInfo, faCaretUp, faCaretDown, faColumns, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag, faFilter, faSearch } from '@fortawesome/free-solid-svg-icons';
+import { FilterFilled, RightOutlined } from '@ant-design/icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
@@ -14,6 +15,7 @@ import { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import ProjectDetail from '../ProjectDetail/ProjectDetail';
 import DraftProjectDetail from '../ProjectDetail/DraftProjectDetail';
 import ProjectDragPreview from './ProjectDragPreview';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 // Reverted: remove external Gantt library usage
 import './Installation.css';
 import { parseISO } from 'date-fns';
@@ -24,6 +26,7 @@ import prototypeData from '../../assets/prototypeData.json';
 import Lottie from 'lottie-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import useLocalStorage from '../../hooks/useLocalStorage';
+import { t } from '../../utils/i18n';
 
 // Extend dayjs with ISO week plugin
 dayjs.extend(isoWeek);
@@ -32,6 +35,76 @@ const { Text } = Typography;
 
 const type = 'DraggableBodyRow';
 const PROGRAM_DROP_TYPE = 'ProgramDrop';
+const DEFAULT_VISIBLE_COLUMN_KEYS = [
+    'projectId',
+    'stationName',
+    'chargers',
+    'assignees',
+    'stage',
+    'stage1',
+    'stage2',
+    'stage3',
+    'stage4',
+    'stage5',
+    'stage6',
+    'stage7',
+    'stage8',
+    'stage9',
+    'financeStatus',
+    'archivedDate',
+    'progress',
+    'liveCharger',
+    'fc',
+    'fcProjectEndDate'
+];
+type ColumnConfigOption = {
+    key: string;
+    label: string;
+    children?: Array<{
+        key: string;
+        label: string;
+    }>;
+};
+
+const STAGE_COLUMN_CONFIG_CHILDREN: NonNullable<ColumnConfigOption['children']> = [
+    { key: 'stage1', label: 'Site Survey' },
+    { key: 'stage2', label: 'Prelim Quote' },
+    { key: 'stage3', label: 'Exec Design' },
+    { key: 'stage4', label: 'Quotation' },
+    { key: 'stage5', label: 'Permitting' },
+    { key: 'stage6', label: 'Install Plan' },
+    { key: 'stage7', label: 'Installation' },
+    { key: 'stage8', label: 'Grid Wait' },
+    { key: 'stage9', label: 'Commissioning' }
+];
+
+const PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN: NonNullable<ColumnConfigOption['children']> = [
+    { key: 'projectPlannedStart', label: 'Project Planned Start' },
+    { key: 'projectActualStart', label: 'Project Actual Start' },
+    { key: 'projectPlannedEnd', label: 'Project Planned End' },
+    { key: 'projectActualEnd', label: 'Project Actual End' },
+    { key: 'signatureDate', label: 'Signature Date' }
+];
+
+const LIVE_CHARGER_STATUS_OPTIONS = [
+    { label: 'All chargers live', value: 'all_live' },
+    { label: 'No chargers live', value: 'none_live' },
+    { label: 'Few chargers live', value: 'few_live' }
+];
+
+const BASE_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
+    { key: 'projectId', label: 'ID' },
+    { key: 'stationName', label: 'Station Name' },
+    { key: 'projectDetails', label: 'Project details', children: PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN },
+    { key: 'chargers', label: 'Charger' },
+    { key: 'assignees', label: 'Assignees' },
+    { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
+    { key: 'financeStatus', label: 'Finance Status' },
+    { key: 'archivedDate', label: 'Archived Date' },
+    { key: 'progress', label: 'Progress' },
+    { key: 'liveCharger', label: 'Live Charger' },
+    { key: 'fc', label: 'Forecast' }
+];
 
 // Draggable Body Row Component - Ant Design Official Pattern
 const DraggableBodyRow = ({ index, moveRow, programName, projectKey, projectsForDrag, className, style, ...restProps }: any) => {
@@ -217,7 +290,7 @@ const ProgressRing = ({
     );
 };
 
-type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed';
+type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed' | 'approved' | 'assigned' | 'requested';
 type StageStatusType = 'completed' | 'in-progress' | 'not-started' | 'on-track' | 'delayed' | 'at-risk';
 
 // Function to get stage icons (from alerts_v2)
@@ -267,7 +340,107 @@ interface TableFilters {
     stage?: string;
     chargerType?: string;
     financeStatus?: string;
+    stage1?: string;
+    stage2?: string;
+    stage3?: string;
+    stage4?: string;
+    stage5?: string;
+    stage6?: string;
+    stage7?: string;
+    stage8?: string;
+    stage9?: string;
+    liveChargerStatus?: string;
+    liveChargerDateRange?: [dayjs.Dayjs | null, dayjs.Dayjs | null];
+    [key: string]: any; // allow column keys from Table onChange (e.g. stationName, chargers)
 }
+
+const stageFilterOptions = [
+    { text: 'Not started', value: 'not-started' },
+    { text: 'In-progress', value: 'in-progress' },
+    { text: 'Completed', value: 'completed' },
+];
+
+const MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY = 'masterDataMilestoneTemplates';
+const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields';
+
+interface MasterDataCustomField {
+    id: string;
+    title: string;
+    datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'image' | 'video' | 'document' | 'checkbox' | 'radio';
+    value?: any;
+    options?: string[];
+    mandatory?: boolean;
+    category: 'charging-stations' | 'project-details';
+    sectionName?: string;
+    selectionMode?: 'single' | 'multiple';
+    optionSource?: 'manual' | 'spares-list' | 'partner-list' | 'partners-dso' | 'partners-supplier' | 'partners-municipality';
+}
+
+type ProjectMilestoneEntry = NonNullable<ProjectData['milestoneHistory']>[number];
+
+interface MasterDataMilestoneTemplateSnapshot {
+    id: string;
+    name: string;
+    milestones: Array<{
+        id: string;
+        name: string;
+        description?: string;
+        isPromotedToFC?: boolean;
+    }>;
+}
+
+interface PromotedMilestoneFCColumn {
+    key: string;
+    label: string;
+    matchTexts: string[];
+}
+
+const normalizeMilestoneText = (value?: string) => (value || '').trim().toLowerCase();
+
+const getMilestoneFCLabel = (milestone: { name?: string; condition?: string; description?: string }) => {
+    const milestoneName = (milestone.name || '').trim();
+    const milestoneCondition = (milestone.description || milestone.condition || '').trim();
+    const hasGenericName = /^milestone\s+\d+$/i.test(milestoneName);
+
+    if (milestoneCondition && (hasGenericName || !milestoneName)) {
+        return milestoneCondition;
+    }
+
+    return milestoneName || milestoneCondition || 'Milestone Forecast';
+};
+
+const getProjectMilestoneEntryForFC = (project: ProjectData, column: PromotedMilestoneFCColumn): ProjectMilestoneEntry | null => {
+    const milestoneEntries = project.milestoneHistory || [];
+
+    return milestoneEntries.find(entry => {
+        const projectTexts = [entry.name, entry.condition]
+            .map(normalizeMilestoneText)
+            .filter(Boolean);
+
+        return column.matchTexts.some(text => projectTexts.includes(text));
+    }) || null;
+};
+
+const getCurrentMilestoneFCSnapshot = (project: ProjectData, column: PromotedMilestoneFCColumn) => {
+    const milestoneEntry = getProjectMilestoneEntryForFC(project, column);
+    if (!milestoneEntry) return null;
+
+    if (milestoneEntry.fcHistory && milestoneEntry.fcHistory.length > 0) {
+        return [...milestoneEntry.fcHistory]
+            .sort((a, b) => b.version - a.version)[0];
+    }
+
+    if (milestoneEntry.date) {
+        return {
+            version: 1,
+            date: milestoneEntry.date,
+            changedAt: milestoneEntry.changedAt,
+            changedBy: milestoneEntry.changedBy
+        };
+    }
+
+    return null;
+};
 
 const ProjectChart = React.memo(({
     chartData,
@@ -378,12 +551,16 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
 
         return {
             ...p,
-            status: p.status as StatusType,
+            status: ['approved', 'assigned', 'requested'][projectKeyHash % 3] as StatusType,
             stages: p.stages, // Keep the original stages object as it has the correct stage names
             lifecycleStatus: p.lifecycleStatus as ProjectData['lifecycleStatus'],
             archivedType: p.archivedType as ProjectData['archivedType'] | undefined,
             totalBudget,
             actualSpent,
+            chargers: (p.chargers || []).map((c: any, i: number) => ({
+                ...c,
+                status: ['approved', 'assigned', 'requested'][(projectKeyHash + i) % 3]
+            }))
         };
     });
 }
@@ -407,9 +584,9 @@ const Installation: React.FC = () => {
     };
 
     const chartData: ChartDataItem[] = [
-        { name: 'On Track', value: projectStats.onTrack, color: colors.status['on-track'].primary },
-        { name: 'Delayed', value: projectStats.delayed, color: colors.status.delayed.primary },
-        { name: 'Completed', value: projectStats.completed, color: colors.status.completed.primary },
+        { name: t('on_track'), value: projectStats.onTrack, color: colors.status['on-track'].primary },
+        { name: t('delayed'), value: projectStats.delayed, color: colors.status.delayed.primary },
+        { name: t('completed'), value: projectStats.completed, color: colors.status.completed.primary },
     ];
 
     const [hoveredSegment, setHoveredSegment] = useState<ChartDataItem | null>(null);
@@ -433,6 +610,155 @@ const Installation: React.FC = () => {
 
     // Use state for projects if you want to allow editing in the UI
     const [projectsData, setProjectsData] = useState<ProjectData[]>(castProjectsFromJson(projects));
+    const [masterDataMilestoneTemplates, setMasterDataMilestoneTemplates] = useState<MasterDataMilestoneTemplateSnapshot[]>([]);
+    const [projectDetailCustomFields, setProjectDetailCustomFields] = useState<MasterDataCustomField[]>([]);
+
+    const loadMasterDataMilestoneTemplates = useCallback(() => {
+        try {
+            const storedMilestoneTemplates = localStorage.getItem(MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY);
+            if (!storedMilestoneTemplates) {
+                setMasterDataMilestoneTemplates([]);
+                return;
+            }
+
+            const parsedMilestoneTemplates = JSON.parse(storedMilestoneTemplates);
+            if (Array.isArray(parsedMilestoneTemplates)) {
+                setMasterDataMilestoneTemplates(parsedMilestoneTemplates as MasterDataMilestoneTemplateSnapshot[]);
+                return;
+            }
+        } catch (error) {
+            console.error('Failed to load milestone templates from localStorage:', error);
+        }
+
+        setMasterDataMilestoneTemplates([]);
+    }, []);
+
+    const DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS: MasterDataCustomField[] = [
+        { id: 'field-pd-1', title: 'FOC', datatype: 'date', mandatory: false, category: 'project-details' },
+        { id: 'field-pd-2', title: 'COD', datatype: 'date', mandatory: false, category: 'project-details' },
+        { id: 'field-1', title: 'BD - INFORMAZIONI BASE', datatype: 'text', mandatory: false, category: 'project-details' },
+        { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', mandatory: true, category: 'project-details' },
+        { id: 'field-3', title: 'Landlord', datatype: 'text', mandatory: false, category: 'project-details' },
+        { id: 'field-4', title: 'STELLANTIS', datatype: 'select', mandatory: false, category: 'project-details' },
+        { id: 'field-5', title: 'ID Hubspot', datatype: 'number', mandatory: false, category: 'project-details' },
+        { id: 'field-14', title: 'STATUS PROGETTO', datatype: 'text', mandatory: true, category: 'project-details' },
+        { id: 'field-15', title: 'ASSEGNAZIONE', datatype: 'text', mandatory: false, category: 'project-details' },
+        { id: 'field-16', title: 'PM', datatype: 'text', mandatory: false, category: 'project-details' },
+    ];
+
+    const loadMasterDataCustomFields = useCallback(() => {
+        try {
+            const storedCustomFields = localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY);
+            if (!storedCustomFields) {
+                setProjectDetailCustomFields(DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
+                return;
+            }
+
+            const parsedCustomFields = JSON.parse(storedCustomFields);
+            if (Array.isArray(parsedCustomFields)) {
+                const filtered = parsedCustomFields.filter((f: any) => f.category === 'project-details');
+                setProjectDetailCustomFields(filtered.length > 0 ? filtered : DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
+                return;
+            }
+        } catch (error) {
+            console.error('Failed to load custom fields from localStorage:', error);
+        }
+
+        setProjectDetailCustomFields(DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
+    }, []);
+
+    useEffect(() => {
+        loadMasterDataMilestoneTemplates();
+        loadMasterDataCustomFields();
+    }, [loadMasterDataMilestoneTemplates, loadMasterDataCustomFields]);
+
+    useEffect(() => {
+        const handleWindowFocus = () => {
+            loadMasterDataMilestoneTemplates();
+            loadMasterDataCustomFields();
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                loadMasterDataMilestoneTemplates();
+                loadMasterDataCustomFields();
+            }
+        };
+
+        window.addEventListener('focus', handleWindowFocus);
+        window.addEventListener('storage', handleWindowFocus);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        return () => {
+            window.removeEventListener('focus', handleWindowFocus);
+            window.removeEventListener('storage', handleWindowFocus);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }, [loadMasterDataMilestoneTemplates]);
+
+    const promotedMilestoneFCColumns = useMemo<PromotedMilestoneFCColumn[]>(() => {
+        const masterDataPromotedMilestones = masterDataMilestoneTemplates.flatMap(template =>
+            (template.milestones || [])
+                .filter(milestone => milestone.isPromotedToFC)
+                .map(milestone => ({
+                    id: milestone.id,
+                    name: milestone.name,
+                    description: milestone.description,
+                    isPromotedToFC: true
+                }))
+        );
+
+        // Collect ALL milestones from project data (not just promoted ones)
+        // to match what the FC modal in ProjectDetail shows
+        const allProjectMilestones = projectsData
+            .flatMap(project => project.milestoneHistory || [])
+            .map(milestone => ({
+                id: milestone.id,
+                name: milestone.name,
+                description: milestone.condition,
+                isPromotedToFC: !!milestone.isPromotedToFC
+            }));
+
+        // If there are explicitly promoted milestones (from master data or projects),
+        // use those first. Otherwise, include all milestones from projects.
+        const promotedOnly = [
+            ...masterDataPromotedMilestones,
+            ...allProjectMilestones.filter(m => m.isPromotedToFC)
+        ];
+
+        const sourceMilestones = promotedOnly.length > 0
+            ? promotedOnly
+            : allProjectMilestones;
+
+        // If we have master data promoted milestones, also add any
+        // project milestones that aren't already covered
+        const finalSourceMilestones = masterDataPromotedMilestones.length > 0
+            ? [...masterDataPromotedMilestones, ...allProjectMilestones]
+            : sourceMilestones;
+
+        const uniqueColumns = new Map<string, PromotedMilestoneFCColumn>();
+
+        finalSourceMilestones.forEach(milestone => {
+            const matchTexts = Array.from(new Set(
+                [milestone.name, milestone.description]
+                    .map(normalizeMilestoneText)
+                    .filter(Boolean)
+            ));
+
+            const lookupKey = matchTexts.join('|') || normalizeMilestoneText(getMilestoneFCLabel(milestone)) || milestone.id;
+            if (!lookupKey || uniqueColumns.has(lookupKey)) {
+                return;
+            }
+
+            uniqueColumns.set(lookupKey, {
+                key: lookupKey,
+                label: getMilestoneFCLabel(milestone),
+                matchTexts
+            });
+        });
+
+        return Array.from(uniqueColumns.values());
+    }, [masterDataMilestoneTemplates, projectsData]);
 
     const handleStatusChange = (key: string, newStatus: StatusType) => {
         setProjectsData(prevData =>
@@ -582,40 +908,6 @@ const Installation: React.FC = () => {
     const [inlineEditingProject, setInlineEditingProject] = useState<string | null>(null);
     const stageNames = ['planning', 'design', 'procurement', 'installation', 'commissioning'];
 
-    // FC editing handlers
-    const handleFCEdit = (project: ProjectData) => {
-        setEditingProject(project);
-        setNewFCDate(project.fcDate || '');
-        setIsFCEditModalVisible(true);
-    };
-
-    const handleFCSave = () => {
-        if (editingProject && newFCDate) {
-            const updatedProjects = projectsData.map(project => {
-                if (project.key === editingProject.key) {
-                    return {
-                        ...project,
-                        fcDate: newFCDate,
-                        fcVersion: (project.fcVersion || 1) + 1
-                    };
-                }
-                return project;
-            });
-            setProjectsData(updatedProjects);
-            setIsFCEditModalVisible(false);
-            setEditingProject(null);
-            setNewFCDate('');
-            setTempSelectedFCDate('');
-        }
-    };
-
-    const handleFCCancel = () => {
-        setIsFCEditModalVisible(false);
-        setEditingProject(null);
-        setNewFCDate('');
-        setTempSelectedFCDate('');
-    };
-
     const handleFCConfirm = () => {
         if (editingProject && tempSelectedFCDate) {
             const updatedProjects = projectsData.map(project => {
@@ -636,39 +928,6 @@ const Installation: React.FC = () => {
         }
     };
 
-    const handleFCConfirmCancel = () => {
-        setIsFCEditModalVisible(false);
-        setEditingProject(null);
-        setNewFCDate('');
-        setTempSelectedFCDate('');
-    };
-
-    // Inline FC editing handlers
-    const handleInlineFCEdit = (projectKey: string) => {
-        setInlineEditingProject(projectKey);
-    };
-
-    const handleInlineFCSave = (projectKey: string, newDate: string) => {
-        if (newDate) {
-            const updatedProjects = projectsData.map(project => {
-                if (project.key === projectKey) {
-                    return {
-                        ...project,
-                        fcDate: newDate,
-                        fcVersion: (project.fcVersion || 1) + 1
-                    };
-                }
-                return project;
-            });
-            setProjectsData(updatedProjects);
-        }
-        setInlineEditingProject(null);
-    };
-
-    const handleInlineFCCancel = () => {
-        setInlineEditingProject(null);
-    };
-
     const handleProjectSelect = useCallback(({ projectKey, isSelected }: { projectKey: string; isSelected: boolean }) => {
         setSelectedProjectKeys(prev => {
             if (isSelected) {
@@ -683,10 +942,7 @@ const Installation: React.FC = () => {
         setSelectedProjectKeys([]);
     }, []);
 
-    const handleBulkMoveOpen = useCallback(() => {
-        if (selectedProjectKeys.length === 0) return;
-        setIsBulkMoveModalVisible(true);
-    }, [selectedProjectKeys.length]);
+
 
     const handleBulkMoveCancel = useCallback(() => {
         setIsBulkMoveModalVisible(false);
@@ -757,6 +1013,16 @@ const Installation: React.FC = () => {
         setTableFilters({});
     }, []);
 
+    const resetStageFilters = useCallback(() => {
+        const newFilters = { ...tableFilters };
+        Object.keys(newFilters).forEach(key => {
+            if (key.startsWith('stage')) {
+                delete newFilters[key];
+            }
+        });
+        setTableFilters(newFilters);
+    }, [tableFilters]);
+
     // Enhanced filtered projects with table filters
     const filteredProjects = useMemo(() => {
         return projectsData.filter(project => {
@@ -766,9 +1032,10 @@ const Installation: React.FC = () => {
             const searchMatch = !searchTerm || project.stationName.toLowerCase().includes(searchTerm.toLowerCase());
             const stageProcessMatch = !selectedStageProcess || true; // Simplified for now
 
-            // Table filters
-            const projectNameMatch = !tableFilters.projectName || project.stationName === tableFilters.projectName;
-            const assigneeMatch = !tableFilters.assignee || (project.assignees && project.assignees.includes(tableFilters.assignee));
+            // Table filters (keys match column keys from Table onChange: stationName, assignees, etc.)
+            const projectNameMatch = !(tableFilters.stationName ?? tableFilters.projectName) || project.stationName === (tableFilters.stationName ?? tableFilters.projectName);
+            const assigneeMatch = !(tableFilters.assignees ?? tableFilters.assignee) || (project.assignees && project.assignees.includes((tableFilters.assignees ?? tableFilters.assignee)!));
+            const teamLeadMatch = !tableFilters.teamLead || (project.assignees?.[0] === tableFilters.teamLead);
             const tableStatusMatch = !tableFilters.status || project.status === tableFilters.status;
             const tableProgramMatch = !tableFilters.program || programsData.find(p => p.name === tableFilters.program)?.projects.some(proj => proj.key === project.key);
             const stageFilterMatch = !tableFilters.stage || Object.values(project.stages).some((stage: any) =>
@@ -790,9 +1057,106 @@ const Installation: React.FC = () => {
             // Priority filter removed since ProjectData doesn't have a priority property
             const priorityMatch = true;
 
+            // Stage-specific filters
+            const checkStageMatch = (stageKey: string, filterValue?: string) => {
+                if (!filterValue) return true;
+                const stageData = (project.stages as any)?.[stageKey] || { progress: 0, isCompleted: false };
+                if (filterValue === 'not-started') return !stageData.isCompleted && stageData.progress === 0;
+                if (filterValue === 'in-progress') return !stageData.isCompleted && stageData.progress > 0;
+                if (filterValue === 'completed') return stageData.isCompleted;
+                return true;
+            };
+
+            const stage1Match = checkStageMatch('technical-site-survey', tableFilters.stage1);
+            const stage2Match = checkStageMatch('preliminary-quotation', tableFilters.stage2);
+            const stage3Match = checkStageMatch('executive-design', tableFilters.stage3);
+            const stage4Match = checkStageMatch('quotation', tableFilters.stage4);
+            const stage5Match = checkStageMatch('permitting', tableFilters.stage5);
+            const stage6Match = checkStageMatch('installation-planning', tableFilters.stage6);
+            const stage7Match = checkStageMatch('installation', tableFilters.stage7);
+            const stage8Match = checkStageMatch('grid-connection-waiting', tableFilters.stage8);
+            const stage9Match = checkStageMatch('commissioning', tableFilters.stage9);
+
+            // Live Charger Filters
+            const liveChargerMatch = (() => {
+                const statusFilterValue = tableFilters.liveChargerStatus;
+                const dateRangeFilterValue = tableFilters.liveChargerDateRange;
+                
+                if (!statusFilterValue && !dateRangeFilterValue) return true;
+
+                const chargers = (project as any).chargers || [];
+                const totalChargers = chargers.reduce((sum: number, c: any) => {
+                    const type = c.type.toUpperCase();
+                    if (type === 'AC' || type === 'DC') return sum + c.count;
+                    return sum;
+                }, 0);
+
+                if (totalChargers === 0) return !statusFilterValue || statusFilterValue === 'none_live';
+
+                const stageKeys = [
+                    'technical-site-survey', 'preliminary-quotation', 'executive-design',
+                    'quotation', 'permitting', 'installation-planning', 'installation',
+                    'grid-connection-waiting', 'commissioning'
+                ];
+
+                let progressPercent = 0;
+                if (project.stages) {
+                    let totalStageProgress = 0;
+                    stageKeys.forEach(key => {
+                        const stage = (project.stages as any)[key];
+                        if (stage) totalStageProgress += stage.progress || 0;
+                    });
+                    progressPercent = totalStageProgress / stageKeys.length;
+                } else {
+                    progressPercent = project.progress || 0;
+                }
+
+                let liveChargers = Math.floor(totalChargers * (progressPercent / 100));
+                if (project.lifecycleStatus === 'completed') liveChargers = totalChargers;
+                const liveChargerStatus =
+                    liveChargers === totalChargers
+                        ? 'all_live'
+                        : liveChargers === 0
+                            ? 'none_live'
+                            : 'few_live';
+
+                // Status match
+                if (statusFilterValue && statusFilterValue !== liveChargerStatus) return false;
+
+                // Date range match
+                if (dateRangeFilterValue && dateRangeFilterValue[0] && dateRangeFilterValue[1]) {
+                    const [start, end] = dateRangeFilterValue;
+                    let hasChargerInRange = false;
+                    
+                    if (project.fcDate && project.plannedStart) {
+                        const fcDate = dayjs(project.fcDate);
+                        const plannedStart = dayjs(project.plannedStart);
+                        const totalDays = fcDate.diff(plannedStart, 'day');
+                        
+                        for (let i = 0; i < liveChargers; i++) {
+                            const chargerProgress = (i + 1) / liveChargers;
+                            const liveDate = plannedStart.add(totalDays * chargerProgress, 'day');
+                            if (liveDate.isAfter(start.startOf('day')) && liveDate.isBefore(end.endOf('day'))) {
+                                hasChargerInRange = true;
+                                break;
+                            }
+                        }
+                    } else {
+                        // If no specific dates, and there are live chargers, check if current date range is relevant
+                        // This is a simplified fallback
+                        hasChargerInRange = liveChargers > 0;
+                    }
+                    if (!hasChargerInRange) return false;
+                }
+
+                return true;
+            })();
+
             return statusMatch && stageMatch && programMatch && searchMatch && stageProcessMatch &&
-                projectNameMatch && assigneeMatch && tableStatusMatch && tableProgramMatch &&
-                stageFilterMatch && chargerTypeMatch && priorityMatch && financeStatusMatch;
+                projectNameMatch && assigneeMatch && teamLeadMatch && tableStatusMatch && tableProgramMatch &&
+                stageFilterMatch && chargerTypeMatch && priorityMatch && financeStatusMatch &&
+                stage1Match && stage2Match && stage3Match && stage4Match && stage5Match &&
+                stage6Match && stage7Match && stage8Match && stage9Match && liveChargerMatch;
         });
     }, [projectsData, statusFilter, stageFilter, programFilter, programsData, searchTerm, selectedStageProcess, tableFilters]);
 
@@ -823,7 +1187,6 @@ const Installation: React.FC = () => {
             return project.lifecycleStatus === selectedTab;
         });
     }, [filteredProjects, selectedTab]);
-
     // Filtered programsData for group view by tab
     const tabFilteredProgramsData = useMemo(() => {
         return filteredProgramsData.map(program => ({
@@ -944,7 +1307,7 @@ const Installation: React.FC = () => {
     // Helper function to format dates for tooltips
     const formatTooltipDate = (dateString: string | null) => {
         if (!dateString) return 'Not set';
-        return dayjs(dateString).format('DD MMM YYYY');
+        return dayjs(dateString).format('D MMM YYYY');
     };
 
     // Helper function to generate timeline bar tooltip content
@@ -955,7 +1318,7 @@ const Installation: React.FC = () => {
         const actualStartVal = project.actualStart || project.plannedStart;
         const actualEndVal = project.actualEnd ? project.actualEnd : null;
 
-        const format = (d: string | null) => (d ? dayjs(d).format('DD MMM YYYY') : 'Not set');
+        const format = (d: string | null) => (d ? dayjs(d).format('D MMM YYYY') : 'Not set');
         const baselineText = `${format(plannedStart)} to ${format(plannedEnd)}`;
         const actualText = actualEndVal
             ? `${format(actualStartVal)} to ${format(actualEndVal)}`
@@ -1110,7 +1473,7 @@ const Installation: React.FC = () => {
             return {
                 left: `${percent}%`,
                 milestoneName: milestoneNames[index] || `Milestone ${index + 1}`,
-                milestoneDate: dayjs(milestoneDate).format('DD MMM YYYY'),
+                milestoneDate: dayjs(milestoneDate).format('D MMM YYYY'),
                 color: '#722ed1', // Milestone color
                 isCrossed: milestoneDate <= today
             };
@@ -1152,7 +1515,7 @@ const Installation: React.FC = () => {
         return [{
             left: `${fcAbsolutePercent}%`,
             fcNumber: fcVersion,
-            fcDate: dayjs(fcDate).format('DD MMM YYYY'),
+            fcDate: dayjs(fcDate).format('D MMM YYYY'),
             color: fcColor,
             isCrossed: isCrossed
         }];
@@ -1213,6 +1576,162 @@ const Installation: React.FC = () => {
     };
     const [checkCount, setCheckCount] = useState(5);
     const [approvalModalVisible, setApprovalModalVisible] = useState(false);
+    const [exportModalVisible, setExportModalVisible] = useState(false);
+    const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorage<string[]>(
+        'installation-visible-columns',
+        DEFAULT_VISIBLE_COLUMN_KEYS
+    );
+    const [expandedColumnGroup, setExpandedColumnGroup] = useState<string | null>(null);
+
+    const milestoneColumnConfigChildren = useMemo<NonNullable<ColumnConfigOption['children']>>(
+        () => promotedMilestoneFCColumns.flatMap((column) => [
+            { key: `ms:${column.key}:ps`, label: `${column.label} Planned Start` },
+            { key: `ms:${column.key}:as`, label: `${column.label} Actual Start` },
+            { key: `ms:${column.key}:pe`, label: `${column.label} Planned End` },
+            { key: `ms:${column.key}:ae`, label: `${column.label} Actual End` }
+        ]),
+        [promotedMilestoneFCColumns]
+    );
+
+    const fcColumnConfigChildren = useMemo<NonNullable<ColumnConfigOption['children']>>(
+        () => [
+            { key: 'fcProjectEndDate', label: 'Project End Date Forecast' },
+            ...promotedMilestoneFCColumns.map((column) => ({
+                key: `milestoneFc:${column.key}`,
+                label: column.label
+            }))
+        ],
+        [promotedMilestoneFCColumns]
+    );
+
+    const defaultVisibleColumnKeys = useMemo(
+        () => Array.from(new Set([
+            ...DEFAULT_VISIBLE_COLUMN_KEYS,
+            ...fcColumnConfigChildren.map((child) => child.key),
+            ...milestoneColumnConfigChildren.map((child) => child.key)
+        ])),
+        [fcColumnConfigChildren, milestoneColumnConfigChildren]
+    );
+
+    const groupedColumnConfigOptions = useMemo<ColumnConfigOption[]>(
+        () => [
+            { 
+                key: 'projectDetails', 
+                label: 'Project details', 
+                children: [
+                    ...PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN,
+                    ...milestoneColumnConfigChildren
+                ] 
+            },
+            { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
+            { key: 'fc', label: 'Forecast', children: fcColumnConfigChildren }
+        ],
+        [fcColumnConfigChildren, milestoneColumnConfigChildren]
+    );
+
+    const effectiveVisibleColumnKeys = useMemo(() => {
+        const next = new Set(visibleColumnKeys);
+
+        groupedColumnConfigOptions.forEach((option) => {
+            const childKeys = option.children?.map((child) => child.key) || [];
+            if (next.has(option.key) && !childKeys.some((key) => next.has(key))) {
+                childKeys.forEach((key) => next.add(key));
+            }
+        });
+
+        return Array.from(next);
+    }, [groupedColumnConfigOptions, visibleColumnKeys]);
+
+    useEffect(() => {
+        const hasDifferentKeys =
+            effectiveVisibleColumnKeys.length !== visibleColumnKeys.length ||
+            effectiveVisibleColumnKeys.some((key) => !visibleColumnKeys.includes(key));
+
+        if (hasDifferentKeys) {
+            setVisibleColumnKeys(effectiveVisibleColumnKeys);
+        }
+    }, [effectiveVisibleColumnKeys, setVisibleColumnKeys, visibleColumnKeys]);
+
+    const availableColumnOptions = useMemo<ColumnConfigOption[]>(() => {
+        const options = [...BASE_COLUMN_CONFIG_OPTIONS];
+
+        return options
+            .map((option) => {
+                if (option.key === 'projectDetails') {
+                    return {
+                        ...option,
+                        children: [
+                            ...PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN,
+                            ...milestoneColumnConfigChildren
+                        ]
+                    };
+                }
+                if (option.key === 'fc') {
+                    return {
+                        ...option,
+                        children: fcColumnConfigChildren
+                    };
+                }
+                return option;
+            })
+            .filter((option) => {
+                if (option.key === 'stage') return selectedTab !== 'completed' && selectedTab !== 'draft';
+                if (option.key === 'financeStatus') return selectedTab === 'in-progress' || selectedTab === 'completed';
+                if (option.key === 'archivedDate') return selectedTab === 'archived';
+                if (option.key === 'liveCharger') return selectedTab === 'in-progress' || selectedTab === 'completed';
+                if (option.key === 'fc') return selectedTab !== 'draft';
+                return true;
+            });
+    }, [fcColumnConfigChildren, selectedTab, projectDetailCustomFields]);
+
+    const handleColumnOptionToggle = useCallback((option: ColumnConfigOption, checked: boolean) => {
+        setVisibleColumnKeys((prevKeys) => {
+            const nextKeys = new Set(prevKeys);
+            const childKeys = option.children?.map((child) => child.key) || [];
+
+            if (checked) {
+                nextKeys.add(option.key);
+                childKeys.forEach((key) => nextKeys.add(key));
+            } else {
+                nextKeys.delete(option.key);
+                childKeys.forEach((key) => nextKeys.delete(key));
+            }
+
+            return Array.from(nextKeys);
+        });
+    }, [setVisibleColumnKeys]);
+
+    const handleNestedColumnOptionToggle = useCallback((option: ColumnConfigOption, childKey: string, checked: boolean) => {
+        const siblingKeys = option.children?.map((child) => child.key) || [];
+
+        setVisibleColumnKeys((prevKeys) => {
+            const nextKeys = new Set(prevKeys);
+
+            if (checked) {
+                nextKeys.add(option.key);
+                nextKeys.add(childKey);
+            } else {
+                nextKeys.delete(childKey);
+                const hasRemainingSelectedChildren = siblingKeys.some((key) => key !== childKey && nextKeys.has(key));
+                if (!hasRemainingSelectedChildren) {
+                    nextKeys.delete(option.key);
+                }
+            }
+
+            return Array.from(nextKeys);
+        });
+    }, [setVisibleColumnKeys]);
+
+    useEffect(() => {
+        if (
+            expandedColumnGroup &&
+            !availableColumnOptions.some((option) => option.key === expandedColumnGroup && option.children)
+        ) {
+            setExpandedColumnGroup(null);
+        }
+    }, [availableColumnOptions, expandedColumnGroup]);
+
+
 
     const [createProjectModalVisible, setCreateProjectModalVisible] = useState(false);
     const [prefillProgram, setPrefillProgram] = useState<string | undefined>(undefined);
@@ -1708,7 +2227,7 @@ const Installation: React.FC = () => {
             return [{
                 left: `${fcTimelinePercent}%`,
                 fcNumber: fcVersion,
-                fcDate: dayjs(fcDate).format('DD MMM YYYY'),
+                fcDate: dayjs(fcDate).format('D MMM YYYY'),
                 color: fcColor,
                 isCrossed: isCrossed
             }];
@@ -1747,7 +2266,7 @@ const Installation: React.FC = () => {
                 return {
                     left: `${percent}%`,
                     milestoneName: milestoneNames[index] || `Milestone ${index + 1}`,
-                    milestoneDate: dayjs(milestoneDate).format('DD MMM YYYY'),
+                    milestoneDate: dayjs(milestoneDate).format('D MMM YYYY'),
                     color: '#722ed1', // Milestone color
                     isCrossed: milestoneDate <= today
                 };
@@ -2176,6 +2695,10 @@ const Installation: React.FC = () => {
                 visible={approvalModalVisible}
                 onClose={() => setApprovalModalVisible(false)}
             />
+            <ExportReportModal
+                visible={exportModalVisible}
+                onClose={() => setExportModalVisible(false)}
+            />
             <div className="installation-page">
                 <div className="page-header">
                     <Breadcrumb style={{ color: '#666666' }}>
@@ -2196,13 +2719,10 @@ const Installation: React.FC = () => {
 
                         {/* Search Bar - Center aligned */}
                         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, margin: '0 24px', minWidth: 250 }}>
-                            <Input
-                                placeholder="Search for projects, chargers, assignees etc."
+                            <CommonSearchInput
+                                placeholder={t('Search for projects, chargers, assignees etc.')}
                                 value={searchValue}
-                                onChange={(e) => handleSearch(e.target.value)}
-                                style={{ width: '100%', maxWidth: 300, minWidth: 200 }}
-                                size="middle"
-                                allowClear
+                                onChange={handleSearch}
                             />
                         </div>
 
@@ -2228,6 +2748,27 @@ const Installation: React.FC = () => {
                                 />
                             </Space>
 
+                            <Tooltip title={t('export')}>
+                                <Button
+                                    size="large"
+                                    icon={<FontAwesomeIcon icon={faFileExport} style={{ color: '#E23151' }} />}
+                                    style={{
+                                        background: 'transparent',
+                                        border: '1.5px solid #E23151',
+                                        color: '#E23151',
+                                        height: 40,
+                                        borderRadius: 6,
+                                        fontWeight: 600,
+                                        fontSize: 14,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        padding: '0 12px'
+                                    }}
+                                    onClick={() => setExportModalVisible(true)}
+                                />
+                            </Tooltip>
+
                             <Badge count={checkCount} size="small" offset={[-4, 4]}>
                                 <Button
                                     size="large"
@@ -2250,6 +2791,139 @@ const Installation: React.FC = () => {
                                     }}
                                 />
                             </Badge>
+                            <Dropdown
+                                trigger={['click']}
+                                placement="bottomRight"
+                                dropdownRender={() => (
+                                    <div
+                                        style={{
+                                            background: '#fff',
+                                            border: '1px solid #f0f0f0',
+                                            borderRadius: 8,
+                                            boxShadow: '0 6px 24px rgba(0, 0, 0, 0.12)',
+                                            padding: '12px',
+                                            minWidth: 220
+                                        }}
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
+                                            Configure columns
+                                        </div>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '350px', overflowY: 'auto', paddingRight: '8px' }}>
+                                            {availableColumnOptions.map((option) => {
+                                                if (!option.children) {
+                                                    return (
+                                                        <div
+                                                            key={option.key}
+                                                            style={{ display: 'flex', alignItems: 'center', minHeight: 32 }}
+                                                        >
+                                                            <Checkbox
+                                                                checked={effectiveVisibleColumnKeys.includes(option.key)}
+                                                                onChange={(e) => handleColumnOptionToggle(option, e.target.checked)}
+                                                            >
+                                                                {option.label}
+                                                            </Checkbox>
+                                                        </div>
+                                                    );
+                                                }
+
+                                                const childKeys = option.children.map((child) => child.key);
+                                                const selectedChildCount = childKeys.filter((key) => effectiveVisibleColumnKeys.includes(key)).length;
+                                                const isChecked = selectedChildCount === childKeys.length && childKeys.length > 0;
+                                                const isIndeterminate = selectedChildCount > 0 && selectedChildCount < childKeys.length;
+                                                const isExpanded = expandedColumnGroup === option.key;
+                                                const hasChildren = childKeys.length > 0;
+
+                                                return (
+                                                    <div
+                                                        key={option.key}
+                                                        style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
+                                                    >
+                                                        <div
+                                                            style={{
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'space-between',
+                                                                minHeight: 32
+                                                            }}
+                                                        >
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                                <Checkbox
+                                                                    checked={isChecked}
+                                                                    indeterminate={isIndeterminate}
+                                                                    disabled={!hasChildren}
+                                                                    onChange={(e) => handleColumnOptionToggle(option, e.target.checked)}
+                                                                />
+                                                                <span style={{ fontSize: 13, fontWeight: 500, color: hasChildren ? '#262626' : '#8c8c8c' }}>
+                                                                    {option.label}
+                                                                </span>
+                                                                {!hasChildren && <span style={{ fontSize: 11, color: '#bfbfbf', fontStyle: 'italic' }}>(No fields defined)</span>}
+                                                            </div>
+                                                            {hasChildren && (
+                                                                <Button
+                                                                    type="text"
+                                                                    size="small"
+                                                                    icon={<RightOutlined rotate={isExpanded ? 90 : 0} style={{ fontSize: 11 }} />}
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setExpandedColumnGroup((prev) => prev === option.key ? null : option.key);
+                                                                    }}
+                                                                    style={{
+                                                                        color: '#262626',
+                                                                        width: 20,
+                                                                        height: 20,
+                                                                        padding: 0,
+                                                                        display: 'flex',
+                                                                        alignItems: 'center',
+                                                                        justifyContent: 'center'
+                                                                    }}
+                                                                />
+                                                            )}
+                                                        </div>
+                                                        {hasChildren && isExpanded && (
+                                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingLeft: 28 }}>
+                                                                {option.children.map((child) => (
+                                                                    <Checkbox
+                                                                        key={child.key}
+                                                                        checked={effectiveVisibleColumnKeys.includes(child.key)}
+                                                                        onChange={(e) => handleNestedColumnOptionToggle(option, child.key, e.target.checked)}
+                                                                    >
+                                                                        {child.label}
+                                                                    </Checkbox>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                        <div style={{ marginTop: 10, display: 'flex', justifyContent: 'flex-end' }}>
+                                            <Button
+                                                type="link"
+                                                size="small"
+                                                onClick={() => setVisibleColumnKeys(defaultVisibleColumnKeys)}
+                                                style={{ padding: 0 }}
+                                            >
+                                                Reset
+                                            </Button>
+                                        </div>
+                                    </div>
+                                )}
+                            >
+                                <Button
+                                    size="large"
+                                    icon={<FontAwesomeIcon icon={faColumns} />}
+                                    style={{
+                                        borderColor: '#E23151',
+                                        color: '#E23151',
+                                        height: 40,
+                                        borderRadius: 4,
+                                        fontWeight: 600,
+                                        borderWidth: '1.5px',
+                                        fontSize: 14
+                                    }}
+                                />
+                            </Dropdown>
                             <Button
                                 size="large"
                                 icon={<FontAwesomeIcon icon={faFolderPlus} />}
@@ -2474,7 +3148,7 @@ const Installation: React.FC = () => {
                                                 padding: '6px 0'
                                             }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                    <FontAwesomeIcon icon={faChevronRight} style={{ color: '#8c8c8c', fontSize: '10px' }} />
+                                                    <FontAwesomeIcon icon={faCaretRight} style={{ color: '#8c8c8c', fontSize: '10px' }} />
                                                     <div>
                                                         <div style={{ fontSize: '9px', color: '#8c8c8c', marginBottom: '1px' }}>
                                                             Program
@@ -2513,7 +3187,7 @@ const Installation: React.FC = () => {
                                                         </div>
                                                         <div style={{ fontSize: '10px', color: '#262626' }}>
                                                             {program.projects[0]?.plannedStart ? 
-                                                                `${dayjs(program.projects[0].plannedStart).format('DD MMM YYYY')} - ${dayjs(program.projects[0].plannedEnd || program.projects[0].plannedStart).format('DD MMM YYYY')}` 
+                                                                `${dayjs(program.projects[0].plannedStart).format('D MMM YYYY')} - ${dayjs(program.projects[0].plannedEnd || program.projects[0].plannedStart).format('D MMM YYYY')}` 
                                                                 : 'TBD'
                                                             }
                                                         </div>
@@ -2689,6 +3363,316 @@ const Installation: React.FC = () => {
                                                 }
                                             }] : [];
 
+                                            // Helper for rendering truncating column titles
+                                            const renderColumnTitle = (title: string, fullTitle?: string) => (
+                                                <Tooltip title={fullTitle || title}>
+                                                    <div style={{
+                                                        fontSize: '13px',
+                                                        fontWeight: 'normal',
+                                                        whiteSpace: 'nowrap',
+                                                        overflow: 'hidden',
+                                                        textOverflow: 'ellipsis',
+                                                        maxWidth: 'calc(100% - 15px)', // Adjust for filter icon
+                                                        display: 'block'
+                                                    }}>
+                                                        {title}
+                                                    </div>
+                                                </Tooltip>
+                                            );
+
+                                            const renderFilterIcon = (filtered: boolean) => (
+                                                <FilterFilled style={{ color: filtered ? colors.primary.main : undefined }} />
+                                            );
+
+
+                                            // Helper to render DSO Application Status
+                                            const renderDsoStatus = (record: any) => {
+                                                // Mock logic to generate deterministic status based on project ID
+                                                // In a real app, these values would come from the backend api
+                                                const projectId = parseInt(record.key || '0', 10);
+                                                const scenario = projectId % 4;
+
+                                                // Scenario 0: Completed
+                                                if (scenario === 0) {
+                                                    return (
+                                                        <span style={{ display: 'inline-flex', flexDirection: 'row', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
+                                                            <div style={{
+                                                                backgroundColor: '#52c41a',
+                                                                width: '12px',
+                                                                height: '12px',
+                                                                borderRadius: '50%',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                flexShrink: 0
+                                                            }}>
+                                                                <FontAwesomeIcon
+                                                                    icon={faCheck}
+                                                                    style={{ color: 'white', fontSize: '7px' }}
+                                                                />
+                                                            </div>
+                                                            <span style={{
+                                                                color: '#52c41a',
+                                                                fontWeight: 500,
+                                                                fontSize: '13px'
+                                                            }}>
+                                                                Completed
+                                                            </span>
+                                                        </span>
+                                                    );
+                                                }
+
+                                                let elapsedDays, totalDays;
+
+                                                // Scenario 1: Red (Crossed deadline)
+                                                if (scenario === 1) {
+                                                    totalDays = 30;
+                                                    elapsedDays = 35;
+                                                }
+                                                // Scenario 2: Amber (Less than 7 days remaining)
+                                                else if (scenario === 2) {
+                                                    totalDays = 30;
+                                                    elapsedDays = 25; // 5 days remaining
+                                                }
+                                                // Scenario 3: Green (More than 7 days remaining)
+                                                else {
+                                                    totalDays = 45;
+                                                    elapsedDays = 20; // 25 days remaining
+                                                }
+
+                                                const remainingDays = totalDays - elapsedDays;
+                                                let color = '#52c41a'; // Green
+
+                                                if (remainingDays < 0) {
+                                                    color = '#f5222d'; // Red
+                                                } else if (remainingDays < 7) {
+                                                    color = '#fa8c16'; // Amber
+                                                }
+
+                                                return (
+                                                    <span style={{
+                                                        color: color,
+                                                        fontWeight: 500,
+                                                        fontSize: '13px'
+                                                    }}>
+                                                        {elapsedDays}/{totalDays} days
+                                                    </span>
+                                                );
+                                            };
+
+                                            const renderReadonlyFCCell = (fcDate?: string, fcVersion?: number) => {
+                                                if (!fcDate) {
+                                                    return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>;
+                                                }
+
+                                                return (
+                                                    <span className="fc-column-content" style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+                                                        <span style={{
+                                                            fontSize: '13px',
+                                                            fontWeight: 500,
+                                                            whiteSpace: 'nowrap',
+                                                            minWidth: '110px'
+                                                        }}>
+                                                            {dayjs(fcDate).format('D MMM YYYY')}
+                                                        </span>
+                                                        <Tag color="blue" style={{ fontSize: '13px', margin: 0, flexShrink: 0, whiteSpace: 'nowrap' }}>
+                                                            FC {fcVersion || 1}
+                                                        </Tag>
+                                                    </span>
+                                                );
+                                            };
+
+                                            type MilestoneDateKind = 'plannedStart' | 'actualStart' | 'plannedEnd' | 'actualEnd';
+
+                                            const getDateSortValue = (date?: string | null) => {
+                                                if (!date) return 0;
+                                                const parsedDate = dayjs(date);
+                                                return parsedDate.isValid() ? parsedDate.valueOf() : 0;
+                                            };
+
+                                            const renderDateCell = (date?: string | null) => {
+                                                if (!date) {
+                                                    return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+                                                }
+
+                                                const parsedDate = dayjs(date);
+                                                if (!parsedDate.isValid()) {
+                                                    return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+                                                }
+
+                                                return (
+                                                    <span style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap' }}>
+                                                        {parsedDate.format('D MMM YYYY')}
+                                                    </span>
+                                                );
+                                            };
+
+                                            const getSignatureDate = (record: any) =>
+                                                record.signatureDate || record.customFields?.['field-2'];
+
+                                            const getMilestoneDateValue = (milestone: any, kind: MilestoneDateKind) => {
+                                                if (!milestone) return undefined;
+
+                                                switch (kind) {
+                                                    case 'plannedStart':
+                                                        return milestone.plannedStart || milestone.plannedStartDate || milestone.startDatePlanned || milestone.startDate || milestone.date;
+                                                    case 'actualStart':
+                                                        return milestone.actualStart || milestone.actualStartDate || milestone.startDateActual || milestone.startedAt;
+                                                    case 'plannedEnd':
+                                                        return milestone.plannedEnd || milestone.plannedEndDate || milestone.endDatePlanned || milestone.endDate;
+                                                    case 'actualEnd':
+                                                        return milestone.actualEnd || milestone.actualEndDate || milestone.endDateActual || milestone.completedAt || milestone.completionDate;
+                                                    default:
+                                                        return undefined;
+                                                }
+                                            };
+
+                                            const getMilestoneDateItems = (record: any, kind: MilestoneDateKind) =>
+                                                (record.milestoneHistory || [])
+                                                    .map((milestone: any, index: number) => {
+                                                        const date = getMilestoneDateValue(milestone, kind);
+                                                        if (!date) return null;
+                                                        return {
+                                                            label: getMilestoneFCLabel(milestone) || `Milestone ${index + 1}`,
+                                                            date
+                                                        };
+                                                    })
+                                                    .filter(Boolean) as Array<{ label: string; date: string }>;
+
+                                            const renderMilestoneDateValueCell = (record: any, matchTexts: string[], kind: MilestoneDateKind) => {
+                                                const milestone = (record.milestoneHistory || []).find((m: any) => {
+                                                    const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                    return matchTexts.some(t => texts.includes(t));
+                                                });
+
+                                                if (!milestone) return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+
+                                                const date = getMilestoneDateValue(milestone, kind);
+                                                return renderDateCell(date);
+                                            };
+
+                                            const projectDetailColumns = [
+                                                {
+                                                    title: renderColumnTitle('Project Planned Start'),
+                                                    dataIndex: 'plannedStart',
+                                                    key: 'projectPlannedStart',
+                                                    width: 160,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => getDateSortValue(a.plannedStart) - getDateSortValue(b.plannedStart),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (date: string) => renderDateCell(date)
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Project Actual Start'),
+                                                    dataIndex: 'actualStart',
+                                                    key: 'projectActualStart',
+                                                    width: 150,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => getDateSortValue(a.actualStart) - getDateSortValue(b.actualStart),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (date: string) => renderDateCell(date)
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Project Planned End'),
+                                                    dataIndex: 'plannedEnd',
+                                                    key: 'projectPlannedEnd',
+                                                    width: 150,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => getDateSortValue(a.plannedEnd) - getDateSortValue(b.plannedEnd),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (date: string) => renderDateCell(date)
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Project Actual End'),
+                                                    dataIndex: 'actualEnd',
+                                                    key: 'projectActualEnd',
+                                                    width: 150,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => getDateSortValue(a.actualEnd) - getDateSortValue(b.actualEnd),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (date: string) => renderDateCell(date)
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Signature Date'),
+                                                    key: 'signatureDate',
+                                                    width: 140,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => getDateSortValue(getSignatureDate(a)) - getDateSortValue(getSignatureDate(b)),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (_: any, record: any) => renderDateCell(getSignatureDate(record))
+                                                },
+                                                ...promotedMilestoneFCColumns.flatMap(ms => [
+                                                    {
+                                                        title: renderColumnTitle(`${ms.label} Planned Start`),
+                                                        key: `ms:${ms.key}:ps`,
+                                                        width: 160,
+                                                        ellipsis: { showTitle: false },
+                                                        sorter: (a: any, b: any) =>
+                                                            getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'plannedStart')) -
+                                                            getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'plannedStart')),
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'plannedStart')
+                                                    },
+                                                    {
+                                                        title: renderColumnTitle(`${ms.label} Actual Start`),
+                                                        key: `ms:${ms.key}:as`,
+                                                        width: 160,
+                                                        ellipsis: { showTitle: false },
+                                                        sorter: (a: any, b: any) =>
+                                                            getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'actualStart')) -
+                                                            getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'actualStart')),
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'actualStart')
+                                                    },
+                                                    {
+                                                        title: renderColumnTitle(`${ms.label} Planned End`),
+                                                        key: `ms:${ms.key}:pe`,
+                                                        width: 160,
+                                                        ellipsis: { showTitle: false },
+                                                        sorter: (a: any, b: any) =>
+                                                            getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'plannedEnd')) -
+                                                            getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'plannedEnd')),
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'plannedEnd')
+                                                    },
+                                                    {
+                                                        title: renderColumnTitle(`${ms.label} Actual End`),
+                                                        key: `ms:${ms.key}:ae`,
+                                                        width: 160,
+                                                        ellipsis: { showTitle: false },
+                                                        sorter: (a: any, b: any) =>
+                                                            getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'actualEnd')) -
+                                                            getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
+                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                return ms.matchTexts.some(t => texts.includes(t));
+                                                            }), 'actualEnd')),
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'actualEnd')
+                                                    }
+                                                ])
+                                            ];
+
                                             const allColumns = [
                                                 ...selectionColumn,
                                                 // Drag handle column - only show when groupByProgram is enabled
@@ -2711,12 +3695,12 @@ const Installation: React.FC = () => {
                                                     title: 'ID',
                                                     dataIndex: 'key',
                                                     key: 'projectId',
-                                                    width: selectedTab === 'draft' ? 120 : 80,
+                                                    width: 80,
                                                     ellipsis: { showTitle: false },
                                                     fixed: 'left' as const,
                                                     sorter: (a: any, b: any) => a.key.localeCompare(b.key),
                                                     sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (text: string, record: any) => (
+                                                    render: (text: string) => (
                                                         <span
                                                             style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap' }}
                                                         >
@@ -2734,23 +3718,69 @@ const Installation: React.FC = () => {
                                                         text: name,
                                                         value: name
                                                     })),
+                                                    filterIcon: renderFilterIcon,
                                                     filterSearch: true,
+                                                    filteredValue: tableFilters.stationName ? [tableFilters.stationName] : null,
                                                     onFilter: (value: boolean | React.Key, record: any) => record.stationName === value,
-                                                    fixed: 'left' as const,
                                                     sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
                                                     sortDirections: ['ascend', 'descend'] as any[],
-
                                                     render: (text: string, record: any) => (
                                                         <span
-                                                            style={{ fontSize: '13px', color: '#000000', whiteSpace: 'nowrap' }}
+                                                            className="station-name-cell"
+                                                            style={{
+                                                                cursor: 'pointer',
+                                                                color: '#262626',
+                                                                fontWeight: 500,
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                gap: '8px'
+                                                            }}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleProjectClick(record);
+                                                            }}
                                                         >
                                                             {text}
                                                         </span>
                                                     )
                                                 },
+                                                {
+                                                    title: 'Project details',
+                                                    key: 'projectDetails',
+                                                    width: projectDetailColumns.reduce((sum, column) => sum + column.width, 0),
+                                                    children: projectDetailColumns
+                                                },
+                                                {
+                                                    title: t('status'),
+                                                    dataIndex: 'status',
+                                                    key: 'status',
+                                                    width: 130,
+                                                    filters: [
+                                                        { text: t('approved'), value: 'approved' },
+                                                        { text: t('assigned'), value: 'assigned' },
+                                                        { text: t('requested'), value: 'requested' }
+                                                    ],
+                                                    filterIcon: renderFilterIcon,
+                                                    onFilter: (value: boolean | React.Key, record: any) => record.status === value,
+                                                    render: (status: string) => {
+                                                        const color = status === 'approved' ? '#52c41a' : status === 'assigned' ? '#1890ff' : '#faad14';
+                                                        return (
+                                                            <span
+                                                                style={{
+                                                                    textTransform: 'capitalize',
+                                                                    fontSize: '13px',
+                                                                    fontWeight: '600',
+                                                                    color: color
+                                                                }}
+                                                            >
+                                                                {t(status)}
+                                                            </span>
+                                                        );
+                                                    }
+                                                },
                                                 ...(selectedTab !== 'archived'
                                                     ? [{
-                                                        title: 'Charger',
+                                                        title: t('charger'),
                                                         dataIndex: 'chargers',
                                                         key: 'chargers',
                                                         width: selectedTab === 'draft' ? 200 : 80,
@@ -2762,23 +3792,81 @@ const Installation: React.FC = () => {
                                                             return aTotal - bTotal;
                                                         },
                                                         sortDirections: ['ascend', 'descend'] as any[],
-                                                        filters: [
-                                                            { text: 'AC Only', value: 'AC' },
-                                                            { text: 'DC Only', value: 'DC' },
-                                                            { text: 'Mixed', value: 'Mixed' },
-                                                            { text: 'No Chargers', value: 'None' }
-                                                        ],
+                                                        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                            <div style={{ padding: '8px', minWidth: '220px' }}>
+                                                                <Tree
+                                                                    checkable
+                                                                    blockNode
+                                                                    onCheck={(checkedKeys: any) => {
+                                                                        const keys = Array.isArray(checkedKeys) ? checkedKeys : checkedKeys.checked;
+                                                                        // Only set leaf node values for filtering
+                                                                        setSelectedKeys(keys.filter((k: string) => !['type-root', 'status-root'].includes(k)));
+                                                                    }}
+                                                                    checkedKeys={selectedKeys}
+                                                                    treeData={[
+                                                                        {
+                                                                            title: <span style={{ fontSize: '13px', fontWeight: 600 }}>Charger Type</span>,
+                                                                            key: 'type-root',
+                                                                            children: [
+                                                                                { title: <span style={{ fontSize: '13px' }}>AC Only</span>, key: 'AC' },
+                                                                                { title: <span style={{ fontSize: '13px' }}>DC Only</span>, key: 'DC' },
+                                                                                { title: <span style={{ fontSize: '13px' }}>Mixed</span>, key: 'Mixed' },
+                                                                                { title: <span style={{ fontSize: '13px' }}>No Chargers</span>, key: 'None' },
+                                                                            ]
+                                                                        },
+                                                                        {
+                                                                            title: <span style={{ fontSize: '13px', fontWeight: 600 }}>{t('status')}</span>,
+                                                                            key: 'status-root',
+                                                                            children: [
+                                                                                { title: <span style={{ fontSize: '13px' }}>{t('approved')}</span>, key: 'approved' },
+                                                                                { title: <span style={{ fontSize: '13px' }}>{t('assigned')}</span>, key: 'assigned' },
+                                                                                { title: <span style={{ fontSize: '13px' }}>{t('requested')}</span>, key: 'requested' },
+                                                                                { title: <span style={{ fontSize: '13px' }}>{t('unassigned')}</span>, key: 'unassigned' }
+                                                                            ]
+                                                                        }
+                                                                    ]}
+                                                                    defaultExpandAll
+                                                                />
+                                                                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px', borderTop: '1px solid #f0f0f0', paddingTop: '8px' }}>
+                                                                    <Button
+                                                                        size="small"
+                                                                        onClick={() => {
+                                                                            clearFilters?.();
+                                                                            confirm();
+                                                                        }}
+                                                                        style={{ fontSize: '12px' }}
+                                                                    >
+                                                                        Reset
+                                                                    </Button>
+                                                                    <Button
+                                                                        type="primary"
+                                                                        size="small"
+                                                                        onClick={() => confirm()}
+                                                                        style={{ fontSize: '12px', backgroundColor: colors.primary.main, borderColor: colors.primary.main }}
+                                                                    >
+                                                                        OK
+                                                                    </Button>
+                                                                </div>
+                                                            </div>
+                                                        ),
+                                                        filterIcon: renderFilterIcon,
+                                                        filteredValue: tableFilters.chargers ? (Array.isArray(tableFilters.chargers) ? tableFilters.chargers : [tableFilters.chargers]) : null,
                                                         onFilter: (value: boolean | React.Key, record: any) => {
+                                                            const val = value as string;
+                                                            if (['approved', 'assigned', 'requested', 'unassigned'].includes(val)) {
+                                                                return record.chargers?.some((c: any) => c.status === val);
+                                                            }
+
                                                             if (!record.chargers || record.chargers.length === 0) {
-                                                                return value === 'None';
+                                                                return val === 'None';
                                                             }
 
                                                             const hasAC = record.chargers.some((c: any) => c.type.toUpperCase() === 'AC');
                                                             const hasDC = record.chargers.some((c: any) => c.type.toUpperCase() === 'DC');
 
-                                                            if (value === 'AC') return hasAC && !hasDC;
-                                                            if (value === 'DC') return hasDC && !hasAC;
-                                                            if (value === 'Mixed') return hasAC && hasDC;
+                                                            if (val === 'AC') return hasAC && !hasDC;
+                                                            if (val === 'DC') return hasDC && !hasAC;
+                                                            if (val === 'Mixed') return hasAC && hasDC;
                                                             return false;
                                                         },
                                                         render: (chargers: any[]) => {
@@ -2798,13 +3886,14 @@ const Installation: React.FC = () => {
                                                             if (Object.keys(groupedByType).length === 0) return <span>-</span>;
 
                                                             const groupedChargers = chargers.reduce((acc, charger) => {
-                                                                const key = `${charger.make}-${charger.model}-${charger.capacity}`;
+                                                                const key = `${charger.make}-${charger.model}-${charger.capacity}-${charger.status}`;
                                                                 if (!acc[key]) {
                                                                     acc[key] = {
                                                                         make: charger.make,
                                                                         model: charger.model,
                                                                         capacity: charger.capacity,
                                                                         type: charger.type,
+                                                                        status: charger.status,
                                                                         count: 0
                                                                     };
                                                                 }
@@ -2843,6 +3932,20 @@ const Installation: React.FC = () => {
                                                                                     <div><strong>Make:</strong> {charger.make || 'N/A'}</div>
                                                                                     <div><strong>Model:</strong> {charger.model || 'N/A'}</div>
                                                                                     <div><strong>Type:</strong> {charger.type.toUpperCase()}</div>
+                                                                                    <div style={{ marginTop: '4px' }}>
+                                                                                        <strong>Status:</strong> 
+                                                                                        <span 
+                                                                                            style={{ 
+                                                                                                marginLeft: '4px', 
+                                                                                                textTransform: 'capitalize', 
+                                                                                                fontSize: '13px', 
+                                                                                                fontWeight: '600',
+                                                                                                color: charger.status === 'approved' ? '#52c41a' : charger.status === 'assigned' ? '#1890ff' : '#faad14'
+                                                                                            }}
+                                                                                        >
+                                                                                            {charger.status || 'requested'}
+                                                                                        </span>
+                                                                                    </div>
                                                                                     <div><strong>Count:</strong> {charger.count}</div>
                                                                                 </div>
                                                                             </div>
@@ -2936,7 +4039,9 @@ const Installation: React.FC = () => {
                                                                 text: name,
                                                                 value: name
                                                             })),
+                                                            filterIcon: renderFilterIcon,
                                                             filterSearch: true,
+                                                            filteredValue: tableFilters.teamLead ? [tableFilters.teamLead] : null,
                                                             onFilter: (value: boolean | React.Key, record: any) => {
                                                                 const lead = record.assignees?.[0];
                                                                 return !!lead && lead === value;
@@ -2982,7 +4087,9 @@ const Installation: React.FC = () => {
                                                                 text: name,
                                                                 value: name
                                                             })),
+                                                            filterIcon: renderFilterIcon,
                                                             filterSearch: true,
+                                                            filteredValue: tableFilters.assignees ? [tableFilters.assignees] : null,
                                                             onFilter: (value: boolean | React.Key, record: any) => {
                                                                 return record.assignees?.includes(value.toString()) || false;
                                                             },
@@ -3091,7 +4198,9 @@ const Installation: React.FC = () => {
                                                                 { text: 'Steve Wilson', value: 'Steve Wilson' },
                                                                 { text: 'Karen Brown', value: 'Karen Brown' }
                                                             ],
+                                                            filterIcon: renderFilterIcon,
                                                             filterSearch: true,
+                                                            filteredValue: tableFilters.assignees ? [tableFilters.assignees] : null,
                                                             onFilter: (value: boolean | React.Key, record: any) => {
                                                                 return record.assignees?.includes(value.toString()) || false;
                                                             },
@@ -3176,7 +4285,9 @@ const Installation: React.FC = () => {
                                                         { text: 'On-Hold', value: 'on-hold' },
                                                         { text: 'Deactivated', value: 'deactivated' }
                                                     ],
+                                                    filterIcon: renderFilterIcon,
                                                     filterSearch: true,
+                                                    filteredValue: tableFilters.archivedType ? [tableFilters.archivedType] : null,
                                                     onFilter: (value: boolean | React.Key, record: any) => record.archivedType === value,
                                                     render: (archivedType: string) => {
                                                         if (!archivedType) return <span style={{ textAlign: 'left', display: 'block' }}>-</span>;
@@ -3251,15 +4362,48 @@ const Installation: React.FC = () => {
                                                 }] : []),
                                                 // Stage column - not shown in completed tab
                                                 ...(selectedTab !== 'completed' ? [{
-                                                    title: 'Stage',
+                                                    title: (
+                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', width: '100%', minHeight: '24px' }}>
+                                                            <span>Stage</span>
+                                                            {Object.keys(tableFilters).some(key => key.startsWith('stage')) && (
+                                                                <div style={{ position: 'absolute', right: 0 }}>
+                                                                    <Tooltip title="Reset all stage filters">
+                                                                        <Button
+                                                                            type="link"
+                                                                            size="small"
+                                                                            onClick={(e) => {
+                                                                                e.stopPropagation();
+                                                                                resetStageFilters();
+                                                                            }}
+                                                                            style={{
+                                                                                padding: '0 4px',
+                                                                                height: 'auto',
+                                                                                lineHeight: 1,
+                                                                                fontSize: '11px',
+                                                                                color: colors.primary.main,
+                                                                                fontWeight: '500'
+                                                                            }}
+                                                                        >
+                                                                            Reset
+                                                                        </Button>
+                                                                    </Tooltip>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    ),
+                                                    key: 'stage',
                                                     width: 720, // 9 stages × 80px each
                                                     children: [
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Tech Survey</span>,
+                                                            title: renderColumnTitle('Tech Survey', 'Technical Site Survey'),
                                                             dataIndex: 'stage1',
                                                             key: 'stage1',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage1 ? [tableFilters.stage1] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['technical-site-survey'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3272,11 +4416,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Prelim Quote</span>,
+                                                            title: renderColumnTitle('Prelim Quote', 'Preliminary Quotation'),
                                                             dataIndex: 'stage2',
                                                             key: 'stage2',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage2 ? [tableFilters.stage2] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['preliminary-quotation'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3289,11 +4437,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Exec Design</span>,
+                                                            title: renderColumnTitle('Exec Design', 'Executive Design'),
                                                             dataIndex: 'stage3',
                                                             key: 'stage3',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage3 ? [tableFilters.stage3] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['executive-design'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3306,11 +4458,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Quotation</span>,
+                                                            title: renderColumnTitle('Quotation'),
                                                             dataIndex: 'stage4',
                                                             key: 'stage4',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage4 ? [tableFilters.stage4] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['quotation'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3323,11 +4479,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Permitting</span>,
+                                                            title: renderColumnTitle('Permitting'),
                                                             dataIndex: 'stage5',
                                                             key: 'stage5',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage5 ? [tableFilters.stage5] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['permitting'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3340,11 +4500,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Install Plan</span>,
+                                                            title: renderColumnTitle('Install Plan', 'Installation Planning'),
                                                             dataIndex: 'stage6',
                                                             key: 'stage6',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage6 ? [tableFilters.stage6] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['installation-planning'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3357,11 +4521,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Installation</span>,
+                                                            title: renderColumnTitle('Installation'),
                                                             dataIndex: 'stage7',
                                                             key: 'stage7',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage7 ? [tableFilters.stage7] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['installation'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3374,11 +4542,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Grid Wait</span>,
+                                                            title: renderColumnTitle('Grid Wait', 'Grid Connection Waiting'),
                                                             dataIndex: 'stage8',
                                                             key: 'stage8',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage8 ? [tableFilters.stage8] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['grid-connection-waiting'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3391,11 +4563,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Commissioning</span>,
+                                                            title: renderColumnTitle('Commissioning'),
                                                             dataIndex: 'stage9',
                                                             key: 'stage9',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage9 ? [tableFilters.stage9] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['commissioning'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3406,9 +4582,16 @@ const Installation: React.FC = () => {
                                                                     />
                                                                 );
                                                             }
-                                                        }
+                                                        },
                                                     ]
                                                 }] : []),
+                                                {
+                                                    title: 'DSO Appln. Status',
+                                                    key: 'dsoStatus',
+                                                    width: 140,
+                                                    align: 'left' as const,
+                                                    render: (text: string, record: any) => renderDsoStatus(record)
+                                                },
                                                 // Finance Status column - only for in-progress and completed tabs
                                                 ...(selectedTab === 'in-progress' || selectedTab === 'completed' ? [{
                                                     title: 'Finance Status',
@@ -3420,6 +4603,7 @@ const Installation: React.FC = () => {
                                                         { text: 'On Budget', value: 'on-budget' },
                                                         { text: 'Over Budget', value: 'over-budget' }
                                                     ],
+                                                    filterIcon: renderFilterIcon,
                                                     filterSearch: false,
                                                     filteredValue: tableFilters.financeStatus ? [tableFilters.financeStatus] : null,
                                                     onFilter: (value: boolean | React.Key, record: any) => {
@@ -3533,6 +4717,7 @@ const Installation: React.FC = () => {
                                                             return getDate(a) - getDate(b);
                                                         },
                                                         sortDirections: ['ascend', 'descend'] as any[],
+                                                        filteredValue: tableFilters.archivedDate ? [tableFilters.archivedDate] : null,
                                                         filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
                                                             <div style={{ padding: 8 }}>
                                                                 <DatePicker.RangePicker
@@ -3571,7 +4756,7 @@ const Installation: React.FC = () => {
                                                             </div>
                                                         ),
                                                         filterIcon: (filtered: boolean) => (
-                                                            <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? '#1890ff' : undefined }} />
+                                                            <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? colors.primary.main : undefined }} />
                                                         ),
                                                         onFilter: (value: boolean | React.Key, record: any) => {
                                                             if (!value) return true;
@@ -3595,7 +4780,7 @@ const Installation: React.FC = () => {
                                                             if (!baseDate) return <span>-</span>;
                                                             const date = new Date(baseDate);
                                                             if (Number.isNaN(date.getTime())) return <span>-</span>;
-                                                            const formatted = dayjs(date).format('DD MMM YYYY');
+                                                            const formatted = dayjs(date).format('D MMM YYYY');
                                                             return (
                                                                 <span>{formatted}</span>
                                                             );
@@ -3603,7 +4788,7 @@ const Installation: React.FC = () => {
                                                     }]
                                                     : []),
                                                 {
-                                                    title: 'Progress FC',
+                                                    title: 'Progress Forecast',
                                                     dataIndex: 'progress',
                                                     key: 'progress',
                                                     width: 120,
@@ -3635,74 +4820,121 @@ const Installation: React.FC = () => {
                                                                     totalStageProgress += stage.progress || 0;
                                                                 }
                                                             });
-
-                                                            // Calculate average progress across all 9 stages
                                                             progressPercent = Math.round(totalStageProgress / stageKeys.length);
                                                         }
 
                                                         return (
-                                                            <span>
-                                                                <Progress
-                                                                    percent={progressPercent}
-                                                                    size="small"
-                                                                    showInfo={false}
-                                                                    strokeColor="#1890ff"
-                                                                    trailColor="#f0f0f0"
-                                                                    strokeWidth={8}
-                                                                    style={{ width: '70px', display: 'inline-block' }}
-                                                                />
-                                                                <span style={{ fontSize: '13px', marginLeft: '4px' }}>{Math.round(progressPercent)}%</span>
-                                                            </span>
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '120px' }}>
+                                                                <div style={{ 
+                                                                    flex: 1, 
+                                                                    height: '8px', 
+                                                                    backgroundColor: '#f0f0f0', 
+                                                                    borderRadius: '4px', 
+                                                                    overflow: 'hidden' 
+                                                                }}>
+                                                                    <div style={{ 
+                                                                        width: `${progressPercent}%`, 
+                                                                        height: '100%', 
+                                                                        backgroundColor: '#1890ff', 
+                                                                        borderRadius: '4px' 
+                                                                    }} />
+                                                                </div>
+                                                                <span style={{ fontSize: '12px', color: '#666', minWidth: '30px', textAlign: 'left' }}>
+                                                                    {Math.round(progressPercent)}%
+                                                                </span>
+                                                            </div>
                                                         );
                                                     }
                                                 },
-                                                // Live Charger column - only for in-progress and completed tabs (not archived)
                                                 ...(selectedTab === 'in-progress' || selectedTab === 'completed' ? [{
                                                     title: (
-                                                        <Dropdown
-                                                            dropdownRender={(menu) => (
-                                                                <div style={{ maxWidth: '200px' }}>
-                                                                    {menu}
-                                                                </div>
-                                                            )}
-                                                            menu={{
-                                                                items: [
-                                                                    {
-                                                                        key: 'liveDate',
-                                                                        label: 'Sort by Live Date',
-                                                                        onClick: () => setLiveChargerSortType('liveDate')
-                                                                    },
-                                                                    {
-                                                                        key: 'totalChargers',
-                                                                        label: 'Sort by Assigned Chargers',
-                                                                        onClick: () => setLiveChargerSortType('totalChargers')
-                                                                    },
-                                                                    {
-                                                                        key: 'liveChargers',
-                                                                        label: 'Sort by Live Chargers',
-                                                                        onClick: () => setLiveChargerSortType('liveChargers')
-                                                                    }
-                                                                ]
-                                                            }}
-                                                            trigger={['click']}
-                                                            placement="bottomRight"
-                                                            overlayStyle={{ zIndex: 1000 }}
-                                                        >
-                                                            <div
-                                                                style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', width: '100%' }}
-                                                                onClick={(e) => e.stopPropagation()}
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', width: '100%' }}>
+                                                            <Dropdown
+                                                                menu={{
+                                                                    items: [
+                                                                        {
+                                                                            key: 'ratio',
+                                                                            label: 'Sort by Ratio',
+                                                                            onClick: () => setLiveChargerSortType('ratio')
+                                                                        },
+                                                                        {
+                                                                            key: 'liveDate',
+                                                                            label: 'Sort by Live Date',
+                                                                            onClick: () => setLiveChargerSortType('liveDate')
+                                                                        },
+                                                                        {
+                                                                            key: 'totalChargers',
+                                                                            label: 'Sort by Assigned Chargers',
+                                                                            onClick: () => setLiveChargerSortType('totalChargers')
+                                                                        },
+                                                                        {
+                                                                            key: 'liveChargers',
+                                                                            label: 'Sort by Live Chargers',
+                                                                            onClick: () => setLiveChargerSortType('liveChargers')
+                                                                        }
+                                                                    ]
+                                                                }}
+                                                                trigger={['click']}
+                                                                placement="bottomRight"
+                                                                overlayStyle={{ zIndex: 1000 }}
                                                             >
-                                                                <span>Live Charger</span>
-                                                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0px', height: '16px', justifyContent: 'center' }}>
-                                                                    <FontAwesomeIcon icon={faCaretUp} style={{ fontSize: '12px', color: '#bfbfbf', lineHeight: '1', marginBottom: '-2px' }} />
-                                                                    <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: '12px', color: '#bfbfbf', lineHeight: '1', marginTop: '-2px' }} />
+                                                                <div
+                                                                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', flex: 1 }}
+                                                                    onClick={(e) => e.stopPropagation()}
+                                                                >
+                                                                    <span style={{ whiteSpace: 'nowrap' }}>Live Charger</span>
+                                                                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0px', height: '16px', justifyContent: 'center' }}>
+                                                                        <FontAwesomeIcon icon={faCaretUp} style={{ fontSize: '10px', color: liveChargerSortType !== 'ratio' ? colors.primary.main : '#bfbfbf', lineHeight: '1', marginBottom: '-2px' }} />
+                                                                        <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: '10px', color: '#bfbfbf', lineHeight: '1', marginTop: '-2px' }} />
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                        </Dropdown>
+                                                            </Dropdown>
+                                                            <Popover
+                                                                 content={
+                                                                     <div style={{ padding: '8px', width: '250px' }}>
+                                                                         <div style={{ marginBottom: '12px' }}>
+                                                                             <div style={{ fontWeight: 500, marginBottom: '4px', fontSize: '12px' }}>Filter by Status</div>
+                                                                             <Select
+                                                                                 style={{ width: '100%' }}
+                                                                                 placeholder="Select status"
+                                                                                 allowClear
+                                                                                 value={tableFilters.liveChargerStatus}
+                                                                                 onChange={(val) => setTableFilters(prev => ({ ...prev, liveChargerStatus: val }))}
+                                                                                 options={LIVE_CHARGER_STATUS_OPTIONS}
+                                                                             />
+                                                                         </div>
+                                                                         <div>
+                                                                             <div style={{ fontWeight: 500, marginBottom: '4px', fontSize: '12px' }}>Filter by Live Date</div>
+                                                                             <DatePicker.RangePicker
+                                                                                 style={{ width: '100%' }}
+                                                                                 onChange={(dates) => setTableFilters(prev => ({ ...prev, liveChargerDateRange: dates }))}
+                                                                             />
+                                                                         </div>
+                                                                         <div style={{ marginTop: '12px', textAlign: 'right' }}>
+                                                                             <Button size="small" onClick={() => setTableFilters(prev => ({ ...prev, liveChargerStatus: undefined, liveChargerDateRange: undefined }))}>
+                                                                                 Reset Filters
+                                                                             </Button>
+                                                                         </div>
+                                                                     </div>
+                                                                 }
+                                                                 title={<span style={{ fontSize: '13px', fontWeight: 600 }}>Live Charger Filters</span>}
+                                                                 trigger="click"
+                                                                 placement="bottomRight"
+                                                            >
+                                                                <FilterFilled 
+                                                                    style={{ 
+                                                                        fontSize: '11px', 
+                                                                        cursor: 'pointer',
+                                                                        color: (tableFilters.liveChargerStatus || tableFilters.liveChargerDateRange) ? colors.primary.main : '#bfbfbf',
+                                                                        marginLeft: '4px'
+                                                                    }} 
+                                                                />
+                                                            </Popover>
+                                                        </div>
                                                     ),
                                                     dataIndex: 'chargers',
                                                     key: 'liveCharger',
-                                                    width: 120,
+                                                    width: 150,
                                                     align: 'center' as const,
                                                     ellipsis: { showTitle: false },
                                                     fixed: 'right' as const,
@@ -3769,8 +5001,6 @@ const Installation: React.FC = () => {
                                                             liveChargers = totalChargers;
                                                         }
 
-                                                        const percentage = totalChargers > 0 ? Math.round((liveChargers / totalChargers) * 100) : 0;
-
                                                         // Generate live charger details based on FC date
                                                         const liveChargerDetails = chargers.slice(0, liveChargers).map((charger, index) => {
                                                             // Calculate live date based on FC date and progress
@@ -3791,28 +5021,25 @@ const Installation: React.FC = () => {
                                                                 cpid: `CPID${String(record.key || index).padStart(3, '0')}`,
                                                                 make: charger.make || 'ABB',
                                                                 model: charger.model || 'Terra 184',
-                                                                liveDate: liveDate.format('DD MMM YYYY')
+                                                                liveDate: liveDate.format('D MMM YYYY')
                                                             };
                                                         });
 
                                                         return (
-                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap' }}>
-                                                                <span style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
-                                                                    <Tag
-                                                                        style={{
-                                                                            margin: 0,
-                                                                            fontSize: '13px',
-                                                                            padding: '1px 4px',
-                                                                            height: '18px',
-                                                                            lineHeight: '16px',
-                                                                            backgroundColor: '#f5f5f5',
-                                                                            color: '#666666',
-                                                                            border: '1px solid #d9d9d9',
-                                                                            borderRadius: '3px'
-                                                                        }}
-                                                                    >
-                                                                        {liveChargers}/{totalChargers}
-                                                                    </Tag>
+                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'center', flexWrap: 'nowrap', whiteSpace: 'nowrap' }}>
+                                                                <span style={{ 
+                                                                    backgroundColor: '#f5f5f5', 
+                                                                    color: '#595959', 
+                                                                    padding: '2px 8px', 
+                                                                    borderRadius: '4px', 
+                                                                    border: '1px solid #d9d9d9',
+                                                                    fontSize: '12px',
+                                                                    fontWeight: 500,
+                                                                    minWidth: '45px',
+                                                                    display: 'inline-block',
+                                                                    textAlign: 'center'
+                                                                }}>
+                                                                    {liveChargers}/{totalChargers}
                                                                 </span>
                                                                 <Tooltip
                                                                     title={
@@ -3873,6 +5100,7 @@ const Installation: React.FC = () => {
                                                                             cursor: 'pointer',
                                                                             textAlign: 'center',
                                                                             lineHeight: '14px',
+                                                                            fontWeight: 'bold',
                                                                             flexShrink: 0
                                                                         }}
                                                                     >
@@ -3885,8 +5113,8 @@ const Installation: React.FC = () => {
                                                 }] : []),
                                                 {
                                                     title: (
-                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                                            <span>FC</span>
+                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', width: '100%' }}>
+                                                            <span>Forecast</span>
                                                             <Tooltip
                                                                 title="Forecast - The most recent estimated completion date for this project"
                                                                 placement="top"
@@ -3901,149 +5129,312 @@ const Installation: React.FC = () => {
                                                             </Tooltip>
                                                         </div>
                                                     ),
-                                                    dataIndex: 'fc',
                                                     key: 'fc',
-                                                    width: 180,
-                                                    ellipsis: { showTitle: false },
-                                                    fixed: 'right' as const,
-                                                    sorter: (a: any, b: any) => new Date(a.fcDate || 0).getTime() - new Date(b.fcDate || 0).getTime(),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-                                                        <div style={{ padding: 8 }}>
-                                                            <DatePicker.RangePicker
-                                                                style={{ marginBottom: 8, display: 'block' }}
-                                                                onChange={(dates) => {
-                                                                    if (!dates) {
-                                                                        setSelectedKeys([]);
-                                                                        confirm({ closeDropdown: false });
-                                                                        return;
-                                                                    }
-                                                                    const [start, end] = dates;
-                                                                    if (!start || !end) {
-                                                                        setSelectedKeys([]);
-                                                                        confirm({ closeDropdown: false });
-                                                                        return;
-                                                                    }
-                                                                    setSelectedKeys([JSON.stringify({
-                                                                        start: start.startOf('day').toISOString(),
-                                                                        end: end.endOf('day').toISOString()
-                                                                    })]);
-                                                                    confirm({ closeDropdown: false });
-                                                                }}
-                                                            />
-                                                            <Space>
-                                                                <Button
-                                                                    type="link"
-                                                                    size="small"
-                                                                    onClick={() => {
-                                                                        clearFilters?.();
-                                                                        confirm();
-                                                                    }}
-                                                                >
-                                                                    Reset
-                                                                </Button>
-                                                            </Space>
-                                                        </div>
-                                                    ),
-                                                    filterIcon: (filtered: boolean) => (
-                                                        <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? '#1890ff' : undefined }} />
-                                                    ),
-                                                    onFilter: (value: boolean | React.Key, record: any) => {
-                                                        if (!value) return true;
-                                                        const raw = String(value);
-                                                        let range: { start: string; end: string } | null = null;
-                                                        try {
-                                                            range = JSON.parse(raw);
-                                                        } catch {
-                                                            return true;
+                                                    width: 180 * (1 + promotedMilestoneFCColumns.length),
+                                                    onHeaderCell: () => ({
+                                                        style: {
+                                                            width: 180 * (1 + promotedMilestoneFCColumns.length),
+                                                            minWidth: 180 * (1 + promotedMilestoneFCColumns.length),
+                                                            textAlign: 'center' as const
                                                         }
-                                                        if (!range || !record.fcDate) return false;
-                                                        const time = new Date(record.fcDate).getTime();
-                                                        const startTime = new Date(range.start).getTime();
-                                                        const endTime = new Date(range.end).getTime();
-                                                        if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
-                                                        return time >= startTime && time <= endTime;
-                                                    },
-                                                    render: (_: any, record: any) => {
-                                                        const fcDate = record.fcDate || '2020-11-08';
-                                                        const fcVersion = record.fcVersion || 1;
-
-                                                        const date = new Date(fcDate);
-                                                        const formattedDate = dayjs(date).format('DD MMM YYYY');
-
-                                                        return (
-                                                            <span className="fc-column-content" style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
-                                                                <div
-                                                                    onClick={(e) => e.stopPropagation()}
-                                                                    onMouseDown={(e) => e.stopPropagation()}
-                                                                    onFocus={(e) => e.stopPropagation()}
-                                                                    style={{ display: 'inline-block' }}
-                                                                >
-                                                                    <DatePicker
-                                                                        value={dayjs(fcDate)}
-                                                                        format="DD MMM YYYY"
-                                                                        size="small"
-                                                                        suffixIcon={null}
-                                                                        allowClear={false}
-                                                                        style={{
-                                                                            border: 'none',
-                                                                            background: 'transparent',
-                                                                            padding: '4px 6px',
-                                                                            borderRadius: '4px',
-                                                                            cursor: 'pointer',
-                                                                            fontSize: '13px',
-                                                                            width: '110px',
-                                                                            flexShrink: 0
-                                                                        }}
-                                                                        onClick={(e) => e.stopPropagation()}
-                                                                        onMouseDown={(e) => e.stopPropagation()}
-                                                                        onFocus={(e) => e.stopPropagation()}
-                                                                        onOpenChange={(open) => {
-                                                                            if (open) {
-                                                                                // Prevent row click when date picker opens
-                                                                                setTimeout(() => {
-                                                                                    const datePickerPanel = document.querySelector('.ant-picker-panel');
-                                                                                    if (datePickerPanel) {
-                                                                                        datePickerPanel.addEventListener('click', (e) => e.stopPropagation(), { once: true });
-                                                                                    }
-                                                                                }, 0);
+                                                    }),
+                                                    children: [
+                                                        {
+                                                            title: 'Project End Date Forecast',
+                                                            dataIndex: 'fcDate',
+                                                            key: 'fcProjectEndDate',
+                                                            width: 180,
+                                                            ellipsis: { showTitle: false },
+                                                            sorter: (a: any, b: any) => new Date(a.fcDate || 0).getTime() - new Date(b.fcDate || 0).getTime(),
+                                                            sortDirections: ['ascend', 'descend'] as any[],
+                                                            filteredValue: tableFilters.fcProjectEndDate ? [tableFilters.fcProjectEndDate] : null,
+                                                            filterDropdown: ({ setSelectedKeys, confirm, clearFilters }: any) => (
+                                                                <div style={{ padding: 8 }}>
+                                                                    <DatePicker.RangePicker
+                                                                        style={{ marginBottom: 8, display: 'block' }}
+                                                                        onChange={(dates) => {
+                                                                            if (!dates) {
+                                                                                setSelectedKeys([]);
+                                                                                confirm({ closeDropdown: false });
+                                                                                return;
                                                                             }
-                                                                        }}
-                                                                        onChange={(date) => {
-                                                                            if (date) {
-                                                                                const newDate = date.format('YYYY-MM-DD');
-                                                                                // Update the project's FC date and increment FC version
-                                                                                const updatedProjects = projectsData.map(p =>
-                                                                                    p.key === record.key
-                                                                                        ? {
-                                                                                            ...p,
-                                                                                            fcDate: newDate,
-                                                                                            fcVersion: (p.fcVersion || 1) + 1
-                                                                                        }
-                                                                                        : p
-                                                                                );
-                                                                                setProjectsData(updatedProjects);
-                                                                                // Here you would typically save to backend
-                                                                                console.log(`Updated FC date for ${record.stationName} to ${newDate}, FC version: ${(record.fcVersion || 1) + 1}`);
+                                                                            const [start, end] = dates;
+                                                                            if (!start || !end) {
+                                                                                setSelectedKeys([]);
+                                                                                confirm({ closeDropdown: false });
+                                                                                return;
                                                                             }
+                                                                            setSelectedKeys([JSON.stringify({
+                                                                                start: start.startOf('day').toISOString(),
+                                                                                end: end.endOf('day').toISOString()
+                                                                            })]);
+                                                                            confirm({ closeDropdown: false });
                                                                         }}
                                                                     />
+                                                                    <Space>
+                                                                        <Button
+                                                                            type="link"
+                                                                            size="small"
+                                                                            onClick={() => {
+                                                                                clearFilters?.();
+                                                                                confirm();
+                                                                            }}
+                                                                        >
+                                                                            Reset
+                                                                        </Button>
+                                                                    </Space>
                                                                 </div>
-                                                                <Tag color="blue" style={{ fontSize: '13px', margin: 0, flexShrink: 0, whiteSpace: 'nowrap' }}>FC {fcVersion}</Tag>
-                                                            </span>
-                                                        );
-                                                    }
+                                                            ),
+                                                            filterIcon: (filtered: boolean) => (
+                                                                <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? colors.primary.main : undefined }} />
+                                                            ),
+                                                            onFilter: (value: boolean | React.Key, record: any) => {
+                                                                if (!value) return true;
+                                                                const raw = String(value);
+                                                                let range: { start: string; end: string } | null = null;
+                                                                try {
+                                                                    range = JSON.parse(raw);
+                                                                } catch {
+                                                                    return true;
+                                                                }
+                                                                if (!range || !record.fcDate) return false;
+                                                                const time = new Date(record.fcDate).getTime();
+                                                                const startTime = new Date(range.start).getTime();
+                                                                const endTime = new Date(range.end).getTime();
+                                                                if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
+                                                                return time >= startTime && time <= endTime;
+                                                            },
+                                                            render: (_: any, record: any) => {
+                                                                const fcDate = record.fcDate || '2020-11-08';
+                                                                const fcVersion = record.fcVersion || 1;
+
+                                                                return (
+                                                                    <span className="fc-column-content" style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+                                                                        <div
+                                                                            onClick={(e) => e.stopPropagation()}
+                                                                            onMouseDown={(e) => e.stopPropagation()}
+                                                                            onFocus={(e) => e.stopPropagation()}
+                                                                            style={{ display: 'inline-block' }}
+                                                                        >
+                                                                            <DatePicker
+                                                                                value={dayjs(fcDate)}
+                                                                                format="D MMM YYYY"
+                                                                                size="small"
+                                                                                suffixIcon={null}
+                                                                                allowClear={false}
+                                                                                style={{
+                                                                                    border: 'none',
+                                                                                    background: 'transparent',
+                                                                                    padding: '4px 6px',
+                                                                                    borderRadius: '4px',
+                                                                                    cursor: 'pointer',
+                                                                                    fontSize: '13px',
+                                                                                    width: '110px',
+                                                                                    flexShrink: 0
+                                                                                }}
+                                                                                onClick={(e) => e.stopPropagation()}
+                                                                                onMouseDown={(e) => e.stopPropagation()}
+                                                                                onFocus={(e) => e.stopPropagation()}
+                                                                                onOpenChange={(open) => {
+                                                                                    if (open) {
+                                                                                        setTimeout(() => {
+                                                                                            const datePickerPanel = document.querySelector('.ant-picker-panel');
+                                                                                            if (datePickerPanel) {
+                                                                                                datePickerPanel.addEventListener('click', (e) => e.stopPropagation(), { once: true });
+                                                                                            }
+                                                                                        }, 0);
+                                                                                    }
+                                                                                }}
+                                                                                onChange={(date) => {
+                                                                                    if (date) {
+                                                                                        const newDate = date.format('YYYY-MM-DD');
+                                                                                        const updatedProjects = projectsData.map(p =>
+                                                                                            p.key === record.key
+                                                                                                ? {
+                                                                                                    ...p,
+                                                                                                    fcDate: newDate,
+                                                                                                    fcVersion: (p.fcVersion || 1) + 1
+                                                                                                }
+                                                                                                : p
+                                                                                        );
+                                                                                        setProjectsData(updatedProjects);
+                                                                                        console.log(`Updated FC date for ${record.stationName} to ${newDate}, FC version: ${(record.fcVersion || 1) + 1}`);
+                                                                                    }
+                                                                                }}
+                                                                            />
+                                                                        </div>
+                                                                        <Tag color="blue" style={{ fontSize: '13px', margin: 0, flexShrink: 0, whiteSpace: 'nowrap' }}>
+                                                                            Forecast {fcVersion}
+                                                                        </Tag>
+                                                                    </span>
+                                                                );
+                                                            }
+                                                        },
+                                                        ...promotedMilestoneFCColumns.map((promotedFCColumn) => {
+                                                            const colFilterKey = `milestoneFc:${promotedFCColumn.key}`;
+                                                            return {
+                                                            title: (
+                                                                <Tooltip title={promotedFCColumn.label} placement="top">
+                                                                    <span>{promotedFCColumn.label}</span>
+                                                                </Tooltip>
+                                                            ),
+                                                            key: colFilterKey,
+                                                            width: 180,
+                                                            ellipsis: { showTitle: false },
+                                                            sorter: (a: any, b: any) => {
+                                                                const fcA = getCurrentMilestoneFCSnapshot(a, promotedFCColumn);
+                                                                const fcB = getCurrentMilestoneFCSnapshot(b, promotedFCColumn);
+                                                                return new Date(fcA?.date || 0).getTime() - new Date(fcB?.date || 0).getTime();
+                                                            },
+                                                            sortDirections: ['ascend', 'descend'] as any[],
+                                                            filteredValue: tableFilters[colFilterKey] ? [tableFilters[colFilterKey]] : null,
+                                                            filterDropdown: ({ setSelectedKeys, confirm, clearFilters }: any) => (
+                                                                <div style={{ padding: 8 }}>
+                                                                    <DatePicker.RangePicker
+                                                                        style={{ marginBottom: 8, display: 'block' }}
+                                                                        onChange={(dates) => {
+                                                                            if (!dates) {
+                                                                                setSelectedKeys([]);
+                                                                                confirm({ closeDropdown: false });
+                                                                                return;
+                                                                            }
+                                                                            const [start, end] = dates;
+                                                                            if (!start || !end) {
+                                                                                setSelectedKeys([]);
+                                                                                confirm({ closeDropdown: false });
+                                                                                return;
+                                                                            }
+                                                                            setSelectedKeys([JSON.stringify({
+                                                                                start: start.startOf('day').toISOString(),
+                                                                                end: end.endOf('day').toISOString()
+                                                                            })]);
+                                                                            confirm({ closeDropdown: false });
+                                                                        }}
+                                                                    />
+                                                                    <Space>
+                                                                        <Button
+                                                                            type="link"
+                                                                            size="small"
+                                                                            onClick={() => {
+                                                                                clearFilters?.();
+                                                                                confirm();
+                                                                            }}
+                                                                        >
+                                                                            Reset
+                                                                        </Button>
+                                                                    </Space>
+                                                                </div>
+                                                            ),
+                                                            filterIcon: (filtered: boolean) => (
+                                                                <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? colors.primary.main : undefined }} />
+                                                            ),
+                                                            onFilter: (value: boolean | React.Key, record: any) => {
+                                                                if (!value) return true;
+                                                                const raw = String(value);
+                                                                let range: { start: string; end: string } | null = null;
+                                                                try {
+                                                                    range = JSON.parse(raw);
+                                                                } catch {
+                                                                    return true;
+                                                                }
+                                                                const milestoneFC = getCurrentMilestoneFCSnapshot(record, promotedFCColumn);
+                                                                if (!range || !milestoneFC?.date) return false;
+                                                                const time = new Date(milestoneFC.date).getTime();
+                                                                const startTime = new Date(range.start).getTime();
+                                                                const endTime = new Date(range.end).getTime();
+                                                                if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
+                                                                return time >= startTime && time <= endTime;
+                                                            },
+                                                            render: (_: any, record: ProjectData) => {
+                                                                const milestoneFC = getCurrentMilestoneFCSnapshot(record, promotedFCColumn);
+                                                                return renderReadonlyFCCell(milestoneFC?.date, milestoneFC?.version);
+                                                            }
+                                                        };
+                                                        })
+                                                    ]
                                                 }
                                             ];
 
+                                            const customFieldColumns = projectDetailCustomFields.map(field => ({
+                                                title: field.title,
+                                                dataIndex: ['customFields', field.id],
+                                                key: field.id,
+                                                width: 150,
+                                                ellipsis: { showTitle: false },
+                                                render: (_: any, record: ProjectData) => {
+                                                    const customFields = record.customFields as any;
+                                                    const value = customFields?.[field.id] !== undefined ? customFields[field.id] : field.value;
+                                                    if (value === undefined || value === null || value === '') {
+                                                        return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+                                                    }
+                                                    if (field.datatype === 'date') {
+                                                        return <span style={{ fontSize: '13px', color: '#666666' }}>{dayjs(value).format('D MMM YYYY')}</span>;
+                                                    }
+                                                    if (Array.isArray(value)) {
+                                                        return <span style={{ fontSize: '13px', color: '#666666' }}>{value.join(', ')}</span>;
+                                                    }
+                                                    if (typeof value === 'boolean') {
+                                                        return <span style={{ fontSize: '13px', color: '#666666' }}>{value ? 'Yes' : 'No'}</span>;
+                                                    }
+                                                    return <span style={{ fontSize: '13px', color: '#666666' }}>{String(value)}</span>;
+                                                }
+                                            }));
+
+                                            const finalAllColumns = [...allColumns, ...customFieldColumns];
+
+                                            const userConfiguredColumns = finalAllColumns.reduce((acc: any[], column: any) => {
+                                                const key = typeof column?.key === 'string' ? column.key : '';
+                                                if (key === 'select' || key === 'dragHandle' || !key) {
+                                                    acc.push(column);
+                                                    return acc;
+                                                }
+
+                                                if (Array.isArray(column.children) && column.children.length > 0) {
+                                                    const visibleChildren = column.children.filter((child: any) => {
+                                                        const childKey = typeof child?.key === 'string' ? child.key : '';
+                                                        return childKey ? effectiveVisibleColumnKeys.includes(childKey) : true;
+                                                    });
+
+                                                    if (visibleChildren.length === 0) {
+                                                        return acc;
+                                                    }
+
+                                                    const groupedWidth = visibleChildren.reduce((sum: number, child: any) => {
+                                                        const childWidth = typeof child?.width === 'number' ? child.width : 0;
+                                                        return sum + childWidth;
+                                                    }, 0);
+
+                                                    acc.push({
+                                                        ...column,
+                                                        width: groupedWidth || column.width,
+                                                        onHeaderCell: () => ({
+                                                            style: {
+                                                                width: groupedWidth || column.width,
+                                                                minWidth: groupedWidth || column.width
+                                                            }
+                                                        }),
+                                                        children: visibleChildren
+                                                    });
+                                                    return acc;
+                                                }
+
+                                                if (effectiveVisibleColumnKeys.includes(key)) {
+                                                    acc.push(column);
+                                                }
+
+                                                return acc;
+                                            }, []);
+
+
+
                                             // Filter columns based on selected tab - hide Stage, Progress FC, and FC columns for draft tab
                                             const visibleColumns = selectedTab === 'draft'
-                                                ? allColumns.filter(column =>
-                                                    column.title !== 'Stage' &&
-                                                    column.title !== 'Progress FC' &&
-                                                    column.title !== 'FC'
+                                                ? userConfiguredColumns.filter((column: any) =>
+                                                    column.key !== 'stage' &&
+                                                    column.key !== 'progress' &&
+                                                    column.key !== 'fc'
                                                 )
-                                                : allColumns;
+                                                : userConfiguredColumns;
 
                                             // Calculate scroll width: sum of all column widths
                                             const calculateScrollWidth = (): number => {
@@ -4406,7 +5797,7 @@ const Installation: React.FC = () => {
                                                     {timelineWeeks.map((weekData, index) => (
                                                         <div key={index} className={`timeline-week-header ${index === timelineWeeks.length - 1 ? 'last-child' : ''}`}>
                                                             <Tooltip
-                                                                title={`${dayjs(weekData.startDate).format('DD MMM YYYY')} - ${dayjs(weekData.endDate).format('DD MMM YYYY')}`}
+                                                                title={`${dayjs(weekData.startDate).format('D MMM YYYY')} - ${dayjs(weekData.endDate).format('D MMM YYYY')}`}
                                                                 placement="top"
                                                             >
                                                                 <Text style={{ fontSize: '10px', fontWeight: 'bold', color: '#262626', whiteSpace: 'nowrap' }}>
@@ -4841,7 +6232,7 @@ const Installation: React.FC = () => {
                                                             CURRENT
                                                         </Tag>
                                                         <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
-                                                            {editingProject?.fcDate ? dayjs(editingProject.fcDate).format('DD MMM YYYY') : 'Not set'}
+                                                            {editingProject?.fcDate ? dayjs(editingProject.fcDate).format('D MMM YYYY') : 'Not set'}
                                                         </Text>
                                                     </div>
                                                     <div style={{ position: 'relative' }}>
@@ -4975,6 +6366,7 @@ const Installation: React.FC = () => {
                     </div>
                 </div>
             </Modal>
+
         </React.Fragment>
     );
 };

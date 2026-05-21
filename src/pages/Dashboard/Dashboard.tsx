@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, Row, Col, Tabs, DatePicker, Select, Space, Button, Typography, InputNumber, Input, Tooltip, Table, Switch, TreeSelect } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChartBar, faFilter, faCircleInfo, faDownload } from '@fortawesome/free-solid-svg-icons';
+import { faChartBar, faFilter, faCircleInfo, faDownload, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import ReactECharts from 'echarts-for-react';
 import ChartCard from '../../components/ChartCard/ChartCard';
@@ -235,6 +235,47 @@ const Dashboard: React.FC = () => {
 
     // Force chart re-render when filters change
     const [chartKey, setChartKey] = useState<number>(0);
+    const [lastUpdatedAt, setLastUpdatedAt] = useState(() => dayjs());
+    const [relativeTimeNow, setRelativeTimeNow] = useState(() => dayjs());
+
+    useEffect(() => {
+        const intervalId = window.setInterval(() => {
+            setRelativeTimeNow(dayjs());
+        }, 60000);
+
+        return () => window.clearInterval(intervalId);
+    }, []);
+
+    const getLastUpdatedLabel = () => {
+        const minutesDiff = Math.max(0, relativeTimeNow.diff(lastUpdatedAt, 'minute'));
+
+        if (minutesDiff < 1) {
+            return 'just now';
+        }
+
+        if (minutesDiff < 60) {
+            return `${minutesDiff} minute${minutesDiff === 1 ? '' : 's'} ago`;
+        }
+
+        const hoursDiff = Math.floor(minutesDiff / 60);
+        if (hoursDiff < 24) {
+            return `${hoursDiff} hour${hoursDiff === 1 ? '' : 's'} ago`;
+        }
+
+        const daysDiff = Math.floor(hoursDiff / 24);
+        if (daysDiff < 7) {
+            return `${daysDiff} day${daysDiff === 1 ? '' : 's'} ago`;
+        }
+
+        return lastUpdatedAt.format('D MMM YYYY, h:mm A');
+    };
+
+    const refreshDashboardCharts = () => {
+        const refreshedAt = dayjs();
+        setChartKey(prev => prev + 1);
+        setLastUpdatedAt(refreshedAt);
+        setRelativeTimeNow(refreshedAt);
+    };
 
     // Map xAxisPerspective to timeGrain for charts
     const getTimeGrainFromPerspective = (perspective: string): string => {
@@ -477,7 +518,7 @@ const Dashboard: React.FC = () => {
             case 'daily':
                 const currentDay = new Date(startDate);
                 while (currentDay <= endDate) {
-                    dates.push(dayjs(currentDay).format('DD MMM YYYY'));
+                    dates.push(dayjs(currentDay).format('D MMM YYYY'));
                     currentDay.setDate(currentDay.getDate() + 1);
                 }
                 break;
@@ -488,14 +529,14 @@ const Dashboard: React.FC = () => {
                 weekStart.setDate(weekStart.getDate() - dayOfWeek);
 
                 while (weekStart <= endDate) {
-                    dates.push(`Week of ${dayjs(weekStart).format('DD MMM YYYY')}`);
+                    dates.push(`Week of ${dayjs(weekStart).format('D MMM YYYY')}`);
                     weekStart.setDate(weekStart.getDate() + 7);
                 }
                 break;
             case 'monthly':
                 const currentMonth = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
                 while (currentMonth <= endDate) {
-                    dates.push(dayjs(currentMonth).format('DD MMM YYYY'));
+                    dates.push(dayjs(currentMonth).format('D MMM YYYY'));
                     currentMonth.setMonth(currentMonth.getMonth() + 1);
                 }
                 break;
@@ -2251,7 +2292,22 @@ const Dashboard: React.FC = () => {
                 breadcrumbs={[
                     { title: 'Dashboard' }
                 ]}
-            />
+            >
+                <div className="dashboard-refresh-status">
+                    <Text type="secondary" className="dashboard-last-updated">
+                        Last updated: {getLastUpdatedLabel()}
+                    </Text>
+                    <Tooltip title="Refresh dashboard">
+                        <Button
+                            type="default"
+                            className="dashboard-refresh-button"
+                            aria-label="Refresh dashboard"
+                            icon={<FontAwesomeIcon icon={faRotateRight} />}
+                            onClick={refreshDashboardCharts}
+                        />
+                    </Tooltip>
+                </div>
+            </PageHeader>
 
             {/* Dashboard Content */}
             <Tabs
@@ -2324,7 +2380,7 @@ const Dashboard: React.FC = () => {
                                                     value={xAxisPerspective}
                                                     onChange={(value) => {
                                                         setXAxisPerspective(value);
-                                                        setChartKey(prev => prev + 1);
+                                                        refreshDashboardCharts();
                                                     }}
                                                     style={{ width: 120 }}
                                                 >
@@ -2355,7 +2411,7 @@ const Dashboard: React.FC = () => {
                                                 className="dashboard-apply-filter-btn"
                                                 onClick={() => {
                                                     console.log('Applying installation filters:', { installationDateRange, installationAssignee, installationChargerType, xAxisPerspective, sortOrder });
-                                                    setChartKey(prev => prev + 1);
+                                                    refreshDashboardCharts();
                                                 }}
                                             >
                                                 Apply Filters
@@ -2369,6 +2425,7 @@ const Dashboard: React.FC = () => {
                                                     setInstallationChargerType(undefined);
                                                     setXAxisPerspective('date');
                                                     setSortOrder(undefined);
+                                                    refreshDashboardCharts();
                                                 }}
                                             >
                                                 Clear All
@@ -2549,7 +2606,7 @@ const Dashboard: React.FC = () => {
                                                     value={xAxisPerspective}
                                                     onChange={(value) => {
                                                         setXAxisPerspective(value);
-                                                        setChartKey(prev => prev + 1);
+                                                        refreshDashboardCharts();
                                                     }}
                                                     style={{ width: 120 }}
                                                 >
@@ -2580,7 +2637,7 @@ const Dashboard: React.FC = () => {
                                                 className="dashboard-apply-filter-btn"
                                                 onClick={() => {
                                                     console.log('Applying preventive and service filters:', { serviceDateRange, serviceAssignee, serviceChargerType, servicePriority, xAxisPerspective, sortOrder });
-                                                    setChartKey(prev => prev + 1);
+                                                    refreshDashboardCharts();
                                                 }}
                                             >
                                                 Apply Filters
@@ -2595,6 +2652,7 @@ const Dashboard: React.FC = () => {
                                                     setServicePriority(undefined);
                                                     setXAxisPerspective('date');
                                                     setSortOrder(undefined);
+                                                    refreshDashboardCharts();
                                                 }}
                                             >
                                                 Clear All
@@ -2762,7 +2820,7 @@ const Dashboard: React.FC = () => {
                                                     value={xAxisPerspective}
                                                     onChange={(value) => {
                                                         setXAxisPerspective(value);
-                                                        setChartKey(prev => prev + 1);
+                                                        refreshDashboardCharts();
                                                     }}
                                                     style={{ width: 120 }}
                                                 >
@@ -2796,7 +2854,7 @@ const Dashboard: React.FC = () => {
                                                         assetsDateRange, stationCpidHierarchy, serialNumber, 
                                                         connectorType, makeModelHierarchy, stateName, xAxisPerspective, sortOrder
                                                     });
-                                                    setChartKey(prev => prev + 1);
+                                                    refreshDashboardCharts();
                                                 }}
                                             >
                                                 Apply Filters
@@ -2813,6 +2871,7 @@ const Dashboard: React.FC = () => {
                                                     setStateName(undefined);
                                                     setXAxisPerspective('date');
                                                     setSortOrder(undefined);
+                                                    refreshDashboardCharts();
                                                 }}
                                             >
                                                 Clear All

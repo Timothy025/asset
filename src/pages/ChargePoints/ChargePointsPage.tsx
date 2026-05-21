@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { 
   Breadcrumb, 
@@ -51,12 +51,8 @@ function ChargePointsPage() {
   const [searchValue, setSearchValue] = useState('')
   const [matrixFilter, setMatrixFilter] = useState<{ energyLevel: string, criticality: string }[]>([])
   const [showRiskMatrixPopover, setShowRiskMatrixPopover] = useState(false)
-  const [highlightedMatrixCell, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
-  const [tableFilters, setTableFilters] = useState<{
-    oem?: string | string[]
-    type?: string | string[]
-    failureProbability21Days?: string | string[]
-  }>({})
+  const [, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
+  const [tableFilters, setTableFilters] = useState<Record<string, Key[] | null>>({})
 
   // Risk matrix data with charger counts (distributed across risk levels)
   const riskMatrixData = [
@@ -148,7 +144,7 @@ function ChargePointsPage() {
 
 
   // Mock data for charge points
-  const chargePointsData: ChargePoint[] = [
+  const baseChargePointsData: ChargePoint[] = [
     {
       key: '1',
       serialNumber: '2190192948213221',
@@ -471,15 +467,288 @@ function ChargePointsPage() {
     }
   ]
 
+  const chargePointMatrixMinimums: Record<string, number> = {
+    'H-H': 15,
+    'H-M': 12,
+    'H-L': 8,
+    'M-H': 18,
+    'M-M': 25,
+    'M-L': 14,
+    'L-H': 9,
+    'L-M': 16,
+    'L-L': 22
+  }
+
+  const chargePointMatrixTemplates: Record<string, {
+    stationPrefix: string
+    oem: string
+    type: 'AC' | 'DC'
+    power: number
+    failureProbability7Days: 'High' | 'Medium' | 'Low'
+    failureProbability21Days: 'High' | 'Medium' | 'Low'
+    connectorStatus: string
+    unlinkStatus: 'Assigned' | 'Unassigned'
+    energyDeliveredBase: number
+    sessionsBase: number
+    possibleFailures: string[]
+  }> = {
+    'H-H': {
+      stationPrefix: 'Critical Hub',
+      oem: 'Tesla',
+      type: 'DC',
+      power: 180,
+      failureProbability7Days: 'High',
+      failureProbability21Days: 'High',
+      connectorStatus: 'Fault',
+      unlinkStatus: 'Unassigned',
+      energyDeliveredBase: 20,
+      sessionsBase: 0,
+      possibleFailures: ['Power Module Failure', 'Cooling Loop Fault', 'Emergency Stop Triggered']
+    },
+    'H-M': {
+      stationPrefix: 'High Risk Plaza',
+      oem: 'Evgo',
+      type: 'DC',
+      power: 150,
+      failureProbability7Days: 'Medium',
+      failureProbability21Days: 'High',
+      connectorStatus: 'Available',
+      unlinkStatus: 'Assigned',
+      energyDeliveredBase: 180,
+      sessionsBase: 6,
+      possibleFailures: ['Ground Fault Detection', 'Insulation Resistance Low', 'Communication Timeout']
+    },
+    'H-L': {
+      stationPrefix: 'Preventive DC Yard',
+      oem: 'ABB',
+      type: 'DC',
+      power: 120,
+      failureProbability7Days: 'Low',
+      failureProbability21Days: 'High',
+      connectorStatus: 'Available',
+      unlinkStatus: 'Assigned',
+      energyDeliveredBase: 320,
+      sessionsBase: 10,
+      possibleFailures: ['Voltage Ripple', 'Thermal Sensor Drift', 'Connector Wear']
+    },
+    'M-H': {
+      stationPrefix: 'Priority Service Point',
+      oem: 'Tritium',
+      type: 'DC',
+      power: 75,
+      failureProbability7Days: 'High',
+      failureProbability21Days: 'Medium',
+      connectorStatus: 'Fault',
+      unlinkStatus: 'Unassigned',
+      energyDeliveredBase: 45,
+      sessionsBase: 1,
+      possibleFailures: ['DC Contactor Failure', 'Overcurrent Protection', 'Control Board Error']
+    },
+    'M-M': {
+      stationPrefix: 'Balanced Load Station',
+      oem: 'Siemens',
+      type: 'AC',
+      power: 22,
+      failureProbability7Days: 'Medium',
+      failureProbability21Days: 'Medium',
+      connectorStatus: 'Available',
+      unlinkStatus: 'Assigned',
+      energyDeliveredBase: 140,
+      sessionsBase: 8,
+      possibleFailures: ['Cable Wear', 'Connector Lock Issue', 'Temperature Sensor Drift']
+    },
+    'M-L': {
+      stationPrefix: 'Monitor Lane',
+      oem: 'Chargepoint',
+      type: 'AC',
+      power: 11,
+      failureProbability7Days: 'Low',
+      failureProbability21Days: 'Medium',
+      connectorStatus: 'Occupied',
+      unlinkStatus: 'Assigned',
+      energyDeliveredBase: 210,
+      sessionsBase: 9,
+      possibleFailures: ['Display Flicker', 'Button Response Issue', 'Socket Wear']
+    },
+    'L-H': {
+      stationPrefix: 'Emerging Fault Bay',
+      oem: 'Delta',
+      type: 'DC',
+      power: 60,
+      failureProbability7Days: 'High',
+      failureProbability21Days: 'Low',
+      connectorStatus: 'Fault',
+      unlinkStatus: 'Unassigned',
+      energyDeliveredBase: 35,
+      sessionsBase: 0,
+      possibleFailures: ['Insulation Breakdown', 'Current Leakage', 'Safety Relay Fault']
+    },
+    'L-M': {
+      stationPrefix: 'Low Horizon Hub',
+      oem: 'ABB',
+      type: 'AC',
+      power: 22,
+      failureProbability7Days: 'Medium',
+      failureProbability21Days: 'Low',
+      connectorStatus: 'Available',
+      unlinkStatus: 'Assigned',
+      energyDeliveredBase: 175,
+      sessionsBase: 7,
+      possibleFailures: ['Cable Management Issue', 'Lock Pin Wear', 'Meter Drift']
+    },
+    'L-L': {
+      stationPrefix: 'Stable Operations Point',
+      oem: 'Evgo',
+      type: 'AC',
+      power: 7.4,
+      failureProbability7Days: 'Low',
+      failureProbability21Days: 'Low',
+      connectorStatus: 'Available',
+      unlinkStatus: 'Assigned',
+      energyDeliveredBase: 260,
+      sessionsBase: 12,
+      possibleFailures: ['Minor Display Calibration', 'Routine Connector Service']
+    }
+  }
+
+  const getMatrixKey = (record: Pick<ChargePoint, 'failureProbability21Days' | 'failureProbability7Days'>) =>
+    `${record.failureProbability21Days.charAt(0)}-${record.failureProbability7Days.charAt(0)}`
+
+  const chargePointMatrixCounts = baseChargePointsData.reduce<Record<string, number>>((acc, record) => {
+    const matrixKey = getMatrixKey(record)
+    acc[matrixKey] = (acc[matrixKey] || 0) + 1
+    return acc
+  }, {})
+
+  let generatedChargePointIndex = 1
+  const generatedChargePoints: ChargePoint[] = Object.entries(chargePointMatrixMinimums).flatMap(([matrixKey, minimum]) => {
+    const template = chargePointMatrixTemplates[matrixKey]
+    const existingCount = chargePointMatrixCounts[matrixKey] || 0
+    const missingCount = Math.max(0, minimum - existingCount)
+
+    return Array.from({ length: missingCount }, (_, index) => {
+      const sequence = baseChargePointsData.length + generatedChargePointIndex
+      const generatedRecord: ChargePoint = {
+        key: `generated-${matrixKey}-${index + 1}`,
+        serialNumber: `2190192949${String(100000 + sequence).padStart(6, '0')}`,
+        cpid: `CPID${String(500 + sequence).padStart(3, '0')}`,
+        chargeStation: `${template.stationPrefix} ${String(index + 1).padStart(2, '0')}`,
+        oem: template.oem,
+        type: template.type,
+        power: template.power,
+        failureProbability7Days: template.failureProbability7Days,
+        failureProbability21Days: template.failureProbability21Days,
+        connectorStatus: template.connectorStatus,
+        energyDelivered: template.energyDeliveredBase + index * (template.type === 'DC' ? 28 : 16),
+        sessions: template.sessionsBase + index,
+        unlinkStatus: template.unlinkStatus,
+        possibleFailures: template.possibleFailures
+      }
+
+      generatedChargePointIndex += 1
+      return generatedRecord
+    })
+  })
+
+  const chargePointsData: ChargePoint[] = [...baseChargePointsData, ...generatedChargePoints]
+
+  const getMatrixLevel = (value: 'High' | 'Medium' | 'Low') => value.charAt(0).toUpperCase()
+
+  const getChargePointMatrixCell = (record: ChargePoint) => ({
+    energyLevel: getMatrixLevel(record.failureProbability21Days),
+    criticality: getMatrixLevel(record.failureProbability7Days)
+  })
+
+  const matchesChargePointTableFilters = (record: ChargePoint) => {
+    return Object.entries(tableFilters).every(([key, selectedValues]) => {
+      if (!selectedValues || selectedValues.length === 0) {
+        return true
+      }
+
+      return selectedValues.some((selectedValue) => {
+        switch (key) {
+          case 'station':
+            return record.chargeStation === selectedValue
+          case 'charger':
+            return record.serialNumber === selectedValue
+          case 'type':
+            return record.type === selectedValue
+          case 'oem':
+            return record.oem === selectedValue
+          case 'energyDelivered': {
+            const energy = record.energyDelivered
+            if (selectedValue === '0-100') return energy >= 0 && energy <= 100
+            if (selectedValue === '100-500') return energy > 100 && energy <= 500
+            if (selectedValue === '500-1000') return energy > 500 && energy <= 1000
+            if (selectedValue === '1000+') return energy > 1000
+            return true
+          }
+          case 'failureProbability7Days':
+            return record.failureProbability7Days === selectedValue
+          case 'failureProbability21Days':
+            return record.failureProbability21Days === selectedValue
+          case 'connectorStatus':
+            return record.connectorStatus === selectedValue
+          case 'sessions': {
+            const sessions = record.sessions
+            if (selectedValue === 0) return sessions === 0
+            if (selectedValue === '1-10') return sessions >= 1 && sessions <= 10
+            if (selectedValue === '11-50') return sessions >= 11 && sessions <= 50
+            if (selectedValue === '50+') return sessions > 50
+            return true
+          }
+          case 'unlinkStatus':
+            return record.unlinkStatus === selectedValue
+          default:
+            return true
+        }
+      })
+    })
+  }
+
+  const baseFilteredData = chargePointsData.filter((item) => {
+    const matchesSearch = !searchValue || (
+      item.serialNumber.toLowerCase().includes(searchValue.toLowerCase()) ||
+      item.cpid.toLowerCase().includes(searchValue.toLowerCase()) ||
+      item.chargeStation.toLowerCase().includes(searchValue.toLowerCase()) ||
+      item.oem.toLowerCase().includes(searchValue.toLowerCase())
+    )
+
+    return matchesSearch && matchesChargePointTableFilters(item)
+  })
+
+  const filteredRiskMatrixData = riskMatrixData.map((cell) => {
+    const filteredChargers = baseFilteredData
+      .filter((record) => {
+        const matrixCell = getChargePointMatrixCell(record)
+        return matrixCell.energyLevel === cell.energyLevel && matrixCell.criticality === cell.criticality
+      })
+      .map((record) => ({
+        stationName: record.chargeStation,
+        cpid: record.cpid,
+        make: record.oem,
+        model: `${record.type} ${record.power}kW`,
+        activeAlerts: record.possibleFailures?.length || 0,
+        chargerType: record.type
+      }))
+
+    return {
+      ...cell,
+      chargerCount: filteredChargers.length,
+      chargers: filteredChargers
+    }
+  })
+
   // Helper functions for Risk Matrix
   function getMatrixCellData(energyLevel: string, criticality: string) {
-    return riskMatrixData.find(cell => cell.energyLevel === energyLevel && cell.criticality === criticality)
+    return filteredRiskMatrixData.find(cell => cell.energyLevel === energyLevel && cell.criticality === criticality)
   }
 
 
   function handleMatrixCellClick(energyLevel: string, criticality: string) {
     const cellData = getMatrixCellData(energyLevel, criticality)
     if (cellData && cellData.chargerCount > 0) {
+      setHighlightedMatrixCell({ energyLevel, criticality })
       const newFilter = { energyLevel, criticality }
       setMatrixFilter(prev => {
         const exists = prev.some(filter => 
@@ -487,12 +756,10 @@ function ChargePointsPage() {
         )
         if (exists) {
           // Remove if already selected
-          return prev.filter(filter => 
-            !(filter.energyLevel === energyLevel && filter.criticality === criticality)
-          )
+          return []
         } else {
-          // Add if not selected
-          return [...prev, newFilter]
+          // Add if not selected (single-select only)
+          return [newFilter]
         }
       })
     }
@@ -500,6 +767,7 @@ function ChargePointsPage() {
 
   function clearMatrixFilter() {
     setMatrixFilter([])
+    setHighlightedMatrixCell(null)
   }
 
   function renderMatrixTooltip(cellData: any, energyLevel: string, criticality: string) {
@@ -534,33 +802,28 @@ function ChargePointsPage() {
     )
   }
 
-  // Filter data based on search and filters
-  const filteredData = useMemo(() => {
-    let filtered = chargePointsData
-
-    // Search filter
-    if (searchValue) {
-      filtered = filtered.filter(item =>
-        item.serialNumber.toLowerCase().includes(searchValue.toLowerCase()) ||
-        item.cpid.toLowerCase().includes(searchValue.toLowerCase()) ||
-        item.chargeStation.toLowerCase().includes(searchValue.toLowerCase()) ||
-        item.oem.toLowerCase().includes(searchValue.toLowerCase())
-      )
+  const filteredData = baseFilteredData.filter((item) => {
+    if (matrixFilter.length === 0) {
+      return true
     }
 
-    // Matrix filter
-    if (matrixFilter.length > 0) {
-      const filteredCpids = matrixFilter.flatMap(cell => {
-        const matrixCell = riskMatrixData.find(m => 
-          m.energyLevel === cell.energyLevel && m.criticality === cell.criticality
-        )
-        return matrixCell ? matrixCell.chargers.map(c => c.cpid) : []
-      })
-      filtered = filtered.filter(item => filteredCpids.includes(item.cpid))
-    }
+    const matrixCell = getChargePointMatrixCell(item)
+    return matrixFilter.some((filter) =>
+      filter.energyLevel === matrixCell.energyLevel && filter.criticality === matrixCell.criticality
+    )
+  })
 
-    return filtered
-  }, [chargePointsData, searchValue, matrixFilter])
+  const chargePointsTablePagination = matrixFilter.length > 0
+    ? false
+    : {
+        total: filteredData.length,
+        pageSize: 15,
+        showSizeChanger: true,
+        showQuickJumper: true,
+        showTotal: (total: number, range: [number, number]) => `${range[0]}-${range[1]} of ${total}`,
+        size: 'small' as const,
+        showLessItems: true
+      }
 
 
   const getFailureProbabilityIcon = (probability: 'High' | 'Medium' | 'Low') => {
@@ -1052,12 +1315,12 @@ function ChargePointsPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>H</div>
               {(() => {
-                const cellData = getMatrixCellData('H', 'H')
+                const cellData = getMatrixCellData('H', 'L')
                 const isHighlighted = matrixFilter.some(filter => 
-                  filter.energyLevel === 'H' && filter.criticality === 'H'
+                  filter.energyLevel === 'H' && filter.criticality === 'L'
                 )
                 return (
-                  <Tooltip title={renderMatrixTooltip(cellData, 'H', 'H')}>
+                  <Tooltip title={renderMatrixTooltip(cellData, 'H', 'L')}>
                     <div style={{
                       flex: 1,
                       height: 20,
@@ -1081,7 +1344,7 @@ function ChargePointsPage() {
                       onMouseLeave={(e) => {
                         e.currentTarget.style.transform = 'scale(1)'
                       }}
-                      onClick={() => handleMatrixCellClick('H', 'H')}
+                      onClick={() => handleMatrixCellClick('H', 'L')}
                     >
                       {cellData?.chargerCount || 0}
                     </div>
@@ -1126,12 +1389,12 @@ function ChargePointsPage() {
                 )
               })()}
               {(() => {
-                const cellData = getMatrixCellData('H', 'L')
+                const cellData = getMatrixCellData('H', 'H')
                 const isHighlighted = matrixFilter.some(filter => 
-                  filter.energyLevel === 'H' && filter.criticality === 'L'
+                  filter.energyLevel === 'H' && filter.criticality === 'H'
                 )
                 return (
-                  <Tooltip title={renderMatrixTooltip(cellData, 'H', 'L')}>
+                  <Tooltip title={renderMatrixTooltip(cellData, 'H', 'H')}>
                     <div style={{
                       flex: 1,
                       height: 20,
@@ -1155,7 +1418,7 @@ function ChargePointsPage() {
                       onMouseLeave={(e) => {
                         e.currentTarget.style.transform = 'scale(1)'
                       }}
-                      onClick={() => handleMatrixCellClick('H', 'L')}
+                      onClick={() => handleMatrixCellClick('H', 'H')}
                     >
                       {cellData?.chargerCount || 0}
                     </div>
@@ -1167,12 +1430,12 @@ function ChargePointsPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>M</div>
               {(() => {
-                const cellData = getMatrixCellData('M', 'H')
+                const cellData = getMatrixCellData('M', 'L')
                 const isHighlighted = matrixFilter.some(filter => 
-                  filter.energyLevel === 'M' && filter.criticality === 'H'
+                  filter.energyLevel === 'M' && filter.criticality === 'L'
                 )
                 return (
-                  <Tooltip title={renderMatrixTooltip(cellData, 'M', 'H')}>
+                  <Tooltip title={renderMatrixTooltip(cellData, 'M', 'L')}>
                     <div style={{
                       flex: 1,
                       height: 20,
@@ -1196,7 +1459,7 @@ function ChargePointsPage() {
                       onMouseLeave={(e) => {
                         e.currentTarget.style.transform = 'scale(1)'
                       }}
-                      onClick={() => handleMatrixCellClick('M', 'H')}
+                      onClick={() => handleMatrixCellClick('M', 'L')}
                     >
                       {cellData?.chargerCount || 0}
                     </div>
@@ -1241,12 +1504,12 @@ function ChargePointsPage() {
                 )
               })()}
               {(() => {
-                const cellData = getMatrixCellData('M', 'L')
+                const cellData = getMatrixCellData('M', 'H')
                 const isHighlighted = matrixFilter.some(filter => 
-                  filter.energyLevel === 'M' && filter.criticality === 'L'
+                  filter.energyLevel === 'M' && filter.criticality === 'H'
                 )
                 return (
-                  <Tooltip title={renderMatrixTooltip(cellData, 'M', 'L')}>
+                  <Tooltip title={renderMatrixTooltip(cellData, 'M', 'H')}>
                     <div style={{
                       flex: 1,
                       height: 20,
@@ -1270,7 +1533,7 @@ function ChargePointsPage() {
                       onMouseLeave={(e) => {
                         e.currentTarget.style.transform = 'scale(1)'
                       }}
-                      onClick={() => handleMatrixCellClick('M', 'L')}
+                      onClick={() => handleMatrixCellClick('M', 'H')}
                     >
                       {cellData?.chargerCount || 0}
                     </div>
@@ -1282,12 +1545,12 @@ function ChargePointsPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>L</div>
               {(() => {
-                const cellData = getMatrixCellData('L', 'H')
+                const cellData = getMatrixCellData('L', 'L')
                 const isHighlighted = matrixFilter.some(filter => 
-                  filter.energyLevel === 'L' && filter.criticality === 'H'
+                  filter.energyLevel === 'L' && filter.criticality === 'L'
                 )
                 return (
-                  <Tooltip title={renderMatrixTooltip(cellData, 'L', 'H')}>
+                  <Tooltip title={renderMatrixTooltip(cellData, 'L', 'L')}>
                     <div style={{
                       flex: 1,
                       height: 20,
@@ -1311,7 +1574,7 @@ function ChargePointsPage() {
                       onMouseLeave={(e) => {
                         e.currentTarget.style.transform = 'scale(1)'
                       }}
-                      onClick={() => handleMatrixCellClick('L', 'H')}
+                      onClick={() => handleMatrixCellClick('L', 'L')}
                     >
                       {cellData?.chargerCount || 0}
                     </div>
@@ -1356,12 +1619,12 @@ function ChargePointsPage() {
                 )
               })()}
               {(() => {
-                const cellData = getMatrixCellData('L', 'L')
+                const cellData = getMatrixCellData('L', 'H')
                 const isHighlighted = matrixFilter.some(filter => 
-                  filter.energyLevel === 'L' && filter.criticality === 'L'
+                  filter.energyLevel === 'L' && filter.criticality === 'H'
                 )
                 return (
-                  <Tooltip title={renderMatrixTooltip(cellData, 'L', 'L')}>
+                  <Tooltip title={renderMatrixTooltip(cellData, 'L', 'H')}>
                     <div style={{
                       flex: 1,
                       height: 20,
@@ -1385,7 +1648,7 @@ function ChargePointsPage() {
                       onMouseLeave={(e) => {
                         e.currentTarget.style.transform = 'scale(1)'
                       }}
-                      onClick={() => handleMatrixCellClick('L', 'L')}
+                      onClick={() => handleMatrixCellClick('L', 'H')}
                     >
                       {cellData?.chargerCount || 0}
                     </div>
@@ -1467,12 +1730,12 @@ function ChargePointsPage() {
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <h1>Charge Points</h1>
+            <h1>Charge Points ({filteredData.length})</h1>
             <div style={{ position: 'relative' }}>
               <DatePicker
                 value={selectedDate}
                 onChange={(date) => setSelectedDate(date || dayjs())}
-                format="DD MMM YYYY"
+                format="D MMM YYYY"
                 suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
                 style={{
                   width: 140,
@@ -1557,7 +1820,7 @@ function ChargePointsPage() {
                   <div style={{ background: '#ffd666', borderRadius: 2 }}></div>
                   <div style={{ background: '#ffa39e', borderRadius: 2 }}></div>
                 </div>
-                Risk Matrix
+                Risk Matrix ({filteredData.length})
               </Button>
             </Popover>
             
@@ -1584,15 +1847,10 @@ function ChargePointsPage() {
           <Table
             columns={columns}
             dataSource={filteredData}
-            pagination={{
-              total: filteredData.length,
-              pageSize: 15,
-              showSizeChanger: true,
-              showQuickJumper: true,
-              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-              size: 'small',
-              showLessItems: true,
+            onChange={(_, filters) => {
+              setTableFilters(filters as Record<string, Key[] | null>)
             }}
+            pagination={chargePointsTablePagination}
             scroll={{ x: 'max-content' }}
             size="small"
             bordered={false}

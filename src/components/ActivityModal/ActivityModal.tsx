@@ -1,15 +1,17 @@
-import React, { useState } from 'react'
-import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown, Select } from 'antd'
+import React, { useState, useMemo, useEffect } from 'react'
+import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown, Select, message, Tooltip } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faUser, faClock, faCircleCheck, faBell, faHistory, faSquareCheck, faComment, faEdit, faFileLines, faChevronDown, faCircleXmark, faEllipsisVertical, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
+import { faUser, faClock, faCircleCheck, faBell, faHistory, faSquareCheck, faComment, faEdit, faFileLines, faCaretDown, faCircleXmark, faEllipsisVertical, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs';
 import ChecklistModal from '../ChecklistModal/ChecklistModal'
-import { Task, ProjectStage } from '../../pages/ProjectDetail/ProjectDetail'
+import { Task, ProjectStage, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail'
 import AttachmentGallery from '../AttachmentGallery'
+import './ActivityModal.css'
 
 const { Text } = Typography
 const { TabPane } = Tabs
 const { TextArea } = Input
+type ApprovalFilter = string[]
 
 interface Activity {
   id: string
@@ -41,7 +43,10 @@ interface ActivityModalProps {
   notificationCount?: number
   tasks?: Task[]
   onTaskUpdate?: (taskId: string, updates: Partial<Task>) => void
-  onTaskMove?: (taskId: string, newStage: string) => void
+  onTaskMove?: (taskId: string, newStage: ProjectStage, newStatus?: string) => void
+  project?: ProjectDetailData
+  onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void
+  openFCModalForMilestone?: (milestoneId: string) => void
 }
 
 const ActivityModal: React.FC<ActivityModalProps> = ({
@@ -51,7 +56,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   notificationCount,
   tasks = [],
   onTaskUpdate,
-  onTaskMove
+  onTaskMove,
+  project,
+  onProjectUpdate,
+  openFCModalForMilestone
 }) => {
   const [activeTab, setActiveTab] = useState('approvals')
   const [showMilestoneOnly, setShowMilestoneOnly] = useState<boolean>(false) // Toggle for showing only milestones
@@ -61,6 +69,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   const [checklistModalVisible, setChecklistModalVisible] = useState(false)
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
   const [selectedChecklistFilter, setSelectedChecklistFilter] = useState<string[]>([]) // Filter by checklist name (multiple select)
+  const [approvalFilter, setApprovalFilter] = useState<string[]>([])
+  const [approvalModalVisible, setApprovalModalVisible] = useState(false)
+  const [approvalAction, setApprovalAction] = useState<'approve' | 'reject' | null>(null)
+  const [approvalTaskId, setApprovalTaskId] = useState<string | null>(null)
+  const [approvalComment, setApprovalComment] = useState('')
+  const [isSubmittingApproval, setIsSubmittingApproval] = useState(false)
 
   // Mock data for different activity types using our project context
   const mockActivities: Activity[] = [
@@ -208,7 +222,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'timeline',
       title: 'Milestone Reached',
       description: 'Milestone 4: Site Preparation Complete - All sites have been prepared and are ready for installation',
-      user: 'Project Manager',
+      user: 'Sarah Johnson',
       timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
       status: 'Completed',
       taskName: 'Milestone 4: Site Preparation Complete',
@@ -236,7 +250,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'timeline',
       title: 'Milestone Completed',
       description: 'Milestone 2: Permitting Phase Complete - All required permits have been obtained and documentation is finalized',
-      user: 'Permit Coordinator',
+      user: 'Alex Rodriguez',
       timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
       status: 'Completed',
       taskName: 'Milestone 2: Permitting Phase Complete',
@@ -359,7 +373,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'comment',
       title: 'Comment Added',
       description: 'Equipment delivery confirmed for next week. All components have been verified and are ready for installation.',
-      user: 'Contractor Team B',
+      user: 'Mike Chen',
       timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
       taskName: 'Site 11-20 Installation',
       stage: 'In Installation',
@@ -468,7 +482,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'approval',
       title: 'Work Rejected',
       description: 'Site preparation work rejected due to incomplete safety documentation. Additional safety inspections required before approval.',
-      user: 'Safety Inspector',
+      user: 'Emily Davis',
       timestamp: new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString(),
       approvalType: 'work',
       taskName: 'Site Preparation',
@@ -495,7 +509,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'approval',
       title: 'Task Approval Required',
       description: 'Network configuration completed. All connectivity tests passed. Ready for final approval to move to operational stage.',
-      user: 'IT Team',
+      user: 'David Kim',
       timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
       approvalType: 'task',
       taskName: 'Network Configuration',
@@ -529,7 +543,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'approval',
       title: 'Environmental Compliance Approved',
       description: 'Environmental impact assessment approved after thorough review. All compliance requirements have been met and documentation is complete. Project can proceed to next phase.',
-      user: 'Environmental Specialist',
+      user: 'Alex Rodriguez',
       timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
       approvalType: 'work',
       taskName: 'Environmental Compliance Review',
@@ -563,7 +577,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'approval',
       title: 'Quality Assurance Rejected',
       description: 'QA testing rejected due to incomplete test coverage. Several critical test cases were not executed. Additional testing required before approval can be granted.',
-      user: 'QA Manager',
+      user: 'Lisa Chen',
       timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
       approvalType: 'work',
       taskName: 'Quality Assurance Testing',
@@ -597,7 +611,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'approval',
       title: 'Security Assessment Approved',
       description: 'Security assessment approved after comprehensive review. All security protocols have been implemented correctly and access controls are functioning properly.',
-      user: 'Security Specialist',
+      user: 'Robert Wilson',
       timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
       approvalType: 'work',
       taskName: 'Site Security Assessment',
@@ -631,7 +645,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'approval',
       title: 'Training Materials Rejected',
       description: 'Customer training materials rejected due to outdated information and missing critical procedures. Content needs to be updated with latest system features and safety protocols.',
-      user: 'Training Manager',
+      user: 'Sarah Johnson',
       timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
       approvalType: 'work',
       taskName: 'Customer Training Materials',
@@ -665,7 +679,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'approval',
       title: 'Maintenance Schedule Approved',
       description: 'Preventive maintenance schedule approved after technical review. All maintenance procedures are well-defined and schedules are realistic. Ready for implementation.',
-      user: 'Maintenance Coordinator',
+      user: 'Jennifer Lee',
       timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
       approvalType: 'work',
       taskName: 'Maintenance Schedule Planning',
@@ -699,7 +713,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'approval',
       title: 'Baseline Change Approval Required',
       description: 'Project timeline baseline change request submitted. Additional 2 weeks required due to supply chain delays. Impact analysis and revised schedule attached.',
-      user: 'Project Manager',
+      user: 'Sarah Johnson',
       timestamp: new Date(Date.now() - 7 * 60 * 60 * 1000).toISOString(),
       approvalType: 'baseline',
       taskName: 'Project Timeline',
@@ -734,7 +748,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'approval',
       title: 'Budget Overrun Approval Required',
       description: 'Budget overrun request submitted for additional equipment costs. Detailed cost breakdown and justification provided. Requires executive approval.',
-      user: 'Finance Manager',
+      user: 'David Kim',
       timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
       approvalType: 'work',
       taskName: 'Budget Management',
@@ -768,7 +782,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'approval',
       title: 'Safety Protocol Approval Required',
       description: 'New safety protocols developed for high-voltage equipment handling. Safety training materials and procedures ready for review and approval.',
-      user: 'Safety Manager',
+      user: 'Emily Davis',
       timestamp: new Date(Date.now() - 9 * 60 * 60 * 1000).toISOString(),
       approvalType: 'work',
       taskName: 'Safety Protocol Development',
@@ -802,7 +816,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'approval',
       title: 'Vendor Contract Approved',
       description: 'Vendor contract for electrical components approved after legal review. All terms and conditions are acceptable and within budget constraints.',
-      user: 'Legal Team',
+      user: 'Robert Wilson',
       timestamp: new Date(Date.now() - 10 * 60 * 60 * 1000).toISOString(),
       approvalType: 'work',
       taskName: 'Vendor Contract Review',
@@ -836,7 +850,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'approval',
       title: 'Technical Specification Rejected',
       description: 'Technical specifications rejected due to non-compliance with industry standards. Several key requirements are missing and need to be addressed.',
-      user: 'Technical Lead',
+      user: 'Mike Chen',
       timestamp: new Date(Date.now() - 11 * 60 * 60 * 1000).toISOString(),
       approvalType: 'work',
       taskName: 'Technical Specifications',
@@ -870,7 +884,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'comment',
       title: 'Comment Added',
       description: 'Safety inspection completed for all charging stations. All safety protocols have been followed and documented. Ready for final review.',
-      user: 'Safety Inspector',
+      user: 'Emily Davis',
       timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
       taskName: 'Safety Inspection',
       stage: 'In Installation',
@@ -911,7 +925,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'comment',
       title: 'Comment Added',
       description: 'Electrical testing completed successfully. All circuits are functioning properly and meet safety standards. Test results and photos attached.',
-      user: 'Electrical Engineer',
+      user: 'David Kim',
       timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
       taskName: 'Electrical Testing',
       stage: 'In Installation',
@@ -952,7 +966,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'comment',
       title: 'Comment Added',
       description: 'Software configuration completed for all charging stations. All systems are communicating properly and ready for integration testing.',
-      user: 'Software Engineer',
+      user: 'Lisa Chen',
       timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
       taskName: 'Software Configuration',
       stage: 'In Installation',
@@ -993,7 +1007,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'comment',
       title: 'Comment Added',
       description: 'Quality assurance testing completed. All charging stations meet quality standards and are ready for final approval.',
-      user: 'QA Engineer',
+      user: 'Lisa Chen',
       timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
       taskName: 'Quality Assurance',
       stage: 'In Installation',
@@ -1034,7 +1048,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       type: 'comment',
       title: 'Comment Added',
       description: 'Customer training materials prepared and ready for review. All documentation and videos are complete.',
-      user: 'Training Coordinator',
+      user: 'Sarah Johnson',
       timestamp: new Date(Date.now() - 7 * 60 * 60 * 1000).toISOString(),
       taskName: 'Customer Training',
       stage: 'Installation Planning',
@@ -1083,7 +1097,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-14',
-      assignee: 'Contractor Team B',
+      assignee: 'Mike Chen',
       priority: 'high',
       createdAt: '2024-11-30',
       updatedAt: '2024-12-01'
@@ -1095,7 +1109,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-20',
-      assignee: 'Safety Inspector',
+      assignee: 'Emily Davis',
       priority: 'urgent',
       createdAt: '2024-12-01',
       updatedAt: '2024-12-02'
@@ -1107,7 +1121,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-15',
-      assignee: 'IT Team',
+      assignee: 'David Kim',
       priority: 'medium',
       createdAt: '2024-12-02',
       updatedAt: '2024-12-03'
@@ -1119,7 +1133,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-18',
-      assignee: 'Environmental Specialist',
+      assignee: 'Alex Rodriguez',
       priority: 'high',
       createdAt: '2024-12-03',
       updatedAt: '2024-12-04'
@@ -1131,7 +1145,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-22',
-      assignee: 'Training Coordinator',
+      assignee: 'Sarah Johnson',
       priority: 'medium',
       createdAt: '2024-12-04',
       updatedAt: '2024-12-05'
@@ -1143,7 +1157,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-16',
-      assignee: 'QA Engineer',
+      assignee: 'Lisa Chen',
       priority: 'high',
       createdAt: '2024-12-05',
       updatedAt: '2024-12-06'
@@ -1155,7 +1169,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-19',
-      assignee: 'Security Specialist',
+      assignee: 'Robert Wilson',
       priority: 'urgent',
       createdAt: '2024-12-06',
       updatedAt: '2024-12-07'
@@ -1167,16 +1181,49 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-25',
-      assignee: 'Maintenance Coordinator',
+      assignee: 'Jennifer Lee',
       priority: 'low',
       createdAt: '2024-12-07',
       updatedAt: '2024-12-08'
     }
   ]
 
-  const underReviewTasks = tasks.filter(task => task.stage === 'installation').length > 0 
-    ? tasks.filter(task => task.stage === 'installation') 
+  const underReviewTasks = tasks.filter(task => (task as any).status === 'under-review').length > 0 
+    ? tasks.filter(task => (task as any).status === 'under-review') 
     : mockUnderReviewTasks
+
+  const currentUserName = project?.manager || 'Sarah Johnson'
+  const isMyApprovalTask = (task: Task) => {
+    const assignees = (task.assignee || '')
+      .split(',')
+      .map(assignee => assignee.trim().toLowerCase())
+      .filter(Boolean)
+    return assignees.includes(currentUserName.toLowerCase())
+  }
+  const approverNames = useMemo(() => {
+    const names = new Set<string>()
+    underReviewTasks.forEach(task => {
+      (task.assignee || '').split(',').forEach(a => {
+        const name = a.trim()
+        if (name) names.add(name)
+      })
+    })
+    return Array.from(names).sort()
+  }, [underReviewTasks])
+
+  useEffect(() => {
+    if (approvalFilter.length === 0 && approverNames.length > 0) {
+      setApprovalFilter([approverNames[0]])
+    }
+  }, [approverNames, approvalFilter])
+
+  const filteredApprovalTasks = useMemo(() => {
+    if (approvalFilter.length === 0) return underReviewTasks
+    return underReviewTasks.filter(task => {
+      const assignees = (task.assignee || '').split(',').map(a => a.trim())
+      return assignees.some(a => approvalFilter.includes(a))
+    })
+  }, [underReviewTasks, approvalFilter])
 
   // Mock checklist data for approval tasks
   const getMockChecklist = (taskId: string) => ({
@@ -1189,7 +1236,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         label: 'Site Assessment Completed',
         value: '',
         required: true,
-        assignee: 'Site Engineer',
+        assignee: 'Mike Chen',
         placeholder: 'Enter assessment details'
       },
       {
@@ -1198,7 +1245,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         label: 'Safety Equipment Status',
         value: '',
         required: true,
-        assignee: 'Safety Inspector',
+        assignee: 'David Kim',
         options: ['All Present', 'Partially Available', 'Missing Items', 'Under Maintenance']
       },
       {
@@ -1207,7 +1254,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         label: 'Completion Date',
         value: '',
         required: true,
-        assignee: 'Project Manager'
+        assignee: 'Sarah Johnson'
       },
       {
         id: 'item-4',
@@ -1215,7 +1262,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         label: 'Site Photos',
         value: '',
         required: false,
-        assignee: 'Documentation Team'
+        assignee: 'Alex Rodriguez'
       },
       {
         id: 'item-5',
@@ -1223,7 +1270,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         label: 'Additional Notes',
         value: '',
         required: false,
-        assignee: 'Team Lead',
+        assignee: 'Sarah Johnson',
         placeholder: 'Enter any additional observations or comments'
       }
     ]
@@ -1296,7 +1343,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp)
-    return dayjs(timestamp).format('DD MMM YYYY') + ' at ' + date.toLocaleTimeString('en-US', {
+    return dayjs(timestamp).format('D MMM YYYY') + ' at ' + date.toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true
@@ -1307,14 +1354,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   //   // Unused function - kept for potential future use
   // const formatDateRange = (startDate: string, endDate?: string) => {
   //   const start = dayjs(startDate)
-  //   const startFormatted = start.format('DD MMM YYYY')
+  //   const startFormatted = start.format('D MMM YYYY')
   //
   //   if (!endDate) {
   //     return startFormatted
   //   }
   //
   //   const end = dayjs(endDate)
-  //   const endFormatted = end.format('DD MMM YYYY')
+  //   const endFormatted = end.format('D MMM YYYY')
   //
   //   return `${startFormatted} - ${endFormatted}`
   // }
@@ -1411,58 +1458,81 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   }
 
   const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
-    const task = underReviewTasks.find(t => t.id === taskId)
-    
-    if (action === 'approve') {
-      console.log('Approving task:', taskId, task?.title)
-      
-      // Mock approval feedback
-      const approvalMessages = [
-        'Task approved successfully! Moving to operational stage.',
-        'Approval granted. All requirements have been met.',
-        'Work approved. Proceeding to next phase.',
-        'Approval confirmed. Quality standards satisfied.',
-        'Task approved. Ready for production deployment.'
-      ]
-      
-      const randomMessage = approvalMessages[Math.floor(Math.random() * approvalMessages.length)]
-      console.log('Approval message:', randomMessage)
-      
-      if (onTaskUpdate) {
-        onTaskUpdate(taskId, { completed: true })
-      }
-      if (onTaskMove) {
-        onTaskMove(taskId, 'operational')
-      }
-      
-      // Show success notification (you can implement this with your notification system)
-      // message.success(randomMessage)
-      
-    } else {
-      console.log('Rejecting task:', taskId, task?.title)
-      
-      // Mock rejection feedback
-      const rejectionMessages = [
-        'Task rejected. Additional work required before approval.',
-        'Rejection: Please address the identified issues.',
-        'Work rejected. Quality standards not met.',
-        'Approval denied. Further review needed.',
-        'Task rejected. Please revise and resubmit.'
-      ]
-      
-      const randomMessage = rejectionMessages[Math.floor(Math.random() * rejectionMessages.length)]
-      console.log('Rejection message:', randomMessage)
-      
-      if (onTaskUpdate) {
-        onTaskUpdate(taskId, { completed: false })
-      }
-      if (onTaskMove) {
-        onTaskMove(taskId, 'installation-planning')
-      }
-      
-      // Show error notification (you can implement this with your notification system)
-      // message.error(randomMessage)
+    setApprovalTaskId(taskId)
+    setApprovalAction(action)
+    setApprovalComment('')
+    setApprovalModalVisible(true)
+  }
+
+  const handleConfirmApproval = () => {
+    if (!approvalTaskId || !approvalAction || !approvalComment.trim()) {
+      message.warning('Please enter a comment for the approval action.')
+      return
     }
+
+    setIsSubmittingApproval(true)
+    
+    // Simulate API delay
+    setTimeout(() => {
+      const task = underReviewTasks.find(t => t.id === approvalTaskId)
+      const currentStage = task?.stage || 'installation'
+      
+      if (approvalAction === 'approve') {
+        console.log('Approving task:', approvalTaskId, task?.title)
+        
+        if (onTaskUpdate) {
+          onTaskUpdate(approvalTaskId, { 
+            completed: true,
+            comments: [
+              ...(task?.comments || []),
+              {
+                id: `approval-${Date.now()}`,
+                user: currentUserName,
+                avatar: '',
+                content: `Approved: ${approvalComment}`,
+                timestamp: new Date().toISOString()
+              }
+            ]
+          })
+        }
+        if (onTaskMove) {
+          // Stay in current stage but set status to completed
+          onTaskMove(approvalTaskId, currentStage, 'completed')
+        }
+        
+        message.success('Task approved successfully.')
+      } else {
+        console.log('Rejecting task:', approvalTaskId, task?.title)
+        
+        if (onTaskUpdate) {
+          onTaskUpdate(approvalTaskId, { 
+            completed: false,
+            comments: [
+              ...(task?.comments || []),
+              {
+                id: `rejection-${Date.now()}`,
+                user: currentUserName,
+                avatar: '',
+                content: `Rejected: ${approvalComment}`,
+                timestamp: new Date().toISOString()
+              }
+            ]
+          })
+        }
+        if (onTaskMove) {
+          // Move back to working status in current stage
+          onTaskMove(approvalTaskId, currentStage, 'working')
+        }
+        
+        message.error('Task rejected.')
+      }
+      
+      setIsSubmittingApproval(false)
+      setApprovalModalVisible(false)
+      setApprovalTaskId(null)
+      setApprovalAction(null)
+      setApprovalComment('')
+    }, 600)
   }
 
   const renderTaskCard = (task: Task) => {
@@ -1507,7 +1577,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           <Text type="secondary" style={{ fontSize: 11, color: '#6b778c' }}>
             Stage: <Text strong style={{ color: '#172b4d' }}>{task.stage}</Text>
             {' • '}
-            Moved by: <Text strong style={{ color: '#172b4d' }}>{task.assignee || 'Unknown'}</Text>
+            Moved by: <Text strong style={{ color: '#172b4d' }}>{(task as any).movedBy || (task.assignee || '').split(',')[0].trim() || 'Unknown'}</Text>
+            {' • '}
+            Approver: <Text strong style={{ color: '#1890ff' }}>{task.assignee || 'Unassigned'}</Text>
           </Text>
         </div>
 
@@ -1521,79 +1593,95 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           alignItems: 'center',
           gap: '8px'
         }}>
-          <Button
-            type="primary"
-            size="small"
-            icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '12px', color: 'white' }} />}
-            onClick={(e) => {
-              e.stopPropagation()
-              handleApproval(task.id, 'approve')
-            }}
-            style={{
-              backgroundColor: '#52c41a',
-              borderColor: '#52c41a',
-              fontSize: '11px',
-              fontWeight: 600,
-              height: '28px',
-              padding: '0 12px',
-              borderRadius: '6px',
-              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              transition: 'all 0.2s ease',
-              border: 'none',
-              color: 'white'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#389e0d'
-              e.currentTarget.style.transform = 'translateY(-1px)'
-              e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)'
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#52c41a'
-              e.currentTarget.style.transform = 'translateY(0)'
-              e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)'
-            }}
-          >
-            Accept
-          </Button>
-          <Button
-            size="small"
-            icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '12px' }} />}
-            onClick={(e) => {
-              e.stopPropagation()
-              handleApproval(task.id, 'reject')
-            }}
-            style={{
-              backgroundColor: '#FEF2F2',
-              borderColor: '#F87171',
-              color: '#DC2626',
-              fontSize: '11px',
-              fontWeight: 600,
-              height: '28px',
-              padding: '0 12px',
-              borderRadius: '6px',
-              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              transition: 'all 0.2s ease',
-              border: '1px solid #F87171'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#FEE2E2'
-              e.currentTarget.style.transform = 'translateY(-1px)'
-              e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)'
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#FEF2F2'
-              e.currentTarget.style.transform = 'translateY(0)'
-              e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)'
-            }}
-          >
-            Reject
-          </Button>
+          <Tooltip title={!isMyApprovalTask(task) ? "Only the assigned reviewer can approve this task" : ""}>
+            <Button
+              type={isMyApprovalTask(task) ? "primary" : "default"}
+              size="small"
+              disabled={!isMyApprovalTask(task)}
+              icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '12px' }} />}
+              onClick={(e) => {
+                e.stopPropagation()
+                handleApproval(task.id, 'approve')
+              }}
+              style={{
+                backgroundColor: isMyApprovalTask(task) ? '#52c41a' : '#f0f0f0',
+                borderColor: isMyApprovalTask(task) ? '#52c41a' : '#d9d9d9',
+                fontSize: '11px',
+                fontWeight: 600,
+                height: '28px',
+                padding: '0 12px',
+                borderRadius: '6px',
+                boxShadow: isMyApprovalTask(task) ? '0 1px 3px rgba(0, 0, 0, 0.1)' : 'none',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                transition: 'all 0.2s ease',
+                border: isMyApprovalTask(task) ? 'none' : '1px solid #d9d9d9',
+                color: isMyApprovalTask(task) ? 'white' : '#595959'
+              }}
+              className={!isMyApprovalTask(task) ? 'disabled-btn-override' : ''}
+              onMouseEnter={(e) => {
+                if (isMyApprovalTask(task)) {
+                  e.currentTarget.style.backgroundColor = '#389e0d'
+                  e.currentTarget.style.transform = 'translateY(-1px)'
+                  e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)'
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (isMyApprovalTask(task)) {
+                  e.currentTarget.style.backgroundColor = '#52c41a'
+                  e.currentTarget.style.transform = 'translateY(0)'
+                  e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)'
+                }
+              }}
+            >
+              Accept
+            </Button>
+          </Tooltip>
+          <Tooltip title={!isMyApprovalTask(task) ? "Only the assigned reviewer can reject this task" : ""}>
+            <Button
+              size="small"
+              disabled={!isMyApprovalTask(task)}
+              icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '12px' }} />}
+              onClick={(e) => {
+                e.stopPropagation()
+                handleApproval(task.id, 'reject')
+              }}
+              style={{
+                backgroundColor: isMyApprovalTask(task) ? '#FEF2F2' : '#f0f0f0',
+                borderColor: isMyApprovalTask(task) ? '#F87171' : '#d9d9d9',
+                color: isMyApprovalTask(task) ? '#DC2626' : '#595959',
+                fontSize: '11px',
+                fontWeight: 600,
+                height: '28px',
+                padding: '0 12px',
+                borderRadius: '6px',
+                boxShadow: isMyApprovalTask(task) ? '0 1px 3px rgba(0, 0, 0, 0.1)' : 'none',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                transition: 'all 0.2s ease',
+                border: '1px solid #d9d9d9'
+              }}
+              className={!isMyApprovalTask(task) ? 'disabled-btn-override' : ''}
+              onMouseEnter={(e) => {
+                if (isMyApprovalTask(task)) {
+                  e.currentTarget.style.backgroundColor = '#FEE2E2'
+                  e.currentTarget.style.transform = 'translateY(-1px)'
+                  e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)'
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (isMyApprovalTask(task)) {
+                  e.currentTarget.style.backgroundColor = '#FEF2F2'
+                  e.currentTarget.style.transform = 'translateY(0)'
+                  e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)'
+                }
+              }}
+            >
+              Reject
+            </Button>
+          </Tooltip>
         </div>
       </div>
     )
@@ -1625,64 +1713,110 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: 0 }}>
             <Text strong style={{
               fontSize: '14px',
               color: '#172b4d',
-              textTransform: 'uppercase'
+              textTransform: 'uppercase',
+              whiteSpace: 'nowrap'
             }}>
               {activity.user}
             </Text>
             <Text style={{
               fontSize: '13px',
               color: '#6b778c',
-              textTransform: 'lowercase'
+              textTransform: 'lowercase',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              flex: 1
             }}>
               {activity.title.toLowerCase()}
             </Text>
           </div>
 
-          {/* 3 Dots Menu for Comments */}
-          {activity.type === 'comment' && (
-            <Dropdown
-              menu={{
-                items: [
-                  {
-                    key: 'edit',
-                    label: 'Edit',
-                    icon: <FontAwesomeIcon icon={faEdit} />,
-                    onClick: () => handleEditComment(activity.id, activity.description)
-                  },
-                  {
-                    key: 'delete',
-                    label: 'Delete',
-                    icon: <FontAwesomeIcon icon={faCircleXmark} style={{ color: '#EB2139' }} />,
-                    onClick: () => handleDeleteComment(activity.id),
-                    danger: true
-                  }
-                ]
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Tag
+              style={{
+                fontSize: '10px',
+                padding: '0 8px',
+                height: '18px',
+                lineHeight: '16px',
+                margin: 0,
+                backgroundColor: 'transparent',
+                border: '1px solid #e1e5e9',
+                color: '#6b778c',
+                borderRadius: '4px',
+                textTransform: 'uppercase',
+                fontWeight: 600,
+                flexShrink: 0
               }}
-              trigger={['click']}
-              placement="bottomRight"
             >
-              <Button
-                type="text"
-                size="small"
-                icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+              {getActivityTypeLabel(activity.type)}
+            </Tag>
+            {activity.category === 'milestone' && (
+              <Tag
                 style={{
-                  width: '24px',
-                  height: '24px',
-                  padding: '0',
-                  border: 'none',
-                  backgroundColor: 'transparent',
-                  color: '#6b778c',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
+                  fontSize: '10px',
+                  padding: '0 8px',
+                  height: '18px',
+                  lineHeight: '16px',
+                  margin: 0,
+                  backgroundColor: '#722ed1',
+                  border: '1px solid #722ed1',
+                  color: '#ffffff',
+                  borderRadius: '4px',
+                  textTransform: 'uppercase',
+                  fontWeight: 600,
+                  flexShrink: 0
                 }}
-              />
-            </Dropdown>
-          )}
+              >
+                Milestone
+              </Tag>
+            )}
+
+            {/* 3 Dots Menu for Comments */}
+            {activity.type === 'comment' && (
+              <Dropdown
+                menu={{
+                  items: [
+                    {
+                      key: 'edit',
+                      label: 'Edit',
+                      icon: <FontAwesomeIcon icon={faEdit} />,
+                      onClick: () => handleEditComment(activity.id, activity.description)
+                    },
+                    {
+                      key: 'delete',
+                      label: 'Delete',
+                      icon: <FontAwesomeIcon icon={faCircleXmark} style={{ color: '#EB2139' }} />,
+                      onClick: () => handleDeleteComment(activity.id),
+                      danger: true
+                    }
+                  ]
+                }}
+                trigger={['click']}
+                placement="bottomRight"
+              >
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+                  style={{
+                    width: '24px',
+                    height: '24px',
+                    padding: '0',
+                    border: 'none',
+                    backgroundColor: 'transparent',
+                    color: '#6b778c',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                />
+              </Dropdown>
+            )}
+          </div>
         </div>
 
         <Text style={{
@@ -1694,44 +1828,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           {formatTimestamp(activity.timestamp)}
         </Text>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-          <Tag
-            style={{
-              fontSize: '10px',
-              padding: '2px 8px',
-              height: '20px',
-              lineHeight: '16px',
-              margin: 0,
-              backgroundColor: 'transparent',
-              border: '1px solid #e1e5e9',
-              color: '#6b778c',
-              borderRadius: '4px',
-              textTransform: 'uppercase',
-              fontWeight: 600
-            }}
-          >
-            {getActivityTypeLabel(activity.type)}
-          </Tag>
-          {activity.category === 'milestone' && (
-            <Tag
-              style={{
-                fontSize: '10px',
-                padding: '2px 8px',
-                height: '20px',
-                lineHeight: '16px',
-                margin: 0,
-                backgroundColor: '#722ed1',
-                border: '1px solid #722ed1',
-                color: '#ffffff',
-                borderRadius: '4px',
-                textTransform: 'uppercase',
-                fontWeight: 600
-              }}
-            >
-              Milestone
-            </Tag>
-          )}
-        </div>
+
 
         {/* Show edit input if editing, otherwise show description */}
         {editingCommentId === activity.id ? (
@@ -1803,6 +1900,11 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             <Text style={{ fontSize: '12px', color: '#172b4d', fontWeight: 500 }}>
               {activity.taskName}
             </Text>
+            {activity.checklistName && (
+              <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: 500 }}>
+                • {activity.checklistName}
+              </Text>
+            )}
             {activity.stage && (
               <Text style={{ fontSize: '11px', color: '#6b778c' }}>
                 • {activity.stage}
@@ -1832,40 +1934,87 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
         {/* Special rendering for approval activities */}
         {activity.type === 'approval' && (
-          <div style={{
-            marginBottom: '8px',
-            padding: '8px 12px',
-            backgroundColor: activity.title.includes('Rejected') ? '#fff2f0' :
-              activity.title.includes('Approved') ? '#f6ffed' : '#f0f9ff',
-            borderRadius: '6px',
-            border: `1px solid ${activity.title.includes('Rejected') ? '#ffccc7' :
-              activity.title.includes('Approved') ? '#b7eb8f' : '#91d5ff'}`
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              {activity.title.includes('Rejected') ? (
-                <FontAwesomeIcon icon={faCircleXmark} style={{ fontSize: '14px', color: '#EB2139' }} />
-              ) : activity.title.includes('Approved') ? (
-                <FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: '14px', color: '#48B72F' }} />
-              ) : (
-                <FontAwesomeIcon icon={faSquareCheck} style={{ fontSize: '14px', color: '#1890ff' }} />
-              )}
-              <Text strong style={{
-                fontSize: '12px',
-                color: activity.title.includes('Rejected') ? '#EB2139' :
-                  activity.title.includes('Approved') ? '#48B72F' : '#1890ff'
-              }}>
-                {activity.title}
-              </Text>
+          <div style={{ marginTop: '12px' }}>
+            <div style={{
+              padding: '12px',
+              backgroundColor: '#F6F6F6',
+              borderRadius: '8px',
+              border: '1px solid #e1e5e9',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text strong style={{ fontSize: '13px', color: '#172b4d' }}>
+                  {activity.title}
+                </Text>
+                {activity.approvalType && (
+                  <Tag color="blue" style={{ fontSize: '10px', margin: 0, textTransform: 'uppercase' }}>
+                    {activity.approvalType}
+                  </Tag>
+                )}
+              </div>
+              
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                {(() => {
+                  const task = tasks.find(t => t.title === activity.taskName) || (activity.id ? tasks.find(t => t.id === activity.id) : null);
+                  const isDisabled = task ? !isMyApprovalTask(task) : false;
+                  const taskId = task?.id || activity.id;
+                  const approverName = task?.assignee || 'Unassigned';
+
+                  return (
+                    <>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <Text style={{ fontSize: '11px', color: '#6b778c' }}>Approver:</Text>
+                        <Text strong style={{ fontSize: '11px', color: '#1890ff' }}>{approverName}</Text>
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                      <Tooltip title={isDisabled ? "Only the assigned reviewer can approve this task" : ""}>
+                        <Button 
+                          type={isDisabled ? "default" : "primary"} 
+                          size="small"
+                          disabled={isDisabled}
+                          icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '12px' }} />}
+                          onClick={() => handleApproval(taskId, 'approve')}
+                          style={{ 
+                            backgroundColor: isDisabled ? '#f0f0f0' : '#52c41a', 
+                            borderColor: isDisabled ? '#d9d9d9' : '#52c41a',
+                            color: isDisabled ? '#595959' : 'white',
+                            fontSize: '11px',
+                            height: '28px',
+                            borderRadius: '6px',
+                            border: isDisabled ? '1px solid #d9d9d9' : 'none'
+                          }}
+                          className={isDisabled ? 'disabled-btn-override' : ''}
+                        >
+                          Accept
+                        </Button>
+                      </Tooltip>
+                      <Tooltip title={isDisabled ? "Only the assigned reviewer can reject this task" : ""}>
+                        <Button 
+                          size="small"
+                          disabled={isDisabled}
+                          icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '12px' }} />}
+                          onClick={() => handleApproval(taskId, 'reject')}
+                          style={{ 
+                            backgroundColor: isDisabled ? '#f0f0f0' : '#FEF2F2',
+                            color: isDisabled ? '#595959' : '#DC2626',
+                            borderColor: isDisabled ? '#d9d9d9' : '#F87171',
+                            fontSize: '11px',
+                            height: '28px',
+                            borderRadius: '6px'
+                          }}
+                          className={isDisabled ? 'disabled-btn-override' : ''}
+                        >
+                          Reject
+                        </Button>
+                      </Tooltip>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
             </div>
-            {activity.approvalType && (
-              <Text style={{
-                fontSize: '11px',
-                color: '#6b778c',
-                textTransform: 'capitalize'
-              }}>
-                Type: {activity.approvalType}
-              </Text>
-            )}
           </div>
         )}
       </div>
@@ -1889,7 +2038,28 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               No tasks pending approval
             </div>
             <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
-              Tasks in "Under Review" stage will appear here
+              No tasks are currently awaiting review
+            </div>
+          </div>
+        )
+      }
+
+      if (filteredApprovalTasks.length === 0) {
+        return (
+          <div style={{
+            textAlign: 'center',
+            padding: '30px 20px',
+            color: '#6b778c',
+            backgroundColor: '#f4f5f7',
+            borderRadius: '6px',
+            margin: '6px 0'
+          }}>
+            <FontAwesomeIcon icon={faSquareCheck} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+            <div style={{ fontSize: '14px', color: '#6b778c' }}>
+              No approvals found
+            </div>
+            <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
+              No tasks are currently under review for this filter
             </div>
           </div>
         )
@@ -1897,7 +2067,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       return (
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {underReviewTasks.map(renderTaskCard)}
+          {filteredApprovalTasks.map(renderTaskCard)}
         </div>
       )
     }
@@ -1954,7 +2124,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       onCancel={onClose}
       maskClosable={true}
       footer={null}
-      width={700}
+      width={800}
       destroyOnClose
       style={{ top: 20 }}
       bodyStyle={{
@@ -2056,24 +2226,40 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             />
           </Tabs>
 
-          <Dropdown
-            menu={{
-              items: [
-                { key: 'newest', label: 'Newest first' },
-                { key: 'oldest', label: 'Oldest first' }
-              ]
-            }}
-            trigger={['click']}
-          >
-            <Button
-              type="text"
+          {activeTab === 'approvals' ? (
+            <Select
+              mode="multiple"
+              maxTagCount="responsive"
+              placeholder="Select approvers"
+              value={approvalFilter}
+              onChange={(value) => setApprovalFilter(value)}
               size="small"
-              icon={<FontAwesomeIcon icon={faChevronDown} />}
-              style={{ color: '#6b778c' }}
+              style={{ minWidth: 200 }}
+              options={approverNames.map(name => ({
+                value: name,
+                label: `${name} (${underReviewTasks.filter(t => (t.assignee || '').includes(name)).length})`
+              }))}
+            />
+          ) : (
+            <Dropdown
+              menu={{
+                items: [
+                  { key: 'newest', label: 'Newest first' },
+                  { key: 'oldest', label: 'Oldest first' }
+                ]
+              }}
+              trigger={['click']}
             >
-              Sort
-            </Button>
-          </Dropdown>
+              <Button
+                type="text"
+                size="small"
+                icon={<FontAwesomeIcon icon={faCaretDown} />}
+                style={{ color: '#6b778c' }}
+              >
+                Sort
+              </Button>
+            </Dropdown>
+          )}
         </div>
       </div>
 
@@ -2225,7 +2411,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                 <Button
                   type="text"
                   size="small"
-                  icon={<FontAwesomeIcon icon={faChevronDown} />}
+                  icon={<FontAwesomeIcon icon={faCaretDown} />}
                   style={{
                     fontSize: '12px',
                     color: '#6b778c',
@@ -2268,8 +2454,73 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         isCompletedState={true}
         onApprove={(taskId) => handleApproval(taskId, 'approve')}
         onReject={(taskId) => handleApproval(taskId, 'reject')}
+        project={project}
+        onProjectUpdate={onProjectUpdate}
+        allTasks={tasks}
+        openFCModalForMilestone={openFCModalForMilestone}
       />
     )}
+
+      {/* Approval Confirmation Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ 
+              width: '36px', 
+              height: '36px', 
+              borderRadius: '50%', 
+              backgroundColor: approvalAction === 'approve' ? '#E6F7FF' : '#FFF1F0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}>
+              <FontAwesomeIcon 
+                icon={approvalAction === 'approve' ? faCheckCircle : faTimesCircle} 
+                style={{ color: approvalAction === 'approve' ? '#1890ff' : '#ff4d4f', fontSize: '18px' }} 
+              />
+            </div>
+            <span style={{ fontSize: '16px', fontWeight: 600 }}>
+              {approvalAction === 'approve' ? 'Confirm Approval' : 'Confirm Rejection'}
+            </span>
+          </div>
+        }
+        open={approvalModalVisible}
+        onCancel={() => !isSubmittingApproval && setApprovalModalVisible(false)}
+        footer={[
+          <Button key="cancel" onClick={() => setApprovalModalVisible(false)} disabled={isSubmittingApproval}>
+            Cancel
+          </Button>,
+          <Button 
+            key="confirm" 
+            type="primary" 
+            danger={approvalAction === 'reject'}
+            loading={isSubmittingApproval}
+            onClick={handleConfirmApproval}
+            style={{
+              backgroundColor: approvalAction === 'approve' ? '#52c41a' : '#ff4d4f',
+              borderColor: approvalAction === 'approve' ? '#52c41a' : '#ff4d4f'
+            }}
+          >
+            {approvalAction === 'approve' ? 'Approve' : 'Reject'}
+          </Button>
+        ]}
+        width={400}
+        centered
+        destroyOnClose
+      >
+        <div style={{ marginTop: '12px' }}>
+          <Text style={{ fontSize: '14px', color: '#4a5568', display: 'block', marginBottom: '16px' }}>
+            Please provide a {approvalAction === 'approve' ? 'comment' : 'reason'} for this {approvalAction === 'approve' ? 'approval' : 'rejection'}.
+          </Text>
+          <TextArea
+            rows={4}
+            value={approvalComment}
+            onChange={(e) => setApprovalComment(e.target.value)}
+            placeholder={approvalAction === 'approve' ? "Enter approval comments..." : "Enter reason for rejection..."}
+            style={{ borderRadius: '8px' }}
+          />
+        </div>
+      </Modal>
   </>
   )
 }

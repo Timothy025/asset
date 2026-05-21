@@ -110,6 +110,15 @@
   background: #fff;
   border-radius: 0;
   overflow: hidden;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Ensure the Gantt container itself doesn't overflow */
+.gantt-view-container>div {
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 /* Compact Row Heights and Cell Styling */
@@ -127,9 +136,8 @@
   line-height: 20px !important;
 }
 
-/* Header Cell Styling */
-[class*="iris-gantt"] .wx-cell.wx-RsQD74qC,
-[class*="gantt"] .wx-header .wx-cell {
+[class*="gantt"] .wx-header .wx-cell,
+[class*="iris-gantt"] .gantt-grid-header .gantt-grid-header-cell {
   padding: 6px 8px !important;
   font-size: 13px !important;
   font-weight: 600 !important;
@@ -140,7 +148,8 @@
 /* Time Scale Height */
 [class*="iris-gantt"] .wx-scale,
 [class*="gantt"] .timescale-container,
-[class*="gantt"] .wx-scale {
+[class*="gantt"] .wx-scale,
+[class*="iris-gantt"] .gantt-scale-row {
   height: 30px !important;
   min-height: 30px !important;
 }
@@ -228,6 +237,7 @@
 .gantt-stage-cell,
 .gantt-task-cell {
   display: flex;
+<<<<<<< HEAD
   align-items: center;
   gap: 8px;
   width: 100%;
@@ -313,4 +323,224 @@
   color: #E23151;
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* Toolbar Styling */
+.gantt-toolbar-target {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  background: #ffffff;
+  height: 48px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.gantt-page-wrapper {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.gantt-toolbar-left {
+  flex: 1;
+  max-width: 300px;
+}
+
+.gantt-search-input {
+  font-size: 14px;
+}
+
+.gantt-toolbar-right {
+  display: flex;
+  gap: 12px;
+}
+
+.gantt-filter-select {
+  width: 120px;
+  font-size: 13px;
+  color: #333;
+}
+
+/* Chart Viewport */
+.gantt-chart-viewport {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Grid Pill/Tag Styling */
+.gantt-duration-pill {
+  background: #FFF3E6;
+  color: #333;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.gantt-dependency-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+
+.gantt-dep-pill {
+  background: #E6F7FF;
+  color: #1890FF;
+  border: 1px solid #91D5FF;
+  padding: 0px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Marker Styles */
+.marker-start-project {
+  border-left: 2px solid #1890FF !important;
+  z-index: 20 !important;
+}
+
+.marker-start-project::after {
+  content: 'Start Project';
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  transform: translateX(-50%);
+  background: #1890FF;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.marker-start-project::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  left: -4px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #1890FF;
+}
+
+/* Gantt Override Styling */
+[class*="iris-gantt"] .gantt-grid-header .gantt-grid-header-cell {
+  background: #f8f9fa !important;
+  color: #333 !important;
+  font-weight: 700 !important;
+  border-bottom: 2px solid #e9ecef !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  padding: 0 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1.2 !important;
+}
+
+[class*="iris-gantt"] *,
+[class*="iris-gantt"] *::before,
+[class*="iris-gantt"] *::after {
+  box-sizing: border-box !important;
+}
+
+[class*="iris-gantt"] .gantt-grid .gantt-grid-row,
+[class*="iris-gantt"] .gantt-chart-row {
+  position: relative !important;
+}
+
+[class*="iris-gantt"] .gantt-grid .gantt-grid-row::after,
+[class*="iris-gantt"] .gantt-chart-row::after {
+  content: '' !important;
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 1px !important;
+  background-color: #f0f0f0 !important;
+  z-index: 5 !important;
+  display: block !important;
+}
+
+[class*="iris-gantt"] .gantt-grid .gantt-grid-cell {
+  border-right: 1px solid #f0f0f0 !important;
+  height: 100% !important;
+}
+
+[class*="iris-gantt"] .gantt-grid-container,
+[class*="iris-gantt"] .gantt-chart-container,
+[class*="iris-gantt"] .gantt-grid {
+  border-top: 1px solid #f0f0f0 !important;
+  border-left: 1px solid #f0f0f0 !important;
+}
+
+[class*="iris-gantt"] .gantt-task-bar {
+  border-radius: 4px !important;
+  background-color: #2A9D8F;
+  box-shadow: none !important;
+}
+
+[class*="iris-gantt"] .gantt-task-bar.milestone {
+  background-color: #722ed1 !important;
+}
+
+[class*="iris-gantt"] .gantt-scale-row {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e9ecef !important;
+}
+
+[class*="iris-gantt"] .gantt-scale-cell {
+  font-size: 11px !important;
+  color: #333 !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  border-right: 1px solid #e9ecef !important;
+}
+
+/* Row Numbering Column Fix */
+[class*="iris-gantt"] .gantt-grid-cell[data-column="w_id"],
+[class*="iris-gantt"] .gantt-grid-cell:first-child {
+  background: #fdfdfd !important;
+  color: #8c8c8c !important;
+  font-weight: 500 !important;
+  border-right: 1px solid #e9ecef !important;
+}
+
+/* Hide default internal things */
+/* Hide default internal things that take up space */
+[class*="iris-gantt"] .wx-grid-header-resizer,
+.gantt-toolbar-wrapper,
+.gantt-toolbar:not(.gantt-toolbar-target),
+[class*="iris-gantt"] .gantt-page-header,
+[class*="iris-gantt"] .gantt-page-title,
+[class*="iris-gantt"] .wx-header-panel {
+  display: none !important;
+}
+
+[class*="iris-gantt"] .gantt-grid-header,
+[class*="iris-gantt"] .gantt-timeline-header {
+  height: 72px !important;
+  min-height: 72px !important;
+}
+
+[class*="iris-gantt"] .gantt-timeline-scale,
+[class*="iris-gantt"] .gantt-timeline-scale-month,
+[class*="iris-gantt"] .gantt-timeline-scale-range,
+[class*="iris-gantt"] .gantt-timeline-scale-day {
+  height: 24px !important;
+  min-height: 24px !important;
 }

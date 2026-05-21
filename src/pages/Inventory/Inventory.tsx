@@ -1,10 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload } from 'antd';
+import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload, Badge, Tooltip, Popover, Typography, Checkbox, Dropdown } from 'antd';
 import { SearchableFilter, type SearchableFilterGroup } from '../../components/SearchableFilter/SearchableFilter';
 import dayjs from 'dayjs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSearch, faPlus, faDownload, faHome, faEdit, faXmark, faInbox } from '@fortawesome/free-solid-svg-icons';
+import { faSearch, faPlus, faDownload, faHome, faEdit, faXmark, faInbox, faBell, faCheck, faCaretDown } from '@fortawesome/free-solid-svg-icons';
 import type { ColumnsType } from 'antd/es/table';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
+import { colors } from '../../styles/theme';
 import './Inventory.css';
 
 // Warranty Filter Component
@@ -139,7 +141,15 @@ interface ClientChargerData {
   amcDate?: string;
 }
 
+interface ChargerRequestNotification {
+  id: string;
+  projectName: string;
+  requestedChargerModel: string;
+  cpid: string;
+}
+
 const Inventory: React.FC = () => {
+  const { Text } = Typography;
   const [searchText, setSearchText] = useState('');
   const [activeTab, setActiveTab] = useState('network');
   const [tableFilters, setTableFilters] = useState<{
@@ -149,6 +159,38 @@ const Inventory: React.FC = () => {
     ownership?: string | string[];
     status?: string | string[];
   }>({});
+  const [isRequestPopoverOpen, setIsRequestPopoverOpen] = useState(false);
+  const [hiddenRequestIds, setHiddenRequestIds] = useState<string[]>([]);
+  const [isSerialModalVisible, setIsSerialModalVisible] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState<ChargerRequestNotification | null>(null);
+  const [selectedSerial, setSelectedSerial] = useState<string | null>(null);
+  const [isSwappingModel, setIsSwappingModel] = useState<boolean>(false);
+  const [swapReason, setSwapReason] = useState<string>('');
+
+  const handleOpenSerialModal = (request: ChargerRequestNotification) => {
+    setSelectedRequest(request);
+    setSelectedSerial(null);
+    setIsSwappingModel(false);
+    setSwapReason('');
+    setIsSerialModalVisible(true);
+    setIsRequestPopoverOpen(false);
+  };
+
+  const handleConfirmSerial = () => {
+    if (!selectedSerial || !selectedRequest) {
+      message.warning('Please select a serial number');
+      return;
+    }
+
+    // Process acceptance
+    setHiddenRequestIds(prev => [...prev, selectedRequest.id]);
+    message.success(`Charger request for ${selectedRequest.projectName} approved with serial ${selectedSerial}`);
+    setIsSerialModalVisible(false);
+    setSelectedRequest(null);
+    setSelectedSerial(null);
+    setIsSwappingModel(false);
+    setSwapReason('');
+  };
 
   // Handle table filter changes
   const handleTableFilterChange = (filters: any) => {
@@ -195,9 +237,9 @@ const Inventory: React.FC = () => {
 
   // Charger options for edit modal
   const chargerOptions = [
-    { 
-      label: 'ABB Terra 44', 
-      value: 'ABB_Terra44_DC', 
+    {
+      label: 'ABB Terra 44',
+      value: 'ABB_Terra44_DC',
       category: 'Charger',
       make: 'ABB',
       model: 'Terra 44',
@@ -206,9 +248,9 @@ const Inventory: React.FC = () => {
       warrantyPeriod: 24,
       isOutOfWarranty: false
     },
-    { 
-      label: 'ABB Terra 7', 
-      value: 'ABB_Terra7_AC', 
+    {
+      label: 'ABB Terra 7',
+      value: 'ABB_Terra7_AC',
       category: 'Charger',
       make: 'ABB',
       model: 'Terra 7',
@@ -217,9 +259,9 @@ const Inventory: React.FC = () => {
       warrantyPeriod: 12,
       isOutOfWarranty: false
     },
-    { 
-      label: 'Siemens Tera', 
-      value: 'Siemens_Tera_DC', 
+    {
+      label: 'Siemens Tera',
+      value: 'Siemens_Tera_DC',
       category: 'Charger',
       make: 'Siemens',
       model: 'Tera',
@@ -228,9 +270,9 @@ const Inventory: React.FC = () => {
       warrantyPeriod: 18,
       isOutOfWarranty: false
     },
-    { 
-      label: 'Tesla Terra', 
-      value: 'Tesla_Terra_DC', 
+    {
+      label: 'Tesla Terra',
+      value: 'Tesla_Terra_DC',
       category: 'Charger',
       make: 'Tesla',
       model: 'Terra',
@@ -239,9 +281,9 @@ const Inventory: React.FC = () => {
       warrantyPeriod: 36,
       isOutOfWarranty: false
     },
-    { 
-      label: 'ABB Tera', 
-      value: 'ABB_Tera_AC', 
+    {
+      label: 'ABB Tera',
+      value: 'ABB_Tera_AC',
       category: 'Charger',
       make: 'ABB',
       model: 'Tera',
@@ -1019,6 +1061,83 @@ const Inventory: React.FC = () => {
     }
   ];
 
+  const requestNotifications = useMemo<ChargerRequestNotification[]>(() => {
+    const sourceData = [
+      ...networkChargersData.map(item => ({ ...item, source: 'network' as const })),
+      ...clientChargersData.map(item => ({ ...item, source: 'client' as const }))
+    ];
+
+    return sourceData
+      .filter(item => item.status === 'Waiting for Replacement')
+      .map(item => ({
+        id: `${item.source}-${item.key}`,
+        projectName: item.station,
+        requestedChargerModel: `${item.make} ${item.model}`,
+        cpid: item.cpId
+      }))
+      .filter(item => !hiddenRequestIds.includes(item.id));
+  }, [networkChargersData, clientChargersData, hiddenRequestIds]);
+
+  const handleRequestAction = (requestId: string, action: 'accept' | 'reject') => {
+    setHiddenRequestIds(prev => [...prev, requestId]);
+    message.success(
+      action === 'accept'
+        ? 'Requested charger accepted successfully.'
+        : 'Requested charger rejected.'
+    );
+  };
+
+  const requestPopoverContent = (
+    <div style={{ width: 340, maxHeight: 400, overflowY: 'auto' }}>
+      {requestNotifications.length === 0 ? (
+        <div style={{ padding: '32px 16px', textAlign: 'center' }}>
+          <div style={{ marginBottom: 12, color: '#d9d9d9', fontSize: '32px' }}>
+            <FontAwesomeIcon icon={faInbox} />
+          </div>
+          <Text type="secondary" style={{ fontSize: 14 }}>
+            No pending charger requests
+          </Text>
+        </div>
+      ) : (
+        requestNotifications.map(request => (
+          <div key={request.id} className="request-item">
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+              <div style={{ minWidth: 0 }}>
+                <div className="request-item-projectName">
+                  {request.projectName}
+                </div>
+                <div className="request-item-details">
+                  {request.requestedChargerModel}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: 8, flexShrink: 0, alignItems: 'flex-start' }}>
+                <Tooltip title="Accept Request">
+                  <Button
+                    type="text"
+                    size="small"
+                    className="request-action-btn request-action-btn-accept"
+                    icon={<FontAwesomeIcon icon={faCheck} />}
+                    onClick={() => handleOpenSerialModal(request)}
+                  />
+                </Tooltip>
+                <Tooltip title="Reject Request">
+                  <Button
+                    type="text"
+                    size="small"
+                    className="request-action-btn request-action-btn-reject"
+                    icon={<FontAwesomeIcon icon={faXmark} />}
+                    onClick={() => handleRequestAction(request.id, 'reject')}
+                  />
+                </Tooltip>
+              </div>
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  );
+
   // Build tree data for station filter
   const stationTreeData = useMemo(() => {
     const stationMap = new Map()
@@ -1230,19 +1349,19 @@ const Inventory: React.FC = () => {
     try {
       setLoading(true);
       const values = await warehouseForm.validateFields();
-      
+
       // Extract charger details from selection
       const selectedCharger = chargerOptions.find(opt => opt.value === values.chargerSelection);
-      
+
       if (!selectedCharger) {
         message.error('Please select a valid charger');
         return;
       }
-      
+
       // Create multiple charger entries based on quantity
       const quantity = values.quantity || 1;
       const newChargers: WarehouseData[] = [];
-      
+
       for (let i = 0; i < quantity; i++) {
         const newCharger: WarehouseData = {
           key: String(warehouseData.length + i + 1),
@@ -1280,15 +1399,15 @@ const Inventory: React.FC = () => {
     try {
       setLoading(true);
       const values = await clientForm.validateFields();
-      
+
       // Extract charger details from selection
       const selectedCharger = chargerOptions.find(opt => opt.value === values.chargerSelection);
-      
+
       if (!selectedCharger) {
         message.error('Please select a valid charger');
         return;
       }
-      
+
       const newCharger: ClientChargerData = {
         key: String(clientChargersData.length + 1),
         serialNumber: values.serialNumber,
@@ -1596,12 +1715,12 @@ const Inventory: React.FC = () => {
         const isEditable = record.soldBy === 'Company';
         const currentDate = amcDate ? dayjs(amcDate) : null;
         const warrantyExpirationDate = dayjs(record.warrantyExpiration);
-        
+
         return (
           <div style={{ display: 'inline-block' }}>
             <DatePicker
               value={currentDate}
-              format="DD MMM YYYY"
+              format="D MMM YYYY"
               size="small"
               suffixIcon={null}
               allowClear={false}
@@ -1620,8 +1739,8 @@ const Inventory: React.FC = () => {
               onChange={(date) => {
                 if (date) {
                   // Update the record with new AMC date
-                  const updatedData = networkChargersData.map(item => 
-                    item.key === record.key 
+                  const updatedData = networkChargersData.map(item =>
+                    item.key === record.key
                       ? { ...item, amcDate: date.format('YYYY-MM-DD') }
                       : item
                   );
@@ -2107,12 +2226,12 @@ const Inventory: React.FC = () => {
         const isEditable = record.soldBy === 'Company';
         const currentDate = amcDate ? dayjs(amcDate) : null;
         const warrantyExpirationDate = dayjs(record.warrantyExpiration);
-        
+
         return (
           <div style={{ display: 'inline-block' }}>
             <DatePicker
               value={currentDate}
-              format="DD MMM YYYY"
+              format="D MMM YYYY"
               size="small"
               suffixIcon={null}
               allowClear={false}
@@ -2466,14 +2585,17 @@ const Inventory: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <h1>Inventory Management</h1>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <Input
+          
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, margin: '0 24px' }}>
+            <CommonSearchInput
               placeholder="Search for chargers, warehouses, clients, etc."
-              prefix={<FontAwesomeIcon icon={faSearch} />}
               value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              style={{ width: 300 }}
+              onChange={setSearchText}
+              maxWidth={400}
             />
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             {activeTab === 'warehouse' && (
               <Button
                 type="primary"
@@ -2492,9 +2614,78 @@ const Inventory: React.FC = () => {
                 Add Charger
               </Button>
             )}
-            <Button type="default" icon={<FontAwesomeIcon icon={faDownload} />}>
-              Export
-            </Button>
+            <Popover
+              content={requestPopoverContent}
+              title={
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text strong style={{ fontSize: 16 }}>Charger Requests</Text>
+                  <Badge
+                    count={requestNotifications.length}
+                    style={{ backgroundColor: requestNotifications.length > 0 ? colors.primary.main : '#d9d9d9' }}
+                  />
+                </div>
+              }
+              trigger="click"
+              placement="bottomRight"
+              overlayClassName="inventory-request-popover"
+              open={isRequestPopoverOpen}
+              onOpenChange={setIsRequestPopoverOpen}
+            >
+              <div style={{ cursor: 'pointer', position: 'relative' }}>
+                <Badge
+                  count={requestNotifications.length}
+                  size="small"
+                  offset={[-2, 2]}
+                  style={{ backgroundColor: colors.primary.main }}
+                >
+                  <Button
+                    icon={<FontAwesomeIcon icon={faBell} />}
+                    className={`inventory-notification-btn ${isRequestPopoverOpen ? 'active' : ''}`}
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 10,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      border: '1px solid #e5e5e5',
+                      backgroundColor: isRequestPopoverOpen ? colors.primary.light : '#fff',
+                      color: isRequestPopoverOpen ? colors.primary.main : '#666',
+                    }}
+                  />
+                </Badge>
+              </div>
+            </Popover>
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    key: '1',
+                    label: 'Download report',
+                    onClick: () => message.info('Downloading report...')
+                  },
+                  {
+                    key: '2',
+                    label: 'Download stock report',
+                    onClick: () => message.info('Downloading stock report...')
+                  },
+                  {
+                    key: '3',
+                    label: 'Charger allocation report',
+                    onClick: () => message.info('Downloading charger allocation report...')
+                  }
+                ]
+              }}
+              placement="bottomRight"
+            >
+              <Button type="default">
+                <Space>
+                  <FontAwesomeIcon icon={faDownload} />
+                  Download reports
+                  <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: '12px', marginLeft: '4px' }} />
+                </Space>
+              </Button>
+            </Dropdown>
           </div>
         </div>
       </div>
@@ -2991,7 +3182,7 @@ const Inventory: React.FC = () => {
               <DatePicker
                 style={{ width: '100%' }}
                 placeholder="Select sales/invoice date"
-                format="DD MMM YYYY"
+                format="D MMM YYYY"
               />
             </Form.Item>
 
@@ -3002,7 +3193,7 @@ const Inventory: React.FC = () => {
               <DatePicker
                 style={{ width: '100%' }}
                 placeholder="Select AMC date (optional)"
-                format="DD MMM YYYY"
+                format="D MMM YYYY"
               />
             </Form.Item>
 
@@ -3261,6 +3452,101 @@ const Inventory: React.FC = () => {
         </Form>
       </Modal>
 
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <FontAwesomeIcon icon={faCheck} style={{ color: colors.primary.main }} />
+            <span>Approve Charger Request</span>
+          </div>
+        }
+        open={isSerialModalVisible}
+        onOk={handleConfirmSerial}
+        onCancel={() => setIsSerialModalVisible(false)}
+        okText="Approve & Assign"
+        cancelText="Cancel"
+        okButtonProps={{ style: { backgroundColor: '#E23151', borderColor: '#E23151' } }}
+        centered
+        width={420}
+      >
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ marginBottom: 12 }}>
+            <Text type="secondary" style={{ fontSize: 13 }}>
+              You are approving the request for <strong>{selectedRequest?.projectName}</strong>.
+            </Text>
+          </div>
+          <Card size="small" style={{ backgroundColor: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Text type="secondary" style={{ fontSize: 12 }}>Model Requested:</Text>
+                <Text strong style={{ fontSize: 12 }}>{selectedRequest?.requestedChargerModel}</Text>
+              </div>
+            </div>
+          </Card>
+          <div style={{ marginTop: 12 }}>
+            <Checkbox checked={isSwappingModel} onChange={(e) => setIsSwappingModel(e.target.checked)}>
+              Swap charger model
+            </Checkbox>
+          </div>
+        </div>
+
+        <div style={{ marginBottom: 8 }}>
+          <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 8 }}>Available Units in Inventory:</Text>
+          <Select
+            showSearch
+            placeholder={isSwappingModel ? "Search any model or serial" : "Search serial number from warehouse"}
+            style={{ width: '100%' }}
+            onChange={setSelectedSerial}
+            value={selectedSerial}
+            optionFilterProp="children"
+            dropdownStyle={{ borderRadius: 8 }}
+          >
+            {warehouseData
+              .filter(item => {
+                if (isSwappingModel) return item.status === 'New';
+                const requestedModel = selectedRequest?.requestedChargerModel?.toLowerCase() || '';
+                const currentModel = `${item.make} ${item.model}`.toLowerCase();
+                return currentModel === requestedModel && item.status === 'New';
+              })
+              .map(item => (
+                <Select.Option key={item.serialNumber} value={item.serialNumber} label={item.serialNumber}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                    <span style={{ fontFamily: 'IBM Plex Mono', fontSize: 12 }}>
+                      {isSwappingModel ? `${item.make} ${item.model} - ${item.serialNumber}` : item.serialNumber}
+                    </span>
+                    <Tag style={{ fontSize: 10, margin: 0 }}>{item.warehouseLocation}</Tag>
+                  </div>
+                </Select.Option>
+              ))}
+          </Select>
+
+          {isSwappingModel && (
+            <div style={{ marginTop: 16 }}>
+              <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 8 }}>
+                Reason for swap:
+              </Text>
+              <Input.TextArea
+                rows={3}
+                placeholder="Add a comment to explain why this model is being swapped..."
+                value={swapReason}
+                onChange={(e) => setSwapReason(e.target.value)}
+              />
+            </div>
+          )}
+
+          {!isSwappingModel && warehouseData.filter(item => {
+            const requestedModel = selectedRequest?.requestedChargerModel?.toLowerCase() || '';
+            const currentModel = `${item.make} ${item.model}`.toLowerCase();
+            return currentModel === requestedModel && item.status === 'New';
+          }).length === 0 && (
+              <div style={{ marginTop: 12, padding: '8px 12px', backgroundColor: '#fff2f0', border: '1px solid #ffccc7', borderRadius: 6 }}>
+                <Text type="danger" style={{ fontSize: 12, display: 'block' }}>
+                  <FontAwesomeIcon icon={faXmark} style={{ marginRight: 8 }} />
+                  No available "{selectedRequest?.requestedChargerModel}" units in inventory.
+                </Text>
+              </div>
+            )}
+        </div>
+      </Modal>
     </div>
   );
 };

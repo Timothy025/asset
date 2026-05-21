@@ -5,38 +5,34 @@ import { Task } from '../ProjectDetail/ProjectDetail';
 import {
   Breadcrumb,
   Button,
-  Typography,
   Space,
   Tag,
-  Modal,
-  Form,
-  Select,
   Input,
+  Select,
   DatePicker,
-  message,
-  Tooltip,
-  Dropdown,
-  Avatar,
-  Progress,
   Radio,
   Upload,
   Row,
   Col,
-  Checkbox,
-  Card
+  Modal,
+  Form,
+  message,
+  Tooltip,
+  Dropdown,
+  Progress
 } from 'antd';
 import { colors } from '../../styles/theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEye, faEdit, faTrash, faEllipsisVertical, faUser, faPaperclip, faPaperPlane } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
 import { WorkKanbanView } from '../WorkDetails/views';
 import ChecklistModal from '../../components/ChecklistModal';
 import { mockChecklists, Checklist } from '../ProjectDetail/data/mockData';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
 
-const { Title, Text } = Typography;
+// { Title } = Typography is not needed if the warning says it's unused.
+// const { Title } = Typography;
 const { Option } = Select;
-const { RangePicker } = DatePicker;
 
 // Work Management Interfaces
 export type WorkStage = 'unassigned' | 'assigned' | 'working' | 'in-review' | 'completed';
@@ -70,722 +66,718 @@ export interface ServiceWork {
   activities?: any[];
 }
 
+const serviceWorksData: ServiceWork[] = [
+  {
+    key: '1',
+    id: '1',
+    workId: 'SW001',
+    title: 'Charger Maintenance - Station A',
+    description: 'Routine maintenance for DC fast charger at Station A',
+    template: 'Standard Service Template',
+    stage: 'assigned',
+    priority: 'medium',
+    status: 'in-progress',
+    owner: 'John Smith',
+    members: ['John Smith', 'Sarah Johnson'],
+    scheduledDate: '2024-01-20',
+    createdDate: '2024-01-15',
+    location: 'Station A - Downtown',
+    progress: 25,
+    estimatedHours: 4,
+    actualHours: 1,
+    completed: false,
+    createdAt: '2024-01-15 09:00:00',
+    updatedAt: '2024-01-15 09:00:00',
+    assignee: 'John Smith',
+    dueDate: '2024-01-20'
+  },
+  {
+    key: '2',
+    id: '2',
+    workId: 'SW002',
+    title: 'Connector Replacement - Station B',
+    description: 'Replace damaged Type 2 connector at Station B',
+    template: 'Connector Service Template',
+    stage: 'working',
+    priority: 'high',
+    status: 'in-progress',
+    owner: 'Mike Wilson',
+    members: ['Mike Wilson', 'Emily Davis'],
+    scheduledDate: '2024-01-18',
+    createdDate: '2024-01-16',
+    location: 'Station B - Mall Area',
+    progress: 60,
+    estimatedHours: 2,
+    actualHours: 1.2,
+    completed: false,
+    createdAt: '2024-01-16 10:30:00',
+    updatedAt: '2024-01-16 10:30:00',
+    assignee: 'Mike Wilson',
+    dueDate: '2024-01-18'
+  },
+  {
+    key: '3',
+    id: '3',
+    workId: 'SW003',
+    title: 'Software Update - Station C',
+    description: 'Update charging station software to latest version',
+    template: 'Software Update Template',
+    stage: 'unassigned',
+    priority: 'low',
+    status: 'not-started',
+    owner: '',
+    members: [],
+    scheduledDate: '2024-01-25',
+    createdDate: '2024-01-17',
+    location: 'Station C - Airport',
+    progress: 0,
+    estimatedHours: 1,
+    actualHours: 0,
+    completed: false,
+    createdAt: '2024-01-17 14:15:00',
+    updatedAt: '2024-01-17 14:15:00',
+    dueDate: '2024-01-25'
+  },
+  {
+    key: '4',
+    id: '4',
+    workId: 'SW004',
+    title: 'Emergency Repair - Station D',
+    description: 'Emergency repair for power supply issue',
+    template: 'Emergency Service Template',
+    stage: 'completed',
+    priority: 'urgent',
+    status: 'completed',
+    owner: 'David Brown',
+    members: ['David Brown', 'Lisa Anderson'],
+    scheduledDate: '2024-01-17',
+    createdDate: '2024-01-17',
+    location: 'Station D - Highway',
+    progress: 100,
+    estimatedHours: 6,
+    actualHours: 5.5,
+    completed: true,
+    createdAt: '2024-01-17 08:00:00',
+    updatedAt: '2024-01-17 16:30:00',
+    assignee: 'David Brown',
+    dueDate: '2024-01-17'
+  },
+  // Additional Unassigned Work Items
+  {
+    key: '5',
+    id: '5',
+    workId: 'SW005',
+    title: 'Cable Inspection - Station E',
+    description: 'Inspect and test charging cables for wear and tear',
+    template: 'Inspection Template',
+    stage: 'unassigned',
+    priority: 'medium',
+    status: 'not-started',
+    owner: '',
+    members: [],
+    scheduledDate: '2024-01-22',
+    createdDate: '2024-01-18',
+    location: 'Station E - Shopping Center',
+    progress: 0,
+    estimatedHours: 3,
+    actualHours: 0,
+    completed: false,
+    createdAt: '2024-01-18 11:00:00',
+    updatedAt: '2024-01-18 11:00:00',
+    dueDate: '2024-01-22'
+  },
+  {
+    key: '6',
+    id: '6',
+    workId: 'SW006',
+    title: 'Display Screen Calibration',
+    description: 'Calibrate touch screen display for better user experience',
+    template: 'Calibration Template',
+    stage: 'unassigned',
+    priority: 'low',
+    status: 'not-started',
+    owner: '',
+    members: [],
+    scheduledDate: '2024-01-24',
+    createdDate: '2024-01-19',
+    location: 'Station F - Office Complex',
+    progress: 0,
+    estimatedHours: 2,
+    actualHours: 0,
+    completed: false,
+    createdAt: '2024-01-19 13:30:00',
+    updatedAt: '2024-01-19 13:30:00',
+    dueDate: '2024-01-24'
+  },
+  {
+    key: '7',
+    id: '7',
+    workId: 'SW007',
+    title: 'Network Connectivity Check',
+    description: 'Verify network connectivity and data transmission',
+    template: 'Network Template',
+    stage: 'unassigned',
+    priority: 'medium',
+    status: 'not-started',
+    owner: '',
+    members: [],
+    scheduledDate: '2024-01-26',
+    createdDate: '2024-01-20',
+    location: 'Station G - Residential Area',
+    progress: 0,
+    estimatedHours: 1.5,
+    actualHours: 0,
+    completed: false,
+    createdAt: '2024-01-20 09:15:00',
+    updatedAt: '2024-01-20 09:15:00',
+    dueDate: '2024-01-26'
+  },
+  // Additional Assigned Work Items
+  {
+    key: '8',
+    id: '8',
+    workId: 'SW008',
+    title: 'Ground Fault Testing - Station H',
+    description: 'Test ground fault protection systems',
+    template: 'Safety Testing Template',
+    stage: 'assigned',
+    priority: 'high',
+    status: 'in-progress',
+    owner: 'Sarah Johnson',
+    members: ['Sarah Johnson', 'Tom Wilson'],
+    scheduledDate: '2024-01-21',
+    createdDate: '2024-01-19',
+    location: 'Station H - Industrial Zone',
+    progress: 15,
+    estimatedHours: 4,
+    actualHours: 0.6,
+    completed: false,
+    createdAt: '2024-01-19 14:20:00',
+    updatedAt: '2024-01-19 14:20:00',
+    assignee: 'Sarah Johnson',
+    dueDate: '2024-01-21'
+  },
+  {
+    key: '9',
+    id: '9',
+    workId: 'SW009',
+    title: 'Payment System Update',
+    description: 'Update payment processing system to latest version',
+    template: 'Payment System Template',
+    stage: 'assigned',
+    priority: 'medium',
+    status: 'in-progress',
+    owner: 'Mike Wilson',
+    members: ['Mike Wilson'],
+    scheduledDate: '2024-01-23',
+    createdDate: '2024-01-20',
+    location: 'Station I - Business District',
+    progress: 30,
+    estimatedHours: 3,
+    actualHours: 0.9,
+    completed: false,
+    createdAt: '2024-01-20 10:45:00',
+    updatedAt: '2024-01-20 10:45:00',
+    assignee: 'Mike Wilson',
+    dueDate: '2024-01-23'
+  },
+  // Additional Working Work Items
+  {
+    key: '10',
+    id: '10',
+    workId: 'SW010',
+    title: 'Cooling System Maintenance',
+    description: 'Clean and service cooling fans and heat sinks',
+    template: 'Cooling Maintenance Template',
+    stage: 'working',
+    priority: 'medium',
+    status: 'in-progress',
+    owner: 'Emily Davis',
+    members: ['Emily Davis', 'Alex Chen'],
+    scheduledDate: '2024-01-19',
+    createdDate: '2024-01-18',
+    location: 'Station J - University Campus',
+    progress: 75,
+    estimatedHours: 2.5,
+    actualHours: 1.9,
+    completed: false,
+    createdAt: '2024-01-18 16:00:00',
+    updatedAt: '2024-01-19 11:30:00',
+    assignee: 'Emily Davis',
+    dueDate: '2024-01-19'
+  },
+  {
+    key: '11',
+    id: '11',
+    workId: 'SW011',
+    title: 'Charging Port Cleaning',
+    description: 'Deep clean and sanitize all charging ports',
+    template: 'Cleaning Template',
+    stage: 'working',
+    priority: 'low',
+    status: 'in-progress',
+    owner: 'Lisa Anderson',
+    members: ['Lisa Anderson'],
+    scheduledDate: '2024-01-20',
+    createdDate: '2024-01-19',
+    location: 'Station K - Hospital',
+    progress: 45,
+    estimatedHours: 2,
+    actualHours: 0.9,
+    completed: false,
+    createdAt: '2024-01-19 08:30:00',
+    updatedAt: '2024-01-19 15:45:00',
+    assignee: 'Lisa Anderson',
+    dueDate: '2024-01-20'
+  },
+  {
+    key: '12',
+    id: '12',
+    workId: 'SW012',
+    title: 'Safety Inspection - Station L',
+    description: 'Comprehensive safety inspection of all components',
+    template: 'Safety Inspection Template',
+    stage: 'working',
+    priority: 'high',
+    status: 'in-progress',
+    owner: 'David Brown',
+    members: ['David Brown', 'Sarah Johnson'],
+    scheduledDate: '2024-01-18',
+    createdDate: '2024-01-17',
+    location: 'Station L - Sports Complex',
+    progress: 85,
+    estimatedHours: 5,
+    actualHours: 4.2,
+    completed: false,
+    createdAt: '2024-01-17 12:00:00',
+    updatedAt: '2024-01-18 14:20:00',
+    assignee: 'David Brown',
+    dueDate: '2024-01-18'
+  },
+  // Additional Completed Work Items
+  {
+    key: '13',
+    id: '13',
+    workId: 'SW013',
+    title: 'Routine Maintenance - Station M',
+    description: 'Scheduled routine maintenance completed successfully',
+    template: 'Routine Maintenance Template',
+    stage: 'completed',
+    priority: 'medium',
+    status: 'completed',
+    owner: 'John Smith',
+    members: ['John Smith'],
+    scheduledDate: '2024-01-16',
+    createdDate: '2024-01-15',
+    location: 'Station M - Park Area',
+    progress: 100,
+    estimatedHours: 3,
+    actualHours: 2.8,
+    completed: true,
+    createdAt: '2024-01-15 09:00:00',
+    updatedAt: '2024-01-16 12:30:00',
+    assignee: 'John Smith',
+    dueDate: '2024-01-16'
+  },
+  {
+    key: '14',
+    id: '14',
+    workId: 'SW014',
+    title: 'Firmware Update - Station N',
+    description: 'Successfully updated firmware to version 2.1.3',
+    template: 'Firmware Update Template',
+    stage: 'completed',
+    priority: 'low',
+    status: 'completed',
+    owner: 'Mike Wilson',
+    members: ['Mike Wilson'],
+    scheduledDate: '2024-01-15',
+    createdDate: '2024-01-14',
+    location: 'Station N - Library',
+    progress: 100,
+    estimatedHours: 1,
+    actualHours: 0.8,
+    completed: true,
+    createdAt: '2024-01-14 14:00:00',
+    updatedAt: '2024-01-15 10:15:00',
+    assignee: 'Mike Wilson',
+    dueDate: '2024-01-15'
+  },
+  {
+    key: '15',
+    id: '15',
+    workId: 'SW015',
+    title: 'Cable Replacement - Station O',
+    description: 'Replaced damaged charging cable with new one',
+    template: 'Cable Replacement Template',
+    stage: 'completed',
+    priority: 'high',
+    status: 'completed',
+    owner: 'Emily Davis',
+    members: ['Emily Davis', 'Alex Chen'],
+    scheduledDate: '2024-01-14',
+    createdDate: '2024-01-13',
+    location: 'Station O - Train Station',
+    progress: 100,
+    estimatedHours: 2,
+    actualHours: 1.5,
+    completed: true,
+    createdAt: '2024-01-13 11:30:00',
+    updatedAt: '2024-01-14 13:45:00',
+    assignee: 'Emily Davis',
+    dueDate: '2024-01-14'
+  },
+  // Additional work items for better container population
+  {
+    key: '16',
+    id: '16',
+    workId: 'SW016',
+    title: 'Software Update - Station P',
+    description: 'Update charging station software to latest version',
+    template: 'Software Service Template',
+    stage: 'unassigned',
+    priority: 'medium',
+    status: 'not-started',
+    owner: '',
+    members: [],
+    scheduledDate: '2024-01-25',
+    createdDate: '2024-01-20',
+    location: 'Station P - University',
+    progress: 0,
+    estimatedHours: 2,
+    actualHours: 0,
+    completed: false,
+    createdAt: '2024-01-20 11:00:00',
+    updatedAt: '2024-01-20 11:00:00',
+    assignee: '',
+    dueDate: '2024-01-25'
+  },
+  {
+    key: '17',
+    id: '17',
+    workId: 'SW017',
+    title: 'Cable Inspection - Station Q',
+    description: 'Inspect and test all power cables at Station Q',
+    template: 'Cable Service Template',
+    stage: 'unassigned',
+    priority: 'high',
+    status: 'not-started',
+    owner: '',
+    members: [],
+    scheduledDate: '2024-01-22',
+    createdDate: '2024-01-19',
+    location: 'Station Q - Hospital',
+    progress: 0,
+    estimatedHours: 4,
+    actualHours: 0,
+    completed: false,
+    createdAt: '2024-01-19 15:30:00',
+    updatedAt: '2024-01-19 15:30:00',
+    assignee: '',
+    dueDate: '2024-01-22'
+  },
+  {
+    key: '18',
+    id: '18',
+    workId: 'SW018',
+    title: 'Display Screen Repair - Station R',
+    description: 'Repair cracked display screen on Station R',
+    template: 'Display Service Template',
+    stage: 'assigned',
+    priority: 'medium',
+    status: 'in-progress',
+    owner: 'David Brown',
+    members: ['David Brown'],
+    scheduledDate: '2024-01-21',
+    createdDate: '2024-01-18',
+    location: 'Station R - Shopping Center',
+    progress: 30,
+    estimatedHours: 3,
+    actualHours: 0.9,
+    completed: false,
+    createdAt: '2024-01-18 09:15:00',
+    updatedAt: '2024-01-18 09:15:00',
+    assignee: 'David Brown',
+    dueDate: '2024-01-21'
+  },
+  {
+    key: '19',
+    id: '19',
+    workId: 'SW019',
+    title: 'Payment System Test - Station S',
+    description: 'Test and calibrate payment system at Station S',
+    template: 'Payment Service Template',
+    stage: 'assigned',
+    priority: 'low',
+    status: 'in-progress',
+    owner: 'Sarah Johnson',
+    members: ['Sarah Johnson', 'Tom Wilson'],
+    scheduledDate: '2024-01-23',
+    createdDate: '2024-01-20',
+    location: 'Station S - Business District',
+    progress: 15,
+    estimatedHours: 2.5,
+    actualHours: 0.4,
+    completed: false,
+    createdAt: '2024-01-20 13:45:00',
+    updatedAt: '2024-01-20 13:45:00',
+    assignee: 'Sarah Johnson',
+    dueDate: '2024-01-23'
+  },
+  {
+    key: '20',
+    id: '20',
+    workId: 'SW020',
+    title: 'Ground Fault Testing - Station T',
+    description: 'Perform ground fault testing on Station T',
+    template: 'Electrical Service Template',
+    stage: 'working',
+    priority: 'high',
+    status: 'in-progress',
+    owner: 'Mike Wilson',
+    members: ['Mike Wilson', 'Emily Davis'],
+    scheduledDate: '2024-01-19',
+    createdDate: '2024-01-17',
+    location: 'Station T - Industrial Zone',
+    progress: 75,
+    estimatedHours: 3.5,
+    actualHours: 2.6,
+    completed: false,
+    createdAt: '2024-01-17 08:00:00',
+    updatedAt: '2024-01-17 08:00:00',
+    assignee: 'Mike Wilson',
+    dueDate: '2024-01-19'
+  },
+  {
+    key: '21',
+    id: '21',
+    workId: 'SW021',
+    title: 'Cooling System Maintenance - Station U',
+    description: 'Clean and maintain cooling system at Station U',
+    template: 'Cooling Service Template',
+    stage: 'working',
+    priority: 'medium',
+    status: 'in-progress',
+    owner: 'John Smith',
+    members: ['John Smith'],
+    scheduledDate: '2024-01-20',
+    createdDate: '2024-01-18',
+    location: 'Station U - Residential Area',
+    progress: 50,
+    estimatedHours: 2,
+    actualHours: 1,
+    completed: false,
+    createdAt: '2024-01-18 10:30:00',
+    updatedAt: '2024-01-18 10:30:00',
+    assignee: 'John Smith',
+    dueDate: '2024-01-20'
+  },
+  {
+    key: '22',
+    id: '22',
+    workId: 'SW022',
+    title: 'Safety Inspection - Station V',
+    description: 'Complete safety inspection and certification for Station V',
+    template: 'Safety Service Template',
+    stage: 'completed',
+    priority: 'high',
+    status: 'completed',
+    owner: 'Lisa Chen',
+    members: ['Lisa Chen', 'Robert Kim'],
+    scheduledDate: '2024-01-15',
+    createdDate: '2024-01-12',
+    location: 'Station V - Government Building',
+    progress: 100,
+    estimatedHours: 4,
+    actualHours: 3.8,
+    completed: true,
+    createdAt: '2024-01-12 09:00:00',
+    updatedAt: '2024-01-15 17:00:00',
+    assignee: 'Lisa Chen',
+    dueDate: '2024-01-15'
+  },
+  {
+    key: '23',
+    id: '23',
+    workId: 'SW023',
+    title: 'Communication Module Update - Station W',
+    description: 'Update communication module firmware at Station W',
+    template: 'Communication Service Template',
+    stage: 'completed',
+    priority: 'medium',
+    status: 'completed',
+    owner: 'Alex Turner',
+    members: ['Alex Turner'],
+    scheduledDate: '2024-01-14',
+    createdDate: '2024-01-11',
+    location: 'Station W - Tech Park',
+    progress: 100,
+    estimatedHours: 1.5,
+    actualHours: 1.3,
+    completed: true,
+    createdAt: '2024-01-11 14:20:00',
+    updatedAt: '2024-01-14 11:45:00',
+    assignee: 'Alex Turner',
+    dueDate: '2024-01-14'
+  },
+  {
+    key: '24',
+    id: '24',
+    workId: 'SW024',
+    title: 'Emergency Stop Test - Station X',
+    description: 'Test emergency stop functionality at Station X',
+    template: 'Emergency Service Template',
+    stage: 'unassigned',
+    priority: 'urgent',
+    status: 'not-started',
+    owner: '',
+    members: [],
+    scheduledDate: '2024-01-24',
+    createdDate: '2024-01-21',
+    location: 'Station X - School District',
+    progress: 0,
+    estimatedHours: 1,
+    actualHours: 0,
+    completed: false,
+    createdAt: '2024-01-21 16:00:00',
+    updatedAt: '2024-01-21 16:00:00',
+    assignee: '',
+    dueDate: '2024-01-24'
+  },
+  {
+    key: '25',
+    id: '25',
+    workId: 'SW025',
+    title: 'Load Testing - Station Y',
+    description: 'Perform load testing on Station Y charging capacity',
+    template: 'Load Test Service Template',
+    stage: 'assigned',
+    priority: 'low',
+    status: 'in-progress',
+    owner: 'Emily Davis',
+    members: ['Emily Davis'],
+    scheduledDate: '2024-01-26',
+    createdDate: '2024-01-22',
+    location: 'Station Y - Sports Complex',
+    progress: 20,
+    estimatedHours: 5,
+    actualHours: 1,
+    completed: false,
+    createdAt: '2024-01-22 12:00:00',
+    updatedAt: '2024-01-22 12:00:00',
+    assignee: 'Emily Davis',
+    dueDate: '2024-01-26'
+  },
+  // In-Review status mock data
+  {
+    key: '26',
+    id: '26',
+    workId: 'SW026',
+    title: 'Final Inspection - Station Z',
+    description: 'Conduct final inspection and quality check for Station Z',
+    template: 'Inspection Service Template',
+    stage: 'in-review',
+    priority: 'high',
+    status: 'in-progress',
+    owner: 'Lisa Chen',
+    members: ['Lisa Chen', 'Robert Kim'],
+    scheduledDate: '2024-01-21',
+    createdDate: '2024-01-19',
+    location: 'Station Z - Corporate Office',
+    progress: 90,
+    estimatedHours: 3,
+    actualHours: 2.7,
+    completed: false,
+    createdAt: '2024-01-19 14:30:00',
+    updatedAt: '2024-01-21 10:15:00',
+    assignee: 'Lisa Chen',
+    dueDate: '2024-01-21'
+  },
+  {
+    key: '27',
+    id: '27',
+    workId: 'SW027',
+    title: 'Documentation Review - Station AA',
+    description: 'Review and approve all documentation for Station AA installation',
+    template: 'Documentation Service Template',
+    stage: 'in-review',
+    priority: 'medium',
+    status: 'in-progress',
+    owner: 'Alex Turner',
+    members: ['Alex Turner'],
+    scheduledDate: '2024-01-23',
+    createdDate: '2024-01-20',
+    location: 'Station AA - Research Center',
+    progress: 85,
+    estimatedHours: 2,
+    actualHours: 1.7,
+    completed: false,
+    createdAt: '2024-01-20 09:45:00',
+    updatedAt: '2024-01-22 16:20:00',
+    assignee: 'Alex Turner',
+    dueDate: '2024-01-23'
+  },
+  {
+    key: '28',
+    id: '28',
+    workId: 'SW028',
+    title: 'Safety Compliance Check - Station BB',
+    description: 'Verify safety compliance and regulatory requirements for Station BB',
+    template: 'Safety Compliance Template',
+    stage: 'in-review',
+    priority: 'urgent',
+    status: 'in-progress',
+    owner: 'Mike Wilson',
+    members: ['Mike Wilson', 'Sarah Johnson'],
+    scheduledDate: '2024-01-22',
+    createdDate: '2024-01-21',
+    location: 'Station BB - Manufacturing Plant',
+    progress: 95,
+    estimatedHours: 4,
+    actualHours: 3.8,
+    completed: false,
+    createdAt: '2024-01-21 11:00:00',
+    updatedAt: '2024-01-22 14:30:00',
+    assignee: 'Mike Wilson',
+    dueDate: '2024-01-22'
+  },
+  {
+    key: '29',
+    id: '29',
+    workId: 'SW029',
+    title: 'Performance Testing - Station CC',
+    description: 'Complete performance testing and validation for Station CC',
+    template: 'Performance Test Template',
+    stage: 'in-review',
+    priority: 'medium',
+    status: 'in-progress',
+    owner: 'John Smith',
+    members: ['John Smith', 'David Brown'],
+    scheduledDate: '2024-01-24',
+    createdDate: '2024-01-22',
+    location: 'Station CC - Distribution Center',
+    progress: 88,
+    estimatedHours: 3.5,
+    actualHours: 3.1,
+    completed: false,
+    createdAt: '2024-01-22 08:30:00',
+    updatedAt: '2024-01-23 12:45:00',
+    assignee: 'John Smith',
+    dueDate: '2024-01-24'
+  }
+];
+
 const WorkManagementPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
   const [createWorkForm] = Form.useForm();
-  const [isWorkDetailModalOpen, setIsWorkDetailModalOpen] = useState(false);
-  const [selectedWork, setSelectedWork] = useState<ServiceWork | null>(null);
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
 
   // Debug logging
-  console.log('Modal state - isWorkDetailModalOpen:', isWorkDetailModalOpen, 'selectedWork:', selectedWork);
   console.log('ChecklistModal state - isChecklistModalVisible:', isChecklistModalVisible, 'selectedTask:', selectedTask);
-
-  // Mock data for service works
-  const serviceWorksData: ServiceWork[] = [
-    {
-      key: '1',
-      id: '1',
-      workId: 'SW001',
-      title: 'Charger Maintenance - Station A',
-      description: 'Routine maintenance for DC fast charger at Station A',
-      template: 'Standard Service Template',
-      stage: 'assigned',
-      priority: 'medium',
-      status: 'in-progress',
-      owner: 'John Smith',
-      members: ['John Smith', 'Sarah Johnson'],
-      scheduledDate: '2024-01-20',
-      createdDate: '2024-01-15',
-      location: 'Station A - Downtown',
-      progress: 25,
-      estimatedHours: 4,
-      actualHours: 1,
-      completed: false,
-      createdAt: '2024-01-15 09:00:00',
-      updatedAt: '2024-01-15 09:00:00',
-      assignee: 'John Smith',
-      dueDate: '2024-01-20'
-    },
-    {
-      key: '2',
-      id: '2',
-      workId: 'SW002',
-      title: 'Connector Replacement - Station B',
-      description: 'Replace damaged Type 2 connector at Station B',
-      template: 'Connector Service Template',
-      stage: 'working',
-      priority: 'high',
-      status: 'in-progress',
-      owner: 'Mike Wilson',
-      members: ['Mike Wilson', 'Emily Davis'],
-      scheduledDate: '2024-01-18',
-      createdDate: '2024-01-16',
-      location: 'Station B - Mall Area',
-      progress: 60,
-      estimatedHours: 2,
-      actualHours: 1.2,
-      completed: false,
-      createdAt: '2024-01-16 10:30:00',
-      updatedAt: '2024-01-16 10:30:00',
-      assignee: 'Mike Wilson',
-      dueDate: '2024-01-18'
-    },
-    {
-      key: '3',
-      id: '3',
-      workId: 'SW003',
-      title: 'Software Update - Station C',
-      description: 'Update charging station software to latest version',
-      template: 'Software Update Template',
-      stage: 'unassigned',
-      priority: 'low',
-      status: 'not-started',
-      owner: '',
-      members: [],
-      scheduledDate: '2024-01-25',
-      createdDate: '2024-01-17',
-      location: 'Station C - Airport',
-      progress: 0,
-      estimatedHours: 1,
-      actualHours: 0,
-      completed: false,
-      createdAt: '2024-01-17 14:15:00',
-      updatedAt: '2024-01-17 14:15:00',
-      dueDate: '2024-01-25'
-    },
-    {
-      key: '4',
-      id: '4',
-      workId: 'SW004',
-      title: 'Emergency Repair - Station D',
-      description: 'Emergency repair for power supply issue',
-      template: 'Emergency Service Template',
-      stage: 'completed',
-      priority: 'urgent',
-      status: 'completed',
-      owner: 'David Brown',
-      members: ['David Brown', 'Lisa Anderson'],
-      scheduledDate: '2024-01-17',
-      createdDate: '2024-01-17',
-      location: 'Station D - Highway',
-      progress: 100,
-      estimatedHours: 6,
-      actualHours: 5.5,
-      completed: true,
-      createdAt: '2024-01-17 08:00:00',
-      updatedAt: '2024-01-17 16:30:00',
-      assignee: 'David Brown',
-      dueDate: '2024-01-17'
-    },
-    // Additional Unassigned Work Items
-    {
-      key: '5',
-      id: '5',
-      workId: 'SW005',
-      title: 'Cable Inspection - Station E',
-      description: 'Inspect and test charging cables for wear and tear',
-      template: 'Inspection Template',
-      stage: 'unassigned',
-      priority: 'medium',
-      status: 'not-started',
-      owner: '',
-      members: [],
-      scheduledDate: '2024-01-22',
-      createdDate: '2024-01-18',
-      location: 'Station E - Shopping Center',
-      progress: 0,
-      estimatedHours: 3,
-      actualHours: 0,
-      completed: false,
-      createdAt: '2024-01-18 11:00:00',
-      updatedAt: '2024-01-18 11:00:00',
-      dueDate: '2024-01-22'
-    },
-    {
-      key: '6',
-      id: '6',
-      workId: 'SW006',
-      title: 'Display Screen Calibration',
-      description: 'Calibrate touch screen display for better user experience',
-      template: 'Calibration Template',
-      stage: 'unassigned',
-      priority: 'low',
-      status: 'not-started',
-      owner: '',
-      members: [],
-      scheduledDate: '2024-01-24',
-      createdDate: '2024-01-19',
-      location: 'Station F - Office Complex',
-      progress: 0,
-      estimatedHours: 2,
-      actualHours: 0,
-      completed: false,
-      createdAt: '2024-01-19 13:30:00',
-      updatedAt: '2024-01-19 13:30:00',
-      dueDate: '2024-01-24'
-    },
-    {
-      key: '7',
-      id: '7',
-      workId: 'SW007',
-      title: 'Network Connectivity Check',
-      description: 'Verify network connectivity and data transmission',
-      template: 'Network Template',
-      stage: 'unassigned',
-      priority: 'medium',
-      status: 'not-started',
-      owner: '',
-      members: [],
-      scheduledDate: '2024-01-26',
-      createdDate: '2024-01-20',
-      location: 'Station G - Residential Area',
-      progress: 0,
-      estimatedHours: 1.5,
-      actualHours: 0,
-      completed: false,
-      createdAt: '2024-01-20 09:15:00',
-      updatedAt: '2024-01-20 09:15:00',
-      dueDate: '2024-01-26'
-    },
-    // Additional Assigned Work Items
-    {
-      key: '8',
-      id: '8',
-      workId: 'SW008',
-      title: 'Ground Fault Testing - Station H',
-      description: 'Test ground fault protection systems',
-      template: 'Safety Testing Template',
-      stage: 'assigned',
-      priority: 'high',
-      status: 'in-progress',
-      owner: 'Sarah Johnson',
-      members: ['Sarah Johnson', 'Tom Wilson'],
-      scheduledDate: '2024-01-21',
-      createdDate: '2024-01-19',
-      location: 'Station H - Industrial Zone',
-      progress: 15,
-      estimatedHours: 4,
-      actualHours: 0.6,
-      completed: false,
-      createdAt: '2024-01-19 14:20:00',
-      updatedAt: '2024-01-19 14:20:00',
-      assignee: 'Sarah Johnson',
-      dueDate: '2024-01-21'
-    },
-    {
-      key: '9',
-      id: '9',
-      workId: 'SW009',
-      title: 'Payment System Update',
-      description: 'Update payment processing system to latest version',
-      template: 'Payment System Template',
-      stage: 'assigned',
-      priority: 'medium',
-      status: 'in-progress',
-      owner: 'Mike Wilson',
-      members: ['Mike Wilson'],
-      scheduledDate: '2024-01-23',
-      createdDate: '2024-01-20',
-      location: 'Station I - Business District',
-      progress: 30,
-      estimatedHours: 3,
-      actualHours: 0.9,
-      completed: false,
-      createdAt: '2024-01-20 10:45:00',
-      updatedAt: '2024-01-20 10:45:00',
-      assignee: 'Mike Wilson',
-      dueDate: '2024-01-23'
-    },
-    // Additional Working Work Items
-    {
-      key: '10',
-      id: '10',
-      workId: 'SW010',
-      title: 'Cooling System Maintenance',
-      description: 'Clean and service cooling fans and heat sinks',
-      template: 'Cooling Maintenance Template',
-      stage: 'working',
-      priority: 'medium',
-      status: 'in-progress',
-      owner: 'Emily Davis',
-      members: ['Emily Davis', 'Alex Chen'],
-      scheduledDate: '2024-01-19',
-      createdDate: '2024-01-18',
-      location: 'Station J - University Campus',
-      progress: 75,
-      estimatedHours: 2.5,
-      actualHours: 1.9,
-      completed: false,
-      createdAt: '2024-01-18 16:00:00',
-      updatedAt: '2024-01-19 11:30:00',
-      assignee: 'Emily Davis',
-      dueDate: '2024-01-19'
-    },
-    {
-      key: '11',
-      id: '11',
-      workId: 'SW011',
-      title: 'Charging Port Cleaning',
-      description: 'Deep clean and sanitize all charging ports',
-      template: 'Cleaning Template',
-      stage: 'working',
-      priority: 'low',
-      status: 'in-progress',
-      owner: 'Lisa Anderson',
-      members: ['Lisa Anderson'],
-      scheduledDate: '2024-01-20',
-      createdDate: '2024-01-19',
-      location: 'Station K - Hospital',
-      progress: 45,
-      estimatedHours: 2,
-      actualHours: 0.9,
-      completed: false,
-      createdAt: '2024-01-19 08:30:00',
-      updatedAt: '2024-01-19 15:45:00',
-      assignee: 'Lisa Anderson',
-      dueDate: '2024-01-20'
-    },
-    {
-      key: '12',
-      id: '12',
-      workId: 'SW012',
-      title: 'Safety Inspection - Station L',
-      description: 'Comprehensive safety inspection of all components',
-      template: 'Safety Inspection Template',
-      stage: 'working',
-      priority: 'high',
-      status: 'in-progress',
-      owner: 'David Brown',
-      members: ['David Brown', 'Sarah Johnson'],
-      scheduledDate: '2024-01-18',
-      createdDate: '2024-01-17',
-      location: 'Station L - Sports Complex',
-      progress: 85,
-      estimatedHours: 5,
-      actualHours: 4.2,
-      completed: false,
-      createdAt: '2024-01-17 12:00:00',
-      updatedAt: '2024-01-18 14:20:00',
-      assignee: 'David Brown',
-      dueDate: '2024-01-18'
-    },
-    // Additional Completed Work Items
-    {
-      key: '13',
-      id: '13',
-      workId: 'SW013',
-      title: 'Routine Maintenance - Station M',
-      description: 'Scheduled routine maintenance completed successfully',
-      template: 'Routine Maintenance Template',
-      stage: 'completed',
-      priority: 'medium',
-      status: 'completed',
-      owner: 'John Smith',
-      members: ['John Smith'],
-      scheduledDate: '2024-01-16',
-      createdDate: '2024-01-15',
-      location: 'Station M - Park Area',
-      progress: 100,
-      estimatedHours: 3,
-      actualHours: 2.8,
-      completed: true,
-      createdAt: '2024-01-15 09:00:00',
-      updatedAt: '2024-01-16 12:30:00',
-      assignee: 'John Smith',
-      dueDate: '2024-01-16'
-    },
-    {
-      key: '14',
-      id: '14',
-      workId: 'SW014',
-      title: 'Firmware Update - Station N',
-      description: 'Successfully updated firmware to version 2.1.3',
-      template: 'Firmware Update Template',
-      stage: 'completed',
-      priority: 'low',
-      status: 'completed',
-      owner: 'Mike Wilson',
-      members: ['Mike Wilson'],
-      scheduledDate: '2024-01-15',
-      createdDate: '2024-01-14',
-      location: 'Station N - Library',
-      progress: 100,
-      estimatedHours: 1,
-      actualHours: 0.8,
-      completed: true,
-      createdAt: '2024-01-14 14:00:00',
-      updatedAt: '2024-01-15 10:15:00',
-      assignee: 'Mike Wilson',
-      dueDate: '2024-01-15'
-    },
-    {
-      key: '15',
-      id: '15',
-      workId: 'SW015',
-      title: 'Cable Replacement - Station O',
-      description: 'Replaced damaged charging cable with new one',
-      template: 'Cable Replacement Template',
-      stage: 'completed',
-      priority: 'high',
-      status: 'completed',
-      owner: 'Emily Davis',
-      members: ['Emily Davis', 'Alex Chen'],
-      scheduledDate: '2024-01-14',
-      createdDate: '2024-01-13',
-      location: 'Station O - Train Station',
-      progress: 100,
-      estimatedHours: 2,
-      actualHours: 1.5,
-      completed: true,
-      createdAt: '2024-01-13 11:30:00',
-      updatedAt: '2024-01-14 13:45:00',
-      assignee: 'Emily Davis',
-      dueDate: '2024-01-14'
-    },
-    // Additional work items for better container population
-    {
-      key: '16',
-      id: '16',
-      workId: 'SW016',
-      title: 'Software Update - Station P',
-      description: 'Update charging station software to latest version',
-      template: 'Software Service Template',
-      stage: 'unassigned',
-      priority: 'medium',
-      status: 'not-started',
-      owner: '',
-      members: [],
-      scheduledDate: '2024-01-25',
-      createdDate: '2024-01-20',
-      location: 'Station P - University',
-      progress: 0,
-      estimatedHours: 2,
-      actualHours: 0,
-      completed: false,
-      createdAt: '2024-01-20 11:00:00',
-      updatedAt: '2024-01-20 11:00:00',
-      assignee: '',
-      dueDate: '2024-01-25'
-    },
-    {
-      key: '17',
-      id: '17',
-      workId: 'SW017',
-      title: 'Cable Inspection - Station Q',
-      description: 'Inspect and test all power cables at Station Q',
-      template: 'Cable Service Template',
-      stage: 'unassigned',
-      priority: 'high',
-      status: 'not-started',
-      owner: '',
-      members: [],
-      scheduledDate: '2024-01-22',
-      createdDate: '2024-01-19',
-      location: 'Station Q - Hospital',
-      progress: 0,
-      estimatedHours: 4,
-      actualHours: 0,
-      completed: false,
-      createdAt: '2024-01-19 15:30:00',
-      updatedAt: '2024-01-19 15:30:00',
-      assignee: '',
-      dueDate: '2024-01-22'
-    },
-    {
-      key: '18',
-      id: '18',
-      workId: 'SW018',
-      title: 'Display Screen Repair - Station R',
-      description: 'Repair cracked display screen on Station R',
-      template: 'Display Service Template',
-      stage: 'assigned',
-      priority: 'medium',
-      status: 'in-progress',
-      owner: 'David Brown',
-      members: ['David Brown'],
-      scheduledDate: '2024-01-21',
-      createdDate: '2024-01-18',
-      location: 'Station R - Shopping Center',
-      progress: 30,
-      estimatedHours: 3,
-      actualHours: 0.9,
-      completed: false,
-      createdAt: '2024-01-18 09:15:00',
-      updatedAt: '2024-01-18 09:15:00',
-      assignee: 'David Brown',
-      dueDate: '2024-01-21'
-    },
-    {
-      key: '19',
-      id: '19',
-      workId: 'SW019',
-      title: 'Payment System Test - Station S',
-      description: 'Test and calibrate payment system at Station S',
-      template: 'Payment Service Template',
-      stage: 'assigned',
-      priority: 'low',
-      status: 'in-progress',
-      owner: 'Sarah Johnson',
-      members: ['Sarah Johnson', 'Tom Wilson'],
-      scheduledDate: '2024-01-23',
-      createdDate: '2024-01-20',
-      location: 'Station S - Business District',
-      progress: 15,
-      estimatedHours: 2.5,
-      actualHours: 0.4,
-      completed: false,
-      createdAt: '2024-01-20 13:45:00',
-      updatedAt: '2024-01-20 13:45:00',
-      assignee: 'Sarah Johnson',
-      dueDate: '2024-01-23'
-    },
-    {
-      key: '20',
-      id: '20',
-      workId: 'SW020',
-      title: 'Ground Fault Testing - Station T',
-      description: 'Perform ground fault testing on Station T',
-      template: 'Electrical Service Template',
-      stage: 'working',
-      priority: 'high',
-      status: 'in-progress',
-      owner: 'Mike Wilson',
-      members: ['Mike Wilson', 'Emily Davis'],
-      scheduledDate: '2024-01-19',
-      createdDate: '2024-01-17',
-      location: 'Station T - Industrial Zone',
-      progress: 75,
-      estimatedHours: 3.5,
-      actualHours: 2.6,
-      completed: false,
-      createdAt: '2024-01-17 08:00:00',
-      updatedAt: '2024-01-17 08:00:00',
-      assignee: 'Mike Wilson',
-      dueDate: '2024-01-19'
-    },
-    {
-      key: '21',
-      id: '21',
-      workId: 'SW021',
-      title: 'Cooling System Maintenance - Station U',
-      description: 'Clean and maintain cooling system at Station U',
-      template: 'Cooling Service Template',
-      stage: 'working',
-      priority: 'medium',
-      status: 'in-progress',
-      owner: 'John Smith',
-      members: ['John Smith'],
-      scheduledDate: '2024-01-20',
-      createdDate: '2024-01-18',
-      location: 'Station U - Residential Area',
-      progress: 50,
-      estimatedHours: 2,
-      actualHours: 1,
-      completed: false,
-      createdAt: '2024-01-18 10:30:00',
-      updatedAt: '2024-01-18 10:30:00',
-      assignee: 'John Smith',
-      dueDate: '2024-01-20'
-    },
-    {
-      key: '22',
-      id: '22',
-      workId: 'SW022',
-      title: 'Safety Inspection - Station V',
-      description: 'Complete safety inspection and certification for Station V',
-      template: 'Safety Service Template',
-      stage: 'completed',
-      priority: 'high',
-      status: 'completed',
-      owner: 'Lisa Chen',
-      members: ['Lisa Chen', 'Robert Kim'],
-      scheduledDate: '2024-01-15',
-      createdDate: '2024-01-12',
-      location: 'Station V - Government Building',
-      progress: 100,
-      estimatedHours: 4,
-      actualHours: 3.8,
-      completed: true,
-      createdAt: '2024-01-12 09:00:00',
-      updatedAt: '2024-01-15 17:00:00',
-      assignee: 'Lisa Chen',
-      dueDate: '2024-01-15'
-    },
-    {
-      key: '23',
-      id: '23',
-      workId: 'SW023',
-      title: 'Communication Module Update - Station W',
-      description: 'Update communication module firmware at Station W',
-      template: 'Communication Service Template',
-      stage: 'completed',
-      priority: 'medium',
-      status: 'completed',
-      owner: 'Alex Turner',
-      members: ['Alex Turner'],
-      scheduledDate: '2024-01-14',
-      createdDate: '2024-01-11',
-      location: 'Station W - Tech Park',
-      progress: 100,
-      estimatedHours: 1.5,
-      actualHours: 1.3,
-      completed: true,
-      createdAt: '2024-01-11 14:20:00',
-      updatedAt: '2024-01-14 11:45:00',
-      assignee: 'Alex Turner',
-      dueDate: '2024-01-14'
-    },
-    {
-      key: '24',
-      id: '24',
-      workId: 'SW024',
-      title: 'Emergency Stop Test - Station X',
-      description: 'Test emergency stop functionality at Station X',
-      template: 'Emergency Service Template',
-      stage: 'unassigned',
-      priority: 'urgent',
-      status: 'not-started',
-      owner: '',
-      members: [],
-      scheduledDate: '2024-01-24',
-      createdDate: '2024-01-21',
-      location: 'Station X - School District',
-      progress: 0,
-      estimatedHours: 1,
-      actualHours: 0,
-      completed: false,
-      createdAt: '2024-01-21 16:00:00',
-      updatedAt: '2024-01-21 16:00:00',
-      assignee: '',
-      dueDate: '2024-01-24'
-    },
-    {
-      key: '25',
-      id: '25',
-      workId: 'SW025',
-      title: 'Load Testing - Station Y',
-      description: 'Perform load testing on Station Y charging capacity',
-      template: 'Load Test Service Template',
-      stage: 'assigned',
-      priority: 'low',
-      status: 'in-progress',
-      owner: 'Emily Davis',
-      members: ['Emily Davis'],
-      scheduledDate: '2024-01-26',
-      createdDate: '2024-01-22',
-      location: 'Station Y - Sports Complex',
-      progress: 20,
-      estimatedHours: 5,
-      actualHours: 1,
-      completed: false,
-      createdAt: '2024-01-22 12:00:00',
-      updatedAt: '2024-01-22 12:00:00',
-      assignee: 'Emily Davis',
-      dueDate: '2024-01-26'
-    },
-    // In-Review status mock data
-    {
-      key: '26',
-      id: '26',
-      workId: 'SW026',
-      title: 'Final Inspection - Station Z',
-      description: 'Conduct final inspection and quality check for Station Z',
-      template: 'Inspection Service Template',
-      stage: 'in-review',
-      priority: 'high',
-      status: 'in-progress',
-      owner: 'Lisa Chen',
-      members: ['Lisa Chen', 'Robert Kim'],
-      scheduledDate: '2024-01-21',
-      createdDate: '2024-01-19',
-      location: 'Station Z - Corporate Office',
-      progress: 90,
-      estimatedHours: 3,
-      actualHours: 2.7,
-      completed: false,
-      createdAt: '2024-01-19 14:30:00',
-      updatedAt: '2024-01-21 10:15:00',
-      assignee: 'Lisa Chen',
-      dueDate: '2024-01-21'
-    },
-    {
-      key: '27',
-      id: '27',
-      workId: 'SW027',
-      title: 'Documentation Review - Station AA',
-      description: 'Review and approve all documentation for Station AA installation',
-      template: 'Documentation Service Template',
-      stage: 'in-review',
-      priority: 'medium',
-      status: 'in-progress',
-      owner: 'Alex Turner',
-      members: ['Alex Turner'],
-      scheduledDate: '2024-01-23',
-      createdDate: '2024-01-20',
-      location: 'Station AA - Research Center',
-      progress: 85,
-      estimatedHours: 2,
-      actualHours: 1.7,
-      completed: false,
-      createdAt: '2024-01-20 09:45:00',
-      updatedAt: '2024-01-22 16:20:00',
-      assignee: 'Alex Turner',
-      dueDate: '2024-01-23'
-    },
-    {
-      key: '28',
-      id: '28',
-      workId: 'SW028',
-      title: 'Safety Compliance Check - Station BB',
-      description: 'Verify safety compliance and regulatory requirements for Station BB',
-      template: 'Safety Compliance Template',
-      stage: 'in-review',
-      priority: 'urgent',
-      status: 'in-progress',
-      owner: 'Mike Wilson',
-      members: ['Mike Wilson', 'Sarah Johnson'],
-      scheduledDate: '2024-01-22',
-      createdDate: '2024-01-21',
-      location: 'Station BB - Manufacturing Plant',
-      progress: 95,
-      estimatedHours: 4,
-      actualHours: 3.8,
-      completed: false,
-      createdAt: '2024-01-21 11:00:00',
-      updatedAt: '2024-01-22 14:30:00',
-      assignee: 'Mike Wilson',
-      dueDate: '2024-01-22'
-    },
-    {
-      key: '29',
-      id: '29',
-      workId: 'SW029',
-      title: 'Performance Testing - Station CC',
-      description: 'Complete performance testing and validation for Station CC',
-      template: 'Performance Test Template',
-      stage: 'in-review',
-      priority: 'medium',
-      status: 'in-progress',
-      owner: 'John Smith',
-      members: ['John Smith', 'David Brown'],
-      scheduledDate: '2024-01-24',
-      createdDate: '2024-01-22',
-      location: 'Station CC - Distribution Center',
-      progress: 88,
-      estimatedHours: 3.5,
-      actualHours: 3.1,
-      completed: false,
-      createdAt: '2024-01-22 08:30:00',
-      updatedAt: '2024-01-23 12:45:00',
-      assignee: 'John Smith',
-      dueDate: '2024-01-24'
-    }
-  ];
 
   // Filter data based on search
   const filteredData = useMemo(() => {
@@ -885,10 +877,10 @@ const WorkManagementPage: React.FC = () => {
     message.success('Service work created successfully.');
     setIsCreateWorkModalOpen(false);
     createWorkForm.resetFields();
-    
+
     // Generate a new work ID
-    const newWorkId = `SW${String(serviceWorksData.length + 1).padStart(3, '0')}`;
-    
+    const newWorkId = `SW${String(serviceWorksData.length + 1).padStart(3, '0')} `;
+
     // Navigate to work details page
     navigate('/work-details/' + newWorkId, {
       state: {
@@ -904,7 +896,7 @@ const WorkManagementPage: React.FC = () => {
           scheduledDate: values.dateRange?.[0]?.format('YYYY-MM-DD'),
           endDate: values.dateRange?.[1]?.format('YYYY-MM-DD'),
           createdDate: new Date().toISOString().split('T')[0],
-          location: `${values.chargingStation} - ${values.chargePoint}`,
+          location: `${values.chargingStation} - ${values.chargePoint} `,
           progress: 0,
           serviceType: values.serviceType || 'Internal',
           attachments: [],
@@ -932,10 +924,10 @@ const WorkManagementPage: React.FC = () => {
       estimatedHours: work.estimatedHours,
       tags: []
     };
-    
+
     // Find checklist for this work, or create a default one if not found
     let checklist = mockChecklists.find((cl: Checklist) => cl.taskId === work.workId);
-    
+
     // If no checklist found, create a default one for this work
     if (!checklist) {
       checklist = {
@@ -945,7 +937,7 @@ const WorkManagementPage: React.FC = () => {
             id: 'wl-work-1',
             type: 'string',
             label: 'Work ID',
-            value: work.workId || `WID${work.id.padStart(3, '0')}`,
+            value: work.workId || `WID${work.id.padStart(3, '0')} `,
             required: true,
             placeholder: 'Enter work ID'
           },
@@ -984,15 +976,15 @@ const WorkManagementPage: React.FC = () => {
         ]
       };
     }
-    
+
     setSelectedTask(task);
     setSelectedChecklist(checklist || null);
     setIsChecklistModalVisible(true);
     console.log('ChecklistModal should be open now');
-    console.log('State after setting:', { 
-      isChecklistModalVisible: true, 
-      selectedTask: task, 
-      selectedChecklist: checklist 
+    console.log('State after setting:', {
+      isChecklistModalVisible: true,
+      selectedTask: task,
+      selectedChecklist: checklist
     });
   };
 
@@ -1034,6 +1026,7 @@ const WorkManagementPage: React.FC = () => {
   };
 
   // Table columns
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const columns = [
     {
       title: 'Work ID',
@@ -1051,21 +1044,21 @@ const WorkManagementPage: React.FC = () => {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button 
-              type="primary" 
-              onClick={() => confirm()} 
-              size="small" 
-              style={{ 
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{
                 width: 90,
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Search
             </Button>
             <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
           </div>
-        </div>
+        </div >
       ),
       onFilter: (value: any, record: ServiceWork) => record.workId.toLowerCase().includes(value.toLowerCase()),
       render: (text: string, record: ServiceWork) => (
@@ -1095,14 +1088,14 @@ const WorkManagementPage: React.FC = () => {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button 
-              type="primary" 
-              onClick={() => confirm()} 
-              size="small" 
-              style={{ 
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{
                 width: 90,
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Search
@@ -1262,14 +1255,14 @@ const WorkManagementPage: React.FC = () => {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button 
-              type="primary" 
-              onClick={() => confirm()} 
-              size="small" 
-              style={{ 
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{
                 width: 90,
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Search
@@ -1280,7 +1273,7 @@ const WorkManagementPage: React.FC = () => {
       ),
       onFilter: (value: any, record: ServiceWork) => record.scheduledDate === value,
       render: (date: string) => (
-        <span>{dayjs(date).format('DD MMM YYYY')}</span>
+        <span>{dayjs(date).format('D MMM YYYY')}</span>
       ),
     },
     {
@@ -1325,14 +1318,14 @@ const WorkManagementPage: React.FC = () => {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button 
-              type="primary" 
-              onClick={() => confirm()} 
-              size="small" 
-              style={{ 
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{
                 width: 90,
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Search
@@ -1497,8 +1490,8 @@ const WorkManagementPage: React.FC = () => {
             ]}
             style={{ marginBottom: 16 }}
           >
-            <Input 
-              placeholder="Enter work title (max 100 characters)" 
+            <Input
+              placeholder="Enter work title (max 100 characters)"
               maxLength={100}
               suffix={<span style={{ color: '#999', fontSize: '12px' }}>
                 {createWorkForm.getFieldValue('title')?.length || 0} / 100
@@ -1590,7 +1583,7 @@ const WorkManagementPage: React.FC = () => {
             ]}
             style={{ marginBottom: 16 }}
           >
-            <DatePicker.RangePicker 
+            <DatePicker.RangePicker
               style={{ width: '100%' }}
               placeholder={['Start date', 'End date']}
             />
@@ -1637,8 +1630,8 @@ const WorkManagementPage: React.FC = () => {
                 ]}
                 style={{ marginBottom: 16 }}
               >
-                <Select 
-                  mode="multiple" 
+                <Select
+                  mode="multiple"
                   placeholder="Choose team members"
                   style={{ borderColor: createWorkForm.getFieldError('teamMembers') ? 'red' : undefined }}
                 >
@@ -1666,10 +1659,10 @@ const WorkManagementPage: React.FC = () => {
               }}
             >
               <div style={{ padding: '8px' }}>
-                <FontAwesomeIcon icon={faPaperclip} style={{ 
-                  fontSize: '24px', 
-                  color: '#ff4d4f', 
-                  marginBottom: '8px' 
+                <FontAwesomeIcon icon={faPaperclip} style={{
+                  fontSize: '24px',
+                  color: '#ff4d4f',
+                  marginBottom: '8px'
                 }} />
                 <p style={{ margin: 0, color: '#666', fontSize: '14px' }}>
                   Click or drag file to this area to upload
@@ -1687,7 +1680,7 @@ const WorkManagementPage: React.FC = () => {
             paddingTop: '12px',
             borderTop: '1px solid #f0f0f0'
           }}>
-            <Button 
+            <Button
               onClick={() => {
                 setIsCreateWorkModalOpen(false);
                 createWorkForm.resetFields();
@@ -1700,8 +1693,8 @@ const WorkManagementPage: React.FC = () => {
             >
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
               style={{
                 backgroundColor: colors.primary.main,

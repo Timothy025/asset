@@ -1,0 +1,686 @@
+
+> r-one-prototype@0.1.0 build
+> GENERATE_SOURCEMAP=false react-scripts build
+
+Creating an optimized production build...
+Compiled with warnings.
+
+[eslint] 
+src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx
+  Line 203:9:  'canRequestAssignment' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+src/components/ChecklistModal/ChecklistModal.tsx
+  Line 28:8:  'DependencyPopoverContent' is defined but never used  @typescript-eslint/no-unused-vars
+
+src/components/CreateProjectModal/CreateProjectModal.tsx
+  Line 168:9:  'chargerOptions' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+src/components/DependencyModal.tsx
+  Line 3:24:  'CloseOutlined' is defined but never used  @typescript-eslint/no-unused-vars
+
+src/components/DependencyPopoverContent.tsx
+  Line 6:9:  'Text' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+src/pages/ChargePoints/ChargePointDetailNew.tsx
+  Line 29:101:   'faEdit' is defined but never used                      @typescript-eslint/no-unused-vars
+  Line 35:13:    'XLSX' is defined but never used                        @typescript-eslint/no-unused-vars
+  Line 43:9:     'Panel' is assigned a value but never used              @typescript-eslint/no-unused-vars
+  Line 254:10:   'alertCategory' is assigned a value but never used      @typescript-eslint/no-unused-vars
+  Line 254:25:   'setAlertCategory' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  Line 255:10:   'searchText' is assigned a value but never used         @typescript-eslint/no-unused-vars
+  Line 255:22:   'setSearchText' is assigned a value but never used      @typescript-eslint/no-unused-vars
+  Line 261:10:   'chargerType' is assigned a value but never used        @typescript-eslint/no-unused-vars
+  Line 262:10:   'assignmentReason' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  Line 287:10:   'lifecycleRange' is assigned a value but never used     @typescript-eslint/no-unused-vars
+  Line 287:26:   'setLifecycleRange' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  Line 288:10:   'lifecycleType' is assigned a value but never used      @typescript-eslint/no-unused-vars
+  Line 288:25:   'setLifecycleType' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  Line 292:10:   'previewData' is assigned a value but never used        @typescript-eslint/no-unused-vars
+  Line 292:23:   'setPreviewData' is assigned a value but never used     @typescript-eslint/no-unused-vars
+  Line 1210:9:   'getStatusColor' is assigned a value but never used     @typescript-eslint/no-unused-vars
+  Line 1227:9:   'getAlertTypeColor' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  Line 1240:9:   'getAlertTypeIcon' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  Line 1253:9:   'handleEdit' is assigned a value but never used         @typescript-eslint/no-unused-vars
+  Line 1383:9:   'generatePDF' is assigned a value but never used        @typescript-eslint/no-unused-vars
+  Line 1637:13:  'imgWidthMm' is assigned a value but never used         @typescript-eslint/no-unused-vars
+  Line 1823:15:  'unassigned' is assigned a value but never used         @typescript-eslint/no-unused-vars
+  Line 1882:9:   'sessionsColumns' is assigned a value but never used    @typescript-eslint/no-unused-vars
+  Line 2233:9:   'sparePartsColumns' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+src/pages/ChargePoints/ChargePointsPage.tsx
+  Line 1:27:    'useEffect' is defined but never used                                                                            @typescript-eslint/no-unused-vars
+  Line 9:3:     'message' is defined but never used                                                                              @typescript-eslint/no-unused-vars
+  Line 10:3:    'Select' is defined but never used                                                                               @typescript-eslint/no-unused-vars
+  Line 11:3:    'Modal' is defined but never used                                                                                @typescript-eslint/no-unused-vars
+  Line 16:3:    'Space' is defined but never used                                                                                @typescript-eslint/no-unused-vars
+  Line 17:3:    'Badge' is defined but never used                                                                                @typescript-eslint/no-unused-vars
+  Line 19:15:   'SortOrder' is defined but never used                                                                            @typescript-eslint/no-unused-vars
+  Line 21:18:   'faDownload' is defined but never used                                                                           @typescript-eslint/no-unused-vars
+  Line 21:30:   'faGear' is defined but never used                                                                               @typescript-eslint/no-unused-vars
+  Line 21:61:   'faPlus' is defined but never used                                                                               @typescript-eslint/no-unused-vars
+  Line 21:69:   'faEye' is defined but never used                                                                                @typescript-eslint/no-unused-vars
+  Line 21:105:  'faCircleXmark' is defined but never used                                                                        @typescript-eslint/no-unused-vars
+  Line 21:120:  'faEllipsisVertical' is defined but never used                                                                   @typescript-eslint/no-unused-vars
+  Line 21:140:  'faSearch' is defined but never used                                                                             @typescript-eslint/no-unused-vars
+  Line 25:10:   'primaryButtonStyle' is defined but never used                                                                   @typescript-eslint/no-unused-vars
+  Line 27:9:    'Title' is assigned a value but never used                                                                       @typescript-eslint/no-unused-vars
+  Line 27:16:   'Text' is assigned a value but never used                                                                        @typescript-eslint/no-unused-vars
+  Line 28:9:    'RangePicker' is assigned a value but never used                                                                 @typescript-eslint/no-unused-vars
+  Line 54:10:   'highlightedMatrixCell' is assigned a value but never used                                                       @typescript-eslint/no-unused-vars
+  Line 54:33:   'setHighlightedMatrixCell' is assigned a value but never used                                                    @typescript-eslint/no-unused-vars
+  Line 55:10:   'tableFilters' is assigned a value but never used                                                                @typescript-eslint/no-unused-vars
+  Line 55:24:   'setTableFilters' is assigned a value but never used                                                             @typescript-eslint/no-unused-vars
+  Line 563:6:   React Hook useMemo has a missing dependency: 'riskMatrixData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 566:9:   'getFailureProbabilityIcon' is assigned a value but never used                                                   @typescript-eslint/no-unused-vars
+  Line 597:9:   'getFailureProbabilityColor' is assigned a value but never used                                                  @typescript-eslint/no-unused-vars
+  Line 778:15:  'isLow' is assigned a value but never used                                                                       @typescript-eslint/no-unused-vars
+  Line 848:15:  'isLow' is assigned a value but never used                                                                       @typescript-eslint/no-unused-vars
+
+src/pages/ChargingSessions/ChargingSessionsPage.tsx
+  Line 3:60:    'Tree' is defined but never used                         @typescript-eslint/no-unused-vars
+  Line 3:66:    'Checkbox' is defined but never used                     @typescript-eslint/no-unused-vars
+  Line 6:52:    'faGear' is defined but never used                       @typescript-eslint/no-unused-vars
+  Line 8:10:    'primaryButtonStyle' is defined but never used           @typescript-eslint/no-unused-vars
+  Line 49:12:   'activeFilters' is assigned a value but never used       @typescript-eslint/no-unused-vars
+  Line 75:11:   'setAsDefaultFilter' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  Line 85:11:   'resetToDefault' is assigned a value but never used      @typescript-eslint/no-unused-vars
+  Line 101:11:  'clearAllFilters' is assigned a value but never used     @typescript-eslint/no-unused-vars
+
+src/pages/ChargingStations/AddChargingStationPage.tsx
+  Line 1:51:   'useRef' is defined but never used                                                                                                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 7:10:   'HomeOutlined' is defined but never used                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 59:10:  'isMapLoaded' is assigned a value but never used                                                                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 59:23:  'setIsMapLoaded' is assigned a value but never used                                                                                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 162:8:  React Hook useEffect has an unnecessary dependency: 'markerPosition'. Either exclude it or remove the dependency array. Outer scope values like 'markerPosition' aren't valid dependencies because mutating them doesn't re-render the component  react-hooks/exhaustive-deps
+
+src/pages/ChargingStations/ChargingStationDetail.tsx
+  Line 48:9:   The 'chargerData' array makes the dependencies of useMemo Hook (at line 341) change on every render. To fix this, wrap the initialization of 'chargerData' in its own useMemo() Hook                                                                                                                                                                               react-hooks/exhaustive-deps
+  Line 579:9:  The href attribute requires a valid value to be accessible. Provide a valid, navigable address as the href value. If you cannot provide a valid href, but still need the element to resemble a link, use a button and change it with appropriate styles. Learn more: https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/blob/HEAD/docs/rules/anchor-is-valid.md  jsx-a11y/anchor-is-valid
+
+src/pages/ChargingStations/ChargingStationsPage.tsx
+  Line 1:27:   'useEffect' is defined but never used                                                                                                                                                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 3:50:   'Tag' is defined but never used                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 3:64:   'Select' is defined but never used                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 3:72:   'Tooltip' is defined but never used                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 4:15:   'SortOrder' is defined but never used                                                                                                                                                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 6:26:   'faSearch' is defined but never used                                                                                                                                                                                                                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 6:36:   'faList' is defined but never used                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 6:44:   'faTh' is defined but never used                                                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 212:6:  React Hook useMemo has a missing dependency: 'chargingStationsData'. Either include it or remove the dependency array                                                                                                                                                                                                                                              react-hooks/exhaustive-deps
+  Line 239:9:  The href attribute requires a valid value to be accessible. Provide a valid, navigable address as the href value. If you cannot provide a valid href, but still need the element to resemble a link, use a button and change it with appropriate styles. Learn more: https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/blob/HEAD/docs/rules/anchor-is-valid.md  jsx-a11y/anchor-is-valid
+  Line 284:9:  The href attribute requires a valid value to be accessible. Provide a valid, navigable address as the href value. If you cannot provide a valid href, but still need the element to resemble a link, use a button and change it with appropriate styles. Learn more: https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/blob/HEAD/docs/rules/anchor-is-valid.md  jsx-a11y/anchor-is-valid
+
+src/pages/ClientSerial/ClientOperatedSerial.tsx
+  Line 3:121:  'Popconfirm' is defined but never used                                                                                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 56:9:   The 'lifecycleEvents' array makes the dependencies of useMemo Hook (at line 172) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'lifecycleEvents' in its own useMemo() Hook  react-hooks/exhaustive-deps
+  Line 156:9:  'chartConfig' is assigned a value but never used                                                                                                                                                                                     @typescript-eslint/no-unused-vars
+
+src/pages/Clients/ClientDetail.tsx
+  Line 5:3:      'Card' is defined but never used                                                                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 6:3:      'Row' is defined but never used                                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 7:3:      'Col' is defined but never used                                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 12:3:     'Divider' is defined but never used                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 16:3:     'Timeline' is defined but never used                                                                                                                                                                                                                                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 23:3:     'Slider' is defined but never used                                                                                                                                                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  Line 27:25:    'faClock' is defined but never used                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 27:48:    'faCircleExclamation' is defined but never used                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 27:85:    'faPhone' is defined but never used                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 27:94:    'faEnvelope' is defined but never used                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 27:106:   'faImage' is defined but never used                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 27:115:   'faFile' is defined but never used                                                                                                                                                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  Line 27:123:   'faEye' is defined but never used                                                                                                                                                                                                                                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 27:130:   'faDownload' is defined but never used                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 27:142:   'faVideo' is defined but never used                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 37:16:    'Text' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 752:6:    React Hook useEffect has a missing dependency: 'mockClientData'. Either include it or remove the dependency array                                                                                                                                                                                                                                                         react-hooks/exhaustive-deps
+  Line 767:9:    'getOwnershipColor' is assigned a value but never used                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 778:9:    'getOperationColor' is assigned a value but never used                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 823:9:    'chargerColumns' is assigned a value but never used                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 918:9:    'stationColumns' is assigned a value but never used                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 1560:25:  The href attribute is required for an anchor to be keyboard accessible. Provide a valid, navigable address as the href value. If you cannot provide an href, but still need the element to resemble a link, use a button and change it with appropriate styles. Learn more: https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/blob/HEAD/docs/rules/anchor-is-valid.md  jsx-a11y/anchor-is-valid
+  Line 1859:25:  The href attribute is required for an anchor to be keyboard accessible. Provide a valid, navigable address as the href value. If you cannot provide an href, but still need the element to resemble a link, use a button and change it with appropriate styles. Learn more: https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/blob/HEAD/docs/rules/anchor-is-valid.md  jsx-a11y/anchor-is-valid
+
+src/pages/Clients/Clients.tsx
+  Line 4:15:    'Key' is defined but never used                        @typescript-eslint/no-unused-vars
+  Line 6:26:    'faTrash' is defined but never used                    @typescript-eslint/no-unused-vars
+  Line 6:43:    'faCircleInfo' is defined but never used               @typescript-eslint/no-unused-vars
+  Line 11:9:    'Title' is assigned a value but never used             @typescript-eslint/no-unused-vars
+  Line 11:16:   'Text' is assigned a value but never used              @typescript-eslint/no-unused-vars
+  Line 12:9:    'Search' is assigned a value but never used            @typescript-eslint/no-unused-vars
+  Line 422:11:  'stationDirectory' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  Line 499:11:  'getStatusColor' is assigned a value but never used    @typescript-eslint/no-unused-vars
+
+src/pages/Dashboard/Dashboard.tsx
+  Line 2:115:    'Switch' is defined but never used                                 @typescript-eslint/no-unused-vars
+  Line 4:10:     'faChartBar' is defined but never used                             @typescript-eslint/no-unused-vars
+  Line 45:12:    'cpid' is assigned a value but never used                          @typescript-eslint/no-unused-vars
+  Line 45:18:    'setCpid' is assigned a value but never used                       @typescript-eslint/no-unused-vars
+  Line 47:12:    'stationName' is assigned a value but never used                   @typescript-eslint/no-unused-vars
+  Line 47:25:    'setStationName' is assigned a value but never used                @typescript-eslint/no-unused-vars
+  Line 53:12:    'make' is assigned a value but never used                          @typescript-eslint/no-unused-vars
+  Line 53:18:    'setMake' is assigned a value but never used                       @typescript-eslint/no-unused-vars
+  Line 68:12:    'selectedCPs' is assigned a value but never used                   @typescript-eslint/no-unused-vars
+  Line 68:25:    'setSelectedCPs' is assigned a value but never used                @typescript-eslint/no-unused-vars
+  Line 88:11:    'cpTreeData' is assigned a value but never used                    @typescript-eslint/no-unused-vars
+  Line 234:12:   'timeGrain' is assigned a value but never used                     @typescript-eslint/no-unused-vars
+  Line 234:23:   'setTimeGrain' is assigned a value but never used                  @typescript-eslint/no-unused-vars
+  Line 256:11:   'chargerTypes' is assigned a value but never used                  @typescript-eslint/no-unused-vars
+  Line 257:11:   'powerRatings' is assigned a value but never used                  @typescript-eslint/no-unused-vars
+  Line 261:11:   'makeTableData' is assigned a value but never used                 @typescript-eslint/no-unused-vars
+  Line 278:11:   'makeTableColumns' is assigned a value but never used              @typescript-eslint/no-unused-vars
+  Line 339:11:   'clients' is assigned a value but never used                       @typescript-eslint/no-unused-vars
+  Line 342:11:   'cpids' is assigned a value but never used                         @typescript-eslint/no-unused-vars
+  Line 343:11:   'serialNumbers' is assigned a value but never used                 @typescript-eslint/no-unused-vars
+  Line 344:11:   'stationNames' is assigned a value but never used                  @typescript-eslint/no-unused-vars
+  Line 444:11:   'makes' is assigned a value but never used                         @typescript-eslint/no-unused-vars
+  Line 448:11:   'timeGrainOptions' is assigned a value but never used              @typescript-eslint/no-unused-vars
+  Line 558:27:   'dataURL' is assigned a value but never used                       @typescript-eslint/no-unused-vars
+  Line 585:11:   'timeSeriesOptions' is assigned a value but never used             @typescript-eslint/no-unused-vars
+  Line 747:11:   'groupedBarOptions' is assigned a value but never used             @typescript-eslint/no-unused-vars
+  Line 770:11:   'stackedBarOptions' is assigned a value but never used             @typescript-eslint/no-unused-vars
+  Line 899:11:   'stackedColumnOptions' is assigned a value but never used          @typescript-eslint/no-unused-vars
+  Line 1181:11:  'firstTimeFixOptions' is assigned a value but never used           @typescript-eslint/no-unused-vars
+  Line 1201:11:  'slaComplianceOptions' is assigned a value but never used          @typescript-eslint/no-unused-vars
+  Line 1221:11:  'slaActualsOptions' is assigned a value but never used             @typescript-eslint/no-unused-vars
+  Line 1593:11:  'capacityOptions' is assigned a value but never used               @typescript-eslint/no-unused-vars
+  Line 1650:11:  'maintenanceComplianceOptions' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  Line 1891:27:  'totalPossibleHours' is assigned a value but never used            @typescript-eslint/no-unused-vars
+
+src/pages/Installation/Installation.tsx
+  Line 25:8:     'Lottie' is defined but never used                                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 65:14:    'isOver' is assigned a value but never used                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 65:22:    'dropClassName' is assigned a value but never used                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 249:7:    'getStageIcon' is assigned a value but never used                                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 263:7:    'getStageColor' is assigned a value but never used                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 313:7:    'ProjectChart' is assigned a value but never used                                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 415:15:   'budgetVariance' is assigned a value but never used                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 450:11:   'chartData' is assigned a value but never used                                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 456:12:   'hoveredSegment' is assigned a value but never used                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 456:28:   'setHoveredSegment' is assigned a value but never used                                                                                                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 459:11:   'chargerStats' is assigned a value but never used                                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 478:11:   'handleStatusChange' is assigned a value but never used                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  Line 544:12:   'timelineMode' is assigned a value but never used                                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 544:26:   'setTimelineMode' is assigned a value but never used                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 550:11:   The 'setExpandedProgramsSet' function makes the dependencies of useCallback Hook (at line 1266) change on every render. Move it inside the useCallback callback. Alternatively, wrap the definition of 'setExpandedProgramsSet' in its own useCallback() Hook  react-hooks/exhaustive-deps
+  Line 595:8:    React Hook useEffect has a missing dependency: 'projectsData'. Either include it or remove the dependency array. You can also replace multiple useState variables with useReducer if 'setProgramsData' needs the current value of 'projectsData'               react-hooks/exhaustive-deps
+  Line 598:25:   'setStageFilter' is assigned a value but never used                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 599:34:   'setSelectedStageProcess' is assigned a value but never used                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 601:12:   'assigneeFilter' is assigned a value but never used                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 606:12:   'liveChargerSortType' is assigned a value but never used                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 611:12:   'newFCDate' is assigned a value but never used                                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 627:12:   'inlineEditingProject' is assigned a value but never used                                                                                                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 627:34:   'setInlineEditingProject' is assigned a value but never used                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 628:11:   'stageNames' is assigned a value but never used                                                                                                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 703:11:   'isMoveActionEnabled' is assigned a value but never used                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 704:11:   'processStatuses' is assigned a value but never used                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 727:11:   'clearAllFilters' is assigned a value but never used                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 912:8:    React Hook useEffect has missing dependencies: 'expandedPrograms.length' and 'setExpandedPrograms'. Either include them or remove the dependency array                                                                                                         react-hooks/exhaustive-deps
+  Line 915:11:   'statusOptionsByTab' is assigned a value but never used                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  Line 929:12:   'lottieData' is assigned a value but never used                                                                                                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 962:11:   'formatTooltipDate' is assigned a value but never used                                                                                                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 1154:15:  'actualBarLeft' is assigned a value but never used                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 1155:15:  'actualBarWidth' is assigned a value but never used                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 1178:11:  'getTodayPosition' is assigned a value but never used                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 1231:24:  'setCheckCount' is assigned a value but never used                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 1241:12:  'prefillProgram' is assigned a value but never used                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 1258:11:  'toggleProgramExpansion' is assigned a value but never used                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 1305:11:  'tabTimelineRange' is assigned a value but never used                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 1502:13:  'weekWidthPx' is assigned a value but never used                                                                                                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 1654:11:  'GanttTimelineDrawer' is assigned a value but never used                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 1747:19:  'barEndPercent' is assigned a value but never used                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 1918:47:  'actualBarStyle' is assigned a value but never used                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 1919:47:  'baselineBarStyle' is assigned a value but never used                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 4036:63:  'percentage' is assigned a value but never used                                                                                                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 4237:63:  'formattedDate' is assigned a value but never used                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+
+src/pages/Inventory/Inventory.tsx
+  Line 2:68:     'TreeSelect' is defined but never used                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 212:10:   'editingCharger' is assigned a value but never used                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 291:9:    The 'networkChargersData' array makes the dependencies of useMemo Hook (at line 1072) change on every render. To fix this, wrap the initialization of 'networkChargersData' in its own useMemo() Hook                                                                                                                                                                     react-hooks/exhaustive-deps
+  Line 291:9:    The 'networkChargersData' array makes the dependencies of useMemo Hook (at line 1169) change on every render. To fix this, wrap the initialization of 'networkChargersData' in its own useMemo() Hook                                                                                                                                                                     react-hooks/exhaustive-deps
+  Line 291:9:    The 'networkChargersData' array makes the dependencies of useMemo Hook (at line 1207) change on every render. To fix this, wrap the initialization of 'networkChargersData' in its own useMemo() Hook                                                                                                                                                                     react-hooks/exhaustive-deps
+  Line 291:9:    The 'networkChargersData' array makes the dependencies of useMemo Hook (at line 1257) change on every render. To fix this, wrap the initialization of 'networkChargersData' in its own useMemo() Hook                                                                                                                                                                     react-hooks/exhaustive-deps
+  Line 291:9:    The 'networkChargersData' array makes the dependencies of useMemo Hook (at line 1296) change on every render. To fix this, wrap the initialization of 'networkChargersData' in its own useMemo() Hook                                                                                                                                                                     react-hooks/exhaustive-deps
+  Line 291:9:    The 'networkChargersData' array makes the dependencies of useMemo Hook (at line 1316) change on every render. To fix this, wrap the initialization of 'networkChargersData' in its own useMemo() Hook                                                                                                                                                                     react-hooks/exhaustive-deps
+  Line 522:9:    The 'warehouseData' array makes the dependencies of useMemo Hook (at line 1169) change on every render. To fix this, wrap the initialization of 'warehouseData' in its own useMemo() Hook                                                                                                                                                                                 react-hooks/exhaustive-deps
+  Line 522:9:    The 'warehouseData' array makes the dependencies of useMemo Hook (at line 1207) change on every render. To fix this, wrap the initialization of 'warehouseData' in its own useMemo() Hook                                                                                                                                                                                 react-hooks/exhaustive-deps
+  Line 522:9:    The 'warehouseData' array makes the dependencies of useMemo Hook (at line 1257) change on every render. To fix this, wrap the initialization of 'warehouseData' in its own useMemo() Hook                                                                                                                                                                                 react-hooks/exhaustive-deps
+  Line 522:9:    The 'warehouseData' array makes the dependencies of useMemo Hook (at line 1296) change on every render. To fix this, wrap the initialization of 'warehouseData' in its own useMemo() Hook                                                                                                                                                                                 react-hooks/exhaustive-deps
+  Line 522:9:    The 'warehouseData' array makes the dependencies of useMemo Hook (at line 1316) change on every render. To fix this, wrap the initialization of 'warehouseData' in its own useMemo() Hook                                                                                                                                                                                 react-hooks/exhaustive-deps
+  Line 781:9:    The 'clientChargersData' array makes the dependencies of useMemo Hook (at line 1072) change on every render. To fix this, wrap the initialization of 'clientChargersData' in its own useMemo() Hook                                                                                                                                                                       react-hooks/exhaustive-deps
+  Line 781:9:    The 'clientChargersData' array makes the dependencies of useMemo Hook (at line 1169) change on every render. To fix this, wrap the initialization of 'clientChargersData' in its own useMemo() Hook                                                                                                                                                                       react-hooks/exhaustive-deps
+  Line 781:9:    The 'clientChargersData' array makes the dependencies of useMemo Hook (at line 1207) change on every render. To fix this, wrap the initialization of 'clientChargersData' in its own useMemo() Hook                                                                                                                                                                       react-hooks/exhaustive-deps
+  Line 781:9:    The 'clientChargersData' array makes the dependencies of useMemo Hook (at line 1257) change on every render. To fix this, wrap the initialization of 'clientChargersData' in its own useMemo() Hook                                                                                                                                                                       react-hooks/exhaustive-deps
+  Line 781:9:    The 'clientChargersData' array makes the dependencies of useMemo Hook (at line 1296) change on every render. To fix this, wrap the initialization of 'clientChargersData' in its own useMemo() Hook                                                                                                                                                                       react-hooks/exhaustive-deps
+  Line 781:9:    The 'clientChargersData' array makes the dependencies of useMemo Hook (at line 1316) change on every render. To fix this, wrap the initialization of 'clientChargersData' in its own useMemo() Hook                                                                                                                                                                       react-hooks/exhaustive-deps
+  Line 1260:9:   'ownershipTreeData' is assigned a value but never used                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 1319:9:   'clearAllFilters' is assigned a value but never used                                                                                                                                                                                                                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 1324:9:   'makeModelMapping' is assigned a value but never used                                                                                                                                                                                                                                                                                                                     @typescript-eslint/no-unused-vars
+  Line 1336:9:   'handleMakeChange' is assigned a value but never used                                                                                                                                                                                                                                                                                                                     @typescript-eslint/no-unused-vars
+  Line 1404:13:  'newCharger' is assigned a value but never used                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 1466:9:   'handleEditCharger' is assigned a value but never used                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 1735:25:  'updatedData' is assigned a value but never used                                                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 1773:11:  The href attribute is required for an anchor to be keyboard accessible. Provide a valid, navigable address as the href value. If you cannot provide an href, but still need the element to resemble a link, use a button and change it with appropriate styles. Learn more: https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/blob/HEAD/docs/rules/anchor-is-valid.md  jsx-a11y/anchor-is-valid
+  Line 1979:11:  The href attribute is required for an anchor to be keyboard accessible. Provide a valid, navigable address as the href value. If you cannot provide an href, but still need the element to resemble a link, use a button and change it with appropriate styles. Learn more: https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/blob/HEAD/docs/rules/anchor-is-valid.md  jsx-a11y/anchor-is-valid
+
+src/pages/Login/Login.tsx
+  Line 110:13:  The href attribute requires a valid value to be accessible. Provide a valid, navigable address as the href value. If you cannot provide a valid href, but still need the element to resemble a link, use a button and change it with appropriate styles. Learn more: https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/blob/HEAD/docs/rules/anchor-is-valid.md  jsx-a11y/anchor-is-valid
+
+src/pages/MasterData/EmailTemplateEditor.tsx
+  Line 4:5:   'Layout' is defined but never used                         @typescript-eslint/no-unused-vars
+  Line 55:7:  'secondaryButtonStyle' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+src/pages/MasterData/MasterDataPage.tsx
+  Line 22:3:   'Upload' is defined but never used                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 23:3:   'Divider' is defined but never used                                                                                                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 25:12:  'AntInput' is defined but never used                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  Line 27:24:  'DownOutlined' is defined but never used                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 30:53:  'faFilter' is defined but never used                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  Line 30:71:  'faCircleInfo' is defined but never used                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 516:9:  The 'emailTemplatesData' array makes the dependencies of useMemo Hook (at line 1282) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'emailTemplatesData' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+src/pages/Partners/PartnerDetailsPage.tsx
+  Line 41:11:  'PartnerContact' is defined but never used  @typescript-eslint/no-unused-vars
+
+src/pages/Partners/PartnersPage.tsx
+  Line 15:5:   'Popconfirm' is defined but never used                   @typescript-eslint/no-unused-vars
+  Line 17:5:   'Divider' is defined but never used                      @typescript-eslint/no-unused-vars
+  Line 28:5:   'faEnvelope' is defined but never used                   @typescript-eslint/no-unused-vars
+  Line 29:5:   'faPhone' is defined but never used                      @typescript-eslint/no-unused-vars
+  Line 30:5:   'faArrowUp' is defined but never used                    @typescript-eslint/no-unused-vars
+  Line 31:5:   'faArrowDown' is defined but never used                  @typescript-eslint/no-unused-vars
+  Line 85:12:  'partnerSearchValue' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+src/pages/ProjectDetail/DraftProjectDetail.tsx
+  Line 13:3:    'Menu' is defined but never used                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 18:3:    'Badge' is defined but never used                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 27:10:   'faChevronDown' is defined but never used                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 27:25:   'faGear' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 27:33:   'faCalendar' is defined but never used                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 27:45:   'faUser' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 27:53:   'faUsers' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 27:62:   'faDollarSign' is defined but never used                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 27:76:   'faChartBar' is defined but never used                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 27:88:   'faCircleCheck' is defined but never used                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 27:103:  'faClock' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 27:112:  'faCircleExclamation' is defined but never used                                                                                                                                     @typescript-eslint/no-unused-vars
+  Line 27:133:  'faCircleInfo' is defined but never used                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 27:147:  'faFileLines' is defined but never used                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 27:176:  'faBell' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 27:184:  'faPaperclip' is defined but never used                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 27:197:  'faEye' is defined but never used                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 27:204:  'faDownload' is defined but never used                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 27:216:  'faPlus' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 27:224:  'faBars' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 27:232:  'faXmark' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 27:250:  'faArrowRight' is defined but never used                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 27:264:  'faCirclePlay' is defined but never used                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 27:278:  'faCirclePause' is defined but never used                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 27:293:  'faStop' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 27:301:  'faRotateRight' is defined but never used                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 27:316:  'faHome' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 27:324:  'faInbox' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 27:342:  'faRightLeft' is defined but never used                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 27:355:  'faBolt' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 27:377:  'faImage' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 27:396:  'faFlag' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 30:18:   'spacing' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 30:27:   'typography' is defined but never used                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 46:11:   'projectId' is assigned a value but never used                                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 65:10:   'isInfoModalVisible' is assigned a value but never used                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 66:10:   'selectedFCDate' is assigned a value but never used                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 66:26:   'setSelectedFCDate' is assigned a value but never used                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 67:10:   'isTakeLiveModalVisible' is assigned a value but never used                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 67:34:   'setIsTakeLiveModalVisible' is assigned a value but never used                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 70:10:   'selectedLiveDate' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 70:28:   'setSelectedLiveDate' is assigned a value but never used                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 72:10:   'isMapModalVisible' is assigned a value but never used                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 73:10:   'isCalendarModalVisible' is assigned a value but never used                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 73:34:   'setIsCalendarModalVisible' is assigned a value but never used                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 74:10:   'isFCConfirmModalVisible' is assigned a value but never used                                                                                                                        @typescript-eslint/no-unused-vars
+  Line 74:35:   'setIsFCConfirmModalVisible' is assigned a value but never used                                                                                                                     @typescript-eslint/no-unused-vars
+  Line 82:10:   'baselineSignatureDate' is assigned a value but never used                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 82:33:   'setBaselineSignatureDate' is assigned a value but never used                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 87:10:   'isEditing' is assigned a value but never used                                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 122:10:  'editableData' is assigned a value but never used                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 141:9:   The 'stageOrder' array makes the dependencies of useMemo Hook (at line 581) change on every render. To fix this, wrap the initialization of 'stageOrder' in its own useMemo() Hook  react-hooks/exhaustive-deps
+  Line 141:9:   The 'stageOrder' array makes the dependencies of useMemo Hook (at line 594) change on every render. To fix this, wrap the initialization of 'stageOrder' in its own useMemo() Hook  react-hooks/exhaustive-deps
+  Line 550:9:   'handleEditDetails' is assigned a value but never used                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 554:9:   'handleSaveDetails' is assigned a value but never used                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 559:9:   'handleCancelEdit' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 564:9:   'handleFieldChange' is assigned a value but never used                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 571:9:   'projectProgress' is assigned a value but never used                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 576:9:   'tasksByStage' is assigned a value but never used                                                                                                                                   @typescript-eslint/no-unused-vars
+
+src/pages/ProjectDetail/ProjectDetail.tsx
+  Line 32:10:    'faArrowLeft' is defined but never used                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 32:23:    'faGear' is defined but never used                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 32:31:    'faUser' is defined but never used                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 32:66:    'faClock' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 32:75:    'faCircleExclamation' is defined but never used                                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 32:134:   'faCirclePlay' is defined but never used                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 32:220:   'faEye' is defined but never used                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 32:238:   'faFlag' is defined but never used                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 32:246:   'faBars' is defined but never used                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 33:57:    'MenuOutlined' is defined but never used                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 34:10:    'DndContext' is defined but never used                                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 34:22:    'closestCenter' is defined but never used                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 35:21:    'SortableContext' is defined but never used                                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 35:67:    'verticalListSortingStrategy' is defined but never used                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 37:18:    'spacing' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 37:27:    'typography' is defined but never used                                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 39:8:     'ListView' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 41:8:     'CalendarView' is defined but never used                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 60:10:    'formatDateDisplay' is defined but never used                                                                                                                                        @typescript-eslint/no-unused-vars
+  Line 116:7:    'SortableRow' is assigned a value but never used                                                                                                                                     @typescript-eslint/no-unused-vars
+  Line 331:10:   'isMilestoneCalendarModalVisible' is assigned a value but never used                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 336:10:   'selectedMilestoneDate' is assigned a value but never used                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 337:10:   'tempSelectedMilestoneDate' is assigned a value but never used                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 337:37:   'setTempSelectedMilestoneDate' is assigned a value but never used                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 341:9:    'milestoneModalRef' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 358:10:   'newMilestoneRules' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 430:9:    'handleMilestoneFieldChange' is assigned a value but never used                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 521:13:   'updatedHistory' is assigned a value but never used                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 570:9:    'sensors' is assigned a value but never used                                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 578:9:    'handleMilestoneDragEnd' is assigned a value but never used                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 842:10:   'dsoValidationErrors' is assigned a value but never used                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 1019:9:   The 'stageOrder' array makes the dependencies of useMemo Hook (at line 1793) change on every render. To fix this, wrap the initialization of 'stageOrder' in its own useMemo() Hook  react-hooks/exhaustive-deps
+  Line 1019:9:   The 'stageOrder' array makes the dependencies of useMemo Hook (at line 1836) change on every render. To fix this, wrap the initialization of 'stageOrder' in its own useMemo() Hook  react-hooks/exhaustive-deps
+  Line 1046:9:   'getStatusColor' is assigned a value but never used                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 1086:9:   'handleMilestoneClick' is assigned a value but never used                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 1545:9:   'handleFCChange' is assigned a value but never used                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 1552:9:   'handleFCSave' is assigned a value but never used                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 1671:9:   'handleLiveDateChange' is assigned a value but never used                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 1783:9:   'projectProgress' is assigned a value but never used                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 2113:23:  'hasUnassignedCpid' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 2388:23:  'isPoggioRusco' is assigned a value but never used                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 2640:23:  'targetDate' is assigned a value but never used                                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 6952:19:  'progress' is assigned a value but never used                                                                                                                                        @typescript-eslint/no-unused-vars
+
+src/pages/ProjectDetail/views/BlankFinanceView.tsx
+  Line 2:16:    'Typography' is defined but never used                                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 174:11:  The 'budgetData' object makes the dependencies of useMemo Hook (at line 338) change on every render. To fix this, wrap the initialization of 'budgetData' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+src/pages/ProjectDetail/views/DraftListView.tsx
+  Line 14:3:     'Divider' is defined but never used                                                                                    @typescript-eslint/no-unused-vars
+  Line 17:3:     'Dropdown' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
+  Line 32:3:     'calculateStageDates' is defined but never used                                                                        @typescript-eslint/no-unused-vars
+  Line 38:85:    'faInbox' is defined but never used                                                                                    @typescript-eslint/no-unused-vars
+  Line 39:10:    'CalendarOutlined' is defined but never used                                                                           @typescript-eslint/no-unused-vars
+  Line 41:10:    'mockChecklists' is defined but never used                                                                             @typescript-eslint/no-unused-vars
+  Line 64:10:    'colors' is defined but never used                                                                                     @typescript-eslint/no-unused-vars
+  Line 68:9:     'TextArea' is assigned a value but never used                                                                          @typescript-eslint/no-unused-vars
+  Line 121:10:   'isWorklistModalVisible' is assigned a value but never used                                                            @typescript-eslint/no-unused-vars
+  Line 121:34:   'setIsWorklistModalVisible' is assigned a value but never used                                                         @typescript-eslint/no-unused-vars
+  Line 122:10:   'selectedTask' is assigned a value but never used                                                                      @typescript-eslint/no-unused-vars
+  Line 122:24:   'setSelectedTask' is assigned a value but never used                                                                   @typescript-eslint/no-unused-vars
+  Line 123:10:   'selectedChecklist' is assigned a value but never used                                                                 @typescript-eslint/no-unused-vars
+  Line 123:29:   'setSelectedChecklist' is assigned a value but never used                                                              @typescript-eslint/no-unused-vars
+  Line 124:10:   'showAddChecklist' is assigned a value but never used                                                                  @typescript-eslint/no-unused-vars
+  Line 124:28:   'setShowAddChecklist' is assigned a value but never used                                                               @typescript-eslint/no-unused-vars
+  Line 125:10:   'checklistItems' is assigned a value but never used                                                                    @typescript-eslint/no-unused-vars
+  Line 125:26:   'setChecklistItems' is assigned a value but never used                                                                 @typescript-eslint/no-unused-vars
+  Line 131:10:   'newChecklistItem' is assigned a value but never used                                                                  @typescript-eslint/no-unused-vars
+  Line 131:28:   'setNewChecklistItem' is assigned a value but never used                                                               @typescript-eslint/no-unused-vars
+  Line 138:10:   'newChecklistItemForm' is assigned a value but never used                                                              @typescript-eslint/no-unused-vars
+  Line 138:32:   'setNewChecklistItemForm' is assigned a value but never used                                                           @typescript-eslint/no-unused-vars
+  Line 146:10:   'showAddTaskForm' is assigned a value but never used                                                                   @typescript-eslint/no-unused-vars
+  Line 212:10:   'milestones' is assigned a value but never used                                                                        @typescript-eslint/no-unused-vars
+  Line 212:22:   'setMilestones' is assigned a value but never used                                                                     @typescript-eslint/no-unused-vars
+  Line 223:9:    'handleTaskToggle' is assigned a value but never used                                                                  @typescript-eslint/no-unused-vars
+  Line 227:9:    'handleAddNewChecklistItem' is assigned a value but never used                                                         @typescript-eslint/no-unused-vars
+  Line 235:13:   'newItem' is assigned a value but never used                                                                           @typescript-eslint/no-unused-vars
+  Line 258:9:    'handleAddTask' is assigned a value but never used                                                                     @typescript-eslint/no-unused-vars
+  Line 294:9:    'handleSaveNewTask' is assigned a value but never used                                                                 @typescript-eslint/no-unused-vars
+  Line 300:11:   'newTaskItem' is assigned a value but never used                                                                       @typescript-eslint/no-unused-vars
+  Line 322:9:    'handleCancelAddTask' is assigned a value but never used                                                               @typescript-eslint/no-unused-vars
+  Line 332:9:    'formatDate' is assigned a value but never used                                                                        @typescript-eslint/no-unused-vars
+  Line 396:6:    React Hook useEffect has a missing dependency: 'tasksByStage'. Either include it or remove the dependency array        react-hooks/exhaustive-deps
+  Line 519:6:    React Hook useCallback has a missing dependency: 'applyDateChanges'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 1948:29:  'selectedChecklist' is assigned a value but never used                                                                 @typescript-eslint/no-unused-vars
+  Line 2038:21:  'progress' is assigned a value but never used                                                                          @typescript-eslint/no-unused-vars
+
+src/pages/ProjectDetail/views/FinanceView.tsx
+  Line 9:5:     'Card' is defined but never used                    @typescript-eslint/no-unused-vars
+  Line 10:5:    'Row' is defined but never used                     @typescript-eslint/no-unused-vars
+  Line 11:5:    'Col' is defined but never used                     @typescript-eslint/no-unused-vars
+  Line 12:5:    'Statistic' is defined but never used               @typescript-eslint/no-unused-vars
+  Line 19:33:   'TableProps' is defined but never used              @typescript-eslint/no-unused-vars
+  Line 20:15:   'InputNumberProps' is defined but never used        @typescript-eslint/no-unused-vars
+  Line 22:18:   'faEdit' is defined but never used                  @typescript-eslint/no-unused-vars
+  Line 22:35:   'faDollarSign' is defined but never used            @typescript-eslint/no-unused-vars
+  Line 22:49:   'faCalculator' is defined but never used            @typescript-eslint/no-unused-vars
+  Line 25:9:    'Title' is assigned a value but never used          @typescript-eslint/no-unused-vars
+  Line 259:11:  'openEditModal' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+src/pages/ProjectDetail/views/GanttView.tsx
+  Line 2:22:  'Select' is defined but never used         @typescript-eslint/no-unused-vars
+  Line 2:37:  'Space' is defined but never used          @typescript-eslint/no-unused-vars
+  Line 17:9:  'Text' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+src/pages/ProjectDetail/views/KanbanView.tsx
+  Line 1:27:     'useMemo' is defined but never used                              @typescript-eslint/no-unused-vars
+  Line 12:3:     'Popconfirm' is defined but never used                           @typescript-eslint/no-unused-vars
+  Line 14:3:     'Avatar' is defined but never used                               @typescript-eslint/no-unused-vars
+  Line 15:3:     'List' is defined but never used                                 @typescript-eslint/no-unused-vars
+  Line 16:3:     'Divider' is defined but never used                              @typescript-eslint/no-unused-vars
+  Line 17:3:     'Card' is defined but never used                                 @typescript-eslint/no-unused-vars
+  Line 691:9:    'getStatusColor' is assigned a value but never used              @typescript-eslint/no-unused-vars
+  Line 702:9:    'getStatusTextColor' is assigned a value but never used          @typescript-eslint/no-unused-vars
+  Line 713:9:    'isCompleted' is assigned a value but never used                 @typescript-eslint/no-unused-vars
+  Line 1102:10:  'isAddChecklistModalVisible' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  Line 1103:10:  'checklistTitle' is assigned a value but never used              @typescript-eslint/no-unused-vars
+  Line 1104:10:  'selectedStageForChecklist' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  Line 1110:10:  'selectedWorklist' is assigned a value but never used            @typescript-eslint/no-unused-vars
+  Line 1110:28:  'setSelectedWorklist' is assigned a value but never used         @typescript-eslint/no-unused-vars
+  Line 1170:9:   'getStatusColor' is assigned a value but never used              @typescript-eslint/no-unused-vars
+  Line 1250:9:   'handleAddChecklistClick' is assigned a value but never used     @typescript-eslint/no-unused-vars
+  Line 1432:9:   'handleApproval' is assigned a value but never used              @typescript-eslint/no-unused-vars
+  Line 1491:9:   'assignees' is assigned a value but never used                   @typescript-eslint/no-unused-vars
+  Line 1777:29:  'stageStatus' is assigned a value but never used                 @typescript-eslint/no-unused-vars
+
+src/pages/RoleManagement/RoleDetail.tsx
+  Line 4:3:    'Card' is defined but never used                                                                              @typescript-eslint/no-unused-vars
+  Line 9:3:    'Select' is defined but never used                                                                            @typescript-eslint/no-unused-vars
+  Line 10:3:   'Divider' is defined but never used                                                                           @typescript-eslint/no-unused-vars
+  Line 16:3:   'Space' is defined but never used                                                                             @typescript-eslint/no-unused-vars
+  Line 20:10:  'faArrowLeft' is defined but never used                                                                       @typescript-eslint/no-unused-vars
+  Line 20:23:  'faSearch' is defined but never used                                                                          @typescript-eslint/no-unused-vars
+  Line 20:33:  'faUsers' is defined but never used                                                                           @typescript-eslint/no-unused-vars
+  Line 20:42:  'faEdit' is defined but never used                                                                            @typescript-eslint/no-unused-vars
+  Line 20:50:  'faUser' is defined but never used                                                                            @typescript-eslint/no-unused-vars
+  Line 22:10:  'primaryButtonStyle' is defined but never used                                                                @typescript-eslint/no-unused-vars
+  Line 26:16:  'Text' is assigned a value but never used                                                                     @typescript-eslint/no-unused-vars
+  Line 530:6:  React Hook useEffect has a missing dependency: 'mockRoles'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+src/pages/RoleManagement/RoleManagement.tsx
+  Line 4:3:     'Card' is defined but never used                                                                        @typescript-eslint/no-unused-vars
+  Line 5:3:     'Row' is defined but never used                                                                         @typescript-eslint/no-unused-vars
+  Line 6:3:     'Col' is defined but never used                                                                         @typescript-eslint/no-unused-vars
+  Line 23:3:    'Dropdown' is defined but never used                                                                    @typescript-eslint/no-unused-vars
+  Line 24:3:    'MenuProps' is defined but never used                                                                   @typescript-eslint/no-unused-vars
+  Line 26:3:    'Collapse' is defined but never used                                                                    @typescript-eslint/no-unused-vars
+  Line 27:3:    'Divider' is defined but never used                                                                     @typescript-eslint/no-unused-vars
+  Line 28:3:    'InputNumber' is defined but never used                                                                 @typescript-eslint/no-unused-vars
+  Line 31:26:   'faSearch' is defined but never used                                                                    @typescript-eslint/no-unused-vars
+  Line 31:53:   'faUser' is defined but never used                                                                      @typescript-eslint/no-unused-vars
+  Line 31:61:   'faGear' is defined but never used                                                                      @typescript-eslint/no-unused-vars
+  Line 31:69:   'faEllipsisVertical' is defined but never used                                                          @typescript-eslint/no-unused-vars
+  Line 31:89:   'faUsers' is defined but never used                                                                     @typescript-eslint/no-unused-vars
+  Line 31:98:   'faLock' is defined but never used                                                                      @typescript-eslint/no-unused-vars
+  Line 31:106:  'faUnlock' is defined but never used                                                                    @typescript-eslint/no-unused-vars
+  Line 31:123:  'faCopy' is defined but never used                                                                      @typescript-eslint/no-unused-vars
+  Line 35:9:    'Title' is assigned a value but never used                                                              @typescript-eslint/no-unused-vars
+  Line 35:16:   'Text' is assigned a value but never used                                                               @typescript-eslint/no-unused-vars
+  Line 82:23:   'setEditingRole' is assigned a value but never used                                                     @typescript-eslint/no-unused-vars
+  Line 85:10:   'selectedRole' is assigned a value but never used                                                       @typescript-eslint/no-unused-vars
+  Line 86:10:   'hierarchySearch' is assigned a value but never used                                                    @typescript-eslint/no-unused-vars
+  Line 86:27:   'setHierarchySearch' is assigned a value but never used                                                 @typescript-eslint/no-unused-vars
+  Line 104:9:   'hierarchyData' is assigned a value but never used                                                      @typescript-eslint/no-unused-vars
+  Line 122:9:   'accessControlData' is assigned a value but never used                                                  @typescript-eslint/no-unused-vars
+  Line 409:6:   React Hook useMemo has a missing dependency: 'roles'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 417:6:   React Hook useMemo has a missing dependency: 'users'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 427:9:   'handleSelectRole' is assigned a value but never used                                                   @typescript-eslint/no-unused-vars
+
+src/pages/Settings/SettingsPage.tsx
+  Line 68:9:  'currencyOptions' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  Line 72:9:  'countryCodeMap' is assigned a value but never used   @typescript-eslint/no-unused-vars
+
+src/pages/SpareManagement/SpareManagementPage.tsx
+  Line 22:3:    'Popover' is defined but never used                                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 26:10:   'faHome' is defined but never used                                                                                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 26:49:   'faEye' is defined but never used                                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 26:56:   'faCircleInfo' is defined but never used                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 26:70:   'faCircleCheck' is defined but never used                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 26:110:  'faEllipsisVertical' is defined but never used                                                                                                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 26:138:  'faTrash' is defined but never used                                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 26:157:  'faFile' is defined but never used                                                                                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 26:165:  'faImage' is defined but never used                                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 26:174:  'faVideo' is defined but never used                                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 26:183:  'faFileExport' is defined but never used                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 26:224:  'faChevronRight' is defined but never used                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 27:102:  'PictureOutlined' is defined but never used                                                                                                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 34:9:    'Title' is assigned a value but never used                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 91:10:   'tableFilters' is assigned a value but never used                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 91:24:   'setTableFilters' is assigned a value but never used                                                                                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 112:10:  'selectedCategory' is assigned a value but never used                                                                                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 115:10:  'selectedPartNumbers' is assigned a value but never used                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 134:10:  'isAddingNewPart' is assigned a value but never used                                                                                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 192:9:   'moveReason' is assigned a value but never used                                                                                                                                                                                                     @typescript-eslint/no-unused-vars
+  Line 198:9:   'generatePartNumber' is assigned a value but never used                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 426:9:   'partnerOptions' is assigned a value but never used                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 570:9:   'openReplaceModal' is assigned a value but never used                                                                                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 651:9:   'openUnassignModal' is assigned a value but never used                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 701:9:   The 'sparePartsData' array makes the dependencies of useMemo Hook (at line 1210) change on every render. To fix this, wrap the initialization of 'sparePartsData' in its own useMemo() Hook                                                         react-hooks/exhaustive-deps
+  Line 701:9:   The 'sparePartsData' array makes the dependencies of useMemo Hook (at line 1216) change on every render. To fix this, wrap the initialization of 'sparePartsData' in its own useMemo() Hook                                                         react-hooks/exhaustive-deps
+  Line 701:9:   The 'sparePartsData' array makes the dependencies of useMemo Hook (at line 1221) change on every render. To fix this, wrap the initialization of 'sparePartsData' in its own useMemo() Hook                                                         react-hooks/exhaustive-deps
+  Line 701:9:   The 'sparePartsData' array makes the dependencies of useMemo Hook (at line 1226) change on every render. To fix this, wrap the initialization of 'sparePartsData' in its own useMemo() Hook                                                         react-hooks/exhaustive-deps
+  Line 1029:9:  The 'archivedSpareItemsData' array makes the dependencies of useMemo Hook (at line 1210) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'archivedSpareItemsData' in its own useMemo() Hook  react-hooks/exhaustive-deps
+  Line 1213:9:  'partNumberOptions' is assigned a value but never used                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 1223:9:  'batchOptions' is assigned a value but never used                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 1259:9:  'getCriticalityTag' is assigned a value but never used                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 1275:9:  'columns' is assigned a value but never used                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+
+src/pages/WorkDetail/WorkDetail.tsx
+  Line 76:9:  'navigate' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+src/pages/WorkDetails/WorkDetailsPage.tsx
+  Line 4:3:     'Card' is defined but never used                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 11:3:    'Divider' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 19:3:    'DatePicker' is defined but never used                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 24:3:    'Drawer' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 25:3:    'Calendar' is defined but never used                                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 26:3:    'Collapse' is defined but never used                                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 28:3:    'Radio' is defined but never used                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 29:3:    'List' is defined but never used                                                                                                                                                    @typescript-eslint/no-unused-vars
+  Line 34:10:   'faArrowLeft' is defined but never used                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 34:23:   'faGear' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 34:31:   'faUser' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 34:39:   'faCalendar' is defined but never used                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 34:51:   'faCircleCheck' is defined but never used                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 34:66:   'faClock' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 34:75:   'faCircleExclamation' is defined but never used                                                                                                                                     @typescript-eslint/no-unused-vars
+  Line 34:96:   'faCircleInfo' is defined but never used                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 34:134:  'faCirclePlay' is defined but never used                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 34:148:  'faRotateRight' is defined but never used                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 34:163:  'faInbox' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 34:172:  'faChevronDown' is defined but never used                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 34:187:  'faEdit' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 34:195:  'faHome' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 34:213:  'faPlus' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 34:221:  'faTrash' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 34:230:  'faEye' is defined but never used                                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 34:237:  'faArrowUp' is defined but never used                                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 34:248:  'faRightLeft' is defined but never used                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 34:261:  'faShare' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 34:270:  'faEllipsisVertical' is defined but never used                                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 34:290:  'faDownload' is defined but never used                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 34:302:  'faPaperclip' is defined but never used                                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 34:315:  'faPaperPlane' is defined but never used                                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 34:329:  'faUpload' is defined but never used                                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 34:339:  'faBolt' is defined but never used                                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 36:18:   'spacing' is defined but never used                                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 36:27:   'typography' is defined but never used                                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 38:8:    'ActivityModal' is defined but never used                                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 40:8:    'AttachmentModal' is defined but never used                                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 46:9:    'Option' is assigned a value but never used                                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 47:9:    'Dragger' is assigned a value but never used                                                                                                                                        @typescript-eslint/no-unused-vars
+  Line 133:9:   'calendarModalRef' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 137:9:   'expandAll' is assigned a value but never used                                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 228:10:  'isSwapTemplateModalOpen' is assigned a value but never used                                                                                                                        @typescript-eslint/no-unused-vars
+  Line 229:10:  'isAttachmentModalOpen' is assigned a value but never used                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 229:33:  'setIsAttachmentModalOpen' is assigned a value but never used                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 230:10:  'isActivityModalOpen' is assigned a value but never used                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 230:31:  'setIsActivityModalOpen' is assigned a value but never used                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 233:10:  'isEditingOwner' is assigned a value but never used                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 234:10:  'isEditingMembers' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 235:10:  'isEditingScheduledDate' is assigned a value but never used                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 236:21:  'setTempOwner' is assigned a value but never used                                                                                                                                   @typescript-eslint/no-unused-vars
+  Line 237:23:  'setTempMembers' is assigned a value but never used                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 238:29:  'setTempScheduledDate' is assigned a value but never used                                                                                                                           @typescript-eslint/no-unused-vars
+  Line 248:10:  'isFCModalVisible' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 249:10:  'isArchiveModalVisible' is assigned a value but never used                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 250:10:  'selectedFCDate' is assigned a value but never used                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 250:26:  'setSelectedFCDate' is assigned a value but never used                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 251:10:  'archiveStatus' is assigned a value but never used                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 251:25:  'setArchiveStatus' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 252:10:  'archiveReason' is assigned a value but never used                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 252:25:  'setArchiveReason' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 253:10:  'isTakeLiveModalVisible' is assigned a value but never used                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 254:10:  'isLiveEditModalVisible' is assigned a value but never used                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 255:10:  'isRebaselineModalVisible' is assigned a value but never used                                                                                                                       @typescript-eslint/no-unused-vars
+  Line 256:10:  'isAddChecklistModalVisible' is assigned a value but never used                                                                                                                     @typescript-eslint/no-unused-vars
+  Line 256:38:  'setIsAddChecklistModalVisible' is assigned a value but never used                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 257:10:  'isCompleteProjectModalVisible' is assigned a value but never used                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 258:10:  'selectedLiveDate' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 258:28:  'setSelectedLiveDate' is assigned a value but never used                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 259:10:  'selectedRowKeys' is assigned a value but never used                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 259:27:  'setSelectedRowKeys' is assigned a value but never used                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 260:10:  'bulkTakeLiveDate' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 260:28:  'setBulkTakeLiveDate' is assigned a value but never used                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 269:10:  'expandedPrograms' is assigned a value but never used                                                                                                                               @typescript-eslint/no-unused-vars
+  Line 269:28:  'setExpandedPrograms' is assigned a value but never used                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 270:10:  'groupByProgram' is assigned a value but never used                                                                                                                                 @typescript-eslint/no-unused-vars
+  Line 270:26:  'setGroupByProgram' is assigned a value but never used                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 273:9:   The 'stageOrder' array makes the dependencies of useMemo Hook (at line 431) change on every render. To fix this, wrap the initialization of 'stageOrder' in its own useMemo() Hook  react-hooks/exhaustive-deps
+  Line 357:6:   React Hook useEffect has a missing dependency: 'mockTasksData'. Either include it or remove the dependency array                                                                    react-hooks/exhaustive-deps
+  Line 466:9:   'handleLiveChipClick' is assigned a value but never used                                                                                                                            @typescript-eslint/no-unused-vars
+  Line 471:9:   'handleFCClick' is assigned a value but never used                                                                                                                                  @typescript-eslint/no-unused-vars
+  Line 496:9:   'handleOwnerSave' is assigned a value but never used                                                                                                                                @typescript-eslint/no-unused-vars
+  Line 516:9:   'handleMembersSave' is assigned a value but never used                                                                                                                              @typescript-eslint/no-unused-vars
+  Line 536:9:   'handleScheduledDateSave' is assigned a value but never used                                                                                                                        @typescript-eslint/no-unused-vars
+  Line 556:9:   'handleChecklistUpdate' is assigned a value but never used                                                                                                                          @typescript-eslint/no-unused-vars
+  Line 576:9:   'handleAddChecklistItem' is assigned a value but never used                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 591:9:   'handleDeleteChecklistItem' is assigned a value but never used                                                                                                                      @typescript-eslint/no-unused-vars
+  Line 621:9:   'handleAttachmentUpload' is assigned a value but never used                                                                                                                         @typescript-eslint/no-unused-vars
+  Line 660:9:   'handleSwapTemplate' is assigned a value but never used                                                                                                                             @typescript-eslint/no-unused-vars
+  Line 702:9:   'getWorkflowActions' is assigned a value but never used                                                                                                                             @typescript-eslint/no-unused-vars
+
+Search for the keywords to learn more about each warning.
+To ignore, add // eslint-disable-next-line to the line before.
+
+File sizes after gzip:
+
+  1.53 MB (+350 B)  build/static/js/main.ebee776d.js
+  463.58 kB         build/static/css/main.4e87508f.css
+  43.06 kB          build/static/js/790.6a2a3fc5.chunk.js
+  8.67 kB           build/static/js/82.7479fae3.chunk.js
+  2.62 kB           build/static/js/685.837ba180.chunk.js
+
+The bundle size is significantly larger than recommended.
+Consider reducing it with code splitting: https://goo.gl/9VhYWB
+You can also analyze the project dependencies: https://goo.gl/LeUzfb
+
+The project was built assuming it is hosted at /.
+You can control this with the homepage field in your package.json.
+
+The build folder is ready to be deployed.
+You may serve it with a static server:
+
+  npm install -g serve
+  serve -s build
+
+Find out more about deployment here:
+
+  https://cra.link/deployment
+

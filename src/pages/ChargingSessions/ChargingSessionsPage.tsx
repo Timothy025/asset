@@ -782,7 +782,7 @@ function ChargingSessionsPage() {
             dataIndex: 'date',
             key: 'date',
             sorter: (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-            render: (text) => dayjs(text).format('DD MMM YYYY'),
+            render: (text) => dayjs(text).format('D MMM YYYY'),
             filters: [
                 { text: 'Today', value: 'today' },
                 { text: 'Yesterday', value: 'yesterday' },

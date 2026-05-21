@@ -59,6 +59,15 @@
   flex-shrink: 0;
 }
 
+/* Center Content */
+.page-header-center-content {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 16px;
+}
+
 /* Button Styles in Header */
 .page-header .ant-btn {
   height: 40px;

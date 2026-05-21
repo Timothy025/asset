@@ -89,11 +89,11 @@ const ClientOperatedSerial: React.FC = () => {
 
   // Available spares for assignment with rich details
   const availableSpares = [
-    { partNumber: 'SP001-01', partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 15, location: 'A-12-3', batch: 'B-2024-01' },
-    { partNumber: 'SP002-01', partName: 'AC Wallbox Controller', category: 'Controllers', supplier: 'Siemens', currentStock: 8, location: 'B-03-7', batch: 'B-2024-02' },
-    { partNumber: 'SP003-01', partName: 'Power Module 50kW', category: 'Power Modules', supplier: 'Delta', currentStock: 4, location: 'C-09-2', batch: 'B-2024-03' },
-    { partNumber: 'SP004-01', partName: 'Communication Board', category: 'Communication', supplier: 'Phoenix Contact', currentStock: 6, location: 'D-05-1', batch: 'B-2024-04' },
-    { partNumber: 'SP005-01', partName: 'Display Screen 7"', category: 'Display Components', supplier: 'TechCorp', currentStock: 9, location: 'E-08-4', batch: 'B-2024-05' }
+    { partNumber: 'SP001-01', partName: 'DC Connector Type 2', category: 'Connectors', partner: 'ABB Ltd', currentStock: 15, location: 'A-12-3', batch: 'B-2024-01' },
+    { partNumber: 'SP002-01', partName: 'AC Wallbox Controller', category: 'Controllers', partner: 'Siemens', currentStock: 8, location: 'B-03-7', batch: 'B-2024-02' },
+    { partNumber: 'SP003-01', partName: 'Power Module 50kW', category: 'Power Modules', partner: 'Delta', currentStock: 4, location: 'C-09-2', batch: 'B-2024-03' },
+    { partNumber: 'SP004-01', partName: 'Communication Board', category: 'Communication', partner: 'Phoenix Contact', currentStock: 6, location: 'D-05-1', batch: 'B-2024-04' },
+    { partNumber: 'SP005-01', partName: 'Display Screen 7"', category: 'Display Components', partner: 'TechCorp', currentStock: 9, location: 'E-08-4', batch: 'B-2024-05' }
   ];
 
   const handleAssignSpare = () => {
@@ -133,7 +133,7 @@ const ClientOperatedSerial: React.FC = () => {
   const chartData = useMemo(() => {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const currentYear = new Date().getFullYear();
-    
+
     return months.map((month, index) => ({
       month,
       uptime: Math.floor(Math.random() * 20) + 80, // 80-100% uptime
@@ -145,11 +145,11 @@ const ClientOperatedSerial: React.FC = () => {
 
   const filteredChartData = useMemo(() => {
     if (!chartDateRange) return chartData;
-    
+
     return chartData.filter(item => {
       const itemDate = dayjs(`${item.year}-${chartData.indexOf(item) + 1}-01`);
-      return itemDate.isAfter(chartDateRange[0].startOf('month')) && 
-             itemDate.isBefore(chartDateRange[1].endOf('month'));
+      return itemDate.isAfter(chartDateRange[0].startOf('month')) &&
+        itemDate.isBefore(chartDateRange[1].endOf('month'));
     });
   }, [chartData, chartDateRange]);
 
@@ -166,7 +166,7 @@ const ClientOperatedSerial: React.FC = () => {
         if (!lifecycleRange) return true;
         const d = dayjs(e.timestamp);
         return (!lifecycleRange[0] || d.isAfter(lifecycleRange[0].startOf('day') as any)) &&
-               (!lifecycleRange[1] || d.isBefore(lifecycleRange[1].endOf('day') as any));
+          (!lifecycleRange[1] || d.isBefore(lifecycleRange[1].endOf('day') as any));
       })
       .sort((a, b) => dayjs(b.timestamp).valueOf() - dayjs(a.timestamp).valueOf());
   }, [lifecycleEvents, lifecycleRange, lifecycleType]);
@@ -190,9 +190,9 @@ const ClientOperatedSerial: React.FC = () => {
       {/* Date Picker and Chart Section */}
       <Card title="Performance Analytics" size="small" style={{ marginBottom: 16 }}>
         <div style={{ marginBottom: 16 }}>
-          <DatePicker.RangePicker 
-            value={chartDateRange as any} 
-            onChange={(dates) => setChartDateRange(dates as any)} 
+          <DatePicker.RangePicker
+            value={chartDateRange as any}
+            onChange={(dates) => setChartDateRange(dates as any)}
             allowEmpty={[true, true]}
             placeholder={['Start Date', 'End Date']}
             style={{ width: 300 }}
@@ -205,23 +205,23 @@ const ClientOperatedSerial: React.FC = () => {
             margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
           >
             <CartesianGrid strokeDasharray="3 3" />
-            <XAxis 
-              type="number" 
+            <XAxis
+              type="number"
               domain={[0, 100]}
               tickFormatter={(value) => `${value}%`}
             />
-            <YAxis 
-              type="category" 
-              dataKey="month" 
+            <YAxis
+              type="category"
+              dataKey="month"
               width={60}
             />
-            <Tooltip 
+            <Tooltip
               formatter={(value: number) => [`${value}%`, 'Uptime']}
               labelFormatter={(label) => `Month: ${label}`}
             />
-            <Bar 
-              dataKey="uptime" 
-              fill="#1890ff" 
+            <Bar
+              dataKey="uptime"
+              fill="#1890ff"
               radius={[0, 4, 4, 0]}
             />
           </BarChart>
@@ -232,7 +232,7 @@ const ClientOperatedSerial: React.FC = () => {
         <Descriptions column={2} size="small" labelStyle={{ fontSize: 12 }} contentStyle={{ fontSize: 12 }}>
           <Descriptions.Item label="Client Name">{clientName}</Descriptions.Item>
           <Descriptions.Item label="Operated By">{operatedBy}</Descriptions.Item>
-          <Descriptions.Item label="AMC Date">{dayjs(amcDate).format('DD MMM YYYY')}</Descriptions.Item>
+          <Descriptions.Item label="AMC Date">{dayjs(amcDate).format('D MMM YYYY')}</Descriptions.Item>
           <Descriptions.Item label="Charger Condition">{chargerCondition}</Descriptions.Item>
           <Descriptions.Item label="Sold By">{soldBy}</Descriptions.Item>
           <Descriptions.Item label="Voltage Rating">500V DC</Descriptions.Item>
@@ -244,7 +244,8 @@ const ClientOperatedSerial: React.FC = () => {
       <Card title="Work and Services" size="small" style={{ marginBottom: 16 }}>
         <Table
           columns={[
-            { title: 'Serial Number', key: 'serialNumber', width: 160,
+            {
+              title: 'Serial Number', key: 'serialNumber', width: 160,
               render: () => (
                 <Typography.Link
                   href={`/client-operated/${serialNumber}`}
@@ -254,19 +255,25 @@ const ClientOperatedSerial: React.FC = () => {
                 </Typography.Link>
               )
             },
-            { title: 'Work Order ID', dataIndex: 'workOrderId', key: 'workOrderId', width: 140,
-              render: (text: string) => <span style={{ fontWeight: 500, color: '#E23151' }}>{text}</span> },
-            { title: 'Type', dataIndex: 'type', key: 'type', width: 120,
-              filters: [ { text: 'Maintenance', value: 'Maintenance' }, { text: 'Preventive', value: 'Preventive' }, { text: 'Replacement', value: 'Replacement' } ],
+            {
+              title: 'Work Order ID', dataIndex: 'workOrderId', key: 'workOrderId', width: 140,
+              render: (text: string) => <span style={{ fontWeight: 500, color: '#E23151' }}>{text}</span>
+            },
+            {
+              title: 'Type', dataIndex: 'type', key: 'type', width: 120,
+              filters: [{ text: 'Maintenance', value: 'Maintenance' }, { text: 'Preventive', value: 'Preventive' }, { text: 'Replacement', value: 'Replacement' }],
               onFilter: (v: any, r: WorkOrder) => r.type === v,
-              render: (t: WorkOrder['type']) => <Tag color={t === 'Maintenance' ? 'blue' : t === 'Preventive' ? 'purple' : 'orange'}>{t}</Tag> },
-            { title: 'Date', dataIndex: 'date', key: 'date', width: 120, render: (d: string) => dayjs(d).format('DD MMM YYYY') },
+              render: (t: WorkOrder['type']) => <Tag color={t === 'Maintenance' ? 'blue' : t === 'Preventive' ? 'purple' : 'orange'}>{t}</Tag>
+            },
+            { title: 'Date', dataIndex: 'date', key: 'date', width: 120, render: (d: string) => dayjs(d).format('D MMM YYYY') },
             { title: 'Technician', dataIndex: 'technician', key: 'technician', width: 150 },
             { title: 'Description', dataIndex: 'description', key: 'description', ellipsis: true },
-            { title: 'Status', dataIndex: 'status', key: 'status', width: 120,
-              filters: [ { text: 'Completed', value: 'Completed' }, { text: 'In Progress', value: 'In Progress' }, { text: 'Scheduled', value: 'Scheduled' }, { text: 'Cancelled', value: 'Cancelled' } ],
+            {
+              title: 'Status', dataIndex: 'status', key: 'status', width: 120,
+              filters: [{ text: 'Completed', value: 'Completed' }, { text: 'In Progress', value: 'In Progress' }, { text: 'Scheduled', value: 'Scheduled' }, { text: 'Cancelled', value: 'Cancelled' }],
               onFilter: (v: any, r: WorkOrder) => r.status === v,
-              render: (s: WorkOrder['status']) => <Tag color={s === 'Completed' ? 'green' : s === 'In Progress' ? 'blue' : s === 'Scheduled' ? 'orange' : 'red'}>{s}</Tag> }
+              render: (s: WorkOrder['status']) => <Tag color={s === 'Completed' ? 'green' : s === 'In Progress' ? 'blue' : s === 'Scheduled' ? 'orange' : 'red'}>{s}</Tag>
+            }
           ]}
           dataSource={workOrders}
           rowKey="id"
@@ -277,8 +284,8 @@ const ClientOperatedSerial: React.FC = () => {
 
       <Card title="Spare Parts" size="small" style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-          <Button 
-            type="primary" 
+          <Button
+            type="primary"
             icon={<FontAwesomeIcon icon={faPlus} />}
             onClick={handleAssignSpare}
             style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
@@ -323,9 +330,9 @@ const ClientOperatedSerial: React.FC = () => {
               key: 'actions',
               render: (record: any) => (
                 <Space>
-                  <Button 
-                    type="link" 
-                    size="small" 
+                  <Button
+                    type="link"
+                    size="small"
                     danger
                     onClick={() => handleUnassignSpare(record.partId)}
                   >
@@ -368,7 +375,7 @@ const ClientOperatedSerial: React.FC = () => {
                 {e.description && <div style={{ color: '#555', marginTop: 4 }}>{e.description}</div>}
                 <div style={{ color: '#777', marginTop: 6, fontSize: 12 }}>Serial {serialNumber}{e.cpid ? ` (CPID: ${e.cpid})` : ''}</div>
               </div>
-              <div style={{ color: '#999', fontSize: 12, whiteSpace: 'nowrap' }}>{dayjs(e.timestamp).format('MMM D, YYYY')}</div>
+              <div style={{ color: '#999', fontSize: 12, whiteSpace: 'nowrap' }}>{dayjs(e.timestamp).format('D MMM YYYY')}</div>
             </div>
           ))}
         </div>
@@ -415,7 +422,7 @@ const ClientOperatedSerial: React.FC = () => {
                     </div>
                     <div style={{ fontSize: 12, color: '#333' }}>{spare.partName}</div>
                     <div style={{ fontSize: 11, color: '#777' }}>
-                      {spare.category} • {spare.supplier} • Loc {spare.location} • Batch {spare.batch}
+                      {spare.category} • {spare.partner} • Loc {spare.location} • Batch {spare.batch}
                     </div>
                   </div>
                 )
@@ -447,8 +454,8 @@ const ClientOperatedSerial: React.FC = () => {
             }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
               style={{
                 backgroundColor: '#E23151',
@@ -564,8 +571,8 @@ const ClientOperatedSerial: React.FC = () => {
             }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
               style={{
                 backgroundColor: '#E23151',

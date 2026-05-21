@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Modal,
   Form,
@@ -17,13 +17,18 @@ import {
   Dropdown,
   Tooltip,
   Row,
-  Col
+  Col,
+  Divider,
+  Timeline
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faComment, faHistory, faRightLeft, faCheckCircle, faTimesCircle, faInfoCircle, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
+import DateChangeConfirmationModal from '../DateChangeConfirmationModal';
+import { validateDateRange, analyzeDependencyImpact, analyzeProjectDateImpact } from '../../utils/dependencyUtils';
+import type { DependencyImpact, ProjectDateImpact } from '../../utils/dependencyUtils';
 import dayjs from 'dayjs';
 
 const { TextArea } = Input;
@@ -38,13 +43,19 @@ interface ChecklistModalProps {
   checklist: Checklist | null;
   onSave: (checklist: Checklist) => void;
   onTaskUpdate?: (taskId: string, updates: Partial<Task>) => void;
+  onMarkNotApplicable?: (task: Task) => void;
+  onMarkApplicable?: (task: Task) => void;
+  isChecklistNotApplicable?: boolean;
   reducedMargins?: boolean;
   hideSaveButton?: boolean;
   readOnly?: boolean;
   isCompletedState?: boolean;
-  onApprove?: (taskId: string) => void;
-  onReject?: (taskId: string) => void;
+  onApprove?: (taskId: string, comment?: string) => void;
+  onReject?: (taskId: string, comment?: string) => void;
   project?: ProjectDetailData;
+  allTasks?: Task[];
+  onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
+  openFCModalForMilestone?: (milestoneId: string) => void;
 }
 
 const ChecklistModal: React.FC<ChecklistModalProps> = ({
@@ -54,14 +65,38 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   checklist,
   onSave,
   onTaskUpdate,
+  onMarkNotApplicable,
+  onMarkApplicable,
+  isChecklistNotApplicable = false,
   reducedMargins = false,
   hideSaveButton = false,
   readOnly = false,
   isCompletedState = false,
   onApprove,
   onReject,
-  project
+  project,
+  allTasks = [],
+  onProjectUpdate,
+  openFCModalForMilestone
 }) => {
+  const buildTaskDateRange = (taskData: Task | null): [dayjs.Dayjs | null, dayjs.Dayjs | null] => {
+    if (!taskData) {
+      return [null, null];
+    }
+
+    const startValue = (taskData as any).dateRange?.[0] || taskData.startDate || null;
+    const endValue = (taskData as any).dateRange?.[1] || taskData.dueDate || null;
+    const startDate = startValue ? dayjs(startValue) : null;
+    const endDate = endValue ? dayjs(endValue) : null;
+
+    return [
+      startDate && startDate.isValid() ? startDate : null,
+      endDate && endDate.isValid() ? endDate : null
+    ];
+  };
+
+  const effectiveChecklist = checklist ?? (task ? { taskId: task.id, items: [] } : null);
+
   // Add CSS for rounded checkboxes with green color (only for WorklistModal)
   React.useEffect(() => {
     const style = document.createElement('style');
@@ -96,11 +131,19 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   const [form] = Form.useForm();
 
-  // Initialize form with checklist values when modal opens
+  // Initialize form with  // Initialize form when modal opens
   React.useEffect(() => {
-    if (visible && checklist) {
+    if (visible && effectiveChecklist) {
+      console.log('ChecklistModal opened with task:', {
+        taskId: task?.id,
+        taskTitle: task?.title,
+        dateRange: (task as any)?.dateRange,
+        startDate: task?.startDate,
+        dueDate: task?.dueDate
+      });
+
       const initialValues: Record<string, any> = {};
-      checklist.items.forEach(item => {
+      effectiveChecklist.items.forEach(item => {
         if (item.value) {
           // Handle different data types properly
           if (item.type === 'date' && item.value) {
@@ -113,17 +156,87 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       form.setFieldsValue(initialValues);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, checklist]);
+  }, [visible, effectiveChecklist]);
+
+  const linkedMilestone = React.useMemo(() => {
+    if (!task || !project?.milestoneHistory) return null;
+    return project.milestoneHistory.find(m =>
+      m.linkedSubStageIds && m.linkedSubStageIds.includes(task.id)
+    ) || null;
+  }, [task, project?.milestoneHistory]);
+
+  const checklistFCHistory = React.useMemo(() => {
+    if (!linkedMilestone) return [];
+
+    if (linkedMilestone.fcHistory && linkedMilestone.fcHistory.length > 0) {
+      return [...linkedMilestone.fcHistory].sort((a, b) => b.version - a.version);
+    }
+
+    if (linkedMilestone.date) {
+      return [{
+        version: 1,
+        date: linkedMilestone.date,
+        changedAt: linkedMilestone.changedAt || '',
+        changedBy: linkedMilestone.changedBy || ''
+      }];
+    }
+
+    return [];
+  }, [linkedMilestone]);
+
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
-  const [isTemplateModalVisible, setIsTemplateModalVisible] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<string>('');
   const [commentText, setCommentText] = useState('');
+  
+  const currentUserName = project?.manager || 'Sarah Johnson';
+  const isMyApprovalTask = useMemo(() => {
+    if (!task || !task.assignee) return false;
+    const assignees = task.assignee.split(',').map(a => a.trim().toLowerCase());
+    return assignees.includes(currentUserName.toLowerCase());
+  }, [task, currentUserName]);
   const [assignees, setAssignees] = useState<string[]>(task?.assignee ? [task.assignee] : []);
   const [isAssigneeDropdownVisible, setIsAssigneeDropdownVisible] = useState(false);
+  const [approvers, setApprovers] = useState<string[]>([]);
+  const [isApproverDropdownVisible, setIsApproverDropdownVisible] = useState(false);
   const [activeTab, setActiveTab] = useState('comments');
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isWorkDetailsModalVisible, setIsWorkDetailsModalVisible] = useState(false);
+  const [editingDateField, setEditingDateField] = useState<'start' | 'end' | 'range' | null>(null);
+  const [pendingDateChange, setPendingDateChange] = useState<{
+    field: 'start' | 'end';
+    newDate: dayjs.Dayjs;
+    dependencyImpacts: DependencyImpact[];
+    projectDateImpact?: ProjectDateImpact;
+    newRange?: [dayjs.Dayjs, dayjs.Dayjs];
+  } | null>(null);
+  const [dateChangeModalVisible, setDateChangeModalVisible] = useState(false);
+  const [localDateRange, setLocalDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null]>([null, null]);
+  const [isFCHistoryModalVisible, setIsFCHistoryModalVisible] = useState(false);
+  const [isCalendarVisible, setIsCalendarVisible] = useState(false);
+  const [tempFCDate, setTempFCDate] = useState('');
+
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
+    setLocalDateRange(buildTaskDateRange(task));
+    
+    // Auto-populate approver if in review and empty
+    if (task && (task as any).status === 'under-review' && approvers.length === 0) {
+      setApprovers([project?.manager || 'Sarah Johnson']);
+    }
+  }, [visible, task, project, approvers.length]);
+
+  // Log task changes for debugging
+  useEffect(() => {
+    if (task) {
+      console.log('Task prop updated:', {
+        taskId: task.id,
+        dateRange: (task as any).dateRange,
+        timestamp: new Date().toISOString()
+      });
+    }
+  }, [task]);
 
 
   // Close dropdown when clicking outside
@@ -133,33 +246,33 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       if (!target.closest('.assignee-dropdown-container')) {
         setIsAssigneeDropdownVisible(false);
       }
+      if (!target.closest('.approver-dropdown-container')) {
+        setIsApproverDropdownVisible(false);
+      }
     };
 
-    if (isAssigneeDropdownVisible) {
+    if (isAssigneeDropdownVisible || isApproverDropdownVisible) {
       document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
     }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isAssigneeDropdownVisible]);
+  }, [isAssigneeDropdownVisible, isApproverDropdownVisible]);
 
   // Available assignees list from mock data
   const availableAssignees = [
+    'Andrea Meuschke',
     'Sarah Johnson',
-    'Mike Chen', 
+    'Mike Chen',
     'Alex Rodriguez',
     'Emily Davis',
     'David Kim',
     'Contractor Team A',
-    'Contractor Team B',
-    'Project Manager',
-    'Site Engineer',
-    'Quality Inspector'
+    'Contractor Team B'
   ];
 
-  // Mock comments data
-  const mockComments = [
+  // Initial default comments for empty tasks
+  const defaultComments = useMemo(() => [
     {
       id: '1',
       user: 'Tim Jerry',
@@ -173,25 +286,26 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       avatar: 'R',
       content: 'Charger software updating complete!',
       timestamp: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
-    },
-    {
-      id: '3',
-      user: 'kannapan',
-      avatar: 'K',
-      content: 'Charger software updating complete!',
-      timestamp: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
-    },
-    {
-      id: '4',
-      user: 'Pranav',
-      avatar: 'P',
-      content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.',
-      timestamp: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
     }
-  ];
+  ], []);
 
-  const sortedComments = mockComments.sort((a, b) => 
-    new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+  // Sync local comments state with task.comments or default
+  const [comments, setComments] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (task) {
+      if (task.comments && task.comments.length > 0) {
+        setComments(task.comments);
+      } else {
+        setComments(defaultComments);
+      }
+    }
+  }, [task, defaultComments]);
+
+  const sortedComments = useMemo(() =>
+    [...comments].sort((a, b) =>
+      new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+    ), [comments]
   );
 
   // Since we only have comments, always return all comments
@@ -202,7 +316,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     const now = new Date();
     const commentTime = new Date(timestamp);
     const diffInHours = Math.floor((now.getTime() - commentTime.getTime()) / (1000 * 60 * 60));
-    
+
     if (diffInHours < 1) {
       return 'Just now';
     } else if (diffInHours === 1) {
@@ -228,19 +342,479 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   const handleMoveToReview = () => {
     if (onTaskUpdate && task) {
-      onTaskUpdate(task.id, { stage: 'commissioning' });
-      message.success('Task moved to review');
+      onTaskUpdate(task.id, { 
+        status: 'under-review', 
+        movedBy: currentUserName 
+      } as any);
+      message.success(`Task moved to review by ${currentUserName}`);
       onClose();
     }
   };
 
+  const handleDateChange = (field: 'start' | 'end' | 'range', date: dayjs.Dayjs | null, range?: [dayjs.Dayjs | null, dayjs.Dayjs | null]) => {
+    console.log('handleDateChange called:', {
+      field,
+      date: date?.format('YYYY-MM-DD'),
+      range: range?.map(d => d?.format('YYYY-MM-DD')),
+      taskId: task?.id
+    });
+
+    if (!task || !onTaskUpdate) return;
+
+    let newStartDate: dayjs.Dayjs | null = localDateRange[0];
+    let newEndDate: dayjs.Dayjs | null = localDateRange[1];
+
+    if (field === 'range' && range) {
+      newStartDate = range[0];
+      newEndDate = range[1];
+    } else if (date) {
+      if (field === 'start') newStartDate = date;
+      if (field === 'end') newEndDate = date;
+    }
+
+    if (!newStartDate || !newEndDate) return;
+
+    if (!validateDateRange(newStartDate.format('YYYY-MM-DD'), newEndDate.format('YYYY-MM-DD'))) {
+      message.error('Start date cannot be greater than end date');
+      setEditingDateField(null);
+      return;
+    }
+
+    const isUnchanged = (field === 'range')
+      ? (!!localDateRange[0]?.isSame(newStartDate, 'day') && !!localDateRange[1]?.isSame(newEndDate, 'day'))
+      : (field === 'start' ? !!localDateRange[0]?.isSame(newStartDate, 'day') : !!localDateRange[1]?.isSame(newEndDate, 'day'));
+
+    if (isUnchanged) {
+      setEditingDateField(null);
+      return;
+    }
+
+    const normalizeDependencies = (
+      dependencies: any[] = []
+    ): Array<{ targetId: string; type: 'FS' | 'SS' | 'FF' | 'SF'; lag: number }> => {
+      return dependencies
+        .map((dep: any) => {
+          const targetId = dep?.targetId || dep?.taskId;
+          const depType = dep?.type as 'FS' | 'SS' | 'FF' | 'SF' | undefined;
+
+          if (!targetId || !depType || !['FS', 'SS', 'FF', 'SF'].includes(depType)) {
+            return null;
+          }
+
+          if (typeof dep?.lag === 'number') {
+            return { targetId, type: depType, lag: dep.lag };
+          }
+
+          const leadLagUnit = dep?.leadLagUnit || 'days';
+          const unitMultiplier = leadLagUnit === 'weeks'
+            ? 7
+            : leadLagUnit === 'months'
+              ? 30
+              : leadLagUnit === 'hours'
+                ? 1 / 24
+                : 1;
+          const lagTime = typeof dep?.lagTime === 'number' ? dep.lagTime : 0;
+          const leadTime = typeof dep?.leadTime === 'number' ? dep.leadTime : 0;
+
+          return {
+            targetId,
+            type: depType,
+            lag: Math.round((lagTime - leadTime) * unitMultiplier)
+          };
+        })
+        .filter((dep): dep is { targetId: string; type: 'FS' | 'SS' | 'FF' | 'SF'; lag: number } => dep !== null);
+    };
+
+    // Convert tasks to ChecklistDates format for analysis
+    const checklistDates = (allTasks || [])
+      .map(t => {
+        const taskStartDateValue = (t as any).dateRange?.[0] || t.startDate || null;
+        const taskEndDateValue = (t as any).dateRange?.[1] || t.dueDate || null;
+        const taskStartDate = taskStartDateValue ? dayjs(taskStartDateValue) : null;
+        const taskEndDate = taskEndDateValue ? dayjs(taskEndDateValue) : null;
+
+        if (!taskStartDate || !taskEndDate || !taskStartDate.isValid() || !taskEndDate.isValid()) {
+          return null;
+        }
+
+        return {
+          id: t.id,
+          startDate: taskStartDate.format('YYYY-MM-DD'),
+          endDate: taskEndDate.format('YYYY-MM-DD'),
+          dependencies: normalizeDependencies((t as any).dependencies || [])
+        };
+      })
+      .filter((checklistDate): checklistDate is {
+        id: string;
+        startDate: string;
+        endDate: string;
+        dependencies: Array<{ targetId: string; type: 'FS' | 'SS' | 'FF' | 'SF'; lag: number }>;
+      } => checklistDate !== null);
+
+    if (!checklistDates.some(c => c.id === task.id)) {
+      checklistDates.push({
+        id: task.id,
+        startDate: newStartDate.format('YYYY-MM-DD'),
+        endDate: newEndDate.format('YYYY-MM-DD'),
+        dependencies: normalizeDependencies((task as any).dependencies || [])
+      });
+    }
+
+    // Create checklist titles map
+    const checklistTitles = new Map((allTasks || []).map(t => [t.id, t.title]));
+    if (!checklistTitles.has(task.id)) {
+      checklistTitles.set(task.id, task.title);
+    }
+
+    // Analyze dependency impacts
+    const dependencyImpacts = analyzeDependencyImpact(
+      task.id,
+      newStartDate.format('YYYY-MM-DD'),
+      newEndDate.format('YYYY-MM-DD'),
+      checklistDates,
+      checklistTitles
+    ).filter(impact =>
+      !dayjs(impact.currentStartDate).isSame(dayjs(impact.revisedStartDate), 'day') ||
+      !dayjs(impact.currentEndDate).isSame(dayjs(impact.revisedEndDate), 'day')
+    );
+
+    // Analyze project date impact
+    let projectDateImpact: ProjectDateImpact | undefined;
+    if (project?.endDate) {
+      projectDateImpact = analyzeProjectDateImpact(
+        project.endDate,
+        task.id,
+        newStartDate.format('YYYY-MM-DD'),
+        newEndDate.format('YYYY-MM-DD'),
+        checklistDates,
+        checklistTitles
+      );
+    }
+
+    // Determine if we need to show confirmation
+    const hasImpacts = dependencyImpacts.length > 0 || (projectDateImpact?.isAffected === true);
+
+    if (hasImpacts) {
+      // Show confirmation modal with impacts
+      setPendingDateChange({
+        field: field === 'range' ? 'end' : field,
+        newDate: field === 'range' ? newEndDate : date!, // We checked date || range above
+        dependencyImpacts,
+        projectDateImpact,
+        newRange: field === 'range' ? [newStartDate, newEndDate] : undefined
+      });
+      setDateChangeModalVisible(true);
+    } else {
+      // Apply changes directly
+      applyDateChange(
+        field,
+        field === 'range' ? null : (field === 'start' ? newStartDate : newEndDate),
+        dependencyImpacts,
+        projectDateImpact,
+        field === 'range' ? [newStartDate, newEndDate] : undefined
+      );
+    }
+
+    setEditingDateField(null);
+  };
+
+  const applyDateChange = (
+    field: 'start' | 'end' | 'range',
+    date: dayjs.Dayjs | null,
+    dependencyImpacts: DependencyImpact[] = [],
+    projectDateImpact?: ProjectDateImpact,
+    range?: [dayjs.Dayjs, dayjs.Dayjs]
+  ) => {
+    if (!task || !onTaskUpdate) {
+      console.log('applyDateChange: Missing task or onTaskUpdate', { task, onTaskUpdate });
+      return;
+    }
+
+    const currentStartDate = localDateRange[0];
+    const currentEndDate = localDateRange[1];
+
+    let newDateRange: [dayjs.Dayjs, dayjs.Dayjs];
+
+    if (field === 'range' && range) {
+      newDateRange = range;
+    } else if (date) {
+      if (field === 'start') {
+        const endDate = currentEndDate && currentEndDate.isValid() ? currentEndDate : date;
+        newDateRange = [date, endDate];
+      } else {
+        const startDate = currentStartDate && currentStartDate.isValid() ? currentStartDate : date;
+        newDateRange = [startDate, date];
+      }
+    } else {
+      return;
+    }
+
+    console.log('Applying date change:', {
+      taskId: task.id,
+      field,
+      newDateRange: newDateRange.map(d => d.format('YYYY-MM-DD')),
+      currentDateRange: [currentStartDate, currentEndDate]
+    });
+
+    onTaskUpdate(task.id, {
+      dateRange: newDateRange,
+      startDate: newDateRange[0].format('YYYY-MM-DD'),
+      dueDate: newDateRange[1].format('YYYY-MM-DD')
+    } as any);
+    setLocalDateRange(newDateRange);
+
+    const impactedChecklists = dependencyImpacts.filter(impact => impact.checklistId !== task.id);
+    impactedChecklists.forEach(impact => {
+      onTaskUpdate(impact.checklistId, {
+        dateRange: [dayjs(impact.revisedStartDate), dayjs(impact.revisedEndDate)],
+        startDate: impact.revisedStartDate,
+        dueDate: impact.revisedEndDate
+      } as any);
+    });
+
+    if (projectDateImpact?.isAffected && onProjectUpdate) {
+      onProjectUpdate({ endDate: projectDateImpact.revisedEndDate });
+      message.info(`Project end date updated to ${dayjs(projectDateImpact.revisedEndDate).format('D MMM YYYY')}`);
+    }
+
+    message.success('Checklist dates updated successfully');
+    if (impactedChecklists.length > 0) {
+      message.info(`${impactedChecklists.length} dependent checklist${impactedChecklists.length > 1 ? 's were' : ' was'} updated`);
+    }
+  };
+
+  const handleDateChangeConfirm = () => {
+    if (!pendingDateChange) return;
+
+    applyDateChange(
+      pendingDateChange.field,
+      pendingDateChange.newDate,
+      pendingDateChange.dependencyImpacts,
+      pendingDateChange.projectDateImpact,
+      pendingDateChange.newRange
+    );
+    setDateChangeModalVisible(false);
+    setPendingDateChange(null);
+  };
+
+  const handleMilestoneDateChange = (newDate: dayjs.Dayjs | null) => {
+    if (!newDate || !project || !onProjectUpdate) return;
+
+    const dateStr = newDate.format('YYYY-MM-DD');
+    const changedAt = dayjs().format('YYYY-MM-DD');
+    const storedEmail = localStorage.getItem('userEmail');
+    const currentUserName = storedEmail === 'prototype@steam-a.com' ? 'Andrea Meuschke' : 'Sarah Johnson';
+
+    let updatedMilestoneHistory = [...(project.milestoneHistory || [])];
+
+    if (linkedMilestone) {
+      updatedMilestoneHistory = updatedMilestoneHistory.map(m => {
+        if (m.id !== linkedMilestone.id) return m;
+
+        const updatedMilestone = {
+          ...m,
+          date: dateStr,
+          endDate: dateStr,
+          changedAt,
+          changedBy: currentUserName,
+          isPromotedToFC: true // Force promote to FC
+        };
+
+        const existingFCHistory = m.fcHistory || [];
+        const latestEntry = existingFCHistory[existingFCHistory.length - 1];
+
+        if (!latestEntry || latestEntry.date !== dateStr) {
+          updatedMilestone.fcHistory = [
+            ...existingFCHistory,
+            {
+              version: (latestEntry?.version || 0) + 1,
+              date: dateStr,
+              changedAt,
+              changedBy: currentUserName
+            }
+          ];
+        }
+
+        return updatedMilestone;
+      });
+    } else if (task) {
+      // Create a new milestone for this task if it doesn't already have one
+      const newMilestone = {
+        id: `milestone-${Date.now()}`,
+        name: task.title,
+        condition: task.title,
+        date: dateStr,
+        endDate: dateStr,
+        changedAt,
+        changedBy: currentUserName,
+        isPromotedToFC: true,
+        linkedSubStageIds: [task.id],
+        fcHistory: [
+          {
+            version: 1,
+            date: dateStr,
+            changedAt,
+            changedBy: currentUserName
+          }
+        ]
+      };
+      updatedMilestoneHistory.push(newMilestone as any);
+    }
+
+    onProjectUpdate({ milestoneHistory: updatedMilestoneHistory });
+
+    // Also update the task's due date to match the FC date
+    if (task && onTaskUpdate) {
+      const currentStartDate = localDateRange[0];
+      const newEndDate = newDate;
+      const newRange: [dayjs.Dayjs, dayjs.Dayjs] = [
+        currentStartDate && currentStartDate.isValid() ? currentStartDate : newEndDate,
+        newEndDate
+      ];
+
+      onTaskUpdate(task.id, {
+        dateRange: newRange,
+        startDate: newRange[0].format('YYYY-MM-DD'),
+        dueDate: newRange[1].format('YYYY-MM-DD')
+      } as any);
+      setLocalDateRange(newRange);
+    }
+
+    message.success('FC date updated successfully');
+  };
+
+  const renderFCUpdateControl = () => (
+    <div style={{ position: 'relative' }}>
+      <Button
+        type="text"
+        icon={<FontAwesomeIcon icon={faPlus} />}
+        onClick={() => setIsCalendarVisible(!isCalendarVisible)}
+        style={{
+          width: '24px',
+          height: '24px',
+          padding: '0',
+          border: '1px solid #E23151',
+          borderRadius: '6px',
+          backgroundColor: '#fff2f0',
+          color: '#E23151',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#ffe7e6';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#fff2f0';
+        }}
+      />
+      {isCalendarVisible && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '100%',
+            right: 0,
+            zIndex: 1300,
+            marginTop: '4px',
+            padding: '0',
+            minWidth: '280px',
+            backgroundColor: 'white',
+            borderRadius: '8px',
+            border: '1px solid #e8e8e8',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+            overflow: 'hidden'
+          }}
+          onClick={(e) => e.stopPropagation()}
+          onMouseLeave={() => setIsCalendarVisible(false)}
+        >
+          <div style={{ padding: '0' }}>
+            <DatePicker
+              open={true}
+              showTime={false}
+              format="YYYY-MM-DD"
+              inputReadOnly={false}
+              allowClear={false}
+              suffixIcon={null}
+              showToday={true}
+              style={{
+                border: 'none',
+                backgroundColor: 'transparent',
+                width: '100%'
+              }}
+              popupStyle={{
+                border: 'none',
+                boxShadow: 'none',
+                backgroundColor: 'transparent',
+                zIndex: 1301,
+                padding: '0'
+              }}
+              panelRender={(panelNode) => (
+                <div style={{
+                  backgroundColor: 'white',
+                  borderRadius: '8px',
+                  border: '1px solid #e8e8e8',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                  overflow: 'hidden'
+                }}>
+                  {panelNode}
+                  <div style={{
+                    display: 'flex',
+                    gap: '8px',
+                    justifyContent: 'flex-end',
+                    padding: '12px',
+                    borderTop: '1px solid #f0f0f0',
+                    backgroundColor: '#fafafa'
+                  }}>
+                    <Button
+                      size="small"
+                      type="primary"
+                      disabled={!tempFCDate}
+                      onClick={() => {
+                        if (tempFCDate) {
+                          handleMilestoneDateChange(dayjs(tempFCDate));
+                          setIsCalendarVisible(false);
+                          setTempFCDate('');
+                        }
+                      }}
+                      style={{
+                        fontSize: '12px',
+                        padding: '4px 12px',
+                        height: '28px',
+                        borderRadius: '4px',
+                        backgroundColor: '#E23151',
+                        borderColor: '#E23151',
+                        color: 'white'
+                      }}
+                    >
+                      OK
+                    </Button>
+                  </div>
+                </div>
+              )}
+              onChange={(date) => {
+                if (date) {
+                  setTempFCDate(date.format('YYYY-MM-DD'));
+                }
+              }}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const handleDateChangeCancel = () => {
+    setDateChangeModalVisible(false);
+    setPendingDateChange(null);
+  };
+
   // Check if all required fields are completed
   const isAllRequiredCompleted = () => {
-    if (!checklist) return false;
-    
+    if (!effectiveChecklist) return false;
+
     const formValues = form.getFieldsValue();
-    const requiredItems = checklist.items.filter(item => item.required);
-    
+    const requiredItems = effectiveChecklist.items.filter(item => item.required && !item.notApplicable);
+
     return requiredItems.every(item => {
       const value = formValues[item.id] || item.value;
       return value && value !== '';
@@ -253,24 +827,107 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     addItemForm.resetFields();
   };
 
-  // Unused function - kept for potential future use
-  // const handleSaveNewItem = () => {
-  //   const values = addItemForm.getFieldsValue();
-  //   console.log('Adding new item:', values);
-  //   
-  //   // Here you would typically save the new item to your backend
-  //   message.success('New checklist item added successfully');
-  //   setIsAddItemModalVisible(false);
-  //   addItemForm.resetFields();
-  // };
+  const handleSaveNewItem = () => {
+    addItemForm.validateFields().then(values => {
+      if (onTaskUpdate && task && effectiveChecklist) {
+        const newItem: ChecklistItem = {
+          id: `item-${Date.now()}`,
+          label: values.label,
+          type: values.type,
+          required: true,
+          assignee: values.assignee,
+          value: ''
+        };
+
+        const updatedChecklist = {
+          ...effectiveChecklist,
+          items: [...effectiveChecklist.items, newItem]
+        };
+
+        onSave(updatedChecklist);
+        message.success('New checklist item added successfully');
+        setIsAddItemModalVisible(false);
+        addItemForm.resetFields();
+      }
+    }).catch(err => {
+      console.error('Validation failed:', err);
+    });
+  };
+
+  const isMultiEntryType = (type: ChecklistItem['type']) => (
+    type === 'string' || type === 'number' || type === 'date'
+  );
+
+  const getMultiEntryOptions = (item: ChecklistItem): string[] => {
+    if (!isMultiEntryType(item.type)) {
+      return [];
+    }
+    return item.options && item.options.length > 0 ? item.options : [''];
+  };
+
+  const handleChecklistItemTypeChange = (itemId: string, newType: ChecklistItem['type']) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map(item => {
+      if (item.id !== itemId) return item;
+      const updated = { ...item, type: newType };
+      const wasMultiEntryType = isMultiEntryType(item.type);
+      if (newType === 'select' && !updated.options?.length) {
+        updated.options = ['Option 1', 'Option 2', 'Option 3'];
+      } else if (isMultiEntryType(newType) && (!wasMultiEntryType || !updated.options?.length)) {
+        updated.options = [''];
+      }
+      return updated;
+    });
+    onSave({ ...effectiveChecklist, items: updatedItems });
+  };
+
+  const handleChecklistItemNotApplicable = (itemId: string, notApplicable: boolean) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map(item =>
+      item.id === itemId ? { ...item, notApplicable } : item
+    );
+    onSave({ ...effectiveChecklist, items: updatedItems });
+  };
+
+  const handleChecklistItemOptionChange = (itemId: string, optionIndex: number, value: string) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map(item => {
+      if (item.id !== itemId) return item;
+      const nextOptions = getMultiEntryOptions(item);
+      nextOptions[optionIndex] = value;
+      return { ...item, options: nextOptions };
+    });
+    onSave({ ...effectiveChecklist, items: updatedItems });
+  };
+
+  const handleChecklistItemAddAnother = (itemId: string) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map(item => {
+      if (item.id !== itemId || !isMultiEntryType(item.type)) return item;
+      const nextOptions = getMultiEntryOptions(item);
+      if (nextOptions.length >= 4) return item;
+      return { ...item, options: [...nextOptions, ''] };
+    });
+    onSave({ ...effectiveChecklist, items: updatedItems });
+  };
+
+  const handleChecklistItemRemoveOption = (itemId: string, optionIndex: number) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map(item => {
+      if (item.id !== itemId || !isMultiEntryType(item.type)) return item;
+      const nextOptions = getMultiEntryOptions(item).filter((_, index) => index !== optionIndex);
+      return { ...item, options: nextOptions.length > 0 ? nextOptions : [''] };
+    });
+    onSave({ ...effectiveChecklist, items: updatedItems });
+  };
 
   // Create completed checklist items when in completed state
   const getCompletedChecklist = () => {
-    if (!checklist || !isCompletedState) return checklist;
-    
+    if (!effectiveChecklist || !isCompletedState) return effectiveChecklist;
+
     return {
-      ...checklist,
-      items: checklist.items.map(item => ({
+      ...effectiveChecklist,
+      items: effectiveChecklist.items.map(item => ({
         ...item,
         value: item.value || getCompletedValue(item)
       }))
@@ -295,14 +952,18 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         return 'All requirements have been met and verified according to project specifications.';
       case 'number':
         return '100';
+      case 'email':
+        return 'user@example.com';
       default:
         return 'Completed';
     }
   };
 
   const renderChecklistItem = (item: ChecklistItem) => {
-    const { type, label, value, required, options, placeholder, description } = item;
+    const { type, label, value, required, options, placeholder, description, notApplicable } = item;
     const isCompleted = Boolean(value && value !== '');
+    const isNACard = Boolean(notApplicable);
+    const multiEntryOptions = getMultiEntryOptions(item);
 
     return (
       <div
@@ -310,71 +971,204 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         style={{
           display: 'flex',
           alignItems: 'flex-start',
-          padding: '4px 8px',
-          border: '1px solid #f0f0f0',
-          borderRadius: '6px',
-          marginBottom: '4px',
-          backgroundColor: isCompleted ? '#f6ffed' : 'white',
+          padding: isNACard ? '12px 16px' : '16px',
+          border: `1px solid ${isNACard ? '#e8e8e8' : '#e8e8e8'}`,
+          borderRadius: '8px',
+          marginBottom: '12px',
+          backgroundColor: isNACard ? '#fafafa' : (isCompleted ? '#f6ffed' : '#fafafa'),
+          boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+          opacity: isNACard ? 0.92 : 1,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
-          <Checkbox 
-            checked={isCompleted}
-            disabled={readOnly}
-            onChange={(e) => {
-              if (onTaskUpdate && task) {
-                onTaskUpdate(task.id, { 
-                  [item.id]: e.target.checked ? 'Completed' : '' 
-                });
-              }
-            }}
-          />
-          <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <Text strong style={{ fontSize: '13px' }}>{label}</Text>
-              {required && <Text style={{ color: 'red', fontSize: '12px' }}>*</Text>}
-              <Tag color="blue" style={{ marginLeft: '6px', fontSize: '9px' }}>
-                {type.toUpperCase()}
-              </Tag>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', flex: 1, minWidth: 0 }}>
+          {!isNACard && (
+            <div style={{ flexShrink: 0, paddingTop: '2px' }}>
+              <Checkbox
+                checked={isCompleted}
+                disabled={readOnly}
+                onChange={(e) => {
+                  if (onTaskUpdate && task) {
+                    onTaskUpdate(task.id, {
+                      [item.id]: e.target.checked ? 'Completed' : ''
+                    });
+                  }
+                }}
+              />
             </div>
-            
-            {description && (
-              <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px' }}>
+          )}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: isNACard ? 0 : '8px', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
+                <Text strong style={{ fontSize: '13px', color: isNACard ? '#8c8c8c' : '#262626' }}>{label}</Text>
+                {required && !isNACard && <Text style={{ color: '#ff4d4f', fontSize: '12px' }}>*</Text>}
+                {readOnly ? (
+                  <Tag color="blue" style={{ fontSize: '10px', lineHeight: '18px', margin: 0 }}>
+                    {type.toUpperCase()}
+                  </Tag>
+                ) : (
+                  <Select
+                    value={type}
+                    size="small"
+                    onChange={(value) => handleChecklistItemTypeChange(item.id, value as ChecklistItem['type'])}
+                    style={{ minWidth: 110, fontSize: '12px' }}
+                    getPopupContainer={(node) => node.parentElement ?? document.body}
+                    dropdownStyle={{ zIndex: 10002 }}
+                    options={[
+                      { value: 'string', label: 'Text' },
+                      { value: 'number', label: 'Number' },
+                      { value: 'textarea', label: 'Long Text' },
+                      { value: 'date', label: 'Date' },
+                      { value: 'select', label: 'Dropdown' },
+                      { value: 'image', label: 'Image' },
+                      { value: 'video', label: 'Video' },
+                      { value: 'document', label: 'Document' },
+                      { value: 'email', label: 'Email' }
+                    ]}
+                  />
+                )}
+              </div>
+
+              {!readOnly && (
+                <div style={{ flexShrink: 0 }}>
+                  {isNACard ? (
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => handleChecklistItemNotApplicable(item.id, false)}
+                      style={{ fontSize: '11px', padding: '0 4px', color: '#1677ff' }}
+                    >
+                      Mark as applicable
+                    </Button>
+                  ) : (
+                    <Tooltip title="Mark as Not Applicable">
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faBan} />}
+                        onClick={() => handleChecklistItemNotApplicable(item.id, true)}
+                        style={{
+                          color: '#ff4d4f',
+                          fontSize: '11px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '0 4px'
+                        }}
+                      >
+                        Not Applicable
+                      </Button>
+                    </Tooltip>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {!isNACard && description && (
+              <Text type="secondary" style={{ fontSize: '12px', display: 'block', marginBottom: '8px', lineHeight: 1.4 }}>
                 {description}
               </Text>
             )}
 
-            {!isCompleted && !readOnly && (
-              <div style={{ marginTop: '4px' }}>
-                {type === 'string' && (
-                  <Input 
-                    placeholder={placeholder || 'Enter text'} 
-                    size="small"
-                    style={{ fontSize: '12px' }}
-                    onChange={(e) => {
-                      if (onTaskUpdate && task) {
-                        onTaskUpdate(task.id, { [item.id]: e.target.value });
-                      }
-                    }}
-                  />
+            {!isNACard && !isCompleted && !readOnly && (
+              <div style={{ marginTop: '8px' }}>
+                {isMultiEntryType(type) && (
+                  <Space direction="vertical" style={{ width: '100%' }} size={6}>
+                    {multiEntryOptions.map((option, optionIndex) => (
+                      <div
+                        key={`${item.id}-option-${optionIndex}`}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px'
+                        }}
+                      >
+                        <div style={{ flex: 3 }}>
+                          {type === 'string' && (
+                            <Input
+                              placeholder={placeholder || 'Response'}
+                              size="small"
+                              style={{ fontSize: '12px' }}
+                              onChange={(e) => {
+                                if (onTaskUpdate && task) {
+                                  const key = optionIndex === 0 ? item.id : `${item.id}_${optionIndex}`;
+                                  onTaskUpdate(task.id, { [key]: e.target.value });
+                                }
+                              }}
+                            />
+                          )}
+
+                          {type === 'number' && (
+                            <InputNumber
+                              placeholder={placeholder || 'Response'}
+                              size="small"
+                              style={{ fontSize: '12px', width: '100%' }}
+                              onChange={(inputValue) => {
+                                if (onTaskUpdate && task) {
+                                  const key = optionIndex === 0 ? item.id : `${item.id}_${optionIndex}`;
+                                  onTaskUpdate(task.id, { [key]: inputValue });
+                                }
+                              }}
+                            />
+                          )}
+
+                          {type === 'date' && (
+                            <DatePicker
+                              placeholder={placeholder || 'Response'}
+                              size="small"
+                              style={{ fontSize: '12px', width: '100%' }}
+                              onChange={(date) => {
+                                if (onTaskUpdate && task) {
+                                  const key = optionIndex === 0 ? item.id : `${item.id}_${optionIndex}`;
+                                  onTaskUpdate(task.id, { [key]: date?.toISOString() });
+                                }
+                              }}
+                            />
+                          )}
+                        </div>
+
+                        {multiEntryOptions.length > 1 && (
+                          <Input
+                            value={option}
+                            onChange={(e) => handleChecklistItemOptionChange(item.id, optionIndex, e.target.value)}
+                            placeholder={`Remarks ${optionIndex + 1}`}
+                            size="small"
+                            style={{ flex: 1, fontSize: '12px', textAlign: 'left' }}
+                          />
+                        )}
+
+                        {multiEntryOptions.length > 1 && (
+                          <Button
+                            type="text"
+                            danger
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faTrash} />}
+                            onClick={() => handleChecklistItemRemoveOption(item.id, optionIndex)}
+                          />
+                        )}
+                      </div>
+                    ))}
+
+                    {multiEntryOptions.length < 4 && (
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => handleChecklistItemAddAnother(item.id)}
+                        style={{
+                          alignSelf: 'flex-start',
+                          padding: 0,
+                          color: '#E23151',
+                          fontSize: '12px'
+                        }}
+                      >
+                        + Add Another
+                      </Button>
+                    )}
+                  </Space>
                 )}
-                
-                {type === 'number' && (
-                  <InputNumber 
-                    placeholder={placeholder || 'Enter number'} 
-                    size="small"
-                    style={{ fontSize: '12px', width: '100%' }}
-                    onChange={(value) => {
-                      if (onTaskUpdate && task) {
-                        onTaskUpdate(task.id, { [item.id]: value });
-                      }
-                    }}
-                  />
-                )}
-                
+
                 {type === 'textarea' && (
-                  <TextArea 
-                    placeholder={placeholder || 'Enter text'} 
+                  <TextArea
+                    placeholder={placeholder || 'Enter text'}
                     rows={2}
                     size="small"
                     style={{ fontSize: '12px' }}
@@ -385,23 +1179,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     }}
                   />
                 )}
-                
-                {type === 'date' && (
-                  <DatePicker 
-                    placeholder={placeholder || 'Select date'} 
-                    size="small"
-                    style={{ fontSize: '12px', width: '100%' }}
-                    onChange={(date) => {
-                      if (onTaskUpdate && task) {
-                        onTaskUpdate(task.id, { [item.id]: date?.toISOString() });
-                      }
-                    }}
-                  />
-                )}
-                
+
                 {type === 'select' && (
-                  <Select 
-                    placeholder={placeholder || 'Select option'} 
+                  <Select
+                    placeholder={placeholder || 'Select option'}
                     size="small"
                     style={{ fontSize: '12px', width: '100%' }}
                     onChange={(value) => {
@@ -415,7 +1196,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     ))}
                   </Select>
                 )}
-                
+
                 {type === 'image' && (
                   <Upload
                     accept="image/*"
@@ -423,14 +1204,11 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     beforeUpload={() => false}
                   >
                     <Button size="small" icon={<FontAwesomeIcon icon={faImage} />} style={{ fontSize: '12px' }}>
-                      <div>
-                        <FontAwesomeIcon icon={faImage} />
-                        <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
-                      </div>
+                      Upload
                     </Button>
                   </Upload>
                 )}
-                
+
                 {type === 'video' && (
                   <Upload
                     accept="video/*"
@@ -438,14 +1216,11 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     beforeUpload={() => false}
                   >
                     <Button size="small" icon={<FontAwesomeIcon icon={faVideo} />} style={{ fontSize: '12px' }}>
-                      <div>
-                        <FontAwesomeIcon icon={faVideo} />
-                        <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
-                      </div>
+                      Upload
                     </Button>
                   </Upload>
                 )}
-                
+
                 {type === 'document' && (
                   <Upload
                     accept=".pdf,.doc,.docx"
@@ -453,23 +1228,176 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     beforeUpload={() => false}
                   >
                     <Button size="small" icon={<FontAwesomeIcon icon={faFile} />} style={{ fontSize: '12px' }}>
-                      <div>
-                        <FontAwesomeIcon icon={faFile} />
-                        <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
-                      </div>
+                      Upload
                     </Button>
                   </Upload>
                 )}
+
+                {type === 'email' && (
+                  <Row gutter={24} align="top" style={{ marginTop: '12px' }}>
+                    <Col span={9}>
+                      <div style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '16px',
+                        padding: '16px',
+                        backgroundColor: '#f8f9fa',
+                        borderRadius: '8px',
+                        border: '1px solid #e9ecef'
+                      }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                            <FontAwesomeIcon icon={faUser} style={{ fontSize: '11px', color: '#1890ff' }} />
+                            <Text strong style={{ fontSize: '11px', color: '#4a5568', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Recipients</Text>
+                          </div>
+                          <Select
+                            mode="tags"
+                            placeholder="Select or enter emails"
+                            size="small"
+                            style={{ width: '100%', fontSize: '12px' }}
+                            value={((task as any)[item.id] || item.value || '').split(',').filter(Boolean)}
+                            tokenSeparators={[',', ' ']}
+                            getPopupContainer={(triggerNode) => triggerNode.parentElement}
+                            dropdownStyle={{ zIndex: 10001 }}
+                            onChange={(values) => {
+                              if (onTaskUpdate && task) {
+                                onTaskUpdate(task.id, { [item.id]: values.join(',') });
+                              }
+                            }}
+                          >
+                            <Option key="sarah.johnson@irissuite.com" value="sarah.johnson@irissuite.com">Sarah Johnson</Option>
+                            <Option key="mike.chen@irissuite.com" value="mike.chen@irissuite.com">Mike Chen</Option>
+                            <Option key="alex.rodriguez@irissuite.com" value="alex.rodriguez@irissuite.com">Alex Rodriguez</Option>
+                            <Option key="emily.davis@irissuite.com" value="emily.davis@irissuite.com">Emily Davis</Option>
+                          </Select>
+                        </div>
+
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                            <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '11px', color: '#1890ff' }} />
+                            <Text strong style={{ fontSize: '11px', color: '#4a5568', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Template</Text>
+                          </div>
+                          <Select
+                            placeholder="Choose template"
+                            size="small"
+                            style={{ width: '100%', fontSize: '11px' }}
+                            value={(task as any)[`${item.id}_emailChoice`] || item.emailChoice}
+                            onChange={(val) => {
+                              if (onTaskUpdate && task) {
+                                onTaskUpdate(task.id, { [`${item.id}_emailChoice`]: val });
+                              }
+                            }}
+                          >
+                            <Option value="notification">General Notification</Option>
+                            <Option value="reminder">Task Reminder</Option>
+                            <Option value="follow-up">Follow-up Email</Option>
+                          </Select>
+                        </div>
+
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                            <FontAwesomeIcon icon={faClock} style={{ fontSize: '11px', color: '#1890ff' }} />
+                            <Text strong style={{ fontSize: '11px', color: '#4a5568', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Schedule</Text>
+                          </div>
+                          <Select
+                            placeholder="Select schedule"
+                            size="small"
+                            style={{ width: '100%', fontSize: '11px' }}
+                            value={(task as any)[`${item.id}_emailScheduleType`] || item.emailScheduleType}
+                            onChange={(val) => {
+                              if (onTaskUpdate && task) {
+                                onTaskUpdate(task.id, { [`${item.id}_emailScheduleType`]: val });
+                              }
+                            }}
+                          >
+                            <Option value="project-end">At Project end</Option>
+                            <Option value="checklist-end">At Checklist end</Option>
+                            <Option value="stage-end">At Stage end</Option>
+                            <Option value="custom-date-time">Custom date and time</Option>
+                          </Select>
+                        </div>
+                      </div>
+                    </Col>
+                    <Col span={15}>
+                      {/* Enlarged Email Preview */}
+                      <div style={{
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e1e5e9',
+                        borderRadius: '10px',
+                        overflow: 'hidden',
+                        height: '100%',
+                        minHeight: '260px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        borderLeft: '4px solid #1890ff'
+                      }}>
+                        <div style={{
+                          padding: '16px',
+                          borderBottom: '1px solid #f0f0f0',
+                          backgroundColor: '#fafbfc'
+                        }}>
+                          <div style={{ marginBottom: '8px' }}>
+                            <Tag color="blue" style={{ fontSize: '10px', borderRadius: '4px', textTransform: 'uppercase', fontWeight: 600 }}>Preview</Tag>
+                          </div>
+                          <Row gutter={8} style={{ marginBottom: '6px' }}>
+                            <Col span={3}><Text style={{ fontSize: '11px', color: '#8c8c8c' }}>From:</Text></Col>
+                            <Col span={21}><Text style={{ fontSize: '12px', fontWeight: 500 }}>Iris Suite <span style={{ color: '#8c8c8c', fontWeight: 400 }}>&lt;notifications@irissuite.com&gt;</span></Text></Col>
+                          </Row>
+                          <Row gutter={8} style={{ marginBottom: '6px' }}>
+                            <Col span={3}><Text style={{ fontSize: '11px', color: '#8c8c8c' }}>To:</Text></Col>
+                            <Col span={21}><Text style={{ fontSize: '12px' }}>{((task as any)[item.id] || item.value || 'recipient@example.com')}</Text></Col>
+                          </Row>
+                          <Row gutter={8}>
+                            <Col span={3}><Text style={{ fontSize: '11px', color: '#8c8c8c' }}>Subject:</Text></Col>
+                            <Col span={21}>
+                              <Text strong style={{ fontSize: '13px', color: '#1a202c' }}>
+                                {((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'reminder' ? 'Reminder: Task Overdue' :
+                                  ((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'follow-up' ? 'Follow-up regarding Project' :
+                                    'Project Update: Downtown EV Charging Station'}
+                              </Text>
+                            </Col>
+                          </Row>
+                        </div>
+                        <div style={{
+                          padding: '20px',
+                          fontSize: '13px',
+                          color: '#2d3748',
+                          lineHeight: '1.7',
+                          whiteSpace: 'pre-line',
+                          flex: 1,
+                          overflowY: 'auto'
+                        }}>
+                          {((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'reminder' ?
+                            'Hi,\n\nThis is a friendly reminder that your task is currently overdue. Please update the status in the portal at your earliest convenience.\n\nYou can access your dashboard here: irissuite.com/dashboard\n\nBest regards,\nIris Suite Team' :
+                            ((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'follow-up' ?
+                              'Greetings,\n\nWe are following up on the progress of your assigned tasks for the installation project. Please let us know if you require any assistance or more time.\n\nBest regards,\nIris Suite Team' :
+                              'Hello,\n\nThe project "Downtown EV Charging Station Installation" has reached a new milestone. You can view the full progress report and next steps in the project dashboard.\n\nWe appreciate your continued contribution.\n\nBest regards,\nIris Suite Team'}
+                        </div>
+                      </div>
+                    </Col>
+                  </Row>
+                )}
               </div>
             )}
-            
-            {isCompleted && value && (
-              <div style={{ marginTop: '4px' }}>
-                <Text style={{ fontSize: '12px', color: '#52c41a' }}>
-                  {type === 'date' && value ? dayjs(value).format('DD MMM YYYY') :
-                   type === 'number' && value ? value.toString() :
-                   typeof value === 'string' ? value : 'Completed'}
-                </Text>
+
+            {!isNACard && isCompleted && (value || item.emailChoice || item.emailScheduleType) && (
+              <div style={{ marginTop: '8px' }}>
+                <div style={{ fontSize: '13px', color: '#52c41a', lineHeight: 1.5 }}>
+                  {type === 'date' && value ? dayjs(value).format('D MMM YYYY') :
+                    type === 'number' && value ? value.toString() :
+                      typeof value === 'string' && value ? value : 'Completed'}
+                </div>
+                {(item.emailChoice || item.emailScheduleType) && (
+                  <div style={{ fontSize: '11px', color: 'rgba(0,0,0,0.45)', marginTop: 2 }}>
+                    {item.emailChoice && <span>Email: {item.emailChoice}</span>}
+                    {item.emailChoice && item.emailScheduleType && ' · '}
+                    {item.emailScheduleType && (
+                      <span>
+                        Schedule: {item.emailScheduleType === 'project-end' ? 'Project end' : item.emailScheduleType === 'checklist-end' ? 'Checklist end' : item.emailScheduleType === 'stage-end' ? 'Stage end' : 'Custom date/time'}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -478,7 +1406,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     );
   };
 
-  if (!task || !checklist) return null;
+  if (!task) return null;
 
   return (
     <>
@@ -488,36 +1416,20 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               {/* Milestone icon in front of checklist name */}
               {(() => {
-                if (!task || !project?.milestoneHistory) return null;
-                
-                // Find the first milestone linked to this task
-                let linkedMilestone: { id: string; name: string; index: number } | null = null;
-                for (let index = 0; index < project.milestoneHistory.length; index++) {
-                  const milestone = project.milestoneHistory[index];
-                  if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(task.id)) {
-                    const milestoneName = milestone.name || milestone.condition || '';
-                    // Remove number prefix (e.g., "1. ", "1 ", "1.", "1. Milestone Name" -> "Milestone Name")
-                    const nameWithoutNumber = milestoneName.replace(/^\d+[.\s]*\s*/, '').trim();
-                    linkedMilestone = {
-                      id: milestone.id,
-                      name: nameWithoutNumber,
-                      index: index + 1
-                    };
-                    break;
-                  }
-                }
-                
                 if (!linkedMilestone) return null;
-                
+
+                const milestoneName = linkedMilestone.name || (linkedMilestone as any).condition || '';
+                const nameWithoutNumber = milestoneName.replace(/^\d+[.\s]*\s*/, '').trim();
+
                 return (
-                  <Tooltip title={linkedMilestone.name}>
-                    <FontAwesomeIcon 
-                      icon={faFlag} 
-                  style={{ 
-                        fontSize: '14px', 
+                  <Tooltip title={nameWithoutNumber}>
+                    <FontAwesomeIcon
+                      icon={faFlag}
+                      style={{
+                        fontSize: '14px',
                         color: '#722ed1',
                         flexShrink: 0
-                      }} 
+                      }}
                     />
                   </Tooltip>
                 );
@@ -588,7 +1500,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     }}
                   />
                 </Tooltip>
-                <Tag 
+                <Tag
                   color={task?.priority === 'urgent' ? 'red' : task?.priority === 'high' ? 'orange' : task?.priority === 'medium' ? 'blue' : 'green'}
                   style={{ marginLeft: '8px' }}
                 >
@@ -597,22 +1509,73 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               </Space>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: '16px' }}>
-            {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working') && (
-              <Button 
-                type="primary" 
-                size="small"
-                icon={<FontAwesomeIcon icon={faRightLeft} />}
-                onClick={() => setIsTemplateModalVisible(true)}
-                style={{
-                  backgroundColor: '#E23151',
-                  borderColor: '#E23151',
-                  color: '#fff',
-                    marginLeft: '8px'
-                }}
-              >
-                Swap Template
-              </Button>
-            )}
+              {!readOnly && !isCompletedState && (
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  marginRight: '8px'
+                }}>
+                  <Button
+                    size="small"
+                    onClick={() => setIsFCHistoryModalVisible(true)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      backgroundColor: '#f6f8fa',
+                      border: '1px solid #d9d9d9',
+                      color: '#172b4d',
+                      borderRadius: '4px',
+                      height: '24px',
+                      padding: '0 8px',
+                      boxShadow: 'none'
+                    }}
+                  >
+                    <span style={{ fontWeight: '600', fontSize: '11px', color: '#172b4d' }}>FC</span>
+                    <FontAwesomeIcon
+                      icon={faCircleInfo}
+                      style={{
+                        fontSize: '11px',
+                        color: '#6b778c',
+                        cursor: 'help'
+                      }}
+                    />
+                  </Button>
+                  {linkedMilestone && linkedMilestone.date && (
+                    <Text style={{ fontSize: '12px', color: '#1890ff', fontWeight: '500' }}>
+                      {dayjs(linkedMilestone.date).format('D MMM YYYY')}
+                    </Text>
+                  )}
+                </div>
+              )}
+              {!readOnly && !isCompletedState && (
+                <Space size="small">
+                  {task && (onMarkNotApplicable || onMarkApplicable) && (
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={isChecklistNotApplicable ? faCheckCircle : faBan} />}
+                      onClick={() => {
+                        if (task && isChecklistNotApplicable && onMarkApplicable) {
+                          onMarkApplicable(task);
+                        } else if (task && onMarkNotApplicable) {
+                          onMarkNotApplicable(task);
+                        }
+                      }}
+                      style={{
+                        color: isChecklistNotApplicable ? '#1677ff' : '#E23151',
+                        fontSize: '13px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      {isChecklistNotApplicable ? 'Mark as applicable' : 'Not Applicable'}
+                    </Button>
+                  )}
+                </Space>
+              )}
             </div>
           </div>
         }
@@ -627,95 +1590,118 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           <Button key="cancel" onClick={onClose} style={{ margin: '2px 0' }}>
             Cancel
           </Button>,
-          <Button 
-            key="reject" 
-            size="large"
-            icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '14px' }} />}
-            onClick={() => {
-              if (task && onReject) {
-                onReject(task.id);
-                onClose();
-              }
-            }}
-            style={{
-              backgroundColor: '#FEF2F2',
-              borderColor: '#F87171',
-              color: '#DC2626',
-              fontSize: '14px',
-              fontWeight: 600,
-              height: '36px',
-              padding: '0 20px',
-              borderRadius: '6px',
-              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-              border: '1px solid #F87171',
-              margin: '2px 4px',
-              transition: 'all 0.2s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#FEE2E2';
-              e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#FEF2F2';
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
-            }}
-          >
-            Reject
-          </Button>,
-          <Button 
-            key="approve" 
-            type="primary" 
-            size="large"
-            icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '14px' }} />}
-            onClick={() => {
-              if (task && onApprove) {
-                onApprove(task.id);
-                onClose();
-              }
-            }}
-            style={{
-              backgroundColor: '#52c41a',
-              borderColor: '#52c41a',
-              fontSize: '14px',
-              fontWeight: 600,
-              height: '36px',
-              padding: '0 20px',
-              borderRadius: '6px',
-              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-              border: 'none',
-              margin: '2px 4px',
-              transition: 'all 0.2s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#389e0d';
-              e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#52c41a';
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
-            }}
-          >
-            Approve
-          </Button>
+          <Tooltip title={!isMyApprovalTask ? "Only the assigned reviewer can reject this task" : ""}>
+            <Button
+              key="reject"
+              size="large"
+              disabled={!isMyApprovalTask}
+              icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '14px' }} />}
+              onClick={() => {
+                if (!commentText.trim()) {
+                  message.warning('Please enter a justification comment for rejection.');
+                  return;
+                }
+                if (task && onReject) {
+                  onReject(task.id, commentText.trim());
+                  onClose();
+                }
+              }}
+              style={{
+                backgroundColor: isMyApprovalTask ? '#FEF2F2' : '#f5f5f5',
+                borderColor: isMyApprovalTask ? '#F87171' : '#d9d9d9',
+                color: isMyApprovalTask ? '#DC2626' : 'rgba(0, 0, 0, 0.25)',
+                fontSize: '14px',
+                fontWeight: 600,
+                height: '36px',
+                padding: '0 20px',
+                borderRadius: '6px',
+                boxShadow: isMyApprovalTask ? '0 1px 3px rgba(0, 0, 0, 0.1)' : 'none',
+                border: isMyApprovalTask ? '1px solid #F87171' : '1px solid #d9d9d9',
+                margin: '2px 4px',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                if (isMyApprovalTask) {
+                  e.currentTarget.style.backgroundColor = '#FEE2E2';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                  e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (isMyApprovalTask) {
+                  e.currentTarget.style.backgroundColor = '#FEF2F2';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
+                }
+              }}
+            >
+              Reject
+            </Button>
+          </Tooltip>,
+          <Tooltip title={!isMyApprovalTask ? "Only the assigned reviewer can approve this task" : ""}>
+            <Button
+              key="approve"
+              type="primary"
+              size="large"
+              disabled={!isMyApprovalTask}
+              icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '14px' }} />}
+              onClick={() => {
+                if (!commentText.trim()) {
+                  message.warning('Please enter an approval comment.');
+                  return;
+                }
+                if (task && onApprove) {
+                  onApprove(task.id, commentText.trim());
+                  onClose();
+                }
+              }}
+              style={{
+                backgroundColor: isMyApprovalTask ? '#52c41a' : '#f5f5f5',
+                borderColor: isMyApprovalTask ? '#52c41a' : '#d9d9d9',
+                fontSize: '14px',
+                fontWeight: 600,
+                height: '36px',
+                padding: '0 20px',
+                borderRadius: '6px',
+                boxShadow: isMyApprovalTask ? '0 1px 3px rgba(0, 0, 0, 0.1)' : 'none',
+                border: isMyApprovalTask ? 'none' : '1px solid #d9d9d9',
+                margin: '2px 4px',
+                transition: 'all 0.2s ease',
+                color: isMyApprovalTask ? 'white' : 'rgba(0, 0, 0, 0.25)'
+              }}
+              onMouseEnter={(e) => {
+                if (isMyApprovalTask) {
+                  e.currentTarget.style.backgroundColor = '#389e0d';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                  e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (isMyApprovalTask) {
+                  e.currentTarget.style.backgroundColor = '#52c41a';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
+                }
+              }}
+            >
+              Approve
+            </Button>
+          </Tooltip>
         ] : [
           <Button key="cancel" onClick={onClose} style={{ margin: '0 8px 0 0' }}>
             Cancel
           </Button>,
           onTaskUpdate && (
-            <Button 
-              key="moveToReview" 
-              type="primary" 
+            <Button
+              key="moveToReview"
+              type="primary"
               disabled={!isAllRequiredCompleted()}
               onClick={handleMoveToReview}
-              style={{ 
+              style={{
                 backgroundColor: '#E23151',
                 borderColor: '#E23151',
                 color: '#fff',
-                margin: '0' 
+                margin: '0'
               }}
             >
               Move to Review
@@ -725,164 +1711,344 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         destroyOnClose
       >
         {/* Main Content */}
-        <div style={{ 
-          display: 'flex', 
-          padding: reducedMargins ? '12px 8px' : '12px', 
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          padding: reducedMargins ? '12px 16px' : '12px 24px',
           gap: '20px',
           height: '80vh'
         }}>
-          {/* Left Panel - Checklist */}
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-            {/* Task Info */}
-            <div style={{ marginBottom: '16px', flexShrink: 0 }}>
-              <Space size="middle" wrap>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <Text strong>Assignee: </Text>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
-                    {assignees.length > 0 ? (
-                      <>
-                        {assignees.map((assignee, index) => (
-                          <div
-                            key={index}
+
+          <div style={{ display: 'flex', gap: '20px', flex: 1, overflow: 'hidden' }}>
+            {/* Left Panel - Checklist */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+              {/* Task Info */}
+              <div style={{ marginBottom: '16px', flexShrink: 0 }}>
+                <Space size="middle" wrap>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <Text strong>Assignee: </Text>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                      {assignees.length > 0 ? (
+                        <>
+                          {assignees.map((assignee, index) => (
+                            <div
+                              key={index}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                backgroundColor: '#f0f0f0',
+                                padding: '2px 8px',
+                                borderRadius: '12px',
+                                fontSize: '12px',
+                                color: '#262626'
+                              }}
+                            >
+                              <span>{assignee}</span>
+                              {!readOnly && (
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  icon={<FontAwesomeIcon icon={faXmark} />}
+                                  onClick={() => {
+                                    setAssignees(prev => prev.filter((_, i) => i !== index));
+                                  }}
+                                  style={{
+                                    padding: '0',
+                                    width: '16px',
+                                    height: '16px',
+                                    minWidth: '16px',
+                                    fontSize: '10px'
+                                  }}
+                                />
+                              )}
+                            </div>
+                          ))}
+                        </>
+                      ) : null}
+                      {!readOnly && (
+                        <div style={{ position: 'relative' }} className="assignee-dropdown-container">
+                          <Button
+                            type="dashed"
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faPlus} />}
+                            onClick={() => setIsAssigneeDropdownVisible(!isAssigneeDropdownVisible)}
                             style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              backgroundColor: '#f0f0f0',
                               padding: '2px 8px',
-                              borderRadius: '12px',
-                              fontSize: '12px',
-                              color: '#262626'
+                              height: '24px',
+                              fontSize: '12px'
                             }}
                           >
-                            <span>{assignee}</span>
-                            {!readOnly && (
-                              <Button
-                                type="text"
-                                size="small"
-                                icon={<FontAwesomeIcon icon={faXmark} />}
-                                onClick={() => {
-                                  setAssignees(prev => prev.filter((_, i) => i !== index));
-                                }}
-                                style={{
-                                  padding: '0',
-                                  width: '16px',
-                                  height: '16px',
-                                  minWidth: '16px',
-                                  fontSize: '10px'
-                                }}
-                              />
-                            )}
-                          </div>
-                        ))}
-                      </>
-                    ) : null}
-                    {!readOnly && (
-                      <div style={{ position: 'relative' }} className="assignee-dropdown-container">
-                        <Button
-                          type="dashed"
-                          size="small"
-                          icon={<FontAwesomeIcon icon={faPlus} />}
-                          onClick={() => setIsAssigneeDropdownVisible(!isAssigneeDropdownVisible)}
-                          style={{
-                            padding: '2px 8px',
-                            height: '24px',
-                            fontSize: '12px'
-                          }}
-                        >
-                          Add
-                        </Button>
-                        {isAssigneeDropdownVisible && (
-                          <div style={{
-                            position: 'absolute',
-                            top: '100%',
-                            left: 0,
-                            zIndex: 1000,
-                            backgroundColor: 'white',
-                            border: '1px solid #d9d9d9',
-                            borderRadius: '6px',
-                            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-                            minWidth: '200px',
-                            maxHeight: '200px',
-                            overflowY: 'auto'
-                          }}>
-                            {availableAssignees.filter(assignee => !assignees.includes(assignee)).map(assignee => (
-                              <div
-                                key={assignee}
-                                style={{
+                            Add
+                          </Button>
+                          {isAssigneeDropdownVisible && (
+                            <div style={{
+                              position: 'absolute',
+                              top: '100%',
+                              left: 0,
+                              zIndex: 1000,
+                              backgroundColor: 'white',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: '6px',
+                              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+                              minWidth: '200px',
+                              maxHeight: '200px',
+                              overflowY: 'auto'
+                            }}>
+                              {availableAssignees.filter(assignee => !assignees.includes(assignee)).map(assignee => (
+                                <div
+                                  key={assignee}
+                                  style={{
+                                    padding: '8px 12px',
+                                    cursor: 'pointer',
+                                    fontSize: '12px',
+                                    color: '#262626',
+                                    borderBottom: '1px solid #f0f0f0'
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.backgroundColor = '#f5f5f5';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.backgroundColor = 'white';
+                                  }}
+                                  onClick={() => {
+                                    setAssignees(prev => [...prev, assignee]);
+                                    setIsAssigneeDropdownVisible(false);
+                                  }}
+                                >
+                                  {assignee}
+                                </div>
+                              ))}
+                              {availableAssignees.filter(assignee => !assignees.includes(assignee)).length === 0 && (
+                                <div style={{
                                   padding: '8px 12px',
-                                  cursor: 'pointer',
                                   fontSize: '12px',
-                                  color: '#262626',
-                                  borderBottom: '1px solid #f0f0f0'
-                                }}
-                                onMouseEnter={(e) => {
-                                  e.currentTarget.style.backgroundColor = '#f5f5f5';
-                                }}
-                                onMouseLeave={(e) => {
-                                  e.currentTarget.style.backgroundColor = 'white';
-                                }}
-                                onClick={() => {
-                                  setAssignees(prev => [...prev, assignee]);
-                                  setIsAssigneeDropdownVisible(false);
-                                }}
-                              >
-                                {assignee}
-                              </div>
-                            ))}
-                            {availableAssignees.filter(assignee => !assignees.includes(assignee)).length === 0 && (
-                              <div style={{
-                                padding: '8px 12px',
+                                  color: '#8c8c8c',
+                                  textAlign: 'center'
+                                }}>
+                                  All assignees added
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Approver Section */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <Text strong>Approver: </Text>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                      {approvers.length > 0 ? (
+                        <>
+                          {approvers.map((approver, index) => (
+                            <div
+                              key={index}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                backgroundColor: '#e6f7ff',
+                                padding: '2px 8px',
+                                borderRadius: '12px',
                                 fontSize: '12px',
-                                color: '#8c8c8c',
-                                textAlign: 'center'
-                              }}>
-                                All assignees added
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
+                                color: '#0050b3'
+                              }}
+                            >
+                              <span>{approver}</span>
+                              {!readOnly && (
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  icon={<FontAwesomeIcon icon={faXmark} />}
+                                  onClick={() => {
+                                    setApprovers(prev => prev.filter((_, i) => i !== index));
+                                  }}
+                                  style={{
+                                    padding: '0',
+                                    width: '16px',
+                                    height: '16px',
+                                    minWidth: '16px',
+                                    fontSize: '10px'
+                                  }}
+                                />
+                              )}
+                            </div>
+                          ))}
+                        </>
+                      ) : null}
+                      {!readOnly && (
+                        <div style={{ position: 'relative' }} className="approver-dropdown-container">
+                          <Button
+                            type="dashed"
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faPlus} />}
+                            onClick={() => setIsApproverDropdownVisible(!isApproverDropdownVisible)}
+                            style={{
+                              padding: '2px 8px',
+                              height: '24px',
+                              fontSize: '12px'
+                            }}
+                          >
+                            Add
+                          </Button>
+                          {isApproverDropdownVisible && (
+                            <div style={{
+                              position: 'absolute',
+                              top: '100%',
+                              left: 0,
+                              zIndex: 1000,
+                              backgroundColor: 'white',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: '6px',
+                              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+                              minWidth: '200px',
+                              maxHeight: '200px',
+                              overflowY: 'auto'
+                            }}>
+                              {availableAssignees.filter(approver => !approvers.includes(approver)).map(approver => (
+                                <div
+                                  key={approver}
+                                  style={{
+                                    padding: '8px 12px',
+                                    cursor: 'pointer',
+                                    fontSize: '12px',
+                                    color: '#262626',
+                                    borderBottom: '1px solid #f0f0f0'
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.backgroundColor = '#f5f5f5';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.backgroundColor = 'white';
+                                  }}
+                                  onClick={() => {
+                                    setApprovers(prev => [...prev, approver]);
+                                    setIsApproverDropdownVisible(false);
+                                  }}
+                                >
+                                  {approver}
+                                </div>
+                              ))}
+                              {availableAssignees.filter(approver => !approvers.includes(approver)).length === 0 && (
+                                <div style={{
+                                  padding: '8px 12px',
+                                  fontSize: '12px',
+                                  color: '#8c8c8c',
+                                  textAlign: 'center'
+                                }}>
+                                  All approvers added
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Text strong>Date Range: </Text>
+                    {editingDateField === 'range' && !readOnly && !isCompletedState ? (
+                      <DatePicker.RangePicker
+                        value={localDateRange}
+                        onChange={(dates) => {
+                          console.log('Range selection:', dates?.map(d => d?.format('YYYY-MM-DD')));
+                          handleDateChange('range', null, dates as any);
+                        }}
+                        onOpenChange={(open) => {
+                          if (!open) setEditingDateField(null);
+                        }}
+                        format="D MMM YYYY"
+                        size="small"
+                        autoFocus
+                      />
+                    ) : (
+                      <Text
+                        onClick={() => {
+                          if (!readOnly && !isCompletedState) {
+                            setEditingDateField('range');
+                          }
+                        }}
+                        style={{
+                          cursor: !readOnly && !isCompletedState ? 'pointer' : 'default',
+                          textDecoration: !readOnly && !isCompletedState ? 'underline' : 'none',
+                          textDecorationStyle: 'dashed'
+                        }}
+                      >
+                        {localDateRange[0] && localDateRange[1]
+                          ? `${localDateRange[0].format('D MMM YYYY')} - ${localDateRange[1].format('D MMM YYYY')}`
+                          : 'Not set'}
+                      </Text>
                     )}
                   </div>
-                </div>
-                <div>
-                  <Text strong>Due Date: </Text>
-                  <Text>{dayjs(task.dueDate).format('DD MMM YYYY')}</Text>
-                </div>
-                <div>
-                  <Text strong>Work Age: </Text>
-                  <Text>{dayjs().diff(dayjs(task.createdAt), 'day')} days</Text>
-                </div>
-              </Space>
-            </div>
-
-            {/* Checklist Section */}
-            <div style={{ flexShrink: 0 }}>
-              <div style={{ height: 'auto' }}>
-                {(getCompletedChecklist()?.items || []).map(item => renderChecklistItem(item))}
+                  <div>
+                    <Text strong>Work Age: </Text>
+                    <Text>{dayjs().diff(dayjs(task.createdAt), 'day')} days</Text>
+                  </div>
+                </Space>
               </div>
-              
-              {/* Add Checklist Item Button */}
+
+              {/* Checklist Section */}
+              <div style={{
+                flex: 1,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                paddingRight: '4px',
+                marginRight: '-4px' // Compensation for padding to keep alignment
+              }}>
+                <div style={{ height: 'auto', paddingTop: '4px' }}>
+                  {(() => {
+                    const allItems = getCompletedChecklist()?.items || [];
+                    const applicableItems = allItems.filter(item => !item.notApplicable);
+                    const nonApplicableItems = allItems.filter(item => item.notApplicable);
+
+                    return (
+                      <>
+                        {applicableItems.map(item => renderChecklistItem(item))}
+                        {nonApplicableItems.length > 0 && applicableItems.length > 0 && (
+                          <Divider
+                            orientation="left"
+                            style={{
+                              margin: '24px 0 12px 0',
+                              borderTopColor: '#e8e8e8',
+                              fontSize: '12px',
+                              color: '#8c8c8c',
+                              fontWeight: 400,
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.05em'
+                            }}
+                          >
+                            Not Applicable Tasks
+                          </Divider>
+                        )}
+                        {nonApplicableItems.map(item => renderChecklistItem(item))}
+                      </>
+                    );
+                  })()}
+                </div>
+              </div>
+
+              {/* Add Checklist Item Button Container - Fixed at bottom of items */}
               {!isCompletedState && (
-                <div style={{ marginTop: '12px' }}>
+                <div style={{ marginTop: '16px', flexShrink: 0, borderTop: '1px solid #e8e8e8', paddingTop: '16px' }}>
                   <Button
                     type="dashed"
                     onClick={handleAddNewItem}
                     icon={<FontAwesomeIcon icon={faPlus} />}
-                    style={{ width: '100%', fontSize: '12px' }}
+                    style={{ width: '100%', fontSize: '13px', padding: '10px 16px', borderStyle: 'dashed', borderColor: '#d9d9d9' }}
                   >
                     Add Checklist Item
                   </Button>
                 </div>
               )}
             </div>
-          </div>
 
-          {/* Right Panel - Activities and Timeline */}
-          <div style={{ width: '400px', display: 'flex', flexDirection: 'column', borderLeft: '1px solid #f0f0f0', paddingLeft: '20px' }}>
+            {/* Right Panel - Activities and Timeline */}
+            <div style={{ width: '400px', display: 'flex', flexDirection: 'column', borderLeft: '1px solid #f0f0f0', paddingLeft: '20px' }}>
               {/* Activities and Timeline Panel - ActivityModal Style */}
-              <div style={{ 
+              <div style={{
                 backgroundColor: '#ffffff',
                 borderRadius: '8px',
                 border: '1px solid #e1e5e9',
@@ -891,334 +2057,372 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 display: 'flex',
                 flexDirection: 'column'
               }}>
-              {/* Tabs Header */}
-              <div style={{
-                backgroundColor: '#ffffff',
-                borderBottom: '1px solid #e1e5e9',
-                padding: '0 16px'
-              }}>
+                {/* Tabs Header */}
                 <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  borderBottom: '1px solid #e1e5e9'
+                  backgroundColor: '#ffffff',
+                  borderBottom: '1px solid #e1e5e9',
+                  padding: '0 16px'
                 }}>
-                  <div style={{ display: 'flex', gap: '24px' }}>
-                    <Button
-                      type="text"
-                      size="small"
-                      onClick={() => setActiveTab('all')}
-                      style={{
-                        fontSize: '13px',
-                        fontWeight: 500,
-                        color: activeTab === 'all' ? '#172b4d' : '#6b778c',
-                        padding: '8px 0',
-                        borderBottom: activeTab === 'all' ? '2px solid #E23151' : 'none',
-                        borderRadius: '0'
-                      }}
-                    >
-                      All ({currentComments.length})
-                    </Button>
-                    <Button
-                      type="text"
-                      size="small"
-                      onClick={() => setActiveTab('comments')}
-                      style={{
-                        fontSize: '13px',
-                        fontWeight: 500,
-                        color: activeTab === 'comments' ? '#172b4d' : '#6b778c',
-                        padding: '8px 0',
-                        borderBottom: activeTab === 'comments' ? '2px solid #E23151' : 'none',
-                        borderRadius: '0'
-                      }}
-                    >
-                      Comments ({currentComments.length})
-                    </Button>
-                    <Button
-                      type="text"
-                      size="small"
-                      onClick={() => setActiveTab('timeline')}
-                      style={{
-                        fontSize: '13px',
-                        fontWeight: 500,
-                        color: activeTab === 'timeline' ? '#172b4d' : '#6b778c',
-                        padding: '8px 0',
-                        borderBottom: activeTab === 'timeline' ? '2px solid #E23151' : 'none',
-                        borderRadius: '0'
-                      }}
-                    >
-                      Activity ({currentComments.length})
-                    </Button>
-                  </div>
-
-                  <Dropdown
-                    menu={{
-                      items: [
-                        { key: 'newest', label: 'Newest first' },
-                        { key: 'oldest', label: 'Oldest first' }
-                      ]
-                    }}
-                    trigger={['click']}
-                  >
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faChevronDown} />}
-                      style={{ color: '#6b778c' }}
-                    >
-                      Sort
-                    </Button>
-                  </Dropdown>
-                </div>
-              </div>
-
-              {/* Content Area */}
-              <div style={{ 
-                flex: 1, 
-                overflowY: 'auto', 
-                padding: '16px'
-              }}>
-                {activeTab === 'comments' && (
-                  <>
-                    {currentComments.length === 0 ? (
-                      <div style={{
-                        textAlign: 'center',
-                        padding: '30px 20px',
-                        color: '#6b778c',
-                        backgroundColor: '#f4f5f7',
-                        borderRadius: '6px',
-                        margin: '6px 0'
-                      }}>
-                        <FontAwesomeIcon icon={faComment} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
-                        <div style={{ fontSize: '14px', color: '#6b778c' }}>
-                          No comments found
-                        </div>
-                        <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
-                          Comments will appear here
-                        </div>
-                      </div>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        {currentComments.map((comment: any) => (
-                          <div
-                            key={comment.id}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'flex-start',
-                              gap: '12px',
-                              padding: '12px 0',
-                              borderBottom: '1px solid #e1e5e9',
-                              color: '#172b4d'
-                            }}
-                          >
-                            <Avatar
-                              size={32}
-                              style={{
-                                backgroundColor: '#27ae60',
-                                color: '#ffffff',
-                                flexShrink: 0,
-                                fontWeight: 600
-                              }}
-                            >
-                              {comment.avatar}
-                            </Avatar>
-
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <Text strong style={{
-                                    fontSize: '14px',
-                                    color: '#172b4d',
-                                    textTransform: 'uppercase'
-                                  }}>
-                                    {comment.user}
-                                  </Text>
-                                  <Text style={{
-                                    fontSize: '13px',
-                                    color: '#6b778c',
-                                    textTransform: 'lowercase'
-                                  }}>
-                                    added a comment
-                                  </Text>
-                                </div>
-                                <Text style={{
-                                  fontSize: '12px',
-                                  color: '#6b778c'
-                                }}>
-                                  {formatTimestamp(comment.timestamp)}
-                                </Text>
-                              </div>
-
-                              <Text style={{
-                                fontSize: '14px',
-                                color: '#172b4d',
-                                lineHeight: '1.4',
-                                marginBottom: '8px'
-                              }}>
-                                {comment.content}
-                              </Text>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-
-                {activeTab === 'all' && (
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    {currentComments.map((comment: any) => (
-                      <div
-                        key={comment.id}
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    borderBottom: '1px solid #e1e5e9'
+                  }}>
+                    <div style={{ display: 'flex', gap: '24px' }}>
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => setActiveTab('all')}
                         style={{
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          gap: '12px',
-                          padding: '12px 0',
-                          borderBottom: '1px solid #e1e5e9',
-                          color: '#172b4d'
+                          fontSize: '13px',
+                          fontWeight: 500,
+                          color: activeTab === 'all' ? '#172b4d' : '#6b778c',
+                          padding: '8px 0',
+                          borderBottom: activeTab === 'all' ? '2px solid #E23151' : 'none',
+                          borderRadius: '0'
                         }}
                       >
-                        <Avatar
-                          size={32}
+                        All ({currentComments.length})
+                      </Button>
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => setActiveTab('comments')}
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 500,
+                          color: activeTab === 'comments' ? '#172b4d' : '#6b778c',
+                          padding: '8px 0',
+                          borderBottom: activeTab === 'comments' ? '2px solid #E23151' : 'none',
+                          borderRadius: '0'
+                        }}
+                      >
+                        Comments ({currentComments.length})
+                      </Button>
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => setActiveTab('timeline')}
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 500,
+                          color: activeTab === 'timeline' ? '#172b4d' : '#6b778c',
+                          padding: '8px 0',
+                          borderBottom: activeTab === 'timeline' ? '2px solid #E23151' : 'none',
+                          borderRadius: '0'
+                        }}
+                      >
+                        Activity ({currentComments.length})
+                      </Button>
+                    </div>
+
+                    <Dropdown
+                      menu={{
+                        items: [
+                          { key: 'newest', label: 'Newest first' },
+                          { key: 'oldest', label: 'Oldest first' }
+                        ]
+                      }}
+                      trigger={['click']}
+                    >
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faCaretDown} />}
+                        style={{ color: '#6b778c' }}
+                      >
+                        Sort
+                      </Button>
+                    </Dropdown>
+                  </div>
+                </div>
+
+                {/* Content Area */}
+                <div style={{
+                  flex: 1,
+                  overflowY: 'auto',
+                  padding: '16px'
+                }}>
+                  {activeTab === 'comments' && (
+                    <>
+                      {currentComments.length === 0 ? (
+                        <div style={{
+                          textAlign: 'center',
+                          padding: '30px 20px',
+                          color: '#6b778c',
+                          backgroundColor: '#f4f5f7',
+                          borderRadius: '6px',
+                          margin: '6px 0'
+                        }}>
+                          <FontAwesomeIcon icon={faComment} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+                          <div style={{ fontSize: '14px', color: '#6b778c' }}>
+                            No comments found
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
+                            Comments will appear here
+                          </div>
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                          {currentComments.map((comment: any) => (
+                            <div
+                              key={comment.id}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: '12px',
+                                padding: '12px 0',
+                                borderBottom: '1px solid #e1e5e9',
+                                color: '#172b4d'
+                              }}
+                            >
+                              <Avatar
+                                size={32}
+                                style={{
+                                  backgroundColor: '#27ae60',
+                                  color: '#ffffff',
+                                  flexShrink: 0,
+                                  fontWeight: 600
+                                }}
+                              >
+                                {comment.avatar}
+                              </Avatar>
+
+                              <div style={{ flex: 1, minWidth: 0 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <Text strong style={{
+                                      fontSize: '14px',
+                                      color: '#172b4d',
+                                      textTransform: 'uppercase'
+                                    }}>
+                                      {comment.user}
+                                    </Text>
+                                    <Text style={{
+                                      fontSize: '13px',
+                                      color: '#6b778c',
+                                      textTransform: 'lowercase'
+                                    }}>
+                                      added a comment
+                                    </Text>
+                                  </div>
+                                  <Text style={{
+                                    fontSize: '12px',
+                                    color: '#6b778c'
+                                  }}>
+                                    {formatTimestamp(comment.timestamp)}
+                                  </Text>
+                                </div>
+
+                                <Text style={{
+                                  fontSize: '14px',
+                                  color: '#172b4d',
+                                  lineHeight: '1.4',
+                                  marginBottom: '8px'
+                                }}>
+                                  {comment.content}
+                                </Text>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {activeTab === 'all' && (
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      {currentComments.map((comment: any) => (
+                        <div
+                          key={comment.id}
                           style={{
-                            backgroundColor: '#27ae60',
-                            color: '#ffffff',
-                            flexShrink: 0,
-                            fontWeight: 600
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '12px',
+                            padding: '12px 0',
+                            borderBottom: '1px solid #e1e5e9',
+                            color: '#172b4d'
                           }}
                         >
-                          {comment.avatar}
-                        </Avatar>
+                          <Avatar
+                            size={32}
+                            style={{
+                              backgroundColor: '#27ae60',
+                              color: '#ffffff',
+                              flexShrink: 0,
+                              fontWeight: 600
+                            }}
+                          >
+                            {comment.avatar}
+                          </Avatar>
 
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <Text strong style={{
-                                fontSize: '14px',
-                                color: '#172b4d',
-                                textTransform: 'uppercase'
-                              }}>
-                                {comment.user}
-                              </Text>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <Text strong style={{
+                                  fontSize: '14px',
+                                  color: '#172b4d',
+                                  textTransform: 'uppercase'
+                                }}>
+                                  {comment.user}
+                                </Text>
+                                <Text style={{
+                                  fontSize: '13px',
+                                  color: '#6b778c',
+                                  textTransform: 'lowercase'
+                                }}>
+                                  added a comment
+                                </Text>
+                              </div>
                               <Text style={{
-                                fontSize: '13px',
-                                color: '#6b778c',
-                                textTransform: 'lowercase'
+                                fontSize: '12px',
+                                color: '#6b778c'
                               }}>
-                                added a comment
+                                {formatTimestamp(comment.timestamp)}
                               </Text>
                             </div>
+
                             <Text style={{
-                              fontSize: '12px',
-                              color: '#6b778c'
+                              fontSize: '14px',
+                              color: '#172b4d',
+                              lineHeight: '1.4',
+                              marginBottom: '8px'
                             }}>
-                              {formatTimestamp(comment.timestamp)}
+                              {comment.content}
                             </Text>
                           </div>
-
-                          <Text style={{
-                            fontSize: '14px',
-                            color: '#172b4d',
-                            lineHeight: '1.4',
-                            marginBottom: '8px'
-                          }}>
-                            {comment.content}
-                          </Text>
                         </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {activeTab === 'timeline' && (
+                    <div style={{
+                      textAlign: 'center',
+                      padding: '30px 20px',
+                      color: '#6b778c',
+                      backgroundColor: '#f4f5f7',
+                      borderRadius: '6px',
+                      margin: '6px 0'
+                    }}>
+                      <FontAwesomeIcon icon={faHistory} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+                      <div style={{ fontSize: '14px', color: '#6b778c' }}>
+                        No timeline activities found
                       </div>
-                    ))}
-                  </div>
-                )}
-
-                {activeTab === 'timeline' && (
-                  <div style={{
-                    textAlign: 'center',
-                    padding: '30px 20px',
-                    color: '#6b778c',
-                    backgroundColor: '#f4f5f7',
-                    borderRadius: '6px',
-                    margin: '6px 0'
-                  }}>
-                    <FontAwesomeIcon icon={faHistory} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
-                    <div style={{ fontSize: '14px', color: '#6b778c' }}>
-                      No timeline activities found
+                      <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
+                        Timeline updates will appear here
+                      </div>
                     </div>
-                    <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
-                      Timeline updates will appear here
-                    </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
 
-              {/* Comment Input Section - Clean Style */}
-              <div style={{ 
-                backgroundColor: '#f8f9fa',
-                borderTop: '1px solid #e1e5e9',
-                padding: '16px',
-                flexShrink: 0
-              }}>
-                <div style={{ display: 'flex', gap: '12px' }}>
-                  <Avatar 
-                    size={32}
-                    style={{ backgroundColor: '#0052cc', flexShrink: 0 }}
-                  >
-                    TIM
-                  </Avatar>
-                  
-                  <div style={{ flex: 1, position: 'relative' }}>
-                    <TextArea
-                      value={commentText}
-                      onChange={(e) => setCommentText(e.target.value)}
-                      placeholder="Add a comment..."
-                      autoSize={{ minRows: 2, maxRows: 4 }}
-                      style={{
-                        border: '1px solid #d1d5db',
-                        borderRadius: '8px',
-                        fontSize: '14px',
-                        resize: 'none',
-                        backgroundColor: '#ffffff',
-                        color: '#172b4d',
-                        padding: '12px',
-                        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)'
-                      }}
-                    />
-                    
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faPaperclip} />}
-                      style={{
+                {/* Comment Input Section - Clean Style */}
+                <div style={{
+                  backgroundColor: '#f8f9fa',
+                  borderTop: '1px solid #e1e5e9',
+                  padding: '16px',
+                  flexShrink: 0
+                }}>
+                  <div style={{ display: 'flex', gap: '12px' }}>
+                    <Avatar
+                      size={32}
+                      style={{ backgroundColor: '#0052cc', flexShrink: 0 }}
+                    >
+                      TIM
+                    </Avatar>
+
+                    <div style={{ flex: 1, position: 'relative' }}>
+                      <TextArea
+                        value={commentText}
+                        onChange={(e) => setCommentText(e.target.value)}
+                        placeholder="Add a comment..."
+                        autoSize={{ minRows: 2, maxRows: 4 }}
+                        style={{
+                          border: '1px solid #d1d5db',
+                          borderRadius: '8px',
+                          fontSize: '14px',
+                          resize: 'none',
+                          backgroundColor: '#ffffff',
+                          color: '#172b4d',
+                          padding: '12px',
+                          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)'
+                        }}
+                      />
+
+                      <div style={{
                         position: 'absolute',
                         top: '12px',
                         right: '12px',
-                        width: '24px',
-                        height: '24px',
-                        padding: '0',
-                        border: 'none',
-                        backgroundColor: 'transparent',
-                        color: '#6b778c',
                         display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                      onClick={() => {
-                        console.log('Attachment button clicked')
-                      }}
-                    />
+                        gap: '8px',
+                        alignItems: 'center'
+                      }}>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faPaperclip} />}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            border: 'none',
+                            backgroundColor: 'transparent',
+                            color: '#6b778c',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                          onClick={() => {
+                            console.log('Attachment button clicked')
+                          }}
+                        />
+                        {commentText.trim() && (
+                          <Button
+                            type="primary"
+                            size="small"
+                            onClick={() => {
+                              if (task && commentText.trim()) {
+                                const newComment = {
+                                  id: `new-${Date.now()}`,
+                                  user: 'TIM JERRY',
+                                  avatar: 'T',
+                                  content: commentText.trim(),
+                                  timestamp: new Date().toISOString()
+                                };
+                                const updatedComments = [newComment, ...comments];
+                                setComments(updatedComments);
+                                onTaskUpdate?.(task.id, { comments: updatedComments });
+                                setCommentText('');
+                                message.success('Comment added');
+                              }
+                            }}
+                            style={{
+                              fontSize: '11px',
+                              height: '24px',
+                              padding: '0 8px',
+                              backgroundColor: '#E23151',
+                              borderColor: '#E23151'
+                            }}
+                          >
+                            Save
+                          </Button>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </Modal>
+      </Modal >
 
       {/* Add New Item Modal */}
-      <Modal
+      < Modal
         title="Add New Checklist Item"
         open={isAddItemModalVisible}
-        onOk={handleAddNewItem}
+        onOk={handleSaveNewItem}
         onCancel={() => setIsAddItemModalVisible(false)}
         width={500}
         destroyOnClose
@@ -1226,7 +2430,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         <Form
           form={addItemForm}
           layout="vertical"
-          onFinish={handleAddNewItem}
+          onFinish={handleSaveNewItem}
         >
           <Form.Item
             name="label"
@@ -1269,6 +2473,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               <Option value="image">Image</Option>
               <Option value="video">Video</Option>
               <Option value="document">Document</Option>
+              <Option value="email">Email</Option>
             </Select>
           </Form.Item>
 
@@ -1278,95 +2483,41 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             dependencies={['type']}
             style={{ display: addItemForm.getFieldValue('type') === 'select' ? 'block' : 'none' }}
           >
-            <TextArea 
+            <TextArea
               rows={3}
-              placeholder="Enter options separated by commas (e.g., Option 1, Option 2, Option 3)" 
+              placeholder="Enter options separated by commas (e.g., Option 1, Option 2, Option 3)"
             />
           </Form.Item>
         </Form>
-      </Modal>
-
-      {/* Template Selection Modal */}
-      <Modal
-        title="Choose Template"
-        open={isTemplateModalVisible}
-        onCancel={() => {
-          setIsTemplateModalVisible(false);
-          setSelectedTemplate('');
-        }}
-        footer={[
-          <Button key="cancel" onClick={() => {
-            setIsTemplateModalVisible(false);
-            setSelectedTemplate('');
-          }}>
-            Cancel
-          </Button>,
-          <Button 
-            key="apply" 
-            type="primary" 
-            disabled={!selectedTemplate}
-            onClick={() => {
-              Modal.confirm({
-                title: 'Confirm Template Application',
-                content: (
-                  <div>
-                    <p>Are you sure you want to apply the template "{selectedTemplate}"?</p>
-                    <p style={{ color: '#ff4d4f', fontWeight: 'bold' }}>
-                      ⚠️ Warning: This will replace all existing checklist data and cannot be undone.
-                    </p>
-                  </div>
-                ),
-                okText: 'Yes, Apply Template',
-                cancelText: 'Cancel',
-                okType: 'danger',
-                onOk() {
-                  message.success(`Template "${selectedTemplate}" applied successfully!`);
-                  setIsTemplateModalVisible(false);
-                  setSelectedTemplate('');
-                },
-                onCancel() {
-                  console.log('Template application cancelled');
-                },
-              });
-            }}
-            style={{
-              backgroundColor: '#E23151',
-              borderColor: '#E23151',
-              color: '#fff',
-            }}
-          >
-            Apply Template
-          </Button>
-        ]}
-        width={500}
-      >
-        <div style={{ marginTop: 16 }}>
-          <div style={{ marginBottom: 16 }}>
-            <Text>Select a template to apply to this task:</Text>
-          </div>
-          <Select
-            placeholder="Choose a template"
-            value={selectedTemplate}
-            onChange={setSelectedTemplate}
-            style={{ width: '100%' }}
-            size="large"
-          >
-            <Option value="Standard Service Template">Standard Service Template</Option>
-            <Option value="Connector Service Template">Connector Service Template</Option>
-            <Option value="Software Update Template">Software Update Template</Option>
-            <Option value="Emergency Service Template">Emergency Service Template</Option>
-            <Option value="Preventive Maintenance Template">Preventive Maintenance Template</Option>
-          </Select>
-        </div>
-      </Modal>
+      </Modal >
 
       {/* Attachment Modal */}
-      <AttachmentModal
+      < AttachmentModal
         visible={isAttachmentModalVisible}
         onClose={() => setIsAttachmentModalVisible(false)}
         attachments={[]}
         taskName={task?.title || ''}
       />
+
+      {/* Date Change Confirmation Modal */}
+      {
+        pendingDateChange && task && (
+          <DateChangeConfirmationModal
+            visible={dateChangeModalVisible}
+            onConfirm={handleDateChangeConfirm}
+            onCancel={handleDateChangeCancel}
+            checklistTitle={task.title}
+            newStartDate={pendingDateChange.field === 'start'
+              ? pendingDateChange.newDate.format('YYYY-MM-DD')
+              : (localDateRange[0] ? localDateRange[0].format('YYYY-MM-DD') : '')}
+            newEndDate={pendingDateChange.field === 'end'
+              ? pendingDateChange.newDate.format('YYYY-MM-DD')
+              : (localDateRange[1] ? localDateRange[1].format('YYYY-MM-DD') : '')}
+            dependencyImpacts={pendingDateChange.dependencyImpacts}
+            projectDateImpact={pendingDateChange.projectDateImpact}
+          />
+        )
+      }
 
       {/* Work Details Modal */}
       <Modal
@@ -1387,7 +2538,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   onClick={() => {
                     console.log('Work ID clicked:', task?.id);
                   }}
-                  style={{ 
+                  style={{
                     fontFamily: 'monospace',
                     color: '#1890ff',
                     textDecoration: 'underline',
@@ -1448,7 +2599,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <div>
               <Text strong>Scheduled Date:</Text>
               <div style={{ marginTop: 4 }}>
-                <Text>{task?.dueDate ? dayjs(task.dueDate).format('DD MMM YYYY') : 'N/A'}</Text>
+                <Text>{task?.dueDate ? dayjs(task.dueDate).format('D MMM YYYY') : 'N/A'}</Text>
               </div>
             </div>
           </Col>
@@ -1501,6 +2652,105 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             </div>
           </Col>
         </Row>
+      </Modal>
+
+      {/* Checklist FC Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <FontAwesomeIcon icon={faClock} style={{ color: '#1890ff' }} />
+            <span>Forecast (FC)</span>
+          </div>
+        }
+        open={isFCHistoryModalVisible}
+        onCancel={() => {
+          setIsFCHistoryModalVisible(false);
+          setIsCalendarVisible(false);
+          setTempFCDate('');
+        }}
+        footer={null}
+        width={520}
+        style={{ top: 20 }}
+        zIndex={1200}
+      >
+        <div style={{ padding: '8px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              marginBottom: '12px',
+              marginTop: '8px'
+            }}
+          >
+            <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+              {task?.title || 'Checklist FC'}
+            </Text>
+          </div>
+
+          <div style={{ maxHeight: '240px', overflowY: 'auto', marginTop: '4px' }}>
+            {checklistFCHistory.length > 0 ? (
+              <Timeline
+                style={{ margin: 0 }}
+                items={checklistFCHistory.map((history, index) => ({
+                  color: index === 0 ? '#1890ff' : '#d9d9d9',
+                  children: (
+                    <div style={{ padding: '4px 0px', marginTop: index === 0 ? '12px' : '0px' }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '4px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                            FC {history.version}
+                          </Text>
+                          {index === 0 && (
+                            <Tag
+                              style={{
+                                fontSize: '10px',
+                                padding: '2px 8px',
+                                height: '20px',
+                                lineHeight: '16px',
+                                backgroundColor: '#E23151',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '12px',
+                                fontWeight: '600'
+                              }}
+                            >
+                              CURRENT
+                            </Tag>
+                          )}
+                          <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                            {history.date ? dayjs(history.date).format('D MMM YYYY') : 'No FC date added'}
+                          </Text>
+                        </div>
+                        {index === 0 && renderFCUpdateControl()}
+                      </div>
+                      <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
+                        {history.changedAt
+                          ? `Changed by ${history.changedBy || 'Andrea Meuschke'} on ${dayjs(history.changedAt).format('D MMM YYYY')}`
+                          : 'No FC updates yet'}
+                      </Text>
+                    </div>
+                  )
+                }))}
+              />
+            ) : (
+              <div style={{ padding: '24px 0' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
+                  <div>
+                    <Text strong style={{ fontSize: '12px', color: '#172b4d', display: 'block' }}>
+                      No FC timeline available for this checklist.
+                    </Text>
+                    <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
+                      Add an FC date to start tracking changes here.
+                    </Text>
+                  </div>
+                  {renderFCUpdateControl()}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </Modal>
     </>
   );

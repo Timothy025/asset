@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { 
-  Table, 
+import {
+  Table,
   DatePicker
 } from 'antd';
 import './ChargerDetailsTable.css';
@@ -18,6 +18,7 @@ export interface ChargerData {
   numberOfConnectors: number;
   operatedBy?: string;
   isNew?: boolean;
+  requestStatus?: 'requested' | 'approved' | 'not-requested';
 }
 
 interface ChargerDetailsTableProps {
@@ -26,6 +27,10 @@ interface ChargerDetailsTableProps {
   selectedRowKeys?: React.Key[];
   onSelectionChange?: (selectedKeys: React.Key[]) => void;
   isLiveMode?: boolean;
+  hideRowSelection?: boolean;
+  columnMode?: 'default' | 'completion';
+  liveDates?: Record<string, string>;
+  onLiveDatesChange?: (liveDates: Record<string, string>) => void;
   liveDate?: string;
 }
 
@@ -35,10 +40,27 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   selectedRowKeys = [],
   onSelectionChange,
   isLiveMode = false,
+  hideRowSelection = false,
+  columnMode = 'default',
+  liveDates,
+  onLiveDatesChange,
   liveDate
 }) => {
   const [searchText] = useState('');
-  const [takeLiveDates, setTakeLiveDates] = useState<Record<string, string>>({});
+  const [internalTakeLiveDates, setInternalTakeLiveDates] = useState<Record<string, string>>({});
+  const takeLiveDates = liveDates ?? internalTakeLiveDates;
+
+  const setTakeLiveDates = (updater: React.SetStateAction<Record<string, string>>) => {
+    const nextValue =
+      typeof updater === 'function'
+        ? (updater as (prevState: Record<string, string>) => Record<string, string>)(takeLiveDates)
+        : updater;
+
+    if (liveDates === undefined) {
+      setInternalTakeLiveDates(nextValue);
+    }
+    onLiveDatesChange?.(nextValue);
+  };
 
   // Mock data for dropdowns (unused - kept for potential future use)
   // const makeOptions = [
@@ -172,8 +194,8 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       render: (text: string, record: ChargerData) => (
         <a
           href={`/serial-numbers/${text}`}
-          style={{ 
-            fontSize: '12px', 
+          style={{
+            fontSize: '12px',
             color: '#E23151',
             whiteSpace: 'nowrap',
             overflow: 'visible',
@@ -191,7 +213,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       title: 'No. of Connectors',
       dataIndex: 'numberOfConnectors',
       key: 'numberOfConnectors',
-      width: 120,
+      width: 80,
       sorter: (a, b) => {
         // Don't sort new charger rows
         if (a.isNew || b.isNew) return 0;
@@ -225,7 +247,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
                 [record.key]: dateString as string
               }));
             }}
-            style={{ 
+            style={{
               width: '100%',
               fontSize: '12px'
             }}
@@ -260,8 +282,13 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
     return 0;
   });
 
+  const displayedColumns =
+    columnMode === 'completion'
+      ? columns.filter((column) => ['cpid', 'serialNumber', 'takeLiveDate'].includes(String(column.key)))
+      : columns;
+
   return (
-    <div style={{ 
+    <div style={{
       width: '100%',
       margin: '0',
       padding: '0'
@@ -271,11 +298,11 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
 
       {/* Table */}
       <Table
-        columns={columns}
+        columns={displayedColumns}
         dataSource={filteredData}
         pagination={false}
         size="small"
-        style={{ 
+        style={{
           borderRadius: 4,
           width: '100%'
         }}
@@ -283,7 +310,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
           record.isNew ? 'new-charger-row' : 'existing-charger-row'
         }
         className="charger-details-table"
-        rowSelection={isLiveMode ? undefined : {
+        rowSelection={isLiveMode || hideRowSelection ? undefined : {
           selectedRowKeys,
           onChange: (selectedKeys) => {
             onSelectionChange?.(selectedKeys);

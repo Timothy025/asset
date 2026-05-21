@@ -1,0 +1,23 @@
+
+> r-one-prototype@0.1.0 build
+> GENERATE_SOURCEMAP=false react-scripts build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 7 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 7 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Failed to compile.
+
+TS2304: Cannot find name 'setEditingDependencySubStage'.
+    812 |
+    813 |                 // Reset and close
+  > 814 |                 setEditingDependencySubStage(null);
+        |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    815 |                 setSelectedDependencyTargetId(null);
+    816 |                 setDependencySearchText('');
+    817 |                 setSelectedDelayDays(0);
+
+

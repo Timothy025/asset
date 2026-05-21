@@ -1,7 +1,6 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Card,
   Row,
   Col,
   Typography,
@@ -16,35 +15,23 @@ import {
   Modal,
   Dropdown,
   message,
-  DatePicker,
   Input,
   Badge,
   Timeline,
-  Select,
-  Drawer,
-  Calendar,
-  Collapse,
-  Form,
-  Radio,
-  List,
   Upload
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faFilter, faPlus, faTrash, faEye, faArrowUp, faRightLeft, faShare, faEllipsisVertical, faDownload, faPaperclip, faPaperPlane, faUpload, faBolt, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
+import { faMapMarkerAlt, faBell, faFilter, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import { HomeOutlined, ClockCircleOutlined, ArrowUpOutlined, CheckCircleOutlined, ReloadOutlined, InboxOutlined, DownOutlined, InfoCircleOutlined, PaperClipOutlined, UserOutlined, CalendarOutlined, UploadOutlined, SendOutlined } from '@ant-design/icons';
-import { colors, spacing, typography } from '../../styles/theme';
+import { colors } from '../../styles/theme';
 import { WorkKanbanView } from './views';
-import ActivityModal from '../../components/ActivityModal';
 import FilterModal, { FilterState } from '../../components/FilterModal';
-import AttachmentModal from '../../components/AttachmentModal';
 import './WorkDetailsPage.css';
 import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
-const { Option } = Select;
-const { Dragger } = Upload;
 
 // Work Details Interfaces
 export type WorkStage = 'unassigned' | 'assigned' | 'working' | 'in-review' | 'completed';
@@ -95,6 +82,9 @@ export interface WorkDetailsData {
   avgEnergySold?: number;
   fcVersion?: number;
   fcDate?: string;
+  focDate?: string;
+  codDate?: string;
+  signatureDate?: string;
 }
 
 interface Attachment {
@@ -130,11 +120,6 @@ const WorkDetailsPage: React.FC = () => {
   const { workId } = useParams<{ workId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const calendarModalRef = useRef<HTMLDivElement>(null);
-
-  // Parse URL parameters for expanded stage
-  const urlParams = new URLSearchParams(location.search);
-  const expandAll = urlParams.get('expandAll') === 'true';
   
   // Get work data from location state or use mock data
   const [workData, setWorkData] = useState<WorkDetailsData>(
@@ -143,7 +128,7 @@ const WorkDetailsPage: React.FC = () => {
       title: 'Charger Maintenance - Station A',
       description: 'Routine maintenance for DC fast charger at Station A',
       template: 'Standard Service Template',
-      status: 'Assigned',
+      status: 'Approved',
       priority: 'Medium',
       owner: 'John Smith',
       members: ['John Smith', 'Sarah Johnson'],
@@ -220,24 +205,17 @@ const WorkDetailsPage: React.FC = () => {
           user: 'John Smith',
           timestamp: '2024-01-15T10:30:00Z'
         }
-      ]
+      ],
+      focDate: '2024-05-20',
+      codDate: '2024-05-20',
+      signatureDate: '2024-05-20',
     }
   );
 
   // State for modals and editing
-  const [isSwapTemplateModalOpen, setIsSwapTemplateModalOpen] = useState(false);
-  const [isAttachmentModalOpen, setIsAttachmentModalOpen] = useState(false);
-  const [isActivityModalOpen, setIsActivityModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [isEditingOwner, setIsEditingOwner] = useState(false);
-  const [isEditingMembers, setIsEditingMembers] = useState(false);
-  const [isEditingScheduledDate, setIsEditingScheduledDate] = useState(false);
-  const [tempOwner, setTempOwner] = useState(workData.owner || '');
-  const [tempMembers, setTempMembers] = useState(workData.members || []);
-  const [tempScheduledDate, setTempScheduledDate] = useState(workData.scheduledDate || '');
   const [newComment, setNewComment] = useState('');
-  const [swapTemplateForm] = Form.useForm();
 
   // Project Detail page state variables
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -245,19 +223,6 @@ const WorkDetailsPage: React.FC = () => {
   const [isMapModalVisible, setIsMapModalVisible] = useState(false);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isActivityModalVisible, setIsActivityModalVisible] = useState(false);
-  const [isFCModalVisible, setIsFCModalVisible] = useState(false);
-  const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
-  const [selectedFCDate, setSelectedFCDate] = useState<string>('');
-  const [archiveStatus, setArchiveStatus] = useState<'on-hold' | 'deactivate'>('on-hold');
-  const [archiveReason, setArchiveReason] = useState<string>('');
-  const [isTakeLiveModalVisible, setIsTakeLiveModalVisible] = useState(false);
-  const [isLiveEditModalVisible, setIsLiveEditModalVisible] = useState(false);
-  const [isRebaselineModalVisible, setIsRebaselineModalVisible] = useState(false);
-  const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
-  const [isCompleteProjectModalVisible, setIsCompleteProjectModalVisible] = useState(false);
-  const [selectedLiveDate, setSelectedLiveDate] = useState<string>('');
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [bulkTakeLiveDate, setBulkTakeLiveDate] = useState<string>('');
   const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
   const [filters, setFilters] = useState<FilterState>({
     keyword: '',
@@ -266,11 +231,9 @@ const WorkDetailsPage: React.FC = () => {
     priority: [],
     status: []
   });
-  const [expandedPrograms, setExpandedPrograms] = useState<string[]>([]);
-  const [groupByProgram, setGroupByProgram] = useState(false);
 
   // Stage configuration
-  const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'in-review', 'completed'];
+  const stageOrder = useMemo<WorkStage[]>(() => ['unassigned', 'assigned', 'working', 'in-review', 'completed'], []);
   const stageLabels: Record<WorkStage, string> = {
     unassigned: 'Unassigned',
     assigned: 'Assigned', 
@@ -279,81 +242,26 @@ const WorkDetailsPage: React.FC = () => {
     completed: 'Completed'
   };
 
-  // Mock tasks data for work management
-  const mockTasksData: Task[] = [
-    {
-      key: '1',
-      id: 'T001',
-      title: 'Initial Assessment',
-      description: 'Assess the current state of the charger',
-      stage: 'unassigned' as WorkStage,
-      priority: 'high',
-      status: 'not-started',
-      assignee: 'John Smith',
-      dueDate: '2024-01-25',
-      estimatedHours: 2,
-      actualHours: 0,
-      progress: 0,
-      completed: false,
-      createdAt: '2024-01-15T10:00:00Z',
-      updatedAt: '2024-01-15T10:00:00Z'
-    },
-    {
-      key: '2', 
-      id: 'T002',
-      title: 'Safety Check',
-      description: 'Perform safety inspection of all components',
-      stage: 'assigned' as WorkStage,
-      priority: 'urgent',
-      status: 'in-progress',
-      assignee: 'Sarah Johnson',
-      dueDate: '2024-01-26',
-      estimatedHours: 3,
-      actualHours: 1,
-      progress: 33,
-      completed: false,
-      createdAt: '2024-01-15T10:00:00Z',
-      updatedAt: '2024-01-16T14:30:00Z'
-    },
-    {
-      key: '3',
-      id: 'T003', 
-      title: 'Component Testing',
-      description: 'Test all electrical components',
-      stage: 'working' as WorkStage,
-      priority: 'medium',
-      status: 'in-progress',
-      assignee: 'Mike Wilson',
-      dueDate: '2024-01-27',
-      estimatedHours: 4,
-      actualHours: 2,
-      progress: 50,
-      completed: false,
-      createdAt: '2024-01-15T10:00:00Z',
-      updatedAt: '2024-01-17T09:15:00Z'
-    },
-    {
-      key: '4',
-      id: 'T004',
-      title: 'Final Documentation',
-      description: 'Complete maintenance documentation',
-      stage: 'completed' as WorkStage,
-      priority: 'low',
-      status: 'completed',
-      assignee: 'John Smith',
-      dueDate: '2024-01-28',
-      estimatedHours: 1,
-      actualHours: 1,
-      progress: 100,
-      completed: true,
-      createdAt: '2024-01-15T10:00:00Z',
-      updatedAt: '2024-01-18T16:45:00Z'
-    }
-  ];
-
   // Initialize tasks
   useEffect(() => {
-    setTasks(mockTasksData);
+    setTasks([
+      {
+        id: '1',
+        key: '1',
+        title: 'Safety Inspection',
+        description: 'Check all safety protocols and equipment',
+        status: 'in-progress',
+        priority: 'high',
+        assignee: 'John Doe',
+        dueDate: '2024-03-25',
+        stage: 'working',
+        progress: 0,
+        completed: false,
+        createdAt: '2024-03-01',
+        updatedAt: '2024-03-01'
+      }
+      // Add more mock tasks as needed
+    ]);
   }, []);
 
   // Get status color
@@ -367,6 +275,10 @@ const WorkDetailsPage: React.FC = () => {
         return 'orange';
       case 'Completed':
         return 'green';
+      case 'Approved':
+        return 'green';
+      case 'Requested':
+        return 'gold';
       default:
         return 'default';
     }
@@ -448,152 +360,18 @@ const WorkDetailsPage: React.FC = () => {
   const handleActionClick = (key: string) => {
     switch (key) {
       case 'take-live':
-        setIsTakeLiveModalVisible(true);
+        // setIsTakeLiveModalVisible(true);
         break;
       case 'complete':
-        setIsCompleteProjectModalVisible(true);
+        // setIsCompleteProjectModalVisible(true);
         break;
       case 'rebaseline':
-        setIsRebaselineModalVisible(true);
+        // setIsRebaselineModalVisible(true);
         break;
       case 'archive':
-        setIsArchiveModalVisible(true);
+        // setIsArchiveModalVisible(true);
         break;
     }
-  };
-
-  // Handle live chip click
-  const handleLiveChipClick = () => {
-    setIsLiveEditModalVisible(true);
-  };
-
-  // Handle FC click
-  const handleFCClick = () => {
-    setIsFCModalVisible(true);
-  };
-
-  // Handle status change
-  const handleStatusChange = (newStatus: string) => {
-    setWorkData(prev => ({
-      ...prev,
-      status: newStatus as any,
-      activities: [
-        ...(prev.activities || []),
-        {
-          id: Date.now().toString(),
-          type: 'status_changed',
-          description: `Status changed to ${newStatus}`,
-          user: 'Current User',
-          timestamp: new Date().toISOString(),
-          details: { from: prev.status, to: newStatus }
-        }
-      ]
-    }));
-    message.success(`Status updated to ${newStatus}`);
-  };
-
-  // Handle owner edit
-  const handleOwnerSave = () => {
-    setWorkData(prev => ({
-      ...prev,
-      owner: tempOwner,
-      activities: [
-        ...(prev.activities || []),
-        {
-          id: Date.now().toString(),
-          type: 'field_edit',
-          description: `Owner changed to ${tempOwner}`,
-          user: 'Current User',
-          timestamp: new Date().toISOString()
-        }
-      ]
-    }));
-    setIsEditingOwner(false);
-    message.success('Owner updated successfully');
-  };
-
-  // Handle members edit
-  const handleMembersSave = () => {
-    setWorkData(prev => ({
-      ...prev,
-      members: tempMembers,
-      activities: [
-        ...(prev.activities || []),
-        {
-          id: Date.now().toString(),
-          type: 'field_edit',
-          description: `Members updated`,
-          user: 'Current User',
-          timestamp: new Date().toISOString()
-        }
-      ]
-    }));
-    setIsEditingMembers(false);
-    message.success('Members updated successfully');
-  };
-
-  // Handle scheduled date edit
-  const handleScheduledDateSave = () => {
-    setWorkData(prev => ({
-      ...prev,
-      scheduledDate: tempScheduledDate,
-      activities: [
-        ...(prev.activities || []),
-        {
-          id: Date.now().toString(),
-          type: 'field_edit',
-          description: `Scheduled date changed to ${tempScheduledDate}`,
-          user: 'Current User',
-          timestamp: new Date().toISOString()
-        }
-      ]
-    }));
-    setIsEditingScheduledDate(false);
-    message.success('Scheduled date updated successfully');
-  };
-
-  // Handle checklist item update
-  const handleChecklistUpdate = (itemId: string, updates: Partial<ChecklistItem>) => {
-    setWorkData(prev => ({
-      ...prev,
-      checklist: (prev.checklist || []).map(item =>
-        item.id === itemId ? { ...item, ...updates } : item
-      ),
-      activities: [
-        ...(prev.activities || []),
-        {
-          id: Date.now().toString(),
-          type: 'checklist_updated',
-          description: `Checklist item updated`,
-          user: 'Current User',
-          timestamp: new Date().toISOString()
-        }
-      ]
-    }));
-  };
-
-  // Handle add checklist item
-  const handleAddChecklistItem = () => {
-    const newItem: ChecklistItem = {
-      id: Date.now().toString(),
-      description: '',
-      dataType: 'text',
-      required: false,
-      completed: false
-    };
-    setWorkData(prev => ({
-      ...prev,
-      checklist: [...prev.checklist, newItem]
-    }));
-  };
-
-  // Handle delete checklist item
-  const handleDeleteChecklistItem = (itemId: string) => {
-    setWorkData(prev => ({
-      ...prev,
-      checklist: prev.checklist.filter(item => item.id !== itemId)
-    }));
-    message.success('Checklist item deleted');
   };
 
   // Handle add comment
@@ -617,36 +395,6 @@ const WorkDetailsPage: React.FC = () => {
     }
   };
 
-  // Handle attachment upload
-  const handleAttachmentUpload = (info: any) => {
-    if (info.file.status === 'done') {
-      const newAttachment: Attachment = {
-        id: Date.now().toString(),
-        name: info.file.name,
-        type: info.file.type.startsWith('image/') ? 'image' : 'document',
-        size: `${(info.file.size / 1024 / 1024).toFixed(1)} MB`,
-        uploadedBy: 'Current User',
-        uploadedAt: new Date().toISOString(),
-        url: info.file.response?.url || '#'
-      };
-      setWorkData(prev => ({
-        ...prev,
-        attachments: [...(prev.attachments || []), newAttachment],
-        activities: [
-          ...(prev.activities || []),
-          {
-            id: Date.now().toString(),
-            type: 'attachment_added',
-            description: `Added ${info.file.name}`,
-            user: 'Current User',
-            timestamp: new Date().toISOString()
-          }
-        ]
-      }));
-      message.success('Attachment uploaded successfully');
-    }
-  };
-
   // Handle delete attachment
   const handleDeleteAttachment = (attachmentId: string) => {
     setWorkData(prev => ({
@@ -654,27 +402,6 @@ const WorkDetailsPage: React.FC = () => {
       attachments: (prev.attachments || []).filter(att => att.id !== attachmentId)
     }));
     message.success('Attachment deleted successfully');
-  };
-
-  // Handle swap template
-  const handleSwapTemplate = (values: any) => {
-    setWorkData(prev => ({
-      ...prev,
-      template: values.template,
-      activities: [
-        ...(prev.activities || []),
-        {
-          id: Date.now().toString(),
-          type: 'field_edit',
-          description: `Template swapped to ${values.template}`,
-          user: 'Current User',
-          timestamp: new Date().toISOString()
-        }
-      ]
-    }));
-    setIsSwapTemplateModalOpen(false);
-    swapTemplateForm.resetFields();
-    message.success('Template swapped successfully');
   };
 
   // Handle delete work
@@ -696,45 +423,6 @@ const WorkDetailsPage: React.FC = () => {
   const handleShareWork = () => {
     message.success('Work shared successfully');
     setIsShareModalOpen(false);
-  };
-
-  // Workflow actions
-  const getWorkflowActions = () => {
-    const actions = [];
-    
-    if (workData.status === 'Unassigned') {
-      actions.push({
-        key: 'assign',
-        label: 'Assign',
-        onClick: () => handleStatusChange('Assigned')
-      });
-    }
-    
-    if (workData.status === 'Assigned') {
-      actions.push({
-        key: 'start',
-        label: 'Start Work',
-        onClick: () => handleStatusChange('Working')
-      });
-    }
-    
-    if (workData.status === 'Working') {
-      actions.push({
-        key: 'complete',
-        label: 'Complete',
-        onClick: () => handleStatusChange('Completed')
-      });
-    }
-    
-    if (workData.status === 'Completed') {
-      actions.push({
-        key: 'reopen',
-        label: 'Reopen',
-        onClick: () => handleStatusChange('Assigned')
-      });
-    }
-    
-    return actions;
   };
 
   return (
@@ -1217,11 +905,20 @@ const WorkDetailsPage: React.FC = () => {
               </div>
             </div>
           </Col>
-          <Col xs={24} sm={12}>
+           <Col xs={24} sm={12}>
             <div>
               <Text strong>Status:</Text>
               <div style={{ marginTop: 4 }}>
-                <Tag color={getStatusColor(workData.status)}>{workData.status}</Tag>
+                <span 
+                  style={{ 
+                    textTransform: 'capitalize', 
+                    fontSize: '13px', 
+                    fontWeight: '600',
+                    color: workData.status.toLowerCase() === 'approved' ? '#52c41a' : workData.status.toLowerCase() === 'assigned' ? '#1890ff' : '#faad14'
+                  }}
+                >
+                  {workData.status}
+                </span>
               </div>
             </div>
           </Col>
@@ -1292,6 +989,40 @@ const WorkDetailsPage: React.FC = () => {
                 {workData.actualHours} hours
               </div>
             </div>
+          </Col>
+          <Col xs={24}>
+            <Divider style={{ margin: '8px 0' }} />
+            <Text strong style={{ fontSize: '16px', color: '#1890ff' }}>Project Details</Text>
+          </Col>
+          <Col xs={24} sm={8}>
+            <div>
+              <Text strong>Signature Date:</Text>
+              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CalendarOutlined />
+                <span>{workData.signatureDate ? dayjs(workData.signatureDate).format('DD MMM YYYY') : '-'}</span>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={8}>
+            <div>
+              <Text strong>FOC:</Text>
+              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CalendarOutlined />
+                <span>{workData.focDate ? dayjs(workData.focDate).format('DD MMM YYYY') : '-'}</span>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={8}>
+            <div>
+              <Text strong>COD:</Text>
+              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CalendarOutlined />
+                <span>{workData.codDate ? dayjs(workData.codDate).format('DD MMM YYYY') : '-'}</span>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24}>
+            <Divider style={{ margin: '8px 0' }} />
           </Col>
           <Col xs={24}>
             <div>

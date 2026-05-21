@@ -10,7 +10,9 @@ import {
   Breadcrumb,
   Tag,
   Tooltip,
-  Badge
+  Badge,
+  Modal,
+  Radio
 } from 'antd';
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
@@ -35,6 +37,7 @@ interface MaintenanceTask {
   maintenanceDue: string;
   lastService: string;
   workAge: string;
+  overdueBy: string;
   sla: string;
   status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed' | 'Overdue';
   priority: number;
@@ -61,6 +64,8 @@ const PreventiveMaintenance: React.FC = () => {
   const [commissionedOnFilter, setCommissionedOnFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [lastMaintenanceFilter, setLastMaintenanceFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [lastServiceDateFilter, setLastServiceDateFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
+  const [isExportModalVisible, setIsExportModalVisible] = useState(false);
+  const [downloadType, setDownloadType] = useState<'maintenance-due' | 'scheduled-dates' | 'actual-dates'>('maintenance-due');
   const [tableFilters, setTableFilters] = useState<{
     station?: string | string[];
     status?: string | string[];
@@ -108,6 +113,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-12-02',
       lastService: '2024-09-01',
       workAge: '7 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
@@ -130,6 +136,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-11-15',
       lastService: '2024-08-15',
       workAge: '14 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
@@ -152,6 +159,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-10-20',
       lastService: '2024-10-20',
       workAge: '2 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 1,
@@ -175,6 +183,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-09-10',
       lastService: '2024-09-10',
       workAge: '1 day ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
@@ -197,6 +206,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-08-05',
       lastService: '2024-08-05',
       workAge: '3 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
@@ -219,6 +229,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-07-12',
       lastService: '2024-07-12',
       workAge: '5 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'In Progress',
       priority: 2,
@@ -242,6 +253,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-06-18',
       lastService: '2024-06-18',
       workAge: '8 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Assigned',
       priority: 2,
@@ -265,6 +277,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-05-25',
       lastService: '2024-05-25',
       workAge: '12 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 1,
@@ -288,6 +301,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-04-30',
       lastService: '2024-04-30',
       workAge: '15 days ago',
+      overdueBy: '5 days',
       sla: 'N/A',
       status: 'Overdue',
       priority: 1,
@@ -310,6 +324,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-03-15',
       lastService: '2024-03-15',
       workAge: '20 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 3,
@@ -333,6 +348,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-02-20',
       lastService: '2024-02-20',
       workAge: '25 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 2,
@@ -355,6 +371,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-01-10',
       lastService: '2024-01-10',
       workAge: '30 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'In Progress',
       priority: 1,
@@ -378,6 +395,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-12-05',
       lastService: '2023-12-05',
       workAge: '35 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 3,
@@ -400,6 +418,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-11-15',
       lastService: '2023-11-15',
       workAge: '40 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Assigned',
       priority: 2,
@@ -423,6 +442,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-10-22',
       lastService: '2023-10-22',
       workAge: '45 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
@@ -445,6 +465,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-09-18',
       lastService: '2023-09-18',
       workAge: '50 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 1,
@@ -467,6 +488,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-08-12',
       lastService: '2023-08-12',
       workAge: '55 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'In Progress',
       priority: 2,
@@ -489,7 +511,8 @@ const PreventiveMaintenance: React.FC = () => {
       commissionedOn: '2023-04-08',
       maintenanceDue: '2023-07-08',
       lastService: '2023-07-08',
-      workAge: '60 days ago',
+      workAge: '65 days ago',
+      overdueBy: '12 days',
       sla: 'N/A',
       status: 'Overdue',
       priority: 1,
@@ -512,6 +535,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-06-25',
       lastService: '2023-06-25',
       workAge: '65 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Assigned',
       priority: 3,
@@ -535,6 +559,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-05-14',
       lastService: '2023-05-14',
       workAge: '70 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 2,
@@ -557,6 +582,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-04-10',
       lastService: '2023-04-10',
       workAge: '75 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 1,
@@ -579,6 +605,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-03-05',
       lastService: '2023-03-05',
       workAge: '80 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'In Progress',
       priority: 2,
@@ -602,6 +629,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-02-20',
       lastService: '2023-02-20',
       workAge: '85 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 3,
@@ -624,6 +652,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-01-15',
       lastService: '2023-01-15',
       workAge: '90 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Assigned',
       priority: 1,
@@ -647,6 +676,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2022-12-08',
       lastService: '2022-12-08',
       workAge: '95 days ago',
+      overdueBy: '8 days',
       sla: 'N/A',
       status: 'Overdue',
       priority: 1,
@@ -759,7 +789,7 @@ const PreventiveMaintenance: React.FC = () => {
         { text: 'McDonald\'s Graz', value: 'McDonald\'s Graz' },
         { text: 'McDonald\'s Linz', value: 'McDonald\'s Linz' }
       ],
-      onFilter: (value: boolean | React.Key, record: MaintenanceTask) => 
+      onFilter: (value: boolean | React.Key, record: MaintenanceTask) =>
         record.stationName === value,
       render: (record: MaintenanceTask) => (
         <div>
@@ -786,7 +816,7 @@ const PreventiveMaintenance: React.FC = () => {
       key: 'commissionedOn',
       width: 120,
       ellipsis: true,
-      sorter: (a: MaintenanceTask, b: MaintenanceTask) => 
+      sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
         new Date(a.commissionedOn).getTime() - new Date(b.commissionedOn).getTime(),
       sortDirections: ['ascend', 'descend'] as SortOrder[],
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
@@ -842,7 +872,7 @@ const PreventiveMaintenance: React.FC = () => {
       key: 'maintenanceDue',
       width: 120,
       ellipsis: true,
-      sorter: (a: MaintenanceTask, b: MaintenanceTask) => 
+      sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
         new Date(a.maintenanceDue).getTime() - new Date(b.maintenanceDue).getTime(),
       sortDirections: ['ascend', 'descend'] as SortOrder[],
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
@@ -898,7 +928,7 @@ const PreventiveMaintenance: React.FC = () => {
       key: 'lastService',
       width: 120,
       ellipsis: true,
-      sorter: (a: MaintenanceTask, b: MaintenanceTask) => 
+      sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
         new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
       sortDirections: ['ascend', 'descend'] as SortOrder[],
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
@@ -956,6 +986,43 @@ const PreventiveMaintenance: React.FC = () => {
       ellipsis: true,
     },
     {
+      title: 'Overdue by',
+      dataIndex: 'overdueBy',
+      key: 'overdueBy',
+      width: 100,
+      ellipsis: true,
+      sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
+        const getValue = (str: string) => {
+          if (str === 'N/A') return -1;
+          const match = str.match(/(\d+)/);
+          return match ? parseInt(match[0]) : 0;
+        };
+        return getValue(a.overdueBy) - getValue(b.overdueBy);
+      },
+      sortDirections: ['descend', 'ascend'] as SortOrder[],
+      filters: Array.from(new Set(maintenanceTasks.map(task => task.overdueBy)))
+        .sort((a, b) => {
+          if (a === 'N/A') return -1;
+          if (b === 'N/A') return 1;
+          const valA = parseInt(a.match(/(\d+)/)?.[0] || '0');
+          const valB = parseInt(b.match(/(\d+)/)?.[0] || '0');
+          return valA - valB;
+        })
+        .map(value => ({
+          text: value,
+          value: value
+        })),
+      onFilter: (value: boolean | React.Key, record: MaintenanceTask) => record.overdueBy === value,
+      render: (overdueBy: string) => (
+        <span style={{
+          color: overdueBy !== 'N/A' ? '#ff4d4f' : '#8c8c8c',
+          fontWeight: overdueBy !== 'N/A' ? 500 : 400
+        }}>
+          {overdueBy}
+        </span>
+      ),
+    },
+    {
       title: 'SLA',
       dataIndex: 'sla',
       key: 'sla',
@@ -975,16 +1042,16 @@ const PreventiveMaintenance: React.FC = () => {
         { text: 'Completed', value: 'Completed' },
         { text: 'Overdue', value: 'Overdue' }
       ],
-      onFilter: (value: boolean | React.Key, record: MaintenanceTask) => 
+      onFilter: (value: boolean | React.Key, record: MaintenanceTask) =>
         record.status === value,
       render: (status: string) => (
-        <Tag 
-          color={status === 'Completed' ? 'green' : 
-                 status === 'In Progress' ? 'blue' : 
-                 status === 'Overdue' ? 'red' : 
-                 status === 'Assigned' ? 'orange' : 'default'}
-          style={{ 
-            color: getStatusColor(status), 
+        <Tag
+          color={status === 'Completed' ? 'green' :
+            status === 'In Progress' ? 'blue' :
+              status === 'Overdue' ? 'red' :
+                status === 'Assigned' ? 'orange' : 'default'}
+          style={{
+            color: getStatusColor(status),
             fontWeight: 500,
             border: 'none',
             borderRadius: '4px'
@@ -1003,12 +1070,12 @@ const PreventiveMaintenance: React.FC = () => {
         <Space>
           {record.status === 'UnAssigned' ? (
             <>
-              <Button 
-                type="primary" 
-                danger 
+              <Button
+                type="primary"
+                danger
                 size="small"
-                style={{ 
-                  backgroundColor: '#E23151', 
+                style={{
+                  backgroundColor: '#E23151',
                   borderColor: '#E23151',
                   fontSize: '12px',
                   height: '24px',
@@ -1018,22 +1085,22 @@ const PreventiveMaintenance: React.FC = () => {
               >
                 + Issue work
               </Button>
-              <Button 
-                type="text" 
+              <Button
+                type="text"
                 size="small"
                 icon={<FontAwesomeIcon icon={faStop} />}
-                style={{ 
+                style={{
                   color: '#d9d9d9',
                   fontSize: '16px'
                 }}
               />
             </>
           ) : (
-            <Button 
-              type="default" 
+            <Button
+              type="default"
               size="small"
               icon={<FontAwesomeIcon icon={faEye} />}
-              style={{ 
+              style={{
                 fontSize: '12px',
                 height: '24px',
                 padding: '0 8px'
@@ -1145,31 +1212,49 @@ const PreventiveMaintenance: React.FC = () => {
     }
   };
 
+  // Handle export button click
+  const handleExportClick = () => {
+    setIsExportModalVisible(true);
+  };
+
+  // Handle export modal confirm
+  const handleExportConfirm = () => {
+    // Perform export based on selected download type
+    message.success(`Exporting report with ${downloadType === 'maintenance-due' ? 'Maintenance Due' : downloadType === 'scheduled-dates' ? 'Scheduled Dates' : 'Actual Dates'} data...`);
+    setIsExportModalVisible(false);
+    // TODO: Implement actual export logic here
+  };
+
+  // Handle export modal cancel
+  const handleExportCancel = () => {
+    setIsExportModalVisible(false);
+  };
+
   // Filter tasks based on global search and maintenance due filter
   const filteredMaintenanceTasks = useMemo(() => {
     let filtered = maintenanceTasks;
 
     // Apply global search filter
     if (globalSearch.trim()) {
-    const searchTerm = globalSearch.toLowerCase();
+      const searchTerm = globalSearch.toLowerCase();
       filtered = filtered.filter(task =>
-      task.id.toLowerCase().includes(searchTerm) ||
-      task.serialNumber.toLowerCase().includes(searchTerm) ||
-      task.workTitle.toLowerCase().includes(searchTerm) ||
-      task.stationName.toLowerCase().includes(searchTerm) ||
-      task.location.toLowerCase().includes(searchTerm) ||
-      task.cpId.toLowerCase().includes(searchTerm) ||
-      task.status.toLowerCase().includes(searchTerm) ||
-      task.commissionedOn.toLowerCase().includes(searchTerm) ||
-      task.maintenanceDue.toLowerCase().includes(searchTerm) ||
-      task.lastService.toLowerCase().includes(searchTerm) ||
-      task.workAge.toLowerCase().includes(searchTerm) ||
-      task.sla.toLowerCase().includes(searchTerm) ||
-      task.chargerType.toLowerCase().includes(searchTerm) ||
-      task.chargerOwnership.toLowerCase().includes(searchTerm) ||
-      task.soldBy.toLowerCase().includes(searchTerm) ||
-      task.charger.toLowerCase().includes(searchTerm)
-    );
+        task.id.toLowerCase().includes(searchTerm) ||
+        task.serialNumber.toLowerCase().includes(searchTerm) ||
+        task.workTitle.toLowerCase().includes(searchTerm) ||
+        task.stationName.toLowerCase().includes(searchTerm) ||
+        task.location.toLowerCase().includes(searchTerm) ||
+        task.cpId.toLowerCase().includes(searchTerm) ||
+        task.status.toLowerCase().includes(searchTerm) ||
+        task.commissionedOn.toLowerCase().includes(searchTerm) ||
+        task.maintenanceDue.toLowerCase().includes(searchTerm) ||
+        task.lastService.toLowerCase().includes(searchTerm) ||
+        task.workAge.toLowerCase().includes(searchTerm) ||
+        task.sla.toLowerCase().includes(searchTerm) ||
+        task.chargerType.toLowerCase().includes(searchTerm) ||
+        task.chargerOwnership.toLowerCase().includes(searchTerm) ||
+        task.soldBy.toLowerCase().includes(searchTerm) ||
+        task.charger.toLowerCase().includes(searchTerm)
+      );
     }
 
     // Apply maintenance due filter
@@ -1184,11 +1269,11 @@ const PreventiveMaintenance: React.FC = () => {
 
     // Apply charger type filter (case-insensitive, multiple selection)
     if (tableFilters.chargerType && tableFilters.chargerType.length > 0) {
-      const filterValues = Array.isArray(tableFilters.chargerType) 
-        ? tableFilters.chargerType 
+      const filterValues = Array.isArray(tableFilters.chargerType)
+        ? tableFilters.chargerType
         : [tableFilters.chargerType];
-      filtered = filtered.filter(task => 
-        filterValues.some(filterValue => 
+      filtered = filtered.filter(task =>
+        filterValues.some(filterValue =>
           task.chargerType.toLowerCase() === String(filterValue).toLowerCase()
         )
       );
@@ -1196,11 +1281,11 @@ const PreventiveMaintenance: React.FC = () => {
 
     // Apply sold by filter (case-insensitive, multiple selection)
     if (tableFilters.soldBy && tableFilters.soldBy.length > 0) {
-      const filterValues = Array.isArray(tableFilters.soldBy) 
-        ? tableFilters.soldBy 
+      const filterValues = Array.isArray(tableFilters.soldBy)
+        ? tableFilters.soldBy
         : [tableFilters.soldBy];
-      filtered = filtered.filter(task => 
-        filterValues.some(filterValue => 
+      filtered = filtered.filter(task =>
+        filterValues.some(filterValue =>
           task.soldBy.toLowerCase() === String(filterValue).toLowerCase()
         )
       );
@@ -1208,11 +1293,11 @@ const PreventiveMaintenance: React.FC = () => {
 
     // Apply charger ownership filter (case-insensitive, multiple selection)
     if (tableFilters.chargerOwnership && tableFilters.chargerOwnership.length > 0) {
-      const filterValues = Array.isArray(tableFilters.chargerOwnership) 
-        ? tableFilters.chargerOwnership 
+      const filterValues = Array.isArray(tableFilters.chargerOwnership)
+        ? tableFilters.chargerOwnership
         : [tableFilters.chargerOwnership];
-      filtered = filtered.filter(task => 
-        filterValues.some(filterValue => 
+      filtered = filtered.filter(task =>
+        filterValues.some(filterValue =>
           task.chargerOwnership.toLowerCase() === String(filterValue).toLowerCase()
         )
       );
@@ -1255,11 +1340,11 @@ const PreventiveMaintenance: React.FC = () => {
     <div className="preventive-maintenance">
       {/* Header Section */}
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
+            {
+              title: <Button
+                type="text"
                 icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
@@ -1273,11 +1358,11 @@ const PreventiveMaintenance: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <h1>Preventive Maintenance</h1>
           </div>
-          
+
           {/* Search Bar - Center aligned */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
             alignItems: 'center',
             flex: 1,
             margin: '0 24px'
@@ -1296,12 +1381,13 @@ const PreventiveMaintenance: React.FC = () => {
               prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c' }} />}
             />
           </div>
-          
+
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <Button
               type="default"
               size="large"
               icon={<FontAwesomeIcon icon={faDownload} />}
+              onClick={handleExportClick}
             >
               Export
             </Button>
@@ -1312,9 +1398,9 @@ const PreventiveMaintenance: React.FC = () => {
       {/* Main Content */}
       <div className="page-content">
         {/* Tabs */}
-        <Tabs 
-          activeKey={activeTab} 
-          onChange={setActiveTab} 
+        <Tabs
+          activeKey={activeTab}
+          onChange={setActiveTab}
           className="work-management-tabs"
           items={[
             {
@@ -1374,7 +1460,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setMaintenanceDueFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('DD MMM YYYY')} - {maintenanceDueFilter[1].format('DD MMM YYYY')}
+                      <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('D MMM YYYY')} - {maintenanceDueFilter[1].format('D MMM YYYY')}
                     </Tag>
                   )}
                   {commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1] && (
@@ -1384,7 +1470,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setCommissionedOnFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('DD MMM YYYY')} - {commissionedOnFilter[1].format('DD MMM YYYY')}
+                      <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('D MMM YYYY')} - {commissionedOnFilter[1].format('D MMM YYYY')}
                     </Tag>
                   )}
                   {lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1] && (
@@ -1394,7 +1480,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setLastMaintenanceFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('DD MMM YYYY')} - {lastMaintenanceFilter[1].format('DD MMM YYYY')}
+                      <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('D MMM YYYY')} - {lastMaintenanceFilter[1].format('D MMM YYYY')}
                     </Tag>
                   )}
                   {lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1] && (
@@ -1404,7 +1490,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setLastServiceDateFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('DD MMM YYYY')} - {lastServiceDateFilter[1].format('DD MMM YYYY')}
+                      <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('D MMM YYYY')} - {lastServiceDateFilter[1].format('D MMM YYYY')}
                     </Tag>
                   )}
                   {/* Table Column Filters */}
@@ -1619,7 +1705,7 @@ const PreventiveMaintenance: React.FC = () => {
                 </div>
               </div>
             </div>
-            
+
             <Table
               dataSource={filteredMaintenanceTasks}
               onChange={(pagination, filters, sorter) => {
@@ -1644,25 +1730,6 @@ const PreventiveMaintenance: React.FC = () => {
                   ),
                 },
                 {
-                  title: 'Charger Type',
-                  dataIndex: 'chargerType',
-                  key: 'chargerType',
-                  width: 120,
-                  sorter: (a, b) => a.chargerType.localeCompare(b.chargerType),
-                  sortDirections: ['ascend', 'descend'] as SortOrder[],
-                  filters: [
-                    { text: 'AC', value: 'AC' },
-                    { text: 'DC', value: 'DC' }
-                  ],
-                  filterMultiple: true,
-                  onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-                    // Ant Design calls onFilter for each selected value when filterMultiple is true
-                    // So value is a single value, not an array
-                    return record.chargerType.toLowerCase() === String(value).toLowerCase();
-                  },
-                  render: (chargerType: string) => chargerType,
-                },
-                {
                   title: 'Station',
                   dataIndex: 'stationName',
                   key: 'stationName',
@@ -1678,6 +1745,23 @@ const PreventiveMaintenance: React.FC = () => {
                       {stationName}
                     </span>
                   ),
+                },
+                {
+                  title: 'Charger Type',
+                  dataIndex: 'chargerType',
+                  key: 'chargerType',
+                  width: 120,
+                  filters: [
+                    { text: 'AC', value: 'AC' },
+                    { text: 'DC', value: 'DC' }
+                  ],
+                  filterMultiple: true,
+                  onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+                    // Ant Design calls onFilter for each selected value when filterMultiple is true
+                    // So value is a single value, not an array
+                    return record.chargerType.toLowerCase() === String(value).toLowerCase();
+                  },
+                  render: (chargerType: string) => chargerType,
                 },
                 {
                   title: 'Charger',
@@ -1738,8 +1822,6 @@ const PreventiveMaintenance: React.FC = () => {
                   dataIndex: 'chargerOwnership',
                   key: 'chargerOwnership',
                   width: 150,
-                  sorter: (a, b) => a.chargerOwnership.localeCompare(b.chargerOwnership),
-                  sortDirections: ['ascend', 'descend'] as SortOrder[],
                   filters: [
                     { text: 'Company', value: 'Company' },
                     { text: 'Client', value: 'Client' }
@@ -1757,8 +1839,6 @@ const PreventiveMaintenance: React.FC = () => {
                   dataIndex: 'soldBy',
                   key: 'soldBy',
                   width: 130,
-                  sorter: (a, b) => a.soldBy.localeCompare(b.soldBy),
-                  sortDirections: ['ascend', 'descend'] as SortOrder[],
                   filters: [
                     { text: 'Company', value: 'Company' },
                     { text: 'Third Party', value: 'Third Party' }
@@ -1825,7 +1905,7 @@ const PreventiveMaintenance: React.FC = () => {
                     return taskDate >= startDate && taskDate <= endDate;
                   },
                   render: (date: string) => {
-                    return dayjs(date).format('DD MMM YYYY');
+                    return dayjs(date).format('D MMM YYYY');
                   }
                 },
                 {
@@ -1882,8 +1962,8 @@ const PreventiveMaintenance: React.FC = () => {
                     return taskDate >= startDate && taskDate <= endDate;
                   },
                   render: (date: string, record: MaintenanceTask) => {
-                    const formattedDate = dayjs(date).format('DD MMM YYYY');
-                    
+                    const formattedDate = dayjs(date).format('D MMM YYYY');
+
                     return (
                       <div style={{
                         display: 'flex',
@@ -1896,11 +1976,11 @@ const PreventiveMaintenance: React.FC = () => {
                         <span style={{ color: '#262626', fontSize: 12 }}>
                           {formattedDate}
                         </span>
-                        <Tooltip 
+                        <Tooltip
                           title={
                             <div style={{ maxWidth: '320px' }}>
-                              <div style={{ 
-                                color: '#666', 
+                              <div style={{
+                                color: '#666',
                                 fontSize: '13px',
                                 padding: '8px',
                                 backgroundColor: '#f8f9fa',
@@ -1927,12 +2007,12 @@ const PreventiveMaintenance: React.FC = () => {
                           placement="right"
                           overlayStyle={{ maxWidth: '320px' }}
                         >
-                          <span 
-                            style={{ 
+                          <span
+                            style={{
                               display: 'inline-block',
                               width: '14px',
                               height: '14px',
-                              borderRadius: '50%', 
+                              borderRadius: '50%',
                               border: '1px solid #d9d9d9',
                               backgroundColor: '#f5f5f5',
                               fontSize: '9px',
@@ -2004,8 +2084,8 @@ const PreventiveMaintenance: React.FC = () => {
                     return taskDate >= startDate && taskDate <= endDate;
                   },
                   render: (date: string, record: MaintenanceTask) => {
-                    const formattedDate = dayjs(date).format('DD MMM YYYY');
-                    
+                    const formattedDate = dayjs(date).format('D MMM YYYY');
+
                     return (
                       <div style={{
                         display: 'flex',
@@ -2018,11 +2098,11 @@ const PreventiveMaintenance: React.FC = () => {
                         <span style={{ color: '#262626', fontSize: 12 }}>
                           {formattedDate}
                         </span>
-                        <Tooltip 
+                        <Tooltip
                           title={
                             <div style={{ maxWidth: '320px' }}>
-                              <div style={{ 
-                                color: '#666', 
+                              <div style={{
+                                color: '#666',
                                 fontSize: '13px',
                                 padding: '8px',
                                 backgroundColor: '#f8f9fa',
@@ -2049,12 +2129,12 @@ const PreventiveMaintenance: React.FC = () => {
                           placement="right"
                           overlayStyle={{ maxWidth: '320px' }}
                         >
-                          <span 
-                            style={{ 
+                          <span
+                            style={{
                               display: 'inline-block',
                               width: '14px',
                               height: '14px',
-                              borderRadius: '50%', 
+                              borderRadius: '50%',
                               border: '1px solid #d9d9d9',
                               backgroundColor: '#f5f5f5',
                               fontSize: '9px',
@@ -2072,58 +2152,58 @@ const PreventiveMaintenance: React.FC = () => {
                     );
                   }
                 },
-                  {
-                    title: 'Action',
-                    key: 'action',
-                    width: 120,
-                    ellipsis: true,
-                    render: (record: MaintenanceTask) => (
-                      <Space>
-                        {record.status === 'UnAssigned' ? (
-                          <>
-                            <Button 
-                              type="primary" 
-                              danger 
-                              size="small"
-                              style={{ 
-                                backgroundColor: '#E23151', 
-                                borderColor: '#E23151',
-                                fontSize: '12px',
-                                height: '24px',
-                                padding: '0 8px'
-                              }}
-                              onClick={() => handleViewWork(record.id)}
-                            >
-                              + Issue work
-                            </Button>
-                            <Button 
-                              type="text" 
-                              size="small"
-                            icon={<FontAwesomeIcon icon={faStop} />}
-                              style={{ 
-                                color: '#d9d9d9',
-                                fontSize: '16px'
-                              }}
-                          />
-                          </>
-                        ) : (
-                          <Button 
-                            type="default" 
+                {
+                  title: 'Action',
+                  key: 'action',
+                  width: 120,
+                  ellipsis: true,
+                  render: (record: MaintenanceTask) => (
+                    <Space>
+                      {record.status === 'UnAssigned' ? (
+                        <>
+                          <Button
+                            type="primary"
+                            danger
                             size="small"
-                            icon={<FontAwesomeIcon icon={faEye} />}
-                            style={{ 
+                            style={{
+                              backgroundColor: '#E23151',
+                              borderColor: '#E23151',
                               fontSize: '12px',
                               height: '24px',
                               padding: '0 8px'
                             }}
                             onClick={() => handleViewWork(record.id)}
                           >
-                            View Work
+                            + Issue work
                           </Button>
-                        )}
-                      </Space>
-                    ),
-                  },
+                          <Button
+                            type="text"
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faStop} />}
+                            style={{
+                              color: '#d9d9d9',
+                              fontSize: '16px'
+                            }}
+                          />
+                        </>
+                      ) : (
+                        <Button
+                          type="default"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faEye} />}
+                          style={{
+                            fontSize: '12px',
+                            height: '24px',
+                            padding: '0 8px'
+                          }}
+                          onClick={() => handleViewWork(record.id)}
+                        >
+                          View Work
+                        </Button>
+                      )}
+                    </Space>
+                  ),
+                },
               ]}
               pagination={{
                 pageSize: 20,
@@ -2221,7 +2301,7 @@ const PreventiveMaintenance: React.FC = () => {
                     ))}
                   </div>
                 </div>
-                
+
                 <DatePicker
                   picker="year"
                   value={currentYear ? dayjs(`${currentYear}-01-01`) : null}
@@ -2241,10 +2321,10 @@ const PreventiveMaintenance: React.FC = () => {
 
 
             {/* Search Results Indicator */}
-              <div style={{ 
-                display: 'flex', 
+            <div style={{
+              display: 'flex',
               justifyContent: 'space-between',
-                alignItems: 'center', 
+              alignItems: 'center',
               marginTop: 8,
               marginBottom: 8,
             }}>
@@ -2268,8 +2348,8 @@ const PreventiveMaintenance: React.FC = () => {
                   {globalSearch && (
                     <Tag
                       key="search-filter"
-                  closable
-                  onClose={() => setGlobalSearch('')}
+                      closable
+                      onClose={() => setGlobalSearch('')}
                       className="filter-tag"
                     >
                       <span style={{ fontWeight: 600 }}>Search:</span> {globalSearch}
@@ -2282,7 +2362,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setMaintenanceDueFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('DD MMM YYYY')} - {maintenanceDueFilter[1].format('DD MMM YYYY')}
+                      <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('D MMM YYYY')} - {maintenanceDueFilter[1].format('D MMM YYYY')}
                     </Tag>
                   )}
                   {commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1] && (
@@ -2292,7 +2372,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setCommissionedOnFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('DD MMM YYYY')} - {commissionedOnFilter[1].format('DD MMM YYYY')}
+                      <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('D MMM YYYY')} - {commissionedOnFilter[1].format('D MMM YYYY')}
                     </Tag>
                   )}
                   {lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1] && (
@@ -2302,7 +2382,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setLastMaintenanceFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('DD MMM YYYY')} - {lastMaintenanceFilter[1].format('DD MMM YYYY')}
+                      <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('D MMM YYYY')} - {lastMaintenanceFilter[1].format('D MMM YYYY')}
                     </Tag>
                   )}
                   {lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1] && (
@@ -2312,7 +2392,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setLastServiceDateFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('DD MMM YYYY')} - {lastServiceDateFilter[1].format('DD MMM YYYY')}
+                      <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('D MMM YYYY')} - {lastServiceDateFilter[1].format('D MMM YYYY')}
                     </Tag>
                   )}
                   {/* Table Column Filters */}
@@ -2422,15 +2502,15 @@ const PreventiveMaintenance: React.FC = () => {
                         setTableFilters({});
                       }}
                       className="filter-tag"
-                  style={{
+                      style={{
                         color: '#E23151',
                         borderColor: '#E23151',
                         backgroundColor: 'rgba(226, 49, 81, 0.15)'
                       }}
                     >
                       <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
-                </Tag>
-            )}
+                    </Tag>
+                  )}
                 </div>
               </div>
             </div>
@@ -2466,6 +2546,63 @@ const PreventiveMaintenance: React.FC = () => {
         )}
       </div>
 
+
+      {/* Export Modal */}
+      <Modal
+        title="Export Report"
+        open={isExportModalVisible}
+        onOk={handleExportConfirm}
+        onCancel={handleExportCancel}
+        okText="Export"
+        cancelText="Cancel"
+        width={500}
+        okButtonProps={{
+          style: {
+            backgroundColor: '#E23151',
+            borderColor: '#E23151'
+          }
+        }}
+      >
+        <div style={{ padding: '20px 0' }}>
+          {/* Date Range Picker */}
+          <div style={{ marginBottom: 24 }}>
+            <div style={{ marginBottom: 8 }}>
+              <span style={{ fontSize: 14, fontWeight: 500, color: '#262626' }}>
+                Date Range:
+              </span>
+            </div>
+            <RangePicker
+              style={{ width: '100%' }}
+              format="D MMM YYYY"
+              placeholder={['Start date', 'End date']}
+            />
+          </div>
+
+          {/* Download Type Selection */}
+          <div style={{ marginBottom: 16 }}>
+            <span style={{ fontSize: 14, fontWeight: 500, color: '#262626' }}>
+              Select Download Type:
+            </span>
+          </div>
+          <Radio.Group
+            value={downloadType}
+            onChange={(e) => setDownloadType(e.target.value)}
+            style={{ width: '100%' }}
+          >
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <Radio value="maintenance-due" style={{ fontSize: 14 }}>
+                <span style={{ fontWeight: 500, color: '#262626' }}>Maintenance Due</span>
+              </Radio>
+              <Radio value="scheduled-dates" style={{ fontSize: 14 }}>
+                <span style={{ fontWeight: 500, color: '#262626' }}>Scheduled Dates</span>
+              </Radio>
+              <Radio value="actual-dates" style={{ fontSize: 14 }}>
+                <span style={{ fontWeight: 500, color: '#262626' }}>Actual Dates</span>
+              </Radio>
+            </Space>
+          </Radio.Group>
+        </div>
+      </Modal>
 
       {/* Checklist Modal */}
       <ChecklistModal
