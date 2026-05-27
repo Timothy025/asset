@@ -34,6 +34,7 @@ interface IssueWorkModalProps {
     location: string;
     cpId: string;
     priority: number;
+    maintenanceDue?: string;
   };
 }
 
@@ -49,6 +50,17 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   initialData
 }) => {
   const [form] = Form.useForm();
+
+  const scheduledDates = React.useMemo(() => {
+    if (!initialData?.maintenanceDue) return [];
+    const baseDate = dayjs(initialData.maintenanceDue);
+    return [
+      baseDate.format('YYYY-MM-DD'),
+      baseDate.add(1, 'month').format('YYYY-MM-DD'),
+      baseDate.add(2, 'month').format('YYYY-MM-DD'),
+      baseDate.add(3, 'month').format('YYYY-MM-DD'),
+    ];
+  }, [initialData?.maintenanceDue]);
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([
     { id: '1', text: 'Environment' },
     { id: '2', text: 'Painting' },
@@ -106,10 +118,10 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         description: `Preventive Maintenance for charger ${initialData.cpId}`,
         chargingStation: `${initialData.stationName} | ${initialData.location}`,
         chargePoint: initialData.cpId,
-        priority: initialData.priority === 1 ? 'Highest' : 
+        priority: initialData.priority === 1 ? 'Highest' :
                  initialData.priority === 2 ? 'High' :
                  initialData.priority === 3 ? 'Medium' : 'Low',
-        startDate: null
+        startDate: initialData.maintenanceDue ? initialData.maintenanceDue : null
       });
     }
   }, [visible, initialData]);
@@ -210,17 +222,33 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
           </Select>
         </Form.Item>
 
-        <Form.Item
-          label="Date Range"
-          name="startDate"
-          rules={[{ required: true, message: 'Please select start date' }]}
-        >
-          <DatePicker
-            placeholder="Start date"
-            style={{ width: '100%' }}
-            suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
-          />
-        </Form.Item>
+        {initialData?.maintenanceDue ? (
+          <Form.Item
+            label="Scheduled Work Date"
+            name="startDate"
+            rules={[{ required: true, message: 'Please select scheduled work date' }]}
+          >
+            <Select placeholder="Select scheduled work date" style={{ width: '100%' }}>
+              {scheduledDates.map(date => (
+                <Option key={date} value={date}>
+                  {dayjs(date).format('D MMM YYYY')}{date === initialData.maintenanceDue ? ' (Respective Scheduled Date)' : ''}
+                </Option>
+              ))}
+            </Select>
+          </Form.Item>
+        ) : (
+          <Form.Item
+            label="Date Range"
+            name="startDate"
+            rules={[{ required: true, message: 'Please select start date' }]}
+          >
+            <DatePicker
+              placeholder="Start date"
+              style={{ width: '100%' }}
+              suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
+            />
+          </Form.Item>
+        )}
 
         <Divider />
 
@@ -244,8 +272,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
             type="dashed"
             icon={<FontAwesomeIcon icon={faPlus} />}
             onClick={handleAddChecklistItem}
-            style={{ 
-              width: '100%', 
+            style={{
+              width: '100%',
               marginTop: 8,
               height: '32px',
               fontSize: '12px'

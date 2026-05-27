@@ -26,6 +26,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
 import { WorkKanbanView } from '../WorkDetails/views';
 import ChecklistModal from '../../components/ChecklistModal';
+import IssueWorkModal from '../../components/IssueWorkModal';
 import { mockChecklists, Checklist } from '../ProjectDetail/data/mockData';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
@@ -65,6 +66,127 @@ export interface ServiceWork {
   attachments?: any[];
   activities?: any[];
 }
+
+interface ScheduledPmWork {
+  id: string;
+  serialNumber: string;
+  workTitle: string;
+  stationName: string;
+  location: string;
+  cpId: string;
+  priority: number;
+  maintenanceDue: string;
+  assignee: string;
+  charger: string;
+  status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed' | 'Overdue';
+}
+
+const scheduledPmWorksData: ScheduledPmWork[] = [
+  {
+    id: 'PM-1001',
+    serialNumber: 'SN-CP001-A',
+    workTitle: 'Preventive Maintenance',
+    stationName: 'Station A',
+    location: 'Downtown Charging Hub',
+    cpId: 'CP001',
+    priority: 3,
+    maintenanceDue: dayjs().add(7, 'day').format('YYYY-MM-DD'),
+    assignee: 'John Smith',
+    charger: 'ABB Terra 54',
+    status: 'UnAssigned'
+  },
+  {
+    id: 'PM-1002',
+    serialNumber: 'SN-CP001-A',
+    workTitle: 'Quarterly Preventive Maintenance',
+    stationName: 'Station A',
+    location: 'Downtown Charging Hub',
+    cpId: 'CP001',
+    priority: 2,
+    maintenanceDue: dayjs().add(45, 'day').format('YYYY-MM-DD'),
+    assignee: 'Sarah Johnson',
+    charger: 'ABB Terra 54',
+    status: 'Assigned'
+  },
+  {
+    id: 'PM-1003',
+    serialNumber: 'SN-CP002-A',
+    workTitle: 'Preventive Maintenance',
+    stationName: 'Station A',
+    location: 'Downtown Charging Hub',
+    cpId: 'CP002',
+    priority: 4,
+    maintenanceDue: dayjs().add(18, 'day').format('YYYY-MM-DD'),
+    assignee: 'Mike Wilson',
+    charger: 'Delta UFC 150',
+    status: 'UnAssigned'
+  },
+  {
+    id: 'PM-1004',
+    serialNumber: 'SN-CP003-B',
+    workTitle: 'Preventive Maintenance',
+    stationName: 'Station B',
+    location: 'Mall Area',
+    cpId: 'CP003',
+    priority: 3,
+    maintenanceDue: dayjs().add(11, 'day').format('YYYY-MM-DD'),
+    assignee: 'Lisa Brown',
+    charger: 'Exicom Harmony',
+    status: 'UnAssigned'
+  },
+  {
+    id: 'PM-1005',
+    serialNumber: 'SN-CP004-C',
+    workTitle: 'Safety Preventive Maintenance',
+    stationName: 'Station C',
+    location: 'Airport Parking',
+    cpId: 'CP004',
+    priority: 2,
+    maintenanceDue: dayjs().add(36, 'day').format('YYYY-MM-DD'),
+    assignee: 'David Foster',
+    charger: 'Tritium RTM75',
+    status: 'Assigned'
+  },
+  {
+    id: 'PM-1006',
+    serialNumber: 'SN-CP005-D',
+    workTitle: 'Preventive Maintenance',
+    stationName: 'Station D',
+    location: 'Highway Plaza',
+    cpId: 'CP005',
+    priority: 3,
+    maintenanceDue: dayjs().add(26, 'day').format('YYYY-MM-DD'),
+    assignee: 'Emma Green',
+    charger: 'Tesla Supercharger V3',
+    status: 'UnAssigned'
+  },
+  {
+    id: 'PM-1007',
+    serialNumber: 'SN-CP002-A',
+    workTitle: 'Biannual Preventive Maintenance',
+    stationName: 'Station A',
+    location: 'Downtown Charging Hub',
+    cpId: 'CP002',
+    priority: 1,
+    maintenanceDue: dayjs().add(74, 'day').format('YYYY-MM-DD'),
+    assignee: 'Carol Evans',
+    charger: 'Delta UFC 150',
+    status: 'Assigned'
+  },
+  {
+    id: 'PM-1008',
+    serialNumber: 'SN-CP006-E',
+    workTitle: 'Preventive Maintenance',
+    stationName: 'Station E',
+    location: 'Shopping Center',
+    cpId: 'CP006',
+    priority: 3,
+    maintenanceDue: dayjs().add(21, 'day').format('YYYY-MM-DD'),
+    assignee: 'Alice Cooper',
+    charger: 'ABB Terra 54',
+    status: 'UnAssigned'
+  }
+];
 
 const serviceWorksData: ServiceWork[] = [
   {
@@ -775,6 +897,12 @@ const WorkManagementPage: React.FC = () => {
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
+  const [showAllChargerPmWorks, setShowAllChargerPmWorks] = useState(false);
+  const [showAllStationPmWorks, setShowAllStationPmWorks] = useState(false);
+  const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
+  const [selectedIssueWork, setSelectedIssueWork] = useState<ScheduledPmWork | null>(null);
+  const selectedChargingStation = Form.useWatch('chargingStation', createWorkForm);
+  const selectedChargePoint = Form.useWatch('chargePoint', createWorkForm);
 
   // Debug logging
   console.log('ChecklistModal state - isChecklistModalVisible:', isChecklistModalVisible, 'selectedTask:', selectedTask);
@@ -795,6 +923,136 @@ const WorkManagementPage: React.FC = () => {
 
     return filtered;
   }, [searchValue]);
+
+  const pmScheduleWindow = useMemo(() => ({
+    start: dayjs().startOf('day'),
+    end: dayjs().add(1, 'month').endOf('day')
+  }), []);
+
+  const isPmWorkInNextMonth = (work: ScheduledPmWork) => {
+    const dueDate = dayjs(work.maintenanceDue);
+    return !dueDate.isBefore(pmScheduleWindow.start) && !dueDate.isAfter(pmScheduleWindow.end);
+  };
+
+  const sortPmWorksByDueDate = (works: ScheduledPmWork[]) => (
+    [...works].sort((a, b) => dayjs(a.maintenanceDue).valueOf() - dayjs(b.maintenanceDue).valueOf())
+  );
+
+  const chargerPmWorks = useMemo(() => {
+    if (!selectedChargePoint) {
+      return [];
+    }
+
+    return sortPmWorksByDueDate(
+      scheduledPmWorksData.filter((work) => work.cpId === selectedChargePoint)
+    );
+  }, [selectedChargePoint]);
+
+  const stationPmWorks = useMemo(() => {
+    if (!selectedChargingStation) {
+      return [];
+    }
+
+    return sortPmWorksByDueDate(
+      scheduledPmWorksData.filter((work) => work.stationName === selectedChargingStation)
+    );
+  }, [selectedChargingStation]);
+
+  const handleCloseCreateWorkModal = () => {
+    setIsCreateWorkModalOpen(false);
+    setShowAllChargerPmWorks(false);
+    setShowAllStationPmWorks(false);
+    createWorkForm.resetFields();
+  };
+
+  const handleIssuePmWork = (work: ScheduledPmWork) => {
+    setSelectedIssueWork(work);
+    setIsIssueWorkModalVisible(true);
+    setIsCreateWorkModalOpen(false);
+  };
+
+  const handleIssueWorkConfirm = (formData: any) => {
+    console.log('Issue PM work from Work Management:', formData);
+    setIsIssueWorkModalVisible(false);
+    setSelectedIssueWork(null);
+  };
+
+  const handleIssueWorkClose = () => {
+    setIsIssueWorkModalVisible(false);
+    setSelectedIssueWork(null);
+  };
+
+  const renderPmScheduleSection = (
+    title: string,
+    works: ScheduledPmWork[],
+    showAll: boolean,
+    onToggleShowAll: () => void,
+    emptyScopeText: string
+  ) => {
+    const nextMonthWorks = works.filter(isPmWorkInNextMonth);
+    const visibleWorks = showAll ? works : nextMonthWorks;
+    const hasMoreScheduledWorks = works.length > nextMonthWorks.length;
+
+    return (
+      <div className="pm-schedule-section">
+        <div className="pm-schedule-section-header">
+          <div>
+            <div className="pm-schedule-section-title">{title}</div>
+            <div className="pm-schedule-section-subtitle">
+              {showAll ? `${works.length} scheduled work${works.length !== 1 ? 's' : ''}` : `${nextMonthWorks.length} scheduled in the next month`}
+            </div>
+          </div>
+          {hasMoreScheduledWorks && (
+            <Button type="link" size="small" onClick={onToggleShowAll}>
+              {showAll ? 'Show next month' : 'See more'}
+            </Button>
+          )}
+        </div>
+
+        {visibleWorks.length === 0 ? (
+          <div className="pm-schedule-empty">
+            {works.length === 0 ? emptyScopeText : 'No PM works scheduled in the next month.'}
+          </div>
+        ) : (
+          <div className="pm-schedule-list">
+            {visibleWorks.map((work) => (
+              <div key={`${title}-${work.id}`} className="pm-schedule-item">
+                <div className="pm-schedule-item-main">
+                  <div className="pm-schedule-item-title">{work.workTitle}</div>
+                  <div className="pm-schedule-item-meta">
+                    <span>{work.id}</span>
+                    <span>{work.stationName}</span>
+                    <span>{work.cpId}</span>
+                    <span>{work.charger}</span>
+                  </div>
+                  <div className="pm-schedule-item-meta">
+                    <span>Due {dayjs(work.maintenanceDue).format('D MMM YYYY')}</span>
+                    <span>Assignee {work.assignee}</span>
+                  </div>
+                </div>
+                <div className="pm-schedule-item-actions">
+                  <Tag color={work.status === 'UnAssigned' ? 'default' : work.status === 'Completed' ? 'green' : 'blue'}>
+                    {work.status}
+                  </Tag>
+                  <Button
+                    type="primary"
+                    size="small"
+                    onClick={() => handleIssuePmWork(work)}
+                    style={{
+                      backgroundColor: colors.primary.main,
+                      borderColor: colors.primary.main
+                    }}
+                  >
+                    Issue work
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   // Stage configuration for Kanban view
   const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'in-review', 'completed'];
@@ -875,8 +1133,7 @@ const WorkManagementPage: React.FC = () => {
   const handleCreateWork = (values: any) => {
     console.log('Create work:', values);
     message.success('Service work created successfully.');
-    setIsCreateWorkModalOpen(false);
-    createWorkForm.resetFields();
+    handleCloseCreateWorkModal();
 
     // Generate a new work ID
     const newWorkId = `SW${String(serviceWorksData.length + 1).padStart(3, '0')} `;
@@ -1425,7 +1682,11 @@ const WorkManagementPage: React.FC = () => {
               type="primary"
               size="large"
               icon={<FontAwesomeIcon icon={faPlus} />}
-              onClick={() => setIsCreateWorkModalOpen(true)}
+              onClick={() => {
+                setShowAllChargerPmWorks(false);
+                setShowAllStationPmWorks(false);
+                setIsCreateWorkModalOpen(true);
+              }}
               style={{
                 height: 40,
                 backgroundColor: colors.primary.main,
@@ -1465,12 +1726,9 @@ const WorkManagementPage: React.FC = () => {
       <Modal
         title="Create Service Work"
         open={isCreateWorkModalOpen}
-        onCancel={() => {
-          setIsCreateWorkModalOpen(false);
-          createWorkForm.resetFields();
-        }}
+        onCancel={handleCloseCreateWorkModal}
         footer={null}
-        width={700}
+        width={860}
         destroyOnClose
         bodyStyle={{ padding: '16px' }}
       >
@@ -1573,6 +1831,23 @@ const WorkManagementPage: React.FC = () => {
               </Form.Item>
             </Col>
           </Row>
+
+          <div className="pm-schedule-sections">
+            {renderPmScheduleSection(
+              'PM works for selected charger',
+              chargerPmWorks,
+              showAllChargerPmWorks,
+              () => setShowAllChargerPmWorks((current) => !current),
+              selectedChargePoint ? `No scheduled PM works found for ${selectedChargePoint}.` : 'Select a charge point to view PM works.'
+            )}
+            {renderPmScheduleSection(
+              'PM works for selected station',
+              stationPmWorks,
+              showAllStationPmWorks,
+              () => setShowAllStationPmWorks((current) => !current),
+              selectedChargingStation ? `No scheduled PM works found for ${selectedChargingStation}.` : 'Select a charging station to view PM works.'
+            )}
+          </div>
 
           {/* Date Range */}
           <Form.Item
@@ -1681,10 +1956,7 @@ const WorkManagementPage: React.FC = () => {
             borderTop: '1px solid #f0f0f0'
           }}>
             <Button
-              onClick={() => {
-                setIsCreateWorkModalOpen(false);
-                createWorkForm.resetFields();
-              }}
+              onClick={handleCloseCreateWorkModal}
               style={{
                 border: '1px solid #d9d9d9',
                 backgroundColor: 'white',
@@ -1717,6 +1989,13 @@ const WorkManagementPage: React.FC = () => {
         onTaskUpdate={handleTaskUpdate}
         reducedMargins={true}
         hideSaveButton={true}
+      />
+
+      <IssueWorkModal
+        visible={isIssueWorkModalVisible}
+        onClose={handleIssueWorkClose}
+        onOk={handleIssueWorkConfirm}
+        initialData={selectedIssueWork || undefined}
       />
     </div>
   );

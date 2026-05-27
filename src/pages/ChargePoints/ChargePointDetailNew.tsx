@@ -26,10 +26,11 @@ import {
   Collapse
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faMapMarkerAlt, faTriangleExclamation, faCircleCheck, faCircleXmark, faCircleInfo, faEdit, faRotateRight, faDownload, faGear, faCaretDown, faCircleExclamation, faBell, faPlus, faFilePdf } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faMapMarkerAlt, faTriangleExclamation, faCircleCheck, faCircleXmark, faCircleInfo, faEdit, faRotateRight, faDownload, faGear, faCaretDown, faCircleExclamation, faBell, faPlus, faFilePdf, faEye } from '@fortawesome/free-solid-svg-icons';
 import './ChargePointDetailNew.css';
 import '../ChargingSessions/ChargingSessionsPage.css';
 import { colors } from '../../styles/theme';
+import { inventoryStore } from '../../utils/inventoryStore';
 import ReactECharts from 'echarts-for-react';
 import dayjs from 'dayjs';
 import * as XLSX from 'xlsx';
@@ -247,8 +248,80 @@ interface ChargePointDetailData {
   }>;
 }
 
+type MaintenanceHistoryItem = ChargePointDetailData['maintenanceHistory'][number];
+
+interface PreventiveMaintenanceWork {
+  key: string;
+  id: string;
+  serialNumber: string;
+  workTitle: string;
+  stationName: string;
+  cpId: string;
+  commissionedOn: string;
+  maintenanceDue: string;
+  lastService: string;
+  workAge: string;
+  overdueBy: string;
+  sla: string;
+  status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed' | 'Overdue';
+  priority: number;
+  location: string;
+  make: string;
+  model: string;
+  chargerType: 'AC' | 'DC';
+  chargerOwnership: 'Company' | 'Client';
+  soldBy: 'Company' | 'Third Party';
+  charger: string;
+  assignee?: string;
+  skipped?: boolean;
+}
+
+const getPreventiveStatusColor = (status: PreventiveMaintenanceWork['status']) => {
+  switch (status) {
+    case 'UnAssigned': return '#ff4d4f';
+    case 'Assigned': return '#faad14';
+    case 'In Progress': return '#1890ff';
+    case 'Completed': return '#52c41a';
+    case 'Overdue': return '#ff4d4f';
+    default: return '#d9d9d9';
+  }
+};
+
+const getPreventivePriorityScore = (priority: MaintenanceHistoryItem['priority']) => {
+  const priorityMap: Record<MaintenanceHistoryItem['priority'], number> = {
+    Highest: 4,
+    High: 3,
+    Medium: 2,
+    Low: 1,
+  };
+
+  return priorityMap[priority] || 1;
+};
+
+const getPreventiveWorkStatus = (work: MaintenanceHistoryItem): PreventiveMaintenanceWork['status'] => {
+  const dueDate = dayjs(work.scheduledStart || work.scheduledEnd || work.date);
+
+  if (work.status !== 'Completed' && dueDate.isBefore(dayjs(), 'day')) {
+    return 'Overdue';
+  }
+
+  switch (work.status) {
+    case 'Completed':
+      return 'Completed';
+    case 'In Progress':
+      return 'In Progress';
+    case 'Scheduled':
+      return 'Assigned';
+    default:
+      return 'UnAssigned';
+  }
+};
+
 function ChargePointDetailNew() {
   const { cpid, serialNumber: serialParam } = useParams<{ cpid?: string; serialNumber?: string }>();
+  const originalSerialNumber = useMemo(() => {
+    return inventoryStore.getOriginalSN(serialParam || 'FHVM982389');
+  }, [serialParam]);
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('general');
   const [alertCategory, setAlertCategory] = useState('Active');
@@ -999,16 +1072,65 @@ function ChargePointDetailNew() {
 
   // Filtered data by CPID
   const filteredAlerts = useMemo(() => {
-    return (chargePointData.alertsTable || []).filter((a: any) => !a.cpid || a.cpid === selectedCpid);
-  }, [chargePointData.alertsTable, selectedCpid]);
+    return (chargePointData.alertsTable || [])
+      .filter((a: any) => !a.cpid || a.cpid === selectedCpid)
+      .map((a: any) => ({
+        ...a,
+        chargerSerialNumber: originalSerialNumber
+      }));
+  }, [chargePointData.alertsTable, selectedCpid, originalSerialNumber]);
 
   const filteredSessions = useMemo(() => {
-    return (chargePointData.sessionsHistory || []).filter((s: any) => !s.cpid || s.cpid === selectedCpid);
-  }, [chargePointData.sessionsHistory, selectedCpid]);
+    return (chargePointData.sessionsHistory || [])
+      .filter((s: any) => !s.cpid || s.cpid === selectedCpid)
+      .map((s: any) => ({
+        ...s,
+        chargerSerialNumber: originalSerialNumber
+      }));
+  }, [chargePointData.sessionsHistory, selectedCpid, originalSerialNumber]);
 
   const filteredWorkOrders = useMemo(() => {
     return (chargePointData.maintenanceHistory || []).filter((w: any) => !w.cpid || w.cpid === selectedCpid);
   }, [chargePointData.maintenanceHistory, selectedCpid]);
+
+  const preventiveMaintenanceWorks = useMemo<PreventiveMaintenanceWork[]>(() => {
+    return (chargePointData.maintenanceHistory || [])
+      .filter((work) => work.type === 'Preventive')
+      .filter((work) => selectedCpid === 'ALL' || !work.cpid || work.cpid === selectedCpid)
+      .map((work) => {
+        const maintenanceDue = work.scheduledStart || work.scheduledEnd || work.date;
+        const dueDate = dayjs(maintenanceDue);
+        const overdueDays = dayjs().diff(dueDate, 'day');
+        const chargerType: PreventiveMaintenanceWork['chargerType'] = effectiveDetails.type === 'AC' ? 'AC' : 'DC';
+        const soldBy: PreventiveMaintenanceWork['soldBy'] = effectiveDetails.ownership === 'Company' ? 'Company' : 'Third Party';
+
+        return {
+          key: work.id,
+          id: work.id,
+          serialNumber: effectiveDetails.serialNumber,
+          workTitle: work.workTitle || 'Preventive Maintenance',
+          stationName: work.chargerStation || effectiveDetails.chargeStation,
+          cpId: work.cpid || selectedCpid,
+          commissionedOn: effectiveMeta.commissionedDate,
+          maintenanceDue,
+          lastService: work.date || effectiveMeta.commissionedDate,
+          workAge: work.age === 30 ? 'a month ago' : `${work.age} day${work.age !== 1 ? 's' : ''} ago`,
+          overdueBy: overdueDays > 0 ? `${overdueDays} days` : 'N/A',
+          sla: 'N/A',
+          status: getPreventiveWorkStatus(work),
+          priority: getPreventivePriorityScore(work.priority),
+          location: effectiveDetails.location.address,
+          make: effectiveDetails.oem,
+          model: effectiveDetails.model,
+          chargerType,
+          chargerOwnership: effectiveDetails.ownership,
+          soldBy,
+          charger: `${effectiveDetails.oem} ${effectiveDetails.model}`,
+          assignee: work.technician,
+        };
+      })
+      .sort((a, b) => dayjs(a.maintenanceDue).valueOf() - dayjs(b.maintenanceDue).valueOf());
+  }, [chargePointData.maintenanceHistory, effectiveDetails, effectiveMeta.commissionedDate, selectedCpid]);
 
   // Fetch address from Google Maps API when component mounts
   useEffect(() => {
@@ -2271,6 +2393,288 @@ function ChargePointDetailNew() {
     },
   ];
 
+  const preventiveStationFilters = Array.from(new Set(preventiveMaintenanceWorks.map((work) => work.stationName)))
+    .map((stationName) => ({ text: stationName, value: stationName }));
+  const preventiveChargerFilters = Array.from(new Set(preventiveMaintenanceWorks.map((work) => work.charger)))
+    .map((charger) => ({ text: charger, value: charger }));
+
+  const preventiveMaintenanceColumns: any[] = [
+    {
+      title: 'Charging Station',
+      dataIndex: 'stationName',
+      key: 'station',
+      width: 180,
+      ellipsis: true,
+      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => a.stationName.localeCompare(b.stationName),
+      filters: preventiveStationFilters,
+      filterSearch: true,
+      onFilter: (value: any, record: PreventiveMaintenanceWork) => record.stationName === value,
+      render: (stationName: string, record: PreventiveMaintenanceWork) => (
+        <div>
+          <div>{stationName}</div>
+          <div>
+            <Typography.Link
+              style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
+              onClick={() => navigate(`/charge-points/${record.cpId}`)}
+            >
+              {record.cpId}_1
+            </Typography.Link>
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: 'Charger Details',
+      dataIndex: 'serialNumber',
+      key: 'charger',
+      width: 180,
+      ellipsis: true,
+      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => a.serialNumber.localeCompare(b.serialNumber),
+      filters: preventiveChargerFilters,
+      filterSearch: true,
+      onFilter: (value: any, record: PreventiveMaintenanceWork) => record.charger === value,
+      render: (serialNumber: string, record: PreventiveMaintenanceWork) => (
+        <div>
+          <div
+            style={{
+              fontSize: '13px',
+              color: '#E23151',
+              fontWeight: 400,
+              cursor: 'pointer',
+              textDecoration: 'underline',
+              marginBottom: '4px'
+            }}
+            onClick={() => navigate(`/serial-numbers/${serialNumber}`)}
+          >
+            {serialNumber}
+          </div>
+          <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>
+            {record.make} {record.model}
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: 'CP Type',
+      dataIndex: 'chargerType',
+      key: 'chargerType',
+      width: 90,
+      ellipsis: true,
+      filters: [
+        { text: 'AC', value: 'AC' },
+        { text: 'DC', value: 'DC' }
+      ],
+      onFilter: (value: any, record: PreventiveMaintenanceWork) => record.chargerType === value,
+      render: (chargerType: string) => (
+        <div>
+          <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>{chargerType}</div>
+          <div style={{ fontSize: '12px', color: '#666' }}>EV Charger</div>
+        </div>
+      ),
+    },
+    {
+      title: 'Charger Ownership',
+      dataIndex: 'chargerOwnership',
+      key: 'chargerOwnership',
+      width: 110,
+      filters: [
+        { text: 'Company', value: 'Company' },
+        { text: 'Client', value: 'Client' }
+      ],
+      onFilter: (value: any, record: PreventiveMaintenanceWork) => record.chargerOwnership === value,
+      render: (ownership: string) => ownership,
+    },
+    {
+      title: 'Sold By',
+      dataIndex: 'soldBy',
+      key: 'soldBy',
+      width: 100,
+      filters: [
+        { text: 'Company', value: 'Company' },
+        { text: 'Third Party', value: 'Third Party' }
+      ],
+      onFilter: (value: any, record: PreventiveMaintenanceWork) => record.soldBy === value,
+      render: (soldBy: string) => soldBy,
+    },
+    {
+      title: 'Commissioned on',
+      dataIndex: 'commissionedOn',
+      key: 'commissionedOn',
+      width: 120,
+      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => dayjs(a.commissionedOn).valueOf() - dayjs(b.commissionedOn).valueOf(),
+      render: (date: string) => dayjs(date).format('D MMM YYYY')
+    },
+    {
+      title: 'Last Maintenance',
+      dataIndex: 'lastService',
+      key: 'lastService',
+      width: 120,
+      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => dayjs(a.lastService).valueOf() - dayjs(b.lastService).valueOf(),
+      render: (date: string, record: PreventiveMaintenanceWork) => {
+        const formattedDate = dayjs(date).format('D MMM YYYY');
+
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ color: '#262626', fontSize: 12 }}>{formattedDate}</span>
+            <Tooltip
+              title={
+                <div style={{ maxWidth: '320px' }}>
+                  <div style={{
+                    color: '#666',
+                    fontSize: '13px',
+                    padding: '8px',
+                    backgroundColor: '#f8f9fa',
+                    borderRadius: '4px',
+                    border: '1px solid #e9ecef'
+                  }}>
+                    <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                      Last Maintenance Details
+                    </div>
+                    <div style={{
+                      padding: '4px',
+                      backgroundColor: 'white',
+                      borderRadius: '3px',
+                      border: '1px solid #e9ecef'
+                    }}>
+                      <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                        <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
+                        <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+              placement="right"
+              overlayStyle={{ maxWidth: '320px' }}
+            >
+              <span className="charge-point-preventive-info-dot">i</span>
+            </Tooltip>
+          </div>
+        );
+      }
+    },
+    {
+      title: 'Maintenance Due',
+      dataIndex: 'maintenanceDue',
+      key: 'maintenanceDue',
+      width: 120,
+      defaultSortOrder: 'ascend' as const,
+      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => dayjs(a.maintenanceDue).valueOf() - dayjs(b.maintenanceDue).valueOf(),
+      render: (date: string, record: PreventiveMaintenanceWork) => {
+        const formattedDate = dayjs(date).format('D MMM YYYY');
+
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ color: '#262626', fontSize: 12 }}>{formattedDate}</span>
+            <Tooltip
+              title={
+                <div style={{ maxWidth: '320px' }}>
+                  <div style={{
+                    color: '#666',
+                    fontSize: '13px',
+                    padding: '8px',
+                    backgroundColor: '#f8f9fa',
+                    borderRadius: '4px',
+                    border: '1px solid #e9ecef'
+                  }}>
+                    <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                      Maintenance Due Details
+                    </div>
+                    <div style={{
+                      padding: '4px',
+                      backgroundColor: 'white',
+                      borderRadius: '3px',
+                      border: '1px solid #e9ecef'
+                    }}>
+                      <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                        <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
+                        <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+              placement="right"
+              overlayStyle={{ maxWidth: '320px' }}
+            >
+              <span className="charge-point-preventive-info-dot">i</span>
+            </Tooltip>
+          </div>
+        );
+      }
+    },
+    {
+      title: 'Work Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: 100,
+      filters: [
+        { text: 'UnAssigned', value: 'UnAssigned' },
+        { text: 'Assigned', value: 'Assigned' },
+        { text: 'In Progress', value: 'In Progress' },
+        { text: 'Completed', value: 'Completed' },
+        { text: 'Overdue', value: 'Overdue' }
+      ],
+      onFilter: (value: any, record: PreventiveMaintenanceWork) => record.status === value,
+      render: (status: PreventiveMaintenanceWork['status']) => (
+        <Tag
+          color={status === 'Completed' ? 'green' :
+            status === 'In Progress' ? 'blue' :
+              status === 'Overdue' ? 'red' :
+                status === 'Assigned' ? 'orange' : 'default'}
+          style={{
+            color: getPreventiveStatusColor(status),
+            fontWeight: 500,
+            border: 'none',
+            borderRadius: '4px'
+          }}
+        >
+          {status}
+        </Tag>
+      ),
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      width: 120,
+      render: (_: any, record: PreventiveMaintenanceWork) => (
+        <Space size="small">
+          {record.status === 'UnAssigned' && !record.skipped ? (
+            <Button
+              type="primary"
+              danger
+              size="small"
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                fontSize: '12px',
+                height: '24px',
+                padding: '0 8px'
+              }}
+              onClick={() => message.info(`Issue work for ${record.id}`)}
+            >
+              + Issue work
+            </Button>
+          ) : (
+            <Button
+              type="default"
+              size="small"
+              icon={<FontAwesomeIcon icon={faEye} />}
+              style={{
+                fontSize: '12px',
+                height: '24px',
+                padding: '0 8px'
+              }}
+              onClick={() => navigate(`/work/${encodeURIComponent(record.id)}`)}
+            >
+              View Work
+            </Button>
+          )}
+        </Space>
+      )
+    }
+  ];
+
   return (
     <div className="charge-point-detail-page">
       {/* Page Header */}
@@ -3118,6 +3522,67 @@ function ChargePointDetailNew() {
             )
           },
           {
+            key: 'preventive-maintenance',
+            label: 'Preventive Maintenance',
+            children: (
+              <>
+                <div className="charge-point-preventive-maintenance" style={{ marginTop: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                    <div style={{ fontSize: 14, color: '#666' }}>
+                      {preventiveMaintenanceWorks.length} preventive maintenance work{preventiveMaintenanceWorks.length !== 1 ? 's' : ''} for this charge point
+                      {preventiveMaintenanceWorks.length === 0 && (
+                        <span style={{ color: '#999', fontStyle: 'italic' }}> - No preventive maintenance works recorded</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <Button
+                        type="default"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faDownload} />}
+                        onClick={() => exportToCSV(preventiveMaintenanceWorks, `preventive_maintenance_${chargePointData.serialNumber}`)}
+                        disabled={preventiveMaintenanceWorks.length === 0}
+                      >
+                        Export CSV
+                      </Button>
+                      <Button
+                        type="default"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faFilePdf} />}
+                        onClick={exportToPDF}
+                        disabled={preventiveMaintenanceWorks.length === 0}
+                      >
+                        Export PDF
+                      </Button>
+                    </div>
+                  </div>
+
+                  <Table
+                    columns={preventiveMaintenanceColumns}
+                    dataSource={preventiveMaintenanceWorks}
+                    rowKey="key"
+                    pagination={{
+                      total: preventiveMaintenanceWorks.length,
+                      pageSize: 20,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      pageSizeOptions: ['10', '20', '50', '100'],
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    style={{ borderRadius: 4, overflow: 'hidden' }}
+                    locale={{
+                      emptyText: (
+                        <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                          No preventive maintenance works found
+                        </div>
+                      )
+                    }}
+                  />
+                </div>
+              </>
+            )
+          },
+          {
             key: 'work',
             label: 'Work and Services',
             children: (
@@ -3162,17 +3627,35 @@ function ChargePointDetailNew() {
                         ),
                       },
                       {
-                        title: 'Charger Station & CPID',
+                        title: 'Charging Station',
                         key: 'station',
-                        width: 250,
+                        width: 150,
+                        ellipsis: true,
                         sorter: (a: any, b: any) => a.chargerStation.localeCompare(b.chargerStation),
                         render: (_: any, record: any) => (
                           <div>
-                            <div style={{ fontSize: '13px', color: '#262626', marginBottom: 2 }}>
-                              {record.chargerStation}
-                            </div>
-                            <div style={{ fontSize: '12px', color: '#E23151' }}>
+                            <div>{record.chargerStation}</div>
+                            <Typography.Link
+                              style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
+                              onClick={() => navigate(`/charge-points/${record.cpid}`)}
+                            >
                               {record.cpid}
+                            </Typography.Link>
+                          </div>
+                        ),
+                      },
+                      {
+                        title: 'Charger Details',
+                        key: 'charger',
+                        width: 170,
+                        ellipsis: true,
+                        render: () => (
+                          <div>
+                            <div style={{ fontSize: '13px', color: '#E23151', fontWeight: 400, cursor: 'pointer', textDecoration: 'underline', marginBottom: '4px' }} onClick={() => navigate(`/serial-numbers/${effectiveDetails.serialNumber}`)}>
+                              {effectiveDetails.serialNumber}
+                            </div>
+                            <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>
+                              {effectiveDetails.oem} {effectiveDetails.model}
                             </div>
                           </div>
                         ),
