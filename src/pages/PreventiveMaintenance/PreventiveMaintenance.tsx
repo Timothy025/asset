@@ -12,14 +12,16 @@ import {
   Tooltip,
   Badge,
   Modal,
-  Radio
+  Radio,
+  Typography
 } from 'antd';
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faSearch, faDownload, faEye, faHome, faStop } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import ChecklistModal from '../../components/ChecklistModal';
+import IssueWorkModal from '../../components/IssueWorkModal';
 import { Task } from '../ProjectDetail/ProjectDetail';
 import { Checklist } from '../ProjectDetail/data/mockData';
 import './PreventiveMaintenance.css';
@@ -49,17 +51,18 @@ interface MaintenanceTask {
   chargerOwnership: 'Company' | 'Client';
   soldBy: 'Company' | 'Third Party';
   charger: string; // Charger name (make + model)
+  skipped?: boolean;
 }
 
 const PreventiveMaintenance: React.FC = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('summary');
+  const [filterType, setFilterType] = useState<'all' | 'due3m' | 'skipped'>('all');
   const [globalSearch, setGlobalSearch] = useState('');
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
-  const [selectedMonth, setSelectedMonth] = useState<string>('all');
-  const [currentYear, setCurrentYear] = useState<number>(2025);
+  const [selectedIssueTask, setSelectedIssueTask] = useState<MaintenanceTask | null>(null);
+  const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
   const [maintenanceDueFilter, setMaintenanceDueFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [commissionedOnFilter, setCommissionedOnFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [lastMaintenanceFilter, setLastMaintenanceFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
@@ -100,8 +103,42 @@ const PreventiveMaintenance: React.FC = () => {
     setTableFilters(newTableFilters);
   };
 
-  // Mock data for maintenance tasks
-  const [maintenanceTasks] = useState<MaintenanceTask[]>([
+  const getControlledFilterValue = (value?: string | string[]) => {
+    if (!value) {
+      return null;
+    }
+
+    return Array.isArray(value) ? value : [value];
+  };
+
+  const getStationFilterLabel = (value: string) => {
+    const [, stationName, cpId] = value.match(/^(.+)_(.+)$/) || [];
+
+    return stationName && cpId ? `${stationName} / ${cpId}` : value;
+  };
+
+  const getChargerFilterLabel = (value: string) => value.replace('_', ' ');
+
+  // Mock data for maintenance tasks with date-shifting and persistence
+  const [maintenanceTasks, setMaintenanceTasks] = useState<MaintenanceTask[]>(() => {
+    const saved = localStorage.getItem('pm_tasks_state');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    const today = dayjs();
+    const taskOffsets: Record<string, number> = {
+      '1': 10, '2': 25, '3': 45, '4': 60, '5': 80, '6': 95, '7': 120, '8': 150,
+      '9': -10, '10': -20, '11': 110, '12': 130, '13': 14, '14': 35, '15': 70,
+      '16': 140, '17': 160, '18': -5, '19': 50, '20': 85, '21': 105, '22': 115,
+      '23': 125, '24': 135, '25': -12
+    };
+
+    const rawMockData: MaintenanceTask[] = [
     {
       key: '1',
       id: 'WID:1647',
@@ -688,7 +725,67 @@ const PreventiveMaintenance: React.FC = () => {
       chargerOwnership: 'Company',
       soldBy: 'Company'
     }
-  ]);
+    ];
+
+    const shifted = rawMockData.map(task => {
+      const offsetDays = taskOffsets[task.key] || 0;
+      const due = today.add(offsetDays, 'day');
+      const commissioned = due.subtract(6, 'month');
+      const last = due.subtract(3, 'month');
+
+      let status = task.status;
+      let overdueStr = 'N/A';
+      if (offsetDays < 0) {
+        status = 'Overdue';
+        overdueStr = `${Math.abs(offsetDays)} days`;
+      } else if (status === 'Overdue') {
+        status = 'UnAssigned';
+      }
+
+      return {
+        ...task,
+        maintenanceDue: due.format('YYYY-MM-DD'),
+        commissionedOn: commissioned.format('YYYY-MM-DD'),
+        lastService: last.format('YYYY-MM-DD'),
+        overdueBy: overdueStr,
+        status: status,
+      };
+    });
+
+    localStorage.setItem('pm_tasks_state', JSON.stringify(shifted));
+    return shifted;
+  });
+
+  const chargingStationTreeData = useMemo(() => {
+    const stationMap = new Map()
+
+    maintenanceTasks.forEach(task => {
+      const station = task.stationName
+      const cpId = task.cpId
+
+      if (!stationMap.has(station)) {
+        stationMap.set(station, {
+          text: station,
+          value: station,
+          children: new Map()
+        })
+      }
+
+      const stationNode = stationMap.get(station)
+
+      if (!stationNode.children.has(cpId)) {
+        stationNode.children.set(cpId, {
+          text: cpId,
+          value: `${station}_${cpId}`
+        })
+      }
+    })
+
+    return Array.from(stationMap.values()).map(station => ({
+      ...station,
+      children: Array.from(station.children.values())
+    }))
+  }, [maintenanceTasks])
 
   // Build tree data for make/model filter
   const makeModelTreeData = useMemo(() => {
@@ -726,6 +823,10 @@ const PreventiveMaintenance: React.FC = () => {
     return result
   }, [maintenanceTasks])
 
+  const handleConnectorClick = (cpId: string) => {
+    message.info(`Opening connector details for ${cpId}_1`)
+  }
+
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -739,336 +840,412 @@ const PreventiveMaintenance: React.FC = () => {
   };
 
 
-  const columns = [
-    {
-      title: 'ID',
-      dataIndex: 'id',
-      key: 'id',
-      width: 100,
-      ellipsis: true,
-      sorter: (a: MaintenanceTask, b: MaintenanceTask) => a.id.localeCompare(b.id),
-      sortDirections: ['ascend', 'descend'] as SortOrder[]
-    },
-    {
-      title: 'Serial number',
-      dataIndex: 'serialNumber',
-      key: 'serialNumber',
-      width: 180,
-      ellipsis: true,
-      render: (serialNumber: string) => (
-        <a
-          href={`/serial-numbers/${serialNumber}`}
-          style={{
-            color: '#E23151',
-            cursor: 'pointer',
-            textDecoration: 'none'
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
-          onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
-        >
-          {serialNumber}
-        </a>
-      ),
-    },
-    {
-      title: 'Work title',
-      dataIndex: 'workTitle',
-      key: 'workTitle',
-      width: 150,
-      ellipsis: true,
-    },
-    {
-      title: 'Charger Station & CPID',
-      key: 'station',
-      width: 200,
-      ellipsis: true,
-      filters: [
-        { text: 'Victory Tata Showroom', value: 'Victory Tata Showroom' },
-        { text: 'McDonald\'s Vienna', value: 'McDonald\'s Vienna' },
-        { text: 'McDonald\'s Salzburg', value: 'McDonald\'s Salzburg' },
-        { text: 'McDonald\'s Graz', value: 'McDonald\'s Graz' },
-        { text: 'McDonald\'s Linz', value: 'McDonald\'s Linz' }
-      ],
-      onFilter: (value: boolean | React.Key, record: MaintenanceTask) =>
-        record.stationName === value,
-      render: (record: MaintenanceTask) => (
-        <div>
-          <div style={{
-            fontWeight: 500
-          }}>
-            {record.stationName} | {record.location}
-          </div>
-          <div style={{
-            fontSize: '12px',
-            color: '#E23151',
-            fontWeight: 500,
-            cursor: 'pointer',
-            textDecoration: 'none'
-          }}>
-            {record.cpId}
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Commissioned on',
-      dataIndex: 'commissionedOn',
-      key: 'commissionedOn',
-      width: 120,
-      ellipsis: true,
-      sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
-        new Date(a.commissionedOn).getTime() - new Date(b.commissionedOn).getTime(),
-      sortDirections: ['ascend', 'descend'] as SortOrder[],
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <RangePicker
-            value={commissionedOnFilter}
-            onChange={(dates) => {
-              setCommissionedOnFilter(dates);
-              setSelectedKeys(dates ? [dates as any] : []);
-            }}
-            style={{ width: '100%', marginBottom: 8 }}
-            placeholder={['Start date', 'End date']}
-            suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button
-              type="primary"
-              onClick={() => {
-                confirm();
-              }}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Filter
-            </Button>
-            <Button
-              onClick={() => {
-                setCommissionedOnFilter(null);
-                clearFilters?.();
-              }}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Reset
-            </Button>
-          </div>
-        </div>
-      ),
-      filteredValue: commissionedOnFilter ? [commissionedOnFilter as any] : [],
-      onFilter: (value: any, record: MaintenanceTask) => {
-        if (!commissionedOnFilter || !commissionedOnFilter[0] || !commissionedOnFilter[1]) {
-          return true;
+  const handleIssueWorkClick = (record: MaintenanceTask) => {
+    setSelectedIssueTask(record);
+    setIsIssueWorkModalVisible(true);
+  };
+
+  const handleIssueWorkConfirm = (formData: any) => {
+    const taskId = formData.originalData.id;
+    const selectedDate = typeof formData.startDate === 'string'
+      ? formData.startDate
+      : formData.startDate.format('YYYY-MM-DD');
+
+    setMaintenanceTasks(prev => {
+      const updated = prev.map(task => {
+        if (task.id === taskId) {
+          return {
+            ...task,
+            status: 'Assigned' as const,
+            maintenanceDue: selectedDate,
+            overdueBy: 'N/A'
+          };
         }
-        const startDate = commissionedOnFilter[0].format('YYYY-MM-DD');
-        const endDate = commissionedOnFilter[1].format('YYYY-MM-DD');
-        const taskDate = record.commissionedOn;
-        return taskDate >= startDate && taskDate <= endDate;
+        return task;
+      });
+      localStorage.setItem('pm_tasks_state', JSON.stringify(updated));
+      return updated;
+    });
+
+    setIsIssueWorkModalVisible(false);
+    setSelectedIssueTask(null);
+  };
+
+  const handleSkipWorkpack = (record: MaintenanceTask) => {
+    Modal.confirm({
+      title: 'Manual Skip PM Workpack',
+      content: `Are you sure you want to skip the preventive maintenance workpack for CPID ${record.cpId} (Serial Number: ${record.serialNumber})?`,
+      okText: 'Skip Workpack',
+      okType: 'danger',
+      cancelText: 'Cancel',
+      onOk: () => {
+        const offsetSaved = localStorage.getItem('pm_skip_offset_days');
+        const offsetDays = offsetSaved ? parseInt(offsetSaved, 10) : 30;
+
+        const originalDueDate = dayjs(record.maintenanceDue);
+        const newDueDate = originalDueDate.add(offsetDays, 'day');
+
+        setMaintenanceTasks(prev => {
+          const updated = prev.map(task => {
+            if (task.id === record.id) {
+              return {
+                ...task,
+                skipped: true,
+                status: 'UnAssigned' as const,
+                maintenanceDue: newDueDate.format('YYYY-MM-DD'),
+                overdueBy: 'N/A'
+              };
+            }
+            return task;
+          });
+          localStorage.setItem('pm_tasks_state', JSON.stringify(updated));
+          return updated;
+        });
+
+        message.success(`Workpack skipped successfully! Next maintenance rescheduled to ${newDueDate.format('D MMM YYYY')} (${offsetDays} days offset).`);
       }
-    },
-    {
-      title: 'Maintenance Due',
-      dataIndex: 'maintenanceDue',
-      key: 'maintenanceDue',
-      width: 120,
-      ellipsis: true,
-      sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
-        new Date(a.maintenanceDue).getTime() - new Date(b.maintenanceDue).getTime(),
-      sortDirections: ['ascend', 'descend'] as SortOrder[],
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <RangePicker
-            value={maintenanceDueFilter}
-            onChange={(dates) => {
-              setMaintenanceDueFilter(dates);
-              setSelectedKeys(dates ? [dates as any] : []);
-            }}
-            style={{ width: '100%', marginBottom: 8 }}
-            placeholder={['Start date', 'End date']}
-            suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button
-              type="primary"
-              onClick={() => {
-                confirm();
-              }}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Filter
-            </Button>
-            <Button
-              onClick={() => {
-                setMaintenanceDueFilter(null);
-                clearFilters?.();
-              }}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Reset
-            </Button>
+    });
+  };
+
+  const columns = useMemo(() => {
+    const baseColumns: any[] = [
+      {
+        title: 'Charging Station',
+        dataIndex: 'stationName',
+        key: 'station',
+        width: 180,
+        ellipsis: true,
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => a.stationName.localeCompare(b.stationName),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        filters: chargingStationTreeData,
+        filteredValue: getControlledFilterValue(tableFilters.station),
+        filterMode: 'tree' as const,
+        filterSearch: true,
+        filterMultiple: true,
+        treeDefaultExpandAll: false,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          const selectedValue = String(value);
+
+          if (selectedValue === record.stationName) {
+            return true;
+          }
+
+          return selectedValue === `${record.stationName}_${record.cpId}`;
+        },
+        render: (stationName: string, record: MaintenanceTask) => (
+          <div>
+            <div>{stationName}</div>
+            <div>
+              <Typography.Link
+                style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
+                onClick={() => handleConnectorClick(record.cpId)}
+              >
+                {record.cpId}_1
+              </Typography.Link>
+            </div>
           </div>
-        </div>
-      ),
-      filteredValue: maintenanceDueFilter ? [maintenanceDueFilter as any] : [],
-      onFilter: (value: any, record: MaintenanceTask) => {
-        if (!maintenanceDueFilter || !maintenanceDueFilter[0] || !maintenanceDueFilter[1]) {
-          return true;
-        }
-        const startDate = maintenanceDueFilter[0].format('YYYY-MM-DD');
-        const endDate = maintenanceDueFilter[1].format('YYYY-MM-DD');
-        const taskDate = record.maintenanceDue;
-        return taskDate >= startDate && taskDate <= endDate;
-      }
-    },
-    {
-      title: 'Last service',
-      dataIndex: 'lastService',
-      key: 'lastService',
-      width: 120,
-      ellipsis: true,
-      sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
-        new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
-      sortDirections: ['ascend', 'descend'] as SortOrder[],
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <RangePicker
-            value={lastServiceDateFilter}
-            onChange={(dates) => {
-              setLastServiceDateFilter(dates);
-              setSelectedKeys(dates ? [dates as any] : []);
-            }}
-            style={{ width: '100%', marginBottom: 8 }}
-            placeholder={['Start date', 'End date']}
-            suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button
-              type="primary"
-              onClick={() => {
-                confirm();
-              }}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Filter
-            </Button>
-            <Button
-              onClick={() => {
-                setLastServiceDateFilter(null);
-                clearFilters?.();
-              }}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Reset
-            </Button>
-          </div>
-        </div>
-      ),
-      filteredValue: lastServiceDateFilter ? [lastServiceDateFilter as any] : [],
-      onFilter: (value: any, record: MaintenanceTask) => {
-        if (!lastServiceDateFilter || !lastServiceDateFilter[0] || !lastServiceDateFilter[1]) {
-          return true;
-        }
-        const startDate = lastServiceDateFilter[0].format('YYYY-MM-DD');
-        const endDate = lastServiceDateFilter[1].format('YYYY-MM-DD');
-        const taskDate = record.lastService;
-        return taskDate >= startDate && taskDate <= endDate;
-      }
-    },
-    {
-      title: 'Work age',
-      dataIndex: 'workAge',
-      key: 'workAge',
-      width: 100,
-      ellipsis: true,
-    },
-    {
-      title: 'Overdue by',
-      dataIndex: 'overdueBy',
-      key: 'overdueBy',
-      width: 100,
-      ellipsis: true,
-      sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
-        const getValue = (str: string) => {
-          if (str === 'N/A') return -1;
-          const match = str.match(/(\d+)/);
-          return match ? parseInt(match[0]) : 0;
-        };
-        return getValue(a.overdueBy) - getValue(b.overdueBy);
+        ),
       },
-      sortDirections: ['descend', 'ascend'] as SortOrder[],
-      filters: Array.from(new Set(maintenanceTasks.map(task => task.overdueBy)))
-        .sort((a, b) => {
-          if (a === 'N/A') return -1;
-          if (b === 'N/A') return 1;
-          const valA = parseInt(a.match(/(\d+)/)?.[0] || '0');
-          const valB = parseInt(b.match(/(\d+)/)?.[0] || '0');
-          return valA - valB;
-        })
-        .map(value => ({
-          text: value,
-          value: value
-        })),
-      onFilter: (value: boolean | React.Key, record: MaintenanceTask) => record.overdueBy === value,
-      render: (overdueBy: string) => (
-        <span style={{
-          color: overdueBy !== 'N/A' ? '#ff4d4f' : '#8c8c8c',
-          fontWeight: overdueBy !== 'N/A' ? 500 : 400
-        }}>
-          {overdueBy}
-        </span>
-      ),
-    },
-    {
-      title: 'SLA',
-      dataIndex: 'sla',
-      key: 'sla',
-      width: 80,
-      ellipsis: true,
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: 100,
-      ellipsis: true,
-      filters: [
-        { text: 'UnAssigned', value: 'UnAssigned' },
-        { text: 'Assigned', value: 'Assigned' },
-        { text: 'In Progress', value: 'In Progress' },
-        { text: 'Completed', value: 'Completed' },
-        { text: 'Overdue', value: 'Overdue' }
-      ],
-      onFilter: (value: boolean | React.Key, record: MaintenanceTask) =>
-        record.status === value,
-      render: (status: string) => (
-        <Tag
-          color={status === 'Completed' ? 'green' :
-            status === 'In Progress' ? 'blue' :
-              status === 'Overdue' ? 'red' :
-                status === 'Assigned' ? 'orange' : 'default'}
-          style={{
-            color: getStatusColor(status),
-            fontWeight: 500,
-            border: 'none',
-            borderRadius: '4px'
-          }}
-        >
-          {status}
-        </Tag>
-      ),
-    },
-    {
+      {
+        title: 'Charger Details',
+        dataIndex: 'serialNumber',
+        key: 'charger',
+        width: 180,
+        ellipsis: true,
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => a.serialNumber.localeCompare(b.serialNumber),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        filters: makeModelTreeData,
+        filteredValue: getControlledFilterValue(tableFilters.charger),
+        filterMode: 'tree' as const,
+        filterSearch: true,
+        filterMultiple: true,
+        treeDefaultExpandAll: false,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          const selectedValue = String(value);
+
+          if (selectedValue === record.make) {
+            return true;
+          }
+
+          return selectedValue === `${record.make}_${record.model}`;
+        },
+        render: (serialNumber: string, record: MaintenanceTask) => (
+          <div>
+            <div
+              style={{
+                fontSize: '13px',
+                color: '#E23151',
+                fontWeight: 400,
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                marginBottom: '4px'
+              }}
+              onClick={() => navigate(`/serial-numbers/${serialNumber}`)}
+            >
+              {serialNumber}
+            </div>
+            <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>
+              {record.make} {record.model}
+            </div>
+          </div>
+        ),
+      },
+      {
+        title: 'CP Type',
+        dataIndex: 'chargerType',
+        key: 'chargerType',
+        width: 90,
+        ellipsis: true,
+        filters: [
+          { text: 'AC', value: 'AC' },
+          { text: 'DC', value: 'DC' }
+        ],
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          return record.chargerType.toLowerCase() === String(value).toLowerCase();
+        },
+        render: (chargerType: string) => (
+          <div>
+            <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>
+              {chargerType}
+            </div>
+            <div style={{ fontSize: '12px', color: '#666' }}>
+              EV Charger
+            </div>
+          </div>
+        ),
+      },
+      {
+        title: 'Charger Ownership',
+        dataIndex: 'chargerOwnership',
+        key: 'chargerOwnership',
+        width: 110,
+        filters: [
+          { text: 'Company', value: 'Company' },
+          { text: 'Client', value: 'Client' }
+        ],
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          return record.chargerOwnership.toLowerCase() === String(value).toLowerCase();
+        },
+        render: (ownership: string) => ownership,
+      },
+      {
+        title: 'Sold By',
+        dataIndex: 'soldBy',
+        key: 'soldBy',
+        width: 100,
+        filters: [
+          { text: 'Company', value: 'Company' },
+          { text: 'Third Party', value: 'Third Party' }
+        ],
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          return record.soldBy.toLowerCase() === String(value).toLowerCase();
+        },
+        render: (soldBy: string) => soldBy,
+      },
+      {
+        title: 'Commissioned on',
+        dataIndex: 'commissionedOn',
+        key: 'commissionedOn',
+        width: 120,
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.commissionedOn).getTime() - new Date(b.commissionedOn).getTime(),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (date: string) => dayjs(date).format('D MMM YYYY')
+      },
+      {
+        title: 'Last Maintenance',
+        dataIndex: 'lastService',
+        key: 'lastService',
+        width: 120,
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (date: string, record: MaintenanceTask) => {
+          const formattedDate = dayjs(date).format('D MMM YYYY');
+          return (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ color: '#262626', fontSize: 12 }}>{formattedDate}</span>
+              <Tooltip
+                title={
+                  <div style={{ maxWidth: '320px' }}>
+                    <div style={{
+                      color: '#666',
+                      fontSize: '13px',
+                      padding: '8px',
+                      backgroundColor: '#f8f9fa',
+                      borderRadius: '4px',
+                      border: '1px solid #e9ecef'
+                    }}>
+                      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                        Last Maintenance Details
+                      </div>
+                      <div style={{
+                        padding: '4px',
+                        backgroundColor: 'white',
+                        borderRadius: '3px',
+                        border: '1px solid #e9ecef'
+                      }}>
+                        <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                          <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
+                          <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+                placement="right"
+                overlayStyle={{ maxWidth: '320px' }}
+              >
+                <span
+                  style={{
+                    display: 'inline-block',
+                    width: '14px',
+                    height: '14px',
+                    borderRadius: '50%',
+                    border: '1px solid #d9d9d9',
+                    backgroundColor: '#f5f5f5',
+                    fontSize: '9px',
+                    color: '#666666',
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    lineHeight: '14px',
+                    flexShrink: 0
+                  }}
+                >
+                  i
+                </span>
+              </Tooltip>
+            </div>
+          );
+        }
+      },
+      {
+        title: 'Maintenance Due',
+        dataIndex: 'maintenanceDue',
+        key: 'maintenanceDue',
+        width: 120,
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.maintenanceDue).getTime() - new Date(b.maintenanceDue).getTime(),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (date: string, record: MaintenanceTask) => {
+          const formattedDate = dayjs(date).format('D MMM YYYY');
+          return (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ color: '#262626', fontSize: 12 }}>{formattedDate}</span>
+              <Tooltip
+                title={
+                  <div style={{ maxWidth: '320px' }}>
+                    <div style={{
+                      color: '#666',
+                      fontSize: '13px',
+                      padding: '8px',
+                      backgroundColor: '#f8f9fa',
+                      borderRadius: '4px',
+                      border: '1px solid #e9ecef'
+                    }}>
+                      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                        Maintenance Due Details
+                      </div>
+                      <div style={{
+                        padding: '4px',
+                        backgroundColor: 'white',
+                        borderRadius: '3px',
+                        border: '1px solid #e9ecef'
+                      }}>
+                        <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                          <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
+                          <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+                placement="right"
+                overlayStyle={{ maxWidth: '320px' }}
+              >
+                <span
+                  style={{
+                    display: 'inline-block',
+                    width: '14px',
+                    height: '14px',
+                    borderRadius: '50%',
+                    border: '1px solid #d9d9d9',
+                    backgroundColor: '#f5f5f5',
+                    fontSize: '9px',
+                    color: '#666666',
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    lineHeight: '14px',
+                    flexShrink: 0
+                  }}
+                >
+                  i
+                </span>
+              </Tooltip>
+            </div>
+          );
+        }
+      },
+      {
+        title: 'Work Status',
+        dataIndex: 'status',
+        key: 'status',
+        width: 100,
+        filters: [
+          { text: 'UnAssigned', value: 'UnAssigned' },
+          { text: 'Assigned', value: 'Assigned' },
+          { text: 'In Progress', value: 'In Progress' },
+          { text: 'Completed', value: 'Completed' },
+          { text: 'Overdue', value: 'Overdue' }
+        ],
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) =>
+          record.status === value,
+        render: (status: string) => (
+          <Tag
+            color={status === 'Completed' ? 'green' :
+              status === 'In Progress' ? 'blue' :
+                status === 'Overdue' ? 'red' :
+                  status === 'Assigned' ? 'orange' : 'default'}
+            style={{
+              color: getStatusColor(status),
+              fontWeight: 500,
+              border: 'none',
+              borderRadius: '4px'
+            }}
+          >
+            {status}
+          </Tag>
+        ),
+      }
+    ];
+
+    if (filterType === 'skipped') {
+      baseColumns.push({
+        title: 'Over due by',
+        key: 'overdueBy',
+        width: 100,
+        render: (_: any, record: MaintenanceTask) => {
+          const due = dayjs(record.maintenanceDue);
+          const diff = dayjs().diff(due, 'day');
+          if (diff > 0) {
+            return (
+              <span style={{ color: '#ff4d4f', fontWeight: 500 }}>
+                {diff} days
+              </span>
+            );
+          }
+          return <span style={{ color: '#8c8c8c' }}>N/A</span>;
+        }
+      });
+    }
+
+    baseColumns.push({
       title: 'Action',
       key: 'action',
       width: 120,
-      ellipsis: true,
-      render: (record: MaintenanceTask) => (
-        <Space>
-          {record.status === 'UnAssigned' ? (
+      render: (_: any, record: MaintenanceTask) => (
+        <Space size="small">
+          {record.status === 'UnAssigned' && !record.skipped ? (
             <>
               <Button
                 type="primary"
@@ -1081,20 +1258,26 @@ const PreventiveMaintenance: React.FC = () => {
                   height: '24px',
                   padding: '0 8px'
                 }}
-                onClick={() => handleViewWork(record.id)}
+                onClick={() => handleIssueWorkClick(record)}
               >
                 + Issue work
               </Button>
-              <Button
-                type="text"
-                size="small"
-                icon={<FontAwesomeIcon icon={faStop} />}
-                style={{
-                  color: '#d9d9d9',
-                  fontSize: '16px'
-                }}
-              />
+              <Tooltip title="Skip Workpack">
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faForward} style={{ color: '#faad14' }} />}
+                  style={{
+                    fontSize: '14px',
+                    height: '24px',
+                    width: '24px'
+                  }}
+                  onClick={() => handleSkipWorkpack(record)}
+                />
+              </Tooltip>
             </>
+          ) : record.skipped ? (
+            <Tag color="orange" style={{ margin: 0 }}>Skipped</Tag>
           ) : (
             <Button
               type="default"
@@ -1111,9 +1294,11 @@ const PreventiveMaintenance: React.FC = () => {
             </Button>
           )}
         </Space>
-      ),
-    },
-  ];
+      )
+    });
+
+    return baseColumns;
+  }, [filterType, chargingStationTreeData, makeModelTreeData, navigate, tableFilters]);
 
   const handleChecklistSave = (checklist: Checklist) => {
     console.log('Checklist saved:', checklist);
@@ -1135,13 +1320,6 @@ const PreventiveMaintenance: React.FC = () => {
     message.success('Task updated successfully!');
   };
 
-  const handleYearChange = (date: any) => {
-    if (date) {
-      const year = date.year();
-      setCurrentYear(year);
-      message.success(`Year changed to ${year}`);
-    }
-  };
 
   const handleViewWork = (taskId: string) => {
     const maintenanceTask = maintenanceTasks.find(t => t.id === taskId);
@@ -1230,9 +1408,24 @@ const PreventiveMaintenance: React.FC = () => {
     setIsExportModalVisible(false);
   };
 
-  // Filter tasks based on global search and maintenance due filter
+  // Filter tasks based on global search, three-way filter selection, and maintenance due filter
   const filteredMaintenanceTasks = useMemo(() => {
     let filtered = maintenanceTasks;
+
+    // Apply the three-way filter selection first!
+    if (filterType === 'due3m') {
+      const today = dayjs();
+      const threeMonthsLater = today.add(3, 'month');
+      filtered = filtered.filter(task =>
+        task.skipped !== true &&
+        task.status !== 'Completed' &&
+        dayjs(task.maintenanceDue).isBefore(threeMonthsLater)
+      );
+    } else if (filterType === 'all') {
+      filtered = filtered.filter(task => task.skipped !== true);
+    } else if (filterType === 'skipped') {
+      filtered = filtered.filter(task => task.skipped === true);
+    }
 
     // Apply global search filter
     if (globalSearch.trim()) {
@@ -1265,6 +1458,34 @@ const PreventiveMaintenance: React.FC = () => {
         const taskDate = task.maintenanceDue;
         return taskDate >= startDate && taskDate <= endDate;
       });
+    }
+
+    // Apply charging station filter (station-level and CPID-level selections)
+    if (tableFilters.station && tableFilters.station.length > 0) {
+      const filterValues = Array.isArray(tableFilters.station)
+        ? tableFilters.station
+        : [tableFilters.station];
+      filtered = filtered.filter(task =>
+        filterValues.some(filterValue => {
+          const selectedValue = String(filterValue);
+
+          return selectedValue === task.stationName || selectedValue === `${task.stationName}_${task.cpId}`;
+        })
+      );
+    }
+
+    // Apply charger details filter (make-level and make/model-level selections)
+    if (tableFilters.charger && tableFilters.charger.length > 0) {
+      const filterValues = Array.isArray(tableFilters.charger)
+        ? tableFilters.charger
+        : [tableFilters.charger];
+      filtered = filtered.filter(task =>
+        filterValues.some(filterValue => {
+          const selectedValue = String(filterValue);
+
+          return selectedValue === task.make || selectedValue === `${task.make}_${task.model}`;
+        })
+      );
     }
 
     // Apply charger type filter (case-insensitive, multiple selection)
@@ -1333,8 +1554,13 @@ const PreventiveMaintenance: React.FC = () => {
       });
     }
 
+    // Sort by ascending order of Maintenance due
+    filtered = [...filtered].sort((a, b) => {
+      return new Date(a.maintenanceDue).getTime() - new Date(b.maintenanceDue).getTime();
+    });
+
     return filtered;
-  }, [maintenanceTasks, globalSearch, maintenanceDueFilter, commissionedOnFilter, lastMaintenanceFilter, lastServiceDateFilter, tableFilters]);
+  }, [maintenanceTasks, filterType, globalSearch, maintenanceDueFilter, commissionedOnFilter, lastMaintenanceFilter, lastServiceDateFilter, tableFilters]);
 
   return (
     <div className="preventive-maintenance">
@@ -1397,1153 +1623,250 @@ const PreventiveMaintenance: React.FC = () => {
 
       {/* Main Content */}
       <div className="page-content">
-        {/* Tabs */}
+        {/* Three-Way PM View Tabs Filter */}
         <Tabs
-          activeKey={activeTab}
-          onChange={setActiveTab}
           className="work-management-tabs"
+          activeKey={filterType}
+          onChange={(key) => setFilterType(key as 'all' | 'due3m' | 'skipped')}
           items={[
             {
-              key: 'summary',
-              label: 'Summary',
+              key: 'all',
+              label: 'All Preventive works',
             },
             {
-              key: 'schedule',
-              label: 'Schedule',
-            }
+              key: 'due3m',
+              label: 'Due in next 3 months',
+            },
+            {
+              key: 'skipped',
+              label: 'Skipped works',
+            },
           ]}
+          style={{ marginBottom: 12 }}
         />
 
-        {/* Tab Content */}
-        {activeTab === 'summary' && (
-          <div style={{ padding: '2px 8px' }}>
+        {/* Search Results Indicator */}
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginTop: 8,
+          marginBottom: 8,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ fontSize: 14, color: '#666' }}>
+              {(() => {
+                const totalTasks = maintenanceTasks.length;
+                const filteredCount = filteredMaintenanceTasks.length;
+                const hasFilter = globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1]) || (lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1]) || (lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1]) || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters]);
 
-            {/* Search Results Indicator */}
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginTop: 8,
-              marginBottom: 8,
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ fontSize: 14, color: '#666' }}>
-                  {(() => {
-                    const totalTasks = maintenanceTasks.length
-                    const filteredCount = filteredMaintenanceTasks.length
-                    const hasFilter = globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1]) || (lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1]) || (lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1]) || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])
-
-                    if (hasFilter && filteredCount !== totalTasks) {
-                      return `${filteredCount} out of ${totalTasks} result${totalTasks !== 1 ? 's' : ''}`
-                    } else {
-                      return `${filteredCount} result${filteredCount !== 1 ? 's' : ''}`
-                    }
-                  })()}
-                </div>
-
-                {/* Filter Tags */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                  {globalSearch && (
-                    <Tag
-                      key="search-filter"
-                      closable
-                      onClose={() => setGlobalSearch('')}
-                      className="filter-tag"
-                    >
-                      <span style={{ fontWeight: 600 }}>Search:</span> {globalSearch}
-                    </Tag>
-                  )}
-                  {maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1] && (
-                    <Tag
-                      key="maintenance-due-filter"
-                      closable
-                      onClose={() => setMaintenanceDueFilter(null)}
-                      className="filter-tag"
-                    >
-                      <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('D MMM YYYY')} - {maintenanceDueFilter[1].format('D MMM YYYY')}
-                    </Tag>
-                  )}
-                  {commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1] && (
-                    <Tag
-                      key="commissioned-on-filter"
-                      closable
-                      onClose={() => setCommissionedOnFilter(null)}
-                      className="filter-tag"
-                    >
-                      <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('D MMM YYYY')} - {commissionedOnFilter[1].format('D MMM YYYY')}
-                    </Tag>
-                  )}
-                  {lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1] && (
-                    <Tag
-                      key="last-maintenance-filter"
-                      closable
-                      onClose={() => setLastMaintenanceFilter(null)}
-                      className="filter-tag"
-                    >
-                      <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('D MMM YYYY')} - {lastMaintenanceFilter[1].format('D MMM YYYY')}
-                    </Tag>
-                  )}
-                  {lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1] && (
-                    <Tag
-                      key="last-service-date-filter"
-                      closable
-                      onClose={() => setLastServiceDateFilter(null)}
-                      className="filter-tag"
-                    >
-                      <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('D MMM YYYY')} - {lastServiceDateFilter[1].format('D MMM YYYY')}
-                    </Tag>
-                  )}
-                  {/* Table Column Filters */}
-                  {tableFilters.station && (
-                    <>
-                      {Array.isArray(tableFilters.station) ? tableFilters.station.map((value: string, index: number) => (
-                        <Tag
-                          key={`station-filter-${value}-${index}`}
-                          closable
-                          onClose={() => {
-                            if (Array.isArray(tableFilters.station)) {
-                              const newValues = tableFilters.station.filter((v: string, i: number) => i !== index)
-                              setTableFilters(prev => ({
-                                ...prev,
-                                station: newValues.length > 0 ? newValues : undefined
-                              }))
-                            }
-                          }}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Station:</span> {value}
-                        </Tag>
-                      )) : (
-                        <Tag
-                          key={`station-filter-${tableFilters.station}`}
-                          closable
-                          onClose={() => setTableFilters(prev => ({ ...prev, station: undefined }))}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Station:</span> {tableFilters.station}
-                        </Tag>
-                      )}
-                    </>
-                  )}
-                  {tableFilters.status && (
-                    <>
-                      {Array.isArray(tableFilters.status) ? tableFilters.status.map((value: string, index: number) => (
-                        <Tag
-                          key={`status-filter-${value}-${index}`}
-                          closable
-                          onClose={() => {
-                            if (Array.isArray(tableFilters.status)) {
-                              const newValues = tableFilters.status.filter((v: string, i: number) => i !== index)
-                              setTableFilters(prev => ({
-                                ...prev,
-                                status: newValues.length > 0 ? newValues : undefined
-                              }))
-                            }
-                          }}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Status:</span> {value}
-                        </Tag>
-                      )) : (
-                        <Tag
-                          key={`status-filter-${tableFilters.status}`}
-                          closable
-                          onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Status:</span> {tableFilters.status}
-                        </Tag>
-                      )}
-                    </>
-                  )}
-                  {tableFilters.charger && (
-                    <>
-                      {Array.isArray(tableFilters.charger) ? tableFilters.charger.map((value: string, index: number) => (
-                        <Tag
-                          key={`charger-filter-${value}-${index}`}
-                          closable
-                          onClose={() => {
-                            if (Array.isArray(tableFilters.charger)) {
-                              const newValues = tableFilters.charger.filter((v: string, i: number) => i !== index)
-                              setTableFilters(prev => ({
-                                ...prev,
-                                charger: newValues.length > 0 ? newValues : undefined
-                              }))
-                            }
-                          }}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Charger:</span> {value}
-                        </Tag>
-                      )) : (
-                        <Tag
-                          key={`charger-filter-${tableFilters.charger}`}
-                          closable
-                          onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
-                        </Tag>
-                      )}
-                    </>
-                  )}
-                  {tableFilters.chargerType && (
-                    <>
-                      {Array.isArray(tableFilters.chargerType) ? tableFilters.chargerType.map((value: string, index: number) => (
-                        <Tag
-                          key={`charger-type-filter-${value}-${index}`}
-                          closable
-                          onClose={() => {
-                            if (Array.isArray(tableFilters.chargerType)) {
-                              const newValues = tableFilters.chargerType.filter((v: string, i: number) => i !== index)
-                              setTableFilters(prev => ({
-                                ...prev,
-                                chargerType: newValues.length > 0 ? newValues : undefined
-                              }))
-                            }
-                          }}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Charger Type:</span> {value}
-                        </Tag>
-                      )) : (
-                        <Tag
-                          key={`charger-type-filter-${tableFilters.chargerType}`}
-                          closable
-                          onClose={() => setTableFilters(prev => ({ ...prev, chargerType: undefined }))}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Charger Type:</span> {tableFilters.chargerType}
-                        </Tag>
-                      )}
-                    </>
-                  )}
-                  {tableFilters.soldBy && (
-                    <>
-                      {Array.isArray(tableFilters.soldBy) ? tableFilters.soldBy.map((value: string, index: number) => (
-                        <Tag
-                          key={`sold-by-filter-${value}-${index}`}
-                          closable
-                          onClose={() => {
-                            if (Array.isArray(tableFilters.soldBy)) {
-                              const newValues = tableFilters.soldBy.filter((v: string, i: number) => i !== index)
-                              setTableFilters(prev => ({
-                                ...prev,
-                                soldBy: newValues.length > 0 ? newValues : undefined
-                              }))
-                            }
-                          }}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Sold By:</span> {value}
-                        </Tag>
-                      )) : (
-                        <Tag
-                          key={`sold-by-filter-${tableFilters.soldBy}`}
-                          closable
-                          onClose={() => setTableFilters(prev => ({ ...prev, soldBy: undefined }))}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Sold By:</span> {tableFilters.soldBy}
-                        </Tag>
-                      )}
-                    </>
-                  )}
-                  {tableFilters.chargerOwnership && (
-                    <>
-                      {Array.isArray(tableFilters.chargerOwnership) ? tableFilters.chargerOwnership.map((value: string, index: number) => (
-                        <Tag
-                          key={`charger-ownership-filter-${value}-${index}`}
-                          closable
-                          onClose={() => {
-                            if (Array.isArray(tableFilters.chargerOwnership)) {
-                              const newValues = tableFilters.chargerOwnership.filter((v: string, i: number) => i !== index)
-                              setTableFilters(prev => ({
-                                ...prev,
-                                chargerOwnership: newValues.length > 0 ? newValues : undefined
-                              }))
-                            }
-                          }}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Charger Ownership:</span> {value}
-                        </Tag>
-                      )) : (
-                        <Tag
-                          key={`charger-ownership-filter-${tableFilters.chargerOwnership}`}
-                          closable
-                          onClose={() => setTableFilters(prev => ({ ...prev, chargerOwnership: undefined }))}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Charger Ownership:</span> {tableFilters.chargerOwnership}
-                        </Tag>
-                      )}
-                    </>
-                  )}
-                  {(globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1]) || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])) && (
-                    <Tag
-                      key="clear-all-filters"
-                      closable
-                      onClose={() => {
-                        setGlobalSearch('');
-                        setMaintenanceDueFilter(null);
-                        setCommissionedOnFilter(null);
-                        setLastMaintenanceFilter(null);
-                        setLastServiceDateFilter(null);
-                        setTableFilters({});
-                      }}
-                      className="filter-tag"
-                      style={{
-                        color: '#E23151',
-                        borderColor: '#E23151',
-                        backgroundColor: 'rgba(226, 49, 81, 0.15)'
-                      }}
-                    >
-                      <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
-                    </Tag>
-                  )}
-                </div>
-              </div>
+                if (hasFilter && filteredCount !== totalTasks) {
+                  return `${filteredCount} out of ${totalTasks} result${totalTasks !== 1 ? 's' : ''}`;
+                } else {
+                  return `${filteredCount} result${filteredCount !== 1 ? 's' : ''}`;
+                }
+              })()}
             </div>
 
-            <Table
-              dataSource={filteredMaintenanceTasks}
-              onChange={(pagination, filters, sorter) => {
-                handleTableFilterChange(filters);
-              }}
-              columns={[
-                {
-                  title: 'CPID',
-                  dataIndex: 'cpId',
-                  key: 'cpId',
-                  width: 120,
-                  sorter: (a, b) => a.cpId.localeCompare(b.cpId),
-                  sortDirections: ['ascend', 'descend'] as SortOrder[],
-                  render: (cpId: string) => (
-                    <span style={{
-                      color: '#E23151',
-                      cursor: 'pointer',
-                      textDecoration: 'none'
-                    }}>
-                      {cpId}
-                    </span>
-                  ),
-                },
-                {
-                  title: 'Station',
-                  dataIndex: 'stationName',
-                  key: 'stationName',
-                  width: 200,
-                  sorter: (a, b) => a.stationName.localeCompare(b.stationName),
-                  sortDirections: ['ascend', 'descend'] as SortOrder[],
-                  render: (stationName: string) => (
-                    <span style={{
-                      color: '#E23151',
-                      cursor: 'pointer',
-                      textDecoration: 'none'
-                    }}>
-                      {stationName}
-                    </span>
-                  ),
-                },
-                {
-                  title: 'Charger Type',
-                  dataIndex: 'chargerType',
-                  key: 'chargerType',
-                  width: 120,
-                  filters: [
-                    { text: 'AC', value: 'AC' },
-                    { text: 'DC', value: 'DC' }
-                  ],
-                  filterMultiple: true,
-                  onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-                    // Ant Design calls onFilter for each selected value when filterMultiple is true
-                    // So value is a single value, not an array
-                    return record.chargerType.toLowerCase() === String(value).toLowerCase();
-                  },
-                  render: (chargerType: string) => chargerType,
-                },
-                {
-                  title: 'Charger',
-                  key: 'charger',
-                  width: 150,
-                  sorter: (a, b) => a.make.localeCompare(b.make),
-                  filters: makeModelTreeData,
-                  filterMode: 'tree' as const,
-                  filterSearch: true,
-                  filterMultiple: true,
-                  onFilter: (value: any, record: MaintenanceTask) => {
-                    const selectedValues = Array.isArray(value) ? value : [value]
-                    return selectedValues.some(selectedValue => {
-                      if (selectedValue === record.make) {
-                        // Make level - match any model from this make
-                        return true
-                      } else if (selectedValue.includes('_')) {
-                        // Model level - match specific make and model
-                        const [make, model] = selectedValue.split('_')
-                        return record.make === make && record.model === model
-                      }
-                      return false
-                    })
-                  },
-                  render: (_, record) => (
-                    <div style={{
-                      fontSize: '13px',
-                      lineHeight: '18px'
-                    }}>
-                      <span style={{ fontWeight: 600 }}>{record.make}</span> {record.model}
-                    </div>
-                  ),
-                },
-                {
-                  title: 'Serial Number',
-                  dataIndex: 'serialNumber',
-                  key: 'serialNumber',
-                  width: 180,
-                  sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
-                  sortDirections: ['ascend', 'descend'] as SortOrder[],
-                  render: (serialNumber: string) => (
-                    <a
-                      href={`/serial-numbers/${serialNumber}`}
-                      style={{
-                        color: '#E23151',
-                        cursor: 'pointer',
-                        textDecoration: 'none'
+            {/* Filter Tags */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              {globalSearch && (
+                <Tag
+                  key="search-filter"
+                  closable
+                  onClose={() => setGlobalSearch('')}
+                  className="filter-tag"
+                >
+                  <span style={{ fontWeight: 600 }}>Search:</span> {globalSearch}
+                </Tag>
+              )}
+              {maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1] && (
+                <Tag
+                  key="maintenance-due-filter"
+                  closable
+                  onClose={() => setMaintenanceDueFilter(null)}
+                  className="filter-tag"
+                >
+                  <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('D MMM YYYY')} - {maintenanceDueFilter[1].format('D MMM YYYY')}
+                </Tag>
+              )}
+              {commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1] && (
+                <Tag
+                  key="commissioned-on-filter"
+                  closable
+                  onClose={() => setCommissionedOnFilter(null)}
+                  className="filter-tag"
+                >
+                  <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('D MMM YYYY')} - {commissionedOnFilter[1].format('D MMM YYYY')}
+                </Tag>
+              )}
+              {lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1] && (
+                <Tag
+                  key="last-maintenance-filter"
+                  closable
+                  onClose={() => setLastMaintenanceFilter(null)}
+                  className="filter-tag"
+                >
+                  <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('D MMM YYYY')} - {lastMaintenanceFilter[1].format('D MMM YYYY')}
+                </Tag>
+              )}
+              {lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1] && (
+                <Tag
+                  key="last-service-date-filter"
+                  closable
+                  onClose={() => setLastServiceDateFilter(null)}
+                  className="filter-tag"
+                >
+                  <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('D MMM YYYY')} - {lastServiceDateFilter[1].format('D MMM YYYY')}
+                </Tag>
+              )}
+              {/* Table Column Filters */}
+              {tableFilters.station && (
+                <>
+                  {Array.isArray(tableFilters.station) ? tableFilters.station.map((value: string, index: number) => (
+                    <Tag
+                      key={`station-filter-${value}-${index}`}
+                      closable
+                      onClose={() => {
+                        if (Array.isArray(tableFilters.station)) {
+                          const newValues = tableFilters.station.filter((v: string, i: number) => i !== index)
+                          setTableFilters(prev => ({
+                            ...prev,
+                            station: newValues.length > 0 ? newValues : undefined
+                          }))
+                        }
                       }}
-                      onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
-                      onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+                      className="filter-tag"
                     >
-                      {serialNumber}
-                    </a>
-                  ),
-                },
-                {
-                  title: 'Charger Ownership',
-                  dataIndex: 'chargerOwnership',
-                  key: 'chargerOwnership',
-                  width: 150,
-                  filters: [
-                    { text: 'Company', value: 'Company' },
-                    { text: 'Client', value: 'Client' }
-                  ],
-                  filterMultiple: true,
-                  onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-                    // Ant Design calls onFilter for each selected value when filterMultiple is true
-                    // So value is a single value, not an array
-                    return record.chargerOwnership.toLowerCase() === String(value).toLowerCase();
-                  },
-                  render: (ownership: string) => ownership,
-                },
-                {
-                  title: 'Sold By',
-                  dataIndex: 'soldBy',
-                  key: 'soldBy',
-                  width: 130,
-                  filters: [
-                    { text: 'Company', value: 'Company' },
-                    { text: 'Third Party', value: 'Third Party' }
-                  ],
-                  filterMultiple: true,
-                  onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-                    // Ant Design calls onFilter for each selected value when filterMultiple is true
-                    // So value is a single value, not an array
-                    return record.soldBy.toLowerCase() === String(value).toLowerCase();
-                  },
-                  render: (soldBy: string) => soldBy,
-                },
-                {
-                  title: 'Commissioned on',
-                  dataIndex: 'commissionedOn',
-                  key: 'commissionedOn',
-                  width: 140,
-                  sorter: (a, b) => new Date(a.commissionedOn).getTime() - new Date(b.commissionedOn).getTime(),
-                  sortDirections: ['ascend', 'descend'] as SortOrder[],
-                  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-                    <div style={{ padding: 8 }}>
-                      <RangePicker
-                        value={commissionedOnFilter}
-                        onChange={(dates) => {
-                          setCommissionedOnFilter(dates);
-                          setSelectedKeys(dates ? [dates as any] : []);
-                        }}
-                        style={{ width: '100%', marginBottom: 8 }}
-                        placeholder={['Start date', 'End date']}
-                        suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
-                      />
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <Button
-                          type="primary"
-                          onClick={() => {
-                            confirm();
-                          }}
-                          size="small"
-                          style={{ width: 90 }}
-                        >
-                          Filter
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setCommissionedOnFilter(null);
-                            clearFilters?.();
-                          }}
-                          size="small"
-                          style={{ width: 90 }}
-                        >
-                          Reset
-                        </Button>
-                      </div>
-                    </div>
-                  ),
-                  filteredValue: commissionedOnFilter ? [commissionedOnFilter as any] : [],
-                  onFilter: (value: any, record: MaintenanceTask) => {
-                    if (!commissionedOnFilter || !commissionedOnFilter[0] || !commissionedOnFilter[1]) {
-                      return true;
-                    }
-                    const startDate = commissionedOnFilter[0].format('YYYY-MM-DD');
-                    const endDate = commissionedOnFilter[1].format('YYYY-MM-DD');
-                    const taskDate = record.commissionedOn;
-                    return taskDate >= startDate && taskDate <= endDate;
-                  },
-                  render: (date: string) => {
-                    return dayjs(date).format('D MMM YYYY');
-                  }
-                },
-                {
-                  title: 'Last Maintenance',
-                  dataIndex: 'lastService',
-                  key: 'lastService',
-                  width: 140,
-                  sorter: (a, b) => new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
-                  sortDirections: ['ascend', 'descend'] as SortOrder[],
-                  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-                    <div style={{ padding: 8 }}>
-                      <RangePicker
-                        value={lastMaintenanceFilter}
-                        onChange={(dates) => {
-                          setLastMaintenanceFilter(dates);
-                          setSelectedKeys(dates ? [dates as any] : []);
-                        }}
-                        style={{ width: '100%', marginBottom: 8 }}
-                        placeholder={['Start date', 'End date']}
-                        suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
-                      />
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <Button
-                          type="primary"
-                          onClick={() => {
-                            confirm();
-                          }}
-                          size="small"
-                          style={{ width: 90 }}
-                        >
-                          Filter
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setLastMaintenanceFilter(null);
-                            clearFilters?.();
-                          }}
-                          size="small"
-                          style={{ width: 90 }}
-                        >
-                          Reset
-                        </Button>
-                      </div>
-                    </div>
-                  ),
-                  filteredValue: lastMaintenanceFilter ? [lastMaintenanceFilter as any] : [],
-                  onFilter: (value: any, record: MaintenanceTask) => {
-                    if (!lastMaintenanceFilter || !lastMaintenanceFilter[0] || !lastMaintenanceFilter[1]) {
-                      return true;
-                    }
-                    const startDate = lastMaintenanceFilter[0].format('YYYY-MM-DD');
-                    const endDate = lastMaintenanceFilter[1].format('YYYY-MM-DD');
-                    const taskDate = record.lastService;
-                    return taskDate >= startDate && taskDate <= endDate;
-                  },
-                  render: (date: string, record: MaintenanceTask) => {
-                    const formattedDate = dayjs(date).format('D MMM YYYY');
-
-                    return (
-                      <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        padding: '4px 8px',
-                        borderRadius: '6px',
-                        fontSize: 12
-                      }}>
-                        <span style={{ color: '#262626', fontSize: 12 }}>
-                          {formattedDate}
-                        </span>
-                        <Tooltip
-                          title={
-                            <div style={{ maxWidth: '320px' }}>
-                              <div style={{
-                                color: '#666',
-                                fontSize: '13px',
-                                padding: '8px',
-                                backgroundColor: '#f8f9fa',
-                                borderRadius: '4px',
-                                border: '1px solid #e9ecef'
-                              }}>
-                                <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                                  Last Maintenance Details
-                                </div>
-                                <div style={{
-                                  padding: '4px',
-                                  backgroundColor: 'white',
-                                  borderRadius: '3px',
-                                  border: '1px solid #e9ecef'
-                                }}>
-                                  <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
-                                    <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
-                                    <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          }
-                          placement="right"
-                          overlayStyle={{ maxWidth: '320px' }}
-                        >
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              width: '14px',
-                              height: '14px',
-                              borderRadius: '50%',
-                              border: '1px solid #d9d9d9',
-                              backgroundColor: '#f5f5f5',
-                              fontSize: '9px',
-                              color: '#666666',
-                              cursor: 'pointer',
-                              textAlign: 'center',
-                              lineHeight: '14px',
-                              flexShrink: 0
-                            }}
-                          >
-                            i
-                          </span>
-                        </Tooltip>
-                      </div>
-                    );
-                  }
-                },
-                {
-                  title: 'Maintenance Due',
-                  dataIndex: 'maintenanceDue',
-                  key: 'maintenanceDue',
-                  width: 140,
-                  sorter: (a, b) => new Date(a.maintenanceDue).getTime() - new Date(b.maintenanceDue).getTime(),
-                  sortDirections: ['ascend', 'descend'] as SortOrder[],
-                  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-                    <div style={{ padding: 8 }}>
-                      <RangePicker
-                        value={maintenanceDueFilter}
-                        onChange={(dates) => {
-                          setMaintenanceDueFilter(dates);
-                          setSelectedKeys(dates ? [dates as any] : []);
-                        }}
-                        style={{ width: '100%', marginBottom: 8 }}
-                        placeholder={['Start date', 'End date']}
-                        suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
-                      />
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <Button
-                          type="primary"
-                          onClick={() => {
-                            confirm();
-                          }}
-                          size="small"
-                          style={{ width: 90 }}
-                        >
-                          Filter
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setMaintenanceDueFilter(null);
-                            clearFilters?.();
-                          }}
-                          size="small"
-                          style={{ width: 90 }}
-                        >
-                          Reset
-                        </Button>
-                      </div>
-                    </div>
-                  ),
-                  filteredValue: maintenanceDueFilter ? [maintenanceDueFilter as any] : [],
-                  onFilter: (value: any, record: MaintenanceTask) => {
-                    if (!maintenanceDueFilter || !maintenanceDueFilter[0] || !maintenanceDueFilter[1]) {
-                      return true;
-                    }
-                    const startDate = maintenanceDueFilter[0].format('YYYY-MM-DD');
-                    const endDate = maintenanceDueFilter[1].format('YYYY-MM-DD');
-                    const taskDate = record.maintenanceDue;
-                    return taskDate >= startDate && taskDate <= endDate;
-                  },
-                  render: (date: string, record: MaintenanceTask) => {
-                    const formattedDate = dayjs(date).format('D MMM YYYY');
-
-                    return (
-                      <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        padding: '4px 8px',
-                        borderRadius: '6px',
-                        fontSize: 12
-                      }}>
-                        <span style={{ color: '#262626', fontSize: 12 }}>
-                          {formattedDate}
-                        </span>
-                        <Tooltip
-                          title={
-                            <div style={{ maxWidth: '320px' }}>
-                              <div style={{
-                                color: '#666',
-                                fontSize: '13px',
-                                padding: '8px',
-                                backgroundColor: '#f8f9fa',
-                                borderRadius: '4px',
-                                border: '1px solid #e9ecef'
-                              }}>
-                                <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                                  Maintenance Due Details
-                                </div>
-                                <div style={{
-                                  padding: '4px',
-                                  backgroundColor: 'white',
-                                  borderRadius: '3px',
-                                  border: '1px solid #e9ecef'
-                                }}>
-                                  <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
-                                    <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
-                                    <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          }
-                          placement="right"
-                          overlayStyle={{ maxWidth: '320px' }}
-                        >
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              width: '14px',
-                              height: '14px',
-                              borderRadius: '50%',
-                              border: '1px solid #d9d9d9',
-                              backgroundColor: '#f5f5f5',
-                              fontSize: '9px',
-                              color: '#666666',
-                              cursor: 'pointer',
-                              textAlign: 'center',
-                              lineHeight: '14px',
-                              flexShrink: 0
-                            }}
-                          >
-                            i
-                          </span>
-                        </Tooltip>
-                      </div>
-                    );
-                  }
-                },
-                {
-                  title: 'Action',
-                  key: 'action',
-                  width: 120,
-                  ellipsis: true,
-                  render: (record: MaintenanceTask) => (
-                    <Space>
-                      {record.status === 'UnAssigned' ? (
-                        <>
-                          <Button
-                            type="primary"
-                            danger
-                            size="small"
-                            style={{
-                              backgroundColor: '#E23151',
-                              borderColor: '#E23151',
-                              fontSize: '12px',
-                              height: '24px',
-                              padding: '0 8px'
-                            }}
-                            onClick={() => handleViewWork(record.id)}
-                          >
-                            + Issue work
-                          </Button>
-                          <Button
-                            type="text"
-                            size="small"
-                            icon={<FontAwesomeIcon icon={faStop} />}
-                            style={{
-                              color: '#d9d9d9',
-                              fontSize: '16px'
-                            }}
-                          />
-                        </>
-                      ) : (
-                        <Button
-                          type="default"
-                          size="small"
-                          icon={<FontAwesomeIcon icon={faEye} />}
-                          style={{
-                            fontSize: '12px',
-                            height: '24px',
-                            padding: '0 8px'
-                          }}
-                          onClick={() => handleViewWork(record.id)}
-                        >
-                          View Work
-                        </Button>
-                      )}
-                    </Space>
-                  ),
-                },
-              ]}
-              pagination={{
-                pageSize: 20,
-                showSizeChanger: true,
-                showQuickJumper: true,
-                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
-                style: { marginTop: 16, textAlign: 'right' }
-              }}
-              scroll={{ x: 1000 }}
-              className="summary-table"
-              rowKey="key"
-            />
-          </div>
-        )}
-
-        {activeTab === 'schedule' && (
-          <>
-            {/* Monthly Overview */}
-            <div className="monthly-overview">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
-                <div style={{ flex: 1 }}>
-                  <div style={{
-                    display: 'flex',
-                    gap: '2px',
-                    padding: '2px 0',
-                    backgroundColor: 'transparent',
-                    borderRadius: '6px',
-                    overflowX: 'auto',
-                    justifyContent: 'flex-start'
-                  }}>
-                    {[
-                      { label: 'All', value: 'all', count: 524 },
-                      { label: 'Jan', value: 'jan', count: 12 },
-                      { label: 'Feb', value: 'feb', count: 28 },
-                      { label: 'Mar', value: 'mar', count: 45 },
-                      { label: 'Apr', value: 'apr', count: 67 },
-                      { label: 'May', value: 'may', count: 89 },
-                      { label: 'Jun', value: 'jun', count: 34 },
-                      { label: 'Jul', value: 'jul', count: 56 },
-                      { label: 'Aug', value: 'aug', count: 78 },
-                      { label: 'Sep', value: 'sep', count: 23 },
-                      { label: 'Oct', value: 'oct', count: 91 },
-                      { label: 'Nov', value: 'nov', count: 45 },
-                      { label: 'Dec', value: 'dec', count: 156 }
-                    ].map((month) => (
-                      <button
-                        key={month.value}
-                        onClick={() => setSelectedMonth(month.value)}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          padding: '8px 12px',
-                          border: 'none',
-                          borderRadius: '4px',
-                          backgroundColor: selectedMonth === month.value ? '#E23151' : '#f5f5f5',
-                          color: selectedMonth === month.value ? '#ffffff' : '#666666',
-                          fontSize: '13px',
-                          fontWeight: selectedMonth === month.value ? '600' : '500',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s ease',
-                          whiteSpace: 'nowrap',
-                          minWidth: 'fit-content'
-                        }}
-                        onMouseEnter={(e) => {
-                          if (selectedMonth !== month.value) {
-                            e.currentTarget.style.backgroundColor = '#f0f0f0';
-                            e.currentTarget.style.color = '#333333';
-                          }
-                        }}
-                        onMouseLeave={(e) => {
-                          if (selectedMonth !== month.value) {
-                            e.currentTarget.style.backgroundColor = 'transparent';
-                            e.currentTarget.style.color = '#666666';
-                          }
-                        }}
-                      >
-                        <span>{month.label}</span>
-                        <Badge
-                          count={month.count}
-                          style={{
-                            backgroundColor: selectedMonth === month.value ? '#ffffff' : '#E23151',
-                            color: selectedMonth === month.value ? '#E23151' : '#ffffff',
-                            fontSize: '11px',
-                            fontWeight: '600',
-                            minWidth: '18px',
-                            height: '18px',
-                            lineHeight: '18px',
-                            borderRadius: '9px',
-                            border: 'none',
-                            boxShadow: 'none'
-                          }}
-                        />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <DatePicker
-                  picker="year"
-                  value={currentYear ? dayjs(`${currentYear}-01-01`) : null}
-                  onChange={handleYearChange}
-                  placeholder="Select Year"
-                  style={{
-                    width: 120,
-                    height: 32,
-                    borderRadius: 6,
-                    border: '1px solid #e1e5e9',
-                    flexShrink: 0
+                      <span style={{ fontWeight: 600 }}>Charging Station:</span> {getStationFilterLabel(value)}
+                    </Tag>
+                  )) : (
+                    <Tag
+                      key={`station-filter-${tableFilters.station}`}
+                      closable
+                      onClose={() => setTableFilters(prev => ({ ...prev, station: undefined }))}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Charging Station:</span> {getStationFilterLabel(tableFilters.station)}
+                    </Tag>
+                  )}
+                </>
+              )}
+              {tableFilters.status && (
+                <>
+                  {Array.isArray(tableFilters.status) ? tableFilters.status.map((value: string, index: number) => (
+                    <Tag
+                      key={`status-filter-${value}-${index}`}
+                      closable
+                      onClose={() => {
+                        if (Array.isArray(tableFilters.status)) {
+                          const newValues = tableFilters.status.filter((v: string, i: number) => i !== index)
+                          setTableFilters(prev => ({
+                            ...prev,
+                            status: newValues.length > 0 ? newValues : undefined
+                          }))
+                        }
+                      }}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Status:</span> {value}
+                    </Tag>
+                  )) : (
+                    <Tag
+                      key={`status-filter-${tableFilters.status}`}
+                      closable
+                      onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Status:</span> {tableFilters.status}
+                    </Tag>
+                  )}
+                </>
+              )}
+              {tableFilters.charger && (
+                <>
+                  {Array.isArray(tableFilters.charger) ? tableFilters.charger.map((value: string, index: number) => (
+                    <Tag
+                      key={`charger-filter-${value}-${index}`}
+                      closable
+                      onClose={() => {
+                        if (Array.isArray(tableFilters.charger)) {
+                          const newValues = tableFilters.charger.filter((v: string, i: number) => i !== index)
+                          setTableFilters(prev => ({
+                            ...prev,
+                            charger: newValues.length > 0 ? newValues : undefined
+                          }))
+                        }
+                      }}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Charger Details:</span> {getChargerFilterLabel(value)}
+                    </Tag>
+                  )) : (
+                    <Tag
+                      key={`charger-filter-${tableFilters.charger}`}
+                      closable
+                      onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Charger Details:</span> {getChargerFilterLabel(tableFilters.charger)}
+                    </Tag>
+                  )}
+                </>
+              )}
+              {(globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1]) || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])) && (
+                <Tag
+                  key="clear-all-filters"
+                  closable
+                  onClose={() => {
+                    setGlobalSearch('');
+                    setMaintenanceDueFilter(null);
+                    setCommissionedOnFilter(null);
+                    setLastMaintenanceFilter(null);
+                    setLastServiceDateFilter(null);
+                    setTableFilters({});
                   }}
-                  suffixIcon={<FontAwesomeIcon icon={faCalendar} style={{ color: '#8c8c8c' }} />}
-                />
-              </div>
+                  className="filter-tag"
+                  style={{
+                    color: '#E23151',
+                    borderColor: '#E23151',
+                    backgroundColor: 'rgba(226, 49, 81, 0.15)'
+                  }}
+                >
+                  <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
+                </Tag>
+              )}
             </div>
+          </div>
+        </div>
 
-
-            {/* Search Results Indicator */}
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginTop: 8,
-              marginBottom: 8,
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ fontSize: 14, color: '#666' }}>
-                  {(() => {
-                    const totalTasks = maintenanceTasks.length
-                    const filteredCount = filteredMaintenanceTasks.length
-                    const hasFilter = globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1]) || (lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1]) || (lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1]) || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])
-
-                    if (hasFilter && filteredCount !== totalTasks) {
-                      return `${filteredCount} out of ${totalTasks} result${totalTasks !== 1 ? 's' : ''}`
-                    } else {
-                      return `${filteredCount} result${filteredCount !== 1 ? 's' : ''}`
-                    }
-                  })()}
+        {/* Table */}
+        <div className="table-section">
+          <Table
+            columns={columns}
+            dataSource={filteredMaintenanceTasks}
+            rowKey="key"
+            pagination={{
+              pageSize: 20,
+              showSizeChanger: true,
+              showQuickJumper: true,
+              style: { padding: '16px 24px 16px 0' },
+              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+            }}
+            scroll={{ x: 'max-content' }}
+            style={{ borderRadius: 4, overflow: 'hidden' }}
+            onChange={(pagination, filters, sorter) => {
+              handleTableFilterChange(filters);
+            }}
+            locale={{
+              emptyText: (
+                <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                  {globalSearch ? `No maintenance tasks found matching "${globalSearch}"` : 'No maintenance tasks found'}
                 </div>
-
-                {/* Filter Tags */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                  {globalSearch && (
-                    <Tag
-                      key="search-filter"
-                      closable
-                      onClose={() => setGlobalSearch('')}
-                      className="filter-tag"
-                    >
-                      <span style={{ fontWeight: 600 }}>Search:</span> {globalSearch}
-                    </Tag>
-                  )}
-                  {maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1] && (
-                    <Tag
-                      key="maintenance-due-filter"
-                      closable
-                      onClose={() => setMaintenanceDueFilter(null)}
-                      className="filter-tag"
-                    >
-                      <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('D MMM YYYY')} - {maintenanceDueFilter[1].format('D MMM YYYY')}
-                    </Tag>
-                  )}
-                  {commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1] && (
-                    <Tag
-                      key="commissioned-on-filter"
-                      closable
-                      onClose={() => setCommissionedOnFilter(null)}
-                      className="filter-tag"
-                    >
-                      <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('D MMM YYYY')} - {commissionedOnFilter[1].format('D MMM YYYY')}
-                    </Tag>
-                  )}
-                  {lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1] && (
-                    <Tag
-                      key="last-maintenance-filter"
-                      closable
-                      onClose={() => setLastMaintenanceFilter(null)}
-                      className="filter-tag"
-                    >
-                      <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('D MMM YYYY')} - {lastMaintenanceFilter[1].format('D MMM YYYY')}
-                    </Tag>
-                  )}
-                  {lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1] && (
-                    <Tag
-                      key="last-service-date-filter"
-                      closable
-                      onClose={() => setLastServiceDateFilter(null)}
-                      className="filter-tag"
-                    >
-                      <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('D MMM YYYY')} - {lastServiceDateFilter[1].format('D MMM YYYY')}
-                    </Tag>
-                  )}
-                  {/* Table Column Filters */}
-                  {tableFilters.station && (
-                    <>
-                      {Array.isArray(tableFilters.station) ? tableFilters.station.map((value: string, index: number) => (
-                        <Tag
-                          key={`station-filter-${value}-${index}`}
-                          closable
-                          onClose={() => {
-                            if (Array.isArray(tableFilters.station)) {
-                              const newValues = tableFilters.station.filter((v: string, i: number) => i !== index)
-                              setTableFilters(prev => ({
-                                ...prev,
-                                station: newValues.length > 0 ? newValues : undefined
-                              }))
-                            }
-                          }}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Station:</span> {value}
-                        </Tag>
-                      )) : (
-                        <Tag
-                          key={`station-filter-${tableFilters.station}`}
-                          closable
-                          onClose={() => setTableFilters(prev => ({ ...prev, station: undefined }))}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Station:</span> {tableFilters.station}
-                        </Tag>
-                      )}
-                    </>
-                  )}
-                  {tableFilters.status && (
-                    <>
-                      {Array.isArray(tableFilters.status) ? tableFilters.status.map((value: string, index: number) => (
-                        <Tag
-                          key={`status-filter-${value}-${index}`}
-                          closable
-                          onClose={() => {
-                            if (Array.isArray(tableFilters.status)) {
-                              const newValues = tableFilters.status.filter((v: string, i: number) => i !== index)
-                              setTableFilters(prev => ({
-                                ...prev,
-                                status: newValues.length > 0 ? newValues : undefined
-                              }))
-                            }
-                          }}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Status:</span> {value}
-                        </Tag>
-                      )) : (
-                        <Tag
-                          key={`status-filter-${tableFilters.status}`}
-                          closable
-                          onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Status:</span> {tableFilters.status}
-                        </Tag>
-                      )}
-                    </>
-                  )}
-                  {tableFilters.charger && (
-                    <>
-                      {Array.isArray(tableFilters.charger) ? tableFilters.charger.map((value: string, index: number) => (
-                        <Tag
-                          key={`charger-filter-${value}-${index}`}
-                          closable
-                          onClose={() => {
-                            if (Array.isArray(tableFilters.charger)) {
-                              const newValues = tableFilters.charger.filter((v: string, i: number) => i !== index)
-                              setTableFilters(prev => ({
-                                ...prev,
-                                charger: newValues.length > 0 ? newValues : undefined
-                              }))
-                            }
-                          }}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Charger:</span> {value}
-                        </Tag>
-                      )) : (
-                        <Tag
-                          key={`charger-filter-${tableFilters.charger}`}
-                          closable
-                          onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
-                          className="filter-tag"
-                        >
-                          <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
-                        </Tag>
-                      )}
-                    </>
-                  )}
-                  {(globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1]) || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])) && (
-                    <Tag
-                      key="clear-all-filters"
-                      closable
-                      onClose={() => {
-                        setGlobalSearch('');
-                        setMaintenanceDueFilter(null);
-                        setCommissionedOnFilter(null);
-                        setLastMaintenanceFilter(null);
-                        setLastServiceDateFilter(null);
-                        setTableFilters({});
-                      }}
-                      className="filter-tag"
-                      style={{
-                        color: '#E23151',
-                        borderColor: '#E23151',
-                        backgroundColor: 'rgba(226, 49, 81, 0.15)'
-                      }}
-                    >
-                      <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
-                    </Tag>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Table */}
-            <div className="table-section">
-              <Table
-                columns={columns}
-                dataSource={filteredMaintenanceTasks}
-                rowKey="key"
-                pagination={{
-                  pageSize: 20,
-                  showSizeChanger: true,
-                  showQuickJumper: true,
-                  style: { padding: '16px 24px 16px 0' },
-                  showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                }}
-                scroll={{ x: 'max-content' }}
-                style={{ borderRadius: 4, overflow: 'hidden' }}
-                onChange={(pagination, filters, sorter) => {
-                  handleTableFilterChange(filters);
-                }}
-                locale={{
-                  emptyText: (
-                    <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
-                      {globalSearch ? `No maintenance tasks found matching "${globalSearch}"` : 'No maintenance tasks found'}
-                    </div>
-                  )
-                }}
-              />
-            </div>
-          </>
-        )}
+              )
+            }}
+          />
+        </div>
       </div>
 
 

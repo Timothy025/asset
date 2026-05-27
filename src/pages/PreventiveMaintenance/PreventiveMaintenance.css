@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0;
+  margin: 0 0 16px 0;
   overflow: hidden;
 }
 
@@ -96,21 +96,25 @@
 
 .page-content {
   padding: 0;
-  margin-top: 4px;
+  margin-top: 0;
 }
 
 /* Dedicated tabs styling for preventive maintenance */
 .work-management-tabs {
-  margin: 0 8px;
+  margin: 0;
 }
 
 .work-management-tabs .ant-tabs-nav {
   margin-bottom: 0px;
 }
 
+.work-management-tabs .ant-tabs-nav-list {
+  gap: 32px;
+}
+
 .work-management-tabs .ant-tabs-tab {
   padding: 8px 0;
-  margin-right: 32px;
+  margin: 0 !important;
   font-weight: 500;
 }
 
@@ -143,27 +147,42 @@
 }
 
 /* Table Styles - Matching Alerts Page Compact Design */
-.preventive-maintenance .ant-table-thead > tr > th {
-  padding: 2px 8px !important;
-  height: 40px !important;
-  line-height: 24px !important;
-  border-bottom: 1px solid #f0f0f0 !important;
-  background-color: #fafafa;
-  font-weight: 600;
-  color: #262626;
+.preventive-maintenance .ant-table-thead > tr > th,
+.preventive-maintenance .ant-table-tbody > tr > td {
+  padding: 12px 12px !important;
   font-size: 13px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  vertical-align: middle !important;
+  line-height: 18px !important;
+}
+
+.preventive-maintenance .ant-table-thead > tr > th {
+  background-color: #fafafa !important;
+  color: #262626 !important;
+  font-weight: 600 !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10 !important;
 }
 
 .preventive-maintenance .ant-table-tbody > tr > td {
-  padding: 2px 8px !important;
-  height: 36px !important;
-  line-height: 24px !important;
-  border-bottom: 1px solid #f0f0f0 !important;
-  font-size: 13px !important;
+  background-color: #ffffff !important;
+  color: #555 !important;
 }
 
 .preventive-maintenance .ant-table-tbody > tr:hover > td {
-  background-color: #f5f5f5;
+  background-color: #f5f5f5 !important;
+}
+
+/* Ensure first visible column starts from the beginning and last column ends at the edge */
+.preventive-maintenance .ant-table-thead > tr > th:first-child,
+.preventive-maintenance .ant-table-tbody > tr > td:first-child {
+  padding-left: 12px !important;
+}
+
+.preventive-maintenance .ant-table-thead > tr > th:last-child,
+.preventive-maintenance .ant-table-tbody > tr > td:last-child {
+  padding-right: 12px !important;
 }
 
 /* Remove gap between header and data rows */
@@ -183,6 +202,8 @@
 
 .preventive-maintenance .ant-table-container {
   border-spacing: 0 !important;
+  border: 1px solid #f0f0f0 !important;
+  border-radius: 4px !important;
 }
 
 /* Remove any default margins/padding that might create gaps */
@@ -211,33 +232,47 @@
   font-size: 13px !important;
 }
 
+.preventive-maintenance .ant-table .ant-tag {
+  font-size: 13px !important;
+  padding: 2px 8px !important;
+  line-height: 18px !important;
+  min-height: 22px !important;
+}
+
+.preventive-maintenance .ant-table .ant-btn {
+  height: 24px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+}
+
 /* Hide table measurement row */
 .preventive-maintenance .ant-table-measure-row {
   display: none !important;
 }
 
 /* Summary Table Styles - Matching Main Table Compact Design */
-.summary-table .ant-table-thead > tr > th {
-  padding: 2px 8px !important;
-  height: 40px !important;
-  line-height: 24px !important;
-  background-color: #fafafa;
-  border-bottom: 1px solid #f0f0f0;
-  font-weight: 600;
-  color: #262626;
+.summary-table .ant-table-thead > tr > th,
+.summary-table .ant-table-tbody > tr > td {
+  padding: 12px 12px !important;
   font-size: 13px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  vertical-align: middle !important;
+  line-height: 18px !important;
+}
+
+.summary-table .ant-table-thead > tr > th {
+  background-color: #fafafa !important;
+  font-weight: 600 !important;
+  color: #262626 !important;
 }
 
 .summary-table .ant-table-tbody > tr > td {
-  padding: 2px 8px !important;
-  height: 36px !important;
-  line-height: 24px !important;
-  border-bottom: 1px solid #f0f0f0 !important;
-  font-size: 13px !important;
+  background-color: #ffffff !important;
+  color: #555 !important;
 }
 
 .summary-table .ant-table-tbody > tr:hover > td {
-  background-color: #f5f5f5;
+  background-color: #f5f5f5 !important;
 }
 
 /* Remove gap between header and data rows for summary table */
@@ -760,14 +795,12 @@
   }
   
   .preventive-maintenance .ant-table-thead > tr > th {
-    padding: 4px 8px !important;
-    height: 36px !important;
+    padding: 8px 10px !important;
     font-size: 12px !important;
   }
   
   .preventive-maintenance .ant-table-tbody > tr > td {
-    padding: 2px 8px !important;
-    height: 32px !important;
+    padding: 8px 10px !important;
     font-size: 12px !important;
   }
 }
