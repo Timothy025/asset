@@ -2894,23 +2894,11 @@ const Inventory: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            {/* Edited Legend Log Button */}
-            <Button
-              type="default"
-              icon={<FontAwesomeIcon icon={faHistory} style={{ color: '#E23151' }} />}
-              onClick={() => setIsHistoryModalVisible(true)}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-            >
-              <span>Edited Legend Log</span>
-              {editedSNsCount > 0 ? (
-                <Badge
-                  count={editedSNsCount}
-                  style={{ backgroundColor: '#E23151', color: '#fff' }}
-                />
-              ) : (
-                <span style={{ color: '#999', fontSize: '12px' }}>0</span>
-              )}
-            </Button>
+            {/* Edited SN Legend */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '0 8px' }}>
+              <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1677ff' }} />
+              <span style={{ fontSize: '13px', color: '#666', fontWeight: 500 }}>Edited SN</span>
+            </div>
 
             {activeTab === 'warehouse' && (
               <Button
