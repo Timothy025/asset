@@ -149,6 +149,30 @@ interface ChargerRequestNotification {
   cpid: string;
 }
 
+const renderSNHistoryPopover = (originalSN: string) => {
+  const history = inventoryStore.getSNEditRecord(originalSN);
+  if (!history) return <div style={{ padding: 8 }}>No history available</div>;
+  
+  const oldSNs = history.previousValues && history.previousValues.length > 0 
+    ? history.previousValues 
+    : [history.originalSN];
+  
+  return (
+    <div style={{ maxWidth: 250, padding: 4 }}>
+      <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8, color: '#262626' }}>
+        Previous Serial Numbers
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {oldSNs.map((sn, idx) => (
+          <div key={idx} style={{ fontSize: 13, color: '#666', fontFamily: 'IBM Plex Mono' }}>
+            • {sn}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const Inventory: React.FC = () => {
   const { Text } = Typography;
   const [searchText, setSearchText] = useState('');
@@ -1625,19 +1649,28 @@ const Inventory: React.FC = () => {
                 {record.serialNumber}
               </a>
               {isEdited && (
-                <Tooltip title="Edited serial number. Click to view edit logs history.">
-                  <Tag 
-                    color="purple" 
-                    style={{ cursor: 'pointer', fontSize: '10px', margin: 0, padding: '0 4px', lineHeight: '14px' }}
+                <Popover 
+                  content={renderSNHistoryPopover(originalSN)} 
+                  trigger={["click", "hover"]} 
+                  placement="top"
+                >
+                  <div 
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      backgroundColor: '#E23151',
+                      cursor: 'pointer',
+                      display: 'inline-block',
+                      marginLeft: 4,
+                      marginTop: 2
+                    }} 
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      handleShowSNHistory(record.serialNumber);
                     }}
-                  >
-                    Edited
-                  </Tag>
-                </Tooltip>
+                  />
+                </Popover>
               )}
               {inventoryStore.canEditSN(currentRole) ? (
                 <Tooltip title="Edit Serial Number">
@@ -1965,19 +1998,28 @@ const Inventory: React.FC = () => {
                 {record.serialNumber}
               </a>
               {isEdited && (
-                <Tooltip title="Edited serial number. Click to view edit logs history.">
-                  <Tag 
-                    color="purple" 
-                    style={{ cursor: 'pointer', fontSize: '10px', margin: 0, padding: '0 4px', lineHeight: '14px' }}
+                <Popover 
+                  content={renderSNHistoryPopover(originalSN)} 
+                  trigger={["click", "hover"]} 
+                  placement="top"
+                >
+                  <div 
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      backgroundColor: '#E23151',
+                      cursor: 'pointer',
+                      display: 'inline-block',
+                      marginLeft: 4,
+                      marginTop: 2
+                    }} 
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      handleShowSNHistory(record.serialNumber);
                     }}
-                  >
-                    Edited
-                  </Tag>
-                </Tooltip>
+                  />
+                </Popover>
               )}
               {inventoryStore.canEditSN(currentRole) ? (
                 <Tooltip title="Edit Serial Number">
@@ -2220,19 +2262,28 @@ const Inventory: React.FC = () => {
                 {record.serialNumber}
               </a>
               {isEdited && (
-                <Tooltip title="Edited serial number. Click to view edit logs history.">
-                  <Tag 
-                    color="purple" 
-                    style={{ cursor: 'pointer', fontSize: '10px', margin: 0, padding: '0 4px', lineHeight: '14px' }}
+                <Popover 
+                  content={renderSNHistoryPopover(originalSN)} 
+                  trigger={["click", "hover"]} 
+                  placement="top"
+                >
+                  <div 
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      backgroundColor: '#E23151',
+                      cursor: 'pointer',
+                      display: 'inline-block',
+                      marginLeft: 4,
+                      marginTop: 2
+                    }} 
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      handleShowSNHistory(record.serialNumber);
                     }}
-                  >
-                    Edited
-                  </Tag>
-                </Tooltip>
+                  />
+                </Popover>
               )}
               {inventoryStore.canEditSN(currentRole) ? (
                 <Tooltip title="Edit Serial Number">
