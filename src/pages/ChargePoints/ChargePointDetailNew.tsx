@@ -263,7 +263,7 @@ interface PreventiveMaintenanceWork {
   workAge: string;
   overdueBy: string;
   sla: string;
-  status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed' | 'Overdue';
+  status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed';
   priority: number;
   location: string;
   make: string;
@@ -282,7 +282,6 @@ const getPreventiveStatusColor = (status: PreventiveMaintenanceWork['status']) =
     case 'Assigned': return '#faad14';
     case 'In Progress': return '#1890ff';
     case 'Completed': return '#52c41a';
-    case 'Overdue': return '#ff4d4f';
     default: return '#d9d9d9';
   }
 };
@@ -299,12 +298,6 @@ const getPreventivePriorityScore = (priority: MaintenanceHistoryItem['priority']
 };
 
 const getPreventiveWorkStatus = (work: MaintenanceHistoryItem): PreventiveMaintenanceWork['status'] => {
-  const dueDate = dayjs(work.scheduledStart || work.scheduledEnd || work.date);
-
-  if (work.status !== 'Completed' && dueDate.isBefore(dayjs(), 'day')) {
-    return 'Overdue';
-  }
-
   switch (work.status) {
     case 'Completed':
       return 'Completed';
@@ -2424,35 +2417,25 @@ function ChargePointDetailNew() {
       ),
     },
     {
-      title: 'Charger Details',
-      dataIndex: 'serialNumber',
-      key: 'charger',
-      width: 180,
+      title: 'Work Name',
+      dataIndex: 'workTitle',
+      key: 'workName',
+      width: 150,
       ellipsis: true,
-      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => a.serialNumber.localeCompare(b.serialNumber),
-      filters: preventiveChargerFilters,
-      filterSearch: true,
-      onFilter: (value: any, record: PreventiveMaintenanceWork) => record.charger === value,
-      render: (serialNumber: string, record: PreventiveMaintenanceWork) => (
-        <div>
-          <div
-            style={{
-              fontSize: '13px',
-              color: '#E23151',
-              fontWeight: 400,
-              cursor: 'pointer',
-              textDecoration: 'underline',
-              marginBottom: '4px'
-            }}
-            onClick={() => navigate(`/serial-numbers/${serialNumber}`)}
-          >
-            {serialNumber}
-          </div>
-          <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>
-            {record.make} {record.model}
-          </div>
-        </div>
-      ),
+      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => a.workTitle.localeCompare(b.workTitle),
+      render: (title: string) => title || 'Preventive Maintenance'
+    },
+    {
+      title: 'Work Age',
+      dataIndex: 'workAge',
+      key: 'workAge',
+      width: 110,
+      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => {
+        const aNum = parseInt(a.workAge) || 0;
+        const bNum = parseInt(b.workAge) || 0;
+        return aNum - bNum;
+      },
+      render: (age: string) => age || 'N/A'
     },
     {
       title: 'CP Type',
@@ -2505,55 +2488,6 @@ function ChargePointDetailNew() {
       render: (date: string) => dayjs(date).format('D MMM YYYY')
     },
     {
-      title: 'Last Maintenance',
-      dataIndex: 'lastService',
-      key: 'lastService',
-      width: 120,
-      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => dayjs(a.lastService).valueOf() - dayjs(b.lastService).valueOf(),
-      render: (date: string, record: PreventiveMaintenanceWork) => {
-        const formattedDate = dayjs(date).format('D MMM YYYY');
-
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ color: '#262626', fontSize: 12 }}>{formattedDate}</span>
-            <Tooltip
-              title={
-                <div style={{ maxWidth: '320px' }}>
-                  <div style={{
-                    color: '#666',
-                    fontSize: '13px',
-                    padding: '8px',
-                    backgroundColor: '#f8f9fa',
-                    borderRadius: '4px',
-                    border: '1px solid #e9ecef'
-                  }}>
-                    <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                      Last Maintenance Details
-                    </div>
-                    <div style={{
-                      padding: '4px',
-                      backgroundColor: 'white',
-                      borderRadius: '3px',
-                      border: '1px solid #e9ecef'
-                    }}>
-                      <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
-                        <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
-                        <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              }
-              placement="right"
-              overlayStyle={{ maxWidth: '320px' }}
-            >
-              <span className="charge-point-preventive-info-dot">i</span>
-            </Tooltip>
-          </div>
-        );
-      }
-    },
-    {
       title: 'Maintenance Due',
       dataIndex: 'maintenanceDue',
       key: 'maintenanceDue',
@@ -2604,6 +2538,72 @@ function ChargePointDetailNew() {
       }
     },
     {
+      title: 'Completed on',
+      dataIndex: 'lastService',
+      key: 'lastService',
+      width: 120,
+      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => dayjs(a.lastService).valueOf() - dayjs(b.lastService).valueOf(),
+      render: (date: string, record: PreventiveMaintenanceWork) => {
+        const formattedDate = dayjs(date).format('D MMM YYYY');
+
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ color: '#262626', fontSize: 12 }}>{formattedDate}</span>
+            <Tooltip
+              title={
+                <div style={{ maxWidth: '320px' }}>
+                  <div style={{
+                    color: '#666',
+                    fontSize: '13px',
+                    padding: '8px',
+                    backgroundColor: '#f8f9fa',
+                    borderRadius: '4px',
+                    border: '1px solid #e9ecef'
+                  }}>
+                    <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                      Completed on Details
+                    </div>
+                    <div style={{
+                      padding: '4px',
+                      backgroundColor: 'white',
+                      borderRadius: '3px',
+                      border: '1px solid #e9ecef'
+                    }}>
+                      <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                        <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
+                        <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+              placement="right"
+              overlayStyle={{ maxWidth: '320px' }}
+            >
+              <span className="charge-point-preventive-info-dot">i</span>
+            </Tooltip>
+          </div>
+        );
+      }
+    },
+    {
+      title: 'Over due by',
+      dataIndex: 'overdueBy',
+      key: 'overdueBy',
+      width: 100,
+      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => {
+        const aDays = parseInt(a.overdueBy) || 0;
+        const bDays = parseInt(b.overdueBy) || 0;
+        return aDays - bDays;
+      },
+      render: (val: string) => {
+        if (val && val !== 'N/A') {
+          return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{val}</span>;
+        }
+        return <span style={{ color: '#8c8c8c' }}>N/A</span>;
+      }
+    },
+    {
       title: 'Work Status',
       dataIndex: 'status',
       key: 'status',
@@ -2612,16 +2612,14 @@ function ChargePointDetailNew() {
         { text: 'UnAssigned', value: 'UnAssigned' },
         { text: 'Assigned', value: 'Assigned' },
         { text: 'In Progress', value: 'In Progress' },
-        { text: 'Completed', value: 'Completed' },
-        { text: 'Overdue', value: 'Overdue' }
+        { text: 'Completed', value: 'Completed' }
       ],
       onFilter: (value: any, record: PreventiveMaintenanceWork) => record.status === value,
       render: (status: PreventiveMaintenanceWork['status']) => (
         <Tag
           color={status === 'Completed' ? 'green' :
             status === 'In Progress' ? 'blue' :
-              status === 'Overdue' ? 'red' :
-                status === 'Assigned' ? 'orange' : 'default'}
+              status === 'Assigned' ? 'orange' : 'default'}
           style={{
             color: getPreventiveStatusColor(status),
             fontWeight: 500,
@@ -2637,41 +2635,57 @@ function ChargePointDetailNew() {
       title: 'Action',
       key: 'action',
       width: 120,
-      render: (_: any, record: PreventiveMaintenanceWork) => (
-        <Space size="small">
-          {record.status === 'UnAssigned' && !record.skipped ? (
-            <Button
-              type="primary"
-              danger
-              size="small"
-              style={{
-                backgroundColor: '#E23151',
-                borderColor: '#E23151',
-                fontSize: '12px',
-                height: '24px',
-                padding: '0 8px'
-              }}
-              onClick={() => message.info(`Issue work for ${record.id}`)}
-            >
-              + Issue work
-            </Button>
-          ) : (
-            <Button
-              type="default"
-              size="small"
-              icon={<FontAwesomeIcon icon={faEye} />}
-              style={{
-                fontSize: '12px',
-                height: '24px',
-                padding: '0 8px'
-              }}
-              onClick={() => navigate(`/work/${encodeURIComponent(record.id)}`)}
-            >
-              View Work
-            </Button>
-          )}
-        </Space>
-      )
+      render: (_: any, record: PreventiveMaintenanceWork) => {
+        const hasEarlierUnissued = preventiveMaintenanceWorks.some(t => 
+          t.cpId === record.cpId && 
+          t.id !== record.id && 
+          dayjs(t.maintenanceDue).isBefore(dayjs(record.maintenanceDue)) &&
+          t.status === 'UnAssigned' && 
+          !t.skipped
+        );
+
+        return (
+          <Space size="small">
+            {record.status === 'UnAssigned' && !record.skipped ? (
+              <Tooltip title={hasEarlierUnissued ? "Previous sequence work must be issued first" : undefined}>
+                <span>
+                  <Button
+                    type="primary"
+                    danger
+                    size="small"
+                    disabled={hasEarlierUnissued}
+                    style={{
+                      backgroundColor: hasEarlierUnissued ? '#f5f5f5' : '#E23151',
+                      borderColor: hasEarlierUnissued ? '#d9d9d9' : '#E23151',
+                      color: hasEarlierUnissued ? 'rgba(0, 0, 0, 0.25)' : '#fff',
+                      fontSize: '12px',
+                      height: '24px',
+                      padding: '0 8px'
+                    }}
+                    onClick={() => message.info(`Issue work for ${record.id}`)}
+                  >
+                    + Issue work
+                  </Button>
+                </span>
+              </Tooltip>
+            ) : (
+              <Button
+                type="default"
+                size="small"
+                icon={<FontAwesomeIcon icon={faEye} />}
+                style={{
+                  fontSize: '12px',
+                  height: '24px',
+                  padding: '0 8px'
+                }}
+                onClick={() => navigate(`/work/${encodeURIComponent(record.id)}`)}
+              >
+                View Work
+              </Button>
+            )}
+          </Space>
+        );
+      }
     }
   ];
 

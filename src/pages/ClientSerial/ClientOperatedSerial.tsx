@@ -5,6 +5,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
+import { inventoryStore } from '../../utils/inventoryStore';
 
 const { Title } = Typography;
 
@@ -29,6 +30,9 @@ interface LifecycleEvent {
 
 const ClientOperatedSerial: React.FC = () => {
   const { serialNumber } = useParams<{ serialNumber: string }>();
+  const originalSerialNumber = useMemo(() => {
+    return inventoryStore.getOriginalSN(serialNumber || '');
+  }, [serialNumber]);
 
   // Minimal mock data (replace when API is wired)
   const clientName = 'Acme Logistics Pvt Ltd';
@@ -53,11 +57,23 @@ const ClientOperatedSerial: React.FC = () => {
     { id: 'w2', workOrderId: 'WO-10295', type: 'Maintenance', date: '2024-09-02', technician: 'Priya K', description: 'Replaced connector lock', status: 'Completed', cpid }
   ];
 
-  const lifecycleEvents: LifecycleEvent[] = [
+  const staticLifecycleEvents: LifecycleEvent[] = [
     { type: 'Installed', timestamp: '2023-06-12', cpid, title: 'Charger installed' },
     { type: 'Serviced', timestamp: '2024-07-10', cpid, title: 'Quarterly service completed' },
     { type: 'Uninstalled', timestamp: '2025-01-05', cpid, title: 'Moved to new site', description: 'Relocated as per client request' }
   ];
+
+  const lifecycleEvents = useMemo(() => {
+    const customEvents = inventoryStore.getLifecycleEvents(originalSerialNumber);
+    const parsedCustom = customEvents.map(e => ({
+      type: e.type as any,
+      timestamp: e.timestamp,
+      cpid: e.cpid || cpid,
+      title: e.title,
+      description: e.description
+    }));
+    return [...parsedCustom, ...staticLifecycleEvents];
+  }, [originalSerialNumber, cpid]);
 
   // Mock spare parts data
   const sparePartsData = [
@@ -248,10 +264,10 @@ const ClientOperatedSerial: React.FC = () => {
               title: 'Serial Number', key: 'serialNumber', width: 160,
               render: () => (
                 <Typography.Link
-                  href={`/client-operated/${serialNumber}`}
-                  style={{ padding: 0, height: 'auto', color: '#E23151' }}
+                  href={`/client-operated/${originalSerialNumber}`}
+                  style={{ padding: 0, height: 'auto', color: '#E23151', fontFamily: 'IBM Plex Mono' }}
                 >
-                  {serialNumber}
+                  {originalSerialNumber}
                 </Typography.Link>
               )
             },

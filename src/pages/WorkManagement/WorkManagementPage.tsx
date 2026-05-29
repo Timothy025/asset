@@ -19,7 +19,8 @@ import {
   message,
   Tooltip,
   Dropdown,
-  Progress
+  Progress,
+  Table
 } from 'antd';
 import { colors } from '../../styles/theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -899,6 +900,7 @@ const WorkManagementPage: React.FC = () => {
   const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
   const [showAllChargerPmWorks, setShowAllChargerPmWorks] = useState(false);
   const [showAllStationPmWorks, setShowAllStationPmWorks] = useState(false);
+  const [showCombinedWorks, setShowCombinedWorks] = useState(false);
   const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
   const [selectedIssueWork, setSelectedIssueWork] = useState<ScheduledPmWork | null>(null);
   const selectedChargingStation = Form.useWatch('chargingStation', createWorkForm);
@@ -948,6 +950,34 @@ const WorkManagementPage: React.FC = () => {
     );
   }, [selectedChargePoint]);
 
+  const combinedWorksData = useMemo(() => {
+    if (!selectedChargePoint || !selectedChargingStation) return [];
+
+    const pmWorks = chargerPmWorks.map(pm => ({
+      key: `pm-${pm.id}`,
+      id: pm.id,
+      type: 'Preventive Maintenance',
+      title: pm.workTitle,
+      date: pm.maintenanceDue,
+      status: pm.status,
+      assignee: pm.assignee
+    }));
+
+    const regularWorks = serviceWorksData
+      .filter(sw => sw.location.includes(selectedChargingStation))
+      .map(sw => ({
+        key: `sw-${sw.id}`,
+        id: sw.workId,
+        type: 'Service Work',
+        title: sw.title,
+        date: sw.scheduledDate,
+        status: sw.status === 'not-started' ? 'UnAssigned' : sw.status === 'in-progress' ? 'In Progress' : 'Completed',
+        assignee: sw.assignee || sw.owner || 'Unassigned'
+      }));
+
+    return [...pmWorks, ...regularWorks].sort((a, b) => dayjs(a.date).valueOf() - dayjs(b.date).valueOf());
+  }, [selectedChargePoint, selectedChargingStation, chargerPmWorks]);
+
   const stationPmWorks = useMemo(() => {
     if (!selectedChargingStation) {
       return [];
@@ -962,6 +992,7 @@ const WorkManagementPage: React.FC = () => {
     setIsCreateWorkModalOpen(false);
     setShowAllChargerPmWorks(false);
     setShowAllStationPmWorks(false);
+    setShowCombinedWorks(false);
     createWorkForm.resetFields();
   };
 
@@ -1832,20 +1863,77 @@ const WorkManagementPage: React.FC = () => {
             </Col>
           </Row>
 
-          <div className="pm-schedule-sections">
-            {renderPmScheduleSection(
-              'PM works for selected charger',
-              chargerPmWorks,
-              showAllChargerPmWorks,
-              () => setShowAllChargerPmWorks((current) => !current),
-              selectedChargePoint ? `No scheduled PM works found for ${selectedChargePoint}.` : 'Select a charge point to view PM works.'
+          <div>
+            {selectedChargePoint && selectedChargingStation && !showCombinedWorks && (
+              <div style={{ textAlign: 'left', marginBottom: '20px' }}>
+                <Button 
+                  type="primary" 
+                  onClick={() => setShowCombinedWorks(true)}
+                  style={{
+                    backgroundColor: colors.primary.main,
+                    borderColor: colors.primary.main
+                  }}
+                >
+                  View Works
+                </Button>
+              </div>
             )}
-            {renderPmScheduleSection(
-              'PM works for selected station',
-              stationPmWorks,
-              showAllStationPmWorks,
-              () => setShowAllStationPmWorks((current) => !current),
-              selectedChargingStation ? `No scheduled PM works found for ${selectedChargingStation}.` : 'Select a charging station to view PM works.'
+            
+            {showCombinedWorks && (
+              <div style={{ marginTop: 16 }}>
+                <h4 style={{ marginBottom: 12 }}>All Works for Selected Charge Point</h4>
+                <Table
+                  dataSource={combinedWorksData}
+                  pagination={{ pageSize: 5 }}
+                  size="small"
+                  columns={[
+                    { title: 'Work ID', dataIndex: 'id', key: 'id' },
+                    { 
+                      title: 'Type', 
+                      dataIndex: 'type', 
+                      key: 'type',
+                      render: (type: string) => <Tag color={type === 'Preventive Maintenance' ? 'blue' : 'purple'}>{type}</Tag>
+                    },
+                    { title: 'Title', dataIndex: 'title', key: 'title' },
+                    { 
+                      title: 'Date', 
+                      dataIndex: 'date', 
+                      key: 'date',
+                      render: (date: string) => dayjs(date).format('D MMM YYYY')
+                    },
+                    { 
+                      title: 'Status', 
+                      dataIndex: 'status', 
+                      key: 'status',
+                      render: (status: string) => (
+                        <Tag color={status === 'UnAssigned' ? 'default' : status === 'Completed' ? 'green' : 'blue'}>
+                          {status}
+                        </Tag>
+                      )
+                    },
+                    { title: 'Assignee', dataIndex: 'assignee', key: 'assignee' },
+                    {
+                      title: 'Action',
+                      key: 'action',
+                      render: (_, record) => (
+                        <Button
+                          type="primary"
+                          size="small"
+                          onClick={() => {
+                            message.success(`Work issued for ${record.id}`);
+                          }}
+                          style={{
+                            backgroundColor: colors.primary.main,
+                            borderColor: colors.primary.main
+                          }}
+                        >
+                          Issue work
+                        </Button>
+                      )
+                    }
+                  ]}
+                />
+              </div>
             )}
           </div>
 

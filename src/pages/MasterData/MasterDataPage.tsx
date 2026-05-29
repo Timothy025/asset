@@ -623,6 +623,10 @@ const MasterDataPage: React.FC = () => {
   }
   const [searchValue, setSearchValue] = useState<string>('')
   const [activeTab, setActiveTab] = useState<string>('chargers')
+  const [pmSkipOffset, setPmSkipOffset] = useState<number>(() => {
+    const saved = localStorage.getItem('pm_skip_offset_days');
+    return saved ? parseInt(saved, 10) : 30;
+  });
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
   const [projectDetailsActiveKeys, setProjectDetailsActiveKeys] = useState<string[]>([])
@@ -4138,37 +4142,41 @@ const MasterDataPage: React.FC = () => {
           </div>
 
           {/* Search Bar - Center aligned */}
-          <div style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            flex: 1,
-            margin: '0 24px'
-          }}>
-            <Input
-              placeholder="Search master data..."
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              style={{ width: 400 }}
-              size="middle"
-              prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999' }} />}
-              allowClear
-            />
-          </div>
+          {activeTab !== 'pm-settings' && (
+            <div style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              flex: 1,
+              margin: '0 24px'
+            }}>
+              <Input
+                placeholder="Search master data..."
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+                style={{ width: 400 }}
+                size="middle"
+                prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999' }} />}
+                allowClear
+              />
+            </div>
+          )}
 
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            <Button
-              type="primary"
-              icon={<FontAwesomeIcon icon={faPlus} />}
-              onClick={handleAddClick}
-              style={{
-                backgroundColor: (activeTab === 'rules' || activeTab === 'partner-type') ? '#E23151' : colors.primary.main,
-                borderColor: (activeTab === 'rules' || activeTab === 'partner-type') ? '#E23151' : colors.primary.main
-              }}
-            >
-              {getAddButtonText()}
-            </Button>
-          </div>
+          {activeTab !== 'pm-settings' && (
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+              <Button
+                type="primary"
+                icon={<FontAwesomeIcon icon={faPlus} />}
+                onClick={handleAddClick}
+                style={{
+                  backgroundColor: (activeTab === 'rules' || activeTab === 'partner-type') ? '#E23151' : colors.primary.main,
+                  borderColor: (activeTab === 'rules' || activeTab === 'partner-type') ? '#E23151' : colors.primary.main
+                }}
+              >
+                {getAddButtonText()}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -4685,6 +4693,44 @@ const MasterDataPage: React.FC = () => {
                   showHeader={true}
                   locale={{ emptyText: 'No email templates found' }}
                 />
+              )
+            },
+            {
+              key: 'pm-settings',
+              label: 'PM Settings',
+              children: (
+                <div style={{ padding: '24px', background: '#fff', borderRadius: '8px', border: '1px solid #e8e8e8', maxWidth: '600px', margin: '24px 0' }}>
+                  <Typography.Title level={4} style={{ marginBottom: '16px', color: '#262626' }}>
+                    Preventive Maintenance Configuration
+                  </Typography.Title>
+                  <Typography.Paragraph type="secondary" style={{ marginBottom: '24px' }}>
+                    Configure system-wide settings and parameters for the Preventive Maintenance scheduling module.
+                  </Typography.Paragraph>
+                  <div style={{ marginBottom: '24px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                      <span style={{ fontWeight: 500, color: '#262626' }}>
+                        PM Workpack Skip Offset (Days)
+                      </span>
+                      <Typography.Text type="secondary">System Default: 30 days</Typography.Text>
+                    </div>
+                    <InputNumber
+                      min={1}
+                      max={365}
+                      value={pmSkipOffset}
+                      onChange={(value) => {
+                        if (value !== null) {
+                          setPmSkipOffset(value);
+                          localStorage.setItem('pm_skip_offset_days', String(value));
+                          message.success(`PM skip offset updated to ${value} days`);
+                        }
+                      }}
+                      style={{ width: '100%', borderRadius: '6px' }}
+                    />
+                    <div style={{ fontSize: '12px', color: '#8c8c8c', marginTop: '6px' }}>
+                      Determines the default number of days to push back a PM workpack when manually skipped.
+                    </div>
+                  </div>
+                </div>
               )
             }
           ]}

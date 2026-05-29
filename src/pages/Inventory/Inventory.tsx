@@ -3,10 +3,11 @@ import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, C
 import { SearchableFilter, type SearchableFilterGroup } from '../../components/SearchableFilter/SearchableFilter';
 import dayjs from 'dayjs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSearch, faPlus, faDownload, faHome, faEdit, faXmark, faInbox, faBell, faCheck, faCaretDown } from '@fortawesome/free-solid-svg-icons';
+import { faSearch, faPlus, faDownload, faHome, faEdit, faXmark, faInbox, faBell, faCheck, faCaretDown, faHistory, faLock, faUnlock, faUserShield } from '@fortawesome/free-solid-svg-icons';
 import type { ColumnsType } from 'antd/es/table';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { colors } from '../../styles/theme';
+import { inventoryStore } from '../../utils/inventoryStore';
 import './Inventory.css';
 
 // Warranty Filter Component
@@ -295,7 +296,7 @@ const Inventory: React.FC = () => {
   ];
 
   // Mock data for Network Chargers
-  const networkChargersData: ChargerData[] = [
+  const staticNetworkChargersData: ChargerData[] = [
     {
       key: '1',
       serialNumber: 'BB78421C6D4408',
@@ -526,7 +527,7 @@ const Inventory: React.FC = () => {
   ];
 
   // Mock data for Warehouse
-  const warehouseData: WarehouseData[] = [
+  const staticWarehouseData: WarehouseData[] = [
     {
       key: '1',
       serialNumber: 'BB78421C6D4411',
@@ -785,7 +786,7 @@ const Inventory: React.FC = () => {
   ];
 
   // Mock data for Client Chargers
-  const clientChargersData: ClientChargerData[] = [
+  const staticClientChargersData: ClientChargerData[] = [
     {
       key: '1',
       serialNumber: 'BB78421C6D4408',
@@ -1060,6 +1061,101 @@ const Inventory: React.FC = () => {
       status: 'Waiting for Replacement'
     }
   ];
+
+  // React states initialized by merging mock data with persistent custom store mappings
+  const [networkChargersData, setNetworkChargersData] = useState<ChargerData[]>(() =>
+    staticNetworkChargersData.map(item => ({
+      ...item,
+      serialNumber: inventoryStore.getCurrentSN(item.serialNumber)
+    }))
+  );
+
+  const [warehouseData, setWarehouseData] = useState<WarehouseData[]>(() =>
+    staticWarehouseData.map(item => ({
+      ...item,
+      serialNumber: inventoryStore.getCurrentSN(item.serialNumber)
+    }))
+  );
+
+  const [clientChargersData, setClientChargersData] = useState<ClientChargerData[]>(() =>
+    staticClientChargersData.map(item => ({
+      ...item,
+      serialNumber: inventoryStore.getCurrentSN(item.serialNumber)
+    }))
+  );
+
+  // Active Role and RBAC State - Hardcoded to 'Business Admin' to keep edit buttons working without role switcher
+  const [currentRole] = useState<string>('Business Admin');
+
+  // Edit Serial Number Modal States
+  const [isSNModalOpen, setIsSNModalOpen] = useState(false);
+  const [editingSNRecord, setEditingSNRecord] = useState<any>(null);
+  const [snEditForm] = Form.useForm();
+
+  const handleEditSNClick = (record: any) => {
+    setEditingSNRecord(record);
+    snEditForm.resetFields();
+    snEditForm.setFieldsValue({
+      originalSerialNumber: inventoryStore.getOriginalSN(record.serialNumber),
+      newSerialNumber: record.serialNumber,
+      reason: ''
+    });
+    setIsSNModalOpen(true);
+  };
+
+  const handleSNSave = () => {
+    snEditForm.validateFields().then((values) => {
+      setLoading(true);
+      const originalSN = inventoryStore.getOriginalSN(editingSNRecord.serialNumber);
+      const success = inventoryStore.addSNEdit(originalSN, values.newSerialNumber, currentRole, values.reason);
+      
+      if (success) {
+        const updatedSN = values.newSerialNumber.trim();
+        
+        // Instantly reflect updated serials in react state
+        setNetworkChargersData(prev => prev.map(item => 
+          inventoryStore.getOriginalSN(item.serialNumber) === originalSN 
+            ? { ...item, serialNumber: updatedSN } 
+            : item
+        ));
+        
+        setWarehouseData(prev => prev.map(item => 
+          inventoryStore.getOriginalSN(item.serialNumber) === originalSN 
+            ? { ...item, serialNumber: updatedSN } 
+            : item
+        ));
+        
+        setClientChargersData(prev => prev.map(item => 
+          inventoryStore.getOriginalSN(item.serialNumber) === originalSN 
+            ? { ...item, serialNumber: updatedSN } 
+            : item
+        ));
+        
+        message.success(`Serial number updated successfully to ${updatedSN}!`);
+        setIsSNModalOpen(false);
+        setEditingSNRecord(null);
+      } else {
+        message.error('Failed to update serial number.');
+      }
+      setLoading(false);
+    }).catch(err => {
+      console.error('Validation error', err);
+    });
+  };
+
+  // Edit Legend Details History Modal States
+  const [isHistoryModalVisible, setIsHistoryModalVisible] = useState(false);
+  const [selectedHistorySN, setSelectedHistorySN] = useState<string | null>(null);
+
+  const handleShowSNHistory = (serialNumber: string) => {
+    const originalSN = inventoryStore.getOriginalSN(serialNumber);
+    setSelectedHistorySN(originalSN);
+    setIsHistoryModalVisible(true);
+  };
+
+  const editedSNsCount = useMemo(() => {
+    return inventoryStore.getSNEditHistory().length;
+  }, [networkChargersData, warehouseData, clientChargersData]);
 
   const requestNotifications = useMemo<ChargerRequestNotification[]>(() => {
     const sourceData = [
@@ -1507,25 +1603,72 @@ const Inventory: React.FC = () => {
       key: 'serialInvoice',
       width: 150,
       sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
-      render: (_, record) => (
-        <div>
-          <div className="serial-number">
-            <a
-              href={`/client-operated/${record.serialNumber}`}
-              style={{
-                color: '#E23151',
-                textDecoration: 'none',
-                cursor: 'pointer'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
-              onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
-            >
-              {record.serialNumber}
-            </a>
+      render: (_, record) => {
+        const originalSN = inventoryStore.getOriginalSN(record.serialNumber);
+        const currentSN = record.serialNumber;
+        const isEdited = currentSN !== originalSN;
+        return (
+          <div>
+            <div className="serial-number" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              <a
+                href={`/client-operated/${record.serialNumber}`}
+                style={{
+                  color: '#E23151',
+                  textDecoration: 'none',
+                  cursor: 'pointer',
+                  fontFamily: 'IBM Plex Mono',
+                  fontWeight: 600
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+                onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+              >
+                {record.serialNumber}
+              </a>
+              {isEdited && (
+                <Tooltip title="Edited serial number. Click to view edit logs history.">
+                  <Tag 
+                    color="purple" 
+                    style={{ cursor: 'pointer', fontSize: '10px', margin: 0, padding: '0 4px', lineHeight: '14px' }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleShowSNHistory(record.serialNumber);
+                    }}
+                  >
+                    Edited
+                  </Tag>
+                </Tooltip>
+              )}
+              {inventoryStore.canEditSN(currentRole) ? (
+                <Tooltip title="Edit Serial Number">
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000', fontSize: '11px' }} />}
+                    style={{ padding: 0, width: '18px', height: '18px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleEditSNClick(record);
+                    }}
+                  />
+                </Tooltip>
+              ) : (
+                <Tooltip title={`Permission Denied: role "${currentRole}" cannot edit serial numbers`}>
+                  <Button
+                    type="text"
+                    size="small"
+                    disabled
+                    icon={<FontAwesomeIcon icon={faLock} style={{ color: '#bfbfbf', fontSize: '11px' }} />}
+                    style={{ padding: 0, width: '18px', height: '18px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                  />
+                </Tooltip>
+              )}
+            </div>
+            <div className="invoice-number">Invoice: {record.invoiceNumber}</div>
           </div>
-          <div className="invoice-number">Invoice: {record.invoiceNumber}</div>
-        </div>
-      ),
+        );
+      },
     },
     {
       title: 'CPID | Station',
@@ -1800,25 +1943,72 @@ const Inventory: React.FC = () => {
       key: 'serialNumber',
       width: 150,
       sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
-      render: (_, record) => (
-        <div>
-          <div className="serial-number">
-            <a
-              href={`/serial-numbers/${record.serialNumber}`}
-              style={{
-                color: '#E23151',
-                textDecoration: 'none',
-                cursor: 'pointer'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
-              onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
-            >
-              {record.serialNumber}
-            </a>
+      render: (_, record) => {
+        const originalSN = inventoryStore.getOriginalSN(record.serialNumber);
+        const currentSN = record.serialNumber;
+        const isEdited = currentSN !== originalSN;
+        return (
+          <div>
+            <div className="serial-number" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              <a
+                href={`/serial-numbers/${record.serialNumber}`}
+                style={{
+                  color: '#E23151',
+                  textDecoration: 'none',
+                  cursor: 'pointer',
+                  fontFamily: 'IBM Plex Mono',
+                  fontWeight: 600
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+                onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+              >
+                {record.serialNumber}
+              </a>
+              {isEdited && (
+                <Tooltip title="Edited serial number. Click to view edit logs history.">
+                  <Tag 
+                    color="purple" 
+                    style={{ cursor: 'pointer', fontSize: '10px', margin: 0, padding: '0 4px', lineHeight: '14px' }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleShowSNHistory(record.serialNumber);
+                    }}
+                  >
+                    Edited
+                  </Tag>
+                </Tooltip>
+              )}
+              {inventoryStore.canEditSN(currentRole) ? (
+                <Tooltip title="Edit Serial Number">
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000', fontSize: '11px' }} />}
+                    style={{ padding: 0, width: '18px', height: '18px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleEditSNClick(record);
+                    }}
+                  />
+                </Tooltip>
+              ) : (
+                <Tooltip title={`Permission Denied: role "${currentRole}" cannot edit serial numbers`}>
+                  <Button
+                    type="text"
+                    size="small"
+                    disabled
+                    icon={<FontAwesomeIcon icon={faLock} style={{ color: '#bfbfbf', fontSize: '11px' }} />}
+                    style={{ padding: 0, width: '18px', height: '18px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                  />
+                </Tooltip>
+              )}
+            </div>
+            <div className="invoice-number">Invoice: {record.invoiceNumber}</div>
           </div>
-          <div className="invoice-number">Invoice: {record.invoiceNumber}</div>
-        </div>
-      ),
+        );
+      },
     },
     {
       title: 'Chargers',
@@ -1966,7 +2156,7 @@ const Inventory: React.FC = () => {
           <Tag color="blue">{record.status}</Tag>
           <Button
             type="text"
-            icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151', fontSize: '12px' }} />}
+            icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000', fontSize: '12px' }} />}
             size="small"
             onClick={() => {
               // Handle status edit - you can implement a modal or dropdown here
@@ -1982,7 +2172,7 @@ const Inventory: React.FC = () => {
       width: 150,
       render: () => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Button type="text" icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />} size="small" />
+          <Button type="text" icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />} size="small" />
           <a
             onClick={() => setIsMoveToClientModalOpen(true)}
             style={{
@@ -2008,25 +2198,72 @@ const Inventory: React.FC = () => {
       key: 'serialInvoice',
       width: 150,
       sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
-      render: (_, record) => (
-        <div>
-          <div className="serial-number">
-            <a
-              href={`/serial-numbers/${record.serialNumber}`}
-              style={{
-                color: '#E23151',
-                textDecoration: 'none',
-                cursor: 'pointer'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
-              onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
-            >
-              {record.serialNumber}
-            </a>
+      render: (_, record) => {
+        const originalSN = inventoryStore.getOriginalSN(record.serialNumber);
+        const currentSN = record.serialNumber;
+        const isEdited = currentSN !== originalSN;
+        return (
+          <div>
+            <div className="serial-number" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              <a
+                href={`/serial-numbers/${record.serialNumber}`}
+                style={{
+                  color: '#E23151',
+                  textDecoration: 'none',
+                  cursor: 'pointer',
+                  fontFamily: 'IBM Plex Mono',
+                  fontWeight: 600
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+                onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+              >
+                {record.serialNumber}
+              </a>
+              {isEdited && (
+                <Tooltip title="Edited serial number. Click to view edit logs history.">
+                  <Tag 
+                    color="purple" 
+                    style={{ cursor: 'pointer', fontSize: '10px', margin: 0, padding: '0 4px', lineHeight: '14px' }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleShowSNHistory(record.serialNumber);
+                    }}
+                  >
+                    Edited
+                  </Tag>
+                </Tooltip>
+              )}
+              {inventoryStore.canEditSN(currentRole) ? (
+                <Tooltip title="Edit Serial Number">
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000', fontSize: '11px' }} />}
+                    style={{ padding: 0, width: '18px', height: '18px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleEditSNClick(record);
+                    }}
+                  />
+                </Tooltip>
+              ) : (
+                <Tooltip title={`Permission Denied: role "${currentRole}" cannot edit serial numbers`}>
+                  <Button
+                    type="text"
+                    size="small"
+                    disabled
+                    icon={<FontAwesomeIcon icon={faLock} style={{ color: '#bfbfbf', fontSize: '11px' }} />}
+                    style={{ padding: 0, width: '18px', height: '18px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                  />
+                </Tooltip>
+              )}
+            </div>
+            <div className="invoice-number">Invoice: {record.invoiceNumber}</div>
           </div>
-          <div className="invoice-number">Invoice: {record.invoiceNumber}</div>
-        </div>
-      ),
+        );
+      },
     },
     {
       title: 'Chargers',
@@ -2292,7 +2529,7 @@ const Inventory: React.FC = () => {
       key: 'actions',
       width: 100,
       render: () => (
-        <Button type="text" icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />} size="small" />
+        <Button type="text" icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />} size="small" />
       ),
     },
   ];
@@ -2596,6 +2833,24 @@ const Inventory: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            {/* Edited Legend Log Button */}
+            <Button
+              type="default"
+              icon={<FontAwesomeIcon icon={faHistory} style={{ color: '#E23151' }} />}
+              onClick={() => setIsHistoryModalVisible(true)}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+            >
+              <span>Edited Legend Log</span>
+              {editedSNsCount > 0 ? (
+                <Badge
+                  count={editedSNsCount}
+                  style={{ backgroundColor: '#E23151', color: '#fff' }}
+                />
+              ) : (
+                <span style={{ color: '#999', fontSize: '12px' }}>0</span>
+              )}
+            </Button>
+
             {activeTab === 'warehouse' && (
               <Button
                 type="primary"
@@ -3545,6 +3800,131 @@ const Inventory: React.FC = () => {
                 </Text>
               </div>
             )}
+        </div>
+      </Modal>
+
+      {/* Edit Serial Number Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />
+            <span>Edit Serial Number</span>
+          </div>
+        }
+        open={isSNModalOpen}
+        onOk={handleSNSave}
+        onCancel={() => {
+          setIsSNModalOpen(false);
+          setEditingSNRecord(null);
+        }}
+        okText="Save Changes"
+        cancelText="Cancel"
+        okButtonProps={{ style: { backgroundColor: '#E23151', borderColor: '#E23151' }, loading: loading }}
+        centered
+        width={400}
+        destroyOnClose
+      >
+        <Form form={snEditForm} layout="vertical" style={{ marginTop: 16 }}>
+          <Form.Item label="Original Serial Number" name="originalSerialNumber">
+            <Input disabled style={{ fontFamily: 'IBM Plex Mono' }} />
+          </Form.Item>
+          <Form.Item 
+            label="New Serial Number" 
+            name="newSerialNumber" 
+            rules={[
+              { required: true, message: 'Please enter a new serial number' },
+              { whitespace: true, message: 'Serial number cannot be empty whitespace' }
+            ]}
+          >
+            <Input placeholder="Enter new serial number" style={{ fontFamily: 'IBM Plex Mono' }} />
+          </Form.Item>
+          <Form.Item 
+            label="Reason for Change" 
+            name="reason" 
+            rules={[
+              { required: true, message: 'Please enter a reason for the change' },
+              { whitespace: true, message: 'Reason cannot be empty whitespace' }
+            ]}
+          >
+            <Input.TextArea placeholder="Provide a brief explanation for editing the serial number..." rows={2} style={{ resize: 'none' }} />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Edited SN Legend History Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <FontAwesomeIcon icon={faHistory} style={{ color: '#E23151' }} />
+            <span>Legend: Edited Serial Numbers History</span>
+          </div>
+        }
+        open={isHistoryModalVisible}
+        onCancel={() => {
+          setIsHistoryModalVisible(false);
+          setSelectedHistorySN(null);
+        }}
+        footer={[
+          <Button key="close" type="primary" onClick={() => setIsHistoryModalVisible(false)} style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}>
+            Close
+          </Button>
+        ]}
+        centered
+        width={750}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 16 }}>
+          <Table
+            dataSource={inventoryStore.getSNEditHistory()}
+            rowKey="originalSN"
+            pagination={{ pageSize: 5 }}
+            columns={[
+              {
+                title: 'Original SN',
+                dataIndex: 'originalSN',
+                key: 'originalSN',
+                render: (val) => <span style={{ fontFamily: 'IBM Plex Mono', fontWeight: 500 }}>{val}</span>
+              },
+              {
+                title: 'Current Edited SN',
+                dataIndex: 'currentSN',
+                key: 'currentSN',
+                render: (val) => <span style={{ fontFamily: 'IBM Plex Mono', color: '#E23151', fontWeight: 600 }}>{val}</span>
+              },
+              {
+                title: 'Edited By',
+                dataIndex: 'editedBy',
+                key: 'editedBy',
+                render: (val) => <Tag color="blue">{val}</Tag>
+              },
+              {
+                title: 'Reason for Change',
+                dataIndex: 'reason',
+                key: 'reason',
+                render: (val) => <span style={{ fontStyle: 'italic', color: '#555' }}>{val || 'No reason provided'}</span>
+              },
+              {
+                title: 'Last Modified',
+                dataIndex: 'timestamp',
+                key: 'timestamp',
+                render: (val) => dayjs(val).format('D MMM YYYY, h:mm a')
+              },
+              {
+                title: 'Previous Values',
+                dataIndex: 'previousValues',
+                key: 'previousValues',
+                render: (vals) => (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                    {vals && vals.length > 0 ? (
+                      vals.map((v: string) => <Tag key={v} style={{ fontFamily: 'IBM Plex Mono', fontSize: 10 }}>{v}</Tag>)
+                    ) : (
+                      <span style={{ color: '#999', fontSize: 11 }}>None</span>
+                    )}
+                  </div>
+                )
+              }
+            ]}
+          />
         </div>
       </Modal>
     </div>

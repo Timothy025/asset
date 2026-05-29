@@ -6,6 +6,7 @@ export interface SNEditHistoryItem {
   editedBy: string;
   timestamp: string;
   previousValues: string[];
+  reason?: string;
 }
 
 export interface LifecycleEvent {
@@ -70,7 +71,7 @@ export const inventoryStore = {
   },
 
   // Add a new serial number edit
-  addSNEdit(originalSN: string, newSN: string, userRole: string): boolean {
+  addSNEdit(originalSN: string, newSN: string, userRole: string, reason?: string): boolean {
     if (!newSN || newSN.trim() === '') return false;
     const cleanNewSN = newSN.trim();
     const cleanOriginalSN = originalSN.trim();
@@ -111,7 +112,8 @@ export const inventoryStore = {
         currentSN: cleanNewSN,
         editedBy: userRole,
         timestamp: new Date().toISOString(),
-        previousValues
+        previousValues,
+        reason: reason?.trim() || 'No reason provided'
       };
 
       history[cleanOriginalSN] = historyItem;
@@ -122,7 +124,7 @@ export const inventoryStore = {
         type: 'Serial Edited',
         timestamp: dayjs().format('YYYY-MM-DD HH:mm:ss'),
         title: 'Serial Number Edited',
-        description: `Serial number edited from "${oldCurrentSN}" to "${cleanNewSN}" by ${userRole}.`
+        description: `Serial number edited from "${oldCurrentSN}" to "${cleanNewSN}" by ${userRole}. Reason: ${reason || 'No reason provided'}`
       };
       this.addLifecycleEvent(cleanOriginalSN, lifecycleEvent);
 

@@ -13,7 +13,8 @@ import {
   Badge,
   Modal,
   Radio,
-  Typography
+  Typography,
+  Select
 } from 'antd';
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
@@ -41,7 +42,7 @@ interface MaintenanceTask {
   workAge: string;
   overdueBy: string;
   sla: string;
-  status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed' | 'Overdue';
+  status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed';
   priority: number;
   location: string;
   make: string;
@@ -124,7 +125,11 @@ const PreventiveMaintenance: React.FC = () => {
     const saved = localStorage.getItem('pm_tasks_state');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        return parsed.map((task: any) => ({
+          ...task,
+          status: task.status === 'Overdue' ? 'UnAssigned' : task.status
+        }));
       } catch (e) {
         console.error(e);
       }
@@ -340,7 +345,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '15 days ago',
       overdueBy: '5 days',
       sla: 'N/A',
-      status: 'Overdue',
+      status: 'UnAssigned',
       priority: 1,
       location: 'Linz',
       make: 'Exicom',
@@ -551,7 +556,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '65 days ago',
       overdueBy: '12 days',
       sla: 'N/A',
-      status: 'Overdue',
+      status: 'UnAssigned',
       priority: 1,
       location: 'Vienna',
       make: 'Kempower',
@@ -715,7 +720,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '95 days ago',
       overdueBy: '8 days',
       sla: 'N/A',
-      status: 'Overdue',
+      status: 'UnAssigned',
       priority: 1,
       location: 'Linz',
       make: 'ABB',
@@ -736,10 +741,7 @@ const PreventiveMaintenance: React.FC = () => {
       let status = task.status;
       let overdueStr = 'N/A';
       if (offsetDays < 0) {
-        status = 'Overdue';
         overdueStr = `${Math.abs(offsetDays)} days`;
-      } else if (status === 'Overdue') {
-        status = 'UnAssigned';
       }
 
       return {
@@ -991,6 +993,29 @@ const PreventiveMaintenance: React.FC = () => {
         ),
       },
       {
+        title: 'Work Name',
+        dataIndex: 'workTitle',
+        key: 'workName',
+        width: 150,
+        ellipsis: true,
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => a.workTitle.localeCompare(b.workTitle),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (title: string) => title || 'Preventive Maintenance'
+      },
+      {
+        title: 'Work Age',
+        dataIndex: 'workAge',
+        key: 'workAge',
+        width: 110,
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
+          const aNum = parseInt(a.workAge) || 0;
+          const bNum = parseInt(b.workAge) || 0;
+          return aNum - bNum;
+        },
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (age: string) => age || 'N/A'
+      },
+      {
         title: 'CP Type',
         dataIndex: 'chargerType',
         key: 'chargerType',
@@ -1053,72 +1078,6 @@ const PreventiveMaintenance: React.FC = () => {
         sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.commissionedOn).getTime() - new Date(b.commissionedOn).getTime(),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (date: string) => dayjs(date).format('D MMM YYYY')
-      },
-      {
-        title: 'Last Maintenance',
-        dataIndex: 'lastService',
-        key: 'lastService',
-        width: 120,
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (date: string, record: MaintenanceTask) => {
-          const formattedDate = dayjs(date).format('D MMM YYYY');
-          return (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ color: '#262626', fontSize: 12 }}>{formattedDate}</span>
-              <Tooltip
-                title={
-                  <div style={{ maxWidth: '320px' }}>
-                    <div style={{
-                      color: '#666',
-                      fontSize: '13px',
-                      padding: '8px',
-                      backgroundColor: '#f8f9fa',
-                      borderRadius: '4px',
-                      border: '1px solid #e9ecef'
-                    }}>
-                      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                        Last Maintenance Details
-                      </div>
-                      <div style={{
-                        padding: '4px',
-                        backgroundColor: 'white',
-                        borderRadius: '3px',
-                        border: '1px solid #e9ecef'
-                      }}>
-                        <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
-                          <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
-                          <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                }
-                placement="right"
-                overlayStyle={{ maxWidth: '320px' }}
-              >
-                <span
-                  style={{
-                    display: 'inline-block',
-                    width: '14px',
-                    height: '14px',
-                    borderRadius: '50%',
-                    border: '1px solid #d9d9d9',
-                    backgroundColor: '#f5f5f5',
-                    fontSize: '9px',
-                    color: '#666666',
-                    cursor: 'pointer',
-                    textAlign: 'center',
-                    lineHeight: '14px',
-                    flexShrink: 0
-                  }}
-                >
-                  i
-                </span>
-              </Tooltip>
-            </div>
-          );
-        }
       },
       {
         title: 'Maintenance Due',
@@ -1187,6 +1146,90 @@ const PreventiveMaintenance: React.FC = () => {
         }
       },
       {
+        title: 'Completed on',
+        dataIndex: 'lastService',
+        key: 'lastService',
+        width: 120,
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (date: string, record: MaintenanceTask) => {
+          const formattedDate = dayjs(date).format('D MMM YYYY');
+          return (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ color: '#262626', fontSize: 12 }}>{formattedDate}</span>
+              <Tooltip
+                title={
+                  <div style={{ maxWidth: '320px' }}>
+                    <div style={{
+                      color: '#666',
+                      fontSize: '13px',
+                      padding: '8px',
+                      backgroundColor: '#f8f9fa',
+                      borderRadius: '4px',
+                      border: '1px solid #e9ecef'
+                    }}>
+                      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                        Completed on Details
+                      </div>
+                      <div style={{
+                        padding: '4px',
+                        backgroundColor: 'white',
+                        borderRadius: '3px',
+                        border: '1px solid #e9ecef'
+                      }}>
+                        <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                          <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
+                          <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+                placement="right"
+                overlayStyle={{ maxWidth: '320px' }}
+              >
+                <span
+                  style={{
+                    display: 'inline-block',
+                    width: '14px',
+                    height: '14px',
+                    borderRadius: '50%',
+                    border: '1px solid #d9d9d9',
+                    backgroundColor: '#f5f5f5',
+                    fontSize: '9px',
+                    color: '#666666',
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    lineHeight: '14px',
+                    flexShrink: 0
+                  }}
+                >
+                  i
+                </span>
+              </Tooltip>
+            </div>
+          );
+        }
+      },
+      {
+        title: 'Over due by',
+        dataIndex: 'overdueBy',
+        key: 'overdueBy',
+        width: 100,
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
+          const aDays = parseInt(a.overdueBy) || 0;
+          const bDays = parseInt(b.overdueBy) || 0;
+          return aDays - bDays;
+        },
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (val: string) => {
+          if (val && val !== 'N/A') {
+            return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{val}</span>;
+          }
+          return <span style={{ color: '#8c8c8c' }}>N/A</span>;
+        }
+      },
+      {
         title: 'Work Status',
         dataIndex: 'status',
         key: 'status',
@@ -1195,8 +1238,7 @@ const PreventiveMaintenance: React.FC = () => {
           { text: 'UnAssigned', value: 'UnAssigned' },
           { text: 'Assigned', value: 'Assigned' },
           { text: 'In Progress', value: 'In Progress' },
-          { text: 'Completed', value: 'Completed' },
-          { text: 'Overdue', value: 'Overdue' }
+          { text: 'Completed', value: 'Completed' }
         ],
         onFilter: (value: boolean | React.Key, record: MaintenanceTask) =>
           record.status === value,
@@ -1204,8 +1246,7 @@ const PreventiveMaintenance: React.FC = () => {
           <Tag
             color={status === 'Completed' ? 'green' :
               status === 'In Progress' ? 'blue' :
-                status === 'Overdue' ? 'red' :
-                  status === 'Assigned' ? 'orange' : 'default'}
+                status === 'Assigned' ? 'orange' : 'default'}
             style={{
               color: getStatusColor(status),
               fontWeight: 500,
@@ -1219,82 +1260,63 @@ const PreventiveMaintenance: React.FC = () => {
       }
     ];
 
-    if (filterType === 'skipped') {
-      baseColumns.push({
-        title: 'Over due by',
-        key: 'overdueBy',
-        width: 100,
-        render: (_: any, record: MaintenanceTask) => {
-          const due = dayjs(record.maintenanceDue);
-          const diff = dayjs().diff(due, 'day');
-          if (diff > 0) {
-            return (
-              <span style={{ color: '#ff4d4f', fontWeight: 500 }}>
-                {diff} days
-              </span>
-            );
-          }
-          return <span style={{ color: '#8c8c8c' }}>N/A</span>;
-        }
-      });
-    }
-
     baseColumns.push({
       title: 'Action',
       key: 'action',
       width: 120,
-      render: (_: any, record: MaintenanceTask) => (
-        <Space size="small">
-          {record.status === 'UnAssigned' && !record.skipped ? (
-            <>
+      render: (_: any, record: MaintenanceTask) => {
+        const hasEarlierUnissued = maintenanceTasks.some(t => 
+          t.cpId === record.cpId && 
+          t.id !== record.id && 
+          dayjs(t.maintenanceDue).isBefore(dayjs(record.maintenanceDue)) &&
+          t.status === 'UnAssigned' && 
+          !t.skipped
+        );
+
+        return (
+          <Space size="small">
+            {record.status === 'UnAssigned' && !record.skipped ? (
+              <Tooltip title={hasEarlierUnissued ? "Previous sequence work must be issued first" : undefined}>
+                <span>
+                  <Button
+                    type="primary"
+                    danger
+                    size="small"
+                    disabled={hasEarlierUnissued}
+                    style={{
+                      backgroundColor: hasEarlierUnissued ? '#f5f5f5' : '#E23151',
+                      borderColor: hasEarlierUnissued ? '#d9d9d9' : '#E23151',
+                      color: hasEarlierUnissued ? 'rgba(0, 0, 0, 0.25)' : '#fff',
+                      fontSize: '12px',
+                      height: '24px',
+                      padding: '0 8px'
+                    }}
+                    onClick={() => handleIssueWorkClick(record)}
+                  >
+                    + Issue work
+                  </Button>
+                </span>
+              </Tooltip>
+            ) : record.skipped ? (
+              <Tag color="orange" style={{ margin: 0 }}>Skipped</Tag>
+            ) : (
               <Button
-                type="primary"
-                danger
+                type="default"
                 size="small"
+                icon={<FontAwesomeIcon icon={faEye} />}
                 style={{
-                  backgroundColor: '#E23151',
-                  borderColor: '#E23151',
                   fontSize: '12px',
                   height: '24px',
                   padding: '0 8px'
                 }}
-                onClick={() => handleIssueWorkClick(record)}
+                onClick={() => handleViewWork(record.id)}
               >
-                + Issue work
+                View Work
               </Button>
-              <Tooltip title="Skip Workpack">
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<FontAwesomeIcon icon={faForward} style={{ color: '#faad14' }} />}
-                  style={{
-                    fontSize: '14px',
-                    height: '24px',
-                    width: '24px'
-                  }}
-                  onClick={() => handleSkipWorkpack(record)}
-                />
-              </Tooltip>
-            </>
-          ) : record.skipped ? (
-            <Tag color="orange" style={{ margin: 0 }}>Skipped</Tag>
-          ) : (
-            <Button
-              type="default"
-              size="small"
-              icon={<FontAwesomeIcon icon={faEye} />}
-              style={{
-                fontSize: '12px',
-                height: '24px',
-                padding: '0 8px'
-              }}
-              onClick={() => handleViewWork(record.id)}
-            >
-              View Work
-            </Button>
-          )}
-        </Space>
-      )
+            )}
+          </Space>
+        );
+      }
     });
 
     return baseColumns;
@@ -1623,28 +1645,6 @@ const PreventiveMaintenance: React.FC = () => {
 
       {/* Main Content */}
       <div className="page-content">
-        {/* Three-Way PM View Tabs Filter */}
-        <Tabs
-          className="work-management-tabs"
-          activeKey={filterType}
-          onChange={(key) => setFilterType(key as 'all' | 'due3m' | 'skipped')}
-          items={[
-            {
-              key: 'all',
-              label: 'All Preventive works',
-            },
-            {
-              key: 'due3m',
-              label: 'Due in next 3 months',
-            },
-            {
-              key: 'skipped',
-              label: 'Skipped works',
-            },
-          ]}
-          style={{ marginBottom: 12 }}
-        />
-
         {/* Search Results Indicator */}
         <div style={{
           display: 'flex',
@@ -1653,7 +1653,7 @@ const PreventiveMaintenance: React.FC = () => {
           marginTop: 8,
           marginBottom: 8,
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', flex: 1, marginRight: 16 }}>
             <div style={{ fontSize: 14, color: '#666' }}>
               {(() => {
                 const totalTasks = maintenanceTasks.length;
@@ -1707,7 +1707,7 @@ const PreventiveMaintenance: React.FC = () => {
                   onClose={() => setLastMaintenanceFilter(null)}
                   className="filter-tag"
                 >
-                  <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('D MMM YYYY')} - {lastMaintenanceFilter[1].format('D MMM YYYY')}
+                  <span style={{ fontWeight: 600 }}>Completed on:</span> {lastMaintenanceFilter[0].format('D MMM YYYY')} - {lastMaintenanceFilter[1].format('D MMM YYYY')}
                 </Tag>
               )}
               {lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1] && (
@@ -1837,6 +1837,21 @@ const PreventiveMaintenance: React.FC = () => {
                 </Tag>
               )}
             </div>
+          </div>
+
+          {/* Premium Right-Aligned View Filter Dropdown */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            <span style={{ fontSize: '13px', fontWeight: 500, color: '#666' }}>View Filter:</span>
+            <Select
+              value={filterType}
+              onChange={(value) => setFilterType(value as 'all' | 'due3m' | 'skipped')}
+              style={{ width: 220 }}
+              options={[
+                { value: 'all', label: 'All Preventive works' },
+                { value: 'due3m', label: 'Due in next 3 months' },
+                { value: 'skipped', label: 'Skipped works' },
+              ]}
+            />
           </div>
         </div>
 
