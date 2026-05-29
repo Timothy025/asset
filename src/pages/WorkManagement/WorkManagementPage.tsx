@@ -1919,7 +1919,7 @@ const WorkManagementPage: React.FC = () => {
                               color: isLinked ? colors.primary.main : undefined
                             }}
                           >
-                            {isLinked ? 'Unissue' : 'Issue work'}
+                            {isLinked ? 'Revoke' : 'Issue work'}
                           </Button>
                         );
                       }

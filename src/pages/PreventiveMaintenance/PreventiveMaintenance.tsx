@@ -1124,64 +1124,7 @@ const PreventiveMaintenance: React.FC = () => {
         },
         sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.maintenanceDue).getTime() - new Date(b.maintenanceDue).getTime(),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (date: string, record: MaintenanceTask) => {
-          const formattedDate = dayjs(date).format('D MMM YYYY');
-          return (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ color: '#262626', fontSize: 12 }}>{formattedDate}</span>
-              <Tooltip
-                title={
-                  <div style={{ maxWidth: '320px' }}>
-                    <div style={{
-                      color: '#666',
-                      fontSize: '13px',
-                      padding: '8px',
-                      backgroundColor: '#f8f9fa',
-                      borderRadius: '4px',
-                      border: '1px solid #e9ecef'
-                    }}>
-                      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                        Maintenance Due Details
-                      </div>
-                      <div style={{
-                        padding: '4px',
-                        backgroundColor: 'white',
-                        borderRadius: '3px',
-                        border: '1px solid #e9ecef'
-                      }}>
-                        <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
-                          <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
-                          <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                }
-                placement="right"
-                overlayStyle={{ maxWidth: '320px' }}
-              >
-                <span
-                  style={{
-                    display: 'inline-block',
-                    width: '14px',
-                    height: '14px',
-                    borderRadius: '50%',
-                    border: '1px solid #d9d9d9',
-                    backgroundColor: '#f5f5f5',
-                    fontSize: '9px',
-                    color: '#666666',
-                    cursor: 'pointer',
-                    textAlign: 'center',
-                    lineHeight: '14px',
-                    flexShrink: 0
-                  }}
-                >
-                  i
-                </span>
-              </Tooltip>
-            </div>
-          );
-        }
+        render: (date: string) => dayjs(date).format('D MMM YYYY')
       },
       {
         title: 'Completed on',
