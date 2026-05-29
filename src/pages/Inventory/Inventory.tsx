@@ -3188,11 +3188,22 @@ const Inventory: React.FC = () => {
           items={tabItems}
           tabBarExtraContent={
             <div 
-              style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '0 16px', cursor: 'pointer', opacity: showOnlyEditedSN ? 1 : 0.5 }} 
+              style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '8px', 
+                padding: '4px 12px', 
+                cursor: 'pointer', 
+                borderRadius: '16px',
+                backgroundColor: showOnlyEditedSN ? '#e6f4ff' : '#f5f5f5',
+                border: `1px solid ${showOnlyEditedSN ? '#91caff' : '#d9d9d9'}`,
+                transition: 'all 0.2s',
+                marginRight: '16px'
+              }} 
               onClick={() => setShowOnlyEditedSN(!showOnlyEditedSN)}
             >
               <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1677ff' }} />
-              <span style={{ fontSize: '13px', color: '#666', fontWeight: showOnlyEditedSN ? 600 : 500 }}>Edited SN</span>
+              <span style={{ fontSize: '13px', color: showOnlyEditedSN ? '#1677ff' : '#666', fontWeight: showOnlyEditedSN ? 600 : 500 }}>Edited SN</span>
             </div>
           }
         />
