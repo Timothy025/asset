@@ -901,6 +901,7 @@ const WorkManagementPage: React.FC = () => {
   const [showAllChargerPmWorks, setShowAllChargerPmWorks] = useState(false);
   const [showAllStationPmWorks, setShowAllStationPmWorks] = useState(false);
   const [showCombinedWorks, setShowCombinedWorks] = useState(false);
+  const [linkedWorkIds, setLinkedWorkIds] = useState<string[]>([]);
   const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
   const [selectedIssueWork, setSelectedIssueWork] = useState<ScheduledPmWork | null>(null);
   const selectedChargingStation = Form.useWatch('chargingStation', createWorkForm);
@@ -993,6 +994,7 @@ const WorkManagementPage: React.FC = () => {
     setShowAllChargerPmWorks(false);
     setShowAllStationPmWorks(false);
     setShowCombinedWorks(false);
+    setLinkedWorkIds([]);
     createWorkForm.resetFields();
   };
 
@@ -1874,26 +1876,20 @@ const WorkManagementPage: React.FC = () => {
                     borderColor: colors.primary.main
                   }}
                 >
-                  View Works
+                  View preventive works
                 </Button>
               </div>
             )}
             
             {showCombinedWorks && (
               <div style={{ marginTop: 16 }}>
-                <h4 style={{ marginBottom: 12 }}>All Works for Selected Charge Point</h4>
+                <h4 style={{ marginBottom: 12 }}>Preventive Works for Selected Charge Point</h4>
                 <Table
-                  dataSource={combinedWorksData}
+                  dataSource={combinedWorksData.filter(work => work.type === 'Preventive Maintenance')}
                   pagination={{ pageSize: 5 }}
                   size="small"
                   columns={[
                     { title: 'Work ID', dataIndex: 'id', key: 'id' },
-                    { 
-                      title: 'Type', 
-                      dataIndex: 'type', 
-                      key: 'type',
-                      render: (type: string) => <Tag color={type === 'Preventive Maintenance' ? 'blue' : 'purple'}>{type}</Tag>
-                    },
                     { title: 'Title', dataIndex: 'title', key: 'title' },
                     { 
                       title: 'Date', 
@@ -1901,38 +1897,40 @@ const WorkManagementPage: React.FC = () => {
                       key: 'date',
                       render: (date: string) => dayjs(date).format('D MMM YYYY')
                     },
-                    { 
-                      title: 'Status', 
-                      dataIndex: 'status', 
-                      key: 'status',
-                      render: (status: string) => (
-                        <Tag color={status === 'UnAssigned' ? 'default' : status === 'Completed' ? 'green' : 'blue'}>
-                          {status}
-                        </Tag>
-                      )
-                    },
-                    { title: 'Assignee', dataIndex: 'assignee', key: 'assignee' },
                     {
                       title: 'Action',
                       key: 'action',
-                      render: (_, record) => (
-                        <Button
-                          type="primary"
-                          size="small"
-                          onClick={() => {
-                            message.success(`Work issued for ${record.id}`);
-                          }}
-                          style={{
-                            backgroundColor: colors.primary.main,
-                            borderColor: colors.primary.main
-                          }}
-                        >
-                          Issue work
-                        </Button>
-                      )
+                      render: (_, record) => {
+                        const isLinked = linkedWorkIds.includes(record.id);
+                        return (
+                          <Button
+                            type={isLinked ? 'default' : 'primary'}
+                            size="small"
+                            onClick={() => {
+                              setLinkedWorkIds(prev => 
+                                prev.includes(record.id) 
+                                  ? prev.filter(id => id !== record.id)
+                                  : [...prev, record.id]
+                              );
+                            }}
+                            style={{
+                              backgroundColor: isLinked ? undefined : colors.primary.main,
+                              borderColor: isLinked ? undefined : colors.primary.main,
+                              color: isLinked ? colors.primary.main : undefined
+                            }}
+                          >
+                            {isLinked ? 'Unissue' : 'Issue work'}
+                          </Button>
+                        );
+                      }
                     }
                   ]}
                 />
+                {linkedWorkIds.length > 0 && (
+                  <div style={{ marginTop: 16, color: '#262626', fontWeight: 500 }}>
+                    <span style={{ color: colors.primary.main }}>{linkedWorkIds.join(', ')}</span> will be issued along with this service work based on the details entered in this modal.
+                  </div>
+                )}
               </div>
             )}
           </div>

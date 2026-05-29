@@ -1075,6 +1075,25 @@ const PreventiveMaintenance: React.FC = () => {
         dataIndex: 'commissionedOn',
         key: 'commissionedOn',
         width: 120,
+        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+          <div style={{ padding: 8 }}>
+            <DatePicker.RangePicker
+              value={selectedKeys[0] || null}
+              onChange={(dates) => setSelectedKeys(dates ? [dates] : [])}
+              style={{ marginBottom: 8, display: 'flex' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+              <Button onClick={() => { clearFilters(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+            </div>
+          </div>
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          if (!value || value.length !== 2 || !value[0] || !value[1]) return true;
+          const [start, end] = value;
+          const date = dayjs(record.commissionedOn);
+          return (date.isAfter(start, 'day') || date.isSame(start, 'day')) && (date.isBefore(end, 'day') || date.isSame(end, 'day'));
+        },
         sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.commissionedOn).getTime() - new Date(b.commissionedOn).getTime(),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (date: string) => dayjs(date).format('D MMM YYYY')
@@ -1084,6 +1103,25 @@ const PreventiveMaintenance: React.FC = () => {
         dataIndex: 'maintenanceDue',
         key: 'maintenanceDue',
         width: 120,
+        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+          <div style={{ padding: 8 }}>
+            <DatePicker.RangePicker
+              value={selectedKeys[0] || null}
+              onChange={(dates) => setSelectedKeys(dates ? [dates] : [])}
+              style={{ marginBottom: 8, display: 'flex' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+              <Button onClick={() => { clearFilters(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+            </div>
+          </div>
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          if (!value || value.length !== 2 || !value[0] || !value[1]) return true;
+          const [start, end] = value;
+          const date = dayjs(record.maintenanceDue);
+          return (date.isAfter(start, 'day') || date.isSame(start, 'day')) && (date.isBefore(end, 'day') || date.isSame(end, 'day'));
+        },
         sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.maintenanceDue).getTime() - new Date(b.maintenanceDue).getTime(),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (date: string, record: MaintenanceTask) => {
@@ -1150,6 +1188,25 @@ const PreventiveMaintenance: React.FC = () => {
         dataIndex: 'lastService',
         key: 'lastService',
         width: 120,
+        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+          <div style={{ padding: 8 }}>
+            <DatePicker.RangePicker
+              value={selectedKeys[0] || null}
+              onChange={(dates) => setSelectedKeys(dates ? [dates] : [])}
+              style={{ marginBottom: 8, display: 'flex' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+              <Button onClick={() => { clearFilters(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+            </div>
+          </div>
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          if (!value || value.length !== 2 || !value[0] || !value[1]) return true;
+          const [start, end] = value;
+          const date = dayjs(record.lastService);
+          return (date.isAfter(start, 'day') || date.isSame(start, 'day')) && (date.isBefore(end, 'day') || date.isSame(end, 'day'));
+        },
         sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (date: string, record: MaintenanceTask) => {
@@ -1839,20 +1896,6 @@ const PreventiveMaintenance: React.FC = () => {
             </div>
           </div>
 
-          {/* Premium Right-Aligned View Filter Dropdown */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-            <span style={{ fontSize: '13px', fontWeight: 500, color: '#666' }}>View Filter:</span>
-            <Select
-              value={filterType}
-              onChange={(value) => setFilterType(value as 'all' | 'due3m' | 'skipped')}
-              style={{ width: 220 }}
-              options={[
-                { value: 'all', label: 'All Preventive works' },
-                { value: 'due3m', label: 'Due in next 3 months' },
-                { value: 'skipped', label: 'Skipped works' },
-              ]}
-            />
-          </div>
         </div>
 
         {/* Table */}
