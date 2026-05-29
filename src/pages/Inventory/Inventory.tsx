@@ -3195,8 +3195,8 @@ const Inventory: React.FC = () => {
                 padding: '4px 12px', 
                 cursor: 'pointer', 
                 borderRadius: '16px',
-                backgroundColor: showOnlyEditedSN ? '#e6f4ff' : '#f5f5f5',
-                border: `1px solid ${showOnlyEditedSN ? '#91caff' : '#d9d9d9'}`,
+                backgroundColor: showOnlyEditedSN ? '#e6f4ff' : 'transparent',
+                border: `1px solid ${showOnlyEditedSN ? '#91caff' : 'transparent'}`,
                 transition: 'all 0.2s',
                 marginRight: '16px'
               }} 
