@@ -194,11 +194,11 @@ const Inventory: React.FC = () => {
 
   useEffect(() => {
     // Seed some example edits for demonstration
-    if (inventoryStore.getOriginalSN('BB78421C6D4408_EDITED') === 'BB78421C6D4408_EDITED') {
-      inventoryStore.addSNEdit('BB78421C6D4408', 'BB78421C6D4408_EDITED', 'System Admin', 'Replaced faulty module');
+    if (inventoryStore.getOriginalSN('BB78421C6D9999') === 'BB78421C6D9999') {
+      inventoryStore.addSNEdit('BB78421C6D4408', 'BB78421C6D9999', 'System Admin', 'Replaced faulty module');
     }
-    if (inventoryStore.getOriginalSN('BB78421C6D4409_REV2') === 'BB78421C6D4409_REV2') {
-      inventoryStore.addSNEdit('BB78421C6D4409', 'BB78421C6D4409_REV2', 'Station Manager', 'Upgraded hardware board');
+    if (inventoryStore.getOriginalSN('BB78421C6D8888') === 'BB78421C6D8888') {
+      inventoryStore.addSNEdit('BB78421C6D4409', 'BB78421C6D8888', 'Station Manager', 'Upgraded hardware board');
     }
   }, []);
 
