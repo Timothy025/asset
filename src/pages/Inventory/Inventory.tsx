@@ -186,6 +186,7 @@ const Inventory: React.FC = () => {
   }>({});
   const [isRequestPopoverOpen, setIsRequestPopoverOpen] = useState(false);
   const [hiddenRequestIds, setHiddenRequestIds] = useState<string[]>([]);
+  const [showOnlyEditedSN, setShowOnlyEditedSN] = useState(false);
   const [isSerialModalVisible, setIsSerialModalVisible] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<ChargerRequestNotification | null>(null);
   const [selectedSerial, setSelectedSerial] = useState<string | null>(null);
@@ -2624,6 +2625,13 @@ const Inventory: React.FC = () => {
         data = networkChargersData;
     }
 
+    if (showOnlyEditedSN) {
+      data = data.filter(item => {
+        const originalSN = inventoryStore.getOriginalSN(item.serialNumber);
+        return item.serialNumber !== originalSN;
+      });
+    }
+
     if (searchText) {
       return data.filter(item =>
         Object.values(item).some(value =>
@@ -2894,12 +2902,6 @@ const Inventory: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            {/* Edited SN Legend */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '0 8px' }}>
-              <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1677ff' }} />
-              <span style={{ fontSize: '13px', color: '#666', fontWeight: 500 }}>Edited SN</span>
-            </div>
-
             {activeTab === 'warehouse' && (
               <Button
                 type="primary"
@@ -3184,6 +3186,15 @@ const Inventory: React.FC = () => {
           activeKey={activeTab}
           onChange={setActiveTab}
           items={tabItems}
+          tabBarExtraContent={
+            <div 
+              style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '0 16px', cursor: 'pointer', opacity: showOnlyEditedSN ? 1 : 0.5 }} 
+              onClick={() => setShowOnlyEditedSN(!showOnlyEditedSN)}
+            >
+              <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1677ff' }} />
+              <span style={{ fontSize: '13px', color: '#666', fontWeight: showOnlyEditedSN ? 600 : 500 }}>Edited SN</span>
+            </div>
+          }
         />
       </div>
 
