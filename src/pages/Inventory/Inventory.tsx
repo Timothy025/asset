@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload, Badge, Tooltip, Popover, Typography, Checkbox, Dropdown } from 'antd';
 import { SearchableFilter, type SearchableFilterGroup } from '../../components/SearchableFilter/SearchableFilter';
 import dayjs from 'dayjs';
@@ -191,6 +191,16 @@ const Inventory: React.FC = () => {
   const [selectedSerial, setSelectedSerial] = useState<string | null>(null);
   const [isSwappingModel, setIsSwappingModel] = useState<boolean>(false);
   const [swapReason, setSwapReason] = useState<string>('');
+
+  useEffect(() => {
+    // Seed some example edits for demonstration
+    if (inventoryStore.getOriginalSN('BB78421C6D4408_EDITED') === 'BB78421C6D4408_EDITED') {
+      inventoryStore.addSNEdit('BB78421C6D4408', 'BB78421C6D4408_EDITED', 'System Admin', 'Replaced faulty module');
+    }
+    if (inventoryStore.getOriginalSN('BB78421C6D4409_REV2') === 'BB78421C6D4409_REV2') {
+      inventoryStore.addSNEdit('BB78421C6D4409', 'BB78421C6D4409_REV2', 'Station Manager', 'Upgraded hardware board');
+    }
+  }, []);
 
   const handleOpenSerialModal = (request: ChargerRequestNotification) => {
     setSelectedRequest(request);
@@ -1659,7 +1669,7 @@ const Inventory: React.FC = () => {
                       width: 6,
                       height: 6,
                       borderRadius: '50%',
-                      backgroundColor: '#E23151',
+                      backgroundColor: '#1677ff',
                       cursor: 'pointer',
                       display: 'inline-block',
                       marginLeft: 4,
@@ -2008,7 +2018,7 @@ const Inventory: React.FC = () => {
                       width: 6,
                       height: 6,
                       borderRadius: '50%',
-                      backgroundColor: '#E23151',
+                      backgroundColor: '#1677ff',
                       cursor: 'pointer',
                       display: 'inline-block',
                       marginLeft: 4,
@@ -2272,7 +2282,7 @@ const Inventory: React.FC = () => {
                       width: 6,
                       height: 6,
                       borderRadius: '50%',
-                      backgroundColor: '#E23151',
+                      backgroundColor: '#1677ff',
                       cursor: 'pointer',
                       display: 'inline-block',
                       marginLeft: 4,
