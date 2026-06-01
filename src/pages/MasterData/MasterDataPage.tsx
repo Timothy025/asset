@@ -5032,16 +5032,18 @@ const MasterDataPage: React.FC = () => {
           setIsAcpWarningOpen(false)
           pendingSaveRef.current = null
         }}
-        okText="Yes"
-        cancelText="No"
+        okText="Confirm"
+        cancelText="Cancel"
         okButtonProps={{
-          danger: true,
           style: {
             height: 32,
             borderRadius: 6,
             fontSize: 12,
             fontWeight: 500,
-            padding: '0 16px'
+            padding: '0 16px',
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main,
+            color: '#ffffff'
           }
         }}
         cancelButtonProps={{

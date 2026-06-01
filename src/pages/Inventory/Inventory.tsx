@@ -186,7 +186,6 @@ const Inventory: React.FC = () => {
   }>({});
   const [isRequestPopoverOpen, setIsRequestPopoverOpen] = useState(false);
   const [hiddenRequestIds, setHiddenRequestIds] = useState<string[]>([]);
-  const [showOnlyEditedSN, setShowOnlyEditedSN] = useState(false);
   const [isSerialModalVisible, setIsSerialModalVisible] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<ChargerRequestNotification | null>(null);
   const [selectedSerial, setSelectedSerial] = useState<string | null>(null);
@@ -2625,13 +2624,6 @@ const Inventory: React.FC = () => {
         data = networkChargersData;
     }
 
-    if (showOnlyEditedSN) {
-      data = data.filter(item => {
-        const originalSN = inventoryStore.getOriginalSN(item.serialNumber);
-        return item.serialNumber !== originalSN;
-      });
-    }
-
     if (searchText) {
       return data.filter(item =>
         Object.values(item).some(value =>
@@ -3193,17 +3185,14 @@ const Inventory: React.FC = () => {
                 alignItems: 'center', 
                 gap: '8px', 
                 padding: '4px 12px', 
-                cursor: 'pointer', 
                 borderRadius: '16px',
-                backgroundColor: showOnlyEditedSN ? '#e6f4ff' : 'transparent',
-                border: `1px solid ${showOnlyEditedSN ? '#91caff' : 'transparent'}`,
+                backgroundColor: '#f5f5f5',
                 transition: 'all 0.2s',
                 marginRight: '16px'
               }} 
-              onClick={() => setShowOnlyEditedSN(!showOnlyEditedSN)}
             >
               <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1677ff' }} />
-              <span style={{ fontSize: '13px', color: showOnlyEditedSN ? '#1677ff' : '#666', fontWeight: showOnlyEditedSN ? 600 : 500 }}>Edited SN</span>
+              <span style={{ fontSize: '13px', color: '#666', fontWeight: 500 }}>Edited Serial Number</span>
             </div>
           }
         />
@@ -3922,7 +3911,7 @@ const Inventory: React.FC = () => {
         </Form>
       </Modal>
 
-      {/* Edited SN Legend History Modal */}
+      {/* Edited Serial Number Legend History Modal */}
       <Modal
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -3957,7 +3946,7 @@ const Inventory: React.FC = () => {
                 render: (val) => <span style={{ fontFamily: 'IBM Plex Mono', fontWeight: 500 }}>{val}</span>
               },
               {
-                title: 'Current Edited SN',
+                title: 'Current Edited Serial Number',
                 dataIndex: 'currentSN',
                 key: 'currentSN',
                 render: (val) => <span style={{ fontFamily: 'IBM Plex Mono', color: '#E23151', fontWeight: 600 }}>{val}</span>

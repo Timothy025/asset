@@ -1212,21 +1212,39 @@ const PreventiveMaintenance: React.FC = () => {
         }
       },
       {
-        title: 'Over due by',
+        title: 'Deviation',
         dataIndex: 'overdueBy',
         key: 'overdueBy',
         width: 100,
+        filters: [
+          { text: 'Delayed', value: 'Delayed' },
+          { text: 'Ahead', value: 'Ahead' },
+          { text: 'On-Time', value: 'On-Time' }
+        ],
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          const deviationDays = dayjs(record.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
+          const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
+          return deviationStatus === String(value);
+        },
         sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
-          const aDays = parseInt(a.overdueBy) || 0;
-          const bDays = parseInt(b.overdueBy) || 0;
+          const aDays = dayjs(a.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
+          const bDays = dayjs(b.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
           return aDays - bDays;
         },
         sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (val: string) => {
-          if (val && val !== 'N/A') {
-            return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{val}</span>;
+        render: (_val: string, record: MaintenanceTask) => {
+          const deviationDays = dayjs(record.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
+
+          if (deviationDays < 0) {
+            return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)}days delay</span>;
           }
-          return <span style={{ color: '#8c8c8c' }}>N/A</span>;
+
+          if (deviationDays > 0) {
+            return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays}days ahead</span>;
+          }
+
+          return <span style={{ color: '#1677ff', fontWeight: 500 }}>On-Time</span>;
         }
       },
       {

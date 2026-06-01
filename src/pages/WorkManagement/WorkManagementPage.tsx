@@ -905,7 +905,6 @@ const WorkManagementPage: React.FC = () => {
   const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
   const [selectedIssueWork, setSelectedIssueWork] = useState<ScheduledPmWork | null>(null);
   const selectedChargingStation = Form.useWatch('chargingStation', createWorkForm);
-  const selectedChargePoint = Form.useWatch('chargePoint', createWorkForm);
 
   // Debug logging
   console.log('ChecklistModal state - isChecklistModalVisible:', isChecklistModalVisible, 'selectedTask:', selectedTask);
@@ -940,44 +939,6 @@ const WorkManagementPage: React.FC = () => {
   const sortPmWorksByDueDate = (works: ScheduledPmWork[]) => (
     [...works].sort((a, b) => dayjs(a.maintenanceDue).valueOf() - dayjs(b.maintenanceDue).valueOf())
   );
-
-  const chargerPmWorks = useMemo(() => {
-    if (!selectedChargePoint) {
-      return [];
-    }
-
-    return sortPmWorksByDueDate(
-      scheduledPmWorksData.filter((work) => work.cpId === selectedChargePoint)
-    );
-  }, [selectedChargePoint]);
-
-  const combinedWorksData = useMemo(() => {
-    if (!selectedChargePoint || !selectedChargingStation) return [];
-
-    const pmWorks = chargerPmWorks.map(pm => ({
-      key: `pm-${pm.id}`,
-      id: pm.id,
-      type: 'Preventive Maintenance',
-      title: pm.workTitle,
-      date: pm.maintenanceDue,
-      status: pm.status,
-      assignee: pm.assignee
-    }));
-
-    const regularWorks = serviceWorksData
-      .filter(sw => sw.location.includes(selectedChargingStation))
-      .map(sw => ({
-        key: `sw-${sw.id}`,
-        id: sw.workId,
-        type: 'Service Work',
-        title: sw.title,
-        date: sw.scheduledDate,
-        status: sw.status === 'not-started' ? 'UnAssigned' : sw.status === 'in-progress' ? 'In Progress' : 'Completed',
-        assignee: sw.assignee || sw.owner || 'Unassigned'
-      }));
-
-    return [...pmWorks, ...regularWorks].sort((a, b) => dayjs(a.date).valueOf() - dayjs(b.date).valueOf());
-  }, [selectedChargePoint, selectedChargingStation, chargerPmWorks]);
 
   const stationPmWorks = useMemo(() => {
     if (!selectedChargingStation) {
@@ -1865,27 +1826,52 @@ const WorkManagementPage: React.FC = () => {
             </Col>
           </Row>
 
-          <div>
-            {selectedChargePoint && selectedChargingStation && !showCombinedWorks && (
-              <div style={{ textAlign: 'left', marginBottom: '20px' }}>
+          <div className="preventive-work-feature">
+            {selectedChargingStation && !showCombinedWorks && (
+              <div className="preventive-work-feature-card">
+                <div className="preventive-work-feature-copy">
+                  <div className="preventive-work-feature-title">Recommended preventive works available</div>
+                  <div className="preventive-work-feature-meta">
+                    {stationPmWorks.length} scheduled for {selectedChargingStation}
+                  </div>
+                </div>
                 <Button 
                   type="primary" 
+                  icon={<FontAwesomeIcon icon={faEye} />}
+                  className="view-preventive-work-btn"
                   onClick={() => setShowCombinedWorks(true)}
-                  style={{
-                    backgroundColor: colors.primary.main,
-                    borderColor: colors.primary.main
-                  }}
                 >
-                  View preventive works
+                  Recommended preventive works
                 </Button>
               </div>
             )}
             
             {showCombinedWorks && (
-              <div style={{ marginTop: 16 }}>
-                <h4 style={{ marginBottom: 12 }}>Preventive Works for Selected Charge Point</h4>
+              <div className="preventive-work-ai-panel">
+                <div className="preventive-work-ai-header">
+                  <div>
+                    <h4>Preventive Works for Selected Station</h4>
+                  </div>
+                  <Button type="text" size="small" onClick={() => setShowCombinedWorks(false)}>
+                    Hide
+                  </Button>
+                </div>
                 <Table
-                  dataSource={combinedWorksData.filter(work => work.type === 'Preventive Maintenance')}
+                  className="preventive-work-ai-table"
+                  dataSource={stationPmWorks.map(work => ({
+                    key: work.id,
+                    id: work.id,
+                    title: work.workTitle,
+                    date: work.maintenanceDue,
+                    status: work.status,
+                    assignee: work.assignee
+                  }))}
+                  rowSelection={{
+                    selectedRowKeys: linkedWorkIds,
+                    onChange: (selectedRowKeys) => {
+                      setLinkedWorkIds(selectedRowKeys.map(key => String(key)));
+                    }
+                  }}
                   pagination={{ pageSize: 5 }}
                   size="small"
                   columns={[
@@ -1919,7 +1905,7 @@ const WorkManagementPage: React.FC = () => {
                               color: isLinked ? colors.primary.main : undefined
                             }}
                           >
-                            {isLinked ? 'Revoke' : 'Issue work'}
+                            {isLinked ? 'Remove' : 'Include'}
                           </Button>
                         );
                       }
@@ -1927,7 +1913,7 @@ const WorkManagementPage: React.FC = () => {
                   ]}
                 />
                 {linkedWorkIds.length > 0 && (
-                  <div style={{ marginTop: 16, color: '#262626', fontWeight: 500 }}>
+                  <div className="linked-work-summary">
                     <span style={{ color: colors.primary.main }}>{linkedWorkIds.join(', ')}</span> will be issued along with this service work based on the details entered in this modal.
                   </div>
                 )}
