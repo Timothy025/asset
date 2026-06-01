@@ -917,8 +917,6 @@ const PreventiveMaintenance: React.FC = () => {
         key: 'station',
         width: 180,
         ellipsis: true,
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => a.stationName.localeCompare(b.stationName),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
         filters: chargingStationTreeData,
         filteredValue: getControlledFilterValue(tableFilters.station),
         filterMode: 'tree' as const,
@@ -954,8 +952,6 @@ const PreventiveMaintenance: React.FC = () => {
         key: 'charger',
         width: 180,
         ellipsis: true,
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => a.serialNumber.localeCompare(b.serialNumber),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
         filters: makeModelTreeData,
         filteredValue: getControlledFilterValue(tableFilters.charger),
         filterMode: 'tree' as const,
@@ -998,12 +994,34 @@ const PreventiveMaintenance: React.FC = () => {
         key: 'workName',
         width: 150,
         ellipsis: true,
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => a.workTitle.localeCompare(b.workTitle),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (title: string) => title || 'Preventive Maintenance'
       },
       {
-        title: 'Work Age',
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Work Age
+            <Tooltip title="Number of days since the preventive maintenance work was issued">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
         dataIndex: 'workAge',
         key: 'workAge',
         width: 110,
@@ -1030,13 +1048,8 @@ const PreventiveMaintenance: React.FC = () => {
           return record.chargerType.toLowerCase() === String(value).toLowerCase();
         },
         render: (chargerType: string) => (
-          <div>
-            <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>
-              {chargerType}
-            </div>
-            <div style={{ fontSize: '12px', color: '#666' }}>
-              EV Charger
-            </div>
+          <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>
+            {chargerType}
           </div>
         ),
       },
@@ -1099,7 +1112,31 @@ const PreventiveMaintenance: React.FC = () => {
         render: (date: string) => dayjs(date).format('D MMM YYYY')
       },
       {
-        title: 'Maintenance Due',
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Maintenance Due
+            <Tooltip title="Scheduled date by which the preventive maintenance work should be completed">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
         dataIndex: 'maintenanceDue',
         key: 'maintenanceDue',
         width: 120,
@@ -1152,67 +1189,34 @@ const PreventiveMaintenance: React.FC = () => {
         },
         sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (date: string, record: MaintenanceTask) => {
-          const formattedDate = dayjs(date).format('D MMM YYYY');
-          return (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ color: '#262626', fontSize: 12 }}>{formattedDate}</span>
-              <Tooltip
-                title={
-                  <div style={{ maxWidth: '320px' }}>
-                    <div style={{
-                      color: '#666',
-                      fontSize: '13px',
-                      padding: '8px',
-                      backgroundColor: '#f8f9fa',
-                      borderRadius: '4px',
-                      border: '1px solid #e9ecef'
-                    }}>
-                      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                        Completed on Details
-                      </div>
-                      <div style={{
-                        padding: '4px',
-                        backgroundColor: 'white',
-                        borderRadius: '3px',
-                        border: '1px solid #e9ecef'
-                      }}>
-                        <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
-                          <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
-                          <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                }
-                placement="right"
-                overlayStyle={{ maxWidth: '320px' }}
-              >
-                <span
-                  style={{
-                    display: 'inline-block',
-                    width: '14px',
-                    height: '14px',
-                    borderRadius: '50%',
-                    border: '1px solid #d9d9d9',
-                    backgroundColor: '#f5f5f5',
-                    fontSize: '9px',
-                    color: '#666666',
-                    cursor: 'pointer',
-                    textAlign: 'center',
-                    lineHeight: '14px',
-                    flexShrink: 0
-                  }}
-                >
-                  i
-                </span>
-              </Tooltip>
-            </div>
-          );
-        }
+        render: (date: string) => dayjs(date).format('D MMM YYYY')
       },
       {
-        title: 'Deviation',
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Deviation
+            <Tooltip title="Difference between the Maintenance Due date and the actual work execution date">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
         dataIndex: 'overdueBy',
         key: 'overdueBy',
         width: 100,

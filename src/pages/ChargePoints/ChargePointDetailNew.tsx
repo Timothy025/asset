@@ -2398,7 +2398,6 @@ function ChargePointDetailNew() {
       key: 'station',
       width: 180,
       ellipsis: true,
-      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => a.stationName.localeCompare(b.stationName),
       filters: preventiveStationFilters,
       filterSearch: true,
       onFilter: (value: any, record: PreventiveMaintenanceWork) => record.stationName === value,
@@ -2422,11 +2421,34 @@ function ChargePointDetailNew() {
       key: 'workName',
       width: 150,
       ellipsis: true,
-      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => a.workTitle.localeCompare(b.workTitle),
       render: (title: string) => title || 'Preventive Maintenance'
     },
     {
-      title: 'Work Age',
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          Work Age
+          <Tooltip title="Number of days since the preventive maintenance work was issued">
+            <span
+              style={{
+                display: 'inline-block',
+                width: '14px',
+                height: '14px',
+                borderRadius: '50%',
+                border: '1px solid #d9d9d9',
+                backgroundColor: '#f5f5f5',
+                fontSize: '9px',
+                color: '#666666',
+                cursor: 'pointer',
+                textAlign: 'center',
+                lineHeight: '14px',
+                flexShrink: 0
+              }}
+            >
+              i
+            </span>
+          </Tooltip>
+        </div>
+      ),
       dataIndex: 'workAge',
       key: 'workAge',
       width: 110,
@@ -2449,9 +2471,8 @@ function ChargePointDetailNew() {
       ],
       onFilter: (value: any, record: PreventiveMaintenanceWork) => record.chargerType === value,
       render: (chargerType: string) => (
-        <div>
-          <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>{chargerType}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>EV Charger</div>
+        <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>
+          {chargerType}
         </div>
       ),
     },
@@ -2488,54 +2509,37 @@ function ChargePointDetailNew() {
       render: (date: string) => dayjs(date).format('D MMM YYYY')
     },
     {
-      title: 'Maintenance Due',
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          Maintenance Due
+          <Tooltip title="Scheduled date by which the preventive maintenance work should be completed">
+            <span
+              style={{
+                display: 'inline-block',
+                width: '14px',
+                height: '14px',
+                borderRadius: '50%',
+                border: '1px solid #d9d9d9',
+                backgroundColor: '#f5f5f5',
+                fontSize: '9px',
+                color: '#666666',
+                cursor: 'pointer',
+                textAlign: 'center',
+                lineHeight: '14px',
+                flexShrink: 0
+              }}
+            >
+              i
+            </span>
+          </Tooltip>
+        </div>
+      ),
       dataIndex: 'maintenanceDue',
       key: 'maintenanceDue',
       width: 120,
       defaultSortOrder: 'ascend' as const,
       sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => dayjs(a.maintenanceDue).valueOf() - dayjs(b.maintenanceDue).valueOf(),
-      render: (date: string, record: PreventiveMaintenanceWork) => {
-        const formattedDate = dayjs(date).format('D MMM YYYY');
-
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ color: '#262626', fontSize: 12 }}>{formattedDate}</span>
-            <Tooltip
-              title={
-                <div style={{ maxWidth: '320px' }}>
-                  <div style={{
-                    color: '#666',
-                    fontSize: '13px',
-                    padding: '8px',
-                    backgroundColor: '#f8f9fa',
-                    borderRadius: '4px',
-                    border: '1px solid #e9ecef'
-                  }}>
-                    <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                      Maintenance Due Details
-                    </div>
-                    <div style={{
-                      padding: '4px',
-                      backgroundColor: 'white',
-                      borderRadius: '3px',
-                      border: '1px solid #e9ecef'
-                    }}>
-                      <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
-                        <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
-                        <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              }
-              placement="right"
-              overlayStyle={{ maxWidth: '320px' }}
-            >
-              <span className="charge-point-preventive-info-dot">i</span>
-            </Tooltip>
-          </div>
-        );
-      }
+      render: (date: string) => dayjs(date).format('D MMM YYYY')
     },
     {
       title: 'Completed on',
@@ -2543,64 +2547,65 @@ function ChargePointDetailNew() {
       key: 'lastService',
       width: 120,
       sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => dayjs(a.lastService).valueOf() - dayjs(b.lastService).valueOf(),
-      render: (date: string, record: PreventiveMaintenanceWork) => {
-        const formattedDate = dayjs(date).format('D MMM YYYY');
-
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ color: '#262626', fontSize: 12 }}>{formattedDate}</span>
-            <Tooltip
-              title={
-                <div style={{ maxWidth: '320px' }}>
-                  <div style={{
-                    color: '#666',
-                    fontSize: '13px',
-                    padding: '8px',
-                    backgroundColor: '#f8f9fa',
-                    borderRadius: '4px',
-                    border: '1px solid #e9ecef'
-                  }}>
-                    <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                      Completed on Details
-                    </div>
-                    <div style={{
-                      padding: '4px',
-                      backgroundColor: 'white',
-                      borderRadius: '3px',
-                      border: '1px solid #e9ecef'
-                    }}>
-                      <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
-                        <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
-                        <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              }
-              placement="right"
-              overlayStyle={{ maxWidth: '320px' }}
-            >
-              <span className="charge-point-preventive-info-dot">i</span>
-            </Tooltip>
-          </div>
-        );
-      }
+      render: (date: string) => dayjs(date).format('D MMM YYYY')
     },
     {
-      title: 'Over due by',
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          Deviation
+          <Tooltip title="Difference between the Maintenance Due date and the actual work execution date">
+            <span
+              style={{
+                display: 'inline-block',
+                width: '14px',
+                height: '14px',
+                borderRadius: '50%',
+                border: '1px solid #d9d9d9',
+                backgroundColor: '#f5f5f5',
+                fontSize: '9px',
+                color: '#666666',
+                cursor: 'pointer',
+                textAlign: 'center',
+                lineHeight: '14px',
+                flexShrink: 0
+              }}
+            >
+              i
+            </span>
+          </Tooltip>
+        </div>
+      ),
       dataIndex: 'overdueBy',
       key: 'overdueBy',
       width: 100,
+      filters: [
+        { text: 'Delayed', value: 'Delayed' },
+        { text: 'Ahead', value: 'Ahead' },
+        { text: 'On-Time', value: 'On-Time' }
+      ],
+      filterMultiple: true,
+      onFilter: (value: boolean | React.Key, record: PreventiveMaintenanceWork) => {
+        const deviationDays = dayjs(record.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
+        const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
+        return deviationStatus === String(value);
+      },
       sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => {
-        const aDays = parseInt(a.overdueBy) || 0;
-        const bDays = parseInt(b.overdueBy) || 0;
+        const aDays = dayjs(a.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
+        const bDays = dayjs(b.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
         return aDays - bDays;
       },
-      render: (val: string) => {
-        if (val && val !== 'N/A') {
-          return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{val}</span>;
+      render: (_val: string, record: PreventiveMaintenanceWork) => {
+        const deviationDays = dayjs(record.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
+
+        if (deviationDays < 0) {
+          return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)}days delay</span>;
         }
-        return <span style={{ color: '#8c8c8c' }}>N/A</span>;
+
+        if (deviationDays > 0) {
+          return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays}days ahead</span>;
+        }
+
+        return <span style={{ color: '#1677ff', fontWeight: 500 }}>On-Time</span>;
       }
     },
     {
@@ -3547,26 +3552,6 @@ function ChargePointDetailNew() {
                       {preventiveMaintenanceWorks.length === 0 && (
                         <span style={{ color: '#999', fontStyle: 'italic' }}> - No preventive maintenance works recorded</span>
                       )}
-                    </div>
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <Button
-                        type="default"
-                        size="small"
-                        icon={<FontAwesomeIcon icon={faDownload} />}
-                        onClick={() => exportToCSV(preventiveMaintenanceWorks, `preventive_maintenance_${chargePointData.serialNumber}`)}
-                        disabled={preventiveMaintenanceWorks.length === 0}
-                      >
-                        Export CSV
-                      </Button>
-                      <Button
-                        type="default"
-                        size="small"
-                        icon={<FontAwesomeIcon icon={faFilePdf} />}
-                        onClick={exportToPDF}
-                        disabled={preventiveMaintenanceWorks.length === 0}
-                      >
-                        Export PDF
-                      </Button>
                     </div>
                   </div>
 
