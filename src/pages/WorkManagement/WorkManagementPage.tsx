@@ -1858,7 +1858,7 @@ const WorkManagementPage: React.FC = () => {
               <div className="preventive-work-ai-panel">
                 <div className="preventive-work-ai-header">
                   <div>
-                    <h4>Preventive Works for Stations</h4>
+                    <h4>Preventive Works for Selected and Nearby Station(s)</h4>
                   </div>
                   <Button type="text" size="small" onClick={() => setShowCombinedWorks(false)}>
                     Hide

@@ -14,7 +14,8 @@ import {
   Modal,
   Radio,
   Typography,
-  Select
+  Select,
+  Tree
 } from 'antd';
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
@@ -55,6 +56,79 @@ interface MaintenanceTask {
   skipped?: boolean;
 }
 
+const DEFAULT_PAGE_SIZE = 15;
+
+const CustomTreeFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters, treeData, placeholder }: any) => {
+  const [searchText, setSearchText] = useState('');
+
+  const filteredTreeData = useMemo(() => {
+    if (!searchText) return treeData;
+
+    const filterNodes = (nodes: any[]): any[] => {
+      return nodes.map(node => {
+        const match = String(node.title || node.value).toLowerCase().includes(searchText.toLowerCase());
+        if (node.children) {
+          const filteredChildren = filterNodes(node.children);
+          if (match || filteredChildren.length > 0) {
+            return { ...node, children: filteredChildren };
+          }
+        } else if (match) {
+          return node;
+        }
+        return null;
+      }).filter(Boolean);
+    };
+
+    return filterNodes(treeData);
+  }, [searchText, treeData]);
+
+  return (
+    <div style={{ padding: 8, width: 250 }}>
+      <Input
+        placeholder={placeholder}
+        value={searchText}
+        onChange={e => setSearchText(e.target.value)}
+        style={{ marginBottom: 8, display: 'block' }}
+        onPressEnter={() => confirm()}
+      />
+      <div style={{ maxHeight: 250, overflow: 'auto', marginBottom: 8 }}>
+        <Tree
+          checkable
+          treeData={filteredTreeData}
+          checkedKeys={selectedKeys}
+          onCheck={(checkedKeysValue) => {
+            const keys = Array.isArray(checkedKeysValue) ? checkedKeysValue : checkedKeysValue.checked;
+            setSelectedKeys(keys);
+          }}
+          selectable={false}
+        />
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Button
+          type="primary"
+          onClick={() => confirm()}
+          size="small"
+          style={{ width: 90 }}
+        >
+          OK
+        </Button>
+        <Button 
+          onClick={() => { 
+            clearFilters && clearFilters(); 
+            setSelectedKeys([]);
+            setSearchText('');
+            confirm();
+          }} 
+          size="small" 
+          style={{ width: 90 }}
+        >
+          Reset
+        </Button>
+      </div>
+    </div>
+  );
+};
+
 const PreventiveMaintenance: React.FC = () => {
   const navigate = useNavigate();
   const [filterType, setFilterType] = useState<'all' | 'due3m' | 'skipped'>('all');
@@ -77,6 +151,7 @@ const PreventiveMaintenance: React.FC = () => {
     chargerType?: string | string[];
     soldBy?: string | string[];
     chargerOwnership?: string | string[];
+    overdueBy?: string | string[];
   }>({});
 
   // Handle table filter changes
@@ -97,6 +172,8 @@ const PreventiveMaintenance: React.FC = () => {
           newTableFilters.soldBy = filters[key];
         } else if (key === 'chargerOwnership') {
           newTableFilters.chargerOwnership = filters[key];
+        } else if (key === 'overdueBy') {
+          newTableFilters.overdueBy = filters[key];
         }
       }
     });
@@ -919,10 +996,13 @@ const PreventiveMaintenance: React.FC = () => {
         ellipsis: true,
         filters: chargingStationTreeData,
         filteredValue: getControlledFilterValue(tableFilters.station),
-        filterMode: 'tree' as const,
-        filterSearch: true,
-        filterMultiple: true,
-        treeDefaultExpandAll: false,
+        filterDropdown: (props: any) => (
+          <CustomTreeFilterDropdown
+            {...props}
+            treeData={chargingStationTreeData}
+            placeholder="Search stations"
+          />
+        ),
         onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
           const selectedValue = String(value);
 
@@ -954,10 +1034,13 @@ const PreventiveMaintenance: React.FC = () => {
         ellipsis: true,
         filters: makeModelTreeData,
         filteredValue: getControlledFilterValue(tableFilters.charger),
-        filterMode: 'tree' as const,
-        filterSearch: true,
-        filterMultiple: true,
-        treeDefaultExpandAll: false,
+        filterDropdown: (props: any) => (
+          <CustomTreeFilterDropdown
+            {...props}
+            treeData={makeModelTreeData}
+            placeholder="Search charger details"
+          />
+        ),
         onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
           const selectedValue = String(value);
 
@@ -1220,6 +1303,7 @@ const PreventiveMaintenance: React.FC = () => {
         dataIndex: 'overdueBy',
         key: 'overdueBy',
         width: 100,
+        filteredValue: getControlledFilterValue(tableFilters.overdueBy),
         filters: [
           { text: 'Delayed', value: 'Delayed' },
           { text: 'Ahead', value: 'Ahead' },
@@ -1256,6 +1340,7 @@ const PreventiveMaintenance: React.FC = () => {
         dataIndex: 'status',
         key: 'status',
         width: 100,
+        filteredValue: getControlledFilterValue(tableFilters.status),
         filters: [
           { text: 'UnAssigned', value: 'UnAssigned' },
           { text: 'Assigned', value: 'Assigned' },
@@ -1566,6 +1651,26 @@ const PreventiveMaintenance: React.FC = () => {
           task.chargerOwnership.toLowerCase() === String(filterValue).toLowerCase()
         )
       );
+    }
+
+    // Apply deviation filter
+    if (tableFilters.overdueBy && tableFilters.overdueBy.length > 0) {
+      const filterValues = Array.isArray(tableFilters.overdueBy)
+        ? tableFilters.overdueBy
+        : [tableFilters.overdueBy];
+      filtered = filtered.filter(task => {
+        const deviationDays = dayjs(task.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
+        const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
+        return filterValues.includes(deviationStatus);
+      });
+    }
+
+    // Apply status filter
+    if (tableFilters.status && tableFilters.status.length > 0) {
+      const filterValues = Array.isArray(tableFilters.status)
+        ? tableFilters.status
+        : [tableFilters.status];
+      filtered = filtered.filter(task => filterValues.includes(task.status));
     }
 
     // Apply commissioned on filter
