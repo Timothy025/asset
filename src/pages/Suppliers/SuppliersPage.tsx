@@ -17,6 +17,7 @@ import {
     Divider,
     Upload
 } from 'antd';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import type { ColumnsType } from 'antd/es/table';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -391,14 +392,11 @@ const SuppliersPage: React.FC = () => {
                         flex: 1,
                         margin: '0 24px'
                     }}>
-                        <Input
+                        <CommonSearchInput
                             placeholder="Search suppliers..."
                             value={searchText}
-                            onChange={(e) => setSearchText(e.target.value)}
-                            style={{ width: 400 }}
-                            size="middle"
-                            prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999' }} />}
-                            allowClear
+                            onChange={setSearchText}
+                            maxWidth={400}
                         />
                     </div>
 

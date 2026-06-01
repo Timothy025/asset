@@ -21,12 +21,14 @@ import {
   Badge,
   Avatar,
   Dropdown,
-  MenuProps,
+  Menu,
   Tabs,
   Collapse,
   Divider,
-  InputNumber
+  InputNumber,
+  MenuProps
 } from 'antd';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faPlus, faSearch, faEdit, faTrash, faUser, faGear, faEllipsisVertical, faUsers, faLock, faUnlock, faEye, faCopy } from '@fortawesome/free-solid-svg-icons';
 import { CopyOutlined } from '@ant-design/icons';
@@ -704,15 +706,11 @@ const RoleManagement: React.FC = () => {
               margin: '0 24px',
             }}
           >
-            <Search
+            <CommonSearchInput
               placeholder="Search roles, users, permissions..."
               value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              style={{
-                width: 400,
-              }}
-              size="middle"
-              allowClear
+              onChange={setSearchText}
+              maxWidth={400}
             />
           </div>
 

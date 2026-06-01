@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Row, Col, Typography, Button, Table, Tag, Space, Input, Select, Breadcrumb, Modal, Form, message, Tooltip, AutoComplete } from 'antd';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import type { ColumnsType } from 'antd/es/table';
 import type { Key } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -973,13 +974,11 @@ const Clients: React.FC = () => {
                         flex: 1,
                         margin: '0 24px'
                     }}>
-                        <Input
+                        <CommonSearchInput
                             placeholder="Search for clients, contacts, etc."
                             value={searchText}
-                            onChange={(e) => setSearchText(e.target.value)}
-                            style={{
-                                width: 400
-                            }}
+                            onChange={setSearchText}
+                            maxWidth={400}
                         />
                     </div>
 

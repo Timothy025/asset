@@ -16,6 +16,7 @@ import {
   Space,
   Badge
 } from 'antd'
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import type { SortOrder, Key } from 'antd/es/table/interface'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faDownload, faGear, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faEllipsisVertical, faSearch, faTh, faList, faCalendar } from '@fortawesome/free-solid-svg-icons';
@@ -1755,15 +1756,11 @@ function ChargePointsPage() {
             flex: 1,
             margin: '0 24px'
           }}>
-            <Input
+            <CommonSearchInput
               placeholder="Search for stations, charge points, Serial..."
               value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              style={{
-                width: 400
-              }}
-              size="middle"
-              allowClear
+              onChange={setSearchValue}
+              maxWidth={400}
             />
           </div>
           

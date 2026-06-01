@@ -31,14 +31,13 @@ const CommonSearchInput: React.FC<CommonSearchInputProps> = ({
         width: '100%',
         maxWidth: maxWidth,
         minWidth: minWidth,
-        borderRadius: '8px',
-        border: '1px solid #d9d9d9',
-        height: '36px',
+        borderRadius: '6px',
+        border: '1px solid #e1e5e9',
         ...style,
       }}
       size="middle"
       allowClear
-      suffix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c' }} />}
+      prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c' }} />}
     />
   );
 };

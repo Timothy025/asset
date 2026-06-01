@@ -26,6 +26,7 @@ import ChecklistModal from '../../components/ChecklistModal';
 import IssueWorkModal from '../../components/IssueWorkModal';
 import { Task } from '../ProjectDetail/ProjectDetail';
 import { Checklist } from '../ProjectDetail/data/mockData';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import './PreventiveMaintenance.css';
 
 const { RangePicker } = DatePicker;
@@ -1745,18 +1746,11 @@ const PreventiveMaintenance: React.FC = () => {
             flex: 1,
             margin: '0 24px'
           }}>
-            <Input
+            <CommonSearchInput
               placeholder="Search across all fields..."
               value={globalSearch}
-              onChange={(e) => setGlobalSearch(e.target.value)}
-              style={{
-                borderRadius: '6px',
-                border: '1px solid #e1e5e9',
-                width: 400
-              }}
-              size="middle"
-              allowClear
-              prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c' }} />}
+              onChange={setGlobalSearch}
+              maxWidth={400}
             />
           </div>
 

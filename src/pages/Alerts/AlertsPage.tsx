@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import type { ColumnsType, SortOrder } from 'antd/es/table/interface'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faDownload, faGear, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faEllipsisVertical, faCaretDown } from '@fortawesome/free-solid-svg-icons';
@@ -3684,15 +3685,11 @@ function AlertsPage() {
             flex: 1,
             margin: '0 24px'
           }}>
-            <Input
+            <CommonSearchInput
               placeholder="Search for alerts, chargers, transactions etc."
               value={searchValue}
-              onChange={(e) => handleSearch(e.target.value)}
-              style={{
-                width: 400
-              }}
-              size="middle"
-              allowClear
+              onChange={handleSearch}
+              maxWidth={400}
             />
           </div>
           

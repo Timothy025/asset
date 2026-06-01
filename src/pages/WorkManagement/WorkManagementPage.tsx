@@ -20,11 +20,20 @@ import {
   Tooltip,
   Dropdown,
   Progress,
-  Table
+  Table,
+  Typography,
+  Card,
+  Steps,
+  Avatar,
+  Drawer,
+  Switch,
+  Badge,
+  Menu
 } from 'antd';
 import { colors } from '../../styles/theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { WorkKanbanView } from '../WorkDetails/views';
 import ChecklistModal from '../../components/ChecklistModal';
 import IssueWorkModal from '../../components/IssueWorkModal';
@@ -1669,13 +1678,12 @@ const WorkManagementPage: React.FC = () => {
 
           {/* Search Bar - Center aligned */}
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, margin: '0 24px', minWidth: 250 }}>
-            <Input
+            <CommonSearchInput
               placeholder="Search for work, assignees, locations etc."
               value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              style={{ width: '100%', maxWidth: 300, minWidth: 200 }}
-              size="middle"
-              allowClear
+              onChange={setSearchValue}
+              maxWidth={300}
+              minWidth={200}
             />
           </div>
 

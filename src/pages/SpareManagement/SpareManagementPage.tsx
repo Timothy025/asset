@@ -21,6 +21,7 @@ import {
   AutoComplete,
   Popover
 } from 'antd'
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import type { Key } from 'antd/es/table/interface'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faSearch, faEllipsisVertical, faEdit, faTrash, faUpload, faFile, faImage, faVideo, faFileExport, faDownload, faCaretLeft, faCaretRight } from '@fortawesome/free-solid-svg-icons';
@@ -2254,15 +2255,11 @@ function SpareManagementPage() {
             flex: 1,
             margin: '0 24px'
           }}>
-            <Input
+            <CommonSearchInput
               placeholder="Search for parts, partners, locations..."
               value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              style={{
-                width: 300
-              }}
-              size="small"
-              allowClear
+              onChange={setSearchValue}
+              maxWidth={300}
             />
           </div>
 

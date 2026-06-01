@@ -26,6 +26,7 @@ import {
   AutoComplete,
   Input as AntInput
 } from 'antd'
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -4150,14 +4151,11 @@ const MasterDataPage: React.FC = () => {
               flex: 1,
               margin: '0 24px'
             }}>
-              <Input
+              <CommonSearchInput
                 placeholder="Search master data..."
                 value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-                style={{ width: 400 }}
-                size="middle"
-                prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999' }} />}
-                allowClear
+                onChange={setSearchValue}
+                maxWidth={400}
               />
             </div>
           )}
