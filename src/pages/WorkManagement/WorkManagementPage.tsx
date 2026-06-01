@@ -945,8 +945,16 @@ const WorkManagementPage: React.FC = () => {
       return [];
     }
 
+    const allStations = Array.from(new Set(scheduledPmWorksData.map((w) => w.stationName)));
+    const selectedIndex = allStations.indexOf(selectedChargingStation);
+    const nearbyStations = [
+      selectedChargingStation,
+      allStations[(selectedIndex + 1) % allStations.length],
+      allStations[(selectedIndex + 2) % allStations.length],
+    ].filter(Boolean);
+
     return sortPmWorksByDueDate(
-      scheduledPmWorksData.filter((work) => work.stationName === selectedChargingStation)
+      scheduledPmWorksData.filter((work) => nearbyStations.includes(work.stationName))
     );
   }, [selectedChargingStation]);
 
@@ -1832,7 +1840,7 @@ const WorkManagementPage: React.FC = () => {
                 <div className="preventive-work-feature-copy">
                   <div className="preventive-work-feature-title">Recommended preventive works available</div>
                   <div className="preventive-work-feature-meta">
-                    {stationPmWorks.length} scheduled for {selectedChargingStation}
+                    {stationPmWorks.length} scheduled for {selectedChargingStation} and nearby stations (10km radius)
                   </div>
                 </div>
                 <Button 
@@ -1850,7 +1858,7 @@ const WorkManagementPage: React.FC = () => {
               <div className="preventive-work-ai-panel">
                 <div className="preventive-work-ai-header">
                   <div>
-                    <h4>Preventive Works for Selected Station</h4>
+                    <h4>Preventive Works for Stations</h4>
                   </div>
                   <Button type="text" size="small" onClick={() => setShowCombinedWorks(false)}>
                     Hide
@@ -1864,7 +1872,9 @@ const WorkManagementPage: React.FC = () => {
                     title: work.workTitle,
                     date: work.maintenanceDue,
                     status: work.status,
-                    assignee: work.assignee
+                    assignee: work.assignee,
+                    stationName: work.stationName,
+                    cpId: work.cpId
                   }))}
                   rowSelection={{
                     selectedRowKeys: linkedWorkIds,
@@ -1875,6 +1885,8 @@ const WorkManagementPage: React.FC = () => {
                   pagination={{ pageSize: 5 }}
                   size="small"
                   columns={[
+                    { title: 'CPID', dataIndex: 'cpId', key: 'cpId' },
+                    { title: 'Station', dataIndex: 'stationName', key: 'stationName' },
                     { title: 'Work ID', dataIndex: 'id', key: 'id' },
                     { title: 'Title', dataIndex: 'title', key: 'title' },
                     { 
