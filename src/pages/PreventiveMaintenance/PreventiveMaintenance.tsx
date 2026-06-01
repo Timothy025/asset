@@ -62,24 +62,27 @@ const CustomTreeFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clea
   const [searchText, setSearchText] = useState('');
 
   const filteredTreeData = useMemo(() => {
-    if (!searchText) return treeData;
-
-    const filterNodes = (nodes: any[]): any[] => {
+    const formatNodes = (nodes: any[], isSearch: boolean): any[] => {
       return nodes.map(node => {
-        const match = String(node.title || node.value).toLowerCase().includes(searchText.toLowerCase());
+        const title = node.title || node.text;
+        const key = node.key || node.value;
+        const match = !isSearch || String(title).toLowerCase().includes(searchText.toLowerCase());
+        
+        let processedNode = { ...node, title, key };
+
         if (node.children) {
-          const filteredChildren = filterNodes(node.children);
-          if (match || filteredChildren.length > 0) {
-            return { ...node, children: filteredChildren };
+          const processedChildren = formatNodes(node.children, isSearch);
+          if (match || processedChildren.length > 0) {
+            return { ...processedNode, children: processedChildren };
           }
         } else if (match) {
-          return node;
+          return processedNode;
         }
         return null;
       }).filter(Boolean);
     };
 
-    return filterNodes(treeData);
+    return formatNodes(treeData, !!searchText);
   }, [searchText, treeData]);
 
   return (
