@@ -16,6 +16,7 @@ import {
   Dropdown,
   Form,
   Input,
+  InputNumber,
   Select,
   DatePicker,
   message,
@@ -23,8 +24,10 @@ import {
   Spin,
   Tooltip,
   Checkbox,
-  Collapse
+  Collapse,
+  Badge
 } from 'antd';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faMapMarkerAlt, faTriangleExclamation, faCircleCheck, faCircleXmark, faCircleInfo, faEdit, faRotateRight, faDownload, faGear, faCaretDown, faCircleExclamation, faBell, faPlus, faFilePdf, faEye } from '@fortawesome/free-solid-svg-icons';
 import './ChargePointDetailNew.css';
@@ -318,7 +321,7 @@ function ChargePointDetailNew() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('general');
   const [alertCategory, setAlertCategory] = useState('Active');
-  const [searchText, setSearchText] = useState('');
+  const [searchValue, setSearchValue] = useState('');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAssignSpareModalOpen, setIsAssignSpareModalOpen] = useState(false);
   const [isUnassignSpareModalOpen, setIsUnassignSpareModalOpen] = useState(false);
@@ -2719,20 +2722,18 @@ function ChargePointDetailNew() {
           </div>
 
           {/* Search Bar - Center aligned */}
-          <div style={{
-            display: 'flex',
-            justifyContent: 'center',
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
             alignItems: 'center',
             flex: 1,
             margin: '0 24px'
           }}>
-            <Input
+            <CommonSearchInput
               placeholder="Search for alerts, sessions, maintenance etc."
-              style={{
-                width: 400
-              }}
-              size="middle"
-              allowClear
+              value={searchValue}
+              onChange={setSearchValue}
+              maxWidth={400}
             />
           </div>
 

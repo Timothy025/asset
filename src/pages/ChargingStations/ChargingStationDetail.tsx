@@ -19,6 +19,7 @@ import {
   Slider,
   Checkbox
 } from 'antd';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import type { Key } from 'antd/es/table/interface';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faPlus, faSearch, faEdit, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
@@ -1103,13 +1104,11 @@ function ChargingStationDetail() {
               children: (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-                    <Input
+                    <CommonSearchInput
                       placeholder="Search by serial number, CP ID, charger..."
-                      prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#bfbfbf' }} />}
                       value={searchText}
-                      onChange={(e) => setSearchText(e.target.value)}
-                      style={{ width: 320 }}
-                      allowClear
+                      onChange={setSearchText}
+                      maxWidth={320}
                     />
                   </div>
                   <Table

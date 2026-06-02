@@ -23,6 +23,7 @@ import {
   Slider,
   Tooltip
 } from 'antd';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleCheck, faClock, faCircleInfo, faCircleExclamation, faEdit, faHome, faPhone, faEnvelope, faImage, faFile, faEye, faDownload, faVideo, faPlus, faPaperclip, faHistory, faSearch, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import AttachmentModal from '../../components/AttachmentModal';
@@ -1014,18 +1015,11 @@ const ClientDetail: React.FC = () => {
             flex: 1,
             margin: '0 24px'
           }}>
-            <Input
+            <CommonSearchInput
               placeholder="Search chargers by serial number, station, make, model, type, power, connectors, sold by, warranty, maintenance, or AMC date..."
-              prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#bfbfbf' }} />}
               value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              style={{
-                width: '100%',
-                maxWidth: '600px',
-                height: '32px',
-                fontSize: '14px'
-              }}
-              allowClear
+              onChange={setSearchText}
+              maxWidth={600}
             />
           </div>
 

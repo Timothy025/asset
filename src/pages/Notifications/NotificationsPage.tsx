@@ -12,6 +12,7 @@ import {
   Typography,
   TreeSelect
 } from 'antd';
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowUpRightFromSquare,
@@ -207,13 +208,11 @@ const NotificationsPage: React.FC = () => {
         title="Notifications"
         breadcrumbs={[{ title: 'Notifications' }]}
         centerContent={
-          <Input
-            allowClear
+          <CommonSearchInput
             value={searchValue}
-            onChange={(event) => setSearchValue(event.target.value)}
-            prefix={<FontAwesomeIcon icon={faMagnifyingGlass} />}
+            onChange={setSearchValue}
             placeholder="Search alerts, references, types or areas"
-            style={{ width: 400 }}
+            maxWidth={400}
           />
         }
       >
