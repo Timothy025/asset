@@ -3459,9 +3459,9 @@ function AlertsPage() {
     Charging: '#f87171',
     Finishing: '#60a5fa',
     Faulted: '#b91c1c',
-    Offline: '#888',
-    SuspEV: '#a855f7',
-    SuspEVSE: '#f59e42',
+    'Suspended EVSE': '#f59e42',
+    'Suspended EV': '#a855f7',
+    Unavailable: '#888',
   }
 
   // Mock status intervals for 24h (start, end in minutes, status)
@@ -3474,7 +3474,7 @@ function AlertsPage() {
     { start: 480, end: 510, status: 'Charging' },     // 08:00-08:30
     { start: 510, end: 540, status: 'Faulted' },      // 08:30-09:00
     { start: 540, end: 780, status: 'Available' },    // 09:00-13:00
-    { start: 780, end: 840, status: 'Offline' },      // 13:00-14:00
+    { start: 780, end: 840, status: 'Unavailable' },  // 13:00-14:00
     { start: 840, end: 1440, status: 'Available' },   // 14:00-24:00
   ]
 
@@ -5252,16 +5252,25 @@ function AlertsPage() {
                 <div style={{ position: 'relative', background: '#eee', borderRadius: 4, height: 24, marginBottom: 3, width: '100%', overflow: 'hidden', display: 'flex' }}>
                   {mockStatusIntervals.map((seg, i) => {
                     const widthPct = ((seg.end - seg.start) / 1440) * 100
+                    const formatTime = (mins: number) => {
+                      const h = Math.floor(mins / 60);
+                      const m = mins % 60;
+                      const ampm = h >= 12 ? 'PM' : 'AM';
+                      const displayH = h % 12 || 12;
+                      return `${String(displayH).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+                    };
                     return (
-                      <div key={i} style={{
-                        width: `${widthPct}%`,
-                        height: '100%',
-                        background: AVAILABILITY_COLORS[seg.status],
-                        borderTopLeftRadius: i === 0 ? 4 : 0,
-                        borderBottomLeftRadius: i === 0 ? 4 : 0,
-                        borderTopRightRadius: i === mockStatusIntervals.length - 1 ? 4 : 0,
-                        borderBottomRightRadius: i === mockStatusIntervals.length - 1 ? 4 : 0,
-                      }} />
+                      <Tooltip key={i} title={`${seg.status} (${formatTime(seg.start)} - ${formatTime(seg.end)})`}>
+                        <div style={{
+                          width: `${widthPct}%`,
+                          height: '100%',
+                          background: AVAILABILITY_COLORS[seg.status],
+                          borderTopLeftRadius: i === 0 ? 4 : 0,
+                          borderBottomLeftRadius: i === 0 ? 4 : 0,
+                          borderTopRightRadius: i === mockStatusIntervals.length - 1 ? 4 : 0,
+                          borderBottomRightRadius: i === mockStatusIntervals.length - 1 ? 4 : 0,
+                        }} />
+                      </Tooltip>
                     )
                   })}
 

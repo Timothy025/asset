@@ -1144,12 +1144,13 @@ function ChargePointDetailNew() {
   // Connector status colors (matching alerts modal)
   const CONNECTOR_STATUS_COLORS: Record<string, string> = {
     Available: '#22c55e',
-    Charging: '#f87171',
-    Faulted: '#b91c1c',
-    Maintenance: '#f59e42',
-    Offline: '#888',
     Preparing: '#facc15',
+    Charging: '#f87171',
     Finishing: '#60a5fa',
+    Faulted: '#b91c1c',
+    'Suspended EVSE': '#f59e42',
+    'Suspended EV': '#a855f7',
+    Unavailable: '#888',
   };
 
   // Mock uptime data for different CPIDs over time
@@ -1333,7 +1334,7 @@ function ChargePointDetailNew() {
         return 'green';
       case 'Inactive':
       case 'Faulted':
-      case 'Offline':
+      case 'Unavailable':
         return 'red';
       case 'Maintenance':
         return 'orange';
@@ -3001,6 +3002,14 @@ function ChargePointDetailNew() {
                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                   <Col xs={24}>
                     <Card title="Connector Status" size="small">
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '16px', fontSize: '11px' }}>
+                        {Object.entries(CONNECTOR_STATUS_COLORS).map(([status, color]) => (
+                          <div key={status} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: color, display: 'inline-block' }} />
+                            <span style={{ color: '#595959' }}>{status}</span>
+                          </div>
+                        ))}
+                      </div>
                       <Row gutter={[16, 16]}>
                         {chargePointData.connectors.map((connector) => {
                           const bg = connector.status === 'Available' ? '#f6ffed' :
@@ -3114,16 +3123,25 @@ function ChargePointDetailNew() {
                               }}>
                                 {dayData.intervals.map((seg, i) => {
                                   const widthPct = ((seg.end - seg.start) / 1440) * 100
+                                  const formatTime = (mins: number) => {
+                                    const h = Math.floor(mins / 60);
+                                    const m = mins % 60;
+                                    const ampm = h >= 12 ? 'PM' : 'AM';
+                                    const displayH = h % 12 || 12;
+                                    return `${String(displayH).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+                                  };
                                   return (
-                                    <div key={i} style={{
-                                      width: `${widthPct}%`,
-                                      height: '100%',
-                                      background: CONNECTOR_STATUS_COLORS[seg.status],
-                                      borderTopLeftRadius: i === 0 ? 2 : 0,
-                                      borderBottomLeftRadius: i === 0 ? 2 : 0,
-                                      borderTopRightRadius: i === dayData.intervals.length - 1 ? 2 : 0,
-                                      borderBottomRightRadius: i === dayData.intervals.length - 1 ? 2 : 0,
-                                    }} />
+                                    <Tooltip key={i} title={`${seg.status} (${formatTime(seg.start)} - ${formatTime(seg.end)})`}>
+                                      <div style={{
+                                        width: `${widthPct}%`,
+                                        height: '100%',
+                                        background: CONNECTOR_STATUS_COLORS[seg.status],
+                                        borderTopLeftRadius: i === 0 ? 2 : 0,
+                                        borderBottomLeftRadius: i === 0 ? 2 : 0,
+                                        borderTopRightRadius: i === dayData.intervals.length - 1 ? 2 : 0,
+                                        borderBottomRightRadius: i === dayData.intervals.length - 1 ? 2 : 0,
+                                      }} />
+                                    </Tooltip>
                                   )
                                 })}
 
@@ -3153,6 +3171,7 @@ function ChargePointDetailNew() {
                                             <div><strong>Alert Name:</strong> {alertData.alertName}</div>
                                             <div><strong>Alert ID:</strong> <span style={{ color: '#E23151', fontWeight: 600 }}>{alertData.alertId}</span></div>
                                             <div><strong>Error Code:</strong> {alertData.errorCode}</div>
+                                            <div><strong>Received On:</strong> {dayjs(dayData.date).format('DD MMM YYYY')}, {String(alertData.hour).padStart(2, '0')}:00</div>
                                           </div>
                                         </div>
                                       </div>

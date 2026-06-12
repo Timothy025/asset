@@ -14,7 +14,8 @@ import {
   Typography, 
   Popover,
   Space,
-  Badge
+  Badge,
+  Tabs
 } from 'antd'
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import type { SortOrder, Key } from 'antd/es/table/interface'
@@ -54,6 +55,7 @@ function ChargePointsPage() {
   const [showRiskMatrixPopover, setShowRiskMatrixPopover] = useState(false)
   const [, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
   const [tableFilters, setTableFilters] = useState<Record<string, Key[] | null>>({})
+  const [activeTab, setActiveTab] = useState<'live' | 'unlinked'>('live')
 
   // Risk matrix data with charger counts (distributed across risk levels)
   const riskMatrixData = [
@@ -652,6 +654,8 @@ function ChargePointsPage() {
   })
 
   const chargePointsData: ChargePoint[] = [...baseChargePointsData, ...generatedChargePoints]
+  
+  const [localChargePointsData, setLocalChargePointsData] = useState<ChargePoint[]>(chargePointsData)
 
   const getMatrixLevel = (value: 'High' | 'Medium' | 'Low') => value.charAt(0).toUpperCase()
 
@@ -707,7 +711,7 @@ function ChargePointsPage() {
     })
   }
 
-  const baseFilteredData = chargePointsData.filter((item) => {
+  const baseFilteredData = localChargePointsData.filter((item) => {
     const matchesSearch = !searchValue || (
       item.serialNumber.toLowerCase().includes(searchValue.toLowerCase()) ||
       item.cpid.toLowerCase().includes(searchValue.toLowerCase()) ||
@@ -814,10 +818,16 @@ function ChargePointsPage() {
     )
   })
 
+  const tabFilteredData = filteredData.filter(item => {
+    if (activeTab === 'live') return item.unlinkStatus === 'Assigned'
+    if (activeTab === 'unlinked') return item.unlinkStatus === 'Unassigned'
+    return true
+  })
+
   const chargePointsTablePagination = matrixFilter.length > 0
     ? false
     : {
-        total: filteredData.length,
+        total: tabFilteredData.length,
         pageSize: 15,
         showSizeChanger: true,
         showQuickJumper: true,
@@ -871,6 +881,21 @@ function ChargePointsPage() {
     }
   }
 
+
+  const handleUnlink = (record: ChargePoint, e: React.MouseEvent) => {
+    e.stopPropagation();
+    Modal.confirm({
+      title: 'Unlink Charger',
+      content: `Are you sure you want to unlink charger ${record.serialNumber}?`,
+      okText: 'Unlink',
+      okType: 'danger',
+      cancelText: 'Cancel',
+      onOk: () => {
+        setLocalChargePointsData(prev => prev.map(p => p.key === record.key ? { ...p, unlinkStatus: 'Unassigned' } : p));
+        message.success(`Charger ${record.serialNumber} unlinked successfully`);
+      }
+    });
+  }
 
   const columns = [
     {
@@ -1241,19 +1266,20 @@ function ChargePointsPage() {
         { text: 'Unassigned', value: 'Unassigned' },
       ],
       onFilter: (value: boolean | Key, record: ChargePoint) => record.unlinkStatus === value,
-      render: (status: 'Assigned' | 'Unassigned') => (
-        <Typography.Link 
-          style={{ 
-            color: '#E23151',
-            textDecoration: 'underline'
-          }}
-          onClick={() => {
-            // Handle unlink action
-            console.log('Unlink action for status:', status)
-          }}
-        >
-          Unlink
-        </Typography.Link>
+      render: (status: 'Assigned' | 'Unassigned', record: ChargePoint) => (
+        status === 'Assigned' ? (
+          <Typography.Link 
+            style={{ 
+              color: '#E23151',
+              textDecoration: 'underline'
+            }}
+            onClick={(e) => handleUnlink(record, e)}
+          >
+            Unlink
+          </Typography.Link>
+        ) : (
+          <span style={{ color: '#888' }}>Unlinked</span>
+        )
       ),
     },
   ]
@@ -1731,7 +1757,7 @@ function ChargePointsPage() {
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <h1>Charge Points ({filteredData.length})</h1>
+            <h1>Charge Points ({tabFilteredData.length})</h1>
             <div style={{ position: 'relative' }}>
               <DatePicker
                 value={selectedDate}
@@ -1840,10 +1866,21 @@ function ChargePointsPage() {
       </div>
 
       <div className="page-content">
-        <div className="table-section">
+        <div style={{ padding: '0 24px' }}>
+          <Tabs
+            activeKey={activeTab}
+            onChange={(key) => setActiveTab(key as 'live' | 'unlinked')}
+            items={[
+              { key: 'live', label: 'Live Chargers' },
+              { key: 'unlinked', label: 'Unlinked Chargers' }
+            ]}
+            style={{ marginBottom: '16px' }}
+          />
+        </div>
+        <div className="table-section" style={{ padding: '0 24px' }}>
           <Table
-            columns={columns}
-            dataSource={filteredData}
+            columns={activeTab === 'unlinked' ? columns.filter(c => c.key !== 'unlinkStatus') : columns}
+            dataSource={tabFilteredData}
             onChange={(_, filters) => {
               setTableFilters(filters as Record<string, Key[] | null>)
             }}

@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Tooltip, Dropdown, Checkbox } from 'antd'
+import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Tooltip, Dropdown, Checkbox, Modal } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faList, faTh, faColumns } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faList, faTh, faColumns, faTrash } from '@fortawesome/free-solid-svg-icons';
 import './ChargingStationsPage.css'
 import { RightOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -1042,21 +1042,43 @@ function ChargingStationsPage() {
       title: 'Action',
       key: 'action',
       render: (text: any, record: any) => (
-        <Button
-          type="primary"
-          size="small"
-          style={{
-            background: '#E23151',
-            borderColor: '#E23151',
-            color: '#fff',
-            height: 28,
-            fontSize: 12,
-            padding: '0 12px'
-          }}
-          onClick={() => message.info(`Create project for ${record.stationName}`)}
-        >
-          Create Project
-        </Button>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <Button
+            type="primary"
+            size="small"
+            style={{
+              background: '#E23151',
+              borderColor: '#E23151',
+              color: '#fff',
+              height: 28,
+              fontSize: 12,
+              padding: '0 12px'
+            }}
+            onClick={() => message.info(`Create project for ${record.stationName}`)}
+          >
+            Create Project
+          </Button>
+          <Tooltip title="Delete Station">
+            <Button 
+              type="text" 
+              danger
+              icon={<FontAwesomeIcon icon={faTrash} />}
+              onClick={() => {
+                Modal.confirm({
+                  title: 'Delete Station',
+                  content: `Are you sure you want to delete ${record.stationName}?`,
+                  okText: 'Yes',
+                  okType: 'danger',
+                  cancelText: 'No',
+                  onOk() {
+                    message.success(`Station ${record.stationName} deleted successfully`);
+                  },
+                });
+              }}
+              style={{ padding: '0 4px', height: 28 }}
+            />
+          </Tooltip>
+        </div>
       ),
     },
   ]
