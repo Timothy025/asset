@@ -40,9 +40,6 @@ function ChargingStationDetail() {
   const [unassignSpareForm] = Form.useForm();
   const selectedPartNumbers = Form.useWatch('selectedPartNumbers', assignSpareForm);
   const watchedUnassignSpareLocation = Form.useWatch('spareLocation', unassignSpareForm);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [deleteForm] = Form.useForm();
-  const deleteType = Form.useWatch('deleteType', deleteForm);
   const [searchText, setSearchText] = useState('');
 
   // Mock charger data based on the image
@@ -901,13 +898,11 @@ function ChargingStationDetail() {
             >
               Edit Station
             </Button>
-            <Button
-              danger
-              icon={<FontAwesomeIcon icon={faTrashAlt} style={{ fontSize: '14px' }} />}
-              onClick={() => {
-                if (chargerData.length > 0) {
-                  setIsDeleteModalOpen(true);
-                } else {
+            {stationDetails.status === 'New' && (
+              <Button
+                danger
+                icon={<FontAwesomeIcon icon={faTrashAlt} style={{ fontSize: '14px' }} />}
+                onClick={() => {
                   Modal.confirm({
                     title: 'Delete Station',
                     content: 'Are you sure you want to delete this station? This action cannot be undone.',
@@ -919,22 +914,22 @@ function ChargingStationDetail() {
                       navigate('/charging-stations');
                     },
                   });
-                }
-              }}
-              style={{
-                height: 40,
-                borderRadius: 6,
-                fontWeight: 600,
-                fontSize: 14,
-                fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif",
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '0 16px'
-              }}
-            >
-              Delete Station
-            </Button>
+                }}
+                style={{
+                  height: 40,
+                  borderRadius: 6,
+                  fontWeight: 600,
+                  fontSize: 14,
+                  fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '0 16px'
+                }}
+              >
+                Delete Station
+              </Button>
+            )}
           </Space>
         </div>
       </div>
@@ -1475,119 +1470,7 @@ function ChargingStationDetail() {
           </Form>
         </Modal>
 
-        {/* Delete Station Modal */}
-        <Modal
-          title="Delete Station"
-          open={isDeleteModalOpen}
-          onCancel={() => {
-            setIsDeleteModalOpen(false);
-            deleteForm.resetFields();
-          }}
-          footer={null}
-          width={600}
-          destroyOnClose
-        >
-          <div style={{ marginBottom: 20 }}>
-            <p style={{ color: '#666', fontSize: 14 }}>
-              This station has <strong>{chargerData.length}</strong> active/assigned chargers.
-              Before deleting the station, you must either move them to a warehouse or transfer them to another station.
-            </p>
-          </div>
 
-          <Form
-            form={deleteForm}
-            layout="vertical"
-            onFinish={(values) => {
-              console.log('Delete station with action:', values);
-              let actionText = '';
-              if (values.deleteType === 'warehouse') actionText = 'moved to warehouse';
-              else if (values.deleteType === 'transfer') actionText = 'transferred';
-              else actionText = 'unassigned';
-
-              message.success(`Station deleted and chargers ${actionText}`);
-              setIsDeleteModalOpen(false);
-              navigate('/charging-stations');
-            }}
-          >
-            <Form.Item
-              name="deleteType"
-              label="What would you like to do with the chargers?"
-              rules={[{ required: true, message: 'Please select an option' }]}
-            >
-              <Select
-                placeholder="Select action"
-                options={[
-                  { value: 'warehouse', label: 'Move all chargers to warehouse' },
-                  { value: 'transfer', label: 'Transfer all chargers to another station' },
-                  { value: 'delete_all', label: 'Delete station and unassign all chargers' }
-                ]}
-              />
-            </Form.Item>
-
-            {deleteType === 'warehouse' && (
-              <Form.Item
-                name="warehouseLocation"
-                label="Select Warehouse"
-                rules={[{ required: true, message: 'Please select a warehouse' }]}
-              >
-                <Select
-                  placeholder="Select warehouse"
-                  options={[
-                    { value: 'main', label: 'Main Warehouse' },
-                    { value: 'regional', label: 'Regional Distribution Center' },
-                    { value: 'service', label: 'Service Hub' }
-                  ]}
-                />
-              </Form.Item>
-            )}
-
-            {deleteType === 'transfer' && (
-              <Form.Item
-                name="targetStation"
-                label="Select Target Station"
-                rules={[{ required: true, message: 'Please select a target station' }]}
-              >
-                <Select
-                  placeholder="Select target station"
-                  showSearch
-                  optionFilterProp="label"
-                  options={[
-                    { value: 'st-002', label: 'Airport Station' },
-                    { value: 'st-003', label: 'Business Park Station' },
-                    { value: 'st-004', label: 'Downtown Station' },
-                    { value: 'st-005', label: 'Westside Station' }
-                  ]}
-                />
-              </Form.Item>
-            )}
-
-            <div style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              gap: '12px',
-              marginTop: '24px',
-              paddingTop: '16px',
-              borderTop: '1px solid #f0f0f0'
-            }}>
-              <Button onClick={() => {
-                setIsDeleteModalOpen(false);
-                deleteForm.resetFields();
-              }}>
-                Cancel
-              </Button>
-              <Button
-                type="primary"
-                htmlType="submit"
-                danger
-                style={{
-                  fontWeight: 600
-                }}
-              >
-                Confirm Delete & {deleteType === 'transfer' ? 'Transfer' : deleteType === 'warehouse' ? 'Move' : 'Unassign'}
-              </Button>
-            </div>
-          </Form>
-        </Modal>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-.alerts-page {
+.charge-points-page {
   padding: 0;
 }
 
@@ -112,37 +112,7 @@
   background: white;
 }
 
-/* Risk Matrix Styles */
-.risk-matrix-popover .ant-popover-content {
-  padding: 0;
-}
 
-.risk-matrix-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.risk-matrix-cell {
-  padding: 12px;
-  border-radius: 4px;
-  text-align: center;
-  cursor: pointer;
-  font-weight: bold;
-  color: white;
-  transition: all 0.2s ease;
-}
-
-.risk-matrix-cell:hover {
-  transform: scale(1.05);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-.risk-matrix-cell.selected {
-  border: 2px solid #E23151;
-  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2);
-}
 
 /* Table Styles */
 .ant-table-thead > tr > th {
@@ -296,49 +266,7 @@
   box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2);
 }
 
-/* Risk Matrix Button */
-.risk-matrix-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 6px;
-}
 
-.risk-matrix-button .ant-btn {
-  border-radius: 6px;
-}
-
-.risk-matrix-button .ant-btn:hover {
-  border-color: #E23151;
-  color: #E23151;
-}
-
-/* Matrix color indicators */
-.matrix-indicator {
-  display: flex;
-  gap: 2px;
-}
-
-.matrix-indicator-high {
-  width: 8px;
-  height: 8px;
-  background-color: #ff4d4f;
-  border-radius: 2px;
-}
-
-.matrix-indicator-medium {
-  width: 8px;
-  height: 8px;
-  background-color: #faad14;
-  border-radius: 2px;
-}
-
-.matrix-indicator-low {
-  width: 8px;
-  height: 8px;
-  background-color: #52c41a;
-  border-radius: 2px;
-}
 
 /* Compact table styling */
 .table-section .ant-table {

@@ -861,7 +861,7 @@ function ChargingStationsPage() {
           href="#"
           onClick={(e) => {
             e.preventDefault()
-            navigate(`/charging-stations/${record.key}`)
+            navigate(`/charging-stations/new/${record.key}`)
           }}
           style={{
             color: '#E23151',

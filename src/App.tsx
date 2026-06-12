@@ -11,6 +11,7 @@ import ChargingSessionsPage from './pages/ChargingSessions';
 import ChargingStationsPage from './pages/ChargingStations';
 import AddChargingStationPage from './pages/ChargingStations/AddChargingStationPage';
 import ChargingStationDetail from './pages/ChargingStations/ChargingStationDetail';
+import NewChargingStationDetail from './pages/ChargingStations/NewChargingStationDetail';
 import Clients, { ClientDetail } from './pages/Clients';
 import Inventory from './pages/Inventory';
 import SpareManagementPage from './pages/SpareManagement/SpareManagementPage';
@@ -117,6 +118,7 @@ const App = () => {
                     <Route path="/charging-stations" element={<ChargingStationsPage />} />
                     <Route path="/charging-stations/add" element={<AddChargingStationPage />} />
                     <Route path="/charging-stations/:stationId" element={<ChargingStationDetail />} />
+                    <Route path="/charging-stations/new/:stationId" element={<NewChargingStationDetail />} />
                     <Route path="/charge-points" element={<ChargePointsPage />} />
                     <Route path="/charge-points/:cpid" element={<ChargePointDetailNew />} />
                     <Route path="/serial-numbers/:serialNumber" element={<ChargePointDetailNew />} />
