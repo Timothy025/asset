@@ -862,7 +862,6 @@ function ChargePointsPage() {
       key: 'station',
       width: 120,
       ellipsis: true,
-      sorter: (a: ChargePoint, b: ChargePoint) => a.chargeStation.localeCompare(b.chargeStation),
       filters: chargingStationTreeData,
       filteredValue: getControlledFilterValue(tableFilters.station),
       filterDropdown: (props: any) => (
@@ -897,7 +896,6 @@ function ChargePointsPage() {
       key: 'charger',
       width: 140,
       ellipsis: true,
-      sorter: (a: ChargePoint, b: ChargePoint) => a.serialNumber.localeCompare(b.serialNumber),
       filters: chargerDetailsTreeData,
       filteredValue: getControlledFilterValue(tableFilters.charger),
       filterDropdown: (props: any) => (
@@ -939,7 +937,6 @@ function ChargePointsPage() {
       key: 'type',
       width: 70,
       ellipsis: true,
-      sorter: (a: ChargePoint, b: ChargePoint) => a.type.localeCompare(b.type),
       filters: [
         { text: 'AC', value: 'AC' },
         { text: 'DC', value: 'DC' },
