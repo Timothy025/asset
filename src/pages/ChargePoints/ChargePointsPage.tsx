@@ -1279,7 +1279,7 @@ function ChargePointsPage() {
       </div>
 
       <div className="page-content">
-        <div style={{ padding: '0 24px' }}>
+        <div>
           <Tabs
             activeKey={activeTab}
             onChange={(key) => setActiveTab(key as 'live' | 'unlinked')}
@@ -1287,10 +1287,10 @@ function ChargePointsPage() {
               { key: 'live', label: 'Live Chargers' },
               { key: 'unlinked', label: 'Unlinked Chargers' }
             ]}
-            style={{ marginBottom: '16px' }}
+            style={{ marginBottom: '0px' }}
           />
         </div>
-        <div className="table-section" style={{ padding: '0 24px' }}>
+        <div className="table-section">
           <Table
             columns={activeTab === 'unlinked' ? columns.filter(c => !['unlinkStatus', 'failureProbability7Days', 'failureProbability21Days', 'connectorStatus'].includes(c.key as string)) : columns.filter(c => c.key !== 'reason')}
             dataSource={tabFilteredData}
