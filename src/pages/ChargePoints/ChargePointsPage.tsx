@@ -43,6 +43,7 @@ interface ChargePoint {
   sessions: number
   unlinkStatus: 'Assigned' | 'Unassigned'
   possibleFailures?: string[]
+  unlinkReason?: string
 }
 
 function ChargePointsPage() {
@@ -197,7 +198,8 @@ function ChargePointsPage() {
       energyDelivered: 12,
       sessions: 0,
       unlinkStatus: 'Unassigned',
-      possibleFailures: ['Power Module Failure', 'Communication Board Error', 'Emergency Stop Triggered']
+      possibleFailures: ['Power Module Failure', 'Communication Board Error', 'Emergency Stop Triggered'],
+      unlinkReason: 'Hardware Failure'
     },
     {
       key: '10',
@@ -261,7 +263,8 @@ function ChargePointsPage() {
       energyDelivered: 8,
       sessions: 0,
       unlinkStatus: 'Unassigned',
-      possibleFailures: ['Overcurrent Protection', 'Thermal Shutdown', 'DC Contactor Failure']
+      possibleFailures: ['Overcurrent Protection', 'Thermal Shutdown', 'DC Contactor Failure'],
+      unlinkReason: 'Maintenance Required'
     },
     {
       key: '14',
@@ -341,7 +344,8 @@ function ChargePointsPage() {
       energyDelivered: 3,
       sessions: 0,
       unlinkStatus: 'Unassigned',
-      possibleFailures: ['DC-DC Converter Failure', 'Safety System Fault', 'Communication Loss']
+      possibleFailures: ['DC-DC Converter Failure', 'Safety System Fault', 'Communication Loss'],
+      unlinkReason: 'Connectivity Issues'
     },
     {
       key: '19',
@@ -398,6 +402,7 @@ function ChargePointsPage() {
     failureProbability21Days: 'High' | 'Medium' | 'Low'
     connectorStatus: string
     unlinkStatus: 'Assigned' | 'Unassigned'
+    unlinkReasonBase?: string
     energyDeliveredBase: number
     sessionsBase: number
     possibleFailures: string[]
@@ -411,6 +416,7 @@ function ChargePointsPage() {
       failureProbability21Days: 'High',
       connectorStatus: 'Fault',
       unlinkStatus: 'Unassigned',
+      unlinkReasonBase: 'Critical Hardware Fault',
       energyDeliveredBase: 20,
       sessionsBase: 0,
       possibleFailures: ['Power Module Failure', 'Cooling Loop Fault', 'Emergency Stop Triggered']
@@ -450,6 +456,7 @@ function ChargePointsPage() {
       failureProbability21Days: 'Medium',
       connectorStatus: 'Fault',
       unlinkStatus: 'Unassigned',
+      unlinkReasonBase: 'High Priority Maintenance',
       energyDeliveredBase: 45,
       sessionsBase: 1,
       possibleFailures: ['DC Contactor Failure', 'Overcurrent Protection', 'Control Board Error']
@@ -489,6 +496,7 @@ function ChargePointsPage() {
       failureProbability21Days: 'Low',
       connectorStatus: 'Fault',
       unlinkStatus: 'Unassigned',
+      unlinkReasonBase: 'Pending Investigation',
       energyDeliveredBase: 35,
       sessionsBase: 0,
       possibleFailures: ['Insulation Breakdown', 'Current Leakage', 'Safety Relay Fault']
@@ -552,6 +560,7 @@ function ChargePointsPage() {
         energyDelivered: template.energyDeliveredBase + index * (template.type === 'DC' ? 28 : 16),
         sessions: template.sessionsBase + index,
         unlinkStatus: template.unlinkStatus,
+        unlinkReason: template.unlinkReasonBase,
         possibleFailures: template.possibleFailures
       }
 
@@ -693,7 +702,7 @@ function ChargePointsPage() {
       okType: 'danger',
       cancelText: 'Cancel',
       onOk: () => {
-        setLocalChargePointsData(prev => prev.map(p => p.key === record.key ? { ...p, unlinkStatus: 'Unassigned' } : p));
+        setLocalChargePointsData(prev => prev.map(p => p.key === record.key ? { ...p, unlinkStatus: 'Unassigned', unlinkReason: 'Manually unlinked by user' } : p));
         message.success(`Charger ${record.serialNumber} unlinked successfully`);
       }
     });
@@ -1084,6 +1093,14 @@ function ChargePointsPage() {
         )
       ),
     },
+    {
+      title: 'Reason',
+      dataIndex: 'unlinkReason',
+      key: 'reason',
+      width: 150,
+      ellipsis: true,
+      render: (reason: string) => reason || 'N/A',
+    },
   ]
 
   return (
@@ -1172,7 +1189,7 @@ function ChargePointsPage() {
         </div>
         <div className="table-section" style={{ padding: '0 24px' }}>
           <Table
-            columns={activeTab === 'unlinked' ? columns.filter(c => c.key !== 'unlinkStatus') : columns}
+            columns={activeTab === 'unlinked' ? columns.filter(c => !['unlinkStatus', 'failureProbability7Days', 'failureProbability21Days', 'connectorStatus'].includes(c.key as string)) : columns.filter(c => c.key !== 'reason')}
             dataSource={tabFilteredData}
             onChange={(_, filters) => {
               setTableFilters(filters as Record<string, Key[] | null>)
