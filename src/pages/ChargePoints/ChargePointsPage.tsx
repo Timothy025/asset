@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { 
   Breadcrumb, 
@@ -14,7 +14,8 @@ import {
   Typography, 
   Space,
   Badge,
-  Tabs
+  Tabs,
+  Tree
 } from 'antd'
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import type { SortOrder, Key } from 'antd/es/table/interface'
@@ -24,6 +25,87 @@ import dayjs from 'dayjs'
 import './ChargePointsPage.css'
 
 import { primaryButtonStyle } from '../../styles/theme'
+
+const getControlledFilterValue = (value?: any) => {
+  if (!value) {
+    return null;
+  }
+  return Array.isArray(value) ? value : [value];
+};
+
+const CustomTreeFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters, treeData, placeholder }: any) => {
+  const [searchText, setSearchText] = useState('');
+
+  const filteredTreeData = useMemo(() => {
+    const formatNodes = (nodes: any[], isSearch: boolean): any[] => {
+      return nodes.map(node => {
+        const title = node.title || node.text;
+        const key = node.key || node.value;
+        const match = !isSearch || String(title).toLowerCase().includes(searchText.toLowerCase());
+        
+        let processedNode = { ...node, title, key };
+
+        if (node.children) {
+          const processedChildren = formatNodes(node.children, isSearch);
+          if (match || processedChildren.length > 0) {
+            return { ...processedNode, children: processedChildren };
+          }
+        } else if (match) {
+          return processedNode;
+        }
+        return null;
+      }).filter(Boolean);
+    };
+
+    return formatNodes(treeData, !!searchText);
+  }, [searchText, treeData]);
+
+  return (
+    <div style={{ padding: 8, width: 250 }}>
+      <Input
+        placeholder={placeholder}
+        value={searchText}
+        onChange={e => setSearchText(e.target.value)}
+        style={{ marginBottom: 8, display: 'block' }}
+        onPressEnter={() => confirm()}
+      />
+      <div style={{ maxHeight: 250, overflow: 'auto', marginBottom: 8 }}>
+        <Tree
+          checkable
+          treeData={filteredTreeData}
+          checkedKeys={selectedKeys}
+          onCheck={(checkedKeysValue) => {
+            const keys = Array.isArray(checkedKeysValue) ? checkedKeysValue : checkedKeysValue.checked;
+            setSelectedKeys(keys);
+          }}
+          selectable={false}
+        />
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Button
+          type="primary"
+          onClick={() => confirm()}
+          size="small"
+          style={{ width: 90 }}
+        >
+          OK
+        </Button>
+        <Button 
+          onClick={() => { 
+            clearFilters && clearFilters(); 
+            setSelectedKeys([]);
+            setSearchText('');
+            confirm();
+          }} 
+          size="small" 
+          style={{ width: 90 }}
+        >
+          Reset
+        </Button>
+      </div>
+    </div>
+  );
+};
 
 const { Title, Text } = Typography
 const { RangePicker } = DatePicker
@@ -573,6 +655,69 @@ function ChargePointsPage() {
   
   const [localChargePointsData, setLocalChargePointsData] = useState<ChargePoint[]>(chargePointsData)
 
+  const chargingStationTreeData = useMemo(() => {
+    const stationMap = new Map()
+
+    localChargePointsData.forEach(cp => {
+      const station = cp.chargeStation
+      const cpid = cp.cpid
+
+      if (!stationMap.has(station)) {
+        stationMap.set(station, {
+          text: station,
+          value: station,
+          children: new Map()
+        })
+      }
+
+      const stationNode = stationMap.get(station)
+
+      if (!stationNode.children.has(cpid)) {
+        stationNode.children.set(cpid, {
+          text: cpid,
+          value: `${station}_${cpid}`
+        })
+      }
+    })
+
+    return Array.from(stationMap.values()).map(station => ({
+      ...station,
+      children: Array.from(station.children.values())
+    }))
+  }, [localChargePointsData])
+
+  const chargerDetailsTreeData = useMemo(() => {
+    const makeMap = new Map()
+
+    localChargePointsData.forEach(cp => {
+      const make = cp.oem
+      const serial = cp.serialNumber
+      const makeModelKey = `${make}_${serial}`
+
+      if (!makeMap.has(make)) {
+        makeMap.set(make, {
+          text: make,
+          value: make,
+          children: new Map()
+        })
+      }
+
+      const makeNode = makeMap.get(make)
+
+      if (!makeNode.children.has(serial)) {
+        makeNode.children.set(serial, {
+          text: serial,
+          value: makeModelKey
+        })
+      }
+    })
+
+    return Array.from(makeMap.values()).map(make => ({
+      ...make,
+      children: Array.from(make.children.values())
+    }))
+  }, [localChargePointsData])
+
   const matchesChargePointTableFilters = (record: ChargePoint) => {
     return Object.entries(tableFilters).every(([key, selectedValues]) => {
       if (!selectedValues || selectedValues.length === 0) {
@@ -582,9 +727,11 @@ function ChargePointsPage() {
       return selectedValues.some((selectedValue) => {
         switch (key) {
           case 'station':
-            return record.chargeStation === selectedValue
+            if (selectedValue === record.chargeStation) return true
+            return selectedValue === `${record.chargeStation}_${record.cpid}`
           case 'charger':
-            return record.serialNumber === selectedValue
+            if (selectedValue === record.oem) return true
+            return selectedValue === `${record.oem}_${record.serialNumber}`
           case 'type':
             return record.type === selectedValue
           case 'oem':
@@ -716,30 +863,20 @@ function ChargePointsPage() {
       width: 120,
       ellipsis: true,
       sorter: (a: ChargePoint, b: ChargePoint) => a.chargeStation.localeCompare(b.chargeStation),
-      filters: [
-        { text: 'Ornate Restaurant Station', value: 'Ornate Restaurant Station' },
-        { text: 'The Gateway Station', value: 'The Gateway Station' },
-        { text: 'E Square Mall Station', value: 'E Square Mall Station' },
-        { text: 'New Station', value: 'New Station' },
-        { text: 'Airport Station', value: 'Airport Station' },
-        { text: 'University Station', value: 'University Station' },
-        { text: 'Shopping Center Station', value: 'Shopping Center Station' },
-        { text: 'Hospital Station', value: 'Hospital Station' },
-        { text: 'Office Complex Station', value: 'Office Complex Station' },
-        { text: 'Hotel Station', value: 'Hotel Station' },
-        { text: 'Mall Station', value: 'Mall Station' },
-        { text: 'Library Station', value: 'Library Station' },
-        { text: 'Park Station', value: 'Park Station' },
-        { text: 'Restaurant Station', value: 'Restaurant Station' },
-        { text: 'Retail Store', value: 'Retail Store' },
-        { text: 'Gym Station', value: 'Gym Station' },
-        { text: 'Cinema Station', value: 'Cinema Station' },
-        { text: 'Bank Station', value: 'Bank Station' },
-        { text: 'Pharmacy Station', value: 'Pharmacy Station' },
-        { text: 'Gas Station', value: 'Gas Station' },
-      ],
-      onFilter: (value: boolean | Key, record: ChargePoint) => record.chargeStation === value,
-      filterSearch: true,
+      filters: chargingStationTreeData,
+      filteredValue: getControlledFilterValue(tableFilters.station),
+      filterDropdown: (props: any) => (
+        <CustomTreeFilterDropdown
+          {...props}
+          treeData={chargingStationTreeData}
+          placeholder="Search stations"
+        />
+      ),
+      onFilter: (value: boolean | Key, record: ChargePoint) => {
+        const selectedValue = String(value);
+        if (selectedValue === record.chargeStation) return true;
+        return selectedValue === `${record.chargeStation}_${record.cpid}`;
+      },
       render: (text: string, record: ChargePoint) => (
         <div>
           <div>{text}</div>
@@ -761,16 +898,20 @@ function ChargePointsPage() {
       width: 140,
       ellipsis: true,
       sorter: (a: ChargePoint, b: ChargePoint) => a.serialNumber.localeCompare(b.serialNumber),
-      filters: [
-        { text: '2190192948213221', value: '2190192948213221' },
-        { text: '2190192948213222', value: '2190192948213222' },
-        { text: '2190192948213223', value: '2190192948213223' },
-        { text: '2190192948213224', value: '2190192948213224' },
-        { text: '2190192948213225', value: '2190192948213225' },
-        { text: '2190192948213226', value: '2190192948213226' },
-      ],
-      onFilter: (value: boolean | Key, record: ChargePoint) => record.serialNumber === value,
-      filterSearch: true,
+      filters: chargerDetailsTreeData,
+      filteredValue: getControlledFilterValue(tableFilters.charger),
+      filterDropdown: (props: any) => (
+        <CustomTreeFilterDropdown
+          {...props}
+          treeData={chargerDetailsTreeData}
+          placeholder="Search charger details"
+        />
+      ),
+      onFilter: (value: boolean | Key, record: ChargePoint) => {
+        const selectedValue = String(value);
+        if (selectedValue === record.oem) return true;
+        return selectedValue === `${record.oem}_${record.serialNumber}`;
+      },
       render: (text: string, record: ChargePoint) => (
         <div>
           <div 
@@ -787,7 +928,7 @@ function ChargePointsPage() {
             {text}
           </div>
           <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>
-            {record.oem} {record.type === 'AC' ? 'AC Charger' : 'DC Charger'}
+            {record.oem}
           </div>
         </div>
       ),
@@ -812,51 +953,13 @@ function ChargePointsPage() {
       ),
     },
     {
-      title: 'OEM',
-      dataIndex: 'oem',
-      key: 'oem',
-      width: 70,
-      ellipsis: true,
-      sorter: (a: ChargePoint, b: ChargePoint) => a.oem.localeCompare(b.oem),
-      filters: [
-        { text: 'ABB', value: 'ABB' },
-        { text: 'Tesla', value: 'Tesla' },
-        { text: 'Evgo', value: 'Evgo' },
-        { text: 'Tritium', value: 'Tritium' },
-        { text: 'Delta', value: 'Delta' },
-        { text: 'Chargepoint', value: 'Chargepoint' },
-        { text: 'Siemens', value: 'Siemens' },
-      ],
-      onFilter: (value: boolean | Key, record: ChargePoint) => record.oem === value,
-    },
-    {
       title: 'Energy Delivered',
       dataIndex: 'energyDelivered',
       key: 'energyDelivered',
       width: 120,
       ellipsis: true,
       sorter: (a: ChargePoint, b: ChargePoint) => a.energyDelivered - b.energyDelivered,
-      filters: [
-        { text: '0-100 kWh', value: '0-100' },
-        { text: '100-500 kWh', value: '100-500' },
-        { text: '500-1000 kWh', value: '500-1000' },
-        { text: '1000+ kWh', value: '1000+' },
-      ],
-      onFilter: (value: boolean | Key, record: ChargePoint) => {
-        const energy = record.energyDelivered
-        switch (value) {
-          case '0-100':
-            return energy >= 0 && energy <= 100
-          case '100-500':
-            return energy > 100 && energy <= 500
-          case '500-1000':
-            return energy > 500 && energy <= 1000
-          case '1000+':
-            return energy > 1000
-          default:
-            return true
-        }
-      },
+
       render: (energy: number) => `${energy} kWh`,
     },
     {
