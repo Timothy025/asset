@@ -1150,7 +1150,6 @@ function ChargePointsPage() {
       key: 'unlinkStatus',
       width: 120,
       ellipsis: true,
-      sorter: (a: ChargePoint, b: ChargePoint) => a.unlinkStatus.localeCompare(b.unlinkStatus),
       render: (status: 'Assigned' | 'Unassigned', record: ChargePoint) => (
         status === 'Assigned' ? (
           <Typography.Link 
