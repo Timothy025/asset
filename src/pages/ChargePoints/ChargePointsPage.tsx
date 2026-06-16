@@ -1145,41 +1145,15 @@ function ChargePointsPage() {
       width: 70,
       ellipsis: true,
       sorter: (a: ChargePoint, b: ChargePoint) => a.sessions - b.sessions,
-      filters: [
-        { text: '0', value: 0 },
-        { text: '1-10', value: '1-10' },
-        { text: '11-50', value: '11-50' },
-        { text: '50+', value: '50+' },
-      ],
-      onFilter: (value: boolean | Key, record: ChargePoint) => {
-        const sessions = record.sessions
-        switch (value) {
-          case 0:
-            return sessions === 0
-          case '1-10':
-            return sessions >= 1 && sessions <= 10
-          case '11-50':
-            return sessions >= 11 && sessions <= 50
-          case '50+':
-            return sessions > 50
-          default:
-            return true
-        }
-      },
       render: (sessions: number) => sessions.toString(),
     },
     {
-      title: 'Unlink',
+      title: 'Action',
       dataIndex: 'unlinkStatus',
       key: 'unlinkStatus',
       width: 120,
       ellipsis: true,
       sorter: (a: ChargePoint, b: ChargePoint) => a.unlinkStatus.localeCompare(b.unlinkStatus),
-      filters: [
-        { text: 'Assigned', value: 'Assigned' },
-        { text: 'Unassigned', value: 'Unassigned' },
-      ],
-      onFilter: (value: boolean | Key, record: ChargePoint) => record.unlinkStatus === value,
       render: (status: 'Assigned' | 'Unassigned', record: ChargePoint) => (
         status === 'Assigned' ? (
           <Typography.Link 
