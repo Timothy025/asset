@@ -1058,26 +1058,6 @@ function ChargingStationsPage() {
           >
             Create Project
           </Button>
-          <Tooltip title="Delete Station">
-            <Button 
-              type="text" 
-              danger
-              icon={<FontAwesomeIcon icon={faTrash} />}
-              onClick={() => {
-                Modal.confirm({
-                  title: 'Delete Station',
-                  content: `Are you sure you want to delete ${record.stationName}?`,
-                  okText: 'Yes',
-                  okType: 'danger',
-                  cancelText: 'No',
-                  onOk() {
-                    message.success(`Station ${record.stationName} deleted successfully`);
-                  },
-                });
-              }}
-              style={{ padding: '0 4px', height: 28 }}
-            />
-          </Tooltip>
         </div>
       ),
     },
