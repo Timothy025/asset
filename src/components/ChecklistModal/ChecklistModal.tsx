@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
+import {  
   Modal,
   Form,
   Input,
@@ -22,7 +22,7 @@ import {
   Timeline
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan } from '@fortawesome/free-solid-svg-icons';
+import {   faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan , faEllipsisVertical, faEdit , faCircleXmark } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -291,6 +291,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   // Sync local comments state with task.comments or default
   const [comments, setComments] = useState<any[]>([]);
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [editingCommentText, setEditingCommentText] = useState<string>('');
 
   useEffect(() => {
     if (task) {
@@ -310,6 +312,38 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   // Since we only have comments, always return all comments
   const currentComments = sortedComments;
+
+  const handleEditComment = (commentId: string, text: string) => {
+    setEditingCommentId(commentId);
+    setEditingCommentText(text);
+  };
+
+  const handleSaveEdit = (commentId: string) => {
+    if (editingCommentText.trim()) {
+      const updatedComments = comments.map(c => 
+        c.id === commentId ? { ...c, text: editingCommentText } : c
+      );
+      setComments(updatedComments);
+      if (task) {
+        onTaskUpdate?.(task.id, { comments: updatedComments });
+      }
+      setEditingCommentId(null);
+      setEditingCommentText('');
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingCommentId(null);
+    setEditingCommentText('');
+  };
+
+  const handleDeleteComment = (commentId: string) => {
+    const updatedComments = comments.filter(c => c.id !== commentId);
+    setComments(updatedComments);
+    if (task) {
+      onTaskUpdate?.(task.id, { comments: updatedComments });
+    }
+  };
 
 
   const formatTimestamp = (timestamp: string) => {
@@ -825,6 +859,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     setIsAddItemModalVisible(true);
     // Reset form instead of using unused state
     addItemForm.resetFields();
+    if (task?.assignee) {
+      addItemForm.setFieldsValue({ assignee: task.assignee });
+    }
   };
 
   const handleSaveNewItem = () => {

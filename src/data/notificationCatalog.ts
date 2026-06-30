@@ -27,7 +27,26 @@ export const notificationCatalog = [
   { key: '26', module: 'KPIs', action: 'KPI target days exceeded', daysParameter: 'No', notes: 'Alert when KPI target days are exceeded' },
   { key: '27', module: 'KPIs', action: 'KPI has been completed', daysParameter: 'No', notes: 'Alert when a KPI is completed' },
   { key: '28', module: 'Other Alerts', action: 'DSO deadline reached', daysParameter: 'Yes', notes: 'Relative to the DSO deadline' },
-  { key: '29', module: 'Other Alerts', action: 'Charger warranty expired', daysParameter: 'Yes', notes: 'Relative to the charger warranty end date' }
+  { key: '29', module: 'Other Alerts', action: 'Charger warranty expired', daysParameter: 'Yes', notes: 'Relative to the charger warranty end date' },
+  { key: '46', module: 'Other Alerts', action: 'Franchisee charger warranty expiration approaching', daysParameter: 'Yes', notes: 'Alert before franchisee charger warranty expires (e.g. 30 days before)' },
+
+  { key: '30', module: 'Preventive Maintenance', action: 'Preventive Maintenance has been created', daysParameter: 'No', notes: 'Alert when a PM is created' },
+  { key: '31', module: 'Preventive Maintenance', action: 'Preventive Maintenance has been assigned', daysParameter: 'No', notes: 'Alert when a PM is assigned' },
+  { key: '32', module: 'Preventive Maintenance', action: 'Preventive Maintenance moved to working', daysParameter: 'No', notes: 'Alert when PM status changes to working' },
+  { key: '33', module: 'Preventive Maintenance', action: 'Preventive Maintenance moved to under review', daysParameter: 'No', notes: 'Alert when PM status changes to under review' },
+  { key: '34', module: 'Preventive Maintenance', action: 'Preventive Maintenance has been completed', daysParameter: 'No', notes: 'Alert when a PM is completed' },
+  { key: '35', module: 'Preventive Maintenance', action: 'Preventive Maintenance deadline approaching', daysParameter: 'Yes', notes: 'Relative to the PM due date' },
+  { key: '36', module: 'Preventive Maintenance', action: 'Preventive Maintenance not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the PM scheduled start date' },
+  { key: '37', module: 'Preventive Maintenance', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a PM' },
+  
+  { key: '38', module: 'Work Management', action: 'Work Management has been created', daysParameter: 'No', notes: 'Alert when a Service Work is created' },
+  { key: '39', module: 'Work Management', action: 'Work Management has been assigned', daysParameter: 'No', notes: 'Alert when a Service Work is assigned' },
+  { key: '40', module: 'Work Management', action: 'Work Management moved to working', daysParameter: 'No', notes: 'Alert when Service Work status changes to working' },
+  { key: '41', module: 'Work Management', action: 'Work Management moved to under review', daysParameter: 'No', notes: 'Alert when Service Work status changes to under review' },
+  { key: '42', module: 'Work Management', action: 'Work Management has been completed', daysParameter: 'No', notes: 'Alert when a Service Work is completed' },
+  { key: '43', module: 'Work Management', action: 'Work Management deadline approaching', daysParameter: 'Yes', notes: 'Relative to the Service Work due date' },
+  { key: '44', module: 'Work Management', action: 'Work Management not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the Service Work scheduled start date' },
+  { key: '45', module: 'Work Management', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a Service Work' }
 ] as const;
 
 export type NotificationCatalogItem = (typeof notificationCatalog)[number];
@@ -39,6 +58,8 @@ export const notificationModules: NotificationModule[] = [
   'Projects',
   'Checklists',
   'Milestones',
+  'Preventive Maintenance',
+  'Work Management',
   'KPIs',
   'Other Alerts'
 ];

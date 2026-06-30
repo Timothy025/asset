@@ -1086,7 +1086,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     }
   ]
 
-  const allActivities = activities.length > 0 ? activities : mockActivities
+  const [internalActivities, setInternalActivities] = useState<Activity[]>(activities.length > 0 ? activities : mockActivities)
+  const allActivities = internalActivities
 
   // Mock tasks for approvals (tasks in "Under Review" stage)
   const mockUnderReviewTasks: Task[] = [
@@ -1417,8 +1418,16 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleSendComment = () => {
     if (commentText.trim()) {
-      // Here you would typically send the comment to your backend
-      console.log('Sending comment:', commentText)
+      const newComment: Activity = {
+        id: 'new-comment-' + Date.now(),
+        type: 'comment',
+        title: 'Comment Added',
+        description: commentText,
+        user: 'Current User',
+        timestamp: new Date().toISOString(),
+        
+      }
+      setInternalActivities([newComment, ...internalActivities])
       setCommentText('')
     }
   }
@@ -1430,8 +1439,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   const handleSaveEdit = (activityId: string) => {
     if (editingCommentText.trim()) {
-      // Here you would typically update the comment in your backend
-      console.log('Updating comment:', activityId, editingCommentText)
+      setInternalActivities(prev => prev.map(a => 
+        a.id === activityId ? { ...a, description: editingCommentText } : a
+      ))
       setEditingCommentId(null)
       setEditingCommentText('')
     }
@@ -1443,8 +1453,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   }
 
   const handleDeleteComment = (activityId: string) => {
-    // Here you would typically delete the comment from your backend
-    console.log('Deleting comment:', activityId)
+    setInternalActivities(prev => prev.filter(a => a.id !== activityId))
   }
 
   const handleCardClick = (task: Task) => {

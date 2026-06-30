@@ -84,6 +84,16 @@ const MODULE_META: Record<NotificationModule, ModuleMeta> = {
     icon: faShieldHalved,
     accent: colors.semantic.error.main,
     surface: colors.semantic.error.light
+  },
+  'Preventive Maintenance': {
+    icon: faListCheck,
+    accent: colors.semantic.info.dark,
+    surface: colors.semantic.info.light
+  },
+  'Work Management': {
+    icon: faBolt,
+    accent: colors.primary.main,
+    surface: colors.primary.light
   }
 };
 

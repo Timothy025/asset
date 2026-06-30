@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
-import {
+import { 
   Table,
-  DatePicker
+  DatePicker,
+  Checkbox,
+  Button
 } from 'antd';
 import './ChargerDetailsTable.css';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
 export interface ChargerData {
+  includePM?: boolean;
   key: string;
   cpid: string;
   make: string;
@@ -22,6 +25,7 @@ export interface ChargerData {
 }
 
 interface ChargerDetailsTableProps {
+  showPreventiveMaintenance?: boolean;
   data: ChargerData[];
   onDataChange?: (data: ChargerData[]) => void;
   selectedRowKeys?: React.Key[];
@@ -42,6 +46,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   isLiveMode = false,
   hideRowSelection = false,
   columnMode = 'default',
+  showPreventiveMaintenance = false,
   liveDates,
   onLiveDatesChange,
   liveDate
@@ -259,6 +264,30 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         );
       }
     },
+    
+    ...(showPreventiveMaintenance ? [{
+      title: 'Include PM',
+      key: 'includePM',
+      width: 100,
+      render: (text: any, record: ChargerData) => (
+        <Button
+          size="small"
+          type="link"
+          style={{ color: '#E23151' }}
+          onClick={() => {
+            if (onDataChange) {
+              const newData = data.map(item => 
+                item.key === record.key ? { ...item, includePM: !item.includePM } : item
+              );
+              onDataChange(newData);
+            }
+          }}
+        >
+          {record.includePM ? 'Exclude' : 'Include'}
+        </Button>
+      )
+    }] : []),
+
     ...(isLiveMode ? [{
       title: 'Avg Energy Sold',
       key: 'avgEnergySold',

@@ -56,6 +56,8 @@ export interface ServiceWork {
   description: string;
   template: string;
   stage: WorkStage;
+  state: string;
+  lead: string;
   priority: 'low' | 'medium' | 'high' | 'urgent';
   status: 'not-started' | 'in-progress' | 'completed' | 'delayed';
   owner: string;
@@ -70,6 +72,8 @@ export interface ServiceWork {
   createdAt: string;
   updatedAt: string;
   assignee?: string;
+  createdBy: string;
+  assignedBy: string;
   dueDate?: string;
   dependencies?: string[];
   tags?: string[];
@@ -220,6 +224,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-15 09:00:00',
     updatedAt: '2024-01-15 09:00:00',
+    state: 'Maharashtra',
+    lead: 'John Smith',
+    createdBy: 'Admin User',
+    assignedBy: 'Manager Ravi',
     assignee: 'John Smith',
     dueDate: '2024-01-20'
   },
@@ -244,6 +252,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-16 10:30:00',
     updatedAt: '2024-01-16 10:30:00',
+    state: 'Karnataka',
+    lead: 'Sarah Johnson',
+    createdBy: 'System',
+    assignedBy: 'Tamizh Vanan',
     assignee: 'Mike Wilson',
     dueDate: '2024-01-18'
   },
@@ -268,6 +280,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-17 14:15:00',
     updatedAt: '2024-01-17 14:15:00',
+    state: 'Tamil Nadu',
+    lead: 'Mike Wilson',
+    createdBy: 'Rohit Kumar',
+    assignedBy: 'Arvind Sharma',
     dueDate: '2024-01-25'
   },
   {
@@ -291,6 +307,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: true,
     createdAt: '2024-01-17 08:00:00',
     updatedAt: '2024-01-17 16:30:00',
+    state: 'Delhi',
+    lead: 'Lisa Brown',
+    createdBy: 'Tamizh Vanan',
+    assignedBy: 'Admin User',
     assignee: 'David Brown',
     dueDate: '2024-01-17'
   },
@@ -316,6 +336,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-18 11:00:00',
     updatedAt: '2024-01-18 11:00:00',
+    state: 'Gujarat',
+    lead: 'David Chen',
+    createdBy: 'Arvind Sharma',
+    assignedBy: 'Rohit Kumar',
     dueDate: '2024-01-22'
   },
   {
@@ -339,6 +363,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-19 13:30:00',
     updatedAt: '2024-01-19 13:30:00',
+    state: 'Telangana',
+    lead: 'Tom Anderson',
+    createdBy: 'Admin User',
+    assignedBy: 'Tamizh Vanan',
     dueDate: '2024-01-24'
   },
   {
@@ -362,6 +390,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-20 09:15:00',
     updatedAt: '2024-01-20 09:15:00',
+    state: 'Uttar Pradesh',
+    lead: 'John Smith',
+    createdBy: 'System',
+    assignedBy: 'System Auto',
     dueDate: '2024-01-26'
   },
   // Additional Assigned Work Items
@@ -386,6 +418,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-19 14:20:00',
     updatedAt: '2024-01-19 14:20:00',
+    state: 'Maharashtra',
+    lead: 'Sarah Johnson',
+    createdBy: 'Rohit Kumar',
+    assignedBy: 'Admin User',
     assignee: 'Sarah Johnson',
     dueDate: '2024-01-21'
   },
@@ -410,6 +446,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-20 10:45:00',
     updatedAt: '2024-01-20 10:45:00',
+    state: 'Karnataka',
+    lead: 'Mike Wilson',
+    createdBy: 'Tamizh Vanan',
+    assignedBy: 'Rohit Kumar',
     assignee: 'Mike Wilson',
     dueDate: '2024-01-23'
   },
@@ -435,6 +475,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-18 16:00:00',
     updatedAt: '2024-01-19 11:30:00',
+    state: 'Tamil Nadu',
+    lead: 'Lisa Brown',
+    createdBy: 'Arvind Sharma',
+    assignedBy: 'Supervisor Amit',
     assignee: 'Emily Davis',
     dueDate: '2024-01-19'
   },
@@ -459,6 +503,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-19 08:30:00',
     updatedAt: '2024-01-19 15:45:00',
+    state: 'Delhi',
+    lead: 'David Chen',
+    createdBy: 'Admin User',
+    assignedBy: 'Arvind Sharma',
     assignee: 'Lisa Anderson',
     dueDate: '2024-01-20'
   },
@@ -483,6 +531,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-17 12:00:00',
     updatedAt: '2024-01-18 14:20:00',
+    state: 'Gujarat',
+    lead: 'Tom Anderson',
+    createdBy: 'System',
+    assignedBy: 'Admin User',
     assignee: 'David Brown',
     dueDate: '2024-01-18'
   },
@@ -508,6 +560,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: true,
     createdAt: '2024-01-15 09:00:00',
     updatedAt: '2024-01-16 12:30:00',
+    state: 'Telangana',
+    lead: 'John Smith',
+    createdBy: 'Rohit Kumar',
+    assignedBy: 'Director Priya',
     assignee: 'John Smith',
     dueDate: '2024-01-16'
   },
@@ -532,6 +588,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: true,
     createdAt: '2024-01-14 14:00:00',
     updatedAt: '2024-01-15 10:15:00',
+    state: 'Uttar Pradesh',
+    lead: 'Sarah Johnson',
+    createdBy: 'Tamizh Vanan',
+    assignedBy: 'Tamizh Vanan',
     assignee: 'Mike Wilson',
     dueDate: '2024-01-15'
   },
@@ -556,6 +616,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: true,
     createdAt: '2024-01-13 11:30:00',
     updatedAt: '2024-01-14 13:45:00',
+    state: 'Maharashtra',
+    lead: 'Mike Wilson',
+    createdBy: 'Arvind Sharma',
+    assignedBy: 'Arvind Sharma',
     assignee: 'Emily Davis',
     dueDate: '2024-01-14'
   },
@@ -581,7 +645,11 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-20 11:00:00',
     updatedAt: '2024-01-20 11:00:00',
-    assignee: '',
+    state: 'Karnataka',
+    lead: 'Lisa Brown',
+    createdBy: 'Admin User',
+    assignedBy: 'Manager Ravi',
+    assignee: 'Rohit Kumar',
     dueDate: '2024-01-25'
   },
   {
@@ -605,7 +673,11 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-19 15:30:00',
     updatedAt: '2024-01-19 15:30:00',
-    assignee: '',
+    state: 'Tamil Nadu',
+    lead: 'David Chen',
+    createdBy: 'System',
+    assignedBy: 'Rohit Kumar',
+    assignee: 'Tamizh Vanan',
     dueDate: '2024-01-22'
   },
   {
@@ -629,6 +701,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-18 09:15:00',
     updatedAt: '2024-01-18 09:15:00',
+    state: 'Delhi',
+    lead: 'Tom Anderson',
+    createdBy: 'Rohit Kumar',
+    assignedBy: 'Tamizh Vanan',
     assignee: 'David Brown',
     dueDate: '2024-01-21'
   },
@@ -653,6 +729,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-20 13:45:00',
     updatedAt: '2024-01-20 13:45:00',
+    state: 'Gujarat',
+    lead: 'John Smith',
+    createdBy: 'Tamizh Vanan',
+    assignedBy: 'Admin User',
     assignee: 'Sarah Johnson',
     dueDate: '2024-01-23'
   },
@@ -677,6 +757,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-17 08:00:00',
     updatedAt: '2024-01-17 08:00:00',
+    state: 'Telangana',
+    lead: 'Sarah Johnson',
+    createdBy: 'Arvind Sharma',
+    assignedBy: 'Admin User',
     assignee: 'Mike Wilson',
     dueDate: '2024-01-19'
   },
@@ -701,6 +785,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-18 10:30:00',
     updatedAt: '2024-01-18 10:30:00',
+    state: 'Uttar Pradesh',
+    lead: 'Mike Wilson',
+    createdBy: 'Admin User',
+    assignedBy: 'Rohit Kumar',
     assignee: 'John Smith',
     dueDate: '2024-01-20'
   },
@@ -725,6 +813,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: true,
     createdAt: '2024-01-12 09:00:00',
     updatedAt: '2024-01-15 17:00:00',
+    state: 'Maharashtra',
+    lead: 'Lisa Brown',
+    createdBy: 'System',
+    assignedBy: 'System Auto',
     assignee: 'Lisa Chen',
     dueDate: '2024-01-15'
   },
@@ -749,6 +841,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: true,
     createdAt: '2024-01-11 14:20:00',
     updatedAt: '2024-01-14 11:45:00',
+    state: 'Karnataka',
+    lead: 'David Chen',
+    createdBy: 'Rohit Kumar',
+    assignedBy: 'Arvind Sharma',
     assignee: 'Alex Turner',
     dueDate: '2024-01-14'
   },
@@ -773,7 +869,11 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-21 16:00:00',
     updatedAt: '2024-01-21 16:00:00',
-    assignee: '',
+    state: 'Tamil Nadu',
+    lead: 'Tom Anderson',
+    createdBy: 'Tamizh Vanan',
+    assignedBy: 'Admin User',
+    assignee: 'Arvind Sharma',
     dueDate: '2024-01-24'
   },
   {
@@ -797,6 +897,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-22 12:00:00',
     updatedAt: '2024-01-22 12:00:00',
+    state: 'Delhi',
+    lead: 'John Smith',
+    createdBy: 'Arvind Sharma',
+    assignedBy: 'Supervisor Amit',
     assignee: 'Emily Davis',
     dueDate: '2024-01-26'
   },
@@ -822,6 +926,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-19 14:30:00',
     updatedAt: '2024-01-21 10:15:00',
+    state: 'Gujarat',
+    lead: 'Sarah Johnson',
+    createdBy: 'Admin User',
+    assignedBy: 'Tamizh Vanan',
     assignee: 'Lisa Chen',
     dueDate: '2024-01-21'
   },
@@ -846,6 +954,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-20 09:45:00',
     updatedAt: '2024-01-22 16:20:00',
+    state: 'Telangana',
+    lead: 'Mike Wilson',
+    createdBy: 'System',
+    assignedBy: 'Arvind Sharma',
     assignee: 'Alex Turner',
     dueDate: '2024-01-23'
   },
@@ -870,6 +982,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-21 11:00:00',
     updatedAt: '2024-01-22 14:30:00',
+    state: 'Uttar Pradesh',
+    lead: 'Lisa Brown',
+    createdBy: 'Rohit Kumar',
+    assignedBy: 'Director Priya',
     assignee: 'Mike Wilson',
     dueDate: '2024-01-22'
   },
@@ -894,6 +1010,10 @@ const serviceWorksData: ServiceWork[] = [
     completed: false,
     createdAt: '2024-01-22 08:30:00',
     updatedAt: '2024-01-23 12:45:00',
+    state: 'Maharashtra',
+    lead: 'David Chen',
+    createdBy: 'Tamizh Vanan',
+    assignedBy: 'Rohit Kumar',
     assignee: 'John Smith',
     dueDate: '2024-01-24'
   }
@@ -925,6 +1045,11 @@ const WorkManagementPage: React.FC = () => {
     // Search filter
     if (searchValue) {
       filtered = filtered.filter(work =>
+        work.state.toLowerCase().includes(searchValue.toLowerCase()) ||
+        work.lead.toLowerCase().includes(searchValue.toLowerCase()) ||
+        (work.assignee || '').toLowerCase().includes(searchValue.toLowerCase()) ||
+        work.createdBy.toLowerCase().includes(searchValue.toLowerCase()) ||
+        work.assignedBy.toLowerCase().includes(searchValue.toLowerCase()) ||
         work.title.toLowerCase().includes(searchValue.toLowerCase()) ||
         work.workId.toLowerCase().includes(searchValue.toLowerCase()) ||
         work.description.toLowerCase().includes(searchValue.toLowerCase()) ||
@@ -1267,6 +1392,10 @@ const WorkManagementPage: React.FC = () => {
       description: task.description || '',
       template: 'Service Template', // Default template
       stage: task.stage as WorkStage,
+      state: 'Karnataka',
+      lead: task.assignee || '',
+      createdBy: 'System',
+      assignedBy: task.assignee ? 'System' : '',
       priority: task.priority,
       status: task.status,
       owner: task.assignee || '',
@@ -1409,6 +1538,62 @@ const WorkManagementPage: React.FC = () => {
       render: (status: string) => (
         <Tag color={getStatusColor(status)}>{status}</Tag>
       ),
+    },
+
+    {
+      title: 'State',
+      dataIndex: 'state',
+      key: 'state',
+      width: 130,
+      ellipsis: true,
+      filters: Array.from(new Set(serviceWorksData.map(w => w.state).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+      onFilter: (value: any, record: ServiceWork) => record.state === value,
+      sorter: (a: ServiceWork, b: ServiceWork) => (a.state || '').localeCompare(b.state || ''),
+      render: (state: string) => state || '-',
+    },
+    {
+      title: 'Lead',
+      dataIndex: 'lead',
+      key: 'lead',
+      width: 130,
+      ellipsis: true,
+      filters: Array.from(new Set(serviceWorksData.map(w => w.lead).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+      onFilter: (value: any, record: ServiceWork) => record.lead === value,
+      sorter: (a: ServiceWork, b: ServiceWork) => (a.lead || '').localeCompare(b.lead || ''),
+      render: (lead: string) => lead || '-',
+    },
+    {
+      title: 'Assignee',
+      dataIndex: 'assignee',
+      key: 'assigneeCol',
+      width: 130,
+      ellipsis: true,
+      filters: Array.from(new Set(serviceWorksData.map(w => w.assignee).filter(Boolean))).sort().map(name => ({ text: name as string, value: name as string })),
+      onFilter: (value: any, record: ServiceWork) => record.assignee === value,
+      sorter: (a: ServiceWork, b: ServiceWork) => (a.assignee || '').localeCompare(b.assignee || ''),
+      render: (assignee: string) => assignee || '-',
+    },
+    {
+      title: 'Created By',
+      dataIndex: 'createdBy',
+      key: 'createdBy',
+      width: 130,
+      ellipsis: true,
+      filters: Array.from(new Set(serviceWorksData.map(w => w.createdBy).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+      onFilter: (value: any, record: ServiceWork) => record.createdBy === value,
+      sorter: (a: ServiceWork, b: ServiceWork) => (a.createdBy || '').localeCompare(b.createdBy || ''),
+      render: (createdBy: string) => createdBy || '-',
+    },
+    {
+      title: 'Assigned By',
+      dataIndex: 'assignedBy',
+      key: 'assignedBy',
+      width: 130,
+      ellipsis: true,
+      filters: Array.from(new Set(serviceWorksData.map(w => w.assignedBy).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+      onFilter: (value: any, record: ServiceWork) => record.assignedBy === value,
+      sorter: (a: ServiceWork, b: ServiceWork) => (a.assignedBy || '').localeCompare(b.assignedBy || ''),
+      render: (assignedBy: string) => assignedBy || '-',
     },
     {
       title: 'Priority',

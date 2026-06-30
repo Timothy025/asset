@@ -1157,6 +1157,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
   const [selectedLiveDate, setSelectedLiveDate] = useState<string>('');
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [bulkTakeLiveDate, setBulkTakeLiveDate] = useState<string>('');
+  const [includePreventiveMaintenance, setIncludePreventiveMaintenance] = useState(false);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isMapModalVisible, setIsMapModalVisible] = useState(false);
   const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
@@ -2640,7 +2641,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
     setNewTask({
       title: '',
       description: '',
-      assignee: '',
+      assignee: project?.manager || project?.assignees?.[0] || '',
       dataType: 'string'
     });
   };
@@ -4157,7 +4158,17 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
                 </div>
               </div>
 
-              {/* Charger Details Section */}
+              {/* Include Preventive Maintenance */}
+          <div style={{ marginBottom: '16px', padding: '0' }}>
+            <Checkbox
+              checked={includePreventiveMaintenance}
+              onChange={(e) => setIncludePreventiveMaintenance(e.target.checked)}
+            >
+              Include Preventive Maintenance
+            </Checkbox>
+          </div>
+
+          {/* Charger Details Section */}
               <div style={{ marginBottom: '12px' }}>
                 <div style={{
                   display: 'flex',
@@ -7760,6 +7771,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
                 onDataChange={setChargerData}
                 selectedRowKeys={selectedRowKeys}
                 onSelectionChange={setSelectedRowKeys}
+                showPreventiveMaintenance={true}
               />
             </div>
           </div>

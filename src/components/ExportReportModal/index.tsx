@@ -55,6 +55,7 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
                             type="primary" 
                             onClick={() => handleExport('Resource-wise Progress')}
                             disabled={!dateRange}
+                            style={{ backgroundColor: dateRange ? '#E23151' : undefined, borderColor: dateRange ? '#E23151' : undefined }}
                         >
                             Export
                         </Button>
@@ -74,6 +75,7 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
                         <Button 
                             type="primary" 
                             onClick={() => handleExport('Project Summary')}
+                            style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                         >
                             Export
                         </Button>
@@ -92,8 +94,7 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
             width={650}
             centered
         >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <ConfigProvider
+            <ConfigProvider
                     theme={{
                         token: {
                             colorPrimary: '#E23151',
@@ -111,6 +112,7 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
                         },
                     }}
                 >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <Segmented
                         block
                         value={activeTab}
@@ -121,10 +123,10 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
                         ]}
                         style={{ marginBottom: '16px' }}
                     />
-                </ConfigProvider>
                 
                 {items.find(item => item.key === activeTab)?.children}
             </div>
+            </ConfigProvider>
         </Modal>
     );
 };

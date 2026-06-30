@@ -45,11 +45,15 @@ interface MaintenanceTask {
   overdueBy: string;
   sla: string;
   status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed';
+  state: string;
+  lead: string;
   priority: number;
   location: string;
   make: string;
   model: string;
   assignee?: string;
+  createdBy: string;
+  assignedBy: string;
   chargerType: 'AC' | 'DC';
   chargerOwnership: 'Company' | 'Client';
   soldBy: 'Company' | 'Third Party';
@@ -151,6 +155,11 @@ const PreventiveMaintenance: React.FC = () => {
   const [tableFilters, setTableFilters] = useState<{
     station?: string | string[];
     status?: string | string[];
+    state?: string | string[];
+    lead?: string | string[];
+    assignee?: string | string[];
+    createdBy?: string | string[];
+    assignedBy?: string | string[];
     charger?: string | string[];
     chargerType?: string | string[];
     soldBy?: string | string[];
@@ -166,6 +175,16 @@ const PreventiveMaintenance: React.FC = () => {
       if (filters[key] && filters[key].length > 0) {
         if (key === 'station') {
           newTableFilters.station = filters[key];
+        } else if (key === 'state') {
+          newTableFilters.state = filters[key];
+        } else if (key === 'lead') {
+          newTableFilters.lead = filters[key];
+        } else if (key === 'assigneeCol') {
+          newTableFilters.assignee = filters[key];
+        } else if (key === 'createdBy') {
+          newTableFilters.createdBy = filters[key];
+        } else if (key === 'assignedBy') {
+          newTableFilters.assignedBy = filters[key];
         } else if (key === 'status') {
           newTableFilters.status = filters[key];
         } else if (key === 'charger') {
@@ -203,10 +222,13 @@ const PreventiveMaintenance: React.FC = () => {
 
   // Mock data for maintenance tasks with date-shifting and persistence
   const [maintenanceTasks, setMaintenanceTasks] = useState<MaintenanceTask[]>(() => {
-    const saved = localStorage.getItem('pm_tasks_state');
+    const saved = localStorage.getItem('pm_tasks_state_v2');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
+        if (parsed.length > 0 && (!parsed[0].state || ['Open', 'Closed', 'On Hold', 'Cancelled'].includes(parsed[0].state))) {
+          throw new Error("Old schema");
+        }
         return parsed.map((task: any) => ({
           ...task,
           status: task.status === 'Overdue' ? 'UnAssigned' : task.status
@@ -246,7 +268,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'ABB Terra 44',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Maharashtra',
+      lead: 'John Smith',
+      createdBy: 'Admin User',
+      assignedBy: 'Manager Ravi',
+      assignee: 'Rohit Kumar',
     },
     {
       key: '2',
@@ -269,7 +296,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'Delta ModelZ',
       chargerType: 'AC',
       chargerOwnership: 'Client',
-      soldBy: 'Third Party'
+      soldBy: 'Third Party',
+      state: 'Karnataka',
+      lead: 'Sarah Johnson',
+      createdBy: 'System',
+      assignedBy: 'Tamizh Vanan',
+      assignee: 'Tamizh Vanan',
     },
     {
       key: '3',
@@ -288,12 +320,16 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Salzburg',
       make: 'Exicom',
-      assignee: 'Tom Anderson',
       model: 'ModelY',
       charger: 'Exicom ModelY',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Tamil Nadu',
+      lead: 'Mike Wilson',
+      createdBy: 'Rohit Kumar',
+      assignedBy: 'Arvind Sharma',
+      assignee: 'Arvind Sharma',
     },
     {
       key: '4',
@@ -316,7 +352,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'Ador ModelC',
       chargerType: 'AC',
       chargerOwnership: 'Client',
-      soldBy: 'Third Party'
+      soldBy: 'Third Party',
+      state: 'Delhi',
+      lead: 'Lisa Brown',
+      createdBy: 'Tamizh Vanan',
+      assignedBy: 'Admin User',
+      assignee: 'Admin User',
     },
     {
       key: '5',
@@ -339,7 +380,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'Siemens ModelX',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Gujarat',
+      lead: 'David Chen',
+      createdBy: 'Arvind Sharma',
+      assignedBy: 'Rohit Kumar',
+      assignee: 'John Smith',
     },
     {
       key: '6',
@@ -358,12 +404,16 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 2,
       location: 'Vienna',
       make: 'Kempower',
-      assignee: 'David Chen',
       model: 'ModelB',
       charger: 'Kempower ModelB',
       chargerType: 'DC',
       chargerOwnership: 'Client',
-      soldBy: 'Third Party'
+      soldBy: 'Third Party',
+      state: 'Telangana',
+      lead: 'Tom Anderson',
+      createdBy: 'Admin User',
+      assignedBy: 'Tamizh Vanan',
+      assignee: 'Sarah Johnson',
     },
     {
       key: '7',
@@ -382,12 +432,16 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 2,
       location: 'Graz',
       make: 'ABB',
-      assignee: 'John Smith',
       model: 'Tera 7',
       charger: 'ABB Tera 7',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Uttar Pradesh',
+      lead: 'John Smith',
+      createdBy: 'System',
+      assignedBy: 'System Auto',
+      assignee: 'Rohit Kumar',
     },
     {
       key: '8',
@@ -406,12 +460,16 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Salzburg',
       make: 'Delta',
-      assignee: 'Jennifer Lee',
       model: 'ModelA',
       charger: 'Delta ModelA',
       chargerType: 'AC',
       chargerOwnership: 'Client',
-      soldBy: 'Third Party'
+      soldBy: 'Third Party',
+      state: 'Maharashtra',
+      lead: 'Sarah Johnson',
+      createdBy: 'Rohit Kumar',
+      assignedBy: 'Admin User',
+      assignee: 'Tamizh Vanan',
     },
     {
       key: '9',
@@ -434,7 +492,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'Exicom ModelZ',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Karnataka',
+      lead: 'Mike Wilson',
+      createdBy: 'Tamizh Vanan',
+      assignedBy: 'Rohit Kumar',
+      assignee: 'Arvind Sharma',
     },
     {
       key: '10',
@@ -453,12 +516,16 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 3,
       location: 'Vienna',
       make: 'Ador',
-      assignee: 'Robert Kim',
       model: 'ModelY',
       charger: 'Ador ModelY',
       chargerType: 'AC',
       chargerOwnership: 'Client',
-      soldBy: 'Third Party'
+      soldBy: 'Third Party',
+      state: 'Tamil Nadu',
+      lead: 'Lisa Brown',
+      createdBy: 'Arvind Sharma',
+      assignedBy: 'Supervisor Amit',
+      assignee: 'Admin User',
     },
     {
       key: '11',
@@ -481,7 +548,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'Siemens ModelC',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Delhi',
+      lead: 'David Chen',
+      createdBy: 'Admin User',
+      assignedBy: 'Arvind Sharma',
+      assignee: 'John Smith',
     },
     {
       key: '12',
@@ -500,12 +572,16 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Salzburg',
       make: 'Kempower',
-      assignee: 'Emma Davis',
       model: 'ModelX',
       charger: 'Kempower ModelX',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Gujarat',
+      lead: 'Tom Anderson',
+      createdBy: 'System',
+      assignedBy: 'Admin User',
+      assignee: 'Sarah Johnson',
     },
     {
       key: '13',
@@ -528,7 +604,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'ABB ModelA',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Telangana',
+      lead: 'John Smith',
+      createdBy: 'Rohit Kumar',
+      assignedBy: 'Director Priya',
+      assignee: 'Rohit Kumar',
     },
     {
       key: '14',
@@ -547,12 +628,16 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 2,
       location: 'Vienna',
       make: 'Delta',
-      assignee: 'Sarah Johnson',
       model: 'ModelB',
       charger: 'Delta ModelB',
       chargerType: 'AC',
       chargerOwnership: 'Client',
-      soldBy: 'Third Party'
+      soldBy: 'Third Party',
+      state: 'Uttar Pradesh',
+      lead: 'Sarah Johnson',
+      createdBy: 'Tamizh Vanan',
+      assignedBy: 'Tamizh Vanan',
+      assignee: 'Tamizh Vanan',
     },
     {
       key: '15',
@@ -575,7 +660,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'Exicom ModelC',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Maharashtra',
+      lead: 'Mike Wilson',
+      createdBy: 'Arvind Sharma',
+      assignedBy: 'Arvind Sharma',
+      assignee: 'Arvind Sharma',
     },
     {
       key: '16',
@@ -598,7 +688,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'Ador ModelX',
       chargerType: 'AC',
       chargerOwnership: 'Client',
-      soldBy: 'Third Party'
+      soldBy: 'Third Party',
+      state: 'Karnataka',
+      lead: 'Lisa Brown',
+      createdBy: 'Admin User',
+      assignedBy: 'Manager Ravi',
+      assignee: 'Admin User',
     },
     {
       key: '17',
@@ -617,12 +712,16 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 2,
       location: 'Linz',
       make: 'Siemens',
-      assignee: 'Alex Rodriguez',
       model: 'ModelY',
       charger: 'Siemens ModelY',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Tamil Nadu',
+      lead: 'David Chen',
+      createdBy: 'System',
+      assignedBy: 'Rohit Kumar',
+      assignee: 'John Smith',
     },
     {
       key: '18',
@@ -645,7 +744,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'Kempower ModelZ',
       chargerType: 'DC',
       chargerOwnership: 'Client',
-      soldBy: 'Third Party'
+      soldBy: 'Third Party',
+      state: 'Delhi',
+      lead: 'Tom Anderson',
+      createdBy: 'Rohit Kumar',
+      assignedBy: 'Tamizh Vanan',
+      assignee: 'Sarah Johnson',
     },
     {
       key: '19',
@@ -664,12 +768,16 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 3,
       location: 'Graz',
       make: 'ABB',
-      assignee: 'Mike Wilson',
       model: 'ModelB',
       charger: 'ABB ModelB',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Gujarat',
+      lead: 'John Smith',
+      createdBy: 'Tamizh Vanan',
+      assignedBy: 'Admin User',
+      assignee: 'Rohit Kumar',
     },
     {
       key: '20',
@@ -692,7 +800,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'Delta ModelC',
       chargerType: 'AC',
       chargerOwnership: 'Client',
-      soldBy: 'Third Party'
+      soldBy: 'Third Party',
+      state: 'Telangana',
+      lead: 'Sarah Johnson',
+      createdBy: 'Arvind Sharma',
+      assignedBy: 'Admin User',
+      assignee: 'Tamizh Vanan',
     },
     {
       key: '21',
@@ -715,7 +828,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'Exicom ModelX',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Uttar Pradesh',
+      lead: 'Mike Wilson',
+      createdBy: 'Admin User',
+      assignedBy: 'Rohit Kumar',
+      assignee: 'Arvind Sharma',
     },
     {
       key: '22',
@@ -734,12 +852,16 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 2,
       location: 'Vienna',
       make: 'Ador',
-      assignee: 'Maria Garcia',
       model: 'ModelY',
       charger: 'Ador ModelY',
       chargerType: 'AC',
       chargerOwnership: 'Client',
-      soldBy: 'Third Party'
+      soldBy: 'Third Party',
+      state: 'Maharashtra',
+      lead: 'Lisa Brown',
+      createdBy: 'System',
+      assignedBy: 'System Auto',
+      assignee: 'Admin User',
     },
     {
       key: '23',
@@ -762,7 +884,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'Siemens ModelZ',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Karnataka',
+      lead: 'David Chen',
+      createdBy: 'Rohit Kumar',
+      assignedBy: 'Arvind Sharma',
+      assignee: 'John Smith',
     },
     {
       key: '24',
@@ -781,12 +908,16 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Salzburg',
       make: 'Kempower',
-      assignee: 'Lisa Brown',
       model: 'ModelA',
       charger: 'Kempower ModelA',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Tamil Nadu',
+      lead: 'Tom Anderson',
+      createdBy: 'Tamizh Vanan',
+      assignedBy: 'Admin User',
+      assignee: 'Sarah Johnson',
     },
     {
       key: '25',
@@ -809,7 +940,12 @@ const PreventiveMaintenance: React.FC = () => {
       charger: 'ABB ModelB',
       chargerType: 'DC',
       chargerOwnership: 'Company',
-      soldBy: 'Company'
+      soldBy: 'Company',
+      state: 'Delhi',
+      lead: 'John Smith',
+      createdBy: 'Arvind Sharma',
+      assignedBy: 'Supervisor Amit',
+      assignee: 'Rohit Kumar',
     }
     ];
 
@@ -835,7 +971,7 @@ const PreventiveMaintenance: React.FC = () => {
       };
     });
 
-    localStorage.setItem('pm_tasks_state', JSON.stringify(shifted));
+    localStorage.setItem('pm_tasks_state_v2', JSON.stringify(shifted));
     return shifted;
   });
 
@@ -946,7 +1082,7 @@ const PreventiveMaintenance: React.FC = () => {
         }
         return task;
       });
-      localStorage.setItem('pm_tasks_state', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v2', JSON.stringify(updated));
       return updated;
     });
 
@@ -981,7 +1117,7 @@ const PreventiveMaintenance: React.FC = () => {
             }
             return task;
           });
-          localStorage.setItem('pm_tasks_state', JSON.stringify(updated));
+          localStorage.setItem('pm_tasks_state_v2', JSON.stringify(updated));
           return updated;
         });
 
@@ -1368,6 +1504,86 @@ const PreventiveMaintenance: React.FC = () => {
             {status}
           </Tag>
         ),
+      },
+      {
+        title: 'State',
+        dataIndex: 'state',
+        key: 'state',
+        width: 130,
+        ellipsis: true,
+        filteredValue: getControlledFilterValue(tableFilters.state),
+        filters: Array.from(new Set(maintenanceTasks.map(t => t.state).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          return record.state === String(value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.state || '').localeCompare(b.state || ''),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (state: string) => state || '-',
+      },
+      {
+        title: 'Lead',
+        dataIndex: 'lead',
+        key: 'lead',
+        width: 130,
+        ellipsis: true,
+        filteredValue: getControlledFilterValue(tableFilters.lead),
+        filters: Array.from(new Set(maintenanceTasks.map(t => t.lead).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          return record.lead === String(value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.lead || '').localeCompare(b.lead || ''),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (lead: string) => lead || '-',
+      },
+      {
+        title: 'Assignee',
+        dataIndex: 'assignee',
+        key: 'assigneeCol',
+        width: 130,
+        ellipsis: true,
+        filteredValue: getControlledFilterValue(tableFilters.assignee),
+        filters: Array.from(new Set(maintenanceTasks.map(t => t.assignee).filter(Boolean))).sort().map(name => ({ text: name as string, value: name as string })),
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          return record.assignee === String(value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.assignee || '').localeCompare(b.assignee || ''),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (assignee: string) => assignee || '-',
+      },
+      {
+        title: 'Created By',
+        dataIndex: 'createdBy',
+        key: 'createdBy',
+        width: 130,
+        ellipsis: true,
+        filteredValue: getControlledFilterValue(tableFilters.createdBy),
+        filters: Array.from(new Set(maintenanceTasks.map(t => t.createdBy).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          return record.createdBy === String(value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.createdBy || '').localeCompare(b.createdBy || ''),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (createdBy: string) => createdBy || '-',
+      },
+      {
+        title: 'Assigned By',
+        dataIndex: 'assignedBy',
+        key: 'assignedBy',
+        width: 130,
+        ellipsis: true,
+        filteredValue: getControlledFilterValue(tableFilters.assignedBy),
+        filters: Array.from(new Set(maintenanceTasks.map(t => t.assignedBy).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          return record.assignedBy === String(value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.assignedBy || '').localeCompare(b.assignedBy || ''),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (assignedBy: string) => assignedBy || '-',
       }
     ];
 
@@ -1431,7 +1647,7 @@ const PreventiveMaintenance: React.FC = () => {
     });
 
     return baseColumns;
-  }, [filterType, chargingStationTreeData, makeModelTreeData, navigate, tableFilters]);
+  }, [filterType, chargingStationTreeData, makeModelTreeData, navigate, tableFilters, maintenanceTasks]);
 
   const handleChecklistSave = (checklist: Checklist) => {
     console.log('Checklist saved:', checklist);
@@ -1570,6 +1786,11 @@ const PreventiveMaintenance: React.FC = () => {
         task.stationName.toLowerCase().includes(searchTerm) ||
         task.location.toLowerCase().includes(searchTerm) ||
         task.cpId.toLowerCase().includes(searchTerm) ||
+        task.state.toLowerCase().includes(searchTerm) ||
+        task.lead.toLowerCase().includes(searchTerm) ||
+        (task.assignee || '').toLowerCase().includes(searchTerm) ||
+        task.createdBy.toLowerCase().includes(searchTerm) ||
+        task.assignedBy.toLowerCase().includes(searchTerm) ||
         task.status.toLowerCase().includes(searchTerm) ||
         task.commissionedOn.toLowerCase().includes(searchTerm) ||
         task.maintenanceDue.toLowerCase().includes(searchTerm) ||
@@ -1667,6 +1888,37 @@ const PreventiveMaintenance: React.FC = () => {
         const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
         return filterValues.includes(deviationStatus);
       });
+    }
+
+
+    // Apply state filter
+    if (tableFilters.state && tableFilters.state.length > 0) {
+      const filterValues = Array.isArray(tableFilters.state) ? tableFilters.state : [tableFilters.state];
+      filtered = filtered.filter(task => filterValues.includes(task.state));
+    }
+
+    // Apply lead filter
+    if (tableFilters.lead && tableFilters.lead.length > 0) {
+      const filterValues = Array.isArray(tableFilters.lead) ? tableFilters.lead : [tableFilters.lead];
+      filtered = filtered.filter(task => filterValues.includes(task.lead));
+    }
+
+    // Apply assignee filter
+    if (tableFilters.assignee && tableFilters.assignee.length > 0) {
+      const filterValues = Array.isArray(tableFilters.assignee) ? tableFilters.assignee : [tableFilters.assignee];
+      filtered = filtered.filter(task => filterValues.includes(task.assignee || ''));
+    }
+
+    // Apply created by filter
+    if (tableFilters.createdBy && tableFilters.createdBy.length > 0) {
+      const filterValues = Array.isArray(tableFilters.createdBy) ? tableFilters.createdBy : [tableFilters.createdBy];
+      filtered = filtered.filter(task => filterValues.includes(task.createdBy));
+    }
+
+    // Apply assigned by filter
+    if (tableFilters.assignedBy && tableFilters.assignedBy.length > 0) {
+      const filterValues = Array.isArray(tableFilters.assignedBy) ? tableFilters.assignedBy : [tableFilters.assignedBy];
+      filtered = filtered.filter(task => filterValues.includes(task.assignedBy));
     }
 
     // Apply status filter
@@ -1876,6 +2128,163 @@ const PreventiveMaintenance: React.FC = () => {
                   )}
                 </>
               )}
+              
+              {tableFilters.state && (
+                <>
+                  {Array.isArray(tableFilters.state) ? tableFilters.state.map((value: string, index: number) => (
+                    <Tag
+                      key={`state-filter-${value}-${index}`}
+                      closable
+                      onClose={() => {
+                        if (Array.isArray(tableFilters.state)) {
+                          const newValues = tableFilters.state.filter((v: string, i: number) => i !== index)
+                          setTableFilters(prev => ({
+                            ...prev,
+                            state: newValues.length > 0 ? newValues : undefined
+                          }))
+                        }
+                      }}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>State:</span> {value}
+                    </Tag>
+                  )) : (
+                    <Tag
+                      key={`state-filter-${tableFilters.state}`}
+                      closable
+                      onClose={() => setTableFilters(prev => ({ ...prev, state: undefined }))}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>State:</span> {tableFilters.state}
+                    </Tag>
+                  )}
+                </>
+              )}
+              {tableFilters.lead && (
+                <>
+                  {Array.isArray(tableFilters.lead) ? tableFilters.lead.map((value: string, index: number) => (
+                    <Tag
+                      key={`lead-filter-${value}-${index}`}
+                      closable
+                      onClose={() => {
+                        if (Array.isArray(tableFilters.lead)) {
+                          const newValues = tableFilters.lead.filter((v: string, i: number) => i !== index)
+                          setTableFilters(prev => ({
+                            ...prev,
+                            lead: newValues.length > 0 ? newValues : undefined
+                          }))
+                        }
+                      }}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Lead:</span> {value}
+                    </Tag>
+                  )) : (
+                    <Tag
+                      key={`lead-filter-${tableFilters.lead}`}
+                      closable
+                      onClose={() => setTableFilters(prev => ({ ...prev, lead: undefined }))}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Lead:</span> {tableFilters.lead}
+                    </Tag>
+                  )}
+                </>
+              )}
+              {tableFilters.assignee && (
+                <>
+                  {Array.isArray(tableFilters.assignee) ? tableFilters.assignee.map((value: string, index: number) => (
+                    <Tag
+                      key={`assignee-filter-${value}-${index}`}
+                      closable
+                      onClose={() => {
+                        if (Array.isArray(tableFilters.assignee)) {
+                          const newValues = tableFilters.assignee.filter((v: string, i: number) => i !== index)
+                          setTableFilters(prev => ({
+                            ...prev,
+                            assignee: newValues.length > 0 ? newValues : undefined
+                          }))
+                        }
+                      }}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Assignee:</span> {value}
+                    </Tag>
+                  )) : (
+                    <Tag
+                      key={`assignee-filter-${tableFilters.assignee}`}
+                      closable
+                      onClose={() => setTableFilters(prev => ({ ...prev, assignee: undefined }))}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Assignee:</span> {tableFilters.assignee}
+                    </Tag>
+                  )}
+                </>
+              )}
+              {tableFilters.createdBy && (
+                <>
+                  {Array.isArray(tableFilters.createdBy) ? tableFilters.createdBy.map((value: string, index: number) => (
+                    <Tag
+                      key={`createdBy-filter-${value}-${index}`}
+                      closable
+                      onClose={() => {
+                        if (Array.isArray(tableFilters.createdBy)) {
+                          const newValues = tableFilters.createdBy.filter((v: string, i: number) => i !== index)
+                          setTableFilters(prev => ({
+                            ...prev,
+                            createdBy: newValues.length > 0 ? newValues : undefined
+                          }))
+                        }
+                      }}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Created By:</span> {value}
+                    </Tag>
+                  )) : (
+                    <Tag
+                      key={`createdBy-filter-${tableFilters.createdBy}`}
+                      closable
+                      onClose={() => setTableFilters(prev => ({ ...prev, createdBy: undefined }))}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Created By:</span> {tableFilters.createdBy}
+                    </Tag>
+                  )}
+                </>
+              )}
+              {tableFilters.assignedBy && (
+                <>
+                  {Array.isArray(tableFilters.assignedBy) ? tableFilters.assignedBy.map((value: string, index: number) => (
+                    <Tag
+                      key={`assignedBy-filter-${value}-${index}`}
+                      closable
+                      onClose={() => {
+                        if (Array.isArray(tableFilters.assignedBy)) {
+                          const newValues = tableFilters.assignedBy.filter((v: string, i: number) => i !== index)
+                          setTableFilters(prev => ({
+                            ...prev,
+                            assignedBy: newValues.length > 0 ? newValues : undefined
+                          }))
+                        }
+                      }}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Assigned By:</span> {value}
+                    </Tag>
+                  )) : (
+                    <Tag
+                      key={`assignedBy-filter-${tableFilters.assignedBy}`}
+                      closable
+                      onClose={() => setTableFilters(prev => ({ ...prev, assignedBy: undefined }))}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Assigned By:</span> {tableFilters.assignedBy}
+                    </Tag>
+                  )}
+                </>
+              )}
+
               {tableFilters.status && (
                 <>
                   {Array.isArray(tableFilters.status) ? tableFilters.status.map((value: string, index: number) => (
