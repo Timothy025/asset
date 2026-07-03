@@ -2042,6 +2042,7 @@ const WorkManagementPage: React.FC = () => {
       title: 'Charger Station & CPID',
       key: 'station',
       width: 200,
+      align: 'left',
       ellipsis: true,
       sorter: (a: ServiceWork, b: ServiceWork) => a.location.localeCompare(b.location),
       filters: chargingStationTreeData,
@@ -2101,6 +2102,7 @@ const WorkManagementPage: React.FC = () => {
       dataIndex: 'priority',
       key: 'priority',
       width: 130,
+      align: 'left',
       filters: [
         { text: 'Highest', value: 'urgent' },
         { text: 'High', value: 'high' },
