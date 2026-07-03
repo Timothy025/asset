@@ -2134,12 +2134,12 @@ const WorkManagementPage: React.FC = () => {
       key: 'actions',
       width: 100,
       render: (_: any, record: ServiceWork) => (
-        <Space size={4}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
           <Tooltip title="Edit">
             <Button
               type="text"
               size="small"
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />}
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#262626' }} />}
               onClick={(e) => {
                 e.stopPropagation();
                 setEditingWork(record);
@@ -2172,7 +2172,7 @@ const WorkManagementPage: React.FC = () => {
               }}
             />
           </Tooltip>
-        </Space>
+        </span>
       ),
     }
   ];
