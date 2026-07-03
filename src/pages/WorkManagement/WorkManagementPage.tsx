@@ -2039,6 +2039,8 @@ const WorkManagementPage: React.FC = () => {
     {
       title: 'Charger Station & CPID',
       key: 'station',
+      width: 200,
+      ellipsis: true,
       sorter: (a: ServiceWork, b: ServiceWork) => a.location.localeCompare(b.location),
       filters: chargingStationTreeData,
       filterDropdown: (props: any) => (
@@ -2077,6 +2079,8 @@ const WorkManagementPage: React.FC = () => {
       title: 'Work Title',
       dataIndex: 'title',
       key: 'title',
+      width: 180,
+      ellipsis: true,
       render: (text: string) => {
         // Simplified title matching mock
         let simpleTitle = 'service';
@@ -2095,6 +2099,7 @@ const WorkManagementPage: React.FC = () => {
       title: 'Priority',
       dataIndex: 'priority',
       key: 'priority',
+      width: 130,
       filters: [
         { text: 'Highest', value: 'urgent' },
         { text: 'High', value: 'high' },
@@ -2109,6 +2114,7 @@ const WorkManagementPage: React.FC = () => {
       title: 'Age',
       dataIndex: 'createdDate',
       key: 'age',
+      width: 100,
       render: (text: string) => (
         <span style={{ fontSize: '13px', color: '#262626' }}>{getAge(text)}</span>
       ),
@@ -2116,6 +2122,7 @@ const WorkManagementPage: React.FC = () => {
     {
       title: 'Scheduled For',
       key: 'scheduled',
+      width: 200,
       render: (_: any, record: ServiceWork) => (
         <span style={{ fontSize: '13px', color: '#262626' }}>{getScheduledRange(record.scheduledDate, record.dueDate)}</span>
       ),
