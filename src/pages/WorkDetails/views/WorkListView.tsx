@@ -13,6 +13,7 @@ import {
   Select
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import PriorityDisplay from '../../../components/PriorityDisplay';
 import { faGear, faInbox, faCircleCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { Task, WorkStage } from '../WorkDetailsPage';
 import dayjs from 'dayjs';
@@ -252,9 +253,7 @@ const WorkListView: React.FC<WorkListViewProps> = ({
       key: 'priority',
       width: 100,
       render: (priority: string) => (
-        <Tag color={getPriorityColor(priority)}>
-          {priority.toUpperCase()}
-        </Tag>
+        <PriorityDisplay priority={priority} />
       ),
     },
     {

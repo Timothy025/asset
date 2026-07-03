@@ -38,6 +38,7 @@ import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchIn
 import { WorkKanbanView } from '../WorkDetails/views';
 import ChecklistModal from '../../components/ChecklistModal';
 import IssueWorkModal from '../../components/IssueWorkModal';
+import PriorityDisplay from '../../components/PriorityDisplay';
 import { mockChecklists, Checklist } from '../ProjectDetail/data/mockData';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
@@ -1722,7 +1723,7 @@ const WorkManagementPage: React.FC = () => {
       ],
       onFilter: (value: any, record: ServiceWork) => record.priority === value,
       render: (priority: string) => (
-        <Tag color={getPriorityColor(priority)}>{priority}</Tag>
+        <PriorityDisplay priority={priority} />
       ),
     },
     {

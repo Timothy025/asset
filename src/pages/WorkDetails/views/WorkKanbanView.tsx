@@ -23,6 +23,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Card, Typography, Button, message, Modal, Select } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperclip, faRightLeft } from '@fortawesome/free-solid-svg-icons';
+import PriorityDisplay from '../../../components/PriorityDisplay';
 import { Task, WorkStage } from '../WorkDetailsPage';
 import AttachmentModal from '../../../components/AttachmentModal';
 
@@ -721,7 +722,8 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
               <Text>Status: {selectedTask.status}</Text>
             </div>
             <div style={{ marginBottom: 16 }}>
-              <Text>Priority: {selectedTask.priority}</Text>
+              <Text style={{ marginRight: 8 }}>Priority:</Text>
+              <PriorityDisplay priority={selectedTask.priority} />
             </div>
             {selectedTask.assignee && (
               <div style={{ marginBottom: 16 }}>

@@ -25,7 +25,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMapMarkerAlt, faBell, faFilter, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import { HomeOutlined, ClockCircleOutlined, ArrowUpOutlined, CheckCircleOutlined, ReloadOutlined, InboxOutlined, DownOutlined, InfoCircleOutlined, PaperClipOutlined, UserOutlined, CalendarOutlined, UploadOutlined, SendOutlined } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
-import { WorkKanbanView } from './views';
+import { WorkListView, WorkKanbanView } from './views';
+import PriorityDisplay from '../../components/PriorityDisplay';
 import FilterModal, { FilterState } from '../../components/FilterModal';
 import './WorkDetailsPage.css';
 import dayjs from 'dayjs';
@@ -458,7 +459,7 @@ const WorkDetailsPage: React.FC = () => {
                   {workData.title}
                 </Title>
                 <Tag color={getStatusColor(workData.status)}>{workData.status}</Tag>
-                <Tag color={getPriorityColor(workData.priority)}>{workData.priority}</Tag>
+                <PriorityDisplay priority={workData.priority} />
 
                 {/* Work Progress Bar */}
                 <div style={{
@@ -926,7 +927,7 @@ const WorkDetailsPage: React.FC = () => {
             <div>
               <Text strong>Priority:</Text>
               <div style={{ marginTop: 4 }}>
-                <Tag color={getPriorityColor(workData.priority)}>{workData.priority}</Tag>
+                <PriorityDisplay priority={workData.priority} />
               </div>
             </div>
           </Col>
