@@ -28,11 +28,12 @@ import {
   Drawer,
   Switch,
   Badge,
-  Menu
+  Menu,
+  Tree
 } from 'antd';
 import { colors } from '../../styles/theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical, faInfoCircle, faSearch, faDownload, faAnglesUp, faAngleUp, faEquals, faAngleDown, faAnglesDown } from '@fortawesome/free-solid-svg-icons';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { WorkKanbanView } from '../WorkDetails/views';
 import ChecklistModal from '../../components/ChecklistModal';
@@ -1019,6 +1020,70 @@ const serviceWorksData: ServiceWork[] = [
   }
 ];
 
+const CustomTreeFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters, treeData, placeholder }: any) => {
+  const [searchText, setSearchText] = useState('');
+
+  const filteredTreeData = useMemo(() => {
+    const formatNodes = (nodes: any[], isSearch: boolean): any[] => {
+      return nodes.map(node => {
+        const title = node.title || node.text;
+        const key = node.key || node.value;
+        const match = !isSearch || String(title).toLowerCase().includes(searchText.toLowerCase());
+        
+        let processedNode = { ...node, title, key };
+
+        if (node.children) {
+          const processedChildren = formatNodes(node.children, isSearch);
+          if (match || processedChildren.length > 0) {
+            return { ...processedNode, children: processedChildren };
+          }
+        } else if (match) {
+          return processedNode;
+        }
+        return null;
+      }).filter(Boolean);
+    };
+
+    return formatNodes(treeData, !!searchText);
+  }, [searchText, treeData]);
+
+  return (
+    <div style={{ padding: 8, width: 250 }}>
+      <Input
+        placeholder={placeholder}
+        value={searchText}
+        onChange={e => setSearchText(e.target.value)}
+        style={{ marginBottom: 8, display: 'block' }}
+        onPressEnter={() => confirm()}
+      />
+      <div style={{ maxHeight: 250, overflow: 'auto', marginBottom: 8 }}>
+        <Tree
+          checkable
+          treeData={filteredTreeData}
+          checkedKeys={selectedKeys}
+          onCheck={(checkedKeysValue) => {
+            const keys = Array.isArray(checkedKeysValue) ? checkedKeysValue : checkedKeysValue.checked;
+            setSelectedKeys(keys);
+          }}
+        />
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Button
+          type="primary"
+          onClick={() => confirm()}
+          size="small"
+          style={{ width: 90, backgroundColor: colors.primary.main, borderColor: colors.primary.main }}
+        >
+          Search
+        </Button>
+        <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>
+          Reset
+        </Button>
+      </div>
+    </div>
+  );
+};
+
 const WorkManagementPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState<string>('');
@@ -1033,14 +1098,61 @@ const WorkManagementPage: React.FC = () => {
   const [linkedWorkIds, setLinkedWorkIds] = useState<string[]>([]);
   const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
   const [selectedIssueWork, setSelectedIssueWork] = useState<ScheduledPmWork | null>(null);
+  const [activeCard, setActiveCard] = useState<string>('All');
   const selectedChargingStation = Form.useWatch('chargingStation', createWorkForm);
 
   // Debug logging
   console.log('ChecklistModal state - isChecklistModalVisible:', isChecklistModalVisible, 'selectedTask:', selectedTask);
 
-  // Filter data based on search
+  const chargingStationTreeData = useMemo(() => {
+    const stationMap = new Map();
+
+    serviceWorksData.forEach((work, index) => {
+      const parts = work.location.split(' - ');
+      const station = parts[0] || 'Unknown Station';
+      // Use a consistent fake CPID derived from the work ID or just use random but stable
+      const cpId = `CP${String(parseInt(work.id, 10) * 123456).padStart(8, '0')}`;
+
+      if (!stationMap.has(station)) {
+        stationMap.set(station, {
+          title: station,
+          key: station,
+          value: station,
+          children: new Map()
+        });
+      }
+
+      const stationNode = stationMap.get(station);
+
+      if (!stationNode.children.has(cpId)) {
+        stationNode.children.set(cpId, {
+          title: cpId,
+          key: cpId,
+          value: `${station}_${cpId}`
+        });
+      }
+    });
+
+    return Array.from(stationMap.values()).map(station => ({
+      ...station,
+      children: Array.from(station.children.values())
+    }));
+  }, []);
+
+  // Filter data based on search, priority, and active card
   const filteredData = useMemo(() => {
     let filtered = serviceWorksData;
+
+    // Filter by Active Card
+    if (activeCard !== 'All') {
+      if (activeCard === 'Unassigned') filtered = filtered.filter(w => w.stage === 'unassigned');
+      if (activeCard === 'Yet to accept') filtered = filtered.filter(w => w.stage === 'assigned' && w.status === 'not-started');
+      if (activeCard === 'Accepted') filtered = filtered.filter(w => w.stage === 'assigned' && w.status === 'in-progress');
+      if (activeCard === 'En-route') filtered = filtered.filter(w => w.status === 'in-progress' && w.progress > 0 && w.progress < 10);
+      if (activeCard === 'Working') filtered = filtered.filter(w => w.stage === 'working');
+      if (activeCard === 'Under review') filtered = filtered.filter(w => w.stage === 'in-review');
+      if (activeCard === 'Completed') filtered = filtered.filter(w => w.stage === 'completed');
+    }
 
     // Search filter
     if (searchValue) {
@@ -1058,7 +1170,7 @@ const WorkManagementPage: React.FC = () => {
     }
 
     return filtered;
-  }, [searchValue]);
+  }, [searchValue, activeCard]);
 
   const pmScheduleWindow = useMemo(() => ({
     start: dayjs().startOf('day'),
@@ -1842,6 +1954,164 @@ const WorkManagementPage: React.FC = () => {
     },
   ];
 
+  const getPriorityRender = (priority: string) => {
+    let iconClass = '';
+    let text = priority;
+    let label = '';
+    
+    if (priority === 'urgent') {
+      iconClass = 'priority-icon-highest';
+      label = '1';
+      text = 'Highest';
+    } else if (priority === 'high') {
+      iconClass = 'priority-icon-high';
+      label = '2';
+      text = 'High';
+    } else if (priority === 'medium') {
+      iconClass = 'priority-icon-medium';
+      label = '3';
+      text = 'Medium';
+    } else if (priority === 'low') {
+      iconClass = 'priority-icon-low';
+      label = '4';
+      text = 'Low';
+    } else {
+      iconClass = 'priority-icon-lowest';
+      label = '5';
+      text = 'Lowest';
+    }
+
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
+        <div className={`priority-icon ${iconClass}`}>{label}</div>
+        <span className="priority-text">{text}</span>
+      </div>
+    );
+  };
+
+  const getAge = (createdDate: string) => {
+    const diff = dayjs().diff(dayjs(createdDate), 'day');
+    return `${diff} days`;
+  };
+
+  const getScheduledRange = (start: string, end?: string) => {
+    const startDate = dayjs(start).format('DD MMM YYYY');
+    const endDate = end ? dayjs(end).format('DD MMM YYYY') : startDate;
+    return `${startDate} - ${endDate}`;
+  };
+
+  // New Summary Cards Data
+  const summaryCards = [
+    { key: 'All', label: 'All', count: serviceWorksData.length },
+    { key: 'Unassigned', label: 'Unassigned', count: serviceWorksData.filter(w => w.stage === 'unassigned').length },
+    { key: 'Yet to accept', label: 'Yet to accept', count: serviceWorksData.filter(w => w.stage === 'assigned' && w.status === 'not-started').length },
+    { key: 'Accepted', label: 'Accepted', count: serviceWorksData.filter(w => w.stage === 'assigned' && w.status === 'in-progress').length },
+    { key: 'En-route', label: 'En-route', count: serviceWorksData.filter(w => w.status === 'in-progress' && w.progress > 0 && w.progress < 10).length },
+    { key: 'Working', label: 'Working', count: serviceWorksData.filter(w => w.stage === 'working').length },
+    { key: 'Under review', label: 'Under review', count: serviceWorksData.filter(w => w.stage === 'in-review').length },
+    { key: 'Completed', label: 'Completed', count: serviceWorksData.filter(w => w.stage === 'completed').length },
+  ];
+
+  // Table columns mimicking screenshot
+  const tableColumns = [
+    {
+      title: 'ID',
+      dataIndex: 'workId',
+      key: 'workId',
+      width: 120,
+      className: 'id-col',
+      render: (text: string, record: ServiceWork) => (
+        <span style={{ cursor: 'pointer', fontWeight: 500 }} onClick={() => navigate('/work-details/' + record.workId, { state: { workData: record } })}>
+          {text.replace('SW0', 'WID:198')}
+        </span>
+      ),
+    },
+    {
+      title: 'Charger Station & CPID',
+      key: 'station',
+      sorter: (a: ServiceWork, b: ServiceWork) => a.location.localeCompare(b.location),
+      filters: chargingStationTreeData,
+      filterDropdown: (props: any) => (
+        <CustomTreeFilterDropdown
+          {...props}
+          treeData={chargingStationTreeData}
+          placeholder="Search stations"
+        />
+      ),
+      onFilter: (value: any, record: ServiceWork) => {
+        const selectedValue = String(value);
+        const parts = record.location.split(' - ');
+        const station = parts[0] || 'Unknown Station';
+        const cpId = `CP${String(parseInt(record.id, 10) * 123456).padStart(8, '0')}`;
+        
+        if (selectedValue === station) {
+          return true;
+        }
+
+        return selectedValue === `${station}_${cpId}`;
+      },
+      render: (_: any, record: ServiceWork) => {
+        // Mocking station name and CPID consistently
+        const parts = record.location.split(' - ');
+        const stationName = parts[0] || 'Unknown Station';
+        const cpid = `CP${String(parseInt(record.id, 10) * 123456).padStart(8, '0')}`; 
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={{ fontSize: '13px', color: '#262626' }}>{`STN-DEL-005 ${stationName}`}</span>
+            <span style={{ fontSize: '12px', color: '#e23151' }}>{cpid}</span>
+          </div>
+        );
+      },
+    },
+    {
+      title: 'Work Title',
+      dataIndex: 'title',
+      key: 'title',
+      render: (text: string) => {
+        // Simplified title matching mock
+        let simpleTitle = 'service';
+        if (text.toLowerCase().includes('connector')) simpleTitle = 'Connector replacement work';
+        else if (text.toLowerCase().includes('cable')) simpleTitle = 'Cable issue';
+        else if (text.toLowerCase().includes('update')) simpleTitle = 'test issue';
+        else if (text.toLowerCase().includes('repair')) simpleTitle = 'attachment';
+        else if (text.toLowerCase().includes('test')) simpleTitle = 'test';
+        else if (text.toLowerCase().includes('cooling')) simpleTitle = 'coolent change';
+        else if (text.toLowerCase().includes('inspection')) simpleTitle = 'TET';
+
+        return <span style={{ fontSize: '13px', color: '#262626' }}>{simpleTitle}</span>;
+      }
+    },
+    {
+      title: 'Priority',
+      dataIndex: 'priority',
+      key: 'priority',
+      filters: [
+        { text: 'Highest', value: 'urgent' },
+        { text: 'High', value: 'high' },
+        { text: 'Medium', value: 'medium' },
+        { text: 'Low', value: 'low' },
+        { text: 'Lowest', value: 'lowest' },
+      ],
+      onFilter: (value: any, record: ServiceWork) => record.priority === value,
+      render: (text: string) => getPriorityRender(text),
+    },
+    {
+      title: 'Age',
+      dataIndex: 'createdDate',
+      key: 'age',
+      render: (text: string) => (
+        <span style={{ fontSize: '13px', color: '#262626' }}>{getAge(text)}</span>
+      ),
+    },
+    {
+      title: 'Scheduled For',
+      key: 'scheduled',
+      render: (_: any, record: ServiceWork) => (
+        <span style={{ fontSize: '13px', color: '#262626' }}>{getScheduledRange(record.scheduledDate, record.dueDate)}</span>
+      ),
+    }
+  ];
+
   return (
     <div className="work-management-page">
       <div className="page-header">
@@ -1858,24 +2128,30 @@ const WorkManagementPage: React.FC = () => {
         </Breadcrumb>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <h1>Work Management</h1>
+            <h1>Work Management <FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '14px', color: '#ccc', marginLeft: 4 }} /></h1>
           </div>
 
           {/* Search Bar - Center aligned */}
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, margin: '0 24px', minWidth: 250 }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            flex: 1,
+            margin: '0 24px'
+          }}>
             <CommonSearchInput
-              placeholder="Search for work, assignees, locations etc."
+              placeholder="Search for work, assignees, locations..."
               value={searchValue}
               onChange={setSearchValue}
               maxWidth={300}
-              minWidth={200}
             />
           </div>
 
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
+            <Button icon={<FontAwesomeIcon icon={faDownload} />}>Export</Button>
             <Button
               type="primary"
-              size="large"
+              size="middle"
               icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={() => {
                 setShowAllChargerPmWorks(false);
@@ -1883,16 +2159,13 @@ const WorkManagementPage: React.FC = () => {
                 setIsCreateWorkModalOpen(true);
               }}
               style={{
-                height: 40,
-                backgroundColor: colors.primary.main,
-                borderColor: colors.primary.main,
-                borderRadius: 6,
-                fontWeight: 600,
-                fontSize: 14,
+                backgroundColor: '#e23151',
+                borderColor: '#e23151',
+                borderRadius: 4,
+                fontWeight: 500,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '0 12px'
               }}
             >
               Create Service Work
@@ -1901,20 +2174,41 @@ const WorkManagementPage: React.FC = () => {
         </div>
       </div>
 
-
       {/* Main Content */}
-      <div style={{ padding: '0' }}>
-        <WorkKanbanView
-          tasks={filteredData}
-          tasksByStage={tasksByStage}
-          stageOrder={stageOrder}
-          stageLabels={stageLabels}
-          getStageColor={getStageColor}
-          getPriorityColor={getPriorityColor}
-          onTaskUpdate={handleWorkTaskUpdate}
-          onTaskMove={handleTaskMove}
-          onCardClick={handleTaskCardClick}
-        />
+      <div className="page-content">
+        {/* Summary Cards */}
+        <div className="summary-cards-container">
+          {summaryCards.map(card => (
+            <div 
+              key={card.key} 
+              className={`summary-card ${activeCard === card.key ? 'active' : ''}`}
+              onClick={() => setActiveCard(card.key)}
+            >
+              <span className="summary-card-title">{card.label}</span>
+              <span className="summary-card-count">{card.count}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Table View */}
+        <div className="table-panel">
+           <Table
+              className="projects-table"
+              columns={tableColumns}
+              dataSource={filteredData}
+              rowKey="id"
+              pagination={{
+                showSizeChanger: true,
+                showQuickJumper: true,
+                showTotal: (total) => `Total ${total} items`,
+                defaultPageSize: 10,
+              }}
+              onRow={(record) => ({
+                onClick: () => handleWorkCardClick(record),
+                className: 'clickable-row'
+              })}
+           />
+        </div>
       </div>
 
       {/* Create Service Work Modal */}

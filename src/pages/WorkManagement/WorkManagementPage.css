@@ -515,3 +515,117 @@
     padding: 12px;
   }
 }
+
+/* Summary Cards Styling */
+.summary-cards-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  flex: 1;
+  min-width: 120px;
+  background-color: #f7f7f7;
+  border-radius: 4px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.summary-card:hover {
+  border-color: #e23151;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(226, 49, 81, 0.1);
+}
+
+.summary-card.active {
+  background-color: #ffeef0;
+  border-color: #e23151;
+}
+
+.summary-card-title {
+  color: #555;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.summary-card-count {
+  color: #e23151;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Table overrides for ID */
+.work-management-page .projects-table .ant-table-tbody > tr > td.id-col {
+  color: #e23151 !important;
+}
+
+/* Priority Icons */
+.priority-icon-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.priority-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.priority-icon-highest {
+  background-color: #f5222d;
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  width: 24px;
+  height: 22px;
+}
+
+.priority-icon-high {
+  background-color: #ff4d4f;
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  width: 24px;
+  height: 22px;
+}
+
+.priority-icon-medium {
+  background-color: #faad14;
+  border-radius: 50%;
+}
+
+.priority-icon-low {
+  background-color: #52c41a;
+  clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+  width: 24px;
+  height: 22px;
+}
+
+.priority-icon-lowest {
+  background-color: #52c41a;
+  clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+  width: 24px;
+  height: 22px;
+}
+
+.priority-text {
+  font-size: 13px;
+  color: #262626;
+}
+
+/* Top bar controls */
+.top-bar-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
