@@ -1955,35 +1955,45 @@ const WorkManagementPage: React.FC = () => {
   ];
 
   const getPriorityRender = (priority: string) => {
-    let iconClass = '';
     let text = priority;
     let label = '';
+    let svg = null;
     
-    if (priority === 'urgent') {
-      iconClass = 'priority-icon-highest';
-      label = '1';
-      text = 'Highest';
-    } else if (priority === 'high') {
-      iconClass = 'priority-icon-high';
-      label = '2';
-      text = 'High';
+    if (priority === 'urgent' || priority === 'high') {
+      label = priority === 'urgent' ? '1' : '2';
+      text = priority === 'urgent' ? 'Highest' : 'High';
+      const color = priority === 'urgent' ? '#f5222d' : '#ff4d4f';
+      svg = (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L23 21H1L12 2Z" fill={color} />
+          <text x="12" y="17" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{label}</text>
+        </svg>
+      );
     } else if (priority === 'medium') {
-      iconClass = 'priority-icon-medium';
       label = '3';
       text = 'Medium';
-    } else if (priority === 'low') {
-      iconClass = 'priority-icon-low';
-      label = '4';
-      text = 'Low';
+      svg = (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="11" fill="#faad14" />
+          <text x="12" y="16.5" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{label}</text>
+        </svg>
+      );
     } else {
-      iconClass = 'priority-icon-lowest';
-      label = '5';
-      text = 'Lowest';
+      label = priority === 'low' ? '4' : '5';
+      text = priority === 'low' ? 'Low' : 'Lowest';
+      svg = (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 3H23L12 22L1 3Z" fill="#52c41a" />
+          <text x="12" y="13.5" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{label}</text>
+        </svg>
+      );
     }
 
     return (
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
-        <span className={`priority-icon ${iconClass}`}>{label}</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+          {svg}
+        </span>
         <span className="priority-text">{text}</span>
       </span>
     );
