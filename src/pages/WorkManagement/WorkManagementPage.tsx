@@ -2262,7 +2262,8 @@ const WorkManagementPage: React.FC = () => {
               columns={tableColumns}
               dataSource={filteredData}
               rowKey="id"
-              scroll={{ x: 'max-content' }}
+              scroll={{ x: 1030 }}
+              tableLayout="fixed"
               style={{ borderRadius: 4, overflow: 'hidden' }}
               pagination={{
                 pageSize: 10,
