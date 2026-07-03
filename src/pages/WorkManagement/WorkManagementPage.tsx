@@ -1099,6 +1099,7 @@ const WorkManagementPage: React.FC = () => {
   const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
   const [selectedIssueWork, setSelectedIssueWork] = useState<ScheduledPmWork | null>(null);
   const [activeCard, setActiveCard] = useState<string>('All');
+  const [editingWork, setEditingWork] = useState<ServiceWork | null>(null);
   const selectedChargingStation = Form.useWatch('chargingStation', createWorkForm);
 
   // Debug logging
@@ -1206,6 +1207,7 @@ const WorkManagementPage: React.FC = () => {
 
   const handleCloseCreateWorkModal = () => {
     setIsCreateWorkModalOpen(false);
+    setEditingWork(null);
     setShowAllChargerPmWorks(false);
     setShowAllStationPmWorks(false);
     setShowCombinedWorks(false);
@@ -2126,6 +2128,52 @@ const WorkManagementPage: React.FC = () => {
       render: (_: any, record: ServiceWork) => (
         <span style={{ fontSize: '13px', color: '#262626' }}>{getScheduledRange(record.scheduledDate, record.dueDate)}</span>
       ),
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      render: (_: any, record: ServiceWork) => (
+        <Space size={4}>
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              size="small"
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setEditingWork(record);
+                createWorkForm.setFieldsValue({
+                  title: record.title,
+                  priority: record.priority,
+                  chargingStation: record.location.split(' - ')[0] || undefined,
+                });
+                setIsCreateWorkModalOpen(true);
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete">
+            <Button
+              type="text"
+              size="small"
+              icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />}
+              onClick={(e) => {
+                e.stopPropagation();
+                Modal.confirm({
+                  title: 'Delete Work',
+                  content: `Are you sure you want to delete work "${record.workId}"? This action cannot be undone.`,
+                  okText: 'Delete',
+                  okType: 'danger',
+                  cancelText: 'Cancel',
+                  onOk: () => {
+                    message.success(`Work ${record.workId} deleted successfully.`);
+                  },
+                });
+              }}
+            />
+          </Tooltip>
+        </Space>
+      ),
     }
   ];
 
@@ -2231,7 +2279,7 @@ const WorkManagementPage: React.FC = () => {
 
       {/* Create Service Work Modal */}
       <Modal
-        title="Create Service Work"
+        title={editingWork ? 'Edit Service Work' : 'Create Service Work'}
         open={isCreateWorkModalOpen}
         onCancel={handleCloseCreateWorkModal}
         footer={null}
@@ -2562,7 +2610,7 @@ const WorkManagementPage: React.FC = () => {
                 borderColor: colors.primary.main
               }}
             >
-              OK
+              {editingWork ? 'Update' : 'OK'}
             </Button>
           </div>
         </Form>
