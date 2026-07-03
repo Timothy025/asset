@@ -24,6 +24,7 @@ const { Title } = Typography;
 interface Role {
   id: string;
   name: string;
+  platformAccess?: string[];
   hierarchy: string[]; // Array of selected hierarchy node IDs
   accessControl: {
     [key: string]: {
@@ -346,38 +347,35 @@ const RoleDetail: React.FC = () => {
     },
     {
       key: 'preventive_maintenance',
-      label: 'Preventive Maintenance',
+      label: 'Service and Preventive',
       items: [
         {
-          key: 'maintenance_tasks',
-          label: 'Maintenance Tasks',
+          key: 'works',
+          label: 'Works',
           permissions: ['View', 'Create', 'Delete'],
           children: [
             {
-              key: 'assigned_maintenance_tasks',
-              label: 'Assigned Tasks',
-              permissions: ['View', 'Create', 'Delete'],
-              children: [
-                {
-                  key: 'maintenance_checklist_assigned',
-                  label: 'Maintenance Checklist',
-                  permissions: ['View', 'Create', 'Delete']
-                }
-              ]
+              key: 'assigned_works',
+              label: 'Assigned works',
+              permissions: ['View', 'Create', 'Delete']
             },
             {
-              key: 'unassigned_maintenance_tasks',
-              label: 'Unassigned Tasks',
-              permissions: ['View', 'Create', 'Delete'],
-              children: [
-                {
-                  key: 'maintenance_checklist_unassigned',
-                  label: 'Maintenance Checklist',
-                  permissions: ['View', 'Create', 'Delete']
-                }
-              ]
+              key: 'unassigned_works',
+              label: 'Unassigned works',
+              permissions: ['View', 'Create', 'Delete']
             }
           ]
+        }
+      ]
+    },
+    {
+      key: 'field_team_management',
+      label: 'Field Team Management',
+      items: [
+        {
+          key: 'team_management',
+          label: 'Team Management',
+          permissions: ['View', 'Create', 'Delete']
         }
       ]
     },
@@ -712,6 +710,20 @@ const RoleDetail: React.FC = () => {
             </Form.Item>
           </div>
 
+          {/* Platform Access Section */}
+          <div className="platform-access-section" style={{ marginBottom: 24 }}>
+            <Title level={4} style={{ marginBottom: 8 }}>Platform Access</Title>
+            <Form.Item
+              name="platformAccess"
+              rules={[{ required: true, message: 'Please select platform access' }]}
+            >
+              <Checkbox.Group>
+                <Checkbox value="web">Web Access</Checkbox>
+                <Checkbox value="mobile">Mobile Access</Checkbox>
+              </Checkbox.Group>
+            </Form.Item>
+          </div>
+
           {/* Access Level Section */}
           <div className="access-level-content">
             <div className="access-level-section">
@@ -996,7 +1008,7 @@ const RoleDetail: React.FC = () => {
                                   const installationActions = [
                                     {
                                       key: 'kanban_module',
-                                      action: 'Kanban',
+                                      action: 'Checklists',
                                       children: [
                                         { key: 'kanban_assignee', action: 'Assignee' },
                                         { key: 'kanban_approver', action: 'Approver' },
@@ -1073,12 +1085,26 @@ const RoleDetail: React.FC = () => {
                                   ];
                                 } else if (selectedCategory === 'preventive_maintenance') {
                                   return [
-                                    { key: 'pm_issue_work', action: 'Issue Work' },
-                                    { key: 'pm_change_lead', action: 'Change Lead' },
-                                    { key: 'pm_change_member', action: 'Change Member' },
-                                    { key: 'pm_change_status', action: 'Change Status' },
-                                    { key: 'pm_share_work', action: 'Share Work' },
-                                    { key: 'pm_reports', action: 'Reports' }
+                                    {
+                                      key: 'pm_work_details',
+                                      action: 'Work Details',
+                                      children: [
+                                        { key: 'pm_wd_scheduled_date', action: 'Scheduled date' },
+                                        { key: 'pm_wd_assignee', action: 'Assignee' },
+                                        { key: 'pm_wd_description', action: 'Description' },
+                                        { key: 'pm_wd_comments', action: 'Comments' },
+                                        { key: 'pm_wd_activity', action: 'Activity' },
+                                        { key: 'pm_wd_attachment', action: 'Attachment' },
+                                        { key: 'pm_wd_status', action: 'Status' },
+                                        { key: 'pm_wd_approvals', action: 'Approvals' },
+                                      ]
+                                    },
+                                    { key: 'pm_reports', action: 'Reports' },
+                                    { key: 'pm_share', action: 'Share' }
+                                  ];
+                                } else if (selectedCategory === 'field_team_management') {
+                                  return [
+                                    { key: 'ftm_live_location', action: 'Live Location' }
                                   ];
                                 }
 
