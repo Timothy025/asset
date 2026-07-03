@@ -41,110 +41,57 @@
   color: white;
 }
 
-/* Table Styles - Matching PreventiveMaintenance Page Design */
-.work-management-page .ant-table-thead > tr > th,
-.work-management-page .ant-table-tbody > tr > td {
-  padding: 12px 12px !important;
-  font-size: 13px !important;
-  border-bottom: 1px solid #f0f0f0 !important;
-  vertical-align: middle !important;
-  line-height: 18px !important;
-}
-
-.work-management-page .ant-table-thead > tr > th {
+/* Table styling based on TABLE_UI_STYLE_GUIDE.md */
+.work-management-page .projects-table .ant-table-thead > tr > th {
   background-color: #fafafa !important;
   color: #262626 !important;
   font-weight: 600 !important;
+  font-size: 12px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  padding: 8px 12px !important;
   position: sticky !important;
   top: 0 !important;
   z-index: 10 !important;
-  white-space: nowrap !important;
 }
 
-.work-management-page .ant-table-tbody > tr > td {
-  background-color: #ffffff !important;
-  color: #555 !important;
+.work-management-page .projects-table .ant-table-thead > tr > th:hover {
+  background-color: #f0f0f0 !important;
 }
 
-.work-management-page .ant-table-tbody > tr:hover > td {
-  background-color: #f5f5f5 !important;
-  cursor: pointer !important;
-}
-
-/* First and last column padding */
-.work-management-page .ant-table-thead > tr > th:first-child,
-.work-management-page .ant-table-tbody > tr > td:first-child {
-  padding-left: 12px !important;
-}
-
-.work-management-page .ant-table-thead > tr > th:last-child,
-.work-management-page .ant-table-tbody > tr > td:last-child {
-  padding-right: 12px !important;
-}
-
-/* Remove gap between header and data rows */
-.work-management-page .ant-table-thead > tr:last-child > th {
+/* Dense Mode for Row Cells */
+.work-management-page .projects-table .ant-table-tbody > tr > td {
+  padding: 4px 8px !important;
+  font-size: 13px !important;
   border-bottom: 1px solid #f0f0f0 !important;
-}
-
-.work-management-page .ant-table-tbody > tr:first-child > td {
-  border-top: none !important;
-}
-
-/* Ensure no extra spacing in table container */
-.work-management-page .ant-table {
-  border-spacing: 0 !important;
-  border-collapse: collapse !important;
-}
-
-.work-management-page .ant-table-container {
-  border-spacing: 0 !important;
-  border: 1px solid #f0f0f0 !important;
-  border-radius: 4px !important;
-}
-
-/* Remove any default margins/padding that might create gaps */
-.work-management-page .ant-table-thead {
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-.work-management-page .ant-table-tbody {
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-/* Ensure proper alignment in compact rows */
-.work-management-page .ant-table-cell {
+  background-color: #ffffff !important;
   vertical-align: middle !important;
 }
 
-/* Tag and button sizing inside table */
-.work-management-page .ant-table .ant-tag {
-  font-size: 13px !important;
-  padding: 2px 8px !important;
-  line-height: 18px !important;
-  min-height: 22px !important;
+/* Clickable row hover */
+.work-management-page .projects-table .ant-table-tbody > tr.clickable-row {
+  cursor: pointer !important;
+  transition: background-color 0.2s ease !important;
 }
 
-.work-management-page .ant-table .ant-btn {
-  height: 24px !important;
-  padding: 0 8px !important;
-  font-size: 12px !important;
+.work-management-page .projects-table .ant-table-tbody > tr.clickable-row:hover > td {
+  background-color: #f0f0f0 !important;
 }
 
-/* Hide table measurement row */
-.work-management-page .ant-table-measure-row {
-  display: none !important;
+/* Container Visibility Fixes */
+.work-management-page .projects-table .ant-table-container {
+  overflow: visible !important;
+}
+
+.work-management-page .projects-table .ant-table-header {
+  overflow: visible !important;
 }
 
 /* Remove shadows from table */
 .work-management-page .projects-table,
 .work-management-page .projects-table .ant-table,
-.work-management-page .projects-table .ant-table-container,
-.work-management-page .projects-table .ant-table-content,
 .work-management-page .projects-table .ant-table-wrapper {
   box-shadow: none !important;
+  border-radius: 4px;
 }
 
 /* Card styling */

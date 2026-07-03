@@ -2081,7 +2081,6 @@ const WorkManagementPage: React.FC = () => {
       title: 'Work Title',
       dataIndex: 'title',
       key: 'title',
-      width: 180,
       ellipsis: true,
       render: (text: string) => {
         // Simplified title matching mock
@@ -2262,7 +2261,7 @@ const WorkManagementPage: React.FC = () => {
               columns={tableColumns}
               dataSource={filteredData}
               rowKey="id"
-              scroll={{ x: 1030 }}
+              scroll={{ x: 850 }}
               tableLayout="fixed"
               style={{ borderRadius: 4, overflow: 'hidden' }}
               pagination={{
