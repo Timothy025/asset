@@ -1992,7 +1992,7 @@ const WorkManagementPage: React.FC = () => {
     }
 
     return (
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
+      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '8px', whiteSpace: 'nowrap', width: '100%' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
           {svg}
         </span>
@@ -2071,7 +2071,7 @@ const WorkManagementPage: React.FC = () => {
         const stationName = parts[0] || 'Unknown Station';
         const cpid = `CP${String(parseInt(record.id, 10) * 123456).padStart(8, '0')}`; 
         return (
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', width: '100%' }}>
             <span style={{ fontSize: '13px', color: '#262626' }}>{`STN-DEL-005 ${stationName}`}</span>
             <span style={{ fontSize: '12px', color: '#e23151' }}>{cpid}</span>
           </div>
