@@ -2263,16 +2263,25 @@ const WorkManagementPage: React.FC = () => {
               dataSource={filteredData}
               rowKey="id"
               scroll={{ x: 'max-content' }}
+              style={{ borderRadius: 4, overflow: 'hidden' }}
               pagination={{
+                pageSize: 10,
                 showSizeChanger: true,
                 showQuickJumper: true,
-                showTotal: (total) => `Total ${total} items`,
-                defaultPageSize: 10,
+                style: { padding: '16px 24px 16px 0' },
+                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
               }}
               onRow={(record) => ({
                 onClick: () => handleWorkCardClick(record),
                 className: 'clickable-row'
               })}
+              locale={{
+                emptyText: (
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                    {searchValue ? `No work items found matching "${searchValue}"` : 'No work items found'}
+                  </div>
+                )
+              }}
            />
         </div>
       </div>

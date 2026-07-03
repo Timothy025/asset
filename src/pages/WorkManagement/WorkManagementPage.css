@@ -41,161 +41,110 @@
   color: white;
 }
 
-/* Table styling - matching Installation page exactly */
-.work-management-page .table-panel .ant-table-container {
-  height: auto !important;
-  display: flex !important;
-  flex-direction: column !important;
+/* Table Styles - Matching PreventiveMaintenance Page Design */
+.work-management-page .ant-table-thead > tr > th,
+.work-management-page .ant-table-tbody > tr > td {
+  padding: 12px 12px !important;
+  font-size: 13px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  vertical-align: middle !important;
+  line-height: 18px !important;
 }
 
-.work-management-page .table-panel .ant-table-body {
-  overflow: visible !important;
+.work-management-page .ant-table-thead > tr > th {
+  background-color: #fafafa !important;
+  color: #262626 !important;
+  font-weight: 600 !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10 !important;
+  white-space: nowrap !important;
 }
 
-/* Force table to render headers properly */
-.work-management-page .projects-table .ant-table-header {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  height: auto !important;
-  overflow: visible !important;
+.work-management-page .ant-table-tbody > tr > td {
+  background-color: #ffffff !important;
+  color: #555 !important;
 }
 
-/* Remove shadows from all table-related components */
+.work-management-page .ant-table-tbody > tr:hover > td {
+  background-color: #f5f5f5 !important;
+  cursor: pointer !important;
+}
+
+/* First and last column padding */
+.work-management-page .ant-table-thead > tr > th:first-child,
+.work-management-page .ant-table-tbody > tr > td:first-child {
+  padding-left: 12px !important;
+}
+
+.work-management-page .ant-table-thead > tr > th:last-child,
+.work-management-page .ant-table-tbody > tr > td:last-child {
+  padding-right: 12px !important;
+}
+
+/* Remove gap between header and data rows */
+.work-management-page .ant-table-thead > tr:last-child > th {
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.work-management-page .ant-table-tbody > tr:first-child > td {
+  border-top: none !important;
+}
+
+/* Ensure no extra spacing in table container */
+.work-management-page .ant-table {
+  border-spacing: 0 !important;
+  border-collapse: collapse !important;
+}
+
+.work-management-page .ant-table-container {
+  border-spacing: 0 !important;
+  border: 1px solid #f0f0f0 !important;
+  border-radius: 4px !important;
+}
+
+/* Remove any default margins/padding that might create gaps */
+.work-management-page .ant-table-thead {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.work-management-page .ant-table-tbody {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Ensure proper alignment in compact rows */
+.work-management-page .ant-table-cell {
+  vertical-align: middle !important;
+}
+
+/* Tag and button sizing inside table */
+.work-management-page .ant-table .ant-tag {
+  font-size: 13px !important;
+  padding: 2px 8px !important;
+  line-height: 18px !important;
+  min-height: 22px !important;
+}
+
+.work-management-page .ant-table .ant-btn {
+  height: 24px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+}
+
+/* Hide table measurement row */
+.work-management-page .ant-table-measure-row {
+  display: none !important;
+}
+
+/* Remove shadows from table */
 .work-management-page .projects-table,
 .work-management-page .projects-table .ant-table,
 .work-management-page .projects-table .ant-table-container,
 .work-management-page .projects-table .ant-table-content,
 .work-management-page .projects-table .ant-table-wrapper {
   box-shadow: none !important;
-}
-
-/* Table cell styling - matching Installation page exactly */
-.work-management-page .ant-table-tbody > tr > td {
-  padding: 4px 6px 0px 6px !important;
-  height: 24px !important;
-  line-height: 16px !important;
-  border-bottom: 1px solid #f0f0f0 !important;
-  font-size: 13px !important;
-}
-
-/* Custom CSS to reduce bottom gap */
-.work-management-page .ant-table-tbody > tr > td > div {
-  margin-bottom: 0 !important;
-  padding-bottom: 0 !important;
-  text-align: left !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  align-items: flex-start !important;
-  height: 100% !important;
-}
-
-.work-management-page .ant-table-tbody > tr > td > * {
-  margin-bottom: 0 !important;
-}
-
-.work-management-page .ant-table-tbody > tr > td > div > * {
-  margin-bottom: 0 !important;
-}
-
-/* Target specific elements that might cause bottom gap */
-.work-management-page .ant-table-tbody .ant-typography {
-  margin-bottom: 0 !important;
-}
-
-.work-management-page .ant-table-tbody .ant-tag {
-  margin-bottom: 0 !important;
-}
-
-.work-management-page .ant-table-tbody .ant-btn {
-  margin-bottom: 0 !important;
-}
-
-/* First row styling */
-.work-management-page .ant-table-tbody > tr:first-child > td {
-  border-top: none !important;
-  margin-top: 0 !important;
-  padding-top: 1px !important;
-}
-
-.work-management-page .ant-table-tbody tr:first-child td {
-  border-top: none !important;
-  margin-top: 0 !important;
-  padding-top: 0 !important;
-  height: 24px !important;
-  min-height: 24px !important;
-}
-
-/* Projects table padding for first and last columns */
-.projects-table .ant-table-thead > tr > th:first-child,
-.projects-table .ant-table-tbody > tr > td:first-child {
-  padding-left: 12px !important;
-}
-
-.projects-table .ant-table-thead > tr > th:last-child,
-.projects-table .ant-table-tbody > tr > td:last-child {
-  padding-right: 12px !important;
-}
-
-/* Prevent table header wrapping */
-.projects-table .ant-table-thead > tr > th {
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  font-size: 13px !important;
-}
-
-.projects-table .ant-table-thead > tr > th > span {
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  font-size: 13px !important;
-}
-
-/* Clickable row styling */
-.projects-table .ant-table-tbody > tr.clickable-row {
-  cursor: pointer !important;
-}
-
-.projects-table .ant-table-tbody > tr.clickable-row:hover {
-  background-color: #f5f5f5 !important;
-  cursor: pointer !important;
-}
-
-.projects-table .ant-table-tbody > tr.clickable-row > td {
-  cursor: pointer !important;
-  font-size: 13px !important;
-}
-
-/* Table body font size */
-.projects-table .ant-table-tbody > tr > td {
-  font-size: 13px !important;
-}
-
-/* Table header styling */
-.ant-table-thead > tr > th {
-  background-color: #fafafa !important;
-  color: #262626 !important;
-  font-weight: 600 !important;
-  font-size: 12px !important;
-  border-bottom: 1px solid #f0f0f0 !important;
-  padding: 8px 12px !important;
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 1 !important;
-}
-
-.ant-table-thead > tr > th:hover {
-  background-color: #f0f0f0 !important;
-}
-
-.ant-table-container {
-  overflow: visible !important;
-}
-
-.ant-table-header {
-  overflow: visible !important;
 }
 
 /* Card styling */
