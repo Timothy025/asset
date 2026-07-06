@@ -2455,16 +2455,14 @@ const PreventiveMaintenance: React.FC = () => {
               value={exportActiveTab}
               onChange={(value) => setExportActiveTab(value as string)}
               options={[
-                { label: 'Export Preventive', value: 'export-preventive' },
+                { label: 'Preventive Work', value: 'export-preventive' },
                 { label: 'Preventive Monitoring', value: 'preventive-monitoring' }
               ]}
             />
 
             {exportActiveTab === 'export-preventive' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <Typography.Text strong style={{ fontSize: '14px' }}>Export Preventive Report</Typography.Text>
-                </div>
+
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <Typography.Text strong style={{ fontSize: '12px' }}>Date Range</Typography.Text>
                   <DatePicker.RangePicker
@@ -2511,9 +2509,7 @@ const PreventiveMaintenance: React.FC = () => {
 
             {exportActiveTab === 'preventive-monitoring' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <Typography.Text strong style={{ fontSize: '14px' }}>Preventive Monitoring Report</Typography.Text>
-                </div>
+
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <Typography.Text strong style={{ fontSize: '12px' }}>Date Range</Typography.Text>
                   <DatePicker.RangePicker

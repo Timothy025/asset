@@ -34,9 +34,7 @@ const ExportWorkReportModal: React.FC<ExportWorkReportModalProps> = ({ visible, 
             key: 'export-work',
             children: (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <Text strong style={{ fontSize: '14px' }}>Export Work Report</Text>
-                    </div>
+
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                         <Text strong style={{ fontSize: '12px' }}>Date Range</Text>
                         <RangePicker 
@@ -65,9 +63,7 @@ const ExportWorkReportModal: React.FC<ExportWorkReportModalProps> = ({ visible, 
             key: 'monitoring',
             children: (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <Text strong style={{ fontSize: '14px' }}>Service Work Monitoring Report</Text>
-                    </div>
+
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                         <Text strong style={{ fontSize: '12px' }}>Date Range</Text>
                         <RangePicker 
@@ -127,7 +123,7 @@ const ExportWorkReportModal: React.FC<ExportWorkReportModalProps> = ({ visible, 
                         value={activeTab}
                         onChange={(value) => setActiveTab(value as string)}
                         options={[
-                            { label: 'Export Work', value: 'export-work' },
+                            { label: 'Service Work', value: 'export-work' },
                             { label: 'Service Work Monitoring', value: 'monitoring' }
                         ]}
                     />
