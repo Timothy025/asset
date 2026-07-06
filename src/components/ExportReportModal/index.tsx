@@ -36,9 +36,9 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
     const items = [
         {
             key: 'resource-wise-progress',
-            label: 'Resource-wise Progress Report',
+            label: 'Resource-wise Progress',
             children: (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '12px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                         <Text strong style={{ fontSize: '12px' }}>Date Range</Text>
                         <RangePicker 
@@ -47,7 +47,7 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
                             onChange={(dates) => setDateRange(dates)}
                         />
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                         <Button onClick={() => { onClose(); resetFields(); }}>
                             Cancel
                         </Button>
@@ -65,9 +65,9 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
         },
         {
             key: 'project-monitoring',
-            label: 'Project Monitoring Report',
+            label: 'Project Monitoring',
             children: (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '12px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                         <Text strong style={{ fontSize: '12px' }}>Date Range</Text>
                         <RangePicker 
@@ -76,7 +76,7 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
                             onChange={(dates) => setDateRange(dates)}
                         />
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                         <Button onClick={() => { onClose(); resetFields(); }}>
                             Cancel
                         </Button>
@@ -94,10 +94,10 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
         },
         {
             key: 'project-summary',
-            label: 'Project Summary Report',
+            label: 'Project Summary',
             children: (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '12px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                         <Button onClick={() => { onClose(); resetFields(); }}>
                             Cancel
                         </Button>
@@ -120,7 +120,7 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
             open={visible}
             onCancel={() => { onClose(); resetFields(); }}
             footer={null}
-            width={650}
+            width={500}
             centered
         >
             <ConfigProvider
@@ -141,17 +141,16 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
                         },
                     }}
                 >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     <Segmented
                         block
                         value={activeTab}
                         onChange={(value) => setActiveTab(value as string)}
                         options={[
-                            { label: 'Resource-wise Progress Report', value: 'resource-wise-progress' },
-                            { label: 'Project Monitoring Report', value: 'project-monitoring' },
-                            { label: 'Project Summary Report', value: 'project-summary' }
+                            { label: 'Resource-wise Progress', value: 'resource-wise-progress' },
+                            { label: 'Project Monitoring', value: 'project-monitoring' },
+                            { label: 'Project Summary', value: 'project-summary' }
                         ]}
-                        style={{ marginBottom: '16px' }}
                     />
                 
                 {items.find(item => item.key === activeTab)?.children}

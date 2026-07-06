@@ -15,7 +15,9 @@ import {
   Radio,
   Typography,
   Select,
-  Tree
+  Tree,
+  Segmented,
+  ConfigProvider
 } from 'antd';
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
@@ -151,6 +153,8 @@ const PreventiveMaintenance: React.FC = () => {
   const [lastMaintenanceFilter, setLastMaintenanceFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [lastServiceDateFilter, setLastServiceDateFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [isExportModalVisible, setIsExportModalVisible] = useState(false);
+  const [exportDateRange, setExportDateRange] = useState<any>(null);
+  const [exportActiveTab, setExportActiveTab] = useState<string>('export-preventive');
   const [downloadType, setDownloadType] = useState<'maintenance-due' | 'scheduled-dates' | 'actual-dates' | 'preventive-maintenance-monitoring'>('maintenance-due');
   const [tableFilters, setTableFilters] = useState<{
     station?: string | string[];
@@ -1745,21 +1749,30 @@ const PreventiveMaintenance: React.FC = () => {
   };
 
   // Handle export modal confirm
-  const handleExportConfirm = () => {
-    // Perform export based on selected download type
-    let reportName = 'Actual Dates';
-    if (downloadType === 'maintenance-due') reportName = 'Maintenance Due';
-    else if (downloadType === 'scheduled-dates') reportName = 'Scheduled Dates';
-    else if (downloadType === 'preventive-maintenance-monitoring') reportName = 'Preventive Maintenance Monitoring';
+  const handleExportConfirm = (tab: string) => {
+    if (!exportDateRange) {
+        message.warning('Please select a date range first');
+        return;
+    }
 
-    message.success(`Exporting ${reportName} report data...`);
+    let reportName = 'Export Preventive';
+    if (tab === 'export-preventive') {
+        if (downloadType === 'maintenance-due') reportName = 'Maintenance Due';
+        else if (downloadType === 'scheduled-dates') reportName = 'Scheduled Dates';
+        else if (downloadType === 'actual-dates') reportName = 'Actual Dates';
+    } else {
+        reportName = 'Preventive Maintenance Monitoring';
+    }
+
+    message.success(`Exporting ${reportName} report data for selected date range...`);
     setIsExportModalVisible(false);
-    // TODO: Implement actual export logic here
+    setExportDateRange(null);
   };
 
   // Handle export modal cancel
   const handleExportCancel = () => {
     setIsExportModalVisible(false);
+    setExportDateRange(null);
   };
 
   // Filter tasks based on global search, three-way filter selection, and maintenance due filter
@@ -2411,62 +2424,120 @@ const PreventiveMaintenance: React.FC = () => {
 
       {/* Export Modal */}
       <Modal
-        title="Export Report"
+        title="Export Reports"
         open={isExportModalVisible}
-        onOk={handleExportConfirm}
         onCancel={handleExportCancel}
-        okText="Export"
-        cancelText="Cancel"
+        footer={null}
         width={500}
-        okButtonProps={{
-          style: {
-            backgroundColor: '#E23151',
-            borderColor: '#E23151'
-          }
-        }}
+        centered
       >
-        <div style={{ padding: '20px 0' }}>
-          {/* Date Range Picker */}
-          <div style={{ marginBottom: 24 }}>
-            <div style={{ marginBottom: 8 }}>
-              <span style={{ fontSize: 14, fontWeight: 500, color: '#262626' }}>
-                Date Range:
-              </span>
-            </div>
-            <RangePicker
-              style={{ width: '100%' }}
-              format="D MMM YYYY"
-              placeholder={['Start date', 'End date']}
+        <ConfigProvider
+          theme={{
+            token: {
+              colorPrimary: '#E23151',
+              borderRadius: 6,
+            },
+            components: {
+              Segmented: {
+                itemSelectedColor: '#E23151',
+                itemHoverColor: '#E23151',
+                itemColor: 'rgba(0, 0, 0, 0.45)',
+                itemActiveBg: '#fff1f0',
+                itemSelectedBg: '#fff1f0',
+                trackBg: '#f5f5f5',
+              },
+            },
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <Segmented
+              block
+              value={exportActiveTab}
+              onChange={(value) => setExportActiveTab(value as string)}
+              options={[
+                { label: 'Export Preventive', value: 'export-preventive' },
+                { label: 'Preventive Monitoring', value: 'preventive-monitoring' }
+              ]}
             />
-          </div>
 
-          {/* Download Type Selection */}
-          <div style={{ marginBottom: 16 }}>
-            <span style={{ fontSize: 14, fontWeight: 500, color: '#262626' }}>
-              Select Download Type:
-            </span>
+            {exportActiveTab === 'export-preventive' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <Typography.Text strong style={{ fontSize: '14px' }}>Export Preventive Report</Typography.Text>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <Typography.Text strong style={{ fontSize: '12px' }}>Date Range</Typography.Text>
+                  <DatePicker.RangePicker
+                    style={{ width: '100%' }}
+                    value={exportDateRange}
+                    onChange={(dates) => setExportDateRange(dates)}
+                  />
+                </div>
+                
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <Typography.Text strong style={{ fontSize: '12px' }}>Select Download Type</Typography.Text>
+                  <Radio.Group
+                    value={downloadType}
+                    onChange={(e) => setDownloadType(e.target.value)}
+                    style={{ width: '100%' }}
+                  >
+                    <Space direction="vertical" style={{ width: '100%' }}>
+                      <Radio value="maintenance-due" style={{ fontSize: 14 }}>
+                        <span style={{ fontWeight: 500, color: '#262626' }}>Maintenance Due</span>
+                      </Radio>
+                      <Radio value="scheduled-dates" style={{ fontSize: 14 }}>
+                        <span style={{ fontWeight: 500, color: '#262626' }}>Scheduled Dates</span>
+                      </Radio>
+                      <Radio value="actual-dates" style={{ fontSize: 14 }}>
+                        <span style={{ fontWeight: 500, color: '#262626' }}>Actual Dates</span>
+                      </Radio>
+                    </Space>
+                  </Radio.Group>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                  <Button onClick={handleExportCancel}>Cancel</Button>
+                  <Button
+                    type="primary"
+                    onClick={() => handleExportConfirm('export-preventive')}
+                    disabled={!exportDateRange}
+                    style={{ backgroundColor: exportDateRange ? '#E23151' : undefined, borderColor: exportDateRange ? '#E23151' : undefined }}
+                  >
+                    Export
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {exportActiveTab === 'preventive-monitoring' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <Typography.Text strong style={{ fontSize: '14px' }}>Preventive Monitoring Report</Typography.Text>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <Typography.Text strong style={{ fontSize: '12px' }}>Date Range</Typography.Text>
+                  <DatePicker.RangePicker
+                    style={{ width: '100%' }}
+                    value={exportDateRange}
+                    onChange={(dates) => setExportDateRange(dates)}
+                  />
+                </div>
+                
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                  <Button onClick={handleExportCancel}>Cancel</Button>
+                  <Button
+                    type="primary"
+                    onClick={() => handleExportConfirm('preventive-monitoring')}
+                    disabled={!exportDateRange}
+                    style={{ backgroundColor: exportDateRange ? '#E23151' : undefined, borderColor: exportDateRange ? '#E23151' : undefined }}
+                  >
+                    Export
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
-          <Radio.Group
-            value={downloadType}
-            onChange={(e) => setDownloadType(e.target.value)}
-            style={{ width: '100%' }}
-          >
-            <Space direction="vertical" style={{ width: '100%' }}>
-              <Radio value="maintenance-due" style={{ fontSize: 14 }}>
-                <span style={{ fontWeight: 500, color: '#262626' }}>Maintenance Due</span>
-              </Radio>
-              <Radio value="scheduled-dates" style={{ fontSize: 14 }}>
-                <span style={{ fontWeight: 500, color: '#262626' }}>Scheduled Dates</span>
-              </Radio>
-              <Radio value="actual-dates" style={{ fontSize: 14 }}>
-                <span style={{ fontWeight: 500, color: '#262626' }}>Actual Dates</span>
-              </Radio>
-              <Radio value="preventive-maintenance-monitoring" style={{ fontSize: 14 }}>
-                <span style={{ fontWeight: 500, color: '#262626' }}>Preventive Maintenance Monitoring Report</span>
-              </Radio>
-            </Space>
-          </Radio.Group>
-        </div>
+        </ConfigProvider>
       </Modal>
 
       {/* Checklist Modal */}
