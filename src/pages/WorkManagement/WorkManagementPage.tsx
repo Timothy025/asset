@@ -39,6 +39,7 @@ import { WorkKanbanView } from '../WorkDetails/views';
 import ChecklistModal from '../../components/ChecklistModal';
 import IssueWorkModal from '../../components/IssueWorkModal';
 import PriorityDisplay from '../../components/PriorityDisplay';
+import ExportWorkReportModal from '../../components/ExportWorkReportModal';
 import { mockChecklists, Checklist } from '../ProjectDetail/data/mockData';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
@@ -1101,6 +1102,7 @@ const WorkManagementPage: React.FC = () => {
   const [selectedIssueWork, setSelectedIssueWork] = useState<ScheduledPmWork | null>(null);
   const [activeCard, setActiveCard] = useState<string>('All');
   const [editingWork, setEditingWork] = useState<ServiceWork | null>(null);
+  const [exportModalVisible, setExportModalVisible] = useState(false);
   const selectedChargingStation = Form.useWatch('chargingStation', createWorkForm);
 
   // Debug logging
@@ -2215,7 +2217,7 @@ const WorkManagementPage: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
-            <Button icon={<FontAwesomeIcon icon={faDownload} />}>Export</Button>
+            <Button icon={<FontAwesomeIcon icon={faDownload} />} onClick={() => setExportModalVisible(true)}>Export</Button>
             <Button
               type="primary"
               size="middle"
@@ -2645,6 +2647,11 @@ const WorkManagementPage: React.FC = () => {
         onClose={handleIssueWorkClose}
         onOk={handleIssueWorkConfirm}
         initialData={selectedIssueWork || undefined}
+      />
+
+      <ExportWorkReportModal
+        visible={exportModalVisible}
+        onClose={() => setExportModalVisible(false)}
       />
     </div>
   );

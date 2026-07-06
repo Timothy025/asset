@@ -151,7 +151,7 @@ const PreventiveMaintenance: React.FC = () => {
   const [lastMaintenanceFilter, setLastMaintenanceFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [lastServiceDateFilter, setLastServiceDateFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [isExportModalVisible, setIsExportModalVisible] = useState(false);
-  const [downloadType, setDownloadType] = useState<'maintenance-due' | 'scheduled-dates' | 'actual-dates'>('maintenance-due');
+  const [downloadType, setDownloadType] = useState<'maintenance-due' | 'scheduled-dates' | 'actual-dates' | 'preventive-maintenance-monitoring'>('maintenance-due');
   const [tableFilters, setTableFilters] = useState<{
     station?: string | string[];
     status?: string | string[];
@@ -1747,7 +1747,12 @@ const PreventiveMaintenance: React.FC = () => {
   // Handle export modal confirm
   const handleExportConfirm = () => {
     // Perform export based on selected download type
-    message.success(`Exporting report with ${downloadType === 'maintenance-due' ? 'Maintenance Due' : downloadType === 'scheduled-dates' ? 'Scheduled Dates' : 'Actual Dates'} data...`);
+    let reportName = 'Actual Dates';
+    if (downloadType === 'maintenance-due') reportName = 'Maintenance Due';
+    else if (downloadType === 'scheduled-dates') reportName = 'Scheduled Dates';
+    else if (downloadType === 'preventive-maintenance-monitoring') reportName = 'Preventive Maintenance Monitoring';
+
+    message.success(`Exporting ${reportName} report data...`);
     setIsExportModalVisible(false);
     // TODO: Implement actual export logic here
   };
@@ -2455,6 +2460,9 @@ const PreventiveMaintenance: React.FC = () => {
               </Radio>
               <Radio value="actual-dates" style={{ fontSize: 14 }}>
                 <span style={{ fontWeight: 500, color: '#262626' }}>Actual Dates</span>
+              </Radio>
+              <Radio value="preventive-maintenance-monitoring" style={{ fontSize: 14 }}>
+                <span style={{ fontWeight: 500, color: '#262626' }}>Preventive Maintenance Monitoring Report</span>
               </Radio>
             </Space>
           </Radio.Group>

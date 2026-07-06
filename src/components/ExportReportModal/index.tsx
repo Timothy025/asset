@@ -64,6 +64,35 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
             ),
         },
         {
+            key: 'project-monitoring',
+            label: 'Project Monitoring Report',
+            children: (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '12px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                        <Text strong style={{ fontSize: '12px' }}>Date Range</Text>
+                        <RangePicker 
+                            style={{ width: '100%' }} 
+                            value={dateRange}
+                            onChange={(dates) => setDateRange(dates)}
+                        />
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
+                        <Button onClick={() => { onClose(); resetFields(); }}>
+                            Cancel
+                        </Button>
+                        <Button 
+                            type="primary" 
+                            onClick={() => handleExport('Project Monitoring')}
+                            disabled={!dateRange}
+                            style={{ backgroundColor: dateRange ? '#E23151' : undefined, borderColor: dateRange ? '#E23151' : undefined }}
+                        >
+                            Export
+                        </Button>
+                    </div>
+                </div>
+            ),
+        },
+        {
             key: 'project-summary',
             label: 'Project Summary Report',
             children: (
@@ -119,6 +148,7 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
                         onChange={(value) => setActiveTab(value as string)}
                         options={[
                             { label: 'Resource-wise Progress Report', value: 'resource-wise-progress' },
+                            { label: 'Project Monitoring Report', value: 'project-monitoring' },
                             { label: 'Project Summary Report', value: 'project-summary' }
                         ]}
                         style={{ marginBottom: '16px' }}
