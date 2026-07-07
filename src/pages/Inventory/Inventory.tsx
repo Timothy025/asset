@@ -1118,6 +1118,15 @@ const Inventory: React.FC = () => {
     }))
   );
 
+  const [chargerRequestsData, setChargerRequestsData] = useState<ChargerData[]>(() =>
+    staticNetworkChargersData.slice(0, 5).map(item => ({
+      ...item,
+      serialNumber: inventoryStore.getCurrentSN(item.serialNumber),
+      status: 'Waiting for Replacement',
+      source: 'request' as const
+    }))
+  );
+
   // Active Role and RBAC State - Hardcoded to 'Business Admin' to keep edit buttons working without role switcher
   const [currentRole] = useState<string>('Business Admin');
 
@@ -1979,6 +1988,41 @@ const Inventory: React.FC = () => {
     },
   ];
 
+  const chargerRequestsColumns: ColumnsType<ChargerData> = [
+    ...networkChargersColumns.slice(0, -1),
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      render: (_, record) => (
+        <div style={{ display: 'flex', gap: '12px' }}>
+          <Tooltip title="Approve">
+            <Button 
+              type="text" 
+              size="small" 
+              icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />} 
+              onClick={() => {
+                setChargerRequestsData(prev => prev.filter(item => item.key !== record.key));
+                message.success('Request approved');
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Reject">
+            <Button 
+              type="text" 
+              size="small" 
+              icon={<FontAwesomeIcon icon={faXmark} style={{ color: '#ff4d4f' }} />} 
+              onClick={() => {
+                setChargerRequestsData(prev => prev.filter(item => item.key !== record.key));
+                message.error('Request rejected');
+              }}
+            />
+          </Tooltip>
+        </div>
+      ),
+    }
+  ];
+
   // Warehouse columns
   const warehouseColumns: ColumnsType<WarehouseData> = [
     {
@@ -2603,6 +2647,8 @@ const Inventory: React.FC = () => {
         return warehouseData;
       case 'client':
         return clientChargersData;
+      case 'requests':
+        return chargerRequestsData;
       default:
         return networkChargersData;
     }
@@ -2619,6 +2665,9 @@ const Inventory: React.FC = () => {
         break;
       case 'client':
         data = clientChargersData;
+        break;
+      case 'requests':
+        data = chargerRequestsData;
         break;
       default:
         data = networkChargersData;
@@ -2848,6 +2897,31 @@ const Inventory: React.FC = () => {
             <Table
               columns={clientChargersColumns}
               dataSource={getFilteredData('client')}
+              onChange={(pagination, filters, sorter) => {
+                handleTableFilterChange(filters);
+              }}
+              pagination={{
+                pageSize: 10,
+                showSizeChanger: true,
+                showQuickJumper: true,
+                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} chargers`,
+              }}
+              rowKey="key"
+            />
+          </div>
+        </div>
+      )
+    },
+    {
+      key: 'requests',
+      label: 'Charger Requests',
+      children: (
+        <div>
+          {renderResultsAndFilters('requests')}
+          <div style={{ overflowX: 'auto' }}>
+            <Table
+              columns={chargerRequestsColumns}
+              dataSource={getFilteredData('requests')}
               onChange={(pagination, filters, sorter) => {
                 handleTableFilterChange(filters);
               }}
