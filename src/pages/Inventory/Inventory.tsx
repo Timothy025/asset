@@ -1652,7 +1652,7 @@ const Inventory: React.FC = () => {
         const isEdited = currentSN !== originalSN;
         return (
           <div>
-            <div className="serial-number" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            <div className="serial-number" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'nowrap' }}>
               <a
                 href={`/client-operated/${record.serialNumber}`}
                 style={{
@@ -2036,7 +2036,7 @@ const Inventory: React.FC = () => {
         const isEdited = currentSN !== originalSN;
         return (
           <div>
-            <div className="serial-number" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            <div className="serial-number" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'nowrap' }}>
               <a
                 href={`/serial-numbers/${record.serialNumber}`}
                 style={{
@@ -2300,7 +2300,7 @@ const Inventory: React.FC = () => {
         const isEdited = currentSN !== originalSN;
         return (
           <div>
-            <div className="serial-number" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            <div className="serial-number" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'nowrap' }}>
               <a
                 href={`/serial-numbers/${record.serialNumber}`}
                 style={{
