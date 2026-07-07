@@ -1989,7 +1989,7 @@ const Inventory: React.FC = () => {
   ];
 
   const chargerRequestsColumns: ColumnsType<ChargerData> = [
-    ...networkChargersColumns.slice(0, -1).filter(col => col.key !== 'serialInvoice' && col.key !== 'status' && col.key !== 'station'),
+    ...networkChargersColumns.slice(0, -1).filter(col => col.key !== 'serialInvoice' && col.key !== 'status' && col.key !== 'station' && col.key !== 'warrantyExpiration' && col.key !== 'amcDate'),
     {
       title: 'Actions',
       key: 'actions',
