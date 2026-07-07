@@ -3008,35 +3008,51 @@ const Inventory: React.FC = () => {
               justifyContent: 'flex-end'
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'flex-end' }}>
-                <div style={{
-                  fontSize: 16,
-                  color: '#52c41a',
-                  fontWeight: 600
-                }}>
-                  Network Inventory
-                </div>
-                <div style={{
-                  fontSize: 36,
-                  color: '#52c41a',
-                  fontWeight: 'bold',
-                  lineHeight: 1
-                }}>
-                  {networkChargersData.length}
-                </div>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start', marginTop: 8 }}>
-                <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
-                  <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>AC</div>
-                  <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
-                    {networkChargersData.filter(c => c.type === 'AC').length}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div style={{
+                    fontSize: 16,
+                    color: '#52c41a',
+                    fontWeight: 600
+                  }}>
+                    Network Inventory
+                  </div>
+                  <div style={{
+                    fontSize: 36,
+                    color: '#52c41a',
+                    fontWeight: 'bold',
+                    lineHeight: 1
+                  }}>
+                    {networkChargersData.length}
                   </div>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
-                  <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>DC</div>
-                  <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
-                    {networkChargersData.filter(c => c.type === 'DC').length}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                    <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>AC</div>
+                    <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
+                      {networkChargersData.filter(c => c.type === 'AC').length}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                    <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>DC</div>
+                    <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
+                      {networkChargersData.filter(c => c.type === 'DC').length}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ fontSize: 12, color: '#52c41a', fontWeight: 500 }}>Installed</div>
+                  <div style={{ fontSize: 14, color: '#52c41a', fontWeight: 'bold' }}>
+                    {networkChargersData.filter(c => c.status === 'Operational').length}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ fontSize: 12, color: '#fa8c16', fontWeight: 500 }}>Installation In-progress</div>
+                  <div style={{ fontSize: 14, color: '#fa8c16', fontWeight: 'bold' }}>
+                    {networkChargersData.filter(c => c.status === 'Waiting for Replacement').length}
                   </div>
                 </div>
               </div>
