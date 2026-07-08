@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, DatePicker, Button, Typography, message, Segmented, ConfigProvider } from 'antd';
+import { Modal, DatePicker, Button, Typography, message, Segmented, ConfigProvider, Checkbox } from 'antd';
 
 const { RangePicker } = DatePicker;
 const { Text } = Typography;
@@ -12,6 +12,8 @@ interface ExportReportModalProps {
 const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose }) => {
     const [dateRange, setDateRange] = useState<any>(null);
     const [activeTab, setActiveTab] = useState<string>('resource-wise-progress');
+    const [includeProjectCustomFields, setIncludeProjectCustomFields] = useState<boolean>(true);
+    const [includeStationCustomFields, setIncludeStationCustomFields] = useState<boolean>(true);
 
     const handleExport = (type: string) => {
         if (type !== 'Project Summary' && !dateRange) {
@@ -31,6 +33,8 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
     const resetFields = () => {
         setDateRange(null);
         setActiveTab('resource-wise-progress');
+        setIncludeProjectCustomFields(true);
+        setIncludeStationCustomFields(true);
     };
 
     const items = [
@@ -75,6 +79,20 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
                             value={dateRange}
                             onChange={(dates) => setDateRange(dates)}
                         />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <Checkbox 
+                            checked={includeProjectCustomFields}
+                            onChange={(e) => setIncludeProjectCustomFields(e.target.checked)}
+                        >
+                            Include project custom fields
+                        </Checkbox>
+                        <Checkbox 
+                            checked={includeStationCustomFields}
+                            onChange={(e) => setIncludeStationCustomFields(e.target.checked)}
+                        >
+                            Include station custom fields
+                        </Checkbox>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                         <Button onClick={() => { onClose(); resetFields(); }}>
