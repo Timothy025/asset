@@ -81,17 +81,18 @@ const ExportReportModal: React.FC<ExportReportModalProps> = ({ visible, onClose 
                         />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <Text strong style={{ fontSize: '12px' }}>Fields to include in the report:</Text>
                         <Checkbox 
                             checked={includeProjectCustomFields}
                             onChange={(e) => setIncludeProjectCustomFields(e.target.checked)}
                         >
-                            Include project custom fields
+                            Project Custom Fields
                         </Checkbox>
                         <Checkbox 
                             checked={includeStationCustomFields}
                             onChange={(e) => setIncludeStationCustomFields(e.target.checked)}
                         >
-                            Include station custom fields
+                            Station Custom Fields
                         </Checkbox>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
