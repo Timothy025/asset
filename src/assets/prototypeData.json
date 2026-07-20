@@ -169,12 +169,14 @@
         "executive-design": {
           "progress": 0,
           "isCompleted": false,
-          "isDelayed": false
+          "isDelayed": false,
+          "isNA": true
         },
         "quotation": {
           "progress": 17,
           "isCompleted": false,
-          "isDelayed": false
+          "isDelayed": false,
+          "isNA": true
         },
         "permitting": {
           "progress": 20,

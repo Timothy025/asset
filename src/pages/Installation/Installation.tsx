@@ -6,7 +6,7 @@ import { Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, 
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faPlus, faCheck, faClock, faFolderPlus, faFileExport, faCircleInfo, faCaretUp, faCaretDown, faColumns, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag, faFilter, faSearch } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faPlus, faCheck, faClock, faFolderPlus, faFileExport, faCircleInfo, faCaretUp, faCaretDown, faColumns, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag, faFilter, faSearch, faBan } from '@fortawesome/free-solid-svg-icons';
 import { FilterFilled, RightOutlined } from '@ant-design/icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
@@ -202,11 +202,13 @@ const ProgressRing = ({
     completionPercentage,
     isDelayed = false,
     isCompleted = false,
+    isNA = false,
     size = 24
 }: {
     completionPercentage: number;
     isDelayed?: boolean;
     isCompleted?: boolean;
+    isNA?: boolean;
     size?: number;
 }) => {
     const radius = (size - 6) / 2; // Adjusted for thicker stroke
@@ -217,11 +219,28 @@ const ProgressRing = ({
     const tooltipContent = (
         <div style={{ fontSize: '13px', padding: '4px' }}>
             <div style={{ fontWeight: 'bold', marginBottom: '2px' }}>
-                {isCompleted ? 'Completed' : isDelayed ? 'Delayed' : 'In Progress'}
+                {isNA ? 'Not Applicable' : isCompleted ? 'Completed' : isDelayed ? 'Delayed' : 'In Progress'}
             </div>
-            <div>Progress: {completionPercentage}%</div>
+            {!isNA && <div>Progress: {completionPercentage}%</div>}
         </div>
     );
+
+    if (isNA) {
+        return (
+            <Tooltip title={tooltipContent} placement="top">
+                <div style={{
+                    width: `${size}px`,
+                    height: `${size}px`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer'
+                }}>
+                    <FontAwesomeIcon icon={faBan} style={{ color: '#E23151', fontSize: `${size ? size * 0.7 : 16}px` }} />
+                </div>
+            </Tooltip>
+        );
+    }
 
     if (isCompleted) {
         return (
@@ -4406,11 +4425,13 @@ const Installation: React.FC = () => {
                                                             filteredValue: tableFilters.stage1 ? [tableFilters.stage1] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['technical-site-survey'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
                                                                 return (
                                                                     <ProgressRing
-                                                                        completionPercentage={stageData.progress}
+                                                                        completionPercentage={stageData.progress || 0}
                                                                         isCompleted={stageData.isCompleted}
                                                                         isDelayed={stageData.isDelayed}
+                                                                        isNA={isNA}
                                                                     />
                                                                 );
                                                             }
@@ -4427,11 +4448,13 @@ const Installation: React.FC = () => {
                                                             filteredValue: tableFilters.stage2 ? [tableFilters.stage2] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['preliminary-quotation'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
                                                                 return (
                                                                     <ProgressRing
-                                                                        completionPercentage={stageData.progress}
+                                                                        completionPercentage={stageData.progress || 0}
                                                                         isCompleted={stageData.isCompleted}
                                                                         isDelayed={stageData.isDelayed}
+                                                                        isNA={isNA}
                                                                     />
                                                                 );
                                                             }
@@ -4448,11 +4471,13 @@ const Installation: React.FC = () => {
                                                             filteredValue: tableFilters.stage3 ? [tableFilters.stage3] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['executive-design'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
                                                                 return (
                                                                     <ProgressRing
-                                                                        completionPercentage={stageData.progress}
+                                                                        completionPercentage={stageData.progress || 0}
                                                                         isCompleted={stageData.isCompleted}
                                                                         isDelayed={stageData.isDelayed}
+                                                                        isNA={isNA}
                                                                     />
                                                                 );
                                                             }
@@ -4469,11 +4494,13 @@ const Installation: React.FC = () => {
                                                             filteredValue: tableFilters.stage4 ? [tableFilters.stage4] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['quotation'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
                                                                 return (
                                                                     <ProgressRing
-                                                                        completionPercentage={stageData.progress}
+                                                                        completionPercentage={stageData.progress || 0}
                                                                         isCompleted={stageData.isCompleted}
                                                                         isDelayed={stageData.isDelayed}
+                                                                        isNA={isNA}
                                                                     />
                                                                 );
                                                             }
@@ -4490,11 +4517,13 @@ const Installation: React.FC = () => {
                                                             filteredValue: tableFilters.stage5 ? [tableFilters.stage5] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['permitting'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
                                                                 return (
                                                                     <ProgressRing
-                                                                        completionPercentage={stageData.progress}
+                                                                        completionPercentage={stageData.progress || 0}
                                                                         isCompleted={stageData.isCompleted}
                                                                         isDelayed={stageData.isDelayed}
+                                                                        isNA={isNA}
                                                                     />
                                                                 );
                                                             }
@@ -4511,11 +4540,13 @@ const Installation: React.FC = () => {
                                                             filteredValue: tableFilters.stage6 ? [tableFilters.stage6] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['installation-planning'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
                                                                 return (
                                                                     <ProgressRing
-                                                                        completionPercentage={stageData.progress}
+                                                                        completionPercentage={stageData.progress || 0}
                                                                         isCompleted={stageData.isCompleted}
                                                                         isDelayed={stageData.isDelayed}
+                                                                        isNA={isNA}
                                                                     />
                                                                 );
                                                             }
@@ -4532,11 +4563,13 @@ const Installation: React.FC = () => {
                                                             filteredValue: tableFilters.stage7 ? [tableFilters.stage7] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['installation'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
                                                                 return (
                                                                     <ProgressRing
-                                                                        completionPercentage={stageData.progress}
+                                                                        completionPercentage={stageData.progress || 0}
                                                                         isCompleted={stageData.isCompleted}
                                                                         isDelayed={stageData.isDelayed}
+                                                                        isNA={isNA}
                                                                     />
                                                                 );
                                                             }
@@ -4553,11 +4586,13 @@ const Installation: React.FC = () => {
                                                             filteredValue: tableFilters.stage8 ? [tableFilters.stage8] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['grid-connection-waiting'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
                                                                 return (
                                                                     <ProgressRing
-                                                                        completionPercentage={stageData.progress}
+                                                                        completionPercentage={stageData.progress || 0}
                                                                         isCompleted={stageData.isCompleted}
                                                                         isDelayed={stageData.isDelayed}
+                                                                        isNA={isNA}
                                                                     />
                                                                 );
                                                             }
@@ -4574,11 +4609,13 @@ const Installation: React.FC = () => {
                                                             filteredValue: tableFilters.stage9 ? [tableFilters.stage9] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['commissioning'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
                                                                 return (
                                                                     <ProgressRing
-                                                                        completionPercentage={stageData.progress}
+                                                                        completionPercentage={stageData.progress || 0}
                                                                         isCompleted={stageData.isCompleted}
                                                                         isDelayed={stageData.isDelayed}
+                                                                        isNA={isNA}
                                                                     />
                                                                 );
                                                             }
