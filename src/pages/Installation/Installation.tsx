@@ -377,6 +377,7 @@ const stageFilterOptions = [
     { text: 'Not started', value: 'not-started' },
     { text: 'In-progress', value: 'in-progress' },
     { text: 'Completed', value: 'completed' },
+    { text: 'Not applicable', value: 'not-applicable' },
 ];
 
 const MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY = 'masterDataMilestoneTemplates';
@@ -1080,9 +1081,11 @@ const Installation: React.FC = () => {
             const checkStageMatch = (stageKey: string, filterValue?: string) => {
                 if (!filterValue) return true;
                 const stageData = (project.stages as any)?.[stageKey] || { progress: 0, isCompleted: false };
-                if (filterValue === 'not-started') return !stageData.isCompleted && stageData.progress === 0;
-                if (filterValue === 'in-progress') return !stageData.isCompleted && stageData.progress > 0;
-                if (filterValue === 'completed') return stageData.isCompleted;
+                const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
+                if (filterValue === 'not-applicable') return isNA;
+                if (filterValue === 'not-started') return !stageData.isCompleted && stageData.progress === 0 && !isNA;
+                if (filterValue === 'in-progress') return !stageData.isCompleted && stageData.progress > 0 && !isNA;
+                if (filterValue === 'completed') return stageData.isCompleted && !isNA;
                 return true;
             };
 

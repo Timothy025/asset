@@ -609,7 +609,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
 
   // Constants and helper functions for stages
   const STAGE_ORDER = ['executive-project', 'permitting', 'installation-planning', 'in-installation', 'operational'];
-  const ALLOWED_STAGE_STATUSES = ['on-track', 'delayed', 'completed'];
+  const ALLOWED_STAGE_STATUSES = ['on-track', 'delayed', 'completed', 'na', 'not-applicable'];
   const stageLabels: Record<string, string> = {
     'executive-project': 'Executive Project',
     'permitting': 'Permitting',
@@ -636,6 +636,9 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
         return '#52c41a';
       case 'delayed':
         return '#fa8c16';
+      case 'na':
+      case 'not-applicable':
+        return '#f0f0f0';
       default:
         return '#D9D9D9';
     }
@@ -649,6 +652,9 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
         return <FontAwesomeIcon icon={faCheck} style={{ color: 'white', fontSize: '8px' }} />;
       case 'delayed':
         return <FontAwesomeIcon icon={faHourglassStart} style={{ color: 'white', fontSize: '8px' }} />;
+      case 'na':
+      case 'not-applicable':
+        return <span style={{ color: '#999', fontSize: '8px', fontWeight: 'bold' }}>NA</span>;
       default:
         return null;
     }
@@ -661,7 +667,9 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
       'delayed': 'Delayed',
       'in-progress': 'In Progress',
       'not-started': 'Not Started',
-      'at-risk': 'At Risk'
+      'at-risk': 'At Risk',
+      'na': 'Not Applicable',
+      'not-applicable': 'Not Applicable'
     };
 
     return `${stageLabels[stageName] || stageName}: ${statusLabels[stage] || stage}`;
@@ -693,9 +701,18 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
     key: 'stage',
     width: 350,
     ellipsis: true,
-    filters: [],
-    filterSearch: false,
-    onFilter: () => true,
+    filters: [
+      { text: 'Completed', value: 'completed' },
+      { text: 'On Track', value: 'on-track' },
+      { text: 'Delayed', value: 'delayed' },
+      { text: 'Not Applicable', value: 'na' }
+    ],
+    filterSearch: true,
+    onFilter: (value: boolean | React.Key, record: TableProjectData) => {
+      const targetValue = String(value);
+      const statusesToCheck = targetValue === 'na' ? ['na', 'not-applicable'] : [targetValue];
+      return Object.values(record.stages || {}).some(status => statusesToCheck.includes(status as string));
+    },
     render: (_: any, record: TableProjectData) => {
       // Skip rendering stages for draft projects
       if (record.lifecycleStatus === 'draft') {

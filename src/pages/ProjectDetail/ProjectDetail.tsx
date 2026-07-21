@@ -36,7 +36,7 @@ import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, us
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { colors, spacing, typography, primaryButtonStyle, secondaryButtonStyle } from '../../styles/theme';
-import KanbanView from './views/KanbanView';
+import KanbanView, { mockKanbanTasks } from './views/KanbanView';
 import ListView from './views/ListView';
 import GanttView from './views/GanttView';
 import CalendarView from './views/CalendarView';
@@ -723,7 +723,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
   console.log('expandAll from URL:', expandAll);
 
   const [activeTab, setActiveTab] = useState(initialView);
-  const [tasks, setTasks] = useState<Task[]>(mockTasksData);
+  const [tasks, setTasks] = useState<Task[]>(mockKanbanTasks);
   const currentUserName = 'Sarah Johnson';
 
   // Try to find project from prototypeData first, fallback to mockProjectData
