@@ -122,7 +122,7 @@ interface CustomField {
   value?: any
   options?: string[] // For select, checkbox, radio
   mandatory?: boolean
-  category: 'charging-stations' | 'project-details'
+  category: 'charging-stations' | 'project-details' | 'charger-details'
   partnerType?: string | string[]
   sectionName?: string
   optionSource?: CustomFieldOptionSource
@@ -733,6 +733,12 @@ const MasterDataPage: React.FC = () => {
     { id: 'field-23', title: 'Model', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
     { id: 'field-24', title: 'Power Rating', datatype: 'number', value: undefined, mandatory: false, category: 'charging-stations' },
     { id: 'field-25', title: 'Installation Date', datatype: 'date', value: null, mandatory: false, category: 'charging-stations' },
+    // Charger Details fields
+    { id: 'field-cd-1', title: 'ETA', datatype: 'date', value: null, mandatory: false, category: 'charger-details' },
+    { id: 'field-cd-2', title: 'Destination warehouse', datatype: 'select', options: ['Main Warehouse - Downtown', 'North Distribution Center', 'South Storage Facility'], value: undefined, mandatory: false, category: 'charger-details' },
+    { id: 'field-cd-3', title: 'Accessories', datatype: 'text', value: '', mandatory: false, category: 'charger-details' },
+    { id: 'field-cd-4', title: 'Installation date', datatype: 'date', value: null, mandatory: false, category: 'charger-details' },
+    { id: 'field-cd-5', title: 'Codice comessa operation', datatype: 'text', value: '', mandatory: false, category: 'charger-details' },
   ]))
   const [isAddCustomFieldModalOpen, setIsAddCustomFieldModalOpen] = useState(false)
   const [editingCustomField, setEditingCustomField] = useState<CustomField | null>(null)
@@ -3426,8 +3432,8 @@ const MasterDataPage: React.FC = () => {
     setProjectDetailsActiveKeys([])
   }
 
-  const renderChargingStationsCustomFieldsTable = () => {
-    const dataSource = customFields.filter(f => f.category === 'charging-stations')
+  const renderCategoryCustomFieldsTable = (category: string) => {
+    const dataSource = customFields.filter(f => f.category === category)
     return (
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={dataSource.map(f => f.id)} strategy={verticalListSortingStrategy}>
@@ -4509,7 +4515,12 @@ const MasterDataPage: React.FC = () => {
                       {
                         key: 'charging-stations',
                         label: 'Charging Stations',
-                        children: renderChargingStationsCustomFieldsTable()
+                        children: renderCategoryCustomFieldsTable('charging-stations')
+                      },
+                      {
+                        key: 'charger-details',
+                        label: 'Charger Details',
+                        children: renderCategoryCustomFieldsTable('charger-details')
                       },
                       {
                         key: 'project-details',
@@ -6389,7 +6400,7 @@ const MasterDataPage: React.FC = () => {
                   const index = fields.findIndex(f => f.id === editingCustomField.id)
                   return index !== -1 ? index + 1 : fields.length + 1
                 } else {
-                  const category = customFieldsSubTab as 'charging-stations' | 'project-details'
+                  const category = customFieldsSubTab as 'charging-stations' | 'project-details' | 'charger-details'
                   const sectionName = lockedProjectDetailsSection || 'Other Details'
                   const count = customFields.filter(f =>
                     f.category === category &&

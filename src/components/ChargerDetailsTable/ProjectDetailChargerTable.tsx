@@ -10,8 +10,10 @@ import {
   Modal,
   Popover,
   Checkbox,
-  Tag
+  Tag,
+  DatePicker
 } from 'antd';
+import dayjs from 'dayjs';
 import './ChargerDetailsTable.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSearch, faTrash, faEdit, faXmark, faCheck, faPlus, faColumns } from '@fortawesome/free-solid-svg-icons';
@@ -32,6 +34,11 @@ export interface ChargerData {
   operatedBy?: string;
   isNew?: boolean;
   requestStatus?: 'requested' | 'approved' | 'not-requested';
+  eta?: string;
+  destinationWarehouse?: string;
+  accessories?: string;
+  installationDate?: string;
+  codiceComessa?: string;
 }
 
 interface ProjectDetailChargerTableProps {
@@ -55,7 +62,8 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const [isAddChargerModalVisible, setIsAddChargerModalVisible] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [visibleColumns, setVisibleColumns] = useState<string[]>([
-    'make', 'model', 'type', 'power', 'serialNumber', 'numberOfConnectors', 'customer', 'status', 'cpid'
+    'make', 'model', 'type', 'power', 'serialNumber', 'numberOfConnectors', 'customer', 'status', 'cpid',
+    'eta', 'destinationWarehouse', 'accessories', 'installationDate', 'codiceComessa'
   ]);
   const [isRequestAssignmentModalVisible, setIsRequestAssignmentModalVisible] = useState(false);
   const [requestAssignmentSelectedUser, setRequestAssignmentSelectedUser] = useState<string | null>(null);
@@ -89,7 +97,12 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
     { label: 'Connectors', value: 'numberOfConnectors' },
     { label: 'Operations', value: 'customer' },
     { label: 'CPID', value: 'cpid' },
-    { label: 'Status', value: 'status' }
+    { label: 'Status', value: 'status' },
+    { label: 'ETA', value: 'eta' },
+    { label: 'Destination Warehouse', value: 'destinationWarehouse' },
+    { label: 'Accessories', value: 'accessories' },
+    { label: 'Installation Date', value: 'installationDate' },
+    { label: 'Codice Comessa', value: 'codiceComessa' }
   ];
 
   // Mock data for demonstration
@@ -130,7 +143,12 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       power: 22,
       serialNumber: 'HFHEI124232',
       numberOfConnectors: 2,
-      customer: 'Company'
+      customer: 'Company',
+      eta: '2026-08-15',
+      destinationWarehouse: 'North Distribution Center',
+      accessories: 'Cables, Mounting Kit',
+      installationDate: '2024-05-12',
+      codiceComessa: 'OP-49201-A'
     },
     {
       key: '2',
@@ -141,7 +159,12 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       power: 50,
       serialNumber: 'ASD-0232D',
       numberOfConnectors: 1,
-      customer: 'Company'
+      customer: 'Company',
+      eta: '2026-09-01',
+      destinationWarehouse: 'Main Warehouse - Downtown',
+      accessories: 'RFID Cards',
+      installationDate: '2025-01-20',
+      codiceComessa: 'OP-49201-B'
     },
 
 
@@ -1042,6 +1065,96 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             </Tag>
           );
         }
+      }] : []),
+      ...(visibleColumns.includes('eta') ? [{
+        title: 'ETA',
+        dataIndex: 'eta',
+        key: 'eta',
+        width: 130,
+        render: (text: string, record: ChargerData) => {
+          if (isEditing(record)) {
+            return <DatePicker
+              value={editingData.eta ? dayjs(editingData.eta) : undefined}
+              onChange={(date, dateString) => setEditingData({ ...editingData, eta: typeof dateString === 'string' ? dateString : (dateString ? dateString[0] : '') })}
+              size="small"
+              style={{ width: '100%' }}
+            />;
+          }
+          return text ? dayjs(text).format('YYYY-MM-DD') : '-';
+        }
+      }] : []),
+      ...(visibleColumns.includes('destinationWarehouse') ? [{
+        title: 'Destination Warehouse',
+        dataIndex: 'destinationWarehouse',
+        key: 'destinationWarehouse',
+        width: 170,
+        render: (text: string, record: ChargerData) => {
+          if (isEditing(record)) {
+            return <Select
+              value={editingData.destinationWarehouse || undefined}
+              onChange={(value) => setEditingData({ ...editingData, destinationWarehouse: value })}
+              size="small"
+              style={{ width: '100%' }}
+              options={[
+                { value: 'Main Warehouse - Downtown', label: 'Main Warehouse - Downtown' },
+                { value: 'North Distribution Center', label: 'North Distribution Center' },
+                { value: 'South Storage Facility', label: 'South Storage Facility' }
+              ]}
+              placeholder="Select warehouse"
+              allowClear
+            />;
+          }
+          return text || '-';
+        }
+      }] : []),
+      ...(visibleColumns.includes('accessories') ? [{
+        title: 'Accessories',
+        dataIndex: 'accessories',
+        key: 'accessories',
+        width: 130,
+        render: (text: string, record: ChargerData) => {
+          if (isEditing(record)) {
+            return <Input
+              value={editingData.accessories || ''}
+              onChange={(e) => setEditingData({ ...editingData, accessories: e.target.value })}
+              size="small"
+            />;
+          }
+          return text || '-';
+        }
+      }] : []),
+      ...(visibleColumns.includes('installationDate') ? [{
+        title: 'Installation Date',
+        dataIndex: 'installationDate',
+        key: 'installationDate',
+        width: 130,
+        render: (text: string, record: ChargerData) => {
+          if (isEditing(record)) {
+            return <DatePicker
+              value={editingData.installationDate ? dayjs(editingData.installationDate) : undefined}
+              onChange={(date, dateString) => setEditingData({ ...editingData, installationDate: typeof dateString === 'string' ? dateString : (dateString ? dateString[0] : '') })}
+              size="small"
+              style={{ width: '100%' }}
+            />;
+          }
+          return text ? dayjs(text).format('YYYY-MM-DD') : '-';
+        }
+      }] : []),
+      ...(visibleColumns.includes('codiceComessa') ? [{
+        title: 'Codice Comessa Operation',
+        dataIndex: 'codiceComessa',
+        key: 'codiceComessa',
+        width: 180,
+        render: (text: string, record: ChargerData) => {
+          if (isEditing(record)) {
+            return <Input
+              value={editingData.codiceComessa || ''}
+              onChange={(e) => setEditingData({ ...editingData, codiceComessa: e.target.value })}
+              size="small"
+            />;
+          }
+          return text || '-';
+        }
       }] : [])
     ]),
     {
@@ -1236,6 +1349,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         pagination={false}
         size="small"
         rowKey="key"
+        scroll={{ x: 'max-content' }}
         style={{
           borderRadius: 4,
           width: '100%'

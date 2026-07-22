@@ -295,6 +295,7 @@ const ClientOperatedSerial: React.FC = () => {
           rowKey="id"
           size="small"
           pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
 
@@ -362,6 +363,7 @@ const ClientOperatedSerial: React.FC = () => {
           rowKey="key"
           size="small"
           pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
 

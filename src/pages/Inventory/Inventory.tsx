@@ -102,6 +102,18 @@ interface ChargerData {
   warrantyExpiration: string;
   status: 'Operational' | 'Faulted' | 'Waiting for Replacement';
   amcDate?: string;
+  eta?: string;
+  destinationWarehouse?: string;
+  accessories?: string;
+  installationDate?: string;
+  codiceComessa?: string;
+  projectName?: string;
+  projectStatus?: string;
+  quantity?: number;
+  requestedBy?: string;
+  requestedTo?: string;
+  requestedTime?: string;
+  chargerCustomFields?: string;
 }
 
 interface WarehouseData {
@@ -120,6 +132,11 @@ interface WarehouseData {
   status: 'Operational' | 'Faulted' | 'Waiting for Replacement' | 'New';
   warehouseLocation: string;
   purchaseDate: string;
+  eta?: string;
+  destinationWarehouse?: string;
+  accessories?: string;
+  installationDate?: string;
+  codiceComessa?: string;
 }
 
 interface ClientChargerData {
@@ -139,6 +156,11 @@ interface ClientChargerData {
   warrantyExpiration: string;
   warrantyType: 'Warranty' | 'AMC';
   status: 'Operational' | 'Faulted' | 'Waiting for Replacement';
+  eta?: string;
+  destinationWarehouse?: string;
+  accessories?: string;
+  installationDate?: string;
+  codiceComessa?: string;
   amcDate?: string;
 }
 
@@ -172,11 +194,51 @@ const renderSNHistoryPopover = (originalSN: string) => {
     </div>
   );
 };
+const MetricButton: React.FC<{
+  label: string;
+  value: number | string;
+  color: string;
+  activeBgColor: string;
+  isActive: boolean;
+  onClick: (isActive: boolean) => void;
+  isLarge?: boolean;
+  labelSize?: number;
+  valueSize?: number;
+}> = ({ label, value, color, activeBgColor, isActive, onClick, isLarge, labelSize, valueSize }) => {
+  const [isHovered, setIsHovered] = React.useState(false);
+  
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: isLarge ? 12 : 6,
+        cursor: 'pointer',
+        padding: '2px 6px',
+        margin: '-2px -6px',
+        borderRadius: '4px',
+        backgroundColor: isActive ? activeBgColor : (isHovered ? activeBgColor + '80' : 'transparent'),
+        transition: 'all 0.2s',
+      }}
+      onClick={() => onClick(isActive)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div style={{ fontSize: labelSize || (isLarge ? 16 : 13), color: color, fontWeight: isLarge ? 600 : 500 }}>
+        {label}
+      </div>
+      <div style={{ fontSize: valueSize || (isLarge ? 36 : 18), color: color, fontWeight: 'bold', lineHeight: 1 }}>
+        {value}
+      </div>
+    </div>
+  );
+};
 
 const Inventory: React.FC = () => {
   const { Text } = Typography;
   const [searchText, setSearchText] = useState('');
   const [activeTab, setActiveTab] = useState('network');
+  const [cardFilter, setCardFilter] = useState<{ key: string, value: string } | null>(null);
   const [tableFilters, setTableFilters] = useState<{
     station?: string | string[];
     makeModel?: string | string[];
@@ -186,6 +248,13 @@ const Inventory: React.FC = () => {
   }>({});
   const [isRequestPopoverOpen, setIsRequestPopoverOpen] = useState(false);
   const [hiddenRequestIds, setHiddenRequestIds] = useState<string[]>([]);
+  const [isExportModalVisible, setIsExportModalVisible] = useState(false);
+  const [exportFields, setExportFields] = useState({
+    forecastDates: false,
+    stationCustomFields: false,
+    projectCustomFields: false,
+    chargerCustomFields: false
+  });
   const [isSerialModalVisible, setIsSerialModalVisible] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<ChargerRequestNotification | null>(null);
   const [selectedSerial, setSelectedSerial] = useState<string | null>(null);
@@ -345,7 +414,12 @@ const Inventory: React.FC = () => {
       ownership: 'Company Owned',
       warrantyExpiration: '2025-12-31',
       status: 'Operational',
-      amcDate: '2026-03-15'
+      amcDate: '2026-03-15',
+      eta: '2026-08-15',
+      destinationWarehouse: 'North Distribution Center',
+      accessories: 'Cables, Mounting Kit',
+      installationDate: '2024-05-12',
+      codiceComessa: 'OP-49201-A'
     },
     {
       key: '2',
@@ -360,7 +434,12 @@ const Inventory: React.FC = () => {
       connectors: 1,
       ownership: 'Client Owned',
       warrantyExpiration: '2026-06-30',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-09-01',
+      destinationWarehouse: 'Main Warehouse - Downtown',
+      accessories: 'RFID Cards',
+      installationDate: '2025-01-20',
+      codiceComessa: 'OP-49201-B'
     },
     {
       key: '3',
@@ -376,7 +455,12 @@ const Inventory: React.FC = () => {
       ownership: 'Company Owned',
       warrantyExpiration: '2025-12-31',
       status: 'Waiting for Replacement',
-      amcDate: '2026-02-20'
+      amcDate: '2026-02-20',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '4',
@@ -391,7 +475,12 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-12-31',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '5',
@@ -406,7 +495,12 @@ const Inventory: React.FC = () => {
       connectors: 3,
       ownership: 'Client Owned',
       warrantyExpiration: '2025-08-15',
-      status: 'Faulted'
+      status: 'Faulted',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '6',
@@ -421,7 +515,12 @@ const Inventory: React.FC = () => {
       connectors: 1,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-03-20',
-      status: 'Waiting for Replacement'
+      status: 'Waiting for Replacement',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '7',
@@ -436,7 +535,12 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Client Owned',
       warrantyExpiration: '2025-11-30',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '8',
@@ -451,7 +555,12 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-09-15',
-      status: 'Waiting for Replacement'
+      status: 'Waiting for Replacement',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '9',
@@ -466,7 +575,12 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Client Owned',
       warrantyExpiration: '2026-05-15',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '10',
@@ -481,7 +595,12 @@ const Inventory: React.FC = () => {
       connectors: 3,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-07-20',
-      status: 'Faulted'
+      status: 'Faulted',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '11',
@@ -496,7 +615,12 @@ const Inventory: React.FC = () => {
       connectors: 1,
       ownership: 'Client Owned',
       warrantyExpiration: '2026-02-28',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '12',
@@ -511,7 +635,12 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-10-10',
-      status: 'Waiting for Replacement'
+      status: 'Waiting for Replacement',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '13',
@@ -526,7 +655,12 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Client Owned',
       warrantyExpiration: '2026-08-30',
-      status: 'Waiting for Replacement'
+      status: 'Waiting for Replacement',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '14',
@@ -541,7 +675,12 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-11-25',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '15',
@@ -556,7 +695,12 @@ const Inventory: React.FC = () => {
       connectors: 1,
       ownership: 'Client Owned',
       warrantyExpiration: '2026-01-15',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     }
   ];
 
@@ -838,7 +982,12 @@ const Inventory: React.FC = () => {
       warrantyExpiration: '2025-12-31',
       warrantyType: 'Warranty',
       status: 'Operational',
-      amcDate: '2026-06-15'
+      amcDate: '2026-06-15',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '2',
@@ -856,7 +1005,12 @@ const Inventory: React.FC = () => {
       soldBy: '3rd party',
       warrantyExpiration: '2026-06-30',
       warrantyType: 'AMC',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '3',
@@ -875,7 +1029,12 @@ const Inventory: React.FC = () => {
       warrantyExpiration: '2025-12-31',
       warrantyType: 'Warranty',
       status: 'Waiting for Replacement',
-      amcDate: '2026-08-20'
+      amcDate: '2026-08-20',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '4',
@@ -893,7 +1052,12 @@ const Inventory: React.FC = () => {
       soldBy: '3rd party',
       warrantyExpiration: '2026-12-31',
       warrantyType: 'AMC',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '5',
@@ -912,7 +1076,12 @@ const Inventory: React.FC = () => {
       warrantyExpiration: '2025-08-15',
       warrantyType: 'Warranty',
       status: 'Waiting for Replacement',
-      amcDate: '2025-12-10'
+      amcDate: '2025-12-10',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '6',
@@ -930,7 +1099,12 @@ const Inventory: React.FC = () => {
       soldBy: '3rd party',
       warrantyExpiration: '2026-03-20',
       warrantyType: 'AMC',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '7',
@@ -948,7 +1122,12 @@ const Inventory: React.FC = () => {
       soldBy: 'Company',
       warrantyExpiration: '2025-11-30',
       warrantyType: 'Warranty',
-      status: 'Waiting for Replacement'
+      status: 'Waiting for Replacement',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '8',
@@ -966,7 +1145,12 @@ const Inventory: React.FC = () => {
       soldBy: '3rd party',
       warrantyExpiration: '2026-09-15',
       warrantyType: 'AMC',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '9',
@@ -984,7 +1168,12 @@ const Inventory: React.FC = () => {
       soldBy: 'Company',
       warrantyExpiration: '2026-05-15',
       warrantyType: 'Warranty',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '10',
@@ -1002,7 +1191,12 @@ const Inventory: React.FC = () => {
       soldBy: '3rd party',
       warrantyExpiration: '2025-07-20',
       warrantyType: 'AMC',
-      status: 'Waiting for Replacement'
+      status: 'Waiting for Replacement',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '11',
@@ -1020,7 +1214,12 @@ const Inventory: React.FC = () => {
       soldBy: 'Company',
       warrantyExpiration: '2026-02-28',
       warrantyType: 'Warranty',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '12',
@@ -1038,7 +1237,12 @@ const Inventory: React.FC = () => {
       soldBy: 'Company',
       warrantyExpiration: '2025-10-10',
       warrantyType: 'Warranty',
-      status: 'Waiting for Replacement'
+      status: 'Waiting for Replacement',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '13',
@@ -1056,7 +1260,12 @@ const Inventory: React.FC = () => {
       soldBy: 'Company',
       warrantyExpiration: '2026-08-30',
       warrantyType: 'Warranty',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '14',
@@ -1074,7 +1283,12 @@ const Inventory: React.FC = () => {
       soldBy: 'Company',
       warrantyExpiration: '2025-11-25',
       warrantyType: 'Warranty',
-      status: 'Operational'
+      status: 'Operational',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     },
     {
       key: '15',
@@ -1092,7 +1306,12 @@ const Inventory: React.FC = () => {
       soldBy: 'Company',
       warrantyExpiration: '2026-01-15',
       warrantyType: 'Warranty',
-      status: 'Waiting for Replacement'
+      status: 'Waiting for Replacement',
+      eta: '2026-10-01',
+      destinationWarehouse: 'South Storage Facility',
+      accessories: 'RFID Cards, Cable Holder',
+      installationDate: '2025-03-10',
+      codiceComessa: 'OP-55212-X'
     }
   ];
 
@@ -1119,11 +1338,18 @@ const Inventory: React.FC = () => {
   );
 
   const [chargerRequestsData, setChargerRequestsData] = useState<ChargerData[]>(() =>
-    staticNetworkChargersData.slice(0, 5).map(item => ({
+    staticNetworkChargersData.slice(0, 5).map((item, index) => ({
       ...item,
       serialNumber: inventoryStore.getCurrentSN(item.serialNumber),
       status: 'Waiting for Replacement',
-      source: 'request' as const
+      source: 'request' as const,
+      projectName: `Project ${String.fromCharCode(65 + index)} Expansion`,
+      projectStatus: index % 2 === 0 ? 'Approved' : 'Pending Review',
+      quantity: Math.floor(Math.random() * 5) + 1,
+      requestedBy: index % 2 === 0 ? 'Sarah Johnson' : 'Michael Thompson',
+      requestedTo: 'Warehouse Team',
+      requestedTime: `2026-07-${15 + index} 10:30 AM`,
+      chargerCustomFields: 'ETA, Accessories'
     }))
   );
 
@@ -1855,6 +2081,36 @@ const Inventory: React.FC = () => {
       ),
     },
     {
+      title: 'ETA',
+      key: 'eta',
+      dataIndex: 'eta',
+      width: 120,
+    },
+    {
+      title: 'Destination Warehouse',
+      key: 'destinationWarehouse',
+      dataIndex: 'destinationWarehouse',
+      width: 170,
+    },
+    {
+      title: 'Accessories',
+      key: 'accessories',
+      dataIndex: 'accessories',
+      width: 120,
+    },
+    {
+      title: 'Installation Date',
+      key: 'installationDate',
+      dataIndex: 'installationDate',
+      width: 140,
+    },
+    {
+      title: 'Codice Comessa Operation',
+      key: 'codiceComessa',
+      dataIndex: 'codiceComessa',
+      width: 200,
+    },
+    {
       title: 'Warranty',
       key: 'warrantyExpiration',
       width: 120,
@@ -1989,11 +2245,89 @@ const Inventory: React.FC = () => {
   ];
 
   const chargerRequestsColumns: ColumnsType<ChargerData> = [
-    ...networkChargersColumns.slice(0, -1).filter(col => col.key !== 'serialInvoice' && col.key !== 'status' && col.key !== 'station' && col.key !== 'warrantyExpiration' && col.key !== 'amcDate'),
+    {
+      title: 'Project Name',
+      dataIndex: 'projectName',
+      key: 'projectName',
+      width: 150,
+    },
+    {
+      title: 'Project Status',
+      dataIndex: 'projectStatus',
+      key: 'projectStatus',
+      width: 120,
+      render: (status) => (
+        <Tag color={status === 'Approved' ? 'green' : 'gold'}>{status}</Tag>
+      )
+    },
+    {
+      title: 'Make',
+      dataIndex: 'make',
+      key: 'make',
+      width: 120,
+    },
+    {
+      title: 'Model',
+      dataIndex: 'model',
+      key: 'model',
+      width: 120,
+    },
+    {
+      title: 'Type',
+      dataIndex: 'type',
+      key: 'type',
+      width: 80,
+    },
+    {
+      title: 'Power',
+      dataIndex: 'power',
+      key: 'power',
+      width: 100,
+    },
+    {
+      title: 'Quantity',
+      dataIndex: 'quantity',
+      key: 'quantity',
+      width: 100,
+    },
+    {
+      title: 'Requested By',
+      dataIndex: 'requestedBy',
+      key: 'requestedBy',
+      width: 150,
+    },
+    {
+      title: 'Requested To',
+      dataIndex: 'requestedTo',
+      key: 'requestedTo',
+      width: 150,
+    },
+    {
+      title: 'Requested Time',
+      dataIndex: 'requestedTime',
+      key: 'requestedTime',
+      width: 150,
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: 120,
+      render: (status) => (
+        <Tag color="blue">{status}</Tag>
+      )
+    },
+    {
+      title: 'Charger Custom Fields',
+      dataIndex: 'chargerCustomFields',
+      key: 'chargerCustomFields',
+      width: 200,
+    },
     {
       title: 'Actions',
       key: 'actions',
       width: 100,
+      fixed: 'right',
       render: (_, record) => (
         <div style={{ display: 'flex', gap: '12px' }}>
           <Tooltip title="Approve">
@@ -2674,12 +3008,17 @@ const Inventory: React.FC = () => {
     }
 
     if (searchText) {
-      return data.filter(item =>
+      data = data.filter(item =>
         Object.values(item).some(value =>
           value && value.toString().toLowerCase().includes(searchText.toLowerCase())
         )
       );
     }
+    
+    if (cardFilter) {
+      data = data.filter(item => item[cardFilter.key] === cardFilter.value);
+    }
+
     return data;
   };
 
@@ -2857,6 +3196,7 @@ const Inventory: React.FC = () => {
                 showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} chargers`,
               }}
               rowKey="key"
+              scroll={{ x: 'max-content' }}
             />
           </div>
         </div>
@@ -2882,6 +3222,7 @@ const Inventory: React.FC = () => {
                 showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} chargers`,
               }}
               rowKey="key"
+              scroll={{ x: 'max-content' }}
             />
           </div>
         </div>
@@ -2907,6 +3248,7 @@ const Inventory: React.FC = () => {
                 showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} chargers`,
               }}
               rowKey="key"
+              scroll={{ x: 'max-content' }}
             />
           </div>
         </div>
@@ -2932,6 +3274,7 @@ const Inventory: React.FC = () => {
                 showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} chargers`,
               }}
               rowKey="key"
+              scroll={{ x: 'max-content' }}
             />
           </div>
         </div>
@@ -3044,7 +3387,7 @@ const Inventory: React.FC = () => {
                   {
                     key: '3',
                     label: 'Charger allocation report',
-                    onClick: () => message.info('Downloading charger allocation report...')
+                    onClick: () => setIsExportModalVisible(true)
                   }
                 ]
               }}
@@ -3092,43 +3435,63 @@ const Inventory: React.FC = () => {
                   }}>
                     Network Inventory
                   </div>
-                  <div style={{
-                    fontSize: 36,
-                    color: '#52c41a',
-                    fontWeight: 'bold',
-                    lineHeight: 1
-                  }}>
+                  <div 
+                    style={{
+                      fontSize: 36,
+                      color: '#52c41a',
+                      fontWeight: 'bold',
+                      lineHeight: 1,
+                      cursor: 'pointer'
+                    }}
+                    onClick={() => { setActiveTab('network'); setCardFilter(null); }}
+                  >
                     {networkChargersData.length}
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
-                    <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>AC</div>
-                    <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
-                      {networkChargersData.filter(c => c.type === 'AC').length}
-                    </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+                    <MetricButton 
+                      label="AC" 
+                      value={networkChargersData.filter(c => c.type === 'AC').length}
+                      color="#52c41a"
+                      activeBgColor="#d9f7be"
+                      isActive={activeTab === 'network' && cardFilter?.key === 'type' && cardFilter?.value === 'AC'}
+                      onClick={(isActive) => { setActiveTab('network'); setCardFilter(isActive ? null : { key: 'type', value: 'AC' }); }}
+                    />
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
-                    <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>DC</div>
-                    <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
-                      {networkChargersData.filter(c => c.type === 'DC').length}
-                    </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+                    <MetricButton 
+                      label="DC" 
+                      value={networkChargersData.filter(c => c.type === 'DC').length}
+                      color="#52c41a"
+                      activeBgColor="#d9f7be"
+                      isActive={activeTab === 'network' && cardFilter?.key === 'type' && cardFilter?.value === 'DC'}
+                      onClick={(isActive) => { setActiveTab('network'); setCardFilter(isActive ? null : { key: 'type', value: 'DC' }); }}
+                    />
                   </div>
                 </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ fontSize: 12, color: '#52c41a', fontWeight: 500 }}>Installed</div>
-                  <div style={{ fontSize: 14, color: '#52c41a', fontWeight: 'bold' }}>
-                    {networkChargersData.filter(c => c.status === 'Operational').length}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ fontSize: 12, color: '#fa8c16', fontWeight: 500 }}>Installation In-progress</div>
-                  <div style={{ fontSize: 14, color: '#fa8c16', fontWeight: 'bold' }}>
-                    {networkChargersData.filter(c => c.status === 'Waiting for Replacement').length}
-                  </div>
-                </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
+                <MetricButton 
+                  label="Installed" 
+                  value={networkChargersData.filter(c => c.status === 'Operational').length}
+                  color="#52c41a"
+                  activeBgColor="#d9f7be"
+                  isActive={activeTab === 'network' && cardFilter?.key === 'status' && cardFilter?.value === 'Operational'}
+                  onClick={(isActive) => { setActiveTab('network'); setCardFilter(isActive ? null : { key: 'status', value: 'Operational' }); }}
+                  labelSize={12}
+                  valueSize={14}
+                />
+                <MetricButton 
+                  label="Installation In-progress" 
+                  value={networkChargersData.filter(c => c.status === 'Waiting for Replacement').length}
+                  color="#fa8c16"
+                  activeBgColor="#ffe7ba"
+                  isActive={activeTab === 'network' && cardFilter?.key === 'status' && cardFilter?.value === 'Waiting for Replacement'}
+                  onClick={(isActive) => { setActiveTab('network'); setCardFilter(isActive ? null : { key: 'status', value: 'Waiting for Replacement' }); }}
+                  labelSize={12}
+                  valueSize={14}
+                />
               </div>
             </div>
           </Card>
@@ -3160,49 +3523,73 @@ const Inventory: React.FC = () => {
                   }}>
                     Warehouse Inventory
                   </div>
-                  <div style={{
-                    fontSize: 36,
-                    color: '#fa8c16',
-                    fontWeight: 'bold',
-                    lineHeight: 1
-                  }}>
+                  <div 
+                    style={{
+                      fontSize: 36,
+                      color: '#fa8c16',
+                      fontWeight: 'bold',
+                      lineHeight: 1,
+                      cursor: 'pointer'
+                    }}
+                    onClick={() => { setActiveTab('warehouse'); setCardFilter(null); }}
+                  >
                     {warehouseData.length}
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
-                    <div style={{ fontSize: 13, color: '#fa8c16', fontWeight: 500 }}>AC</div>
-                    <div style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold' }}>
-                      {warehouseData.filter(c => c.type === 'AC').length}
-                    </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+                    <MetricButton 
+                      label="AC" 
+                      value={warehouseData.filter(c => c.type === 'AC').length}
+                      color="#fa8c16"
+                      activeBgColor="#ffe7ba"
+                      isActive={activeTab === 'warehouse' && cardFilter?.key === 'type' && cardFilter?.value === 'AC'}
+                      onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'type', value: 'AC' }); }}
+                    />
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
-                    <div style={{ fontSize: 13, color: '#fa8c16', fontWeight: 500 }}>DC</div>
-                    <div style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold' }}>
-                      {warehouseData.filter(c => c.type === 'DC').length}
-                    </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+                    <MetricButton 
+                      label="DC" 
+                      value={warehouseData.filter(c => c.type === 'DC').length}
+                      color="#fa8c16"
+                      activeBgColor="#ffe7ba"
+                      isActive={activeTab === 'warehouse' && cardFilter?.key === 'type' && cardFilter?.value === 'DC'}
+                      onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'type', value: 'DC' }); }}
+                    />
                   </div>
                 </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ fontSize: 12, color: '#52c41a', fontWeight: 500 }}>Operational</div>
-                  <div style={{ fontSize: 14, color: '#52c41a', fontWeight: 'bold' }}>
-                    {warehouseData.filter(c => c.status === 'Operational').length}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ fontSize: 12, color: '#ff4d4f', fontWeight: 500 }}>Faulted</div>
-                  <div style={{ fontSize: 14, color: '#ff4d4f', fontWeight: 'bold' }}>
-                    {warehouseData.filter(c => c.status === 'Faulted').length}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ fontSize: 12, color: '#fa8c16', fontWeight: 500 }}>Waiting for Replacement</div>
-                  <div style={{ fontSize: 14, color: '#fa8c16', fontWeight: 'bold' }}>
-                    {warehouseData.filter(c => c.status === 'Waiting for Replacement').length}
-                  </div>
-                </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
+                <MetricButton 
+                  label="Operational" 
+                  value={warehouseData.filter(c => c.status === 'Operational').length}
+                  color="#52c41a"
+                  activeBgColor="#d9f7be"
+                  isActive={activeTab === 'warehouse' && cardFilter?.key === 'status' && cardFilter?.value === 'Operational'}
+                  onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'status', value: 'Operational' }); }}
+                  labelSize={12}
+                  valueSize={14}
+                />
+                <MetricButton 
+                  label="Faulted" 
+                  value={warehouseData.filter(c => c.status === 'Faulted').length}
+                  color="#ff4d4f"
+                  activeBgColor="#ffccc7"
+                  isActive={activeTab === 'warehouse' && cardFilter?.key === 'status' && cardFilter?.value === 'Faulted'}
+                  onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'status', value: 'Faulted' }); }}
+                  labelSize={12}
+                  valueSize={14}
+                />
+                <MetricButton 
+                  label="Waiting for Replacement" 
+                  value={warehouseData.filter(c => c.status === 'Waiting for Replacement').length}
+                  color="#fa8c16"
+                  activeBgColor="#ffe7ba"
+                  isActive={activeTab === 'warehouse' && cardFilter?.key === 'status' && cardFilter?.value === 'Waiting for Replacement'}
+                  onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'status', value: 'Waiting for Replacement' }); }}
+                  labelSize={12}
+                  valueSize={14}
+                />
               </div>
             </div>
           </Card>
@@ -3233,27 +3620,39 @@ const Inventory: React.FC = () => {
                 }}>
                   Client Inventory
                 </div>
-                <div style={{
-                  fontSize: 36,
-                  color: '#1890ff',
-                  fontWeight: 'bold',
-                  lineHeight: 1
-                }}>
+                <div 
+                  style={{
+                    fontSize: 36,
+                    color: '#1890ff',
+                    fontWeight: 'bold',
+                    lineHeight: 1,
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => { setActiveTab('client'); setCardFilter(null); }}
+                >
                   {clientChargersData.length}
                 </div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start', marginTop: 8 }}>
-                <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
-                  <div style={{ fontSize: 13, color: '#1890ff', fontWeight: 500 }}>AC</div>
-                  <div style={{ fontSize: 18, color: '#1890ff', fontWeight: 'bold' }}>
-                    {clientChargersData.filter(c => c.type === 'AC').length}
-                  </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
+                  <MetricButton 
+                    label="AC" 
+                    value={clientChargersData.filter(c => c.type === 'AC').length}
+                    color="#1890ff"
+                    activeBgColor="#bae7ff"
+                    isActive={activeTab === 'client' && cardFilter?.key === 'type' && cardFilter?.value === 'AC'}
+                    onClick={(isActive) => { setActiveTab('client'); setCardFilter(isActive ? null : { key: 'type', value: 'AC' }); }}
+                  />
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
-                  <div style={{ fontSize: 13, color: '#1890ff', fontWeight: 500 }}>DC</div>
-                  <div style={{ fontSize: 18, color: '#1890ff', fontWeight: 'bold' }}>
-                    {clientChargersData.filter(c => c.type === 'DC').length}
-                  </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
+                  <MetricButton 
+                    label="DC" 
+                    value={clientChargersData.filter(c => c.type === 'DC').length}
+                    color="#1890ff"
+                    activeBgColor="#bae7ff"
+                    isActive={activeTab === 'client' && cardFilter?.key === 'type' && cardFilter?.value === 'DC'}
+                    onClick={(isActive) => { setActiveTab('client'); setCardFilter(isActive ? null : { key: 'type', value: 'DC' }); }}
+                  />
                 </div>
               </div>
             </div>
@@ -3266,7 +3665,7 @@ const Inventory: React.FC = () => {
 
         <Tabs
           activeKey={activeTab}
-          onChange={setActiveTab}
+          onChange={(key) => { setActiveTab(key); setCardFilter(null); }}
           items={tabItems}
           tabBarExtraContent={
             <div 
@@ -4028,6 +4427,7 @@ const Inventory: React.FC = () => {
             dataSource={inventoryStore.getSNEditHistory()}
             rowKey="originalSN"
             pagination={{ pageSize: 5 }}
+            scroll={{ x: 'max-content' }}
             columns={[
               {
                 title: 'Original SN',
@@ -4076,6 +4476,54 @@ const Inventory: React.FC = () => {
             ]}
           />
         </div>
+      </Modal>
+
+      <Modal
+        title="Export Charger Allocation Report"
+        open={isExportModalVisible}
+        onOk={() => {
+          setIsExportModalVisible(false);
+          message.success('Charger allocation report downloaded successfully.');
+          setExportFields({
+            forecastDates: false,
+            stationCustomFields: false,
+            projectCustomFields: false,
+            chargerCustomFields: false
+          });
+        }}
+        onCancel={() => setIsExportModalVisible(false)}
+        okText="Export"
+        cancelText="Cancel"
+      >
+        <div style={{ marginBottom: 16 }}>
+          <Text strong>Fields to include in the report in both charger and request sheet:</Text>
+        </div>
+        <Space direction="vertical" style={{ width: '100%' }}>
+          <Checkbox 
+            checked={exportFields.forecastDates}
+            onChange={(e) => setExportFields(prev => ({ ...prev, forecastDates: e.target.checked }))}
+          >
+            Forecast Dates
+          </Checkbox>
+          <Checkbox 
+            checked={exportFields.stationCustomFields}
+            onChange={(e) => setExportFields(prev => ({ ...prev, stationCustomFields: e.target.checked }))}
+          >
+            Station Custom Fields
+          </Checkbox>
+          <Checkbox 
+            checked={exportFields.projectCustomFields}
+            onChange={(e) => setExportFields(prev => ({ ...prev, projectCustomFields: e.target.checked }))}
+          >
+            Project Custom Fields
+          </Checkbox>
+          <Checkbox 
+            checked={exportFields.chargerCustomFields}
+            onChange={(e) => setExportFields(prev => ({ ...prev, chargerCustomFields: e.target.checked }))}
+          >
+            Charger Custom Fields
+          </Checkbox>
+        </Space>
       </Modal>
     </div>
   );
