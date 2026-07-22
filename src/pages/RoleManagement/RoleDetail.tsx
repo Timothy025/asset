@@ -11,6 +11,7 @@ import {
   Col,
   Checkbox,
   Table,
+  Radio,
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCaretDown, faCaretRight } from '@fortawesome/free-solid-svg-icons';
@@ -24,7 +25,9 @@ const { Title } = Typography;
 interface Role {
   id: string;
   name: string;
-  platformAccess?: string[];
+  platformAccess?: {
+    [key: string]: 'web' | 'mobile' | 'both';
+  };
   hierarchy: string[]; // Array of selected hierarchy node IDs
   accessControl: {
     [key: string]: {
@@ -346,39 +349,52 @@ const RoleDetail: React.FC = () => {
       ]
     },
     {
-      key: 'preventive_maintenance',
-      label: 'Service and Preventive',
+      key: 'service',
+      label: 'Service',
       items: [
         {
-          key: 'works',
+          key: 'service_works',
           label: 'Works',
-          permissions: ['View', 'Create', 'Delete'],
+          permissions: ['View', 'Create', 'Edit', 'Delete'],
           children: [
             {
-              key: 'assigned_works',
+              key: 'service_assigned_works',
               label: 'Assigned works',
-              permissions: ['View', 'Create', 'Delete']
+              permissions: ['View', 'Create', 'Edit', 'Delete']
             },
             {
-              key: 'unassigned_works',
+              key: 'service_unassigned_works',
               label: 'Unassigned works',
-              permissions: ['View', 'Create', 'Delete']
+              permissions: ['View', 'Create', 'Edit', 'Delete']
             }
           ]
         }
       ]
     },
     {
-      key: 'field_team_management',
-      label: 'Field Team Management',
+      key: 'preventive_maintenance',
+      label: 'Preventive',
       items: [
         {
-          key: 'team_management',
-          label: 'Team Management',
-          permissions: ['View', 'Create', 'Delete']
+          key: 'preventive_works',
+          label: 'Works',
+          permissions: ['View', 'Create', 'Edit', 'Delete'],
+          children: [
+            {
+              key: 'preventive_assigned_works',
+              label: 'Assigned works',
+              permissions: ['View', 'Create', 'Edit', 'Delete']
+            },
+            {
+              key: 'preventive_unassigned_works',
+              label: 'Unassigned works',
+              permissions: ['View', 'Create', 'Edit', 'Delete']
+            }
+          ]
         }
       ]
     },
+
     {
       key: 'charging_stations',
       label: 'Charging Stations',
@@ -496,6 +512,7 @@ const RoleDetail: React.FC = () => {
         alerts: { view: true, create: false, modify: false, delete: false },
         charging_sessions: { view: true, create: false, modify: false, delete: false },
         work_management: { view: true, create: false, modify: false, delete: false },
+        service: { view: true, create: false, modify: false, delete: false },
         preventive_maintenance: { view: true, create: false, modify: false, delete: false },
         charging_stations: { view: true, create: false, modify: false, delete: false },
         charge_points: { view: true, create: false, modify: false, delete: false },
@@ -530,6 +547,7 @@ const RoleDetail: React.FC = () => {
         alerts: { view: true, create: false, modify: true, delete: false },
         charging_sessions: { view: true, create: false, modify: true, delete: false },
         work_management: { view: true, create: true, modify: true, delete: false },
+        service: { view: true, create: true, modify: true, delete: false },
         preventive_maintenance: { view: true, create: true, modify: true, delete: false },
         charging_stations: { view: true, create: true, modify: true, delete: false },
         charge_points: { view: true, create: true, modify: true, delete: false },
@@ -700,27 +718,13 @@ const RoleDetail: React.FC = () => {
           }}
         >
           {/* Role Name Section */}
-          <div className="role-name-section">
+          <div className="role-name-section" style={{ marginBottom: 24 }}>
             <Title level={4} style={{ marginBottom: 8 }}>Role Name</Title>
             <Form.Item
               name="name"
               rules={[{ required: true, message: 'Please enter role name' }]}
             >
               <Input placeholder="Enter role name" size="large" />
-            </Form.Item>
-          </div>
-
-          {/* Platform Access Section */}
-          <div className="platform-access-section" style={{ marginBottom: 24 }}>
-            <Title level={4} style={{ marginBottom: 8 }}>Platform Access</Title>
-            <Form.Item
-              name="platformAccess"
-              rules={[{ required: true, message: 'Please select platform access' }]}
-            >
-              <Checkbox.Group>
-                <Checkbox value="web">Web Access</Checkbox>
-                <Checkbox value="mobile">Mobile Access</Checkbox>
-              </Checkbox.Group>
             </Form.Item>
           </div>
 
@@ -794,6 +798,30 @@ const RoleDetail: React.FC = () => {
               {/* Right Panel - Permission Table */}
               <Col span={18}>
                 <div className="right-panel-container">
+                  {['installation', 'service', 'preventive_maintenance', 'charging_stations', 'charge_points'].includes(selectedCategory) && (
+                    <div className="platform-access-category-section" style={{ padding: '20px', borderBottom: '1px solid #f0f0f0' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <Typography.Text strong>Platform Access:</Typography.Text>
+                        <Radio.Group 
+                          value={role?.platformAccess?.[selectedCategory]} 
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setRole(prev => prev ? {
+                              ...prev,
+                              platformAccess: {
+                                ...(prev.platformAccess || {}),
+                                [selectedCategory]: val
+                              }
+                            } : null);
+                          }}
+                        >
+                          <Radio value="web">Web Only</Radio>
+                          <Radio value="mobile">Mobile Only</Radio>
+                          <Radio value="both">Web & Mobile</Radio>
+                        </Radio.Group>
+                      </div>
+                    </div>
+                  )}
                   <div className="permission-table-container">
                     {(() => {
                       const category = permissionCategories.find(cat => cat.key === selectedCategory);
@@ -1083,28 +1111,31 @@ const RoleDetail: React.FC = () => {
                                     { key: 'wm_share_work', action: 'Share Work' },
                                     { key: 'wm_export_report', action: 'Export Work Report' }
                                   ];
-                                } else if (selectedCategory === 'preventive_maintenance') {
+                                } else if (selectedCategory === 'service' || selectedCategory === 'preventive_maintenance') {
+                                  const prefix = selectedCategory === 'service' ? 'svc_' : 'pm_';
                                   return [
+                                    { key: `${prefix}allow_view_edit`, action: 'Allow View/Edit' },
                                     {
-                                      key: 'pm_work_details',
+                                      key: `${prefix}work_details`,
                                       action: 'Work Details',
                                       children: [
-                                        { key: 'pm_wd_scheduled_date', action: 'Scheduled date' },
-                                        { key: 'pm_wd_assignee', action: 'Assignee' },
-                                        { key: 'pm_wd_description', action: 'Description' },
-                                        { key: 'pm_wd_comments', action: 'Comments' },
-                                        { key: 'pm_wd_activity', action: 'Activity' },
-                                        { key: 'pm_wd_attachment', action: 'Attachment' },
-                                        { key: 'pm_wd_status', action: 'Status' },
-                                        { key: 'pm_wd_approvals', action: 'Approvals' },
+                                        { key: `${prefix}wd_scheduled_date`, action: 'Scheduled date' },
+                                        { key: `${prefix}wd_assignee`, action: 'Assignee' },
+                                        { key: `${prefix}wd_description`, action: 'Description' },
+                                        { key: `${prefix}wd_comments`, action: 'Comments' },
+                                        { key: `${prefix}wd_activity`, action: 'Activity' },
+                                        { key: `${prefix}wd_attachments`, action: 'Attachments' },
+                                        { key: `${prefix}wd_approvals`, action: 'Approvals' },
                                       ]
                                     },
-                                    { key: 'pm_reports', action: 'Reports' },
-                                    { key: 'pm_share', action: 'Share' }
-                                  ];
-                                } else if (selectedCategory === 'field_team_management') {
-                                  return [
-                                    { key: 'ftm_live_location', action: 'Live Location' }
+                                    {
+                                      key: `${prefix}reports`,
+                                      action: 'Reports',
+                                      children: [
+                                        { key: `${prefix}rep_workpack`, action: 'Workpack report' },
+                                        { key: `${prefix}rep_monitoring`, action: 'Service/preventive maintenance monitoring report' },
+                                      ]
+                                    }
                                   ];
                                 }
 

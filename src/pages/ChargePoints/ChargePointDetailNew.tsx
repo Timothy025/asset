@@ -173,7 +173,7 @@ interface ChargePointDetailData {
     date: string;
     technician: string;
     description: string;
-    status: 'Completed' | 'In Progress' | 'Scheduled' | 'Cancelled';
+    status: 'Completed' | 'Working' | 'Scheduled' | 'Cancelled';
   }>;
 
   // Spare Parts
@@ -266,7 +266,7 @@ interface PreventiveMaintenanceWork {
   workAge: string;
   overdueBy: string;
   sla: string;
-  status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed';
+  status: 'Unassigned' | 'Assigned' | 'Working' | 'Completed';
   priority: number;
   location: string;
   make: string;
@@ -281,9 +281,9 @@ interface PreventiveMaintenanceWork {
 
 const getPreventiveStatusColor = (status: PreventiveMaintenanceWork['status']) => {
   switch (status) {
-    case 'UnAssigned': return '#ff4d4f';
+    case 'Unassigned': return '#ff4d4f';
     case 'Assigned': return '#faad14';
-    case 'In Progress': return '#1890ff';
+    case 'Working': return '#1890ff';
     case 'Completed': return '#52c41a';
     default: return '#d9d9d9';
   }
@@ -304,12 +304,12 @@ const getPreventiveWorkStatus = (work: MaintenanceHistoryItem): PreventiveMainte
   switch (work.status) {
     case 'Completed':
       return 'Completed';
-    case 'In Progress':
-      return 'In Progress';
+    case 'Working':
+      return 'Working';
     case 'Scheduled':
       return 'Assigned';
     default:
-      return 'UnAssigned';
+      return 'Unassigned';
   }
 };
 
@@ -710,7 +710,7 @@ function ChargePointDetailNew() {
         date: '2024-01-12',
         technician: 'Tech E',
         description: 'Integration testing',
-        status: 'In Progress'
+        status: 'Working'
       },
       {
         id: 'WID:6816',
@@ -2618,16 +2618,16 @@ function ChargePointDetailNew() {
       key: 'status',
       width: 100,
       filters: [
-        { text: 'UnAssigned', value: 'UnAssigned' },
+        { text: 'Unassigned', value: 'Unassigned' },
         { text: 'Assigned', value: 'Assigned' },
-        { text: 'In Progress', value: 'In Progress' },
+        { text: 'Working', value: 'Working' },
         { text: 'Completed', value: 'Completed' }
       ],
       onFilter: (value: any, record: PreventiveMaintenanceWork) => record.status === value,
       render: (status: PreventiveMaintenanceWork['status']) => (
         <Tag
           color={status === 'Completed' ? 'green' :
-            status === 'In Progress' ? 'blue' :
+            status === 'Working' ? 'blue' :
               status === 'Assigned' ? 'orange' : 'default'}
           style={{
             color: getPreventiveStatusColor(status),
@@ -2649,13 +2649,13 @@ function ChargePointDetailNew() {
           t.cpId === record.cpId && 
           t.id !== record.id && 
           dayjs(t.maintenanceDue).isBefore(dayjs(record.maintenanceDue)) &&
-          t.status === 'UnAssigned' && 
+          t.status === 'Unassigned' && 
           !t.skipped
         );
 
         return (
           <Space size="small">
-            {record.status === 'UnAssigned' && !record.skipped ? (
+            {record.status === 'Unassigned' && !record.skipped ? (
               <Tooltip title={hasEarlierUnissued ? "Previous sequence work must be issued first" : undefined}>
                 <span>
                   <Button

@@ -40,6 +40,9 @@ const { Search } = Input;
 interface Role {
   id: string;
   name: string;
+  platformAccess?: {
+    [key: string]: 'web' | 'mobile' | 'both';
+  };
   hierarchy: {
     countries: string[];
     regions: string[];

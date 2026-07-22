@@ -1150,11 +1150,9 @@ const WorkManagementPage: React.FC = () => {
     // Filter by Active Card
     if (activeCard !== 'All') {
       if (activeCard === 'Unassigned') filtered = filtered.filter(w => w.stage === 'unassigned');
-      if (activeCard === 'Yet to accept') filtered = filtered.filter(w => w.stage === 'assigned' && w.status === 'not-started');
-      if (activeCard === 'Accepted') filtered = filtered.filter(w => w.stage === 'assigned' && w.status === 'in-progress');
-      if (activeCard === 'En-route') filtered = filtered.filter(w => w.status === 'in-progress' && w.progress > 0 && w.progress < 10);
+      if (activeCard === 'Assigned') filtered = filtered.filter(w => w.stage === 'assigned' || (w.status === 'in-progress' && w.progress > 0 && w.progress < 10 && w.stage !== 'working'));
       if (activeCard === 'Working') filtered = filtered.filter(w => w.stage === 'working');
-      if (activeCard === 'Under review') filtered = filtered.filter(w => w.stage === 'in-review');
+      if (activeCard === 'Under Review' || activeCard === 'Under review') filtered = filtered.filter(w => w.stage === 'in-review');
       if (activeCard === 'Completed') filtered = filtered.filter(w => w.stage === 'completed');
     }
 
@@ -2019,11 +2017,9 @@ const WorkManagementPage: React.FC = () => {
   const summaryCards = [
     { key: 'All', label: 'All', count: serviceWorksData.length },
     { key: 'Unassigned', label: 'Unassigned', count: serviceWorksData.filter(w => w.stage === 'unassigned').length },
-    { key: 'Yet to accept', label: 'Yet to accept', count: serviceWorksData.filter(w => w.stage === 'assigned' && w.status === 'not-started').length },
-    { key: 'Accepted', label: 'Accepted', count: serviceWorksData.filter(w => w.stage === 'assigned' && w.status === 'in-progress').length },
-    { key: 'En-route', label: 'En-route', count: serviceWorksData.filter(w => w.status === 'in-progress' && w.progress > 0 && w.progress < 10).length },
+    { key: 'Assigned', label: 'Assigned', count: serviceWorksData.filter(w => w.stage === 'assigned' || (w.status === 'in-progress' && w.progress > 0 && w.progress < 10 && w.stage !== 'working')).length },
     { key: 'Working', label: 'Working', count: serviceWorksData.filter(w => w.stage === 'working').length },
-    { key: 'Under review', label: 'Under review', count: serviceWorksData.filter(w => w.stage === 'in-review').length },
+    { key: 'Under Review', label: 'Under Review', count: serviceWorksData.filter(w => w.stage === 'in-review').length },
     { key: 'Completed', label: 'Completed', count: serviceWorksData.filter(w => w.stage === 'completed').length },
   ];
 

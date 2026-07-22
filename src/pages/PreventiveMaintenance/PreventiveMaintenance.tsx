@@ -46,7 +46,7 @@ interface MaintenanceTask {
   workAge: string;
   overdueBy: string;
   sla: string;
-  status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed';
+  status: 'Unassigned' | 'Assigned' | 'Working' | 'Under Review' | 'Completed';
   state: string;
   lead: string;
   priority: number;
@@ -235,7 +235,7 @@ const PreventiveMaintenance: React.FC = () => {
         }
         return parsed.map((task: any) => ({
           ...task,
-          status: task.status === 'Overdue' ? 'UnAssigned' : task.status
+          status: task.status === 'Overdue' ? 'Unassigned' : task.status
         }));
       } catch (e) {
         console.error(e);
@@ -264,7 +264,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '7 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'UnAssigned',
+      status: 'Unassigned',
       priority: 3,
       location: 'Erode',
       make: 'ABB',
@@ -292,7 +292,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '14 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'UnAssigned',
+      status: 'Unassigned',
       priority: 3,
       location: 'Vienna',
       make: 'Delta',
@@ -348,7 +348,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '1 day ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'UnAssigned',
+      status: 'Unassigned',
       priority: 3,
       location: 'Graz',
       make: 'Ador',
@@ -376,7 +376,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '3 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'UnAssigned',
+      status: 'Unassigned',
       priority: 3,
       location: 'Linz',
       make: 'Siemens',
@@ -404,7 +404,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '5 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'In Progress',
+      status: 'Working',
       priority: 2,
       location: 'Vienna',
       make: 'Kempower',
@@ -488,7 +488,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '15 days ago',
       overdueBy: '5 days',
       sla: 'N/A',
-      status: 'UnAssigned',
+      status: 'Unassigned',
       priority: 1,
       location: 'Linz',
       make: 'Exicom',
@@ -544,7 +544,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '25 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'UnAssigned',
+      status: 'Unassigned',
       priority: 2,
       location: 'Graz',
       make: 'Siemens',
@@ -572,7 +572,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '30 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'In Progress',
+      status: 'Working',
       priority: 1,
       location: 'Salzburg',
       make: 'Kempower',
@@ -656,7 +656,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '45 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'UnAssigned',
+      status: 'Unassigned',
       priority: 3,
       location: 'Graz',
       make: 'Exicom',
@@ -712,7 +712,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '55 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'In Progress',
+      status: 'Working',
       priority: 2,
       location: 'Linz',
       make: 'Siemens',
@@ -740,7 +740,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '65 days ago',
       overdueBy: '12 days',
       sla: 'N/A',
-      status: 'UnAssigned',
+      status: 'Unassigned',
       priority: 1,
       location: 'Vienna',
       make: 'Kempower',
@@ -824,7 +824,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '75 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'UnAssigned',
+      status: 'Unassigned',
       priority: 1,
       location: 'Linz',
       make: 'Exicom',
@@ -852,7 +852,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '80 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'In Progress',
+      status: 'Working',
       priority: 2,
       location: 'Vienna',
       make: 'Ador',
@@ -936,7 +936,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '95 days ago',
       overdueBy: '8 days',
       sla: 'N/A',
-      status: 'UnAssigned',
+      status: 'Unassigned',
       priority: 1,
       location: 'Linz',
       make: 'ABB',
@@ -1053,9 +1053,10 @@ const PreventiveMaintenance: React.FC = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'UnAssigned': return '#ff4d4f';
+      case 'Unassigned': return '#ff4d4f';
       case 'Assigned': return '#faad14';
-      case 'In Progress': return '#1890ff';
+      case 'Working': return '#1890ff';
+      case 'Under Review': return '#722ed1';
       case 'Completed': return '#52c41a';
       case 'Overdue': return '#ff4d4f';
       default: return '#d9d9d9';
@@ -1114,7 +1115,7 @@ const PreventiveMaintenance: React.FC = () => {
               return {
                 ...task,
                 skipped: true,
-                status: 'UnAssigned' as const,
+                status: 'Unassigned' as const,
                 maintenanceDue: newDueDate.format('YYYY-MM-DD'),
                 overdueBy: 'N/A'
               };
@@ -1486,28 +1487,36 @@ const PreventiveMaintenance: React.FC = () => {
         width: 100,
         filteredValue: getControlledFilterValue(tableFilters.status),
         filters: [
-          { text: 'UnAssigned', value: 'UnAssigned' },
+          { text: 'Unassigned', value: 'Unassigned' },
           { text: 'Assigned', value: 'Assigned' },
-          { text: 'In Progress', value: 'In Progress' },
+          { text: 'Working', value: 'Working' },
+          { text: 'Under Review', value: 'Under Review' },
           { text: 'Completed', value: 'Completed' }
         ],
         onFilter: (value: boolean | React.Key, record: MaintenanceTask) =>
           record.status === value,
-        render: (status: string) => (
-          <Tag
-            color={status === 'Completed' ? 'green' :
-              status === 'In Progress' ? 'blue' :
-                status === 'Assigned' ? 'orange' : 'default'}
-            style={{
-              color: getStatusColor(status),
-              fontWeight: 500,
-              border: 'none',
-              borderRadius: '4px'
-            }}
-          >
-            {status}
-          </Tag>
-        ),
+        render: (status: string) => {
+          let tagColor = 'default';
+          if (status === 'Completed') tagColor = 'green';
+          else if (status === 'Working') tagColor = 'blue';
+          else if (status === 'Assigned') tagColor = 'orange';
+          else if (status === 'Under Review') tagColor = 'purple';
+          else if (status === 'Unassigned') tagColor = 'red';
+          
+          return (
+            <Tag
+              color={tagColor}
+              style={{
+                color: getStatusColor(status),
+                fontWeight: 500,
+                border: 'none',
+                borderRadius: '4px'
+              }}
+            >
+              {status}
+            </Tag>
+          );
+        },
       },
       {
         title: 'State',
@@ -1600,13 +1609,13 @@ const PreventiveMaintenance: React.FC = () => {
           t.cpId === record.cpId && 
           t.id !== record.id && 
           dayjs(t.maintenanceDue).isBefore(dayjs(record.maintenanceDue)) &&
-          t.status === 'UnAssigned' && 
+          t.status === 'Unassigned' && 
           !t.skipped
         );
 
         return (
           <Space size="small">
-            {record.status === 'UnAssigned' && !record.skipped ? (
+            {record.status === 'Unassigned' && !record.skipped ? (
               <Tooltip title={hasEarlierUnissued ? "Previous sequence work must be issued first" : undefined}>
                 <span>
                   <Button
