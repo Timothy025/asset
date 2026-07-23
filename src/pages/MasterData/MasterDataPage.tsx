@@ -736,7 +736,7 @@ const MasterDataPage: React.FC = () => {
     // Charger Details fields
     { id: 'field-cd-1', title: 'ETA', datatype: 'date', value: null, mandatory: false, category: 'charger-details' },
     { id: 'field-cd-2', title: 'Destination warehouse', datatype: 'select', options: ['Main Warehouse - Downtown', 'North Distribution Center', 'South Storage Facility'], value: undefined, mandatory: false, category: 'charger-details' },
-    { id: 'field-cd-3', title: 'Accessories', datatype: 'text', value: '', mandatory: false, category: 'charger-details' },
+    { id: 'field-cd-3', title: 'Accessories', datatype: 'select', value: undefined, options: ['Cable', 'RFID Card', 'Pedestal'], mandatory: false, category: 'charger-details' },
     { id: 'field-cd-4', title: 'Installation date', datatype: 'date', value: null, mandatory: false, category: 'charger-details' },
     { id: 'field-cd-5', title: 'Codice comessa operation', datatype: 'text', value: '', mandatory: false, category: 'charger-details' },
   ]))
@@ -3438,7 +3438,7 @@ const MasterDataPage: React.FC = () => {
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={dataSource.map(f => f.id)} strategy={verticalListSortingStrategy}>
           <Table
-            columns={chargingStationsCustomFieldColumns}
+            columns={category === 'charger-details' ? chargingStationsCustomFieldColumns.filter(c => c.key !== 'sectionName') : chargingStationsCustomFieldColumns}
             dataSource={dataSource}
             rowKey="id"
             pagination={false}
