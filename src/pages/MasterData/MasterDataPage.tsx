@@ -6387,31 +6387,7 @@ const MasterDataPage: React.FC = () => {
 
       {/* Add/Edit Custom Field Modal */}
       <Modal
-        title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span>{editingCustomField ? 'Edit Custom Field' : 'Add Custom Field'}</span>
-            <Tag color="default" style={{ borderRadius: '12px', fontWeight: 500 }}>
-              S.no: {(() => {
-                if (editingCustomField) {
-                  const fields = customFields.filter(f =>
-                    f.category === editingCustomField.category &&
-                    f.sectionName === editingCustomField.sectionName
-                  )
-                  const index = fields.findIndex(f => f.id === editingCustomField.id)
-                  return index !== -1 ? index + 1 : fields.length + 1
-                } else {
-                  const category = customFieldsSubTab as 'charging-stations' | 'project-details' | 'charger-details'
-                  const sectionName = lockedProjectDetailsSection || 'Other Details'
-                  const count = customFields.filter(f =>
-                    f.category === category &&
-                    (category === 'project-details' ? f.sectionName === sectionName : true)
-                  ).length
-                  return count + 1
-                }
-              })()}
-            </Tag>
-          </div>
-        }
+        title={editingCustomField ? 'Edit Custom Field' : 'Add Custom Field'}
         open={isAddCustomFieldModalOpen}
         onCancel={() => {
           setIsAddCustomFieldModalOpen(false)
@@ -6446,6 +6422,7 @@ const MasterDataPage: React.FC = () => {
             <Select placeholder="Select category" disabled={!!editingCustomField}>
               <Select.Option value="charging-stations">Charging Stations</Select.Option>
               <Select.Option value="project-details">Project Details</Select.Option>
+              <Select.Option value="charger-details">Charger Details</Select.Option>
             </Select>
           </Form.Item>
 
