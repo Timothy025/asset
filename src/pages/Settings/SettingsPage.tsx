@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Breadcrumb,
@@ -206,13 +206,26 @@ const SettingsPage: React.FC = () => {
   }
 
   const [activeTab, setActiveTab] = useState('general')
-  const [expandedModules, setExpandedModules] = useState<string[]>(notificationModules)
+
+  const [customFields, setCustomFields] = useState<any[]>([]);
+  useEffect(() => {
+    const stored = localStorage.getItem('masterDataCustomFields');
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        setCustomFields(parsed.filter((f: any) => f.datatype === 'date'));
+      } catch (e) {}
+    }
+  }, []);
+
+  const allNotificationModules = [...notificationModules, 'Custom Fields'];
+  const [expandedModules, setExpandedModules] = useState<string[]>(allNotificationModules)
 
   const handleModulePanelChange = (keys: string | string[]) => {
     setExpandedModules(Array.isArray(keys) ? keys : [keys])
   }
 
-  const areAllModulesExpanded = expandedModules.length === notificationModules.length
+  const areAllModulesExpanded = expandedModules.length === allNotificationModules.length
 
   return (
     <div className="settings-page">
@@ -480,7 +493,7 @@ const SettingsPage: React.FC = () => {
                 <Button
                   type="link"
                   className="settings-notification-toolbar-link"
-                  onClick={() => setExpandedModules(areAllModulesExpanded ? [] : notificationModules)}
+                  onClick={() => setExpandedModules(areAllModulesExpanded ? [] : allNotificationModules)}
                   style={{ color: colors.primary.main }}
                 >
                   {areAllModulesExpanded ? 'Collapse all' : 'Expand all'}
@@ -543,8 +556,40 @@ const SettingsPage: React.FC = () => {
                     </div>
                   </Panel>
                 ))}
+                  <Panel
+                    key="Custom Fields"
+                    header={
+                      <div className="settings-notification-module-header">
+                        <Text strong className="settings-notification-module-title">Custom Fields</Text>
+                        <div className="settings-notification-module-columns">
+                          <Text className="settings-notification-column-label settings-notification-column-label-offset">On-update</Text>
+                          <Text className="settings-notification-column-label">In product</Text>
+                        </div>
+                      </div>
+                    }
+                    className="settings-notification-module-panel"
+                  >
+                    <div style={{ padding: '0 20px' }}>
+                      {customFields.map((field, idx, arr) => (
+                        <div key={field.id} style={{ borderBottom: idx === arr.length - 1 ? 'none' : '1px solid #f5f5f5' }}>
+                          <div className="settings-notification-row">
+                            <div className="settings-notification-row-title">
+                              <Text style={{ fontSize: '14px', color: '#262626' }}>{field.title}</Text>
+                            </div>
+                            <div className="settings-notification-row-actions">
+                              <div className="settings-notification-offset-controls" style={{ display: 'flex', justifyContent: 'center', width: '248px' }}>
+                                <Checkbox defaultChecked onChange={markDirty} />
+                              </div>
+                              <div className="settings-notification-checkbox-cell">
+                                <Checkbox defaultChecked onChange={markDirty} />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </Panel>
               </Collapse>
-
 
             </div>
           </TabPane>
