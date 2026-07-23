@@ -19,7 +19,7 @@ import {
   Modal
 } from 'antd'
 
-import { HomeOutlined } from '@ant-design/icons'
+import { HomeOutlined, CheckOutlined } from '@ant-design/icons'
 import type { UploadProps } from 'antd'
 import { colors } from '../../styles/theme'
 import { notificationCatalog, notificationModules } from '../../data/notificationCatalog'
@@ -578,7 +578,7 @@ const SettingsPage: React.FC = () => {
                             </div>
                             <div className="settings-notification-row-actions">
                               <div className="settings-notification-offset-controls" style={{ display: 'flex', justifyContent: 'center', width: '248px' }}>
-                                <Checkbox defaultChecked onChange={markDirty} />
+                                <CheckOutlined style={{ color: colors.primary.main, fontSize: '16px' }} />
                               </div>
                               <div className="settings-notification-checkbox-cell">
                                 <Checkbox defaultChecked onChange={markDirty} />
