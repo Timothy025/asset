@@ -100,7 +100,7 @@ interface ChargerData {
   connectors: number;
   ownership: 'Company Owned' | 'Client Owned';
   warrantyExpiration: string;
-  status: 'Operational' | 'Faulted' | 'Waiting for Replacement';
+  status: 'Operational' | 'Faulted' | 'Waiting for Replacement' | 'Requested' | 'Assigned' | 'Rejected';
   amcDate?: string;
   eta?: string;
   destinationWarehouse?: string;
@@ -1341,10 +1341,10 @@ const Inventory: React.FC = () => {
     staticNetworkChargersData.slice(0, 5).map((item, index) => ({
       ...item,
       serialNumber: inventoryStore.getCurrentSN(item.serialNumber),
-      status: 'Waiting for Replacement',
+      status: index % 3 === 0 ? 'Requested' : index % 3 === 1 ? 'Assigned' : 'Rejected',
       source: 'request' as const,
       projectName: `Project ${String.fromCharCode(65 + index)} Expansion`,
-      projectStatus: index % 2 === 0 ? 'Approved' : 'Pending Review',
+      projectStatus: index % 2 === 0 ? 'In-progress' : 'Completed',
       quantity: Math.floor(Math.random() * 5) + 1,
       requestedBy: index % 2 === 0 ? 'Sarah Johnson' : 'Michael Thompson',
       requestedTo: 'Warehouse Team',
@@ -2085,24 +2085,74 @@ const Inventory: React.FC = () => {
       key: 'eta',
       dataIndex: 'eta',
       width: 120,
+      sorter: (a, b) => new Date(a.eta || '').getTime() - new Date(b.eta || '').getTime(),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker
+            value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
+            onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
+            style={{ marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value, record: any) => record.eta === value,
     },
     {
       title: 'Destination Warehouse',
       key: 'destinationWarehouse',
       dataIndex: 'destinationWarehouse',
       width: 170,
+      sorter: (a, b) => (a.destinationWarehouse || '').localeCompare(b.destinationWarehouse || ''),
+      filters: [
+        { text: 'Main Warehouse - Downtown', value: 'Main Warehouse - Downtown' },
+        { text: 'North Distribution Center', value: 'North Distribution Center' },
+        { text: 'South Storage Facility', value: 'South Storage Facility' },
+        { text: 'East Regional Hub', value: 'East Regional Hub' },
+        { text: 'West Logistics Center', value: 'West Logistics Center' },
+        { text: 'Central Inventory Hub', value: 'Central Inventory Hub' }
+      ],
+      onFilter: (value, record: any) => record.destinationWarehouse === value,
     },
     {
       title: 'Accessories',
       key: 'accessories',
       dataIndex: 'accessories',
       width: 120,
+      sorter: (a, b) => (a.accessories || '').localeCompare(b.accessories || ''),
+      filters: [
+        { text: 'Cables', value: 'Cables' },
+        { text: 'Mounting Kit', value: 'Mounting Kit' },
+        { text: 'RFID Cards', value: 'RFID Cards' }
+      ],
+      onFilter: (value, record: any) => {
+        if (!record.accessories) return false;
+        return record.accessories.includes(value as string);
+      },
     },
     {
       title: 'Installation Date',
       key: 'installationDate',
       dataIndex: 'installationDate',
       width: 140,
+      sorter: (a, b) => new Date(a.installationDate || '').getTime() - new Date(b.installationDate || '').getTime(),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker
+            value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
+            onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
+            style={{ marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value, record: any) => record.installationDate === value,
     },
     {
       title: 'Codice Comessa Operation',
@@ -2263,44 +2313,97 @@ const Inventory: React.FC = () => {
       filters: Array.from(new Set(chargerRequestsData.map(item => item.projectStatus))).filter((val: any): val is string => Boolean(val)).map(val => ({ text: val, value: val })),
       onFilter: (value, record) => record.projectStatus === value,
       render: (status) => (
-        <Tag color={status === 'Approved' ? 'green' : 'gold'}>{status}</Tag>
+        <Tag color={status === 'Completed' ? 'green' : 'gold'}>{status}</Tag>
       )
     },
     {
-      title: 'Make',
-      dataIndex: 'make',
-      key: 'make',
-      width: 120,
+      title: 'Chargers',
+      key: 'oemModel',
+      width: 150,
       sorter: (a, b) => (a.make || '').localeCompare(b.make || ''),
-      filters: Array.from(new Set(chargerRequestsData.map(item => item.make))).filter((val: any): val is string => Boolean(val)).map(val => ({ text: val, value: val })),
-      onFilter: (value, record) => record.make === value,
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
+        const selectedValues = (selectedKeys as React.Key[] | undefined)?.map(String) || [];
+
+        return (
+          <div style={{ padding: 8 }}>
+            <SearchableFilter
+              value={selectedValues}
+              onChange={(next) => {
+                setSelectedKeys(next);
+              }}
+              groups={makeModelFilterGroups}
+              placeholder="Search make / model"
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
+              <Button
+                type="primary"
+                size="small"
+                style={{ width: 90 }}
+                onClick={() => confirm()}
+              >
+                OK
+              </Button>
+              <Button
+                size="small"
+                style={{ width: 90 }}
+                onClick={() => {
+                  clearFilters?.();
+                  confirm();
+                }}
+              >
+                Reset
+              </Button>
+            </div>
+          </div>
+        );
+      },
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.make) {
+            // Make level - match any model from this make
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Model level - match specific make and model
+            const [make, model] = selectedValue.split('_')
+            return record.make === make && record.model === model
+          }
+          return false
+        })
+      },
+      render: (_, record) => (
+        <span>{record.make} {record.model}</span>
+      ),
     },
     {
-      title: 'Model',
-      dataIndex: 'model',
-      key: 'model',
+      title: 'Type | Power',
+      key: 'typePower',
       width: 120,
-      sorter: (a, b) => (a.model || '').localeCompare(b.model || ''),
-      filters: Array.from(new Set(chargerRequestsData.map(item => item.model))).filter((val: any): val is string => Boolean(val)).map(val => ({ text: val, value: val })),
-      onFilter: (value, record) => record.model === value,
-    },
-    {
-      title: 'Type',
-      dataIndex: 'type',
-      key: 'type',
-      width: 80,
       sorter: (a, b) => (a.type || '').localeCompare(b.type || ''),
-      filters: Array.from(new Set(chargerRequestsData.map(item => item.type))).filter((val: any): val is string => Boolean(val)).map(val => ({ text: val, value: val })),
-      onFilter: (value, record) => record.type === value,
-    },
-    {
-      title: 'Power',
-      dataIndex: 'power',
-      key: 'power',
-      width: 100,
-      sorter: (a, b) => (String(a.power || '')).localeCompare(String(b.power || '')),
-      filters: Array.from(new Set(chargerRequestsData.map(item => item.power))).filter((val: any): val is string => Boolean(val)).map(val => ({ text: String(val), value: val })),
-      onFilter: (value, record) => record.power === value,
+      filters: typePowerTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.type) {
+            // Type level - match any power from this type
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Power level - match specific type and power
+            const [type, power] = selectedValue.split('_')
+            return record.type === type && String(record.power) === String(power)
+          }
+          return false
+        })
+      },
+      render: (_, record) => (
+        <div>
+          <div className="charger-type">{record.type}</div>
+          <div className="power-rating">{record.power}</div>
+        </div>
+      ),
     },
     {
       title: 'Quantity',
@@ -2342,16 +2445,47 @@ const Inventory: React.FC = () => {
       sorter: (a, b) => (a.status || '').localeCompare(b.status || ''),
       filters: Array.from(new Set(chargerRequestsData.map(item => item.status))).filter((val: any): val is string => Boolean(val)).map(val => ({ text: val, value: val })),
       onFilter: (value, record) => record.status === value,
-      render: (status) => (
-        <Tag color="blue">{status}</Tag>
-      )
+      render: (status) => {
+        let color = 'blue';
+        if (status === 'Requested') color = 'gold';
+        else if (status === 'Assigned') color = 'blue';
+        else if (status === 'Rejected') color = 'red';
+        return <Tag color={color}>{status}</Tag>;
+      }
     },
-    {
-      title: 'Charger Custom Fields',
-      dataIndex: 'chargerCustomFields',
-      key: 'chargerCustomFields',
-      width: 200,
-    },
+    ...(() => {
+      try {
+        const stored = localStorage.getItem('masterDataCustomFields');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          const fields = Array.isArray(parsed) ? parsed.filter((f: any) => f.category === 'charger-details') : [];
+          return fields.map((field: any) => ({
+            title: field.title,
+            key: `custom_${field.id}`,
+            width: 150,
+            render: (_: any, record: ChargerData) => {
+              const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+              if (field.datatype === 'date') {
+                return `2026-08-${10 + (seed % 15)}`;
+              }
+              if (field.datatype === 'select' && field.options && field.options.length > 0) {
+                return field.options[seed % field.options.length];
+              }
+              if (field.datatype === 'text') {
+                return `OP-${seed * 123}`;
+              }
+              if (field.datatype === 'number') {
+                return seed * 10;
+              }
+              return 'N/A';
+            }
+          }));
+        }
+      } catch (e) {
+        console.error('Failed to load custom fields for columns', e);
+      }
+      return [];
+    })(),
     {
       title: 'Actions',
       key: 'actions',
@@ -2570,6 +2704,86 @@ const Inventory: React.FC = () => {
           <div className="connector-count">{record.connectors}</div>
         </div>
       ),
+    },
+    {
+      title: 'ETA',
+      key: 'eta',
+      dataIndex: 'eta',
+      width: 120,
+      sorter: (a, b) => new Date(a.eta || '').getTime() - new Date(b.eta || '').getTime(),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker
+            value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
+            onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
+            style={{ marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value, record: any) => record.eta === value,
+    },
+    {
+      title: 'Destination Warehouse',
+      key: 'destinationWarehouse',
+      dataIndex: 'destinationWarehouse',
+      width: 170,
+      sorter: (a, b) => (a.destinationWarehouse || '').localeCompare(b.destinationWarehouse || ''),
+      filters: [
+        { text: 'Main Warehouse - Downtown', value: 'Main Warehouse - Downtown' },
+        { text: 'North Distribution Center', value: 'North Distribution Center' },
+        { text: 'South Storage Facility', value: 'South Storage Facility' },
+        { text: 'East Regional Hub', value: 'East Regional Hub' },
+        { text: 'West Logistics Center', value: 'West Logistics Center' },
+        { text: 'Central Inventory Hub', value: 'Central Inventory Hub' }
+      ],
+      onFilter: (value, record: any) => record.destinationWarehouse === value,
+    },
+    {
+      title: 'Accessories',
+      key: 'accessories',
+      dataIndex: 'accessories',
+      width: 120,
+      sorter: (a, b) => (a.accessories || '').localeCompare(b.accessories || ''),
+      filters: [
+        { text: 'Cables', value: 'Cables' },
+        { text: 'Mounting Kit', value: 'Mounting Kit' },
+        { text: 'RFID Cards', value: 'RFID Cards' }
+      ],
+      onFilter: (value, record: any) => {
+        if (!record.accessories) return false;
+        return record.accessories.includes(value as string);
+      },
+    },
+    {
+      title: 'Installation Date',
+      key: 'installationDate',
+      dataIndex: 'installationDate',
+      width: 140,
+      sorter: (a, b) => new Date(a.installationDate || '').getTime() - new Date(b.installationDate || '').getTime(),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker
+            value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
+            onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
+            style={{ marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value, record: any) => record.installationDate === value,
+    },
+    {
+      title: 'Codice Comessa Operation',
+      key: 'codiceComessa',
+      dataIndex: 'codiceComessa',
+      width: 200,
     },
     {
       title: 'Purchase Date',

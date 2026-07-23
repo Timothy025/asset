@@ -2888,10 +2888,10 @@ function ChargePointDetailNew() {
             children: (
               <>
                 <Row gutter={[16, 16]} align="stretch">
-                  <Col xs={24} lg={12}>
+                  <Col xs={24} lg={16}>
                     <Card title="Charger Details" size="small" style={{ height: '100%' }}>
                       <Descriptions
-                        column={2}
+                        column={3}
                         size="small"
                         labelStyle={{ fontSize: 12 }}
                         contentStyle={{ fontSize: 12 }}
@@ -2970,10 +2970,40 @@ function ChargePointDetailNew() {
                           })()}
                         </Descriptions.Item>
                         {/* CPID row removed as requested */}
+                        {(() => {
+                          try {
+                            const stored = localStorage.getItem('masterDataCustomFields');
+                            if (stored) {
+                              const parsed = JSON.parse(stored);
+                              const fields = Array.isArray(parsed) ? parsed.filter((f: any) => f.category === 'charger-details') : [];
+                              return fields.map((field: any) => {
+                                const seed = effectiveDetails.serialNumber ? effectiveDetails.serialNumber.charCodeAt(effectiveDetails.serialNumber.length - 1) : 0;
+                                let mockValue = '-';
+                                if (field.datatype === 'date') {
+                                  mockValue = `2026-08-${10 + (seed % 15)}`;
+                                } else if (field.datatype === 'select' && field.options && field.options.length > 0) {
+                                  mockValue = field.options[seed % field.options.length];
+                                } else if (field.datatype === 'text') {
+                                  mockValue = `OP-${seed * 123}`;
+                                } else if (field.datatype === 'number') {
+                                  mockValue = String(seed * 10);
+                                }
+                                return (
+                                  <Descriptions.Item key={`cd_${field.id}`} label={field.title}>
+                                    {mockValue}
+                                  </Descriptions.Item>
+                                );
+                              });
+                            }
+                          } catch (e) {
+                            console.error('Failed to load custom fields', e);
+                          }
+                          return null;
+                        })()}
                       </Descriptions>
                     </Card>
                   </Col>
-                  <Col xs={24} lg={12}>
+                  <Col xs={24} lg={8}>
                     <Card title="Location" size="small" style={{ height: '100%' }}>
                       <div style={{ height: '150px', width: '100%' }}>
                         <iframe

@@ -1071,6 +1071,21 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         dataIndex: 'eta',
         key: 'eta',
         width: 130,
+        sorter: (a: ChargerData, b: ChargerData) => new Date(a.eta || '').getTime() - new Date(b.eta || '').getTime(),
+        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+          <div style={{ padding: 8 }}>
+            <DatePicker
+              value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
+              onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
+              style={{ marginBottom: 8, display: 'block' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+              <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+            </div>
+          </div>
+        ),
+        onFilter: (value: any, record: ChargerData) => record.eta === value,
         render: (text: string, record: ChargerData) => {
           if (isEditing(record)) {
             return <DatePicker
@@ -1088,6 +1103,16 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         dataIndex: 'destinationWarehouse',
         key: 'destinationWarehouse',
         width: 170,
+        sorter: (a: ChargerData, b: ChargerData) => (a.destinationWarehouse || '').localeCompare(b.destinationWarehouse || ''),
+        filters: [
+          { text: 'Main Warehouse - Downtown', value: 'Main Warehouse - Downtown' },
+          { text: 'North Distribution Center', value: 'North Distribution Center' },
+          { text: 'South Storage Facility', value: 'South Storage Facility' },
+          { text: 'East Regional Hub', value: 'East Regional Hub' },
+          { text: 'West Logistics Center', value: 'West Logistics Center' },
+          { text: 'Central Inventory Hub', value: 'Central Inventory Hub' }
+        ],
+        onFilter: (value: any, record: ChargerData) => record.destinationWarehouse === value,
         render: (text: string, record: ChargerData) => {
           if (isEditing(record)) {
             return <Select
@@ -1112,12 +1137,31 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         dataIndex: 'accessories',
         key: 'accessories',
         width: 130,
+        sorter: (a: ChargerData, b: ChargerData) => (a.accessories || '').localeCompare(b.accessories || ''),
+        filters: [
+          { text: 'Cables', value: 'Cables' },
+          { text: 'Mounting Kit', value: 'Mounting Kit' },
+          { text: 'RFID Cards', value: 'RFID Cards' }
+        ],
+        onFilter: (value: any, record: ChargerData) => {
+          if (!record.accessories) return false;
+          return record.accessories.includes(value as string);
+        },
         render: (text: string, record: ChargerData) => {
           if (isEditing(record)) {
-            return <Input
-              value={editingData.accessories || ''}
-              onChange={(e) => setEditingData({ ...editingData, accessories: e.target.value })}
+            return <Select
+              mode="multiple"
+              value={editingData.accessories ? editingData.accessories.split(', ') : []}
+              onChange={(values: string[]) => setEditingData({ ...editingData, accessories: values.join(', ') })}
               size="small"
+              style={{ width: '100%' }}
+              options={[
+                { value: 'Cables', label: 'Cables' },
+                { value: 'Mounting Kit', label: 'Mounting Kit' },
+                { value: 'RFID Cards', label: 'RFID Cards' }
+              ]}
+              placeholder="Select accessories"
+              allowClear
             />;
           }
           return text || '-';
@@ -1128,6 +1172,21 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         dataIndex: 'installationDate',
         key: 'installationDate',
         width: 130,
+        sorter: (a: ChargerData, b: ChargerData) => new Date(a.installationDate || '').getTime() - new Date(b.installationDate || '').getTime(),
+        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+          <div style={{ padding: 8 }}>
+            <DatePicker
+              value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
+              onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
+              style={{ marginBottom: 8, display: 'block' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+              <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+            </div>
+          </div>
+        ),
+        onFilter: (value: any, record: ChargerData) => record.installationDate === value,
         render: (text: string, record: ChargerData) => {
           if (isEditing(record)) {
             return <DatePicker
@@ -1157,10 +1216,45 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         }
       }] : [])
     ]),
+    ...(() => {
+      try {
+        const stored = localStorage.getItem('masterDataCustomFields');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          const fields = Array.isArray(parsed) ? parsed.filter((f: any) => f.category === 'charger-details') : [];
+          return fields.map((field: any) => ({
+            title: field.title,
+            key: `custom_${field.id}`,
+            width: 150,
+            render: (_: any, record: ChargerData) => {
+              const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+              if (field.datatype === 'date') {
+                return `2026-08-${10 + (seed % 15)}`;
+              }
+              if (field.datatype === 'select' && field.options && field.options.length > 0) {
+                return field.options[seed % field.options.length];
+              }
+              if (field.datatype === 'text') {
+                return `OP-${seed * 123}`;
+              }
+              if (field.datatype === 'number') {
+                return seed * 10;
+              }
+              return '-';
+            }
+          }));
+        }
+      } catch (e) {
+        console.error('Failed to load custom fields for columns', e);
+      }
+      return [];
+    })(),
     {
       title: 'Actions',
       key: 'actions',
       width: 100,
+      fixed: 'right',
+      className: 'fixed-actions-column',
       render: (_, record: ChargerData) => {
         const editable = isEditing(record);
         return editable ? (
@@ -1342,7 +1436,8 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           onChange: (keys) => setSelectedRowKeys(keys),
           getCheckboxProps: (record: ChargerData) => ({
             disabled: !hasNoSerial(record)
-          })
+          }),
+          fixed: 'left'
         } : undefined}
         columns={columns}
         dataSource={filteredData}

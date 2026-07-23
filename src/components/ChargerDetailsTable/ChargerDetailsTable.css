@@ -268,3 +268,53 @@
 .charger-details-table .ant-table-tbody .charger-row-no-cpid:hover>td {
   background-color: #ffccc7 !important;
 }
+
+/* Fix for sticky headers in fixed columns overridden by previous !important rules */
+.charger-details-table .ant-table-thead > tr > th.ant-table-cell-fix-left,
+.charger-details-table .ant-table-thead > tr > th.ant-table-selection-column,
+.charger-details-table .ant-table-thead > tr > .ant-table-selection-col {
+  position: sticky !important;
+  z-index: 4 !important;
+  background-color: #fafafa !important;
+  left: 0 !important;
+}
+
+.charger-details-table .ant-table-tbody > tr > td.ant-table-cell-fix-left,
+.charger-details-table .ant-table-tbody > tr > td.ant-table-selection-column,
+.charger-details-table .ant-table-tbody > tr > .ant-table-selection-col {
+  position: sticky !important;
+  z-index: 3 !important;
+  background-color: #ffffff !important;
+  left: 0 !important;
+}
+
+.charger-details-table .ant-table-thead > tr > th.ant-table-cell-fix-right,
+.charger-details-table .ant-table-thead > tr > th.fixed-actions-column {
+  position: sticky !important;
+  z-index: 4 !important;
+  background-color: #fafafa !important;
+  right: 0 !important;
+}
+
+.charger-details-table .ant-table-tbody > tr > td.ant-table-cell-fix-right,
+.charger-details-table .ant-table-tbody > tr > td.fixed-actions-column {
+  position: sticky !important;
+  z-index: 3 !important;
+  background-color: #ffffff !important;
+  right: 0 !important;
+}
+
+/* Maintain hover background colors for specific rows */
+.charger-details-table .ant-table-tbody .charger-row-no-cpid > td.ant-table-cell-fix-left,
+.charger-details-table .ant-table-tbody .charger-row-no-cpid > td.ant-table-cell-fix-right,
+.charger-details-table .ant-table-tbody .charger-row-no-cpid > td.fixed-actions-column,
+.charger-details-table .ant-table-tbody .charger-row-no-cpid > .ant-table-selection-col {
+  background-color: #fff1f0 !important;
+}
+
+.charger-details-table .ant-table-tbody .charger-row-no-cpid:hover > td.ant-table-cell-fix-left,
+.charger-details-table .ant-table-tbody .charger-row-no-cpid:hover > td.ant-table-cell-fix-right,
+.charger-details-table .ant-table-tbody .charger-row-no-cpid:hover > td.fixed-actions-column,
+.charger-details-table .ant-table-tbody .charger-row-no-cpid:hover > .ant-table-selection-col {
+  background-color: #ffccc7 !important;
+}
