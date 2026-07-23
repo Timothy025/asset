@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Breadcrumb, Card, Descriptions, DatePicker, Select, Table, Tag, Typography, Button, Modal, Form, Input, Space, Popconfirm, message } from 'antd';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -51,6 +51,23 @@ const ClientOperatedSerial: React.FC = () => {
   const [assignSpareForm] = Form.useForm();
   const [unassignSpareForm] = Form.useForm();
   const watchedUnassignSpareLocation = Form.useWatch('spareLocation', unassignSpareForm);
+
+  const [customFields, setCustomFields] = useState<any[]>([]);
+
+  useEffect(() => {
+    const stored = localStorage.getItem('masterDataCustomFields');
+    if (stored) {
+      try {
+        setCustomFields(JSON.parse(stored));
+      } catch (e) {
+        console.error('Failed to parse custom fields', e);
+      }
+    }
+  }, []);
+
+  const serialCustomFields = useMemo(() => {
+    return customFields.filter(f => f.category === 'charging-stations' || f.category === 'charger-details');
+  }, [customFields]);
 
   const workOrders: WorkOrder[] = [
     { id: 'w1', workOrderId: 'WO-10231', type: 'Preventive', date: '2024-07-10', technician: 'Anand M', description: 'Quarterly PM', status: 'Completed', cpid },
@@ -254,6 +271,11 @@ const ClientOperatedSerial: React.FC = () => {
           <Descriptions.Item label="Voltage Rating">500V DC</Descriptions.Item>
           <Descriptions.Item label="Current Rating">300A</Descriptions.Item>
           <Descriptions.Item label="CPID">{cpid}</Descriptions.Item>
+          {serialCustomFields.map(field => (
+            <Descriptions.Item key={field.id} label={field.title}>
+              {field.value || '-'}
+            </Descriptions.Item>
+          ))}
         </Descriptions>
       </Card>
 

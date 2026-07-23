@@ -118,7 +118,7 @@ interface MilestoneTemplate {
 interface CustomField {
   id: string
   title: string
-  datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'multiselect' | 'image' | 'video' | 'document' | 'checkbox' | 'radio'
+  datatype: 'text' | 'number' | 'date' | 'media' | 'select' | 'multiselect'
   value?: any
   options?: string[] // For select, checkbox, radio
   mandatory?: boolean
@@ -712,11 +712,11 @@ const MasterDataPage: React.FC = () => {
     { id: 'field-3', title: 'Landlord', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
     { id: 'field-4', title: 'STELLANTIS', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
     { id: 'field-5', title: 'ID Hubspot', datatype: 'number', value: undefined, mandatory: false, category: 'project-details' },
-    { id: 'field-6', title: 'PLANIMETRIA', datatype: 'document', value: null, mandatory: true, category: 'project-details' },
-    { id: 'field-7', title: 'CONVENZIONE', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
-    { id: 'field-8', title: 'PROGETTO ELETTRICO', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
+    { id: 'field-6', title: 'PLANIMETRIA', datatype: 'media', value: null, mandatory: true, category: 'project-details' },
+    { id: 'field-7', title: 'CONVENZIONE', datatype: 'media', value: null, mandatory: false, category: 'project-details' },
+    { id: 'field-8', title: 'PROGETTO ELETTRICO', datatype: 'media', value: null, mandatory: false, category: 'project-details' },
     { id: 'field-9', title: 'DICO', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details', partnerType: 'DSO' },
-    { id: 'field-10', title: 'Visura Catastale', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
+    { id: 'field-10', title: 'Visura Catastale', datatype: 'media', value: null, mandatory: false, category: 'project-details' },
     { id: 'field-11', title: "PROPRIETA' PARCHEGGIO", datatype: 'select', value: undefined, options: ['PUBBLICO', 'PRIVATO'], mandatory: false, category: 'project-details', partnerType: 'Spare' },
     { id: 'field-12', title: 'CPI', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
     { id: 'field-13', title: 'POD', datatype: 'select', value: undefined, options: ['SHARED', 'DEDICATED'], mandatory: false, category: 'project-details', partnerType: 'DSO' },
@@ -3152,15 +3152,10 @@ const MasterDataPage: React.FC = () => {
   const getDataTypeOptions = () => [
     { value: 'text', label: 'Text' },
     { value: 'number', label: 'Number' },
-    { value: 'textarea', label: 'Long Text' },
     { value: 'date', label: 'Date' },
+    { value: 'media', label: 'Media' },
     { value: 'select', label: 'Dropdown' },
-    { value: 'multiselect', label: 'Multiselect Dropdown' },
-    { value: 'image', label: 'Image' },
-    { value: 'video', label: 'Video' },
-    { value: 'document', label: 'Document' },
-    { value: 'checkbox', label: 'Checkbox' },
-    { value: 'radio', label: 'Radio' }
+    { value: 'multiselect', label: 'Multi select dropdown' }
   ]
 
   const projectDetailSectionOptions = useMemo(() => {
@@ -3550,7 +3545,7 @@ const MasterDataPage: React.FC = () => {
       optionSource: field.optionSource && field.optionSource !== 'manual' ? field.optionSource : undefined
     }
     // Only set options if the datatype requires them
-    if (field.datatype === 'select' || field.datatype === 'multiselect' || field.datatype === 'checkbox' || field.datatype === 'radio') {
+    if (field.datatype === 'select' || field.datatype === 'multiselect') {
       formValues.options = field.options && field.options.length > 0 ? field.options : ['']
     }
     customFieldForm.setFieldsValue(formValues)
@@ -3563,7 +3558,7 @@ const MasterDataPage: React.FC = () => {
       if (field.id === id) {
         const updatedField = { ...field, ...updates }
         // If datatype is being changed to select/checkbox/radio, initialize options if not present
-        if (updates.datatype && (updates.datatype === 'select' || updates.datatype === 'multiselect' || updates.datatype === 'checkbox' || updates.datatype === 'radio')) {
+        if (updates.datatype && (updates.datatype === 'select' || updates.datatype === 'multiselect')) {
           if (!updatedField.options || updatedField.options.length === 0) {
             updatedField.options = ['']
           }
@@ -3572,8 +3567,8 @@ const MasterDataPage: React.FC = () => {
           }
         }
         // If datatype is being changed away from select/checkbox/radio, clear options
-        if (updates.datatype && updates.datatype !== 'select' && updates.datatype !== 'multiselect' && updates.datatype !== 'checkbox' && updates.datatype !== 'radio') {
-          if (field.datatype === 'select' || field.datatype === 'multiselect' || field.datatype === 'checkbox' || field.datatype === 'radio') {
+        if (updates.datatype && updates.datatype !== 'select' && updates.datatype !== 'multiselect') {
+          if (field.datatype === 'select' || field.datatype === 'multiselect') {
             updatedField.options = undefined
             updatedField.optionSource = undefined
             updatedField.value = undefined

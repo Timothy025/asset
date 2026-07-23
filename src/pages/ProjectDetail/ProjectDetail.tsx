@@ -429,7 +429,7 @@ export interface ProjectDetailProps {
 interface MasterDataCustomField {
   id: string;
   title: string;
-  datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'image' | 'video' | 'document' | 'checkbox' | 'radio';
+  datatype: 'text' | 'number' | 'date' | 'media' | 'select' | 'multiselect';
   value?: any;
   options?: string[];
   mandatory?: boolean;
