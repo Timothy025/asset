@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Button,
@@ -113,22 +113,6 @@ const NotificationsPage: React.FC = () => {
   const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
   const [selectedView, setSelectedView] = useState<InboxView>('all');
   const [dateRange, setDateRange] = useState<NotificationDateRange>(null);
-  const [textCustomFields, setTextCustomFields] = useState<any[]>([]);
-  const [customFieldFilters, setCustomFieldFilters] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem('masterDataCustomFields');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          setTextCustomFields(parsed.filter(f => f.datatype === 'text'));
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
 
   const treeData = useMemo(() => {
     return Object.keys(MODULE_META).map((module) => {
@@ -195,14 +179,7 @@ const NotificationsPage: React.FC = () => {
             ? dayjs(notification.timestamp).isBetween(dateRange[0], dateRange[1], 'day', '[]')
             : true;
 
-        const matchesCustomFields = textCustomFields.every(field => {
-          const filterValue = customFieldFilters[field.id]?.trim().toLowerCase();
-          if (!filterValue) return true;
-          // Dummy filter logic: check if the description contains the filter value
-          return notification.description.toLowerCase().includes(filterValue);
-        });
-
-        return matchesSearch && matchesFilters && matchesView && matchesDate && matchesCustomFields;
+        return matchesSearch && matchesFilters && matchesView && matchesDate;
       })
       .sort((left, right) => dayjs(right.timestamp).valueOf() - dayjs(left.timestamp).valueOf());
   }, [
@@ -217,8 +194,7 @@ const NotificationsPage: React.FC = () => {
     searchValue.trim().length > 0,
     selectedFilters.length > 0,
     selectedView !== 'all',
-    Boolean(dateRange?.[0] && dateRange?.[1]),
-    ...Object.values(customFieldFilters).map(val => val.trim().length > 0)
+    Boolean(dateRange?.[0] && dateRange?.[1])
   ].filter(Boolean).length;
 
   const clearFilters = () => {
@@ -226,7 +202,6 @@ const NotificationsPage: React.FC = () => {
     setSelectedFilters([]);
     setSelectedView('all');
     setDateRange(null);
-    setCustomFieldFilters({});
   };
 
   const handleOpenRecord = (notification: (typeof notifications)[number]) => {
@@ -317,17 +292,6 @@ const NotificationsPage: React.FC = () => {
             onChange={setDateRange}
             className="notifications-range"
           />
-
-          {textCustomFields.map(field => (
-            <Input
-              key={field.id}
-              placeholder={field.title}
-              value={customFieldFilters[field.id] || ''}
-              onChange={(e) => setCustomFieldFilters({ ...customFieldFilters, [field.id]: e.target.value })}
-              style={{ width: 160 }}
-              allowClear
-            />
-          ))}
 
           <Button type="text" onClick={clearFilters} className="notifications-clear-button">
             Clear filters
