@@ -2083,6 +2083,25 @@ const Inventory: React.FC = () => {
       ),
     },
     {
+      title: 'Status',
+      key: 'status',
+      width: 140,
+      filters: [
+        { text: 'Operational', value: 'Operational' },
+        { text: 'Faulted', value: 'Faulted' },
+        { text: 'Waiting for Replacement', value: 'Waiting for Replacement' }
+      ],
+      onFilter: (value, record) => record.status === value,
+      render: (_, record) => {
+        const colorMap: Record<string, string> = {
+          'Operational': 'green',
+          'Faulted': 'red',
+          'Waiting for Replacement': 'orange'
+        };
+        return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
+      },
+    },
+    {
       title: 'ETA',
       key: 'eta',
       dataIndex: 'eta',
@@ -2255,25 +2274,7 @@ const Inventory: React.FC = () => {
         );
       },
     },
-    {
-      title: 'Status',
-      key: 'status',
-      width: 140,
-      filters: [
-        { text: 'Operational', value: 'Operational' },
-        { text: 'Faulted', value: 'Faulted' },
-        { text: 'Waiting for Replacement', value: 'Waiting for Replacement' }
-      ],
-      onFilter: (value, record) => record.status === value,
-      render: (_, record) => {
-        const colorMap: Record<string, string> = {
-          'Operational': 'green',
-          'Faulted': 'red',
-          'Waiting for Replacement': 'orange'
-        };
-        return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
-      },
-    },
+
     ...(() => {
       try {
         const stored = localStorage.getItem('masterDataCustomFields');
@@ -2320,7 +2321,7 @@ const Inventory: React.FC = () => {
                     onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
                     style={{ marginBottom: 8 }}
                   >
-                    No date selection
+                    No date
                   </Checkbox>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
@@ -2428,7 +2429,7 @@ const Inventory: React.FC = () => {
             onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
             style={{ marginBottom: 8 }}
           >
-            No date selection
+            No date
           </Checkbox>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
@@ -2587,6 +2588,90 @@ const Inventory: React.FC = () => {
         return <Tag color={color}>{status}</Tag>;
       }
     },
+    {
+      title: 'ETA',
+      key: 'eta',
+      dataIndex: 'eta',
+      width: 120,
+      sorter: (a, b) => new Date(a.eta || '').getTime() - new Date(b.eta || '').getTime(),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker
+            value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
+            onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
+            style={{ marginBottom: 8, display: 'block' }}
+            format="DD MMM YYYY"
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value, record: any) => record.eta === value,
+      render: (val) => val ? dayjs(val).format('DD MMM YYYY') : '-',
+    },
+    {
+      title: 'Destination Warehouse',
+      key: 'destinationWarehouse',
+      dataIndex: 'destinationWarehouse',
+      width: 170,
+      sorter: (a, b) => (a.destinationWarehouse || '').localeCompare(b.destinationWarehouse || ''),
+      filters: [
+        { text: 'Main Warehouse - Downtown', value: 'Main Warehouse - Downtown' },
+        { text: 'North Distribution Center', value: 'North Distribution Center' },
+        { text: 'South Storage Facility', value: 'South Storage Facility' },
+        { text: 'East Regional Hub', value: 'East Regional Hub' },
+        { text: 'West Logistics Center', value: 'West Logistics Center' },
+        { text: 'Central Inventory Hub', value: 'Central Inventory Hub' }
+      ],
+      onFilter: (value, record: any) => record.destinationWarehouse === value,
+    },
+    {
+      title: 'Accessories',
+      key: 'accessories',
+      dataIndex: 'accessories',
+      width: 120,
+      sorter: (a, b) => (a.accessories || '').localeCompare(b.accessories || ''),
+      filters: [
+        { text: 'Cables', value: 'Cables' },
+        { text: 'Mounting Kit', value: 'Mounting Kit' },
+        { text: 'RFID Cards', value: 'RFID Cards' }
+      ],
+      onFilter: (value, record: any) => {
+        if (!record.accessories) return false;
+        return record.accessories.includes(value as string);
+      },
+    },
+    {
+      title: 'Installation Date',
+      key: 'installationDate',
+      dataIndex: 'installationDate',
+      width: 140,
+      sorter: (a, b) => new Date(a.installationDate || '').getTime() - new Date(b.installationDate || '').getTime(),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker
+            value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
+            onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
+            style={{ marginBottom: 8, display: 'block' }}
+            format="DD MMM YYYY"
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value, record: any) => record.installationDate === value,
+      render: (val) => val ? dayjs(val).format('DD MMM YYYY') : '-',
+    },
+    {
+      title: 'Codice Comessa Operation',
+      key: 'codiceComessa',
+      dataIndex: 'codiceComessa',
+      width: 200,
+    },
     ...(() => {
       try {
         const stored = localStorage.getItem('masterDataCustomFields');
@@ -2633,7 +2718,7 @@ const Inventory: React.FC = () => {
                     onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
                     style={{ marginBottom: 8 }}
                   >
-                    No date selection
+                    No date
                   </Checkbox>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
@@ -2900,6 +2985,32 @@ const Inventory: React.FC = () => {
       ),
     },
     {
+      title: 'Status',
+      key: 'status',
+      width: 140,
+      filters: [
+        { text: 'New', value: 'New' },
+        { text: 'Operational', value: 'Operational' },
+        { text: 'Faulted', value: 'Faulted' },
+        { text: 'Waiting for Replacement', value: 'Waiting for Replacement' }
+      ],
+      onFilter: (value, record) => record.status === value,
+      render: (_, record) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Tag color="blue">{record.status}</Tag>
+          <Button
+            type="text"
+            icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000', fontSize: '12px' }} />}
+            size="small"
+            onClick={() => {
+              // Handle status edit - you can implement a modal or dropdown here
+              console.log('Edit status for:', record.serialNumber);
+            }}
+          />
+        </div>
+      ),
+    },
+    {
       title: 'ETA',
       key: 'eta',
       dataIndex: 'eta',
@@ -3007,32 +3118,7 @@ const Inventory: React.FC = () => {
         <Tag color="default">{record.warehouseLocation}</Tag>
       ),
     },
-    {
-      title: 'Status',
-      key: 'status',
-      width: 140,
-      filters: [
-        { text: 'New', value: 'New' },
-        { text: 'Operational', value: 'Operational' },
-        { text: 'Faulted', value: 'Faulted' },
-        { text: 'Waiting for Replacement', value: 'Waiting for Replacement' }
-      ],
-      onFilter: (value, record) => record.status === value,
-      render: (_, record) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Tag color="blue">{record.status}</Tag>
-          <Button
-            type="text"
-            icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000', fontSize: '12px' }} />}
-            size="small"
-            onClick={() => {
-              // Handle status edit - you can implement a modal or dropdown here
-              console.log('Edit status for:', record.serialNumber);
-            }}
-          />
-        </div>
-      ),
-    },
+
     ...(() => {
       try {
         const stored = localStorage.getItem('masterDataCustomFields');
