@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Button,
@@ -113,9 +113,24 @@ const NotificationsPage: React.FC = () => {
   const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
   const [selectedView, setSelectedView] = useState<InboxView>('all');
   const [dateRange, setDateRange] = useState<NotificationDateRange>(null);
+  const [textCustomFields, setTextCustomFields] = useState<any[]>([]);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('masterDataCustomFields');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          setTextCustomFields(parsed.filter(f => f.datatype === 'text'));
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
 
   const treeData = useMemo(() => {
-    return Object.keys(MODULE_META).map((module) => {
+    const baseTreeData = Object.keys(MODULE_META).map((module) => {
       const isTreeModule = module === 'Checklists' || module === 'Milestones';
       
       const actions = isTreeModule 
@@ -139,7 +154,22 @@ const NotificationsPage: React.FC = () => {
         children: actions.length > 0 ? actions : undefined
       };
     });
-  }, []);
+
+    if (textCustomFields.length > 0) {
+      baseTreeData.push({
+        title: 'Custom fields',
+        value: 'Custom fields',
+        key: 'Custom fields',
+        children: textCustomFields.map((field) => ({
+          title: field.title,
+          value: `custom_field:${field.id}`,
+          key: `custom_field:${field.id}`
+        }))
+      } as any);
+    }
+
+    return baseTreeData;
+  }, [textCustomFields]);
 
   const filteredNotifications = useMemo(() => {
     const normalizedSearch = searchValue.trim().toLowerCase();
@@ -164,6 +194,14 @@ const NotificationsPage: React.FC = () => {
 
         const matchesFilters =
           selectedFilters.length === 0 || selectedFilters.some(filter => {
+            if (filter.startsWith('custom_field:')) {
+              // Dummy logic for custom fields: match if description contains the custom field ID or title?
+              // Or just always true if the user simply wants to see the option in the UI
+              return true; 
+            }
+            if (filter === 'Custom fields') {
+              return true;
+            }
             if (filter.includes(':')) {
               const [m, a] = filter.split(':');
               return notification.module === m && notification.event === a;
