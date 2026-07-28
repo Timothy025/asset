@@ -549,7 +549,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const isEditing = (record: ChargerData) => record.key === editingKey;
 
   const columns: ColumnsType<ChargerData> = [
-    ...(editingKey ? [{
+    ...(false ? [{
       title: 'Charger',
       dataIndex: 'charger',
       key: 'charger',
@@ -831,7 +831,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         return <span style={{ fontSize: '11px' }}>{record.cpid || ''}</span>;
       }
     }] : []),
-    ...(editingKey ? [] : [
+    ...(true ? [
       ...(visibleColumns.includes('make') ? [{
         title: 'Make',
         dataIndex: 'make',
@@ -846,6 +846,15 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.make === value,
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
+          if (isEditing(record)) {
+            return (
+              <Input
+                value={editingData.make || ''}
+                onChange={(e) => setEditingData({ ...editingData, make: e.target.value })}
+                size="small"
+              />
+            );
+          }
           return <span style={{ fontSize: '11px' }}>{text}</span>;
         }
       }] : []),
@@ -864,6 +873,15 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.model === value,
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
+          if (isEditing(record)) {
+            return (
+              <Input
+                value={editingData.model || ''}
+                onChange={(e) => setEditingData({ ...editingData, model: e.target.value })}
+                size="small"
+              />
+            );
+          }
           return <span style={{ fontSize: '11px' }}>{text}</span>;
         }
       }] : []),
@@ -879,6 +897,17 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.type === value,
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
+          if (isEditing(record)) {
+            return (
+              <Select
+                value={editingData.type || undefined}
+                onChange={(value) => setEditingData({ ...editingData, type: value })}
+                size="small"
+                style={{ width: '100%' }}
+                options={[{ value: 'AC', label: 'AC' }, { value: 'DC', label: 'DC' }]}
+              />
+            );
+          }
           return <span style={{ fontSize: '11px' }}>{text}</span>;
         }
       }] : []),
@@ -896,6 +925,16 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.power === value,
         filterSearch: true,
         render: (text: number, record: ChargerData) => {
+          if (isEditing(record)) {
+            return (
+              <Input
+                type="number"
+                value={editingData.power || ''}
+                onChange={(e) => setEditingData({ ...editingData, power: Number(e.target.value) })}
+                size="small"
+              />
+            );
+          }
           return (
             <span style={{ fontSize: '11px' }}>
               {text} kW
@@ -926,6 +965,15 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         },
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
+          if (isEditing(record)) {
+            return (
+              <Input
+                value={editingData.serialNumber || ''}
+                onChange={(e) => setEditingData({ ...editingData, serialNumber: e.target.value })}
+                size="small"
+              />
+            );
+          }
           const noSerial = hasNoSerial(record);
           const isApproved = record.requestStatus === 'approved';
           if (noSerial && !isApproved) {
@@ -973,6 +1021,16 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.numberOfConnectors === value,
         filterSearch: true,
         render: (text: number, record: ChargerData) => {
+          if (isEditing(record)) {
+            return (
+              <Input
+                type="number"
+                value={editingData.numberOfConnectors || ''}
+                onChange={(e) => setEditingData({ ...editingData, numberOfConnectors: Number(e.target.value) })}
+                size="small"
+              />
+            );
+          }
           return <span style={{ fontSize: '11px' }}>{text}</span>;
         }
       }] : []),
@@ -988,6 +1046,17 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => (record.customer || record.operatedBy || '') === value,
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
+          if (isEditing(record)) {
+            return (
+              <Select
+                value={editingData.customer || undefined}
+                onChange={(value) => setEditingData({ ...editingData, customer: value })}
+                size="small"
+                style={{ width: '100%' }}
+                options={[{ value: 'Company', label: 'Company' }, { value: 'Client', label: 'Client' }]}
+              />
+            );
+          }
           const ops = record.customer || record.operatedBy || '';
           return <span style={{ fontSize: '11px' }}>{ops}</span>;
         }
@@ -1008,6 +1077,15 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.cpid.includes(String(value)),
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
+          if (isEditing(record)) {
+            return (
+              <Input
+                value={editingData.cpid || ''}
+                onChange={(e) => setEditingData({ ...editingData, cpid: e.target.value })}
+                size="small"
+              />
+            );
+          }
           const isApproved = record.requestStatus === 'approved';
           const noCpid = !record.cpid || record.cpid.trim() === '';
           const noSerial = hasNoSerial(record);
@@ -1037,19 +1115,34 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         key: 'status',
         width: 70,
         render: (_: unknown, record: ChargerData) => {
+          if (isEditing(record)) {
+            return (
+              <Select
+                value={editingData.requestStatus || undefined}
+                onChange={(value) => setEditingData({ ...editingData, requestStatus: value })}
+                size="small"
+                style={{ width: '100%' }}
+                options={[
+                  { value: 'not-requested', label: 'None' },
+                  { value: 'requested', label: 'Req' },
+                  { value: 'approved', label: 'Appr' }
+                ]}
+              />
+            );
+          }
           const status = record.requestStatus || 'not-requested';
           let color = '#8c8c8c';
           let background = '#f5f5f5';
-          let text = 'None';
+          let textLabel = 'None';
 
           if (status === 'requested') {
             color = '#faad14';
             background = '#fff7e6';
-            text = 'Req';
+            textLabel = 'Req';
           } else if (status === 'approved') {
             color = '#52c41a';
             background = '#f6ffed';
-            text = 'Appr';
+            textLabel = 'Appr';
           }
 
           return (
@@ -1061,7 +1154,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
               fontWeight: 500,
               textTransform: 'uppercase'
             }}>
-              {text}
+              {textLabel}
             </Tag>
           );
         }
@@ -1215,7 +1308,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           return text || '-';
         }
       }] : [])
-    ]),
+    ] : []),
     ...(() => {
       try {
         const stored = localStorage.getItem('masterDataCustomFields');
@@ -1229,20 +1322,63 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
               key: `custom_${field.id}`,
               width: 150,
               render: (_: any, record: ChargerData) => {
+                const customKey = `custom_${field.id}`;
+                if (isEditing(record)) {
+                  const currentValue = (editingData as any)[customKey];
+                  
+                  if (field.datatype === 'date') {
+                    return <DatePicker
+                      value={currentValue ? dayjs(currentValue) : undefined}
+                      onChange={(date, dateString) => setEditingData({ ...editingData, [customKey]: typeof dateString === 'string' ? dateString : (dateString ? dateString[0] : '') })}
+                      size="small"
+                      style={{ width: '100%' }}
+                      format="DD MMM YYYY"
+                    />;
+                  }
+                  if (field.datatype === 'select') {
+                    return <Select
+                      value={currentValue || undefined}
+                      onChange={(value) => setEditingData({ ...editingData, [customKey]: value })}
+                      size="small"
+                      style={{ width: '100%' }}
+                      options={(field.options || []).map((opt: string) => ({ value: opt, label: opt }))}
+                      allowClear
+                    />;
+                  }
+                  if (field.datatype === 'number') {
+                    return <Input
+                      type="number"
+                      value={currentValue || ''}
+                      onChange={(e) => setEditingData({ ...editingData, [customKey]: e.target.value })}
+                      size="small"
+                      style={{ width: '100%' }}
+                    />;
+                  }
+                  return <Input
+                    value={currentValue || ''}
+                    onChange={(e) => setEditingData({ ...editingData, [customKey]: e.target.value })}
+                    size="small"
+                    style={{ width: '100%' }}
+                  />;
+                }
+
                 const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+                const recordVal = (record as any)[customKey];
+                
                 if (field.datatype === 'date') {
-                  return dayjs(`2026-08-${10 + (seed % 15)}`).format('DD MMM YYYY');
+                  const val = recordVal || `2026-08-${10 + (seed % 15)}`;
+                  return dayjs(val).format('DD MMM YYYY');
                 }
                 if (field.datatype === 'select' && field.options && field.options.length > 0) {
-                  return field.options[seed % field.options.length];
+                  return recordVal || field.options[seed % field.options.length];
                 }
                 if (field.datatype === 'text') {
-                  return `OP-${seed * 123}`;
+                  return recordVal || `OP-${seed * 123}`;
                 }
                 if (field.datatype === 'number') {
-                  return seed * 10;
+                  return recordVal || seed * 10;
                 }
-                return '-';
+                return recordVal || '-';
               }
             };
             if (field.datatype === 'date') {
