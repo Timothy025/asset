@@ -2083,6 +2083,99 @@ const Inventory: React.FC = () => {
       ),
     },
     {
+      title: 'Warranty',
+      key: 'warrantyExpiration',
+      width: 120,
+      sorter: (a, b) => a.warrantyExpiration.localeCompare(b.warrantyExpiration),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <WarrantyFilterDropdown
+          setSelectedKeys={setSelectedKeys}
+          selectedKeys={selectedKeys}
+          confirm={confirm}
+          clearFilters={clearFilters}
+        />
+      ),
+      onFilter: (value, record) => {
+        if (!value || typeof value !== 'object') return true;
+        const filterValue = value as any;
+        if (!filterValue.warrantyType || !filterValue.dateRange) return true;
+
+        // Check warranty type - for Network chargers, all are warranty (not AMC)
+        if (filterValue.warrantyType !== 'all' && filterValue.warrantyType !== 'warranty') {
+          return false;
+        }
+
+        // Check date range
+        const recordDate = new Date(record.warrantyExpiration);
+        const year = recordDate.getFullYear();
+        const yearPercent = ((year - 2025) / 4) * 100; // 2025-2029 range
+
+        return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
+      },
+      render: (_, record) => {
+        const today = new Date();
+        const warrantyDate = new Date(record.warrantyExpiration);
+        const isExpired = warrantyDate < today;
+
+        if (isExpired) {
+          return <span style={{ color: '#ff4d4f' }}>Out of Warranty</span>;
+        }
+
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span>{record.warrantyExpiration}</span>
+            <Tag color="blue">W</Tag>
+          </div>
+        );
+      },
+    },
+    {
+      title: 'AMC',
+      dataIndex: 'amcDate',
+      key: 'amcDate',
+      width: 120,
+      render: (amcDate: string, record: any) => {
+        const isEditable = record.soldBy === 'Company';
+        const currentDate = amcDate ? dayjs(amcDate) : null;
+        const warrantyExpirationDate = dayjs(record.warrantyExpiration);
+
+        return (
+          <div style={{ display: 'inline-block' }}>
+            <DatePicker
+              value={currentDate}
+              format="D MMM YYYY"
+              size="small"
+              suffixIcon={null}
+              allowClear={false}
+              disabled={!isEditable}
+              disabledDate={(current) => {
+                // Disable dates before or on the warranty expiration date
+                return current && current.isBefore(warrantyExpirationDate.add(1, 'day'));
+              }}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                fontSize: '12px',
+                width: '100%',
+                padding: '0'
+              }}
+              onChange={(date) => {
+                if (date) {
+                  // Update the record with new AMC date
+                  const updatedData = networkChargersData.map(item =>
+                    item.key === record.key
+                      ? { ...item, amcDate: date.format('YYYY-MM-DD') }
+                      : item
+                  );
+                  // You can add a callback here to update the parent state if needed
+                }
+              }}
+            />
+          </div>
+        );
+      },
+    },
+    {
       title: 'Status',
       key: 'status',
       width: 140,
@@ -2216,99 +2309,6 @@ const Inventory: React.FC = () => {
       key: 'codiceComessa',
       dataIndex: 'codiceComessa',
       width: 200,
-    },
-    {
-      title: 'Warranty',
-      key: 'warrantyExpiration',
-      width: 120,
-      sorter: (a, b) => a.warrantyExpiration.localeCompare(b.warrantyExpiration),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
-        <WarrantyFilterDropdown
-          setSelectedKeys={setSelectedKeys}
-          selectedKeys={selectedKeys}
-          confirm={confirm}
-          clearFilters={clearFilters}
-        />
-      ),
-      onFilter: (value, record) => {
-        if (!value || typeof value !== 'object') return true;
-        const filterValue = value as any;
-        if (!filterValue.warrantyType || !filterValue.dateRange) return true;
-
-        // Check warranty type - for Network chargers, all are warranty (not AMC)
-        if (filterValue.warrantyType !== 'all' && filterValue.warrantyType !== 'warranty') {
-          return false;
-        }
-
-        // Check date range
-        const recordDate = new Date(record.warrantyExpiration);
-        const year = recordDate.getFullYear();
-        const yearPercent = ((year - 2025) / 4) * 100; // 2025-2029 range
-
-        return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
-      },
-      render: (_, record) => {
-        const today = new Date();
-        const warrantyDate = new Date(record.warrantyExpiration);
-        const isExpired = warrantyDate < today;
-
-        if (isExpired) {
-          return <span style={{ color: '#ff4d4f' }}>Out of Warranty</span>;
-        }
-
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>{record.warrantyExpiration}</span>
-            <Tag color="blue">W</Tag>
-          </div>
-        );
-      },
-    },
-    {
-      title: 'AMC',
-      dataIndex: 'amcDate',
-      key: 'amcDate',
-      width: 120,
-      render: (amcDate: string, record: any) => {
-        const isEditable = record.soldBy === 'Company';
-        const currentDate = amcDate ? dayjs(amcDate) : null;
-        const warrantyExpirationDate = dayjs(record.warrantyExpiration);
-
-        return (
-          <div style={{ display: 'inline-block' }}>
-            <DatePicker
-              value={currentDate}
-              format="D MMM YYYY"
-              size="small"
-              suffixIcon={null}
-              allowClear={false}
-              disabled={!isEditable}
-              disabledDate={(current) => {
-                // Disable dates before or on the warranty expiration date
-                return current && current.isBefore(warrantyExpirationDate.add(1, 'day'));
-              }}
-              style={{
-                border: 'none',
-                background: 'transparent',
-                fontSize: '12px',
-                width: '100%',
-                padding: '0'
-              }}
-              onChange={(date) => {
-                if (date) {
-                  // Update the record with new AMC date
-                  const updatedData = networkChargersData.map(item =>
-                    item.key === record.key
-                      ? { ...item, amcDate: date.format('YYYY-MM-DD') }
-                      : item
-                  );
-                  // You can add a callback here to update the parent state if needed
-                }
-              }}
-            />
-          </div>
-        );
-      },
     },
 
     ...(() => {
