@@ -2109,18 +2109,36 @@ const Inventory: React.FC = () => {
       sorter: (a, b) => new Date(a.eta || '').getTime() - new Date(b.eta || '').getTime(),
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
         <div style={{ padding: 8 }}>
-          <DatePicker
-            value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
-            onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
-            style={{ marginBottom: 8, display: 'block' }}
+          <DatePicker.RangePicker
+            value={selectedKeys[0] && selectedKeys[0] !== 'no-date' ? [dayjs(selectedKeys[0][0]), dayjs(selectedKeys[0][1])] : null}
+            onChange={(dates) => setSelectedKeys(dates ? [[dates[0]?.toISOString(), dates[1]?.toISOString()]] : [])}
+            style={{ marginBottom: 8, display: 'flex' }}
           />
+          <Checkbox 
+            checked={selectedKeys[0] === 'no-date'} 
+            onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
+            style={{ marginBottom: 8 }}
+          >
+            No date
+          </Checkbox>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
             <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
           </div>
         </div>
       ),
-      onFilter: (value, record: any) => record.eta === value,
+      onFilter: (value: any, record: any) => {
+        if (value === 'no-date') return !record.eta; 
+        if (Array.isArray(value) && value.length === 2) {
+          if (!record.eta) return false;
+          const recordDate = dayjs(record.eta);
+          const start = dayjs(value[0]);
+          const end = dayjs(value[1]);
+          return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
+                 (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
+        }
+        return true;
+      },
     },
     {
       title: 'Destination Warehouse',
@@ -2162,18 +2180,36 @@ const Inventory: React.FC = () => {
       sorter: (a, b) => new Date(a.installationDate || '').getTime() - new Date(b.installationDate || '').getTime(),
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
         <div style={{ padding: 8 }}>
-          <DatePicker
-            value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
-            onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
-            style={{ marginBottom: 8, display: 'block' }}
+          <DatePicker.RangePicker
+            value={selectedKeys[0] && selectedKeys[0] !== 'no-date' ? [dayjs(selectedKeys[0][0]), dayjs(selectedKeys[0][1])] : null}
+            onChange={(dates) => setSelectedKeys(dates ? [[dates[0]?.toISOString(), dates[1]?.toISOString()]] : [])}
+            style={{ marginBottom: 8, display: 'flex' }}
           />
+          <Checkbox 
+            checked={selectedKeys[0] === 'no-date'} 
+            onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
+            style={{ marginBottom: 8 }}
+          >
+            No date
+          </Checkbox>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
             <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
           </div>
         </div>
       ),
-      onFilter: (value, record: any) => record.installationDate === value,
+      onFilter: (value: any, record: any) => {
+        if (value === 'no-date') return !record.installationDate; 
+        if (Array.isArray(value) && value.length === 2) {
+          if (!record.installationDate) return false;
+          const recordDate = dayjs(record.installationDate);
+          const start = dayjs(value[0]);
+          const end = dayjs(value[1]);
+          return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
+                 (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
+        }
+        return true;
+      },
     },
     {
       title: 'Codice Comessa Operation',
@@ -2330,10 +2366,14 @@ const Inventory: React.FC = () => {
                 </div>
               );
               props.onFilter = (value: any, record: any) => {
-                if (value === 'no-date') return false; 
+                const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+                const dateStr = `2026-08-${10 + (seed % 15)}`; // Mock date
+                const hasValue = !!dateStr; // In real app, check if value exists
+                
+                if (value === 'no-date') return !hasValue; 
                 if (Array.isArray(value) && value.length === 2) {
-                  const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
-                  const recordDate = dayjs(`2026-08-${10 + (seed % 15)}`);
+                  if (!hasValue) return false;
+                  const recordDate = dayjs(dateStr);
                   const start = dayjs(value[0]);
                   const end = dayjs(value[1]);
                   return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
@@ -2596,19 +2636,36 @@ const Inventory: React.FC = () => {
       sorter: (a, b) => new Date(a.eta || '').getTime() - new Date(b.eta || '').getTime(),
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
         <div style={{ padding: 8 }}>
-          <DatePicker
-            value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
-            onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
-            style={{ marginBottom: 8, display: 'block' }}
-            format="DD MMM YYYY"
+          <DatePicker.RangePicker
+            value={selectedKeys[0] && selectedKeys[0] !== 'no-date' ? [dayjs(selectedKeys[0][0]), dayjs(selectedKeys[0][1])] : null}
+            onChange={(dates) => setSelectedKeys(dates ? [[dates[0]?.toISOString(), dates[1]?.toISOString()]] : [])}
+            style={{ marginBottom: 8, display: 'flex' }}
           />
+          <Checkbox 
+            checked={selectedKeys[0] === 'no-date'} 
+            onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
+            style={{ marginBottom: 8 }}
+          >
+            No date
+          </Checkbox>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
             <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
           </div>
         </div>
       ),
-      onFilter: (value, record: any) => record.eta === value,
+      onFilter: (value: any, record: any) => {
+        if (value === 'no-date') return !record.eta; 
+        if (Array.isArray(value) && value.length === 2) {
+          if (!record.eta) return false;
+          const recordDate = dayjs(record.eta);
+          const start = dayjs(value[0]);
+          const end = dayjs(value[1]);
+          return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
+                 (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
+        }
+        return true;
+      },
       render: (val) => val ? dayjs(val).format('DD MMM YYYY') : '-',
     },
     {
@@ -2651,19 +2708,36 @@ const Inventory: React.FC = () => {
       sorter: (a, b) => new Date(a.installationDate || '').getTime() - new Date(b.installationDate || '').getTime(),
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
         <div style={{ padding: 8 }}>
-          <DatePicker
-            value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
-            onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
-            style={{ marginBottom: 8, display: 'block' }}
-            format="DD MMM YYYY"
+          <DatePicker.RangePicker
+            value={selectedKeys[0] && selectedKeys[0] !== 'no-date' ? [dayjs(selectedKeys[0][0]), dayjs(selectedKeys[0][1])] : null}
+            onChange={(dates) => setSelectedKeys(dates ? [[dates[0]?.toISOString(), dates[1]?.toISOString()]] : [])}
+            style={{ marginBottom: 8, display: 'flex' }}
           />
+          <Checkbox 
+            checked={selectedKeys[0] === 'no-date'} 
+            onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
+            style={{ marginBottom: 8 }}
+          >
+            No date
+          </Checkbox>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
             <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
           </div>
         </div>
       ),
-      onFilter: (value, record: any) => record.installationDate === value,
+      onFilter: (value: any, record: any) => {
+        if (value === 'no-date') return !record.installationDate; 
+        if (Array.isArray(value) && value.length === 2) {
+          if (!record.installationDate) return false;
+          const recordDate = dayjs(record.installationDate);
+          const start = dayjs(value[0]);
+          const end = dayjs(value[1]);
+          return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
+                 (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
+        }
+        return true;
+      },
       render: (val) => val ? dayjs(val).format('DD MMM YYYY') : '-',
     },
     {
@@ -2727,10 +2801,14 @@ const Inventory: React.FC = () => {
                 </div>
               );
               props.onFilter = (value: any, record: any) => {
-                if (value === 'no-date') return false; 
+                const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+                const dateStr = `2026-08-${10 + (seed % 15)}`; // Mock date
+                const hasValue = !!dateStr; // In real app, check if value exists
+                
+                if (value === 'no-date') return !hasValue; 
                 if (Array.isArray(value) && value.length === 2) {
-                  const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
-                  const recordDate = dayjs(`2026-08-${10 + (seed % 15)}`);
+                  if (!hasValue) return false;
+                  const recordDate = dayjs(dateStr);
                   const start = dayjs(value[0]);
                   const end = dayjs(value[1]);
                   return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 

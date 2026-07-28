@@ -1398,7 +1398,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                     onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
                     style={{ marginBottom: 8 }}
                   >
-                    No date selection
+                    No date
                   </Checkbox>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
