@@ -114,6 +114,7 @@ interface ChargerData {
   requestedTo?: string;
   requestedTime?: string;
   chargerCustomFields?: string;
+  projectSignatureDate?: string;
 }
 
 interface WarehouseData {
@@ -1349,7 +1350,8 @@ const Inventory: React.FC = () => {
       requestedBy: index % 2 === 0 ? 'Sarah Johnson' : 'Michael Thompson',
       requestedTo: 'Warehouse Team',
       requestedTime: `2026-07-${15 + index} 10:30 AM`,
-      chargerCustomFields: 'ETA, Accessories'
+      chargerCustomFields: 'ETA, Accessories',
+      projectSignatureDate: `2026-06-${10 + index}`
     }))
   );
 
@@ -2272,6 +2274,99 @@ const Inventory: React.FC = () => {
         return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
       },
     },
+    ...(() => {
+      try {
+        const stored = localStorage.getItem('masterDataCustomFields');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          const seededIds = ['field-cd-1', 'field-cd-2', 'field-cd-3', 'field-cd-4', 'field-cd-5'];
+          const fields = Array.isArray(parsed) ? parsed.filter((f: any) => f.category === 'charger-details' && !seededIds.includes(f.id)) : [];
+          return fields.map((field: any) => {
+            const props: any = {
+              title: field.title,
+              key: `custom_${field.id}`,
+              width: 150,
+              render: (_: any, record: ChargerData) => {
+                const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+                if (field.datatype === 'date') {
+                  return dayjs(`2026-08-${10 + (seed % 15)}`).format('DD MMM YYYY');
+                }
+                if (field.datatype === 'select' && field.options && field.options.length > 0) {
+                  return field.options[seed % field.options.length];
+                }
+                if (field.datatype === 'text') {
+                  return `OP-${seed * 123}`;
+                }
+                if (field.datatype === 'number') {
+                  return seed * 10;
+                }
+                return 'N/A';
+              }
+            };
+            if (field.datatype === 'date') {
+              props.sorter = (a: any, b: any) => {
+                const getSeed = (rec: any) => rec.serialNumber ? rec.serialNumber.charCodeAt(rec.serialNumber.length - 1) : 0;
+                return new Date(`2026-08-${10 + (getSeed(a) % 15)}`).getTime() - new Date(`2026-08-${10 + (getSeed(b) % 15)}`).getTime();
+              };
+              props.filterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                <div style={{ padding: 8 }}>
+                  <DatePicker.RangePicker
+                    value={selectedKeys[0] && selectedKeys[0] !== 'no-date' ? [dayjs(selectedKeys[0][0]), dayjs(selectedKeys[0][1])] : null}
+                    onChange={(dates) => setSelectedKeys(dates ? [[dates[0]?.toISOString(), dates[1]?.toISOString()]] : [])}
+                    style={{ marginBottom: 8, display: 'flex' }}
+                  />
+                  <Checkbox 
+                    checked={selectedKeys[0] === 'no-date'} 
+                    onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
+                    style={{ marginBottom: 8 }}
+                  >
+                    No date selection
+                  </Checkbox>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+                    <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+                  </div>
+                </div>
+              );
+              props.onFilter = (value: any, record: any) => {
+                if (value === 'no-date') return false; 
+                if (Array.isArray(value) && value.length === 2) {
+                  const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+                  const recordDate = dayjs(`2026-08-${10 + (seed % 15)}`);
+                  const start = dayjs(value[0]);
+                  const end = dayjs(value[1]);
+                  return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
+                         (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
+                }
+                return true;
+              };
+            } else if (field.datatype === 'select' && field.options) {
+              props.sorter = (a: any, b: any) => {
+                const getVal = (rec: any) => {
+                  const seed = rec.serialNumber ? rec.serialNumber.charCodeAt(rec.serialNumber.length - 1) : 0;
+                  return field.options[seed % field.options.length];
+                };
+                return (getVal(a) || '').localeCompare(getVal(b) || '');
+              };
+              props.filters = field.options.map((opt: string) => ({ text: opt, value: opt }));
+              props.onFilter = (value: any, record: any) => {
+                const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+                return field.options[seed % field.options.length] === value;
+              };
+            } else if (field.datatype === 'number') {
+              props.sorter = (a: any, b: any) => {
+                const getSeed = (rec: any) => rec.serialNumber ? rec.serialNumber.charCodeAt(rec.serialNumber.length - 1) : 0;
+                return (getSeed(a) * 10) - (getSeed(b) * 10);
+              };
+            }
+            return props;
+          });
+        }
+      } catch (e) {
+        console.error('Failed to load custom fields for columns', e);
+      }
+      return [];
+    })(),
     {
       title: 'Actions',
       key: 'actions',
@@ -2309,12 +2404,51 @@ const Inventory: React.FC = () => {
       dataIndex: 'projectStatus',
       key: 'projectStatus',
       width: 120,
-      sorter: (a, b) => (a.projectStatus || '').localeCompare(b.projectStatus || ''),
       filters: Array.from(new Set(chargerRequestsData.map(item => item.projectStatus))).filter((val: any): val is string => Boolean(val)).map(val => ({ text: val, value: val })),
       onFilter: (value, record) => record.projectStatus === value,
       render: (status) => (
         <Tag color={status === 'Completed' ? 'green' : 'gold'}>{status}</Tag>
       )
+    },
+    {
+      title: 'Project Signature Date',
+      dataIndex: 'projectSignatureDate',
+      key: 'projectSignatureDate',
+      width: 150,
+      sorter: (a, b) => new Date(a.projectSignatureDate || '').getTime() - new Date(b.projectSignatureDate || '').getTime(),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker.RangePicker
+            value={selectedKeys[0] && selectedKeys[0] !== 'no-date' ? [dayjs(selectedKeys[0][0]), dayjs(selectedKeys[0][1])] : null}
+            onChange={(dates) => setSelectedKeys(dates ? [[dates[0]?.toISOString(), dates[1]?.toISOString()]] : [])}
+            style={{ marginBottom: 8, display: 'flex' }}
+          />
+          <Checkbox 
+            checked={selectedKeys[0] === 'no-date'} 
+            onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
+            style={{ marginBottom: 8 }}
+          >
+            No date selection
+          </Checkbox>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: any, record: any) => {
+        if (value === 'no-date') return !record.projectSignatureDate; 
+        if (Array.isArray(value) && value.length === 2) {
+          if (!record.projectSignatureDate) return false;
+          const recordDate = dayjs(record.projectSignatureDate);
+          const start = dayjs(value[0]);
+          const end = dayjs(value[1]);
+          return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
+                 (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
+        }
+        return true;
+      },
+      render: (val) => val ? dayjs(val).format('DD MMM YYYY') : '-',
     },
     {
       title: 'Chargers',
@@ -2436,13 +2570,13 @@ const Inventory: React.FC = () => {
       key: 'requestedTime',
       width: 150,
       sorter: (a, b) => new Date(a.requestedTime || '').getTime() - new Date(b.requestedTime || '').getTime(),
+      render: (val) => val ? dayjs(val).format('DD MMM YYYY hh:mm A') : '-',
     },
     {
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
       width: 120,
-      sorter: (a, b) => (a.status || '').localeCompare(b.status || ''),
       filters: Array.from(new Set(chargerRequestsData.map(item => item.status))).filter((val: any): val is string => Boolean(val)).map(val => ({ text: val, value: val })),
       onFilter: (value, record) => record.status === value,
       render: (status) => {
@@ -2458,28 +2592,88 @@ const Inventory: React.FC = () => {
         const stored = localStorage.getItem('masterDataCustomFields');
         if (stored) {
           const parsed = JSON.parse(stored);
-          const fields = Array.isArray(parsed) ? parsed.filter((f: any) => f.category === 'charger-details') : [];
-          return fields.map((field: any) => ({
-            title: field.title,
-            key: `custom_${field.id}`,
-            width: 150,
-            render: (_: any, record: ChargerData) => {
-              const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
-              if (field.datatype === 'date') {
-                return `2026-08-${10 + (seed % 15)}`;
+          const seededIds = ['field-cd-1', 'field-cd-2', 'field-cd-3', 'field-cd-4', 'field-cd-5'];
+          const fields = Array.isArray(parsed) ? parsed.filter((f: any) => f.category === 'charger-details' && !seededIds.includes(f.id)) : [];
+          return fields.map((field: any) => {
+            const props: any = {
+              title: field.title,
+              key: `custom_${field.id}`,
+              width: 150,
+              render: (_: any, record: ChargerData) => {
+                const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+                if (field.datatype === 'date') {
+                  return dayjs(`2026-08-${10 + (seed % 15)}`).format('DD MMM YYYY');
+                }
+                if (field.datatype === 'select' && field.options && field.options.length > 0) {
+                  return field.options[seed % field.options.length];
+                }
+                if (field.datatype === 'text') {
+                  return `OP-${seed * 123}`;
+                }
+                if (field.datatype === 'number') {
+                  return seed * 10;
+                }
+                return 'N/A';
               }
-              if (field.datatype === 'select' && field.options && field.options.length > 0) {
-                return field.options[seed % field.options.length];
-              }
-              if (field.datatype === 'text') {
-                return `OP-${seed * 123}`;
-              }
-              if (field.datatype === 'number') {
-                return seed * 10;
-              }
-              return 'N/A';
+            };
+            if (field.datatype === 'date') {
+              props.sorter = (a: any, b: any) => {
+                const getSeed = (rec: any) => rec.serialNumber ? rec.serialNumber.charCodeAt(rec.serialNumber.length - 1) : 0;
+                return new Date(`2026-08-${10 + (getSeed(a) % 15)}`).getTime() - new Date(`2026-08-${10 + (getSeed(b) % 15)}`).getTime();
+              };
+              props.filterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                <div style={{ padding: 8 }}>
+                  <DatePicker.RangePicker
+                    value={selectedKeys[0] && selectedKeys[0] !== 'no-date' ? [dayjs(selectedKeys[0][0]), dayjs(selectedKeys[0][1])] : null}
+                    onChange={(dates) => setSelectedKeys(dates ? [[dates[0]?.toISOString(), dates[1]?.toISOString()]] : [])}
+                    style={{ marginBottom: 8, display: 'flex' }}
+                  />
+                  <Checkbox 
+                    checked={selectedKeys[0] === 'no-date'} 
+                    onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
+                    style={{ marginBottom: 8 }}
+                  >
+                    No date selection
+                  </Checkbox>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+                    <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+                  </div>
+                </div>
+              );
+              props.onFilter = (value: any, record: any) => {
+                if (value === 'no-date') return false; 
+                if (Array.isArray(value) && value.length === 2) {
+                  const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+                  const recordDate = dayjs(`2026-08-${10 + (seed % 15)}`);
+                  const start = dayjs(value[0]);
+                  const end = dayjs(value[1]);
+                  return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
+                         (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
+                }
+                return true;
+              };
+            } else if (field.datatype === 'select' && field.options) {
+              props.sorter = (a: any, b: any) => {
+                const getVal = (rec: any) => {
+                  const seed = rec.serialNumber ? rec.serialNumber.charCodeAt(rec.serialNumber.length - 1) : 0;
+                  return field.options[seed % field.options.length];
+                };
+                return (getVal(a) || '').localeCompare(getVal(b) || '');
+              };
+              props.filters = field.options.map((opt: string) => ({ text: opt, value: opt }));
+              props.onFilter = (value: any, record: any) => {
+                const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+                return field.options[seed % field.options.length] === value;
+              };
+            } else if (field.datatype === 'number') {
+              props.sorter = (a: any, b: any) => {
+                const getSeed = (rec: any) => rec.serialNumber ? rec.serialNumber.charCodeAt(rec.serialNumber.length - 1) : 0;
+                return (getSeed(a) * 10) - (getSeed(b) * 10);
+              };
             }
-          }));
+            return props;
+          });
         }
       } catch (e) {
         console.error('Failed to load custom fields for columns', e);
@@ -2839,6 +3033,40 @@ const Inventory: React.FC = () => {
         </div>
       ),
     },
+    ...(() => {
+      try {
+        const stored = localStorage.getItem('masterDataCustomFields');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          const seededIds = ['field-cd-1', 'field-cd-2', 'field-cd-3', 'field-cd-4', 'field-cd-5'];
+          const fields = Array.isArray(parsed) ? parsed.filter((f: any) => f.category === 'charger-details' && !seededIds.includes(f.id)) : [];
+          return fields.map((field: any) => ({
+            title: field.title,
+            key: `custom_${field.id}`,
+            width: 150,
+            render: (_: any, record: WarehouseData) => {
+              const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+              if (field.datatype === 'date') {
+                return `2026-08-${10 + (seed % 15)}`;
+              }
+              if (field.datatype === 'select' && field.options && field.options.length > 0) {
+                return field.options[seed % field.options.length];
+              }
+              if (field.datatype === 'text') {
+                return `OP-${seed * 123}`;
+              }
+              if (field.datatype === 'number') {
+                return seed * 10;
+              }
+              return 'N/A';
+            }
+          }));
+        }
+      } catch (e) {
+        console.error('Failed to load custom fields for columns', e);
+      }
+      return [];
+    })(),
     {
       title: 'Actions',
       key: 'actions',
@@ -3206,6 +3434,40 @@ const Inventory: React.FC = () => {
         return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
       },
     },
+    ...(() => {
+      try {
+        const stored = localStorage.getItem('masterDataCustomFields');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          const seededIds = ['field-cd-1', 'field-cd-2', 'field-cd-3', 'field-cd-4', 'field-cd-5'];
+          const fields = Array.isArray(parsed) ? parsed.filter((f: any) => f.category === 'charger-details' && !seededIds.includes(f.id)) : [];
+          return fields.map((field: any) => ({
+            title: field.title,
+            key: `custom_${field.id}`,
+            width: 150,
+            render: (_: any, record: ClientChargerData) => {
+              const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
+              if (field.datatype === 'date') {
+                return `2026-08-${10 + (seed % 15)}`;
+              }
+              if (field.datatype === 'select' && field.options && field.options.length > 0) {
+                return field.options[seed % field.options.length];
+              }
+              if (field.datatype === 'text') {
+                return `OP-${seed * 123}`;
+              }
+              if (field.datatype === 'number') {
+                return seed * 10;
+              }
+              return 'N/A';
+            }
+          }));
+        }
+      } catch (e) {
+        console.error('Failed to load custom fields for columns', e);
+      }
+      return [];
+    })(),
     {
       title: 'Actions',
       key: 'actions',
@@ -3911,21 +4173,23 @@ const Inventory: React.FC = () => {
           onChange={(key) => { setActiveTab(key); setCardFilter(null); }}
           items={tabItems}
           tabBarExtraContent={
-            <div 
-              style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '8px', 
-                padding: '4px 12px', 
-                borderRadius: '16px',
-                backgroundColor: '#f5f5f5',
-                transition: 'all 0.2s',
-                marginRight: '16px'
-              }} 
-            >
-              <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1677ff' }} />
-              <span style={{ fontSize: '13px', color: '#666', fontWeight: 500 }}>Edited Serial Number</span>
-            </div>
+            activeTab !== 'requests' ? (
+              <div 
+                style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '8px', 
+                  padding: '4px 12px', 
+                  borderRadius: '16px',
+                  backgroundColor: '#f5f5f5',
+                  transition: 'all 0.2s',
+                  marginRight: '16px'
+                }} 
+              >
+                <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1677ff' }} />
+                <span style={{ fontSize: '13px', color: '#666', fontWeight: 500 }}>Edited Serial Number</span>
+              </div>
+            ) : null
           }
         />
       </div>
@@ -4021,7 +4285,7 @@ const Inventory: React.FC = () => {
                 <DatePicker
                   style={{ width: '100%' }}
                   placeholder="Select purchase date"
-                  format="YYYY-MM-DD"
+                  format="DD MMM YYYY"
                 />
               </Form.Item>
 
