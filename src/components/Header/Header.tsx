@@ -113,7 +113,7 @@ const Header: React.FC<HeaderProps> = ({
   } = useNotificationInbox();
 
   const treeData = useMemo(() => {
-    return notificationModules.map((module) => {
+    const baseTreeData = notificationModules.map((module) => {
       const isTreeModule = module === 'Checklists' || module === 'Milestones';
       
       const actions = isTreeModule 
@@ -137,6 +137,14 @@ const Header: React.FC<HeaderProps> = ({
         children: actions.length > 0 ? actions : undefined
       };
     });
+    
+    baseTreeData.push({
+      title: 'Custom fields',
+      value: 'Custom fields',
+      key: 'Custom fields'
+    } as any);
+
+    return baseTreeData;
   }, []);
 
   useEffect(() => {
@@ -158,6 +166,7 @@ const Header: React.FC<HeaderProps> = ({
     let list = [...notifications];
     if (selectedModules.length > 0) {
       list = list.filter(n => selectedModules.some(filter => {
+        if (filter === 'Custom fields') return true;
         if (filter.includes(':')) {
           const [m, a] = filter.split(':');
           return n.module === m && n.event === a;

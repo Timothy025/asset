@@ -3010,86 +3010,7 @@ const Inventory: React.FC = () => {
         </div>
       ),
     },
-    {
-      title: 'ETA',
-      key: 'eta',
-      dataIndex: 'eta',
-      width: 120,
-      sorter: (a, b) => new Date(a.eta || '').getTime() - new Date(b.eta || '').getTime(),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <DatePicker
-            value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
-            onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
-            style={{ marginBottom: 8, display: 'block' }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
-            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
-          </div>
-        </div>
-      ),
-      onFilter: (value, record: any) => record.eta === value,
-    },
-    {
-      title: 'Destination Warehouse',
-      key: 'destinationWarehouse',
-      dataIndex: 'destinationWarehouse',
-      width: 170,
-      sorter: (a, b) => (a.destinationWarehouse || '').localeCompare(b.destinationWarehouse || ''),
-      filters: [
-        { text: 'Main Warehouse - Downtown', value: 'Main Warehouse - Downtown' },
-        { text: 'North Distribution Center', value: 'North Distribution Center' },
-        { text: 'South Storage Facility', value: 'South Storage Facility' },
-        { text: 'East Regional Hub', value: 'East Regional Hub' },
-        { text: 'West Logistics Center', value: 'West Logistics Center' },
-        { text: 'Central Inventory Hub', value: 'Central Inventory Hub' }
-      ],
-      onFilter: (value, record: any) => record.destinationWarehouse === value,
-    },
-    {
-      title: 'Accessories',
-      key: 'accessories',
-      dataIndex: 'accessories',
-      width: 120,
-      sorter: (a, b) => (a.accessories || '').localeCompare(b.accessories || ''),
-      filters: [
-        { text: 'Cables', value: 'Cables' },
-        { text: 'Mounting Kit', value: 'Mounting Kit' },
-        { text: 'RFID Cards', value: 'RFID Cards' }
-      ],
-      onFilter: (value, record: any) => {
-        if (!record.accessories) return false;
-        return record.accessories.includes(value as string);
-      },
-    },
-    {
-      title: 'Installation Date',
-      key: 'installationDate',
-      dataIndex: 'installationDate',
-      width: 140,
-      sorter: (a, b) => new Date(a.installationDate || '').getTime() - new Date(b.installationDate || '').getTime(),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <DatePicker
-            value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
-            onChange={(date, dateString) => setSelectedKeys(dateString ? [dateString] : [])}
-            style={{ marginBottom: 8, display: 'block' }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
-            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
-          </div>
-        </div>
-      ),
-      onFilter: (value, record: any) => record.installationDate === value,
-    },
-    {
-      title: 'Codice Comessa Operation',
-      key: 'codiceComessa',
-      dataIndex: 'codiceComessa',
-      width: 200,
-    },
+
     {
       title: 'Purchase Date',
       key: 'purchaseDate',
@@ -3119,40 +3040,7 @@ const Inventory: React.FC = () => {
       ),
     },
 
-    ...(() => {
-      try {
-        const stored = localStorage.getItem('masterDataCustomFields');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          const seededIds = ['field-cd-1', 'field-cd-2', 'field-cd-3', 'field-cd-4', 'field-cd-5'];
-          const fields = Array.isArray(parsed) ? parsed.filter((f: any) => f.category === 'charger-details' && !seededIds.includes(f.id)) : [];
-          return fields.map((field: any) => ({
-            title: field.title,
-            key: `custom_${field.id}`,
-            width: 150,
-            render: (_: any, record: WarehouseData) => {
-              const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
-              if (field.datatype === 'date') {
-                return `2026-08-${10 + (seed % 15)}`;
-              }
-              if (field.datatype === 'select' && field.options && field.options.length > 0) {
-                return field.options[seed % field.options.length];
-              }
-              if (field.datatype === 'text') {
-                return `OP-${seed * 123}`;
-              }
-              if (field.datatype === 'number') {
-                return seed * 10;
-              }
-              return 'N/A';
-            }
-          }));
-        }
-      } catch (e) {
-        console.error('Failed to load custom fields for columns', e);
-      }
-      return [];
-    })(),
+
     {
       title: 'Actions',
       key: 'actions',
@@ -3520,40 +3408,7 @@ const Inventory: React.FC = () => {
         return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
       },
     },
-    ...(() => {
-      try {
-        const stored = localStorage.getItem('masterDataCustomFields');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          const seededIds = ['field-cd-1', 'field-cd-2', 'field-cd-3', 'field-cd-4', 'field-cd-5'];
-          const fields = Array.isArray(parsed) ? parsed.filter((f: any) => f.category === 'charger-details' && !seededIds.includes(f.id)) : [];
-          return fields.map((field: any) => ({
-            title: field.title,
-            key: `custom_${field.id}`,
-            width: 150,
-            render: (_: any, record: ClientChargerData) => {
-              const seed = record.serialNumber ? record.serialNumber.charCodeAt(record.serialNumber.length - 1) : 0;
-              if (field.datatype === 'date') {
-                return `2026-08-${10 + (seed % 15)}`;
-              }
-              if (field.datatype === 'select' && field.options && field.options.length > 0) {
-                return field.options[seed % field.options.length];
-              }
-              if (field.datatype === 'text') {
-                return `OP-${seed * 123}`;
-              }
-              if (field.datatype === 'number') {
-                return seed * 10;
-              }
-              return 'N/A';
-            }
-          }));
-        }
-      } catch (e) {
-        console.error('Failed to load custom fields for columns', e);
-      }
-      return [];
-    })(),
+
     {
       title: 'Actions',
       key: 'actions',

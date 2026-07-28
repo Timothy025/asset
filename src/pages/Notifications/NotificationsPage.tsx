@@ -159,12 +159,7 @@ const NotificationsPage: React.FC = () => {
       baseTreeData.push({
         title: 'Custom fields',
         value: 'Custom fields',
-        key: 'Custom fields',
-        children: textCustomFields.map((field) => ({
-          title: field.title,
-          value: `custom_field:${field.id}`,
-          key: `custom_field:${field.id}`
-        }))
+        key: 'Custom fields'
       } as any);
     }
 
