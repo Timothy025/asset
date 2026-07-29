@@ -1981,7 +1981,7 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'Chargers',
+      title: 'Charger',
       key: 'oemModel',
       width: 150,
       sorter: (a, b) => a.make.localeCompare(b.make),
@@ -2075,6 +2075,7 @@ const Inventory: React.FC = () => {
       width: 120,
       sorter: (a, b) => a.connectors - b.connectors,
       filters: [{ text: '1', value: 1 }, { text: '2', value: 2 }],
+      filterSearch: true,
       onFilter: (value, record) => record.connectors === value,
       render: (_, record) => (
         <div>
@@ -2184,6 +2185,7 @@ const Inventory: React.FC = () => {
         { text: 'Faulted', value: 'Faulted' },
         { text: 'Waiting for Replacement', value: 'Waiting for Replacement' }
       ],
+      defaultFilteredValue: ['Operational', 'Faulted', 'Waiting for Replacement'],
       onFilter: (value, record) => record.status === value,
       render: (_, record) => {
         const colorMap: Record<string, string> = {
@@ -2260,6 +2262,7 @@ const Inventory: React.FC = () => {
         { text: 'Mounting Kit', value: 'Mounting Kit' },
         { text: 'RFID Cards', value: 'RFID Cards' }
       ],
+      filterSearch: true,
       onFilter: (value, record: any) => {
         if (!record.accessories) return false;
         return record.accessories.includes(value as string);
@@ -2446,6 +2449,7 @@ const Inventory: React.FC = () => {
       key: 'projectStatus',
       width: 120,
       filters: Array.from(new Set(chargerRequestsData.map(item => item.projectStatus))).filter((val: any): val is string => Boolean(val)).map(val => ({ text: val, value: val })),
+      defaultFilteredValue: Array.from(new Set(chargerRequestsData.map(item => item.projectStatus))).filter((val: any): val is string => Boolean(val) && val !== 'Completed'),
       onFilter: (value, record) => record.projectStatus === value,
       render: (status) => (
         <Tag color={status === 'Completed' ? 'green' : 'gold'}>{status}</Tag>
@@ -2492,7 +2496,7 @@ const Inventory: React.FC = () => {
       render: (val) => val ? dayjs(val).format('DD MMM YYYY') : '-',
     },
     {
-      title: 'Chargers',
+      title: 'Charger',
       key: 'oemModel',
       width: 150,
       sorter: (a, b) => (a.make || '').localeCompare(b.make || ''),
@@ -2581,13 +2585,6 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'Quantity',
-      dataIndex: 'quantity',
-      key: 'quantity',
-      width: 100,
-      sorter: (a, b) => (a.quantity || 0) - (b.quantity || 0),
-    },
-    {
       title: 'Requested By',
       dataIndex: 'requestedBy',
       key: 'requestedBy',
@@ -2619,6 +2616,7 @@ const Inventory: React.FC = () => {
       key: 'status',
       width: 120,
       filters: Array.from(new Set(chargerRequestsData.map(item => item.status))).filter((val: any): val is string => Boolean(val)).map(val => ({ text: val, value: val })),
+      defaultFilteredValue: Array.from(new Set(chargerRequestsData.map(item => item.status))).filter((val: any): val is string => Boolean(val) && val !== 'Assigned'),
       onFilter: (value, record) => record.status === value,
       render: (status) => {
         let color = 'blue';
@@ -2695,6 +2693,7 @@ const Inventory: React.FC = () => {
         { text: 'Mounting Kit', value: 'Mounting Kit' },
         { text: 'RFID Cards', value: 'RFID Cards' }
       ],
+      filterSearch: true,
       onFilter: (value, record: any) => {
         if (!record.accessories) return false;
         return record.accessories.includes(value as string);
@@ -2961,7 +2960,7 @@ const Inventory: React.FC = () => {
       },
     },
     {
-      title: 'Chargers',
+      title: 'Charger',
       key: 'oemModel',
       width: 150,
       sorter: (a, b) => a.make.localeCompare(b.make),
@@ -3055,6 +3054,7 @@ const Inventory: React.FC = () => {
       width: 120,
       sorter: (a, b) => a.connectors - b.connectors,
       filters: [{ text: '1', value: 1 }, { text: '2', value: 2 }],
+      filterSearch: true,
       onFilter: (value, record) => record.connectors === value,
       render: (_, record) => (
         <div>
@@ -3072,6 +3072,7 @@ const Inventory: React.FC = () => {
         { text: 'Faulted', value: 'Faulted' },
         { text: 'Waiting for Replacement', value: 'Waiting for Replacement' }
       ],
+      defaultFilteredValue: ['New', 'Operational', 'Faulted', 'Waiting for Replacement'],
       onFilter: (value, record) => record.status === value,
       render: (_, record) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -3112,6 +3113,7 @@ const Inventory: React.FC = () => {
       width: 140,
       sorter: (a, b) => a.warehouseLocation.localeCompare(b.warehouseLocation),
       filters: [{ text: 'Main Warehouse', value: 'Main Warehouse' }, { text: 'Regional Hub', value: 'Regional Hub' }],
+      filterSearch: true,
       onFilter: (value, record) => record.warehouseLocation === value,
       render: (_, record) => (
         <Tag color="default">{record.warehouseLocation}</Tag>
@@ -3228,7 +3230,7 @@ const Inventory: React.FC = () => {
       },
     },
     {
-      title: 'Chargers',
+      title: 'Charger',
       key: 'oemModel',
       width: 150,
       sorter: (a, b) => a.make.localeCompare(b.make),
@@ -3323,6 +3325,7 @@ const Inventory: React.FC = () => {
       width: 100,
       sorter: (a, b) => a.connectors - b.connectors,
       filters: [{ text: '1', value: 1 }, { text: '2', value: 2 }, { text: '3', value: 3 }],
+      filterSearch: true,
       onFilter: (value, record) => record.connectors === value,
       render: (connectors: number) => connectors,
     },
@@ -3336,6 +3339,7 @@ const Inventory: React.FC = () => {
         { text: 'Company', value: 'Company' },
         { text: 'Client', value: 'Client' }
       ],
+      filterSearch: true,
       onFilter: (value, record) => record.operations === value,
       render: (_, record) => {
         const colorMap: Record<string, string> = {
@@ -3354,6 +3358,7 @@ const Inventory: React.FC = () => {
         { text: 'Company', value: 'Company' },
         { text: '3rd party', value: '3rd party' }
       ],
+      filterSearch: true,
       onFilter: (value, record) => record.soldBy === value,
       render: (_, record) => {
         const colorMap: Record<string, string> = {
@@ -3473,6 +3478,7 @@ const Inventory: React.FC = () => {
       filterMode: 'tree' as const,
       filterSearch: true,
       filterMultiple: true,
+      defaultFilteredValue: ['Operational', 'Faulted', 'Waiting for Replacement', 'New', 'Requested', 'Rejected'],
       onFilter: (value, record) => {
         const selectedValues = Array.isArray(value) ? value : [value]
         return selectedValues.some(selectedValue => record.status === selectedValue)
