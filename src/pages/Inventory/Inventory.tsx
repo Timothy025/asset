@@ -185,7 +185,7 @@ const renderSNHistoryPopover = (originalSN: string) => {
       <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8, color: '#262626' }}>
         Previous Serial Numbers
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {oldSNs.map((sn, idx) => (
           <div key={idx} style={{ fontSize: 13, color: '#666', fontFamily: 'IBM Plex Mono' }}>
             • {sn}
@@ -2472,13 +2472,92 @@ const generateDateTree = (start: string | null, end: string | null) => {
     count++;
   }
 
-  const treeData = Array.from(yearsMap.values()).map(y => ({
+  const treeData: any[] = Array.from(yearsMap.values()).map((y: any) => ({
     title: y.title,
     key: y.key,
-    children: Array.from(y.children.values())
+    children: Array.from(y.children.values()) as any[]
   }));
 
   return { treeData, allKeys };
+};
+
+
+
+const getDateFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
+  const filterState = selectedKeys[0] || {};
+  const { treeData, allKeys } = filterState.dateRange 
+    ? generateDateTree(filterState.dateRange[0], filterState.dateRange[1])
+    : { treeData: [], allKeys: [] };
+
+  return (
+    <div style={{ padding: 12, minWidth: 280, maxWidth: 350 }}>
+      <div style={{ marginBottom: 16 }}>
+        <Radio.Group 
+          value={filterState.mode} 
+          onChange={(e) => setSelectedKeys([{ ...filterState, mode: e.target.value, dateRange: null, checkedKeys: [] }])}
+          style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+        >
+          <Radio value="no-data">No Data</Radio>
+          <Radio value="with-date">With Date Value</Radio>
+        </Radio.Group>
+      </div>
+      
+      {filterState.mode === 'with-date' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
+          <DatePicker.RangePicker 
+            value={filterState.dateRange ? [dayjs(filterState.dateRange[0]), dayjs(filterState.dateRange[1])] : null} 
+            onChange={(dates) => {
+              if (dates) {
+                const start = dates[0]?.toISOString();
+                const end = dates[1]?.toISOString();
+                const { allKeys } = generateDateTree(start || null, end || null);
+                setSelectedKeys([{ ...filterState, dateRange: [start, end], checkedKeys: allKeys }]);
+              } else {
+                setSelectedKeys([{ ...filterState, dateRange: null, checkedKeys: [] }]);
+              }
+            }}
+            style={{ width: '100%' }}
+          />
+          
+          {treeData.length > 0 && (
+            <div style={{ maxHeight: 250, overflowY: 'auto', border: '1px solid #d9d9d9', borderRadius: 4, padding: 8, marginTop: 8 }}>
+              <Tree
+                checkable
+                treeData={treeData}
+                checkedKeys={filterState.checkedKeys || allKeys}
+                onCheck={(checkedKeysValue) => {
+                  setSelectedKeys([{ ...filterState, checkedKeys: checkedKeysValue }]);
+                }}
+              />
+            </div>
+          )}
+        </div>
+      )}
+      
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+        <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+      </div>
+    </div>
+  );
+};
+
+const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
+  const filterState = value;
+  if (!filterState || !filterState.mode) return true;
+  if (filterState.mode === 'no-data') return !record[dataIndex];
+  
+  if (filterState.mode === 'with-date' && filterState.dateRange) {
+    if (!record[dataIndex]) return false;
+    const recordDate = dayjs(record[dataIndex]).format('YYYY-MM-DD');
+    
+    if (filterState.checkedKeys && filterState.checkedKeys.length > 0) {
+      return filterState.checkedKeys.includes(recordDate);
+    } else {
+      return false;
+    }
+  }
+  return true;
 };
 
   const chargerRequestsColumns: ColumnsType<ChargerData> = [
@@ -2511,82 +2590,8 @@ const generateDateTree = (start: string | null, end: string | null) => {
       key: 'projectSignatureDate',
       width: 150,
       sorter: (a, b) => new Date(a.projectSignatureDate || '').getTime() - new Date(b.projectSignatureDate || '').getTime(),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
-        const filterState = selectedKeys[0] || {};
-        const { treeData, allKeys } = filterState.dateRange 
-          ? generateDateTree(filterState.dateRange[0], filterState.dateRange[1])
-          : { treeData: [], allKeys: [] };
-
-        return (
-          <div style={{ padding: 12, minWidth: 280, maxWidth: 350 }}>
-            <div style={{ marginBottom: 16 }}>
-              <Radio.Group 
-                value={filterState.mode} 
-                onChange={(e) => setSelectedKeys([{ ...filterState, mode: e.target.value, dateRange: null, checkedKeys: [] }])}
-                style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-              >
-                <Radio value="no-data">No Data</Radio>
-                <Radio value="with-date">With Date Value</Radio>
-              </Radio.Group>
-            </div>
-            
-            {filterState.mode === 'with-date' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
-                <DatePicker.RangePicker 
-                  value={filterState.dateRange ? [dayjs(filterState.dateRange[0]), dayjs(filterState.dateRange[1])] : null} 
-                  onChange={(dates) => {
-                    if (dates) {
-                      const start = dates[0]?.toISOString();
-                      const end = dates[1]?.toISOString();
-                      const { allKeys } = generateDateTree(start || null, end || null);
-                      setSelectedKeys([{ ...filterState, dateRange: [start, end], checkedKeys: allKeys }]);
-                    } else {
-                      setSelectedKeys([{ ...filterState, dateRange: null, checkedKeys: [] }]);
-                    }
-                  }}
-                  style={{ width: '100%' }}
-                />
-                
-                {treeData.length > 0 && (
-                  <div style={{ maxHeight: 250, overflowY: 'auto', border: '1px solid #d9d9d9', borderRadius: 4, padding: 8, marginTop: 8 }}>
-                    <Tree
-                      checkable
-                      treeData={treeData}
-                      checkedKeys={filterState.checkedKeys || allKeys}
-                      onCheck={(checkedKeysValue) => {
-                        setSelectedKeys([{ ...filterState, checkedKeys: checkedKeysValue }]);
-                      }}
-                    />
-                  </div>
-                )}
-              </div>
-            )}
-            
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
-              <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
-            </div>
-          </div>
-        );
-      },
-      onFilter: (value: any, record: any) => {
-        const filterState = value;
-        if (!filterState || !filterState.mode) return true;
-        if (filterState.mode === 'no-data') return !record.projectSignatureDate;
-        
-        if (filterState.mode === 'with-date' && filterState.dateRange) {
-          if (!record.projectSignatureDate) return false;
-          const recordDate = dayjs(record.projectSignatureDate).format('YYYY-MM-DD');
-          
-          if (filterState.checkedKeys && filterState.checkedKeys.length > 0) {
-            return filterState.checkedKeys.includes(recordDate);
-          } else {
-            // fallback if checkedKeys is empty (e.g. everything unchecked)
-            return false;
-          }
-        }
-        return true;
-      },
+      filterDropdown: getDateFilterDropdown,
+      onFilter: getDateOnFilter('projectSignatureDate'),
       render: (val) => val ? dayjs(val).format('DD MMM YYYY') : '-',
     },
     {
@@ -4035,7 +4040,7 @@ const generateDateTree = (start: string | null, end: string | null) => {
 
       {/* Metric Cards */}
       <div style={{ marginTop: 16, marginBottom: 8 }}>
-        <div style={{ display: 'flex', gap: 4 }}>
+        <div style={{ display: 'flex', gap: 16 }}>
           {/* Network Inventory Card */}
           <Card
             style={{
@@ -4046,7 +4051,7 @@ const generateDateTree = (start: string | null, end: string | null) => {
               boxShadow: 'none'
             }}
             bodyStyle={{
-              padding: 4,
+              padding: 8,
               backgroundColor: '#f6ffed',
               display: 'flex',
               flexDirection: 'column',
@@ -4054,11 +4059,11 @@ const generateDateTree = (start: string | null, end: string | null) => {
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', gap: 2 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ fontSize: 14, color: '#52c41a', fontWeight: 600 }}>Network Inventory</div>
                   <div 
-                    style={{ fontSize: 28, color: '#52c41a', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
+                    style={{ fontSize: 16, color: '#52c41a', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
                     onClick={() => { setActiveTab('network'); setCardFilter(null); }}
                   >
                     {networkChargersData.length}
@@ -4087,7 +4092,7 @@ const generateDateTree = (start: string | null, end: string | null) => {
                   />
                 </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                   <MetricButton 
                     label="AC" 
@@ -4122,7 +4127,7 @@ const generateDateTree = (start: string | null, end: string | null) => {
               boxShadow: 'none'
             }}
             bodyStyle={{
-              padding: 4,
+              padding: 8,
               backgroundColor: '#fff7e6',
               display: 'flex',
               flexDirection: 'column',
@@ -4130,11 +4135,11 @@ const generateDateTree = (start: string | null, end: string | null) => {
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', gap: 2 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ fontSize: 14, color: '#fa8c16', fontWeight: 600 }}>Warehouse Inventory</div>
                   <div 
-                    style={{ fontSize: 28, color: '#fa8c16', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
+                    style={{ fontSize: 16, color: '#fa8c16', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
                     onClick={() => { setActiveTab('warehouse'); setCardFilter(null); }}
                   >
                     {warehouseData.length}
@@ -4173,7 +4178,7 @@ const generateDateTree = (start: string | null, end: string | null) => {
                   />
                 </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                   <MetricButton 
                     label="AC" 
@@ -4208,7 +4213,7 @@ const generateDateTree = (start: string | null, end: string | null) => {
               boxShadow: 'none'
             }}
             bodyStyle={{
-              padding: 4,
+              padding: 8,
               backgroundColor: '#f0f9ff',
               display: 'flex',
               flexDirection: 'column',
@@ -4217,17 +4222,17 @@ const generateDateTree = (start: string | null, end: string | null) => {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%', gap: 2 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ fontSize: 14, color: '#1890ff', fontWeight: 600 }}>Client Inventory</div>
                   <div 
-                    style={{ fontSize: 28, color: '#1890ff', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
+                    style={{ fontSize: 16, color: '#1890ff', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
                     onClick={() => { setActiveTab('client'); setCardFilter(null); }}
                   >
                     {clientChargersData.length}
                   </div>
                 </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                   <MetricButton 
                     label="AC" 
@@ -4873,7 +4878,7 @@ const generateDateTree = (start: string | null, end: string | null) => {
             </Text>
           </div>
           <Card size="small" style={{ backgroundColor: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 8 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <Text type="secondary" style={{ fontSize: 12 }}>Model Requested:</Text>
                 <Text strong style={{ fontSize: 12 }}>{selectedRequest?.requestedChargerModel}</Text>
