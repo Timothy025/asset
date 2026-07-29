@@ -4838,7 +4838,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
               .map(item => (
                 <Select.Option key={item.serialNumber} value={item.serialNumber} label={item.serialNumber}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                    <span style={{ fontFamily: 'IBM Plex Mono', fontSize: 12 }}>
+                    <span style={{ fontFamily: isSwappingModel ? 'IBM Plex Sans' : 'IBM Plex Mono', fontSize: 12 }}>
                       {isSwappingModel ? `${item.make} ${item.model} - ${item.serialNumber}` : item.serialNumber}
                     </span>
                     <Tag style={{ fontSize: 10, margin: 0 }}>{item.warehouseLocation}</Tag>
