@@ -1125,7 +1125,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 size="small"
                 style={{ width: '100%' }}
                 options={[
-                  { value: 'not-requested', label: 'Unassigned' },
+                  { value: 'not-requested', label: 'Unasgn' },
                   { value: 'requested', label: 'Req' },
                   { value: 'approved', label: 'Appr' }
                 ]}
@@ -1135,7 +1135,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           const status = record.requestStatus || 'not-requested';
           let color = '#8c8c8c';
           let background = '#f5f5f5';
-          let textLabel = 'Unassigned';
+          let textLabel = 'Unasgn';
 
           if (status === 'requested') {
             color = '#faad14';
