@@ -1867,6 +1867,171 @@ const Inventory: React.FC = () => {
   };
 
 
+const generateDateTree = (start: string | null, end: string | null) => {
+  if (!start || !end) return { treeData: [], allKeys: [] };
+  let curr = dayjs(start);
+  const endDay = dayjs(end);
+  const yearsMap = new Map();
+  const allKeys: string[] = [];
+  let count = 0;
+  
+  while ((curr.isBefore(endDay, 'day') || curr.isSame(endDay, 'day')) && count < 2000) {
+    const y = curr.format('YYYY');
+    const m = curr.format('MMMM');
+    const d = curr.format('DD');
+    const yKey = `year-${y}`;
+    const mKey = `month-${y}-${m}`;
+    const dKey = curr.format('YYYY-MM-DD');
+
+    allKeys.push(dKey);
+
+    if (!yearsMap.has(yKey)) {
+      yearsMap.set(yKey, { title: y, key: yKey, children: new Map() });
+      allKeys.push(yKey);
+    }
+    const yearNode = yearsMap.get(yKey);
+
+    if (!yearNode.children.has(mKey)) {
+      yearNode.children.set(mKey, { title: m, key: mKey, children: [] });
+      allKeys.push(mKey);
+    }
+    const monthNode = yearNode.children.get(mKey);
+
+    monthNode.children.push({ title: d, key: dKey });
+
+    curr = curr.add(1, 'day');
+    count++;
+  }
+
+  const treeData: any[] = Array.from(yearsMap.values()).map((y: any) => ({
+    title: y.title,
+    key: y.key,
+    children: Array.from(y.children.values()) as any[]
+  }));
+
+  return { treeData, allKeys };
+};
+
+const getDateFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
+  const filterState = selectedKeys[0] || {};
+  const { treeData, allKeys } = filterState.dateRange 
+    ? generateDateTree(filterState.dateRange[0], filterState.dateRange[1])
+    : { treeData: [], allKeys: [] };
+
+  return (
+    <div style={{ padding: 12, minWidth: 280, maxWidth: 350 }}>
+      <div style={{ marginBottom: 16 }}>
+        <Radio.Group 
+          value={filterState.mode} 
+          onChange={(e) => setSelectedKeys([{ ...filterState, mode: e.target.value, dateRange: null, checkedKeys: [] }])}
+          style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+        >
+          <Radio value="no-data">No Data</Radio>
+          <Radio value="with-date">With Date Value</Radio>
+        </Radio.Group>
+      </div>
+      
+      {filterState.mode === 'with-date' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
+          <DatePicker.RangePicker 
+            value={filterState.dateRange ? [dayjs(filterState.dateRange[0]), dayjs(filterState.dateRange[1])] : null} 
+            onChange={(dates) => {
+              if (dates) {
+                const start = dates[0]?.toISOString();
+                const end = dates[1]?.toISOString();
+                const { allKeys } = generateDateTree(start || null, end || null);
+                setSelectedKeys([{ ...filterState, dateRange: [start, end], checkedKeys: allKeys }]);
+              } else {
+                setSelectedKeys([{ ...filterState, dateRange: null, checkedKeys: [] }]);
+              }
+            }}
+            style={{ width: '100%' }}
+          />
+          
+          {treeData.length > 0 && (
+            <div style={{ maxHeight: 250, overflowY: 'auto', border: '1px solid #d9d9d9', borderRadius: 4, padding: 8, marginTop: 8 }}>
+              <Tree
+                checkable
+                treeData={treeData}
+                checkedKeys={filterState.checkedKeys || allKeys}
+                onCheck={(checkedKeysValue) => {
+                  setSelectedKeys([{ ...filterState, checkedKeys: checkedKeysValue }]);
+                }}
+              />
+            </div>
+          )}
+        </div>
+      )}
+      
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+        <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+      </div>
+    </div>
+  );
+};
+
+const getDateFilterDropdownWithoutTree = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
+  const filterState = selectedKeys[0] || {};
+  
+  return (
+    <div style={{ padding: 12, minWidth: 280, maxWidth: 350 }}>
+      <div style={{ marginBottom: 16 }}>
+        <Radio.Group 
+          value={filterState.mode} 
+          onChange={(e) => setSelectedKeys([{ ...filterState, mode: e.target.value, dateRange: null, checkedKeys: [] }])}
+          style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+        >
+          <Radio value="no-data">No Data</Radio>
+          <Radio value="with-date">With Date Value</Radio>
+        </Radio.Group>
+      </div>
+      
+      {filterState.mode === 'with-date' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
+          <DatePicker.RangePicker 
+            value={filterState.dateRange ? [dayjs(filterState.dateRange[0]), dayjs(filterState.dateRange[1])] : null} 
+            onChange={(dates) => {
+              if (dates) {
+                const start = dates[0]?.toISOString();
+                const end = dates[1]?.toISOString();
+                const { allKeys } = generateDateTree(start || null, end || null);
+                setSelectedKeys([{ ...filterState, dateRange: [start, end], checkedKeys: allKeys }]);
+              } else {
+                setSelectedKeys([{ ...filterState, dateRange: null, checkedKeys: [] }]);
+              }
+            }}
+            style={{ width: '100%' }}
+          />
+        </div>
+      )}
+      
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+        <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+      </div>
+    </div>
+  );
+};
+
+const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
+  const filterState = value;
+  if (!filterState || !filterState.mode) return true;
+  if (filterState.mode === 'no-data') return !record[dataIndex];
+  
+  if (filterState.mode === 'with-date' && filterState.dateRange) {
+    if (!record[dataIndex]) return false;
+    const recordDate = dayjs(record[dataIndex]).format('YYYY-MM-DD');
+    
+    if (filterState.checkedKeys && filterState.checkedKeys.length > 0) {
+      return filterState.checkedKeys.includes(recordDate);
+    } else {
+      return false;
+    }
+  }
+  return true;
+};
+
   // Network Chargers columns
   const networkChargersColumns: ColumnsType<ChargerData> = [
     {
@@ -2202,38 +2367,9 @@ const Inventory: React.FC = () => {
       dataIndex: 'eta',
       width: 120,
       sorter: (a, b) => new Date(a.eta || '').getTime() - new Date(b.eta || '').getTime(),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <DatePicker.RangePicker
-            value={selectedKeys[0] && selectedKeys[0] !== 'no-date' ? [dayjs(selectedKeys[0][0]), dayjs(selectedKeys[0][1])] : null}
-            onChange={(dates) => setSelectedKeys(dates ? [[dates[0]?.toISOString(), dates[1]?.toISOString()]] : [])}
-            style={{ marginBottom: 8, display: 'flex' }}
-          />
-          <Checkbox 
-            checked={selectedKeys[0] === 'no-date'} 
-            onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
-            style={{ marginBottom: 8 }}
-          >
-            No date
-          </Checkbox>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
-            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
-          </div>
-        </div>
-      ),
-      onFilter: (value: any, record: any) => {
-        if (value === 'no-date') return !record.eta; 
-        if (Array.isArray(value) && value.length === 2) {
-          if (!record.eta) return false;
-          const recordDate = dayjs(record.eta);
-          const start = dayjs(value[0]);
-          const end = dayjs(value[1]);
-          return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
-                 (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
-        }
-        return true;
-      },
+      filterDropdown: getDateFilterDropdownWithoutTree,
+      onFilter: getDateOnFilter('eta'),
+      render: (val) => val ? dayjs(val).format('DD MMM YYYY') : '-',
     },
     {
       title: 'Destination Warehouse',
@@ -2275,38 +2411,9 @@ const Inventory: React.FC = () => {
       dataIndex: 'installationDate',
       width: 140,
       sorter: (a, b) => new Date(a.installationDate || '').getTime() - new Date(b.installationDate || '').getTime(),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <DatePicker.RangePicker
-            value={selectedKeys[0] && selectedKeys[0] !== 'no-date' ? [dayjs(selectedKeys[0][0]), dayjs(selectedKeys[0][1])] : null}
-            onChange={(dates) => setSelectedKeys(dates ? [[dates[0]?.toISOString(), dates[1]?.toISOString()]] : [])}
-            style={{ marginBottom: 8, display: 'flex' }}
-          />
-          <Checkbox 
-            checked={selectedKeys[0] === 'no-date'} 
-            onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
-            style={{ marginBottom: 8 }}
-          >
-            No date
-          </Checkbox>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
-            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
-          </div>
-        </div>
-      ),
-      onFilter: (value: any, record: any) => {
-        if (value === 'no-date') return !record.installationDate; 
-        if (Array.isArray(value) && value.length === 2) {
-          if (!record.installationDate) return false;
-          const recordDate = dayjs(record.installationDate);
-          const start = dayjs(value[0]);
-          const end = dayjs(value[1]);
-          return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
-                 (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
-        }
-        return true;
-      },
+      filterDropdown: getDateFilterDropdownWithoutTree,
+      onFilter: getDateOnFilter('installationDate'),
+      render: (val) => val ? dayjs(val).format('DD MMM YYYY') : '-',
     },
     {
       title: 'Codice Comessa Operation',
@@ -2436,129 +2543,7 @@ const Inventory: React.FC = () => {
   ];
 
 
-const generateDateTree = (start: string | null, end: string | null) => {
-  if (!start || !end) return { treeData: [], allKeys: [] };
-  let curr = dayjs(start);
-  const endDay = dayjs(end);
-  const yearsMap = new Map();
-  const allKeys: string[] = [];
-  let count = 0;
-  
-  while ((curr.isBefore(endDay, 'day') || curr.isSame(endDay, 'day')) && count < 2000) {
-    const y = curr.format('YYYY');
-    const m = curr.format('MMMM');
-    const d = curr.format('DD');
-    const yKey = `year-${y}`;
-    const mKey = `month-${y}-${m}`;
-    const dKey = curr.format('YYYY-MM-DD');
 
-    allKeys.push(dKey);
-
-    if (!yearsMap.has(yKey)) {
-      yearsMap.set(yKey, { title: y, key: yKey, children: new Map() });
-      allKeys.push(yKey);
-    }
-    const yearNode = yearsMap.get(yKey);
-
-    if (!yearNode.children.has(mKey)) {
-      yearNode.children.set(mKey, { title: m, key: mKey, children: [] });
-      allKeys.push(mKey);
-    }
-    const monthNode = yearNode.children.get(mKey);
-
-    monthNode.children.push({ title: d, key: dKey });
-
-    curr = curr.add(1, 'day');
-    count++;
-  }
-
-  const treeData: any[] = Array.from(yearsMap.values()).map((y: any) => ({
-    title: y.title,
-    key: y.key,
-    children: Array.from(y.children.values()) as any[]
-  }));
-
-  return { treeData, allKeys };
-};
-
-
-
-const getDateFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
-  const filterState = selectedKeys[0] || {};
-  const { treeData, allKeys } = filterState.dateRange 
-    ? generateDateTree(filterState.dateRange[0], filterState.dateRange[1])
-    : { treeData: [], allKeys: [] };
-
-  return (
-    <div style={{ padding: 12, minWidth: 280, maxWidth: 350 }}>
-      <div style={{ marginBottom: 16 }}>
-        <Radio.Group 
-          value={filterState.mode} 
-          onChange={(e) => setSelectedKeys([{ ...filterState, mode: e.target.value, dateRange: null, checkedKeys: [] }])}
-          style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-        >
-          <Radio value="no-data">No Data</Radio>
-          <Radio value="with-date">With Date Value</Radio>
-        </Radio.Group>
-      </div>
-      
-      {filterState.mode === 'with-date' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
-          <DatePicker.RangePicker 
-            value={filterState.dateRange ? [dayjs(filterState.dateRange[0]), dayjs(filterState.dateRange[1])] : null} 
-            onChange={(dates) => {
-              if (dates) {
-                const start = dates[0]?.toISOString();
-                const end = dates[1]?.toISOString();
-                const { allKeys } = generateDateTree(start || null, end || null);
-                setSelectedKeys([{ ...filterState, dateRange: [start, end], checkedKeys: allKeys }]);
-              } else {
-                setSelectedKeys([{ ...filterState, dateRange: null, checkedKeys: [] }]);
-              }
-            }}
-            style={{ width: '100%' }}
-          />
-          
-          {treeData.length > 0 && (
-            <div style={{ maxHeight: 250, overflowY: 'auto', border: '1px solid #d9d9d9', borderRadius: 4, padding: 8, marginTop: 8 }}>
-              <Tree
-                checkable
-                treeData={treeData}
-                checkedKeys={filterState.checkedKeys || allKeys}
-                onCheck={(checkedKeysValue) => {
-                  setSelectedKeys([{ ...filterState, checkedKeys: checkedKeysValue }]);
-                }}
-              />
-            </div>
-          )}
-        </div>
-      )}
-      
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
-        <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
-      </div>
-    </div>
-  );
-};
-
-const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
-  const filterState = value;
-  if (!filterState || !filterState.mode) return true;
-  if (filterState.mode === 'no-data') return !record[dataIndex];
-  
-  if (filterState.mode === 'with-date' && filterState.dateRange) {
-    if (!record[dataIndex]) return false;
-    const recordDate = dayjs(record[dataIndex]).format('YYYY-MM-DD');
-    
-    if (filterState.checkedKeys && filterState.checkedKeys.length > 0) {
-      return filterState.checkedKeys.includes(recordDate);
-    } else {
-      return false;
-    }
-  }
-  return true;
-};
 
   const chargerRequestsColumns: ColumnsType<ChargerData> = [
     {
@@ -2590,7 +2575,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
       key: 'projectSignatureDate',
       width: 150,
       sorter: (a, b) => new Date(a.projectSignatureDate || '').getTime() - new Date(b.projectSignatureDate || '').getTime(),
-      filterDropdown: getDateFilterDropdown,
+      filterDropdown: getDateFilterDropdownWithoutTree,
       onFilter: getDateOnFilter('projectSignatureDate'),
       render: (val) => val ? dayjs(val).format('DD MMM YYYY') : '-',
     },
@@ -2733,38 +2718,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
       dataIndex: 'eta',
       width: 120,
       sorter: (a, b) => new Date(a.eta || '').getTime() - new Date(b.eta || '').getTime(),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <DatePicker.RangePicker
-            value={selectedKeys[0] && selectedKeys[0] !== 'no-date' ? [dayjs(selectedKeys[0][0]), dayjs(selectedKeys[0][1])] : null}
-            onChange={(dates) => setSelectedKeys(dates ? [[dates[0]?.toISOString(), dates[1]?.toISOString()]] : [])}
-            style={{ marginBottom: 8, display: 'flex' }}
-          />
-          <Checkbox 
-            checked={selectedKeys[0] === 'no-date'} 
-            onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
-            style={{ marginBottom: 8 }}
-          >
-            No date
-          </Checkbox>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
-            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
-          </div>
-        </div>
-      ),
-      onFilter: (value: any, record: any) => {
-        if (value === 'no-date') return !record.eta; 
-        if (Array.isArray(value) && value.length === 2) {
-          if (!record.eta) return false;
-          const recordDate = dayjs(record.eta);
-          const start = dayjs(value[0]);
-          const end = dayjs(value[1]);
-          return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
-                 (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
-        }
-        return true;
-      },
+      filterDropdown: getDateFilterDropdownWithoutTree,
+      onFilter: getDateOnFilter('eta'),
       render: (val) => val ? dayjs(val).format('DD MMM YYYY') : '-',
     },
     {
@@ -2807,38 +2762,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
       dataIndex: 'installationDate',
       width: 140,
       sorter: (a, b) => new Date(a.installationDate || '').getTime() - new Date(b.installationDate || '').getTime(),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <DatePicker.RangePicker
-            value={selectedKeys[0] && selectedKeys[0] !== 'no-date' ? [dayjs(selectedKeys[0][0]), dayjs(selectedKeys[0][1])] : null}
-            onChange={(dates) => setSelectedKeys(dates ? [[dates[0]?.toISOString(), dates[1]?.toISOString()]] : [])}
-            style={{ marginBottom: 8, display: 'flex' }}
-          />
-          <Checkbox 
-            checked={selectedKeys[0] === 'no-date'} 
-            onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
-            style={{ marginBottom: 8 }}
-          >
-            No date
-          </Checkbox>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
-            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
-          </div>
-        </div>
-      ),
-      onFilter: (value: any, record: any) => {
-        if (value === 'no-date') return !record.installationDate; 
-        if (Array.isArray(value) && value.length === 2) {
-          if (!record.installationDate) return false;
-          const recordDate = dayjs(record.installationDate);
-          const start = dayjs(value[0]);
-          const end = dayjs(value[1]);
-          return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
-                 (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
-        }
-        return true;
-      },
+      filterDropdown: getDateFilterDropdownWithoutTree,
+      onFilter: getDateOnFilter('installationDate'),
       render: (val) => val ? dayjs(val).format('DD MMM YYYY') : '-',
     },
     {
@@ -4061,9 +3986,9 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ fontSize: 14, color: '#52c41a', fontWeight: 600 }}>Network Inventory</div>
+                  <div style={{ fontSize: 14, color: '#52c41a', fontWeight: 'normal' }}>Network Inventory</div>
                   <div 
-                    style={{ fontSize: 16, color: '#52c41a', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
+                    style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
                     onClick={() => { setActiveTab('network'); setCardFilter(null); }}
                   >
                     {networkChargersData.length}
@@ -4137,9 +4062,9 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ fontSize: 14, color: '#fa8c16', fontWeight: 600 }}>Warehouse Inventory</div>
+                  <div style={{ fontSize: 14, color: '#fa8c16', fontWeight: 'normal' }}>Warehouse Inventory</div>
                   <div 
-                    style={{ fontSize: 16, color: '#fa8c16', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
+                    style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
                     onClick={() => { setActiveTab('warehouse'); setCardFilter(null); }}
                   >
                     {warehouseData.length}
@@ -4223,9 +4148,9 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%', gap: 2 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ fontSize: 14, color: '#1890ff', fontWeight: 600 }}>Client Inventory</div>
+                  <div style={{ fontSize: 14, color: '#1890ff', fontWeight: 'normal' }}>Client Inventory</div>
                   <div 
-                    style={{ fontSize: 16, color: '#1890ff', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
+                    style={{ fontSize: 18, color: '#1890ff', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
                     onClick={() => { setActiveTab('client'); setCardFilter(null); }}
                   >
                     {clientChargersData.length}
