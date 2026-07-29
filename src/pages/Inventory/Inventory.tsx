@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload, Badge, Tooltip, Popover, Typography, Checkbox, Dropdown } from 'antd';
+import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload, Badge, Tooltip, Popover, Typography, Checkbox, Dropdown, Radio } from 'antd';
 import { SearchableFilter, type SearchableFilterGroup } from '../../components/SearchableFilter/SearchableFilter';
 import dayjs from 'dayjs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -2465,33 +2465,48 @@ const Inventory: React.FC = () => {
       key: 'projectSignatureDate',
       width: 150,
       sorter: (a, b) => new Date(a.projectSignatureDate || '').getTime() - new Date(b.projectSignatureDate || '').getTime(),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <DatePicker.RangePicker
-            value={selectedKeys[0] && selectedKeys[0] !== 'no-date' ? [dayjs(selectedKeys[0][0]), dayjs(selectedKeys[0][1])] : null}
-            onChange={(dates) => setSelectedKeys(dates ? [[dates[0]?.toISOString(), dates[1]?.toISOString()]] : [])}
-            style={{ marginBottom: 8, display: 'flex' }}
-          />
-          <Checkbox 
-            checked={selectedKeys[0] === 'no-date'} 
-            onChange={(e) => setSelectedKeys(e.target.checked ? ['no-date'] : [])}
-            style={{ marginBottom: 8 }}
-          >
-            No date
-          </Checkbox>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
-            <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
+        const filterState = selectedKeys[0] || {};
+
+        return (
+          <div style={{ padding: 12, minWidth: 280 }}>
+            <div style={{ marginBottom: 16 }}>
+              <Radio.Group 
+                value={filterState.mode} 
+                onChange={(e) => setSelectedKeys([{ ...filterState, mode: e.target.value, dateRange: null }])}
+                style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+              >
+                <Radio value="no-data">No Data</Radio>
+                <Radio value="with-date">With Date Value</Radio>
+              </Radio.Group>
+            </div>
+            
+            {filterState.mode === 'with-date' && (
+              <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+                <DatePicker.RangePicker 
+                  value={filterState.dateRange ? [dayjs(filterState.dateRange[0]), dayjs(filterState.dateRange[1])] : null} 
+                  onChange={(dates) => setSelectedKeys([{ ...filterState, dateRange: dates ? [dates[0]?.toISOString(), dates[1]?.toISOString()] : null }])}
+                  style={{ flex: 1 }}
+                />
+              </div>
+            )}
+            
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+              <Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+            </div>
           </div>
-        </div>
-      ),
+        );
+      },
       onFilter: (value: any, record: any) => {
-        if (value === 'no-date') return !record.projectSignatureDate; 
-        if (Array.isArray(value) && value.length === 2) {
+        const filterState = value;
+        if (!filterState || !filterState.mode) return true;
+        if (filterState.mode === 'no-data') return !record.projectSignatureDate;
+        if (filterState.mode === 'with-date' && filterState.dateRange) {
           if (!record.projectSignatureDate) return false;
           const recordDate = dayjs(record.projectSignatureDate);
-          const start = dayjs(value[0]);
-          const end = dayjs(value[1]);
+          const start = dayjs(filterState.dateRange[0]);
+          const end = dayjs(filterState.dateRange[1]);
           return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
                  (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
         }
@@ -4126,7 +4141,7 @@ const Inventory: React.FC = () => {
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', gap: 2 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%', gap: 2 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <div style={{ fontSize: 14, color: '#1890ff', fontWeight: 600 }}>Client Inventory</div>
                   <div 
@@ -4135,9 +4150,6 @@ const Inventory: React.FC = () => {
                   >
                     {clientChargersData.length}
                   </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{ minHeight: 22 }}></div>
                 </div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
