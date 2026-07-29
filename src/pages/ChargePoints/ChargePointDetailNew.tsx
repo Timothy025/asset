@@ -42,6 +42,8 @@ import autoTable from 'jspdf-autotable';
 import html2canvas from 'html2canvas';
 import ChargerHealthReportPreview from '../../components/ChargerHealthReportPreview/ChargerHealthReportPreview';
 import { generateChargerHealthReportMockData, ChargerHealthReportData } from '../../utils/chargerHealthReportMockData';
+import ccs2Icon from '../../assets/CCS2.svg';
+import type2Icon from '../../assets/Type 2.svg';
 
 const { Title, Text } = Typography;
 const { Panel } = Collapse;
@@ -314,6 +316,8 @@ const getPreventiveWorkStatus = (work: MaintenanceHistoryItem): PreventiveMainte
 };
 
 function ChargePointDetailNew() {
+  const [isEditingCommissioned, setIsEditingCommissioned] = useState(false);
+  const [commissionedDateStr, setCommissionedDateStr] = useState<string | null>(null);
   const { cpid, serialNumber: serialParam } = useParams<{ cpid?: string; serialNumber?: string }>();
   const originalSerialNumber = useMemo(() => {
     return inventoryStore.getOriginalSN(serialParam || 'FHVM982389');
@@ -2920,11 +2924,44 @@ function ChargePointDetailNew() {
                         <Descriptions.Item label="AC Input Current">
                           {effectiveDetails.technicalSpecs.acInputCurrent}
                         </Descriptions.Item>
-                        <Descriptions.Item label="Connector Count">
-                          {effectiveDetails.technicalSpecs.connectorCount}
+                        <Descriptions.Item label="Connectors">
+                          <Space size="middle">
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                              <img src={ccs2Icon} alt="CCS2" style={{ height: 24, width: 24 }} />
+                              <span style={{ fontSize: 10 }}>CCS2</span>
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                              <img src={type2Icon} alt="Type 2" style={{ height: 24, width: 24 }} />
+                              <span style={{ fontSize: 10 }}>Type 2</span>
+                            </div>
+                          </Space>
                         </Descriptions.Item>
                         <Descriptions.Item label="Commissioned On">
-                          {dayjs(effectiveMeta.commissionedDate).format('D MMM YYYY')}
+                          {isEditingCommissioned ? (
+                            <DatePicker
+                              size="small"
+                              defaultValue={dayjs(commissionedDateStr || effectiveMeta.commissionedDate)}
+                              onChange={(date) => {
+                                if (date) setCommissionedDateStr(date.toISOString());
+                                setIsEditingCommissioned(false);
+                              }}
+                              onOpenChange={(open) => {
+                                if (!open) setIsEditingCommissioned(false);
+                              }}
+                              autoFocus
+                              open
+                            />
+                          ) : (
+                            <Space>
+                              {dayjs(commissionedDateStr || effectiveMeta.commissionedDate).format('D MMM YYYY')}
+                              <Button
+                                type="text"
+                                size="small"
+                                icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />}
+                                onClick={() => setIsEditingCommissioned(true)}
+                              />
+                            </Space>
+                          )}
                         </Descriptions.Item>
                         <Descriptions.Item label="Warranty Expiry">
                           {dayjs(effectiveMeta.warrantyExpiry).format('D MMM YYYY')}
