@@ -262,7 +262,7 @@ const ClientOperatedSerial: React.FC = () => {
       </Card>
 
       <Card title="General Information" size="small" style={{ marginBottom: 16 }}>
-        <Descriptions column={2} size="small" labelStyle={{ fontSize: 12 }} contentStyle={{ fontSize: 12 }}>
+        <Descriptions column={2} size="small" labelStyle={{ fontSize: 12, color: '#8c8c8c' }} contentStyle={{ fontSize: 12, fontWeight: 500, color: '#262626' }}>
           <Descriptions.Item label="Client Name">{clientName}</Descriptions.Item>
           <Descriptions.Item label="Operated By">{operatedBy}</Descriptions.Item>
           <Descriptions.Item label="AMC Date">{dayjs(amcDate).format('D MMM YYYY')}</Descriptions.Item>

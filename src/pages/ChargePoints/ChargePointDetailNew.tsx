@@ -2893,8 +2893,8 @@ function ChargePointDetailNew() {
                       <Descriptions
                         column={3}
                         size="small"
-                        labelStyle={{ fontSize: 12 }}
-                        contentStyle={{ fontSize: 12 }}
+                        labelStyle={{ fontSize: 12, color: '#8c8c8c' }}
+                        contentStyle={{ fontSize: 12, fontWeight: 500, color: '#262626' }}
                       >
                         <Descriptions.Item label="Serial Number">
                           <Text code>{effectiveDetails.serialNumber}</Text>
