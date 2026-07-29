@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload, Badge, Tooltip, Popover, Typography, Checkbox, Dropdown, Radio } from 'antd';
+import { Button, Table, Tag, Tree, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload, Badge, Tooltip, Popover, Typography, Checkbox, Dropdown, Radio } from 'antd';
 import { SearchableFilter, type SearchableFilterGroup } from '../../components/SearchableFilter/SearchableFilter';
 import dayjs from 'dayjs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -2435,6 +2435,52 @@ const Inventory: React.FC = () => {
     },
   ];
 
+
+const generateDateTree = (start: string | null, end: string | null) => {
+  if (!start || !end) return { treeData: [], allKeys: [] };
+  let curr = dayjs(start);
+  const endDay = dayjs(end);
+  const yearsMap = new Map();
+  const allKeys: string[] = [];
+  let count = 0;
+  
+  while ((curr.isBefore(endDay, 'day') || curr.isSame(endDay, 'day')) && count < 2000) {
+    const y = curr.format('YYYY');
+    const m = curr.format('MMMM');
+    const d = curr.format('DD');
+    const yKey = `year-${y}`;
+    const mKey = `month-${y}-${m}`;
+    const dKey = curr.format('YYYY-MM-DD');
+
+    allKeys.push(dKey);
+
+    if (!yearsMap.has(yKey)) {
+      yearsMap.set(yKey, { title: y, key: yKey, children: new Map() });
+      allKeys.push(yKey);
+    }
+    const yearNode = yearsMap.get(yKey);
+
+    if (!yearNode.children.has(mKey)) {
+      yearNode.children.set(mKey, { title: m, key: mKey, children: [] });
+      allKeys.push(mKey);
+    }
+    const monthNode = yearNode.children.get(mKey);
+
+    monthNode.children.push({ title: d, key: dKey });
+
+    curr = curr.add(1, 'day');
+    count++;
+  }
+
+  const treeData = Array.from(yearsMap.values()).map(y => ({
+    title: y.title,
+    key: y.key,
+    children: Array.from(y.children.values())
+  }));
+
+  return { treeData, allKeys };
+};
+
   const chargerRequestsColumns: ColumnsType<ChargerData> = [
     {
       title: 'Project Name',
@@ -2467,13 +2513,16 @@ const Inventory: React.FC = () => {
       sorter: (a, b) => new Date(a.projectSignatureDate || '').getTime() - new Date(b.projectSignatureDate || '').getTime(),
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
         const filterState = selectedKeys[0] || {};
+        const { treeData, allKeys } = filterState.dateRange 
+          ? generateDateTree(filterState.dateRange[0], filterState.dateRange[1])
+          : { treeData: [], allKeys: [] };
 
         return (
-          <div style={{ padding: 12, minWidth: 280 }}>
+          <div style={{ padding: 12, minWidth: 280, maxWidth: 350 }}>
             <div style={{ marginBottom: 16 }}>
               <Radio.Group 
                 value={filterState.mode} 
-                onChange={(e) => setSelectedKeys([{ ...filterState, mode: e.target.value, dateRange: null }])}
+                onChange={(e) => setSelectedKeys([{ ...filterState, mode: e.target.value, dateRange: null, checkedKeys: [] }])}
                 style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
               >
                 <Radio value="no-data">No Data</Radio>
@@ -2482,12 +2531,34 @@ const Inventory: React.FC = () => {
             </div>
             
             {filterState.mode === 'with-date' && (
-              <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
                 <DatePicker.RangePicker 
                   value={filterState.dateRange ? [dayjs(filterState.dateRange[0]), dayjs(filterState.dateRange[1])] : null} 
-                  onChange={(dates) => setSelectedKeys([{ ...filterState, dateRange: dates ? [dates[0]?.toISOString(), dates[1]?.toISOString()] : null }])}
-                  style={{ flex: 1 }}
+                  onChange={(dates) => {
+                    if (dates) {
+                      const start = dates[0]?.toISOString();
+                      const end = dates[1]?.toISOString();
+                      const { allKeys } = generateDateTree(start || null, end || null);
+                      setSelectedKeys([{ ...filterState, dateRange: [start, end], checkedKeys: allKeys }]);
+                    } else {
+                      setSelectedKeys([{ ...filterState, dateRange: null, checkedKeys: [] }]);
+                    }
+                  }}
+                  style={{ width: '100%' }}
                 />
+                
+                {treeData.length > 0 && (
+                  <div style={{ maxHeight: 250, overflowY: 'auto', border: '1px solid #d9d9d9', borderRadius: 4, padding: 8, marginTop: 8 }}>
+                    <Tree
+                      checkable
+                      treeData={treeData}
+                      checkedKeys={filterState.checkedKeys || allKeys}
+                      onCheck={(checkedKeysValue) => {
+                        setSelectedKeys([{ ...filterState, checkedKeys: checkedKeysValue }]);
+                      }}
+                    />
+                  </div>
+                )}
               </div>
             )}
             
@@ -2502,13 +2573,17 @@ const Inventory: React.FC = () => {
         const filterState = value;
         if (!filterState || !filterState.mode) return true;
         if (filterState.mode === 'no-data') return !record.projectSignatureDate;
+        
         if (filterState.mode === 'with-date' && filterState.dateRange) {
           if (!record.projectSignatureDate) return false;
-          const recordDate = dayjs(record.projectSignatureDate);
-          const start = dayjs(filterState.dateRange[0]);
-          const end = dayjs(filterState.dateRange[1]);
-          return (recordDate.isAfter(start, 'day') || recordDate.isSame(start, 'day')) && 
-                 (recordDate.isBefore(end, 'day') || recordDate.isSame(end, 'day'));
+          const recordDate = dayjs(record.projectSignatureDate).format('YYYY-MM-DD');
+          
+          if (filterState.checkedKeys && filterState.checkedKeys.length > 0) {
+            return filterState.checkedKeys.includes(recordDate);
+          } else {
+            // fallback if checkedKeys is empty (e.g. everything unchecked)
+            return false;
+          }
         }
         return true;
       },
