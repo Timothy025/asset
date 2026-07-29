@@ -403,7 +403,7 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                             </Space>
                         </div>
                         <div style={{ overflowX: 'auto' }}>
-                            <ProjectDetailChargerTable data={[
+                            <ProjectDetailChargerTable disableStatusEdit data={[
                                 {
                                     key: '1',
                                     cpid: 'AT*PWAY*E001*001',

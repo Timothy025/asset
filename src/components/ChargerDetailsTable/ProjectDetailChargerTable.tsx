@@ -44,11 +44,13 @@ export interface ChargerData {
 interface ProjectDetailChargerTableProps {
   data: ChargerData[];
   onDataChange?: (data: ChargerData[]) => void;
+  disableStatusEdit?: boolean;
 }
 
 const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   data,
-  onDataChange
+  onDataChange,
+  disableStatusEdit
 }) => {
   const [searchText, setSearchText] = useState('');
   const [editingKey, setEditingKey] = useState<string>('');
@@ -1115,15 +1117,15 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         key: 'status',
         width: 70,
         render: (_: unknown, record: ChargerData) => {
-          if (isEditing(record)) {
+          if (isEditing(record) && !disableStatusEdit) {
             return (
               <Select
-                value={editingData.requestStatus || undefined}
+                value={editingData.requestStatus || 'not-requested'}
                 onChange={(value) => setEditingData({ ...editingData, requestStatus: value })}
                 size="small"
                 style={{ width: '100%' }}
                 options={[
-                  { value: 'not-requested', label: 'None' },
+                  { value: 'not-requested', label: 'Unassigned' },
                   { value: 'requested', label: 'Req' },
                   { value: 'approved', label: 'Appr' }
                 ]}
@@ -1133,7 +1135,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           const status = record.requestStatus || 'not-requested';
           let color = '#8c8c8c';
           let background = '#f5f5f5';
-          let textLabel = 'None';
+          let textLabel = 'Unassigned';
 
           if (status === 'requested') {
             color = '#faad14';
