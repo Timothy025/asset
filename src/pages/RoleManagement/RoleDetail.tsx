@@ -223,6 +223,9 @@ const RoleDetail: React.FC = () => {
     label: string;
     permissions?: string[];
     appliesTo?: string[];
+    createDisabled?: boolean;
+    editDisabled?: boolean;
+    deleteDisabled?: boolean;
     children?: PermissionItem[];
   }
 
@@ -426,9 +429,35 @@ const RoleDetail: React.FC = () => {
       key: 'inventory',
       label: 'Inventory',
       items: [
-        { key: 'inventory_management', label: 'Inventory Management', permissions: ['View', 'Create', 'Delete'] },
-        { key: 'stock_monitoring', label: 'Stock Monitoring', permissions: ['View'] },
-        { key: 'inventory_reports', label: 'Inventory Reports', permissions: ['View', 'Create', 'Export'] }
+        {
+          key: 'inventory_data',
+          label: 'Inventory Data',
+          permissions: ['View', 'Create', 'Edit'],
+          children: [
+            {
+              key: 'network_inventory',
+              label: 'Network Inventory',
+              permissions: ['View', 'Edit'],
+              createDisabled: true
+            },
+            {
+              key: 'warehouse_inventory',
+              label: 'Warehouse Inventory',
+              permissions: ['View', 'Create', 'Edit']
+            },
+            {
+              key: 'client_inventory',
+              label: 'Client Inventory',
+              permissions: ['View', 'Create', 'Edit']
+            },
+            {
+              key: 'charger_requests',
+              label: 'Charger Requests',
+              permissions: ['View', 'Edit'],
+              createDisabled: true
+            }
+          ]
+        }
       ]
     },
     {
@@ -827,14 +856,23 @@ const RoleDetail: React.FC = () => {
                       const category = permissionCategories.find(cat => cat.key === selectedCategory);
                       if (!category) return null;
 
+                      const showDeleteColumn = selectedCategory !== 'inventory' && category.items.some(item => {
+                        const checkPerms = (i: any): boolean => {
+                          if (i.permissions?.includes('Delete')) return true;
+                          if (i.children) return i.children.some(checkPerms);
+                          return false;
+                        };
+                        return checkPerms(item);
+                      });
+
                       const columns = [
                         {
                           title: 'Data',
                           dataIndex: 'label',
                           key: 'data',
                           width: 200,
-                          render: (text: string) => (
-                            <span style={{ fontWeight: 500 }}>{text}</span>
+                          render: (text: string, record: any) => (
+                            <span style={{ fontWeight: record.children ? 600 : 400 }}>{text}</span>
                           ),
                         },
                         {
@@ -882,10 +920,10 @@ const RoleDetail: React.FC = () => {
                           key: 'create',
                           width: 80,
                           render: (_: any, record: any) => {
-                            const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
+                            const isDisabled = record.createDisabled || record.key === 'network_inventory' || record.key === 'charger_requests' || record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
                             return (
                               <Checkbox
-                                checked={role?.accessControl?.[record.key]?.create || false}
+                                checked={isDisabled ? false : (role?.accessControl?.[record.key]?.create || false)}
                                 disabled={isDisabled}
                                 onChange={(e) => {
                                   const newValue = e.target.checked;
@@ -902,10 +940,10 @@ const RoleDetail: React.FC = () => {
                           key: 'modify',
                           width: 80,
                           render: (_: any, record: any) => {
-                            const isDisabled = record.key === 'audit_logs';
+                            const isDisabled = record.editDisabled || record.key === 'audit_logs';
                             return (
                               <Checkbox
-                                checked={role?.accessControl?.[record.key]?.modify || false}
+                                checked={isDisabled ? false : (role?.accessControl?.[record.key]?.modify || false)}
                                 disabled={isDisabled}
                                 onChange={(e) => {
                                   const newValue = e.target.checked;
@@ -918,15 +956,15 @@ const RoleDetail: React.FC = () => {
                           },
                         },
 
-                        {
+                        ...(showDeleteColumn ? [{
                           title: 'Delete',
                           key: 'delete',
                           width: 80,
                           render: (_: any, record: any) => {
-                            const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
+                            const isDisabled = record.deleteDisabled || record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
                             return (
                               <Checkbox
-                                checked={role?.accessControl?.[record.key]?.delete || false}
+                                checked={isDisabled ? false : (role?.accessControl?.[record.key]?.delete || false)}
                                 disabled={isDisabled}
                                 onChange={(e) => {
                                   const newValue = e.target.checked;
@@ -937,7 +975,7 @@ const RoleDetail: React.FC = () => {
                               />
                             );
                           },
-                        },
+                        }] : []),
                       ];
 
                       return (
@@ -1136,6 +1174,13 @@ const RoleDetail: React.FC = () => {
                                         { key: `${prefix}rep_monitoring`, action: 'Service/preventive maintenance monitoring report' },
                                       ]
                                     }
+                                  ];
+                                } else if (selectedCategory === 'inventory') {
+                                  return [
+                                    { key: 'inv_export_charger_report', action: 'Export Charger Report' },
+                                    { key: 'inv_export_stock_report', action: 'Export Stock Report' },
+                                    { key: 'inv_export_charger_allocation_report', action: 'Export Charger Allocation Report' },
+                                    { key: 'inv_move_to_client_inventory', action: 'Move to Client Inventory' }
                                   ];
                                 }
 
