@@ -2928,11 +2928,11 @@ function ChargePointDetailNew() {
                           <Space size="middle">
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                               <img src={ccs2Icon} alt="CCS2" style={{ height: 24, width: 24 }} />
-                              <span style={{ fontSize: 10 }}>CCS2</span>
+                              <span style={{ fontSize: 8, color: '#8c8c8c', marginTop: 2 }}>CCS2</span>
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                               <img src={type2Icon} alt="Type 2" style={{ height: 24, width: 24 }} />
-                              <span style={{ fontSize: 10 }}>Type 2</span>
+                              <span style={{ fontSize: 8, color: '#8c8c8c', marginTop: 2 }}>Type 2</span>
                             </div>
                           </Space>
                         </Descriptions.Item>
@@ -2957,7 +2957,7 @@ function ChargePointDetailNew() {
                               <Button
                                 type="text"
                                 size="small"
-                                icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />}
+                                icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
                                 onClick={() => setIsEditingCommissioned(true)}
                               />
                             </Space>
