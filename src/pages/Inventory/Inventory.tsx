@@ -115,6 +115,7 @@ interface ChargerData {
   requestedTime?: string;
   chargerCustomFields?: string;
   projectSignatureDate?: string;
+  requestEditHistory?: Array<{ make: string, model: string, power: string, timestamp: string }>;
 }
 
 interface WarehouseData {
@@ -1362,6 +1363,22 @@ const Inventory: React.FC = () => {
   const [isSNModalOpen, setIsSNModalOpen] = useState(false);
   const [editingSNRecord, setEditingSNRecord] = useState<any>(null);
   const [snEditForm] = Form.useForm();
+
+  // Edit Request Modal States
+  const [isRequestEditModalOpen, setIsRequestEditModalOpen] = useState(false);
+  const [editingRequestRecord, setEditingRequestRecord] = useState<ChargerData | null>(null);
+  const [requestEditForm] = Form.useForm();
+
+  const handleEditRequestClick = (record: ChargerData) => {
+    setEditingRequestRecord(record);
+    requestEditForm.resetFields();
+    requestEditForm.setFieldsValue({
+      make: record.make,
+      model: record.model,
+      power: record.power,
+    });
+    setIsRequestEditModalOpen(true);
+  };
 
   const handleEditSNClick = (record: any) => {
     setEditingSNRecord(record);
@@ -2634,9 +2651,42 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
           return false
         })
       },
-      render: (_, record) => (
-        <span>{record.make} {record.model}</span>
-      ),
+      render: (_, record) => {
+        const hasHistory = record.requestEditHistory && record.requestEditHistory.length > 0;
+        return (
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <span>{record.make} {record.model}</span>
+            {hasHistory && (
+              <Popover
+                content={
+                  <div>
+                    <div style={{ fontWeight: 600, marginBottom: 8 }}>Previous Request</div>
+                    {record.requestEditHistory!.map((hist, idx) => (
+                      <div key={idx} style={{ fontSize: 13, marginBottom: 4 }}>
+                        {hist.make} {hist.model} {hist.power}
+                      </div>
+                    ))}
+                  </div>
+                }
+                trigger={["click", "hover"]}
+                placement="top"
+              >
+                <div
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: '50%',
+                    backgroundColor: '#1677ff',
+                    cursor: 'pointer',
+                    display: 'inline-block',
+                    marginLeft: 6,
+                  }}
+                />
+              </Popover>
+            )}
+          </div>
+        );
+      },
     },
     {
       title: 'Type | Power',
@@ -2877,6 +2927,14 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
       fixed: 'right',
       render: (_, record) => (
         <div style={{ display: 'flex', gap: '12px' }}>
+          <Tooltip title="Edit Request">
+            <Button 
+              type="text" 
+              size="small" 
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000', fontSize: '11px' }} />} 
+              onClick={() => handleEditRequestClick(record)}
+            />
+          </Tooltip>
           <Tooltip title="Approve">
             <Button 
               type="text" 
@@ -4190,23 +4248,23 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
           onChange={(key) => { setActiveTab(key); setCardFilter(null); }}
           items={tabItems}
           tabBarExtraContent={
-            activeTab !== 'requests' ? (
-              <div 
-                style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '8px', 
-                  padding: '4px 12px', 
-                  borderRadius: '16px',
-                  backgroundColor: '#f5f5f5',
-                  transition: 'all 0.2s',
-                  marginRight: '16px'
-                }} 
-              >
-                <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1677ff' }} />
-                <span style={{ fontSize: '13px', color: '#666', fontWeight: 500 }}>Edited Serial Number</span>
-              </div>
-            ) : null
+            <div 
+              style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '8px', 
+                padding: '4px 12px', 
+                borderRadius: '16px',
+                backgroundColor: '#f5f5f5',
+                transition: 'all 0.2s',
+                marginRight: '16px'
+              }} 
+            >
+              <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1677ff' }} />
+              <span style={{ fontSize: '13px', color: '#666', fontWeight: 500 }}>
+                {activeTab !== 'requests' ? 'Edited Serial Number' : 'Edited Request'}
+              </span>
+            </div>
           }
         />
       </div>
@@ -5049,6 +5107,57 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
             Charger Custom Fields
           </Checkbox>
         </Space>
+      </Modal>
+
+      {/* Edit Request Modal */}
+      <Modal
+        title="Edit Charger Request"
+        open={isRequestEditModalOpen}
+        onCancel={() => {
+          setIsRequestEditModalOpen(false);
+          setEditingRequestRecord(null);
+        }}
+        onOk={() => {
+          requestEditForm.validateFields().then(values => {
+            if (editingRequestRecord) {
+              setChargerRequestsData(prev => prev.map(item => {
+                if (item.key === editingRequestRecord.key) {
+                  const historyItem = {
+                    make: item.make,
+                    model: item.model,
+                    power: item.power,
+                    timestamp: new Date().toISOString()
+                  };
+                  return {
+                    ...item,
+                    make: values.make,
+                    model: values.model,
+                    power: values.power,
+                    requestEditHistory: [...(item.requestEditHistory || []), historyItem]
+                  };
+                }
+                return item;
+              }));
+              message.success('Request updated successfully');
+            }
+            setIsRequestEditModalOpen(false);
+            setEditingRequestRecord(null);
+          });
+        }}
+        okText="Save"
+        cancelText="Cancel"
+      >
+        <Form form={requestEditForm} layout="vertical">
+          <Form.Item name="make" label="Make" rules={[{ required: true, message: 'Please enter Make' }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="model" label="Model" rules={[{ required: true, message: 'Please enter Model' }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="power" label="Power" rules={[{ required: true, message: 'Please enter Power' }]}>
+            <Input />
+          </Form.Item>
+        </Form>
       </Modal>
     </div>
   );
