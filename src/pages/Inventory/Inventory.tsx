@@ -1352,7 +1352,15 @@ const Inventory: React.FC = () => {
       requestedTo: 'Warehouse Team',
       requestedTime: `2026-07-${15 + index} 10:30 AM`,
       chargerCustomFields: 'ETA, Accessories',
-      projectSignatureDate: `2026-06-${10 + index}`
+      projectSignatureDate: `2026-06-${10 + index}`,
+      ...(index === 0 ? {
+        requestEditHistory: [{
+          make: 'Tesla',
+          model: 'Supercharger V3',
+          power: '250kW',
+          timestamp: new Date().toISOString()
+        }]
+      } : {})
     }))
   );
 
