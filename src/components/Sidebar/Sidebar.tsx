@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Layout, Menu, Button } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { AiFillAlert } from 'react-icons/ai';
@@ -21,6 +21,8 @@ import {
     faCog,
     faGears,
     faTruck,
+    faChevronUp,
+    faChevronDown,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -33,6 +35,32 @@ const Sidebar: React.FC = () => {
     const [collapsed, setCollapsed] = useState(true);
     const location = useLocation()
     const navigate = useNavigate()
+    
+    const menuRef = useRef<HTMLDivElement>(null);
+    const [canScrollUp, setCanScrollUp] = useState(false);
+    const [canScrollDown, setCanScrollDown] = useState(false);
+
+    const checkScroll = () => {
+        if (menuRef.current) {
+            const { scrollTop, scrollHeight, clientHeight } = menuRef.current;
+            setCanScrollUp(scrollTop > 0);
+            // Allow 1px tolerance for rounding errors
+            setCanScrollDown(Math.ceil(scrollTop + clientHeight) < scrollHeight);
+        }
+    };
+
+    useEffect(() => {
+        checkScroll();
+        window.addEventListener('resize', checkScroll);
+        return () => window.removeEventListener('resize', checkScroll);
+    }, [collapsed]); // Re-check when collapsed state changes
+
+    const scrollByAmount = (amount: number) => {
+        if (menuRef.current) {
+            menuRef.current.scrollBy({ top: amount, behavior: 'smooth' });
+            // The onScroll event on the container will update the arrows
+        }
+    };
 
     const menuItems = [
         {
@@ -157,33 +185,51 @@ const Sidebar: React.FC = () => {
                 <FontAwesomeIcon icon={collapsed ? faBars : faXmark} />
             </div>
             <div className="sidebar-content">
-                <Menu
-                    mode="inline"
-                    selectedKeys={[
-                        location.pathname === '/dashboard' ? '0' :
-                            location.pathname === '/installation' ? '1' :
-                                location.pathname === '/notifications' ? '1.1' :
-                                    location.pathname === '/alerts' ? '2' :
-                                        location.pathname === '/charging-sessions' ? '3' :
-                                            location.pathname === '/work-management' ? '4' :
-                                                location.pathname === '/preventive-maintenance' ? '4.1' :
-                                                    location.pathname === '/charging-stations' ? '5' :
-                                                        location.pathname === '/charge-points' ? '6' :
-                                                            location.pathname === '/clients' ? '7' :
-                                                                location.pathname === '/inventory' ? '8' :
-                                                                    location.pathname === '/spare-management' ? '8.1' :
-                                                                        location.pathname === '/partners' ? '8.2' :
-                                                                            location.pathname === '/role-management' ? '9' :
-                                                                                location.pathname === '/master-data' ? '10' :
-                                                                                    location.pathname === '/settings' ? '11' : ''
-                    ]}
-                    items={menuItems}
-                    className="sidebar-menu"
-                    onClick={({ key }) => {
-                        const item = menuItems.find(i => i.key === key)
-                        if (item && item.path) navigate(item.path)
-                    }}
-                />
+                {canScrollUp && (
+                    <div className="scroll-chevron up" onClick={() => scrollByAmount(-150)}>
+                        <FontAwesomeIcon icon={faChevronUp} />
+                    </div>
+                )}
+                
+                <div 
+                    className="sidebar-menu-container" 
+                    ref={menuRef} 
+                    onScroll={checkScroll}
+                >
+                    <Menu
+                        mode="inline"
+                        selectedKeys={[
+                            location.pathname === '/dashboard' ? '0' :
+                                location.pathname === '/installation' ? '1' :
+                                    location.pathname === '/notifications' ? '1.1' :
+                                        location.pathname === '/alerts' ? '2' :
+                                            location.pathname === '/charging-sessions' ? '3' :
+                                                location.pathname === '/work-management' ? '4' :
+                                                    location.pathname === '/preventive-maintenance' ? '4.1' :
+                                                        location.pathname === '/charging-stations' ? '5' :
+                                                            location.pathname === '/charge-points' ? '6' :
+                                                                location.pathname === '/clients' ? '7' :
+                                                                    location.pathname === '/inventory' ? '8' :
+                                                                        location.pathname === '/spare-management' ? '8.1' :
+                                                                            location.pathname === '/partners' ? '8.2' :
+                                                                                location.pathname === '/role-management' ? '9' :
+                                                                                    location.pathname === '/master-data' ? '10' :
+                                                                                        location.pathname === '/settings' ? '11' : ''
+                        ]}
+                        items={menuItems}
+                        className="sidebar-menu"
+                        onClick={({ key }) => {
+                            const item = menuItems.find(i => i.key === key)
+                            if (item && item.path) navigate(item.path)
+                        }}
+                    />
+                </div>
+
+                {canScrollDown && (
+                    <div className="scroll-chevron down" onClick={() => scrollByAmount(150)}>
+                        <FontAwesomeIcon icon={faChevronDown} />
+                    </div>
+                )}
                 <div className="sidebar-footer">
                     <Button
                         type="text"
@@ -199,4 +245,4 @@ const Sidebar: React.FC = () => {
     );
 };
 
-export default Sidebar; 
+export default Sidebar;
