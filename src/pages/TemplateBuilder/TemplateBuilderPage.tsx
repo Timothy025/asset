@@ -3682,6 +3682,19 @@ const TemplateBuilderPage: React.FC = () => {
             </SortableContext>
           </DndContext>
         )}
+        
+        {isEditMode && (
+          <div style={{ marginTop: 12 }}>
+            <Button
+              type="dashed"
+              block
+              onClick={handleAddServiceTask}
+              className="add-task-button"
+            >
+              + Add Task
+            </Button>
+          </div>
+        )}
       </div>
     )
   }
@@ -3765,16 +3778,6 @@ const TemplateBuilderPage: React.FC = () => {
             </div>
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            {isEditMode && isTaskOnlyTemplate && (
-              <Button
-                type="primary"
-                icon={<FontAwesomeIcon icon={faPlus} />}
-                onClick={handleAddServiceTask}
-                style={{ backgroundColor: colors.primary.main, borderColor: colors.primary.main }}
-              >
-                Add Task
-              </Button>
-            )}
             {/* Checklist actions */}
             {!isEditMode && location.state?.templateData ? (
               <Button
