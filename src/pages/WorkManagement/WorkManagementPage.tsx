@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Task as WorkTask } from '../WorkDetails/WorkDetailsPage';
-import { Task } from '../ProjectDetail/ProjectDetail';
+import { Task as WorkTask, WorkDetailsData } from '../WorkDetails/WorkDetailsPage';
 import {
   Breadcrumb,
   Button,
@@ -33,16 +32,23 @@ import {
 } from 'antd';
 import { colors } from '../../styles/theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical, faInfoCircle, faSearch, faDownload, faAnglesUp, faAngleUp, faEquals, faAngleDown, faAnglesDown } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical, faInfoCircle, faSearch, faDownload, faAnglesUp, faAngleUp, faEquals, faAngleDown, faAnglesDown, faCheck, faTimes, faRightLeft } from '@fortawesome/free-solid-svg-icons';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
-import { WorkKanbanView } from '../WorkDetails/views';
-import ChecklistModal from '../../components/ChecklistModal';
 import IssueWorkModal from '../../components/IssueWorkModal';
+import WorkDetailsModal from '../../components/WorkDetailsModal';
 import PriorityDisplay from '../../components/PriorityDisplay';
 import ExportWorkReportModal from '../../components/ExportWorkReportModal';
-import { mockChecklists, Checklist } from '../ProjectDetail/data/mockData';
+import { serviceWorkToWorkDetailsData } from '../../utils/workDetailsMapping';
+import {
+  MockTemplate,
+  WORK_MOCK_TEMPLATES,
+  DEFAULT_WORK_TEMPLATE,
+  getTemplateTasks
+} from '../../data/mockTemplateData';
+import { getDataTypeLabel, getDataTypeColor } from '../../utils/checklistDataTypes';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
+import '../../components/IssueWorkModal/IssueWorkModal.css';
 
 // { Title } = Typography is not needed if the warning says it's unused.
 // const { Title } = Typography;
@@ -1091,9 +1097,43 @@ const WorkManagementPage: React.FC = () => {
   const [searchValue, setSearchValue] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
   const [createWorkForm] = Form.useForm();
-  const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-  const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
+  const [isWorkDetailsModalVisible, setIsWorkDetailsModalVisible] = useState(false);
+  const [selectedWorkDetails, setSelectedWorkDetails] = useState<WorkDetailsData | null>(null);
+  const [isTemplateSwapMode, setIsTemplateSwapMode] = useState(false);
+  const [isViewTemplateModalOpen, setIsViewTemplateModalOpen] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate>(DEFAULT_WORK_TEMPLATE);
+  const [localTasks, setLocalTasks] = useState<any[]>([]);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [editingText, setEditingText] = useState('');
+  const [isAddingTask, setIsAddingTask] = useState(false);
+  const [newTaskText, setNewTaskText] = useState('');
+  const [newTaskType, setNewTaskType] = useState('string');
+
+  React.useEffect(() => {
+    if (isCreateWorkModalOpen) {
+      setLocalTasks(getTemplateTasks(selectedTemplate));
+      setEditingTaskId(null);
+      setIsAddingTask(false);
+    } else {
+      setIsTemplateSwapMode(false);
+      setIsViewTemplateModalOpen(false);
+      setSelectedTemplate(DEFAULT_WORK_TEMPLATE);
+    }
+  }, [selectedTemplate, isCreateWorkModalOpen]);
+
+  const handleTemplateSelect = (templateId: string) => {
+    const template = WORK_MOCK_TEMPLATES.find((item) => item.templateId === templateId);
+    if (!template) return;
+
+    setSelectedTemplate(template);
+    createWorkForm.setFieldValue('template', templateId);
+    setIsTemplateSwapMode(false);
+  };
+
+  const handleSwapClick = () => {
+    setIsTemplateSwapMode((prev) => !prev);
+  };
+
   const [showAllChargerPmWorks, setShowAllChargerPmWorks] = useState(false);
   const [showAllStationPmWorks, setShowAllStationPmWorks] = useState(false);
   const [showCombinedWorks, setShowCombinedWorks] = useState(false);
@@ -1104,9 +1144,6 @@ const WorkManagementPage: React.FC = () => {
   const [editingWork, setEditingWork] = useState<ServiceWork | null>(null);
   const [exportModalVisible, setExportModalVisible] = useState(false);
   const selectedChargingStation = Form.useWatch('chargingStation', createWorkForm);
-
-  // Debug logging
-  console.log('ChecklistModal state - isChecklistModalVisible:', isChecklistModalVisible, 'selectedTask:', selectedTask);
 
   const chargingStationTreeData = useMemo(() => {
     const stationMap = new Map();
@@ -1358,13 +1395,6 @@ const WorkManagementPage: React.FC = () => {
     }
   };
 
-  // Task update handler for ChecklistModal (ProjectDetail.Task)
-  const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
-    // In a real app, this would update the backend
-    console.log('Update task:', taskId, updates);
-    message.success('Task updated successfully');
-  };
-
   // Task update handler for WorkKanbanView (WorkDetails.Task)
   const handleWorkTaskUpdate = (taskId: string, updates: Partial<WorkTask>) => {
     // In a real app, this would update the backend
@@ -1415,85 +1445,8 @@ const WorkManagementPage: React.FC = () => {
   };
 
   const handleWorkCardClick = (work: ServiceWork) => {
-    console.log('handleWorkCardClick called with work:', work);
-    // Convert ServiceWork to Task format for ChecklistModal
-    const task: Task = {
-      id: work.workId,
-      title: work.title,
-      description: work.description,
-      stage: work.stage as any, // Keep original work management stage
-      priority: work.priority,
-      assignee: work.owner,
-      dueDate: work.scheduledDate,
-      completed: work.stage === 'completed',
-      createdAt: work.createdDate,
-      updatedAt: work.createdDate,
-      actualHours: work.actualHours,
-      estimatedHours: work.estimatedHours,
-      tags: []
-    };
-
-    // Find checklist for this work, or create a default one if not found
-    let checklist = mockChecklists.find((cl: Checklist) => cl.taskId === work.workId);
-
-    // If no checklist found, create a default one for this work
-    if (!checklist) {
-      checklist = {
-        taskId: work.workId,
-        items: [
-          {
-            id: 'wl-work-1',
-            type: 'string',
-            label: 'Work ID',
-            value: work.workId || `WID${work.id.padStart(3, '0')} `,
-            required: true,
-            placeholder: 'Enter work ID'
-          },
-          {
-            id: 'wl-work-2',
-            type: 'string',
-            label: 'Work Title',
-            value: work.title,
-            required: true,
-            placeholder: 'Enter work title'
-          },
-          {
-            id: 'wl-work-3',
-            type: 'select',
-            label: 'Priority',
-            value: work.priority,
-            required: true,
-            options: ['low', 'medium', 'high', 'urgent']
-          },
-          {
-            id: 'wl-work-4',
-            type: 'string',
-            label: 'Location',
-            value: work.location,
-            required: true,
-            placeholder: 'Enter location'
-          },
-          {
-            id: 'wl-work-5',
-            type: 'number',
-            label: 'Progress (%)',
-            value: work.progress,
-            required: true,
-            placeholder: 'Enter progress percentage'
-          }
-        ]
-      };
-    }
-
-    setSelectedTask(task);
-    setSelectedChecklist(checklist || null);
-    setIsChecklistModalVisible(true);
-    console.log('ChecklistModal should be open now');
-    console.log('State after setting:', {
-      isChecklistModalVisible: true,
-      selectedTask: task,
-      selectedChecklist: checklist
-    });
+    setSelectedWorkDetails(serviceWorkToWorkDetailsData(work));
+    setIsWorkDetailsModalVisible(true);
   };
 
   const handleTaskCardClick = (task: WorkTask) => {
@@ -1529,12 +1482,6 @@ const WorkManagementPage: React.FC = () => {
     };
     console.log('Converted work object:', work);
     handleWorkCardClick(work);
-  };
-
-  const handleChecklistSave = (checklist: Checklist) => {
-    // Here you would typically save the checklist to your backend
-    console.log('Saving checklist:', checklist);
-    message.success('Checklist saved successfully!');
   };
 
   // Table columns
@@ -1907,54 +1854,7 @@ const WorkManagementPage: React.FC = () => {
         <span>{location}</span>
       ),
     },
-    {
-      title: 'Actions',
-      key: 'actions',
-      dataIndex: 'actions',
-      width: 100,
-      render: (text: string, record: ServiceWork) => (
-        <Space>
-          <Tooltip title="View Details">
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faEye} />}
-              size="small"
-              onClick={() => navigate('/work-details/' + record.workId, { state: { workData: record } })}
-            />
-          </Tooltip>
-          <Tooltip title="More Actions">
-            <Dropdown
-              menu={{
-                items: [
-                  {
-                    key: 'edit',
-                    label: 'Edit',
-                    icon: <FontAwesomeIcon icon={faEdit} />,
-                    onClick: () => navigate('/work-details/' + record.workId, { state: { workData: record } })
-                  },
-                  {
-                    key: 'delete',
-                    label: 'Delete',
-                    icon: <FontAwesomeIcon icon={faTrash} />,
-                    danger: true,
-                    onClick: () => {
-                      Modal.confirm({
-                        title: 'Delete Work',
-                        content: 'Are you sure you want to delete this work?',
-                        onOk: () => message.success('Work deleted successfully.'),
-                      });
-                    }
-                  }
-                ]
-              }}
-              trigger={['click']}
-            >
-              <Button type="text" icon={<FontAwesomeIcon icon={faEllipsisVertical} />} size="small" />
-            </Dropdown>
-          </Tooltip>
-        </Space>
-      ),
-    },
+
   ];
 
   const getPriorityRender = (priority: string) => {
@@ -2097,6 +1997,87 @@ const WorkManagementPage: React.FC = () => {
       }
     },
     {
+      title: 'Assignees',
+      key: 'assignees',
+      width: 350,
+      ellipsis: true,
+      filters: Array.from(new Set(serviceWorksData.flatMap(w => [w.lead, ...(w.members || [])]).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+      filterMultiple: true,
+      onFilter: (value: any, record: ServiceWork) => record.lead === value || (record.members || []).includes(String(value)),
+      render: (_: any, record: ServiceWork) => {
+        const lead = record.lead;
+        const members = record.members || [];
+        const allAssignees = lead ? [lead, ...members.filter(m => m !== lead)] : members;
+        
+        if (allAssignees.length === 0) return <span>-</span>;
+
+        const displayMembers = allAssignees.slice(0, 2);
+        const remainingCount = allAssignees.length - displayMembers.length;
+
+        return (
+          <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+            {displayMembers.map((member, index) => {
+              const isLead = lead && member === lead;
+              return (
+                <Tag
+                  key={index}
+                  style={{
+                    margin: 0,
+                    fontSize: '13px',
+                    padding: '2px 6px',
+                    height: '20px',
+                    lineHeight: '16px',
+                    backgroundColor: isLead ? '#1890ff' : '#e6f7ff',
+                    color: isLead ? '#ffffff' : '#1890ff',
+                    border: isLead ? '1px solid #1890ff' : '1px solid #91d5ff',
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: isLead ? '120px' : '80px'
+                  }}
+                >
+                  {member}
+                </Tag>
+              );
+            })}
+            {remainingCount > 0 && (
+              <Tooltip
+                title={
+                  <div>
+                    {allAssignees.slice(2).map((member, index) => (
+                      <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
+                        {member}
+                      </div>
+                    ))}
+                  </div>
+                }
+                placement="top"
+              >
+                <Tag
+                  style={{
+                    margin: 0,
+                    fontSize: '13px',
+                    padding: '2px 6px',
+                    height: '20px',
+                    lineHeight: '16px',
+                    cursor: 'pointer',
+                    backgroundColor: '#f0f0f0',
+                    color: '#666666',
+                    border: '1px solid #d9d9d9',
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  +{remainingCount}
+                </Tag>
+              </Tooltip>
+            )}
+          </span>
+        );
+      },
+    },
+    {
       title: 'Priority',
       dataIndex: 'priority',
       key: 'priority',
@@ -2129,52 +2110,7 @@ const WorkManagementPage: React.FC = () => {
         <span style={{ fontSize: '13px', color: '#262626' }}>{getScheduledRange(record.scheduledDate, record.dueDate)}</span>
       ),
     },
-    {
-      title: 'Actions',
-      key: 'actions',
-      width: 100,
-      render: (_: any, record: ServiceWork) => (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              size="small"
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#262626' }} />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setEditingWork(record);
-                createWorkForm.setFieldsValue({
-                  title: record.title,
-                  priority: record.priority,
-                  chargingStation: record.location.split(' - ')[0] || undefined,
-                });
-                setIsCreateWorkModalOpen(true);
-              }}
-            />
-          </Tooltip>
-          <Tooltip title="Delete">
-            <Button
-              type="text"
-              size="small"
-              icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />}
-              onClick={(e) => {
-                e.stopPropagation();
-                Modal.confirm({
-                  title: 'Delete Work',
-                  content: `Are you sure you want to delete work "${record.workId}"? This action cannot be undone.`,
-                  okText: 'Delete',
-                  okType: 'danger',
-                  cancelText: 'Cancel',
-                  onOk: () => {
-                    message.success(`Work ${record.workId} deleted successfully.`);
-                  },
-                });
-              }}
-            />
-          </Tooltip>
-        </span>
-      ),
-    }
+
   ];
 
   return (
@@ -2193,7 +2129,7 @@ const WorkManagementPage: React.FC = () => {
         </Breadcrumb>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <h1>Work Management <FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '14px', color: '#ccc', marginLeft: 4 }} /></h1>
+            <h1>Work Management</h1>
           </div>
 
           {/* Search Bar - Center aligned */}
@@ -2324,20 +2260,48 @@ const WorkManagementPage: React.FC = () => {
 
           {/* Template Selection */}
           <Form.Item
-            name="template"
-            label="Choose Template"
-            rules={[
-              { required: true, message: 'Please select a template.' }
-            ]}
+            label="Template"
+            required
+            className="issue-work-template-field"
             style={{ marginBottom: 16 }}
           >
-            <Select placeholder="Choose template">
-              <Option value="Standard Service Template">Standard Service Template</Option>
-              <Option value="Connector Service Template">Connector Service Template</Option>
-              <Option value="Software Update Template">Software Update Template</Option>
-              <Option value="Emergency Service Template">Emergency Service Template</Option>
-              <Option value="Preventive Maintenance Template">Preventive Maintenance Template</Option>
-            </Select>
+            <div className="issue-work-template-row">
+              <div className="issue-work-template-content">
+                {isTemplateSwapMode ? (
+                  <Select
+                    placeholder="Select template"
+                    value={selectedTemplate.templateId}
+                    onChange={handleTemplateSelect}
+                  >
+                    {WORK_MOCK_TEMPLATES.map((template) => (
+                      <Option key={template.templateId} value={template.templateId}>
+                        {template.templateTitle}
+                      </Option>
+                    ))}
+                  </Select>
+                ) : (
+                  <div className="issue-work-template-display">
+                    {selectedTemplate.templateTitle}
+                  </div>
+                )}
+              </div>
+              <div className="issue-work-template-actions">
+                <Button
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faEye} />}
+                  onClick={() => setIsViewTemplateModalOpen(true)}
+                >
+                  View
+                </Button>
+                <Button
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faRightLeft} />}
+                  onClick={handleSwapClick}
+                >
+                  Swap
+                </Button>
+              </div>
+            </div>
           </Form.Item>
 
           {/* Priority */}
@@ -2511,17 +2475,9 @@ const WorkManagementPage: React.FC = () => {
             />
           </Form.Item>
 
-          {/* Service Type */}
-          <Form.Item
-            name="serviceType"
-            label="Service Type"
-            initialValue="Internal"
-            style={{ marginBottom: 16 }}
-          >
-            <Radio.Group>
-              <Radio value="Internal">Internal</Radio>
-              <Radio value="External">External</Radio>
-            </Radio.Group>
+          {/* Service Type (Hidden, Defaults to Internal) */}
+          <Form.Item name="serviceType" initialValue="Internal" hidden>
+            <Input />
           </Form.Item>
 
           {/* Team Lead and Team Members Row */}
@@ -2626,16 +2582,201 @@ const WorkManagementPage: React.FC = () => {
         </Form>
       </Modal>
 
-      {/* ChecklistModal - Same as ProjectDetail */}
-      <ChecklistModal
-        visible={isChecklistModalVisible}
-        onClose={() => setIsChecklistModalVisible(false)}
-        task={selectedTask}
-        checklist={selectedChecklist}
-        onSave={handleChecklistSave}
-        onTaskUpdate={handleTaskUpdate}
-        reducedMargins={true}
-        hideSaveButton={true}
+      <Modal
+        title={`Template Tasks — ${selectedTemplate.templateTitle}`}
+        open={isViewTemplateModalOpen}
+        onCancel={() => setIsViewTemplateModalOpen(false)}
+        footer={[
+          <Button key="close" onClick={() => setIsViewTemplateModalOpen(false)}>
+            Close
+          </Button>
+        ]}
+        width={720}
+        className="issue-work-template-view-modal"
+        centered
+        destroyOnClose
+      >
+        <div className="issue-work-template-task-list" style={{ paddingBottom: 16 }}>
+          {localTasks.length === 0 ? (
+            <div className="issue-work-template-empty">No tasks configured for this template.</div>
+          ) : (
+            <div className="template-builder-page">
+              {localTasks.map((task) => (
+                <div
+                  key={task.id}
+                  className="checklist-task-item"
+                  style={{
+                    position: 'relative',
+                    marginBottom: 12,
+                    padding: '12px 16px',
+                    background: '#fff',
+                    borderRadius: 4,
+                    border: '1px solid #f0f0f0'
+                  }}
+                >
+                  <Row gutter={[6, 6]} align="middle">
+                    <Col flex="1">
+                      {editingTaskId === task.id ? (
+                        <Input 
+                          value={editingText} 
+                          onChange={(e) => setEditingText(e.target.value)} 
+                          size="small" 
+                        />
+                      ) : (
+                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', padding: '4px 0' }}>
+                          {task.description || 'No description'}
+                          {task.required && (
+                            <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>
+                          )}
+                        </div>
+                      )}
+                    </Col>
+                    <Col style={{ width: '160px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
+                      {editingTaskId !== task.id && (
+                        <Tag
+                          color={getDataTypeColor(task.dataType)}
+                          style={{
+                            fontSize: '11px',
+                            fontWeight: 500,
+                            padding: '2px 8px',
+                            borderRadius: '4px',
+                            border: 'none',
+                            margin: 0
+                          }}
+                        >
+                          {getDataTypeLabel(task.dataType) || '-'}
+                        </Tag>
+                      )}
+                      {editingTaskId === task.id ? (
+                        <>
+                          <Button 
+                            type="text" 
+                            size="small" 
+                            icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />} 
+                            onClick={() => {
+                              setLocalTasks(localTasks.map(t => t.id === task.id ? { ...t, description: editingText } : t));
+                              setEditingTaskId(null);
+                            }}
+                          />
+                          <Button 
+                            type="text" 
+                            size="small" 
+                            icon={<FontAwesomeIcon icon={faTimes} style={{ color: '#ff4d4f' }} />} 
+                            onClick={() => setEditingTaskId(null)}
+                          />
+                        </>
+                      ) : (
+                        <>
+                          <Button 
+                            type="text" 
+                            size="small" 
+                            icon={<FontAwesomeIcon icon={faEdit} />} 
+                            onClick={() => {
+                              setEditingTaskId(task.id);
+                              setEditingText(task.description);
+                            }}
+                          />
+                          <Button 
+                            type="text" 
+                            size="small" 
+                            icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />} 
+                            onClick={() => {
+                              setLocalTasks(localTasks.filter(t => t.id !== task.id));
+                            }}
+                          />
+                        </>
+                      )}
+                    </Col>
+                  </Row>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '16px' }}>
+          {isAddingTask ? (
+            <div
+              className="checklist-task-item"
+              style={{
+                position: 'relative',
+                background: '#fff',
+                borderRadius: 4,
+                border: '1px solid #1890ff',
+                padding: '12px 16px'
+              }}
+            >
+              <Row gutter={[6, 6]} align="middle">
+                <Col flex="1">
+                  <Input 
+                    placeholder="Task description"
+                    value={newTaskText} 
+                    onChange={(e) => setNewTaskText(e.target.value)} 
+                    size="small" 
+                    onPressEnter={() => {
+                      if (newTaskText.trim()) {
+                        setLocalTasks([...localTasks, { id: `task-${Date.now()}`, description: newTaskText, dataType: newTaskType, required: true }]);
+                        setIsAddingTask(false);
+                        setNewTaskText('');
+                      }
+                    }}
+                  />
+                </Col>
+                <Col style={{ width: '160px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
+                  <Select 
+                    value={newTaskType} 
+                    onChange={(val) => setNewTaskType(val)}
+                    size="small"
+                    style={{ width: 90 }}
+                  >
+                    <Option value="string">Text</Option>
+                    <Option value="boolean">Yes/No</Option>
+                    <Option value="image">Image</Option>
+                  </Select>
+                  <Button 
+                    type="text" 
+                    size="small" 
+                    icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />} 
+                    onClick={() => {
+                      if (newTaskText.trim()) {
+                        setLocalTasks([...localTasks, { id: `task-${Date.now()}`, description: newTaskText, dataType: newTaskType, required: true }]);
+                        setIsAddingTask(false);
+                        setNewTaskText('');
+                      }
+                    }}
+                  />
+                  <Button 
+                    type="text" 
+                    size="small" 
+                    icon={<FontAwesomeIcon icon={faTimes} style={{ color: '#ff4d4f' }} />} 
+                    onClick={() => {
+                      setIsAddingTask(false);
+                      setNewTaskText('');
+                    }}
+                  />
+                </Col>
+              </Row>
+            </div>
+          ) : (
+            <Button 
+              type="dashed" 
+              block 
+              icon={<FontAwesomeIcon icon={faPlus} />} 
+              onClick={() => setIsAddingTask(true)}
+            >
+              Add Task
+            </Button>
+          )}
+        </div>
+      </Modal>
+
+      <WorkDetailsModal
+        open={isWorkDetailsModalVisible}
+        workData={selectedWorkDetails}
+        onClose={() => {
+          setIsWorkDetailsModalVisible(false);
+          setSelectedWorkDetails(null);
+        }}
       />
 
       <IssueWorkModal

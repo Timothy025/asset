@@ -2193,19 +2193,6 @@ const MasterDataPage: React.FC = () => {
       }
     },
     {
-      title: 'No of Checklist group / Tasks',
-      dataIndex: 'noOfChecklistGroups',
-      key: 'noOfChecklistGroups',
-      sorter: (a, b) => a.noOfChecklistGroups - b.noOfChecklistGroups,
-      align: 'center' as const,
-      render: (val: number, record: Template) => {
-        if (record.templateType === 'Work') {
-          return `${val} tasks`
-        }
-        return val
-      }
-    },
-    {
       title: (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>Created By</span>

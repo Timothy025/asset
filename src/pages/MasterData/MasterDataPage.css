@@ -430,6 +430,14 @@
   border-bottom: 1px solid #f0f0f0 !important;
 }
 
+/* Fix for ant-table-measure-row taking up space due to the global td overrides */
+.master-data-page .ant-table-tbody>tr.ant-table-measure-row>td {
+  padding: 0 !important;
+  height: 0 !important;
+  line-height: 0 !important;
+  border: none !important;
+}
+
 /* Remove gap between header and data rows */
 .master-data-page .ant-table-thead>tr:last-child>th {
   border-bottom: 1px solid #f0f0f0 !important;

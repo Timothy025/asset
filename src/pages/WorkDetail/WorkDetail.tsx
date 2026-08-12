@@ -15,7 +15,8 @@ import {
   Upload,
   message,
   Breadcrumb,
-  Tooltip
+  Tooltip,
+  Tabs
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEdit, faUpload, faPlus, faTrash, faHome, faCircleInfo, faPaperclip } from '@fortawesome/free-solid-svg-icons';
@@ -71,7 +72,11 @@ interface Comment {
   timestamp: string;
 }
 
-const WorkDetail: React.FC = () => {
+export interface WorkDetailProps {
+  initialData?: any;
+}
+
+const WorkDetail: React.FC<WorkDetailProps> = ({ initialData }) => {
   const { workId } = useParams<{ workId: string }>();
   const [newComment, setNewComment] = useState('');
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([
@@ -96,24 +101,30 @@ const WorkDetail: React.FC = () => {
 
   // Mock data for work detail
   const workDetail: WorkDetailData = {
-    id: workId || 'WID:1752',
-    title: 'Preventive Maintenance',
-    status: 'Completed',
-    sla: 'N/A',
-    workAge: '7 days ago',
-    createdBy: 'Arvind',
-    assignedBy: 'Arvind',
-    owner: 'Rajesh P N',
-    members: ['Sivaselvan R'],
-    description: 'Preventive Maintenance for charger D92410529340019',
-    stationName: 'Sree Saravana Bhavan | Sankagiri',
-    chargePoint: '1133',
-    stationContact: 'Not Available',
-    scheduledDate: '3 SEPT 2025 - 3 SEPT 2025',
-    slaDetails: 'N/A',
-    checklist: checklistItems,
+    id: initialData?.workId || workId || 'WID:1752',
+    title: initialData?.title || 'Preventive Maintenance',
+    status: initialData?.status || 'Completed',
+    sla: initialData?.sla || 'N/A',
+    workAge: initialData?.workAge || '7 days ago',
+    createdBy: initialData?.createdBy || 'Arvind',
+    assignedBy: initialData?.assignedBy || 'Arvind',
+    owner: initialData?.owner || 'Rajesh P N',
+    members: initialData?.members?.length ? initialData.members : ['Sivaselvan R'],
+    description: initialData?.description || 'Preventive Maintenance for charger D92410529340019',
+    stationName: initialData?.stationName || 'Sree Saravana Bhavan | Sankagiri',
+    chargePoint: initialData?.chargePoint || '1133',
+    stationContact: initialData?.stationContact || 'Not Available',
+    scheduledDate: initialData?.scheduledDate || '3 SEPT 2025 - 3 SEPT 2025',
+    slaDetails: initialData?.slaDetails || 'N/A',
+    checklist: initialData?.checklist?.length ? initialData.checklist : checklistItems,
     linkedWorks: [],
-    comments: [
+    comments: initialData?.activities?.map((a: any) => ({
+      id: a.id,
+      author: a.user,
+      authorInitial: a.user.charAt(0),
+      content: a.description,
+      timestamp: typeof a.timestamp === 'string' ? a.timestamp : 'Recently'
+    })) || [
       {
         id: '1',
         author: 'Rajesh P N',
@@ -285,221 +296,231 @@ const WorkDetail: React.FC = () => {
       </div>
 
       {/* Main Content */}
-      <div className="work-detail-content">
-        <Row gutter={[16, 16]}>
-          {/* Left Column - Main Content */}
-          <Col xs={24} lg={16}>
-            {/* Work Details Card */}
-            <Card className="work-details-card" title="Work Details">
-              <Row gutter={[12, 12]}>
-                <Col xs={24} sm={12}>
-                  <div className="detail-item">
-                    <Text strong>Status:</Text>
-                    <Tag color={getStatusColor(workDetail.status)} className="status-tag">
-                      {workDetail.status}
-                    </Tag>
-                  </div>
-                </Col>
-                <Col xs={24} sm={12}>
-                  <div className="detail-item">
-                    <Text strong>SLA:</Text>
-                    <Text>{workDetail.sla}</Text>
-                  </div>
-                </Col>
-                <Col xs={24} sm={12}>
-                  <div className="detail-item">
-                    <Text strong>Work age:</Text>
-                    <Text>{workDetail.workAge}</Text>
-                  </div>
-                </Col>
-                <Col xs={24} sm={12}>
-                  <div className="detail-item">
-                    <Text strong>Created by:</Text>
-                    <Text>{workDetail.createdBy}</Text>
-                  </div>
-                </Col>
-                <Col xs={24} sm={12}>
-                  <div className="detail-item">
-                    <Text strong>Assigned by:</Text>
-                    <Text>{workDetail.assignedBy}</Text>
-                  </div>
-                </Col>
-                <Col xs={24} sm={12}>
-                  <div className="detail-item">
-                    <Text strong>Owner:</Text>
-                    <Select 
-                      defaultValue={workDetail.owner}
-                      style={{ width: 200 }}
-                      size="small"
-                    >
-                      <Option value="Rajesh P N">Rajesh P N</Option>
-                      <Option value="Sivaselvan R">Sivaselvan R</Option>
-                      <Option value="Arvind">Arvind</Option>
-                    </Select>
-                  </div>
-                </Col>
-                <Col xs={24} sm={12}>
-                  <div className="detail-item">
-                    <Text strong>Members:</Text>
-                    <Select 
-                      mode="multiple"
-                      defaultValue={workDetail.members}
-                      style={{ width: 200 }}
-                      size="small"
-                    >
-                      <Option value="Sivaselvan R">Sivaselvan R</Option>
-                      <Option value="Rajesh P N">Rajesh P N</Option>
-                      <Option value="Arvind">Arvind</Option>
-                    </Select>
-                  </div>
-                </Col>
-              </Row>
-            </Card>
+      <div className="work-detail-content" style={{ display: 'flex', gap: '20px', padding: '16px', backgroundColor: '#f5f5f5', borderRadius: '8px', marginTop: '16px' }}>
+        
+        {/* Left Column - Main Content */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
+          <Card className="work-details-card" title="Work Details" size="small" style={{ borderRadius: '8px' }}>
+            <Row gutter={[12, 12]}>
+              <Col xs={24} sm={12}>
+                <div className="detail-item">
+                  <Text type="secondary" style={{ display: 'block', fontSize: '12px' }}>Status</Text>
+                  <Tag color={getStatusColor(workDetail.status)} className="status-tag" style={{ marginTop: '4px' }}>
+                    {workDetail.status}
+                  </Tag>
+                </div>
+              </Col>
+              <Col xs={24} sm={12}>
+                <div className="detail-item">
+                  <Text type="secondary" style={{ display: 'block', fontSize: '12px' }}>SLA</Text>
+                  <Text strong>{workDetail.sla}</Text>
+                </div>
+              </Col>
+              <Col xs={24} sm={12}>
+                <div className="detail-item">
+                  <Text type="secondary" style={{ display: 'block', fontSize: '12px' }}>Work age</Text>
+                  <Text strong>{workDetail.workAge}</Text>
+                </div>
+              </Col>
+              <Col xs={24} sm={12}>
+                <div className="detail-item">
+                  <Text type="secondary" style={{ display: 'block', fontSize: '12px' }}>Created by</Text>
+                  <Text strong>{workDetail.createdBy}</Text>
+                </div>
+              </Col>
+              <Col xs={24} sm={12}>
+                <div className="detail-item">
+                  <Text type="secondary" style={{ display: 'block', fontSize: '12px' }}>Assigned by</Text>
+                  <Text strong>{workDetail.assignedBy}</Text>
+                </div>
+              </Col>
+              <Col xs={24} sm={12}>
+                <div className="detail-item">
+                  <Text type="secondary" style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>Owner</Text>
+                  <Select 
+                    defaultValue={workDetail.owner}
+                    style={{ width: '100%' }}
+                    size="small"
+                  >
+                    <Option value="Rajesh P N">Rajesh P N</Option>
+                    <Option value="Sivaselvan R">Sivaselvan R</Option>
+                    <Option value="Arvind">Arvind</Option>
+                  </Select>
+                </div>
+              </Col>
+              <Col xs={24} sm={12}>
+                <div className="detail-item">
+                  <Text type="secondary" style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>Members</Text>
+                  <Select 
+                    mode="multiple"
+                    defaultValue={workDetail.members}
+                    style={{ width: '100%' }}
+                    size="small"
+                    maxTagCount="responsive"
+                  >
+                    <Option value="Sivaselvan R">Sivaselvan R</Option>
+                    <Option value="Rajesh P N">Rajesh P N</Option>
+                    <Option value="Arvind">Arvind</Option>
+                  </Select>
+                </div>
+              </Col>
+            </Row>
+          </Card>
 
-            {/* Description Section */}
-            <Card className="description-card" title="Description">
-              <div className="description-content">
-                <Paragraph>{workDetail.description}</Paragraph>
+          <Card className="description-card" title="Description" size="small" style={{ borderRadius: '8px' }}>
+            <div className="description-content">
+              <Paragraph style={{ fontSize: '13px' }}>{workDetail.description}</Paragraph>
+              
+              <div className="station-details" style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '12px' }}>
+                <div className="station-info" style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Text type="secondary" style={{ fontSize: '12px' }}>Charge Station Name:</Text>
+                  <Text strong style={{ fontSize: '12px' }}>{workDetail.stationName}</Text>
+                </div>
                 
-                <div className="station-details">
-                  <div className="station-info">
-                    <Text strong>Charge Station Name:</Text>
-                    <Text>{workDetail.stationName}</Text>
-                  </div>
-                  
-                  <div className="charge-point-info">
-                    <Text strong>Charge Point:</Text>
-                    <Text>{workDetail.chargePoint}</Text>
-                    <Text className="station-contact-label">Station Contact</Text>
-                    <Tag color="orange" className="contact-tag">
+                <div className="charge-point-info" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text type="secondary" style={{ fontSize: '12px' }}>Charge Point:</Text>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Text strong style={{ fontSize: '12px' }}>{workDetail.chargePoint}</Text>
+                    <Tag color="orange" className="contact-tag" style={{ margin: 0, fontSize: '10px' }}>
                       {workDetail.stationContact}
                     </Tag>
                   </div>
-                  
-                  <div className="scheduled-date">
-                    <Text strong>Scheduled date:</Text>
-                    <Text>{workDetail.scheduledDate}</Text>
-                  </div>
-                  
-                  <div className="sla-details">
-                    <Text strong>SLA details:</Text>
-                    <Text>{workDetail.slaDetails}</Text>
-                  </div>
+                </div>
+                
+                <div className="scheduled-date" style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Text type="secondary" style={{ fontSize: '12px' }}>Scheduled date:</Text>
+                  <Text strong style={{ fontSize: '12px' }}>{workDetail.scheduledDate}</Text>
+                </div>
+                
+                <div className="sla-details" style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Text type="secondary" style={{ fontSize: '12px' }}>SLA details:</Text>
+                  <Text strong style={{ fontSize: '12px' }}>{workDetail.slaDetails}</Text>
                 </div>
               </div>
-            </Card>
+            </div>
+          </Card>
 
-            {/* Checklist Section */}
-            <Card 
-              className="checklist-card" 
-              title="Checklist"
-              extra={<Button type="primary" size="small" icon={<FontAwesomeIcon icon={faPlus} />}>Add Item</Button>}
+          <Card 
+            className="checklist-card" 
+            title={`Checklist (${checklistItems.filter(i => i.checked).length}/${checklistItems.length})`}
+            size="small" 
+            style={{ borderRadius: '8px' }}
+            extra={<Button type="text" size="small" icon={<FontAwesomeIcon icon={faPlus} />} style={{ color: '#1890ff', fontSize: '12px' }}>Add Item</Button>}
+          >
+            <div className="checklist-items">
+              {checklistItems.map((item) => (
+                <div key={item.id} className="checklist-item" style={{ 
+                  display: 'flex', 
+                  alignItems: 'flex-start',
+                  padding: '8px',
+                  border: '1px solid #f0f0f0',
+                  borderRadius: '6px',
+                  marginBottom: '8px',
+                  backgroundColor: item.checked ? '#f6ffed' : 'white',
+                  borderColor: item.checked ? '#52c41a' : '#f0f0f0'
+                }}>
+                  <Checkbox
+                    checked={item.checked}
+                    onChange={(e) => handleChecklistChange(item.id, e.target.checked)}
+                    style={{ marginRight: '12px', marginTop: '2px' }}
+                  />
+                  <div style={{ flex: 1 }}>
+                    <Text style={{ fontSize: '13px', color: item.checked ? '#52c41a' : '#262626' }}>
+                      {item.description}
+                    </Text>
+                  </div>
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faTrash} />}
+                    onClick={() => handleDeleteChecklistItem(item.id)}
+                    style={{ color: '#ff4d4f' }}
+                  />
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card className="attachments-card" title="Attachments" size="small" style={{ borderRadius: '8px' }}>
+            <Upload.Dragger
+              name="file"
+              multiple
+              action="/api/upload"
+              onChange={handleUpload}
+              className="upload-area"
+              style={{ padding: '16px 0' }}
             >
-              <div className="checklist-items">
-                {checklistItems.map((item) => (
-                  <div key={item.id} className="checklist-item">
-                    <Text className="checklist-text">{item.description}</Text>
-                    <div className="checklist-actions">
-                      <Checkbox
-                        checked={item.checked}
-                        onChange={(e) => handleChecklistChange(item.id, e.target.checked)}
-                      />
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<FontAwesomeIcon icon={faTrash} />}
-                        onClick={() => handleDeleteChecklistItem(item.id)}
-                        className="delete-button"
-                      />
-                    </div>
-                  </div>
-                ))}
+              <p className="ant-upload-drag-icon" style={{ margin: 0, marginBottom: '8px' }}>
+                <FontAwesomeIcon icon={faUpload} style={{ fontSize: '24px', color: '#1890ff' }} />
+              </p>
+              <p className="ant-upload-text" style={{ fontSize: '12px', margin: 0 }}>Click or drag to upload</p>
+            </Upload.Dragger>
+          </Card>
+        </div>
+
+        {/* Right Column - Activities & Links */}
+        <div style={{ width: '380px', display: 'flex', flexDirection: 'column', gap: '16px', flexShrink: 0 }}>
+          <Card 
+            className="linked-works-card" 
+            title="Linked works"
+            size="small" 
+            style={{ borderRadius: '8px' }}
+            extra={<Button type="text" size="small" icon={<FontAwesomeIcon icon={faPlus} />} style={{ color: '#1890ff', fontSize: '12px' }}>Add Work</Button>}
+          >
+            <div className="linked-works-table" style={{ fontSize: '12px' }}>
+              <div className="table-header" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', borderBottom: '1px solid #f0f0f0', paddingBottom: '8px', marginBottom: '8px' }}>
+                <Text type="secondary" strong>Task name</Text>
+                <Text type="secondary" strong>Team</Text>
+                <Text type="secondary" strong>Status</Text>
               </div>
-            </Card>
+              <div className="no-data" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#8c8c8c', padding: '16px 0' }}>
+                <FontAwesomeIcon icon={faHome} />
+                <Text type="secondary" style={{ fontSize: '12px' }}>No linked works</Text>
+              </div>
+            </div>
+          </Card>
+          
+          <Card 
+            className="comments-card" 
+            title="Comments & Activities" 
+            size="small" 
+            style={{ borderRadius: '8px', display: 'flex', flexDirection: 'column', flex: 1 }}
+            bodyStyle={{ padding: '12px', display: 'flex', flexDirection: 'column', flex: 1, minHeight: '300px' }}
+          >
+            <div className="comments-list" style={{ flex: 1, overflowY: 'auto', marginBottom: '16px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {workDetail.comments.map((comment) => (
+                <div key={comment.id} className="comment-item" style={{ display: 'flex', gap: '12px' }}>
+                  <Avatar className="comment-avatar" style={{ backgroundColor: '#1890ff', flexShrink: 0, width: 32, height: 32, lineHeight: '32px' }}>
+                    {comment.authorInitial}
+                  </Avatar>
+                  <div className="comment-content" style={{ flex: 1, backgroundColor: '#f5f5f5', padding: '8px 12px', borderRadius: '8px' }}>
+                    <div className="comment-header" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                      <Text strong style={{ fontSize: '12px' }}>{comment.author}</Text>
+                      <Text type="secondary" style={{ fontSize: '11px' }}>{comment.timestamp}</Text>
+                    </div>
+                    <Text style={{ fontSize: '12px' }}>{comment.content}</Text>
+                  </div>
+                </div>
+              ))}
+            </div>
 
-            {/* Linked Works & Comments Section */}
-            <Row gutter={[16, 16]}>
-              <Col xs={24} lg={12}>
-                <Card 
-                  className="linked-works-card" 
-                  title="Linked works"
-                  extra={<Button type="primary" size="small" icon={<FontAwesomeIcon icon={faPlus} />}>Add Work</Button>}
-                >
-                  <div className="linked-works-table">
-                    <div className="table-header">
-                      <Text strong>Task name</Text>
-                      <Text strong>Completion Percent</Text>
-                      <Text strong>Team</Text>
-                      <Text strong>Scheduled Date</Text>
-                      <Text strong>Status</Text>
-                      <Text strong>View</Text>
-                    </div>
-                    <div className="no-data">
-                      <FontAwesomeIcon icon={faHome} />
-                      <Text>No data</Text>
-                    </div>
-                  </div>
-                </Card>
-              </Col>
-              
-              <Col xs={24} lg={12}>
-                <Card className="comments-card" title="Comments & Activities">
-                  <div className="comment-input">
-                    <TextArea
-                      placeholder="Write a comment..."
-                      value={newComment}
-                      onChange={(e) => setNewComment(e.target.value)}
-                      rows={3}
-                    />
-                    <div className="comment-actions">
-                      <Button icon={<FontAwesomeIcon icon={faUpload} />}>Attach</Button>
-                      <Button type="primary" onClick={handleSubmitComment}>
-                        Submit
-                      </Button>
-                    </div>
-                  </div>
-                  
-                  <Divider />
-                  
-                  <div className="comments-list">
-                    {workDetail.comments.map((comment) => (
-                      <div key={comment.id} className="comment-item">
-                        <Avatar className="comment-avatar">
-                          {comment.authorInitial}
-                        </Avatar>
-                        <div className="comment-content">
-                          <div className="comment-header">
-                            <Text strong>{comment.author}</Text>
-                            <Text type="secondary">{comment.timestamp}</Text>
-                          </div>
-                          <Text>{comment.content}</Text>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </Card>
-              </Col>
-            </Row>
-          </Col>
-
-          {/* Right Column - Attachments */}
-          <Col xs={24} lg={8}>
-            <Card className="attachments-card" title="Attachments">
-              <Upload.Dragger
-                name="file"
-                multiple
-                action="/api/upload"
-                onChange={handleUpload}
-                className="upload-area"
-              >
-                <p className="ant-upload-drag-icon">
-                  <FontAwesomeIcon icon={faUpload} />
-                </p>
-                <p className="ant-upload-text">Click on this area to upload</p>
-              </Upload.Dragger>
-            </Card>
-          </Col>
-        </Row>
+            <div className="comment-input-area" style={{ marginTop: 'auto', borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
+              <TextArea
+                placeholder="Write a comment..."
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+                rows={2}
+                style={{ borderRadius: '6px', fontSize: '13px' }}
+              />
+              <div className="comment-actions" style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px' }}>
+                <Button type="text" size="small" icon={<FontAwesomeIcon icon={faPaperclip} />} style={{ color: '#8c8c8c' }}>Attach</Button>
+                <Button type="primary" size="small" onClick={handleSubmitComment}>
+                  Post
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </div>
       </div>
     </div>
   );

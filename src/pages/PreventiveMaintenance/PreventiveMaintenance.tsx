@@ -56,7 +56,7 @@ interface MaintenanceTask {
   location: string;
   make: string;
   model: string;
-  assignee?: string;
+  assignees?: string[];
   createdBy: string;
   assignedBy: string;
   chargerType: 'AC' | 'DC';
@@ -175,7 +175,7 @@ const PreventiveMaintenance: React.FC = () => {
     status?: string | string[];
     state?: string | string[];
     lead?: string | string[];
-    assignee?: string | string[];
+    assignees?: string | string[];
     createdBy?: string | string[];
     assignedBy?: string | string[];
     charger?: string | string[];
@@ -198,8 +198,8 @@ const PreventiveMaintenance: React.FC = () => {
           newTableFilters.state = filters[key];
         } else if (key === 'lead') {
           newTableFilters.lead = filters[key];
-        } else if (key === 'assigneeCol') {
-          newTableFilters.assignee = filters[key];
+        } else if (key === 'assigneesCol') {
+          newTableFilters.assignees = filters[key];
         } else if (key === 'createdBy') {
           newTableFilters.createdBy = filters[key];
         } else if (key === 'assignedBy') {
@@ -294,7 +294,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'John Smith',
       createdBy: 'Admin User',
       assignedBy: 'Manager Ravi',
-      assignee: 'Rohit Kumar',
+      assignees: ['Rohit Kumar'],
     },
     {
       key: '2',
@@ -322,7 +322,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Sarah Johnson',
       createdBy: 'System',
       assignedBy: 'Tamizh Vanan',
-      assignee: 'Tamizh Vanan',
+      assignees: ['Tamizh Vanan'],
     },
     {
       key: '2a',
@@ -350,7 +350,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Sarah Johnson',
       createdBy: 'Mobile User',
       assignedBy: 'System',
-      assignee: 'Unassigned',
+      assignees: ['Unassigned'],
     },
     {
       key: '2b',
@@ -378,7 +378,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'John Smith',
       createdBy: 'Mobile User',
       assignedBy: 'System',
-      assignee: 'Unassigned',
+      assignees: ['Unassigned'],
     },
     {
       key: '3',
@@ -406,7 +406,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Mike Wilson',
       createdBy: 'Rohit Kumar',
       assignedBy: 'Arvind Sharma',
-      assignee: 'Arvind Sharma',
+      assignees: ['Arvind Sharma'],
     },
     {
       key: '4',
@@ -434,7 +434,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Lisa Brown',
       createdBy: 'Tamizh Vanan',
       assignedBy: 'Admin User',
-      assignee: 'Admin User',
+      assignees: ['Admin User'],
     },
     {
       key: '5',
@@ -462,7 +462,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'David Chen',
       createdBy: 'Arvind Sharma',
       assignedBy: 'Rohit Kumar',
-      assignee: 'John Smith',
+      assignees: ['John Smith'],
     },
     {
       key: '6',
@@ -490,7 +490,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Tom Anderson',
       createdBy: 'Admin User',
       assignedBy: 'Tamizh Vanan',
-      assignee: 'Sarah Johnson',
+      assignees: ['Sarah Johnson'],
     },
     {
       key: '7',
@@ -518,7 +518,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'John Smith',
       createdBy: 'System',
       assignedBy: 'System Auto',
-      assignee: 'Rohit Kumar',
+      assignees: ['Rohit Kumar'],
     },
     {
       key: '8',
@@ -546,7 +546,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Sarah Johnson',
       createdBy: 'Rohit Kumar',
       assignedBy: 'Admin User',
-      assignee: 'Tamizh Vanan',
+      assignees: ['Tamizh Vanan'],
     },
     {
       key: '9',
@@ -574,7 +574,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Mike Wilson',
       createdBy: 'Tamizh Vanan',
       assignedBy: 'Rohit Kumar',
-      assignee: 'Arvind Sharma',
+      assignees: ['Arvind Sharma'],
     },
     {
       key: '10',
@@ -602,7 +602,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Lisa Brown',
       createdBy: 'Arvind Sharma',
       assignedBy: 'Supervisor Amit',
-      assignee: 'Admin User',
+      assignees: ['Admin User'],
     },
     {
       key: '11',
@@ -630,7 +630,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'David Chen',
       createdBy: 'Admin User',
       assignedBy: 'Arvind Sharma',
-      assignee: 'John Smith',
+      assignees: ['John Smith'],
     },
     {
       key: '12',
@@ -658,7 +658,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Tom Anderson',
       createdBy: 'System',
       assignedBy: 'Admin User',
-      assignee: 'Sarah Johnson',
+      assignees: ['Sarah Johnson'],
     },
     {
       key: '13',
@@ -686,7 +686,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'John Smith',
       createdBy: 'Rohit Kumar',
       assignedBy: 'Director Priya',
-      assignee: 'Rohit Kumar',
+      assignees: ['Rohit Kumar'],
     },
     {
       key: '14',
@@ -714,7 +714,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Sarah Johnson',
       createdBy: 'Tamizh Vanan',
       assignedBy: 'Tamizh Vanan',
-      assignee: 'Tamizh Vanan',
+      assignees: ['Tamizh Vanan'],
     },
     {
       key: '15',
@@ -742,7 +742,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Mike Wilson',
       createdBy: 'Arvind Sharma',
       assignedBy: 'Arvind Sharma',
-      assignee: 'Arvind Sharma',
+      assignees: ['Arvind Sharma'],
     },
     {
       key: '16',
@@ -770,7 +770,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Lisa Brown',
       createdBy: 'Admin User',
       assignedBy: 'Manager Ravi',
-      assignee: 'Admin User',
+      assignees: ['Admin User'],
     },
     {
       key: '17',
@@ -798,7 +798,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'David Chen',
       createdBy: 'System',
       assignedBy: 'Rohit Kumar',
-      assignee: 'John Smith',
+      assignees: ['John Smith'],
     },
     {
       key: '18',
@@ -826,7 +826,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Tom Anderson',
       createdBy: 'Rohit Kumar',
       assignedBy: 'Tamizh Vanan',
-      assignee: 'Sarah Johnson',
+      assignees: ['Sarah Johnson'],
     },
     {
       key: '19',
@@ -854,7 +854,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'John Smith',
       createdBy: 'Tamizh Vanan',
       assignedBy: 'Admin User',
-      assignee: 'Rohit Kumar',
+      assignees: ['Rohit Kumar'],
     },
     {
       key: '20',
@@ -882,7 +882,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Sarah Johnson',
       createdBy: 'Arvind Sharma',
       assignedBy: 'Admin User',
-      assignee: 'Tamizh Vanan',
+      assignees: ['Tamizh Vanan'],
     },
     {
       key: '21',
@@ -910,7 +910,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Mike Wilson',
       createdBy: 'Admin User',
       assignedBy: 'Rohit Kumar',
-      assignee: 'Arvind Sharma',
+      assignees: ['Arvind Sharma'],
     },
     {
       key: '22',
@@ -938,7 +938,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Lisa Brown',
       createdBy: 'System',
       assignedBy: 'System Auto',
-      assignee: 'Admin User',
+      assignees: ['Admin User'],
     },
     {
       key: '23',
@@ -966,7 +966,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'David Chen',
       createdBy: 'Rohit Kumar',
       assignedBy: 'Arvind Sharma',
-      assignee: 'John Smith',
+      assignees: ['John Smith'],
     },
     {
       key: '24',
@@ -994,7 +994,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'Tom Anderson',
       createdBy: 'Tamizh Vanan',
       assignedBy: 'Admin User',
-      assignee: 'Sarah Johnson',
+      assignees: ['Sarah Johnson'],
     },
     {
       key: '25',
@@ -1022,7 +1022,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'John Smith',
       createdBy: 'Arvind Sharma',
       assignedBy: 'Supervisor Amit',
-      assignee: 'Rohit Kumar',
+      assignees: ['Rohit Kumar'],
     }
     ];
 
@@ -1691,69 +1691,89 @@ const PreventiveMaintenance: React.FC = () => {
         render: (state: string) => state || '-',
       },
       {
-        title: 'Lead',
-        dataIndex: 'lead',
-        key: 'lead',
-        width: 130,
+        title: 'Assignees',
+        key: 'assigneesCol',
+        width: 250,
         ellipsis: true,
-        filteredValue: getControlledFilterValue(tableFilters.lead),
-        filters: Array.from(new Set(maintenanceTasks.map(t => t.lead).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+        filteredValue: getControlledFilterValue(tableFilters.assignees),
+        filters: Array.from(new Set(maintenanceTasks.flatMap(t => [t.lead, ...(t.assignees || [])]))).filter(Boolean).sort().map(name => ({ text: name, value: name })),
         filterMultiple: true,
         onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-          return record.lead === String(value);
+          return record.lead === String(value) || (record.assignees || []).includes(String(value));
         },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.lead || '').localeCompare(b.lead || ''),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (lead: string) => lead || '-',
+        render: (_: any, record: MaintenanceTask) => {
+          const lead = record.lead;
+          const assignees = record.assignees || [];
+          const allAssignees = lead ? [lead, ...assignees.filter(a => a !== lead)] : assignees;
+          
+          if (allAssignees.length === 0) return <span>-</span>;
+  
+          const displayMembers = allAssignees.slice(0, 2);
+          const remainingCount = allAssignees.length - displayMembers.length;
+  
+          return (
+            <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+              {displayMembers.map((member, index) => {
+                const isLead = lead && member === lead;
+                return (
+                  <Tag
+                    key={index}
+                    style={{
+                      margin: 0,
+                      fontSize: '13px',
+                      padding: '2px 6px',
+                      height: '20px',
+                      lineHeight: '16px',
+                      backgroundColor: isLead ? '#1890ff' : '#e6f7ff',
+                      color: isLead ? '#ffffff' : '#1890ff',
+                      border: isLead ? '1px solid #1890ff' : '1px solid #91d5ff',
+                      flexShrink: 0,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: isLead ? '120px' : '80px'
+                    }}
+                  >
+                    {member}
+                  </Tag>
+                );
+              })}
+              {remainingCount > 0 && (
+                <Tooltip
+                  title={
+                    <div>
+                      {allAssignees.slice(2).map((member, index) => (
+                        <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
+                          {member}
+                        </div>
+                      ))}
+                    </div>
+                  }
+                  placement="top"
+                >
+                  <Tag
+                    style={{
+                      margin: 0,
+                      fontSize: '13px',
+                      padding: '2px 6px',
+                      height: '20px',
+                      lineHeight: '16px',
+                      cursor: 'pointer',
+                      backgroundColor: '#f0f0f0',
+                      color: '#666666',
+                      border: '1px solid #d9d9d9',
+                      flexShrink: 0,
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    +{remainingCount}
+                  </Tag>
+                </Tooltip>
+              )}
+            </span>
+          );
+        },
       },
-      {
-        title: 'Assignee',
-        dataIndex: 'assignee',
-        key: 'assigneeCol',
-        width: 130,
-        ellipsis: true,
-        filteredValue: getControlledFilterValue(tableFilters.assignee),
-        filters: Array.from(new Set(maintenanceTasks.map(t => t.assignee).filter(Boolean))).sort().map(name => ({ text: name as string, value: name as string })),
-        filterMultiple: true,
-        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-          return record.assignee === String(value);
-        },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.assignee || '').localeCompare(b.assignee || ''),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (assignee: string) => assignee || '-',
-      },
-      {
-        title: 'Created By',
-        dataIndex: 'createdBy',
-        key: 'createdBy',
-        width: 130,
-        ellipsis: true,
-        filteredValue: getControlledFilterValue(tableFilters.createdBy),
-        filters: Array.from(new Set(maintenanceTasks.map(t => t.createdBy).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
-        filterMultiple: true,
-        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-          return record.createdBy === String(value);
-        },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.createdBy || '').localeCompare(b.createdBy || ''),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (createdBy: string) => createdBy || '-',
-      },
-      {
-        title: 'Assigned By',
-        dataIndex: 'assignedBy',
-        key: 'assignedBy',
-        width: 130,
-        ellipsis: true,
-        filteredValue: getControlledFilterValue(tableFilters.assignedBy),
-        filters: Array.from(new Set(maintenanceTasks.map(t => t.assignedBy).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
-        filterMultiple: true,
-        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-          return record.assignedBy === String(value);
-        },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.assignedBy || '').localeCompare(b.assignedBy || ''),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (assignedBy: string) => assignedBy || '-',
-      }
     ];
 
     baseColumns.push({
@@ -1895,7 +1915,7 @@ const PreventiveMaintenance: React.FC = () => {
         description: `Maintenance task for ${maintenanceTask.stationName} - ${maintenanceTask.serialNumber}`,
         stage: 'executive-project' as any,
         priority: maintenanceTask.priority === 1 ? 'urgent' : maintenanceTask.priority === 2 ? 'high' : maintenanceTask.priority === 3 ? 'medium' : 'low',
-        assignee: maintenanceTask.assignee || 'Unassigned',
+        assignee: (maintenanceTask.assignees && maintenanceTask.assignees.length > 0) ? maintenanceTask.assignees[0] : 'Unassigned',
         dueDate: maintenanceTask.maintenanceDue,
         completed: maintenanceTask.status === 'Completed',
         createdAt: maintenanceTask.commissionedOn,
@@ -2017,7 +2037,7 @@ const PreventiveMaintenance: React.FC = () => {
         task.cpId.toLowerCase().includes(searchTerm) ||
         task.state.toLowerCase().includes(searchTerm) ||
         task.lead.toLowerCase().includes(searchTerm) ||
-        (task.assignee || '').toLowerCase().includes(searchTerm) ||
+        (task.assignees?.join(', ') || '').toLowerCase().includes(searchTerm) ||
         task.createdBy.toLowerCase().includes(searchTerm) ||
         task.assignedBy.toLowerCase().includes(searchTerm) ||
         task.status.toLowerCase().includes(searchTerm) ||
@@ -2149,9 +2169,9 @@ const PreventiveMaintenance: React.FC = () => {
     }
 
     // Apply assignee filter
-    if (tableFilters.assignee && tableFilters.assignee.length > 0) {
-      const filterValues = Array.isArray(tableFilters.assignee) ? tableFilters.assignee : [tableFilters.assignee];
-      filtered = filtered.filter(task => filterValues.includes(task.assignee || ''));
+    if (tableFilters.assignees && tableFilters.assignees.length > 0) {
+      const filterValues = Array.isArray(tableFilters.assignees) ? tableFilters.assignees : [tableFilters.assignees];
+      filtered = filtered.filter(task => (task.assignees || []).some(a => filterValues.includes(a)));
     }
 
     // Apply created by filter
@@ -2483,33 +2503,33 @@ const PreventiveMaintenance: React.FC = () => {
                   )}
                 </>
               )}
-              {tableFilters.assignee && (
+              {tableFilters.assignees && (
                 <>
-                  {Array.isArray(tableFilters.assignee) ? tableFilters.assignee.map((value: string, index: number) => (
+                  {Array.isArray(tableFilters.assignees) ? tableFilters.assignees.map((value: string, index: number) => (
                     <Tag
-                      key={`assignee-filter-${value}-${index}`}
+                      key={`assignees-filter-${value}-${index}`}
                       closable
                       onClose={() => {
-                        if (Array.isArray(tableFilters.assignee)) {
-                          const newValues = tableFilters.assignee.filter((v: string, i: number) => i !== index)
+                        if (Array.isArray(tableFilters.assignees)) {
+                          const newValues = tableFilters.assignees.filter((v: string, i: number) => i !== index)
                           setTableFilters(prev => ({
                             ...prev,
-                            assignee: newValues.length > 0 ? newValues : undefined
+                            assignees: newValues.length > 0 ? newValues : undefined
                           }))
                         }
                       }}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Assignee:</span> {value}
+                      <span style={{ fontWeight: 600 }}>Assignees:</span> {value}
                     </Tag>
                   )) : (
                     <Tag
-                      key={`assignee-filter-${tableFilters.assignee}`}
+                      key={`assignees-filter-${tableFilters.assignees}`}
                       closable
-                      onClose={() => setTableFilters(prev => ({ ...prev, assignee: undefined }))}
+                      onClose={() => setTableFilters(prev => ({ ...prev, assignees: undefined }))}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Assignee:</span> {tableFilters.assignee}
+                      <span style={{ fontWeight: 600 }}>Assignees:</span> {tableFilters.assignees}
                     </Tag>
                   )}
                 </>

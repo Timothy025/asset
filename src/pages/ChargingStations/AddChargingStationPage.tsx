@@ -616,11 +616,10 @@ const mapCountryName = (country: string): string => {
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                                 <Text style={{ fontWeight: 600, fontSize: 14 }}>Asset Care Plan</Text>
                                 <Button
-                                  type="link"
+                                  type="primary"
                                   size="small"
                                   icon={<FontAwesomeIcon icon={faPlus} style={{ fontSize: 11 }} />}
                                   onClick={() => add({ work: '', frequencyMonths: undefined, templateId: undefined })}
-                                  style={{ padding: 0, height: 'auto' }}
                                 >
                                   Add Work
                                 </Button>
