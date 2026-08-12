@@ -148,7 +148,7 @@
 
 /* Table Styles - Matching Alerts Page Compact Design */
 .preventive-maintenance .ant-table-thead > tr > th,
-.preventive-maintenance .ant-table-tbody > tr > td {
+.preventive-maintenance .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
   padding: 12px 12px !important;
   font-size: 13px !important;
   border-bottom: 1px solid #f0f0f0 !important;
@@ -206,12 +206,12 @@
   background-color: #f5f5f5 !important;
 }
 
-.preventive-maintenance .ant-table-tbody > tr > td {
+.preventive-maintenance .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
   background-color: #ffffff;
   color: #555 !important;
 }
 
-.preventive-maintenance .ant-table-tbody > tr:hover > td {
+.preventive-maintenance .ant-table-tbody > tr:not(.ant-table-measure-row):hover > td {
   background-color: #f5f5f5;
 }
 
@@ -223,12 +223,12 @@
 
 /* Ensure first visible column starts from the beginning and last column ends at the edge */
 .preventive-maintenance .ant-table-thead > tr > th:first-child,
-.preventive-maintenance .ant-table-tbody > tr > td:first-child {
+.preventive-maintenance .ant-table-tbody > tr:not(.ant-table-measure-row) > td:first-child {
   padding-left: 12px !important;
 }
 
 .preventive-maintenance .ant-table-thead > tr > th:last-child,
-.preventive-maintenance .ant-table-tbody > tr > td:last-child {
+.preventive-maintenance .ant-table-tbody > tr:not(.ant-table-measure-row) > td:last-child {
   padding-right: 12px !important;
 }
 
@@ -237,7 +237,8 @@
   border-bottom: 1px solid #f0f0f0 !important;
 }
 
-.preventive-maintenance .ant-table-tbody > tr:first-child > td {
+.preventive-maintenance .ant-table-tbody > tr.ant-table-measure-row + tr > td,
+.preventive-maintenance .ant-table-tbody > tr:not(.ant-table-measure-row):first-child > td {
   border-top: none !important;
 }
 
@@ -277,7 +278,7 @@
   font-weight: 600 !important;
 }
 
-.preventive-maintenance .ant-table-tbody > tr > td {
+.preventive-maintenance .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
   font-size: 13px !important;
 }
 
@@ -297,22 +298,33 @@
 /* Collapse the measurement row without taking it out of layout: rc-table reads
    the column widths from it to build the sticky offsets for the fixed
    Charging Station / Charger Details / Work Name columns. */
-.preventive-maintenance .ant-table-measure-row {
+.preventive-maintenance .ant-table-tbody > tr.ant-table-measure-row {
   height: 0 !important;
+  max-height: 0 !important;
+  line-height: 0 !important;
+  font-size: 0 !important;
+  visibility: collapse !important;
+  overflow: hidden !important;
 }
 
-.preventive-maintenance .ant-table-measure-row > td {
+.preventive-maintenance .ant-table-tbody > tr.ant-table-measure-row > td {
   padding: 0 !important;
   border: 0 !important;
   height: 0 !important;
+  max-height: 0 !important;
   line-height: 0 !important;
   font-size: 0 !important;
+  background: transparent !important;
+  overflow: hidden !important;
 }
 
-.preventive-maintenance .ant-table-measure-row > td > div {
+.preventive-maintenance .ant-table-tbody > tr.ant-table-measure-row > td > div {
   height: 0 !important;
   min-height: 0 !important;
+  max-height: 0 !important;
   overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 /* Summary Table Styles - Matching Main Table Compact Design */
@@ -868,7 +880,7 @@
     font-size: 12px !important;
   }
   
-  .preventive-maintenance .ant-table-tbody > tr > td {
+  .preventive-maintenance .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
     padding: 8px 10px !important;
     font-size: 12px !important;
   }

@@ -233,7 +233,7 @@ function NewChargingStationDetail() {
       {
         work: 'Preventive Maintenance for EV Infra',
         frequencyMonths: 1,
-        templateType: 'Preventive'
+        templateType: 'Work'
       }
     ]
   };

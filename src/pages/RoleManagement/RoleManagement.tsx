@@ -139,10 +139,6 @@ const RoleManagement: React.FC = () => {
       label: 'Charging Sessions'
     },
     {
-      key: 'work_management',
-      label: 'Work Management'
-    },
-    {
       key: 'preventive_maintenance',
       label: 'Preventive Maintenance'
     },
@@ -167,24 +163,12 @@ const RoleManagement: React.FC = () => {
       label: 'Role Management'
     },
     {
+      key: 'field_team_management',
+      label: 'Field Team Management'
+    },
+    {
       key: 'master_data',
       label: 'Master Data'
-    },
-    {
-      key: 'system_actions',
-      label: 'System Actions'
-    },
-    {
-      key: 'reports_analytics',
-      label: 'Reports & Analytics'
-    },
-    {
-      key: 'user_settings',
-      label: 'User Settings'
-    },
-    {
-      key: 'admin_settings',
-      label: 'Admin Settings'
     }
   ];
 

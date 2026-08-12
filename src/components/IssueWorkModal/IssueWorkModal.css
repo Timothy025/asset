@@ -1,3 +1,167 @@
+/* Modal shell: fixed height, scroll inside body only */
+.issue-work-modal .ant-modal-content {
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.issue-work-modal .ant-modal-header {
+  flex-shrink: 0;
+  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 24px;
+  margin-bottom: 0;
+}
+
+.issue-work-modal .ant-modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.issue-work-modal .ant-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 24px;
+}
+
+.issue-work-modal .ant-modal-footer {
+  flex-shrink: 0;
+  border-top: 1px solid #f0f0f0;
+  padding: 16px 24px;
+  margin-top: 0;
+}
+
+.issue-work-modal .ant-modal-close {
+  top: 16px;
+}
+
+/* Compact form */
+.issue-work-form .ant-form-item {
+  margin-bottom: 10px;
+}
+
+.issue-work-form .ant-form-item-label {
+  padding-bottom: 2px;
+}
+
+.issue-work-form .ant-form-item-label > label {
+  font-size: 13px;
+  height: auto;
+}
+
+.issue-work-form .ant-input,
+.issue-work-form .ant-select-selector,
+.issue-work-form .ant-picker {
+  font-size: 13px;
+}
+
+.issue-work-attachments {
+  margin-bottom: 0;
+}
+
+.issue-work-modal .ant-upload-drag {
+  padding: 10px 0 !important;
+}
+
+.issue-work-modal .ant-upload-drag-icon {
+  margin-bottom: 4px !important;
+  color: #E23151;
+}
+
+.issue-work-modal .ant-upload-drag-icon .anticon {
+  font-size: 28px;
+  color: #E23151;
+}
+
+.issue-work-modal .ant-upload-text {
+  font-size: 13px;
+  margin: 2px 0;
+}
+
+.issue-work-modal .ant-upload-hint {
+  font-size: 12px;
+  margin: 0;
+}
+
+.issue-work-template-field .ant-form-item-control-input {
+  min-height: auto;
+}
+
+.issue-work-template-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.issue-work-template-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.issue-work-template-display {
+  padding: 6px 11px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background: #fafafa;
+  font-size: 13px;
+  color: #262626;
+  line-height: 1.4;
+}
+
+.issue-work-template-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  align-self: flex-end;
+}
+
+.issue-work-template-actions .ant-btn {
+  min-width: 72px;
+  font-size: 12px;
+  height: 32px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.issue-work-template-view-modal .ant-modal-header {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 24px;
+}
+
+.issue-work-template-view-modal .ant-modal-body {
+  padding: 24px;
+}
+
+.issue-work-template-view-modal .ant-modal-footer {
+  border-top: 1px solid #f0f0f0;
+  padding: 16px 24px;
+}
+
+.issue-work-template-task-list {
+  max-height: 420px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.issue-work-template-task-list .template-builder-page {
+  padding: 0;
+}
+
+.issue-work-template-empty {
+  padding: 32px 16px;
+  text-align: center;
+  color: #8c8c8c;
+  font-size: 13px;
+  background: #fafafa;
+  border-radius: 6px;
+  border: 1px dashed #d9d9d9;
+}
+
 .checklist-section {
   margin-top: 16px;
 }
@@ -73,9 +237,13 @@
 @media (max-width: 768px) {
   .issue-work-modal {
     width: 95% !important;
-    margin: 0 auto;
+    max-width: 95% !important;
   }
-  
+
+  .issue-work-modal .ant-modal-content {
+    max-height: calc(100vh - 32px);
+  }
+
   .checklist-items {
     max-height: 200px;
   }

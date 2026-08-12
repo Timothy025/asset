@@ -314,44 +314,6 @@ const RoleDetail: React.FC = () => {
       ]
     },
     {
-      key: 'work_management',
-      label: 'Work Management',
-      description: 'Manage work orders, tasks, and maintenance activities across the charging infrastructure.',
-      items: [
-        {
-          key: 'work_orders',
-          label: 'Work Orders',
-          permissions: ['View', 'Create', 'Delete'],
-          children: [
-            {
-              key: 'assigned_work_orders',
-              label: 'Assigned Work Orders',
-              permissions: ['View', 'Create', 'Delete'],
-              children: [
-                {
-                  key: 'work_checklist_assigned',
-                  label: 'Work Checklist',
-                  permissions: ['View', 'Create', 'Delete']
-                }
-              ]
-            },
-            {
-              key: 'unassigned_work_orders',
-              label: 'Unassigned Work Orders',
-              permissions: ['View', 'Create', 'Delete'],
-              children: [
-                {
-                  key: 'work_checklist_unassigned',
-                  label: 'Work Checklist',
-                  permissions: ['View', 'Create', 'Delete']
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
       key: 'service',
       label: 'Service',
       items: [
@@ -483,49 +445,18 @@ const RoleDetail: React.FC = () => {
       ]
     },
     {
+      // Action-only category: renders just the Actions table, no permission rows.
+      key: 'field_team_management',
+      label: 'Field Team Management',
+      items: []
+    },
+    {
       key: 'master_data',
       label: 'Master Data',
       items: [
         { key: 'data_management', label: 'Data Management', permissions: ['View', 'Create', 'Delete'] },
         { key: 'data_import_export', label: 'Data Import/Export', permissions: ['View', 'Create', 'Export'] },
         { key: 'data_validation', label: 'Data Validation', permissions: ['View'] }
-      ]
-    },
-    {
-      key: 'system_actions',
-      label: 'System Actions',
-      items: [
-        { key: 'create_records', label: 'Create Records', appliesTo: ['Projects', 'Work Orders', 'Clients', 'Stations', 'Charge Points'] },
-        { key: 'search_records', label: 'Search Records', appliesTo: ['All Modules'] },
-        { key: 'export_data', label: 'Export Data', appliesTo: ['Reports', 'Analytics', 'Inventory', 'Sessions'] },
-        { key: 'bulk_operations', label: 'Bulk Operations', appliesTo: ['Stations', 'Charge Points', 'Clients', 'Inventory'] }
-      ]
-    },
-    {
-      key: 'reports_analytics',
-      label: 'Reports & Analytics',
-      items: [
-        { key: 'dashboard_analytics', label: 'Dashboard Analytics', permissions: ['View'] },
-        { key: 'custom_reports', label: 'Custom Reports', permissions: ['View', 'Create', 'Delete'] },
-        { key: 'data_export', label: 'Data Export', permissions: ['View', 'Export'] }
-      ]
-    },
-    {
-      key: 'user_settings',
-      label: 'User Settings',
-      items: [
-        { key: 'profile_management', label: 'Profile Management', permissions: ['View'] },
-        { key: 'preferences', label: 'User Preferences', permissions: ['View'] },
-        { key: 'notifications', label: 'Notification Settings', permissions: ['View'] }
-      ]
-    },
-    {
-      key: 'admin_settings',
-      label: 'Admin Settings',
-      items: [
-        { key: 'system_configuration', label: 'System Configuration', permissions: ['View'] },
-        { key: 'security_settings', label: 'Security Settings', permissions: ['View'] },
-        { key: 'audit_logs', label: 'Audit Logs', permissions: ['View'] }
       ]
     }
   ];
@@ -990,29 +921,30 @@ const RoleDetail: React.FC = () => {
                             </div>
                           )}
 
-                          <Table
-                            columns={columns}
-                            dataSource={category.items}
-                            pagination={false}
-                            rowKey="key"
-                            className="permission-table"
-                            size="small"
-                            expandable={{
-                              defaultExpandAllRows: true,
-                              expandIcon: ({ expanded, onExpand, record }) =>
-                                record.children ? (
-                                  <FontAwesomeIcon
-                                    icon={expanded ? faCaretDown : faCaretRight}
-                                    onClick={e => onExpand(record, e as any)}
-                                    style={{ marginRight: 8, cursor: 'pointer', fontSize: '10px' }}
-                                  />
-                                ) : (
-                                  <span style={{ marginRight: 18 }} />
-                                )
-                            }}
-                          />
+                          {category.items.length > 0 && (
+                            <Table
+                              columns={columns}
+                              dataSource={category.items}
+                              pagination={false}
+                              rowKey="key"
+                              className="permission-table"
+                              size="small"
+                              expandable={{
+                                defaultExpandAllRows: true,
+                                expandIcon: ({ expanded, onExpand, record }) =>
+                                  record.children ? (
+                                    <FontAwesomeIcon
+                                      icon={expanded ? faCaretDown : faCaretRight}
+                                      onClick={e => onExpand(record, e as any)}
+                                      style={{ marginRight: 8, cursor: 'pointer', fontSize: '10px' }}
+                                    />
+                                  ) : (
+                                    <span style={{ marginRight: 18 }} />
+                                  )
+                              }}
+                            />
+                          )}
 
-                          {/* Actions Section */}
                           {/* Actions Section */}
                           <div className="actions-section">
                             <Title level={4} style={{ marginBottom: 12, marginTop: 12 }}>Actions</Title>
@@ -1141,23 +1073,16 @@ const RoleDetail: React.FC = () => {
                                     const sanitizedChildren = sanitizeFcActionChildren(item.children);
                                     return sanitizedChildren ? { ...item, children: sanitizedChildren } : { key: item.key, action: item.action };
                                   });
-                                } else if (selectedCategory === 'work_management') {
-                                  return [
-                                    { key: 'wm_change_lead', action: 'Change Lead' },
-                                    { key: 'wm_change_member', action: 'Change Member' },
-                                    { key: 'wm_change_status', action: 'Change Status' },
-                                    { key: 'wm_share_work', action: 'Share Work' },
-                                    { key: 'wm_export_report', action: 'Export Work Report' }
-                                  ];
                                 } else if (selectedCategory === 'service' || selectedCategory === 'preventive_maintenance') {
                                   const prefix = selectedCategory === 'service' ? 'svc_' : 'pm_';
+                                  const isPreventive = selectedCategory === 'preventive_maintenance';
                                   return [
-                                    { key: `${prefix}allow_view_edit`, action: 'Allow View/Edit' },
                                     {
                                       key: `${prefix}work_details`,
                                       action: 'Work Details',
                                       children: [
                                         { key: `${prefix}wd_geofenced_access`, action: 'Geo-fenced work access' },
+                                        ...(isPreventive ? [{ key: `${prefix}wd_request_work`, action: 'Request work' }] : []),
                                         { key: `${prefix}wd_scheduled_date`, action: 'Scheduled date' },
                                         { key: `${prefix}wd_assignee`, action: 'Assignee' },
                                         { key: `${prefix}wd_description`, action: 'Description' },
@@ -1182,6 +1107,10 @@ const RoleDetail: React.FC = () => {
                                     { key: 'inv_export_stock_report', action: 'Export Stock Report' },
                                     { key: 'inv_export_charger_allocation_report', action: 'Export Charger Allocation Report' },
                                     { key: 'inv_move_to_client_inventory', action: 'Move to Client Inventory' }
+                                  ];
+                                } else if (selectedCategory === 'field_team_management') {
+                                  return [
+                                    { key: 'ftm_field_person_location', action: 'Field person location' }
                                   ];
                                 }
 

@@ -196,7 +196,7 @@ export interface MilestoneItem {
 interface TemplateData {
   templateId: string
   templateTitle: string
-  templateType: 'Installation' | 'Service' | 'Preventive'
+  templateType: 'Installation' | 'Work'
   stages?: Stage[]
   checklistGroups?: any[] // Legacy support
   kpiTargets?: KPITargetItem[]
@@ -435,7 +435,7 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const [templateData, setTemplateData] = useState<TemplateData>(initialTemplateData)
-  const isTaskOnlyTemplate = templateData.templateType === 'Service' || templateData.templateType === 'Preventive'
+  const isTaskOnlyTemplate = templateData.templateType === 'Work'
 
   const [flatTasks, setFlatTasks] = useState<ChecklistItem[]>(() => {
     if (location.state?.templateData?.tasks && location.state.templateData.tasks.length > 0) {
@@ -447,7 +447,7 @@ const TemplateBuilderPage: React.FC = () => {
       )
       if (items.length > 0) return items
     }
-    if (templateData.templateType === 'Service') {
+    if (templateData.templateType === 'Work') {
       return [
         { id: 'task-1', description: 'Inspect AC/DC input power cable and terminals', dataType: 'three_phase_voltage', required: true },
         { id: 'task-2', description: 'Charger cabinet visual damage report', dataType: 'textarea', required: false },
@@ -1431,8 +1431,7 @@ const TemplateBuilderPage: React.FC = () => {
   const getTemplateTypeColor = (type: string) => {
     const colors = {
       'Installation': 'blue',
-      'Service': 'green',
-      'Preventive': 'orange'
+      'Work': 'green'
     }
     return colors[type as keyof typeof colors] || 'default'
   }

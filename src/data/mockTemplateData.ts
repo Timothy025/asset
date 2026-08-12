@@ -2,12 +2,61 @@ export interface MockTemplate {
   key: string
   templateId: string
   templateTitle: string
-  templateType: 'Installation' | 'Service' | 'Preventive'
+  templateType: 'Installation' | 'Work'
   noOfChecklistGroups: number
   status: 'Active' | 'Inactive'
   createdDate: string
   lastModified: string
   createdBy: string
+}
+
+export interface TemplateTaskItem {
+  id: string
+  description: string
+  dataType: string
+  required: boolean
+  options?: string[]
+}
+
+export const SERVICE_MOCK_TEMPLATES: MockTemplate[] = [
+  {
+    key: '2',
+    templateId: 'TMP003',
+    templateTitle: 'Old Station Single Station',
+    templateType: 'Work',
+    noOfChecklistGroups: 12,
+    status: 'Active',
+    createdDate: '2024-01-17',
+    lastModified: '2024-01-19',
+    createdBy: 'Mike Wilson'
+  },
+  {
+    key: '3',
+    templateId: 'TMP004',
+    templateTitle: 'Old Station Multi Station',
+    templateType: 'Work',
+    noOfChecklistGroups: 14,
+    status: 'Active',
+    createdDate: '2024-01-18',
+    lastModified: '2024-01-21',
+    createdBy: 'Emily Davis'
+  },
+  {
+    key: '5',
+    templateId: 'TMP006',
+    templateTitle: 'Emergency Repair Protocol',
+    templateType: 'Work',
+    noOfChecklistGroups: 6,
+    status: 'Active',
+    createdDate: '2024-01-20',
+    lastModified: '2024-01-23',
+    createdBy: 'Lisa Anderson'
+  }
+]
+
+export const getTemplateTasks = (template: MockTemplate): TemplateTaskItem[] => {
+  const data = buildMockTemplateData(template) as { tasks?: TemplateTaskItem[] }
+  return data.tasks ?? []
 }
 
 export const buildMockTemplateData = (template: MockTemplate) => {
@@ -295,7 +344,7 @@ export const buildMockTemplateData = (template: MockTemplate) => {
       }
     ]
 
-    if (template.templateType === 'Service' || template.templateType === 'Preventive') {
+    if (template.templateType === 'Work') {
       let defaultTasks: any[] = [];
       if (template.templateTitle === 'Preventive Maintenance for HT Yard') {
         defaultTasks = [
@@ -418,7 +467,7 @@ export const buildMockTemplateData = (template: MockTemplate) => {
           { id: 'task-92', description: 'Clean or replace the signage if required.', dataType: 'image', required: false }
         ];
       } else {
-        defaultTasks = template.templateType === 'Service' ? [
+        defaultTasks = [
           { id: 'task-1', description: 'Inspect AC/DC input power cable and terminals', dataType: 'three_phase_voltage', required: true },
           { id: 'task-2', description: 'Charger cabinet visual damage report', dataType: 'textarea', required: false },
           { id: 'task-3', description: 'Firmware & software version check', dataType: 'text', required: true },
@@ -426,13 +475,6 @@ export const buildMockTemplateData = (template: MockTemplate) => {
           { id: 'task-5', description: 'Servicing Completion Date', dataType: 'date', required: true },
           { id: 'task-6', description: 'Upload component photos / site proof', dataType: 'image', required: false },
           { id: 'task-7', description: 'Select Service Rating', dataType: 'dropdown', required: false, options: ['Excellent', 'Good', 'Average', 'Poor'] }
-        ] : [
-          { id: 'task-1', description: 'Check main input voltage readings', dataType: 'three_phase_voltage', required: true },
-          { id: 'task-2', description: 'Clean air filters & ventilation fans', dataType: 'radio', required: true, options: ['Done', 'Not Needed', 'Replaced'] },
-          { id: 'task-3', description: 'Torque check for all electrical connectors', dataType: 'number', required: false },
-          { id: 'task-4', description: 'Routine Maintenance Remarks', dataType: 'textarea', required: false },
-          { id: 'task-5', description: 'Maintenance Evidence Photos', dataType: 'image', required: false },
-          { id: 'task-6', description: 'Overall PM Status', dataType: 'multiple_choice', required: true, options: ['Safety Checked', 'Cleaned', 'Calibrated'] }
         ];
       }
 

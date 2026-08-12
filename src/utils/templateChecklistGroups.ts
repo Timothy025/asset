@@ -24,7 +24,7 @@ const MASTER_TEMPLATES: MockTemplate[] = [
     key: '9',
     templateId: 'TMP010',
     templateTitle: 'Preventive Maintenance for EV Infra',
-    templateType: 'Preventive',
+    templateType: 'Work',
     noOfChecklistGroups: 1,
     status: 'Active',
     createdDate: '2024-03-01',
@@ -35,7 +35,7 @@ const MASTER_TEMPLATES: MockTemplate[] = [
     key: '10',
     templateId: 'TMP011',
     templateTitle: 'Preventive Maintenance for HT Yard',
-    templateType: 'Preventive',
+    templateType: 'Work',
     noOfChecklistGroups: 1,
     status: 'Active',
     createdDate: '2024-03-01',
@@ -57,7 +57,7 @@ const MASTER_TEMPLATES: MockTemplate[] = [
     key: '2',
     templateId: 'TMP003',
     templateTitle: 'Old Station Single Station',
-    templateType: 'Service',
+    templateType: 'Work',
     noOfChecklistGroups: 12,
     status: 'Active',
     createdDate: '2024-01-17',
@@ -105,7 +105,7 @@ const normalizeWorkChecklistItem = (item: {
 
 export const templateDataToChecklistGroups = (templateData: {
   templateTitle: string
-  templateType: 'Installation' | 'Service' | 'Preventive'
+  templateType: 'Installation' | 'Work'
   stages?: Array<{
     id: string
     stageLabel: string

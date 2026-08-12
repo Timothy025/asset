@@ -101,7 +101,7 @@ interface Template {
   key: string
   templateId: string
   templateTitle: string
-  templateType: 'Installation' | 'Service' | 'Preventive'
+  templateType: 'Installation' | 'Work'
   noOfChecklistGroups: number
   status: 'Active' | 'Inactive'
   createdDate: string
@@ -1525,7 +1525,7 @@ const MasterDataPage: React.FC = () => {
       key: '9',
       templateId: 'TMP010',
       templateTitle: 'Preventive Maintenance for EV Infra',
-      templateType: 'Preventive',
+      templateType: 'Work',
       noOfChecklistGroups: 1,
       status: 'Active',
       createdDate: '2024-03-01',
@@ -1536,7 +1536,7 @@ const MasterDataPage: React.FC = () => {
       key: '10',
       templateId: 'TMP011',
       templateTitle: 'Preventive Maintenance for HT Yard',
-      templateType: 'Preventive',
+      templateType: 'Work',
       noOfChecklistGroups: 1,
       status: 'Active',
       createdDate: '2024-03-01',
@@ -1558,7 +1558,7 @@ const MasterDataPage: React.FC = () => {
       key: '2',
       templateId: 'TMP003',
       templateTitle: 'Old Station Single Station',
-      templateType: 'Service',
+      templateType: 'Work',
       noOfChecklistGroups: 12,
       status: 'Active',
       createdDate: '2024-01-17',
@@ -1569,7 +1569,7 @@ const MasterDataPage: React.FC = () => {
       key: '3',
       templateId: 'TMP004',
       templateTitle: 'Old Station Multi Station',
-      templateType: 'Service',
+      templateType: 'Work',
       noOfChecklistGroups: 14,
       status: 'Active',
       createdDate: '2024-01-18',
@@ -1580,7 +1580,7 @@ const MasterDataPage: React.FC = () => {
       key: '4',
       templateId: 'TMP005',
       templateTitle: 'Routine Maintenance Check',
-      templateType: 'Preventive',
+      templateType: 'Work',
       noOfChecklistGroups: 8,
       status: 'Active',
       createdDate: '2024-01-19',
@@ -1591,7 +1591,7 @@ const MasterDataPage: React.FC = () => {
       key: '5',
       templateId: 'TMP006',
       templateTitle: 'Emergency Repair Protocol',
-      templateType: 'Service',
+      templateType: 'Work',
       noOfChecklistGroups: 6,
       status: 'Active',
       createdDate: '2024-01-20',
@@ -1624,7 +1624,7 @@ const MasterDataPage: React.FC = () => {
       key: '8',
       templateId: 'TMP009',
       templateTitle: 'Commissioning & Go-Live Readiness',
-      templateType: 'Preventive',
+      templateType: 'Work',
       noOfChecklistGroups: 9,
       status: 'Active',
       createdDate: '2024-02-03',
@@ -1719,8 +1719,8 @@ const MasterDataPage: React.FC = () => {
     return filtered
   }, [searchValue, templateTypeFilter, createdByFilter, templatesData])
 
-  const preventiveTemplates = useMemo(() => {
-    return templatesData.filter(t => t.templateType === 'Preventive')
+  const workTemplates = useMemo(() => {
+    return templatesData.filter(t => t.templateType === 'Work')
   }, [templatesData])
 
   // Flatten all milestones from all templates into individual milestones
@@ -2129,61 +2129,31 @@ const MasterDataPage: React.FC = () => {
                     style={{
                       padding: '6px 12px',
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Service') ? colors.primary.light : 'transparent',
-                      color: templateTypeFilter.includes('Service') ? colors.primary.main : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Work') ? colors.primary.light : 'transparent',
+                      color: templateTypeFilter.includes('Work') ? colors.primary.main : '#262626',
                       borderRadius: '4px',
                       fontSize: '12px',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '6px'
                     }}
-                    onClick={() => handleTemplateTypeToggle('Service')}
+                    onClick={() => handleTemplateTypeToggle('Work')}
                   >
                     <span style={{
                       width: '12px',
                       height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Service') ? colors.primary.main : 'transparent',
+                      backgroundColor: templateTypeFilter.includes('Work') ? colors.primary.main : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       fontSize: '8px',
                       color: 'white'
                     }}>
-                      {templateTypeFilter.includes('Service') && '✓'}
+                      {templateTypeFilter.includes('Work') && '✓'}
                     </span>
-                    Service
-                  </div>
-                  <div
-                    style={{
-                      padding: '6px 12px',
-                      cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Preventive') ? colors.primary.light : 'transparent',
-                      color: templateTypeFilter.includes('Preventive') ? colors.primary.main : '#262626',
-                      borderRadius: '4px',
-                      fontSize: '12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                    onClick={() => handleTemplateTypeToggle('Preventive')}
-                  >
-                    <span style={{
-                      width: '12px',
-                      height: '12px',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Preventive') ? colors.primary.main : 'transparent',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '8px',
-                      color: 'white'
-                    }}>
-                      {templateTypeFilter.includes('Preventive') && '✓'}
-                    </span>
-                    Preventive
+                    Work
                   </div>
                   {templateTypeFilter.length > 0 && (
                     <div
@@ -2217,8 +2187,7 @@ const MasterDataPage: React.FC = () => {
       render: (type: string) => {
         const colors = {
           'Installation': 'blue',
-          'Service': 'green',
-          'Preventive': 'orange'
+          'Work': 'green'
         }
         return <Tag color={colors[type as keyof typeof colors]}>{type}</Tag>
       }
@@ -2230,7 +2199,7 @@ const MasterDataPage: React.FC = () => {
       sorter: (a, b) => a.noOfChecklistGroups - b.noOfChecklistGroups,
       align: 'center' as const,
       render: (val: number, record: Template) => {
-        if (record.templateType === 'Service' || record.templateType === 'Preventive') {
+        if (record.templateType === 'Work') {
           return `${val} tasks`
         }
         return val
@@ -4652,7 +4621,7 @@ const MasterDataPage: React.FC = () => {
                         >
                           <Select
                             showSearch
-                            placeholder="Select Preventive Template"
+                            placeholder="Select Work Template"
                             optionFilterProp="children"
                             filterOption={(input, option) =>
                               (option?.children as unknown as string)
@@ -4661,7 +4630,7 @@ const MasterDataPage: React.FC = () => {
                             }
                             allowClear
                           >
-                            {preventiveTemplates.map(tpl => (
+                            {workTemplates.map(tpl => (
                               <Select.Option key={tpl.templateId} value={tpl.templateId}>
                                 {tpl.templateTitle} ({tpl.templateId})
                               </Select.Option>
@@ -5001,8 +4970,7 @@ const MasterDataPage: React.FC = () => {
           >
             <Select placeholder="Select template type">
               <Select.Option value="Installation">Installation</Select.Option>
-              <Select.Option value="Service">Service</Select.Option>
-              <Select.Option value="Preventive">Preventive</Select.Option>
+              <Select.Option value="Work">Work</Select.Option>
 
             </Select>
           </Form.Item>
