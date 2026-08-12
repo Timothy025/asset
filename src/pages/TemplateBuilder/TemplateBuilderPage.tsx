@@ -1490,7 +1490,7 @@ const TemplateBuilderPage: React.FC = () => {
                 bordered={false}
               />
             ) : (
-              <div style={{ fontSize: '13px', fontWeight: 500, padding: '4px 0' }}>
+              <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', padding: '4px 0' }}>
                 {item.description || 'No description'}
               </div>
             )}
@@ -1604,10 +1604,11 @@ const TemplateBuilderPage: React.FC = () => {
                 </Button>
               </Space>
             ) : (
-              <div style={{ padding: '4px 0' }}>
+              <div style={{ padding: '4px 0', marginTop: 4 }}>
                 {(item.options || []).map((option, idx) => (
-                  <div key={idx} style={{ fontSize: '12px', marginBottom: '4px' }}>
-                    • {option || 'Empty option'}
+                  <div key={idx} style={{ fontSize: '12px', color: '#333', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <div style={{ width: 12, height: 12, border: '1px solid #d9d9d9', borderRadius: item.dataType === 'radio' ? '50%' : '2px', backgroundColor: '#fff' }} />
+                    <span>{option || 'Empty option'}</span>
                   </div>
                 ))}
               </div>
@@ -1617,14 +1618,20 @@ const TemplateBuilderPage: React.FC = () => {
 
         {/* Preview-only inputs for text and textarea data types */}
         {item.dataType === 'textarea' && (
-          <div className="task-options-container">
-            <Input.TextArea
-              placeholder="User will type a longer answer here"
-              rows={3}
-              style={{ fontSize: '12px', minHeight: '60px' }}
-              bordered={false}
-              disabled
-            />
+          <div className="task-options-container" style={{ marginTop: 8 }}>
+            <div style={{ 
+              width: '100%', 
+              backgroundColor: '#F5F5F5', 
+              borderRadius: 4, 
+              padding: '8px 12px', 
+              fontSize: '12px', 
+              color: '#bfbfbf',
+              minHeight: '60px',
+              position: 'relative'
+            }}>
+              User will type a longer answer here
+              <div style={{ position: 'absolute', bottom: 4, right: 4, width: 0, height: 0, borderStyle: 'solid', borderWidth: '0 0 6px 6px', borderColor: 'transparent transparent #d9d9d9 transparent' }} />
+            </div>
           </div>
         )}
 
@@ -1690,32 +1697,19 @@ const TemplateBuilderPage: React.FC = () => {
                 )}
               </Space>
             ) : (
-              <div style={{ padding: '4px 0' }}>
-                {(item.options || ['']).map((option, idx) => (
-                  <div key={idx} style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    marginBottom: idx < (item.options || ['']).length - 1 ? '12px' : 0
+              <div style={{ padding: '4px 0', marginTop: 4 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ 
+                    width: '100%', 
+                    backgroundColor: '#F5F5F5', 
+                    borderRadius: 4, 
+                    padding: '8px 12px', 
+                    fontSize: '12px', 
+                    color: '#bfbfbf' 
                   }}>
-                    <div style={{ flex: 3 }}>
-                      {item.dataType === 'text' && (
-                        <Input placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
-                      )}
-                      {item.dataType === 'number' && (
-                        <Input type="number" placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
-                      )}
-                      {item.dataType === 'date' && (
-                        <DatePicker placeholder="Response" size="small" disabled style={{ width: '100%', fontSize: '11px' }} />
-                      )}
-                    </div>
-                    {(item.options || []).length > 1 && (
-                      <div style={{ flex: 1, fontSize: '12px', fontWeight: 500, color: '#666', textAlign: 'left' }}>
-                        {option || `Remarks ${idx + 1}`}
-                      </div>
-                    )}
+                    Response
                   </div>
-                ))}
+                </div>
               </div>
             )}
           </div>
@@ -3617,7 +3611,7 @@ const TemplateBuilderPage: React.FC = () => {
                     bordered={false}
                   />
                 ) : (
-                  <div style={{ fontSize: '13px', fontWeight: 500, padding: '4px 0' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', padding: '4px 0' }}>
                     {task.description || 'No description'}
                   </div>
                 )}
@@ -3715,10 +3709,10 @@ const TemplateBuilderPage: React.FC = () => {
                     </Button>
                   </Space>
                 ) : (
-                  <Space direction="vertical" size={2}>
+                  <Space direction="vertical" size={4} style={{ marginTop: 8 }}>
                     {(task.options || []).map((opt, idx) => (
-                      <div key={idx} style={{ fontSize: 12, color: '#555', display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <input type={task.dataType === 'checkbox' ? 'checkbox' : 'radio'} disabled />
+                      <div key={idx} style={{ fontSize: 12, color: '#333', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <div style={{ width: 12, height: 12, border: '1px solid #d9d9d9', borderRadius: task.dataType === 'radio' ? '50%' : '2px', backgroundColor: '#fff' }} />
                         <span>{opt}</span>
                       </div>
                     ))}
@@ -3731,24 +3725,34 @@ const TemplateBuilderPage: React.FC = () => {
             <div style={{ marginTop: 8 }}>
               {task.dataType === 'textarea' && (
                 <div className="task-options-container">
-                  <Input.TextArea
-                    placeholder="User will type a longer answer here"
-                    rows={3}
-                    style={{ fontSize: '12px', minHeight: '60px', backgroundColor: '#fafafa', border: '1px solid #e8e8e8' }}
-                    disabled
-                  />
+                  <div style={{ 
+                    width: '100%', 
+                    backgroundColor: '#F5F5F5', 
+                    borderRadius: 4, 
+                    padding: '8px 12px', 
+                    fontSize: '12px', 
+                    color: '#bfbfbf',
+                    minHeight: '60px',
+                    position: 'relative'
+                  }}>
+                    User will type a longer answer here
+                    <div style={{ position: 'absolute', bottom: 4, right: 4, width: 0, height: 0, borderStyle: 'solid', borderWidth: '0 0 6px 6px', borderColor: 'transparent transparent #d9d9d9 transparent' }} />
+                  </div>
                 </div>
               )}
               
               {(task.dataType === 'text' || task.dataType === 'number' || task.dataType === 'date') && (
                 <div className="task-options-container">
-                  <Input 
-                    type={task.dataType === 'number' ? 'number' : 'text'}
-                    placeholder="Response" 
-                    size="small" 
-                    disabled 
-                    style={{ fontSize: '12px', width: '100%', backgroundColor: '#fafafa', border: '1px solid #e8e8e8', padding: '8px 12px' }} 
-                  />
+                  <div style={{ 
+                    width: '100%', 
+                    backgroundColor: '#F5F5F5', 
+                    borderRadius: 4, 
+                    padding: '8px 12px', 
+                    fontSize: '12px', 
+                    color: '#bfbfbf' 
+                  }}>
+                    Response
+                  </div>
                 </div>
               )}
               {task.dataType === 'image' && (
