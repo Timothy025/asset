@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import dayjs from 'dayjs'
-import { Breadcrumb, Button, Input, Form, DatePicker, Row, Col, Select, message, Tabs, AutoComplete } from 'antd'
+import { Breadcrumb, Button, Input, Form, DatePicker, Row, Col, Select, message, Tabs, AutoComplete, InputNumber, Typography } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faHome } from '@fortawesome/free-solid-svg-icons'
+import { faHome, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons'
 import { HomeOutlined } from '@ant-design/icons'
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
@@ -21,10 +21,20 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
 })
 
+const { Text } = Typography
+
 function AddChargingStationPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const editData = location.state as any
+
+  const preventiveTemplates = useMemo(() => {
+    return [
+      { templateId: 'TMP005', templateTitle: 'Routine Maintenance Check' },
+      { templateId: 'TMP006', templateTitle: 'Annual Safety Inspection' },
+      { templateId: 'TMP007', templateTitle: 'Quarterly Hardware Audit' }
+    ]
+  }, [])
   
   // Helper function to safely convert date to dayjs
   const convertToDayjs = (value: any): any => {
@@ -599,6 +609,96 @@ const mapCountryName = (country: string): string => {
                     label: 'Other Details',
                     children: (
                       <div>
+                        {/* Asset Care Plan Section */}
+                        <Form.List name="assetCarePlan">
+                          {(fields, { add, remove }) => (
+                            <div style={{ marginBottom: 24, border: '1px solid #f0f0f0', borderRadius: 8, padding: 16, background: '#fafafa' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                                <Text style={{ fontWeight: 600, fontSize: 14 }}>Asset Care Plan</Text>
+                                <Button
+                                  type="link"
+                                  size="small"
+                                  icon={<FontAwesomeIcon icon={faPlus} style={{ fontSize: 11 }} />}
+                                  onClick={() => add({ work: '', frequencyMonths: undefined, templateId: undefined })}
+                                  style={{ padding: 0, height: 'auto' }}
+                                >
+                                  Add Work
+                                </Button>
+                              </div>
+
+                              <div style={{ background: '#fff', border: '1px solid #e8e8e8', borderRadius: 8, overflow: 'hidden' }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(120px, 1fr) minmax(200px, 1.5fr) 40px', background: '#fafafa', borderBottom: '1px solid #e8e8e8', padding: '8px 12px', fontWeight: 600, fontSize: 12, textTransform: 'uppercase', color: '#434343' }}>
+                                  <div>Work</div>
+                                  <div>Frequency</div>
+                                  <div>Template</div>
+                                  <div></div>
+                                </div>
+
+                                {fields.length === 0 && (
+                                  <div style={{ padding: '20px 12px', textAlign: 'center', color: '#999' }}>
+                                    <Text type="secondary" style={{ fontSize: 13 }}>No items yet. Click "Add Work" to add one.</Text>
+                                  </div>
+                                )}
+
+                                {fields.map((field) => (
+                                  <div key={field.key} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(120px, 1fr) minmax(200px, 1.5fr) 40px', padding: '8px 12px', gap: 12, alignItems: 'center', borderBottom: '1px solid #f0f0f0' }}>
+                                    <div>
+                                      <Form.Item
+                                        name={[field.name, 'work']}
+                                        style={{ marginBottom: 0 }}
+                                      >
+                                        <Input placeholder="Enter work descriptions" />
+                                      </Form.Item>
+                                    </div>
+                                    <div>
+                                      <Form.Item
+                                        name={[field.name, 'frequencyMonths']}
+                                        style={{ marginBottom: 0 }}
+                                      >
+                                        <InputNumber min={0} controls={false} placeholder="Frequency in months" style={{ width: '100%' }} />
+                                      </Form.Item>
+                                    </div>
+                                    <div>
+                                      <Form.Item
+                                        name={[field.name, 'templateId']}
+                                        style={{ marginBottom: 0 }}
+                                      >
+                                        <Select
+                                          showSearch
+                                          placeholder="Select Preventive Template"
+                                          optionFilterProp="children"
+                                          filterOption={(input, option) =>
+                                            (option?.children as unknown as string)
+                                              ?.toLowerCase()
+                                              .includes(input.toLowerCase())
+                                          }
+                                          allowClear
+                                        >
+                                          {preventiveTemplates.map(tpl => (
+                                            <Select.Option key={tpl.templateId} value={tpl.templateId}>
+                                              {tpl.templateTitle} ({tpl.templateId})
+                                            </Select.Option>
+                                          ))}
+                                        </Select>
+                                      </Form.Item>
+                                    </div>
+                                    <div style={{ textAlign: 'center' }}>
+                                      <Button
+                                        type="text"
+                                        danger
+                                        size="small"
+                                        icon={<FontAwesomeIcon icon={faTrash} style={{ fontSize: 12 }} />}
+                                        onClick={() => remove(field.name)}
+                                        style={{ width: 32, height: 32, borderRadius: 6 }}
+                                      />
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </Form.List>
+
                         <Form.Item
                           label="Codice Operation"
                           name="codiceOperation"

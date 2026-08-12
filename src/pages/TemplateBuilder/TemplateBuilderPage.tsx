@@ -37,7 +37,8 @@ import {
   faRotateLeft,
   faCircleCheck,
   faBan,
-  faCopy
+  faCopy,
+  faGripVertical
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -58,8 +59,10 @@ import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
-  verticalListSortingStrategy
+  verticalListSortingStrategy,
+  useSortable
 } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import DragPreview from '../../components/DragPreview/DragPreview'
 import { Gantt } from 'iris-gantt'
 import 'iris-gantt/gantt.css'
@@ -198,6 +201,7 @@ interface TemplateData {
   checklistGroups?: any[] // Legacy support
   kpiTargets?: KPITargetItem[]
   milestones?: MilestoneItem[]
+  tasks?: ChecklistItem[]
 }
 
 type KpiDefinitionRowType = 'start' | 'end'
@@ -431,6 +435,135 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const [templateData, setTemplateData] = useState<TemplateData>(initialTemplateData)
+  const isTaskOnlyTemplate = templateData.templateType === 'Service' || templateData.templateType === 'Preventive'
+
+  const [flatTasks, setFlatTasks] = useState<ChecklistItem[]>(() => {
+    if (location.state?.templateData?.tasks && location.state.templateData.tasks.length > 0) {
+      return location.state.templateData.tasks
+    }
+    if (location.state?.templateData?.stages && location.state.templateData.stages.length > 0) {
+      const items = location.state.templateData.stages.flatMap((stage: Stage) =>
+        stage.subStages.flatMap((sub: SubStage) => sub.items)
+      )
+      if (items.length > 0) return items
+    }
+    if (templateData.templateType === 'Service') {
+      return [
+        { id: 'task-1', description: 'Inspect AC/DC input power cable and terminals', dataType: 'three_phase_voltage', required: true },
+        { id: 'task-2', description: 'Charger cabinet visual damage report', dataType: 'textarea', required: false },
+        { id: 'task-3', description: 'Firmware & software version check', dataType: 'text', required: true },
+        { id: 'task-4', description: 'Emergency stop push-button test', dataType: 'radio', required: true, options: ['Pass', 'Fail'] },
+        { id: 'task-5', description: 'Servicing Completion Date', dataType: 'date', required: true },
+        { id: 'task-6', description: 'Upload component photos / site proof', dataType: 'image', required: false },
+        { id: 'task-7', description: 'Select Service Rating', dataType: 'dropdown', required: false, options: ['Excellent', 'Good', 'Average', 'Poor'] }
+      ]
+    } else {
+      return [
+        { id: 'task-1', description: 'Check main input voltage readings', dataType: 'three_phase_voltage', required: true },
+        { id: 'task-2', description: 'Clean air filters & ventilation fans', dataType: 'radio', required: true, options: ['Done', 'Not Needed', 'Replaced'] },
+        { id: 'task-3', description: 'Torque check for all electrical connectors', dataType: 'number', required: false },
+        { id: 'task-4', description: 'Routine Maintenance Remarks', dataType: 'textarea', required: false },
+        { id: 'task-5', description: 'Maintenance Evidence Photos', dataType: 'image', required: false },
+        { id: 'task-6', description: 'Overall PM Status', dataType: 'multiple_choice', required: true, options: ['Safety Checked', 'Cleaned', 'Calibrated'] }
+      ]
+    }
+  })
+
+  const handleAddServiceTask = () => {
+    const newTask: ChecklistItem = {
+      id: `task_${Date.now()}`,
+      description: 'New Task',
+      dataType: 'text',
+      required: false
+    }
+    setFlatTasks(prev => [...prev, newTask])
+  }
+
+  const handleUpdateServiceTask = (id: string, updates: Partial<ChecklistItem>) => {
+    setFlatTasks(prev => prev.map(task => {
+      if (task.id === id) {
+        const updated = { ...task, ...updates }
+        if ((updates.dataType === 'multiple_choice' || updates.dataType === 'radio' || updates.dataType === 'dropdown') && (!updated.options || updated.options.length === 0)) {
+          updated.options = ['Option 1', 'Option 2']
+        }
+        return updated
+      }
+      return task
+    }))
+  }
+
+  const handleDeleteServiceTask = (id: string) => {
+    setFlatTasks(prev => prev.filter(task => task.id !== id))
+  }
+
+  const handleMoveServiceTask = (index: number, direction: 'up' | 'down') => {
+    if (direction === 'up' && index === 0) return
+    if (direction === 'down' && index === flatTasks.length - 1) return
+    const targetIndex = direction === 'up' ? index - 1 : index + 1
+    const copy = [...flatTasks]
+    const temp = copy[index]
+    copy[index] = copy[targetIndex]
+    copy[targetIndex] = temp
+    setFlatTasks(copy)
+  }
+
+  const handleFlatTaskDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+    if (over && active.id !== over.id) {
+      const oldIndex = flatTasks.findIndex(task => task.id === active.id)
+      const newIndex = flatTasks.findIndex(task => task.id === over.id)
+      if (oldIndex !== -1 && newIndex !== -1) {
+        setFlatTasks(prev => arrayMove(prev, oldIndex, newIndex))
+      }
+    }
+  }
+
+  const handleDuplicateServiceTask = (task: ChecklistItem) => {
+    const duplicated: ChecklistItem = {
+      ...task,
+      id: `task_${Date.now()}`,
+      description: task.description ? `${task.description} (Copy)` : 'Copy'
+    }
+    setFlatTasks(prev => {
+      const idx = prev.findIndex(t => t.id === task.id)
+      if (idx !== -1) {
+        const copy = [...prev]
+        copy.splice(idx + 1, 0, duplicated)
+        return copy
+      }
+      return [...prev, duplicated]
+    })
+  }
+
+  const handleAddServiceTaskOption = (taskId: string) => {
+    setFlatTasks(prev => prev.map(task => {
+      if (task.id === taskId) {
+        const opts = task.options || []
+        return { ...task, options: [...opts, `Option ${opts.length + 1}`] }
+      }
+      return task
+    }))
+  }
+
+  const handleUpdateServiceTaskOption = (taskId: string, optIndex: number, val: string) => {
+    setFlatTasks(prev => prev.map(task => {
+      if (task.id === taskId && task.options) {
+        const newOpts = [...task.options]
+        newOpts[optIndex] = val
+        return { ...task, options: newOpts }
+      }
+      return task
+    }))
+  }
+
+  const handleDeleteServiceTaskOption = (taskId: string, optIndex: number) => {
+    setFlatTasks(prev => prev.map(task => {
+      if (task.id === taskId && task.options) {
+        return { ...task, options: task.options.filter((_, idx) => idx !== optIndex) }
+      }
+      return task
+    }))
+  }
 
   const [isEditingTitle, setIsEditingTitle] = useState(false)
   const [tempTitle, setTempTitle] = useState(templateData.templateTitle)
@@ -1187,6 +1320,22 @@ const TemplateBuilderPage: React.FC = () => {
     // Clear any previous duration errors
     setChecklistsWithDurationError(new Set())
 
+    if (isTaskOnlyTemplate) {
+      const finalTemplateData: TemplateData = {
+        ...templateData,
+        templateTitle: tempTitle,
+        stages: [],
+        milestones: [],
+        kpiTargets: [],
+        tasks: flatTasks
+      }
+      console.log('Saving task-only template:', finalTemplateData)
+      message.success('Template saved successfully')
+      setTemplateData(finalTemplateData)
+      setIsEditMode(false)
+      return
+    }
+
     // Keep TemplateData in state using Dayjs-based stages
     const finalTemplateData: TemplateData = {
       ...templateData,
@@ -1222,18 +1371,16 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const getDataTypeOptions = () => [
-    { value: 'text', label: 'Text' },
+    { value: 'text', label: 'Short text' },
+    { value: 'textarea', label: 'Long text' },
     { value: 'number', label: 'Number' },
     { value: 'date', label: 'Date' },
-    { value: 'textarea', label: 'Long Text' },
-    { value: 'image', label: 'Image' },
+    { value: 'image', label: 'Media' },
     { value: 'multiple_choice', label: 'Multiple Choice' },
-    { value: 'radio', label: 'Radio' },
-    { value: 'checkbox', label: 'Checkbox' },
+    { value: 'radio', label: 'Radio button' },
     { value: 'dropdown', label: 'Dropdown' },
     { value: 'none', label: 'None' },
-    { value: 'three_phase_voltage', label: '3 Phase Voltage' },
-    { value: 'email', label: 'Email' }
+    { value: 'three_phase_voltage', label: '3 phase voltage' }
   ]
 
   const getDataTypeLabel = (dataType: string): string => {
@@ -1389,7 +1536,7 @@ const TemplateBuilderPage: React.FC = () => {
                     onClick={() => handleDuplicateChecklistItem(stageId, subStageId, item)}
                     size="small"
                     style={{
-                      color: '#1890ff',
+                      color: '#000000',
                       border: 'none',
                       boxShadow: 'none'
                     }}
@@ -3399,6 +3546,271 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
+  const SortableTaskOnlyItem: React.FC<{
+    task: ChecklistItem
+    index: number
+    isEditMode: boolean
+    onUpdate: (id: string, updates: Partial<ChecklistItem>) => void
+    onDelete: (id: string) => void
+    onDuplicate: (task: ChecklistItem) => void
+    onAddOption: (id: string) => void
+    onUpdateOption: (id: string, optIdx: number, val: string) => void
+    onDeleteOption: (id: string, optIdx: number) => void
+    getDataTypeOptions: () => Array<{ value: string; label: string }>
+    getDataTypeColor: (type: string) => string
+    getDataTypeLabel: (type: string) => string
+  }> = React.memo(({
+    task,
+    index,
+    isEditMode,
+    onUpdate,
+    onDelete,
+    onDuplicate,
+    onAddOption,
+    onUpdateOption,
+    onDeleteOption,
+    getDataTypeOptions,
+    getDataTypeColor,
+    getDataTypeLabel
+  }) => {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+      id: task.id
+    })
+
+    const style = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+      opacity: isDragging ? 0.5 : 1
+    }
+
+    const isOptionType = task.dataType === 'multiple_choice' || task.dataType === 'radio' || task.dataType === 'dropdown'
+
+    return (
+      <div ref={setNodeRef} style={style} {...attributes}>
+        <div className="checklist-task-item" style={{ position: 'relative', marginBottom: 24, padding: '12px 16px', background: '#fff', borderRadius: 6, border: '1px solid #e8e8e8' }}>
+          {isEditMode && (
+            <div
+              {...listeners}
+              style={{
+                cursor: 'grab',
+                position: 'absolute',
+                left: '8px',
+                top: '18px',
+                padding: '4px',
+                color: '#999',
+                zIndex: 1
+              }}
+            >
+              <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '13px' }} />
+            </div>
+          )}
+          <div style={{ marginLeft: isEditMode ? '24px' : '0' }}>
+            {/* Task Row - matching exact Installation checklist item design */}
+            <Row gutter={[6, 6]} align="middle">
+              <Col flex="1">
+                {isEditMode ? (
+                  <Input
+                    placeholder="Enter task description"
+                    value={task.description || ''}
+                    onChange={(e) => onUpdate(task.id, { description: e.target.value })}
+                    style={{ fontSize: '13px', fontWeight: 500 }}
+                    bordered={false}
+                  />
+                ) : (
+                  <div style={{ fontSize: '13px', fontWeight: 500, padding: '4px 0' }}>
+                    {task.description || 'No description'}
+                  </div>
+                )}
+              </Col>
+
+              <Col style={{ width: '160px' }}>
+                {isEditMode ? (
+                  <Select
+                    placeholder="Data Type"
+                    style={{ width: '100%' }}
+                    value={task.dataType}
+                    onChange={(value) => onUpdate(task.id, { dataType: value })}
+                    size="small"
+                  >
+                    {getDataTypeOptions().map(opt => (
+                      <Select.Option key={opt.value} value={opt.value}>{opt.label}</Select.Option>
+                    ))}
+                  </Select>
+                ) : (
+                  <Tag
+                    color={getDataTypeColor(task.dataType)}
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 500,
+                      padding: '2px 8px',
+                      borderRadius: '4px',
+                      border: 'none',
+                      margin: 0
+                    }}
+                  >
+                    {getDataTypeLabel(task.dataType) || '-'}
+                  </Tag>
+                )}
+              </Col>
+
+              {isEditMode && (
+                <Col>
+                  <Space size="small">
+                    <Tooltip title="Duplicate Task">
+                      <Button
+                        type="text"
+                        icon={<FontAwesomeIcon icon={faCopy} />}
+                        onClick={() => onDuplicate(task)}
+                        size="small"
+                        style={{ color: '#000000', border: 'none', boxShadow: 'none' }}
+                      />
+                    </Tooltip>
+                    <Button
+                      type="text"
+                      icon={<FontAwesomeIcon icon={faTrash} />}
+                      onClick={() => onDelete(task.id)}
+                      size="small"
+                      style={{ color: '#E23151', border: 'none', boxShadow: 'none' }}
+                    />
+                  </Space>
+                </Col>
+              )}
+            </Row>
+
+            {/* Choice options container */}
+            {isOptionType && (
+              <div className="task-options-container" style={{ marginTop: 8, paddingLeft: 8 }}>
+                {isEditMode ? (
+                  <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                    {(task.options || ['Option 1', 'Option 2']).map((option, optIdx) => (
+                      <div key={optIdx} className="task-option-item" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <input type="radio" disabled className="task-option-indicator" />
+                        <Input
+                          value={option}
+                          onChange={(e) => onUpdateOption(task.id, optIdx, e.target.value)}
+                          placeholder="Option text"
+                          size="small"
+                          bordered={false}
+                          style={{ flex: 1, fontSize: '12px' }}
+                        />
+                        {(task.options || []).length > 1 && (
+                          <Button
+                            type="text"
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faTrash} />}
+                            onClick={() => onDeleteOption(task.id, optIdx)}
+                            style={{ color: '#ff4d4f', fontSize: 11 }}
+                          />
+                        )}
+                      </div>
+                    ))}
+                    <Button
+                      type="link"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faPlus} />}
+                      onClick={() => onAddOption(task.id)}
+                      style={{ padding: 0, fontSize: 12, height: 'auto', color: colors.primary.main }}
+                    >
+                      Add Option
+                    </Button>
+                  </Space>
+                ) : (
+                  <Space direction="vertical" size={2}>
+                    {(task.options || []).map((opt, idx) => (
+                      <div key={idx} style={{ fontSize: 12, color: '#555' }}>• {opt}</div>
+                    ))}
+                  </Space>
+                )}
+              </div>
+            )}
+
+            {/* Field Preview */}
+            <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px dashed #f0f0f0', paddingLeft: 8 }}>
+              {task.dataType === 'text' && <Input placeholder="Short text response..." disabled size="small" style={{ maxWidth: 300 }} />}
+              {task.dataType === 'textarea' && <Input.TextArea placeholder="Long text response..." disabled rows={2} style={{ maxWidth: 450 }} />}
+              {task.dataType === 'number' && <InputNumber placeholder="0" disabled size="small" style={{ width: 150 }} />}
+              {task.dataType === 'date' && <DatePicker placeholder="Select date" disabled size="small" style={{ width: 160 }} />}
+              {task.dataType === 'image' && (
+                <div style={{ padding: '6px 14px', border: '1px dashed #d9d9d9', borderRadius: 4, display: 'inline-block', background: '#fafafa' }}>
+                  <Text type="secondary" style={{ fontSize: 12 }}>📷 Upload Media / Image File</Text>
+                </div>
+              )}
+              {task.dataType === 'none' && <Text type="secondary" style={{ fontSize: 12, fontStyle: 'italic' }}>No input field required</Text>}
+              {task.dataType === 'three_phase_voltage' && (
+                <div className="task-options-container" style={{ marginTop: 8 }}>
+                  <div className="three-phase-voltage-row">
+                    {THREE_PHASE_VOLTAGE_FIELDS.map((fieldLabel) => (
+                      <div key={fieldLabel} className="three-phase-voltage-field">
+                        <span className="three-phase-voltage-label">{fieldLabel}</span>
+                        <div className="three-phase-voltage-value">
+                          <Input
+                            type="number"
+                            placeholder="Enter value"
+                            size="small"
+                            disabled
+                            style={{ fontSize: '11px' }}
+                          />
+                          <Select
+                            value="V"
+                            size="small"
+                            disabled
+                            style={{ width: 56 }}
+                            className="three-phase-voltage-unit"
+                            options={[{ value: 'V', label: 'V' }]}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  })
+
+  const renderTaskOnlyTemplateContent = () => {
+    const taskIds = flatTasks.map(t => t.id)
+
+    return (
+      <div style={{ marginTop: 12 }}>
+        {flatTasks.length === 0 ? (
+          <div style={{ padding: 32, textAlign: 'center', background: '#fafafa', borderRadius: 6, border: '1px dashed #d9d9d9' }}>
+            <Text type="secondary">No tasks configured for this template yet. Click "Add Task" to get started.</Text>
+          </div>
+        ) : (
+          <DndContext
+            sensors={isEditMode ? sensors : []}
+            collisionDetection={closestCenter}
+            onDragEnd={isEditMode ? handleFlatTaskDragEnd : undefined}
+          >
+            <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
+              {flatTasks.map((task, index) => (
+                <SortableTaskOnlyItem
+                  key={task.id}
+                  task={task}
+                  index={index}
+                  isEditMode={isEditMode}
+                  onUpdate={handleUpdateServiceTask}
+                  onDelete={handleDeleteServiceTask}
+                  onDuplicate={handleDuplicateServiceTask}
+                  onAddOption={handleAddServiceTaskOption}
+                  onUpdateOption={handleUpdateServiceTaskOption}
+                  onDeleteOption={handleDeleteServiceTaskOption}
+                  getDataTypeOptions={getDataTypeOptions}
+                  getDataTypeColor={getDataTypeColor}
+                  getDataTypeLabel={getDataTypeLabel}
+                />
+              ))}
+            </SortableContext>
+          </DndContext>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className="template-builder-page">
       <div className="page-header">
@@ -3469,7 +3881,7 @@ const TemplateBuilderPage: React.FC = () => {
                       type="text"
                       icon={<FontAwesomeIcon icon={faCopy} />}
                       onClick={handleDuplicateFullTemplate}
-                      style={{ color: '#666', padding: '4px 8px', height: 'auto' }}
+                      style={{ color: '#000000', padding: '4px 8px', height: 'auto' }}
                     />
                   </Tooltip>
                   {isEditMode && <Text type="secondary">(Click title to edit)</Text>}
@@ -3478,6 +3890,16 @@ const TemplateBuilderPage: React.FC = () => {
             </div>
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+            {isEditMode && isTaskOnlyTemplate && (
+              <Button
+                type="primary"
+                icon={<FontAwesomeIcon icon={faPlus} />}
+                onClick={handleAddServiceTask}
+                style={{ backgroundColor: colors.primary.main, borderColor: colors.primary.main }}
+              >
+                Add Task
+              </Button>
+            )}
             {/* Checklist actions */}
             {!isEditMode && location.state?.templateData ? (
               <Button
@@ -3509,35 +3931,41 @@ const TemplateBuilderPage: React.FC = () => {
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0', marginTop: '-4px', width: '100%', minWidth: 0 }}>
-        <Tabs
-          activeKey={activeTab}
-          onChange={setActiveTab}
-          size="small"
-          style={{ margin: 0, flex: 1, minWidth: 0, width: '100%' }}
-        >
-          <TabPane tab="Template" key="template">
-            <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0' }}>
-              <Button
-                type="link"
-                onClick={handleToggleExpandCollapseAll}
-                size="small"
-                icon={<FontAwesomeIcon icon={areAllExpanded ? faCaretUp : faCaretDown} style={{ fontSize: '10px' }} />}
-                style={{
-                  padding: '0',
-                  height: 'auto',
-                  fontSize: '11px',
-                  color: colors.primary.main
-                }}
-              >
-                {areAllExpanded ? 'Collapse All' : 'Expand All'}
-              </Button>
-            </div>
-            {renderProjectTemplateContent()}
-          </TabPane>
-          <TabPane tab="Timeline" key="timeline">
-            {renderMilestoneTemplateContent()}
-          </TabPane>
-        </Tabs>
+        {isTaskOnlyTemplate ? (
+          <div style={{ width: '100%' }}>
+            {renderTaskOnlyTemplateContent()}
+          </div>
+        ) : (
+          <Tabs
+            activeKey={activeTab}
+            onChange={setActiveTab}
+            size="small"
+            style={{ margin: 0, flex: 1, minWidth: 0, width: '100%' }}
+          >
+            <TabPane tab="Template" key="template">
+              <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0' }}>
+                <Button
+                  type="link"
+                  onClick={handleToggleExpandCollapseAll}
+                  size="small"
+                  icon={<FontAwesomeIcon icon={areAllExpanded ? faCaretUp : faCaretDown} style={{ fontSize: '10px' }} />}
+                  style={{
+                    padding: '0',
+                    height: 'auto',
+                    fontSize: '11px',
+                    color: colors.primary.main
+                  }}
+                >
+                  {areAllExpanded ? 'Collapse All' : 'Expand All'}
+                </Button>
+              </div>
+              {renderProjectTemplateContent()}
+            </TabPane>
+            <TabPane tab="Timeline" key="timeline">
+              {renderMilestoneTemplateContent()}
+            </TabPane>
+          </Tabs>
+        )}
       </div>
 
       <Modal

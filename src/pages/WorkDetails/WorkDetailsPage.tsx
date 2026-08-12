@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   Row,
@@ -7,32 +7,33 @@ import {
   Button,
   Space,
   Breadcrumb,
-  Divider,
   Tag,
-  Progress,
   Avatar,
   Tooltip,
   Modal,
   Dropdown,
   message,
   Input,
-  Badge,
-  Timeline,
-  Upload
+  Upload,
+  Select,
+  Checkbox,
+  Collapse,
+  Table,
+  Empty,
+  DatePicker,
+  Radio
 } from 'antd';
-import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faMapMarkerAlt, faBell, faFilter, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
-import { HomeOutlined, ClockCircleOutlined, ArrowUpOutlined, CheckCircleOutlined, ReloadOutlined, InboxOutlined, DownOutlined, InfoCircleOutlined, PaperClipOutlined, UserOutlined, CalendarOutlined, UploadOutlined, SendOutlined } from '@ant-design/icons';
+import { faEdit, faUpload, faPlus, faTrash, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
+import { HomeOutlined, DownOutlined, EditOutlined, PaperClipOutlined, InfoCircleOutlined, UploadOutlined, CaretDownFilled } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
-import { WorkListView, WorkKanbanView } from './views';
-import PriorityDisplay from '../../components/PriorityDisplay';
-import FilterModal, { FilterState } from '../../components/FilterModal';
 import './WorkDetailsPage.css';
 import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
+const { Option } = Select;
+const { Panel } = Collapse;
 
 // Work Details Interfaces
 export type WorkStage = 'unassigned' | 'assigned' | 'working' | 'in-review' | 'completed';
@@ -41,13 +42,13 @@ export interface Task {
   key: string;
   id: string;
   title: string;
-  description?: string;
+  description: string;
   stage: WorkStage;
   priority: 'low' | 'medium' | 'high' | 'urgent';
   status: 'not-started' | 'in-progress' | 'completed' | 'delayed';
-  assignee?: string;
-  dueDate?: string;
-  estimatedHours?: number;
+  assignee: string;
+  dueDate: string;
+  estimatedHours: number;
   completed: boolean;
   createdAt: string;
   updatedAt: string;
@@ -86,6 +87,14 @@ export interface WorkDetailsData {
   focDate?: string;
   codDate?: string;
   signatureDate?: string;
+  sla?: string;
+  workAge?: string;
+  createdBy?: string;
+  assignedBy?: string;
+  stationName?: string;
+  chargePoint?: string;
+  stationContact?: string;
+  slaDetails?: string;
 }
 
 interface Attachment {
@@ -101,12 +110,26 @@ interface Attachment {
 interface ChecklistItem {
   id: string;
   description: string;
-  dataType: 'text' | 'multiple-choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea';
+  dataType?: 'three_phase_voltage' | 'textarea' | 'text' | 'radio' | 'date' | 'image' | 'dropdown' | 'boolean' | 'multiple-choice' | 'number' | 'checkbox' | string;
   answer?: any;
+  value?: any; // Value for user input
   options?: string[];
-  required: boolean;
-  completed: boolean;
+  required?: boolean;
+  completed?: boolean;
+  checked?: boolean; // Legacy compat
 }
+
+const SERVICE_TEMPLATE_TASKS: ChecklistItem[] = [
+  { id: 'task-1', description: 'Inspect AC/DC input power cable and terminals', dataType: 'three_phase_voltage', required: true },
+  { id: 'task-2', description: 'Charger cabinet visual damage report', dataType: 'textarea', required: false },
+  { id: 'task-3', description: 'Firmware & software version check', dataType: 'text', required: true },
+  { id: 'task-4', description: 'Emergency stop push-button test', dataType: 'radio', required: true, options: ['Pass', 'Fail'] },
+  { id: 'task-5', description: 'Servicing Completion Date', dataType: 'date', required: true },
+  { id: 'task-6', description: 'Upload component photos / site proof', dataType: 'image', required: false },
+  { id: 'task-7', description: 'Select Service Rating', dataType: 'dropdown', required: false, options: ['Excellent', 'Good', 'Average', 'Poor'] }
+];
+
+const THREE_PHASE_VOLTAGE_FIELDS = ['L-N', 'L-E', 'L-L', 'N-E'] as const;
 
 interface Activity {
   id: string;
@@ -122,260 +145,110 @@ const WorkDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   
-  // Get work data from location state or use mock data
   const [workData, setWorkData] = useState<WorkDetailsData>(
     location.state?.workData || {
-      workId: workId || 'SW001',
-      title: 'Charger Maintenance - Station A',
-      description: 'Routine maintenance for DC fast charger at Station A',
+      workId: workId || 'WID:11721',
+      title: 'new_ChargerLoggedError',
+      description: 'New alert received. Logged error code: Available_no_case_matched.',
       template: 'Standard Service Template',
-      status: 'Approved',
+      status: 'Assigned',
       priority: 'Medium',
-      owner: 'John Smith',
-      members: ['John Smith', 'Sarah Johnson'],
-      scheduledDate: '2024-01-20',
-      createdDate: '2024-01-15',
-      location: 'Station A - Downtown',
-      progress: 25,
+      owner: 'Andrew',
+      members: ['Ben'],
+      scheduledDate: '2026-08-12',
+      createdDate: '2026-08-11',
+      location: 'Crimson Power Hub',
+      progress: 0,
       estimatedHours: 4,
-      actualHours: 1,
-      attachments: [
-        {
-          id: '1',
-          name: 'Maintenance_Checklist.pdf',
-          type: 'document',
-          size: '2.3 MB',
-          uploadedBy: 'John Smith',
-          uploadedAt: '2024-01-15T10:30:00Z',
-          url: '/attachments/maintenance-checklist.pdf'
-        },
-        {
-          id: '2',
-          name: 'Charger_Photo.jpg',
-          type: 'image',
-          size: '1.8 MB',
-          uploadedBy: 'Sarah Johnson',
-          uploadedAt: '2024-01-16T14:20:00Z',
-          url: '/attachments/charger-photo.jpg'
-        }
-      ],
-      checklist: [
-        {
-          id: '1',
-          description: 'Check charging cable condition',
-          dataType: 'checkbox',
-          required: true,
-          completed: false
-        },
-        {
-          id: '2',
-          description: 'Test charging functionality',
-          dataType: 'multiple-choice',
-          options: ['Pass', 'Fail', 'Needs Repair'],
-          required: true,
-          completed: false
-        },
-        {
-          id: '3',
-          description: 'Record temperature readings',
-          dataType: 'number',
-          required: false,
-          completed: false
-        }
-      ],
+      actualHours: 0,
+      sla: 'NA',
+      workAge: '1 day',
+      createdBy: 'Rone_Zeon',
+      assignedBy: 'Rone_Zeon',
+      stationName: 'Crimson Power Hub',
+      chargePoint: '1120',
+      stationContact: 'Not Available',
+      slaDetails: 'N/A',
+      attachments: [],
+      checklist: [],
       activities: [
         {
           id: '1',
           type: 'work_created',
-          description: 'Service work created',
-          user: 'Admin User',
-          timestamp: '2024-01-15T09:00:00Z'
+          description: 'Checklist group created with title "new_ChargerLoggedError"',
+          user: 'Rone_Zeon',
+          timestamp: new Date(Date.now() - 21 * 60 * 60 * 1000).toISOString()
         },
         {
           id: '2',
           type: 'status_changed',
-          description: 'Status changed to Assigned',
-          user: 'Admin User',
-          timestamp: '2024-01-15T10:00:00Z',
-          details: { from: 'Unassigned', to: 'Assigned' }
-        },
-        {
-          id: '3',
-          type: 'attachment_added',
-          description: 'Added Maintenance_Checklist.pdf',
-          user: 'John Smith',
-          timestamp: '2024-01-15T10:30:00Z'
+          description: 'Changed to Assigned for team',
+          user: 'Rone_Zeon',
+          timestamp: new Date(Date.now() - 21 * 60 * 60 * 1000).toISOString()
         }
       ],
-      focDate: '2024-05-20',
-      codDate: '2024-05-20',
-      signatureDate: '2024-05-20',
+      focDate: undefined,
+      codDate: undefined,
+      signatureDate: undefined,
     }
   );
 
-  // State for modals and editing
-  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [newComment, setNewComment] = useState('');
+  
+  // Use template tasks if checklist is empty, else use existing checklist
+  const initialChecklist = workData.checklist && workData.checklist.length > 0
+    ? workData.checklist.map((item: any) => ({
+        id: item.id,
+        description: item.description,
+        checked: item.completed,
+        dataType: 'boolean'
+      }))
+    : SERVICE_TEMPLATE_TASKS.map(task => ({ ...task }));
 
-  // Project Detail page state variables
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
-  const [isMapModalVisible, setIsMapModalVisible] = useState(false);
-  const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
-  const [isActivityModalVisible, setIsActivityModalVisible] = useState(false);
-  const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
-  const [filters, setFilters] = useState<FilterState>({
-    keyword: '',
-    stage: [],
-    assignee: [],
-    priority: [],
-    status: []
-  });
+  const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>(initialChecklist);
 
-  // Stage configuration
-  const stageOrder = useMemo<WorkStage[]>(() => ['unassigned', 'assigned', 'working', 'in-review', 'completed'], []);
-  const stageLabels: Record<WorkStage, string> = {
-    unassigned: 'Unassigned',
-    assigned: 'Assigned', 
-    working: 'Working',
-    'in-review': 'In Review',
-    completed: 'Completed'
-  };
-
-  // Initialize tasks
-  useEffect(() => {
-    setTasks([
-      {
-        id: '1',
-        key: '1',
-        title: 'Safety Inspection',
-        description: 'Check all safety protocols and equipment',
-        status: 'in-progress',
-        priority: 'high',
-        assignee: 'John Doe',
-        dueDate: '2024-03-25',
-        stage: 'working',
-        progress: 0,
-        completed: false,
-        createdAt: '2024-03-01',
-        updatedAt: '2024-03-01'
-      }
-      // Add more mock tasks as needed
-    ]);
-  }, []);
-
-  // Get status color
   const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Unassigned':
-        return 'default';
-      case 'Assigned':
-        return 'blue';
-      case 'Working':
-        return 'orange';
-      case 'Completed':
-        return 'green';
-      case 'Approved':
-        return 'green';
-      case 'Requested':
-        return 'gold';
-      default:
-        return 'default';
+    switch (status.toLowerCase()) {
+      case 'unassigned': return '#d9d9d9';
+      case 'assigned': return '#faad14';
+      case 'working': return '#1890ff';
+      case 'completed': return '#52c41a';
+      case 'approved': return '#52c41a';
+      default: return '#d9d9d9';
     }
   };
 
-  // Get priority color
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'Low':
-        return 'green';
-      case 'Medium':
-        return 'blue';
-      case 'High':
-        return 'orange';
-      case 'Critical':
-        return 'red';
-      default:
-        return 'default';
+  const getStatusBgColor = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'unassigned': return '#f5f5f5';
+      case 'assigned': return '#fff7e6';
+      case 'working': return '#e6f7ff';
+      case 'completed': return '#f6ffed';
+      case 'approved': return '#f6ffed';
+      default: return '#f5f5f5';
     }
   };
 
-  // Get stage color
-  const getStageColor = (stage: string) => {
-    switch (stage) {
-      case 'unassigned':
-        return '#f0f0f0';
-      case 'assigned':
-        return '#e6f7ff';
-      case 'working':
-        return '#fff7e6';
-      case 'completed':
-        return '#f6ffed';
-      default:
-        return '#f0f0f0';
-    }
+  const handleChecklistChange = (itemId: string, checked: boolean) => {
+    setChecklistItems(prev =>
+      prev.map(item =>
+        item.id === itemId ? { ...item, checked } : item
+      )
+    );
   };
 
-  // Filtered tasks
-  const filteredTasks = useMemo(() => {
-    return tasks.filter(task => {
-      const matchesKeyword = !filters.keyword || 
-        task.title.toLowerCase().includes(filters.keyword.toLowerCase()) ||
-        task.description?.toLowerCase().includes(filters.keyword.toLowerCase());
-      
-      const matchesStage = filters.stage.length === 0 || filters.stage.includes(task.stage);
-      const matchesAssignee = filters.assignee.length === 0 || 
-        (task.assignee && filters.assignee.includes(task.assignee));
-      const matchesPriority = filters.priority.length === 0 || filters.priority.includes(task.priority);
-      const matchesStatus = filters.status.length === 0 || filters.status.includes(task.status);
-
-      return matchesKeyword && matchesStage && matchesAssignee && matchesPriority && matchesStatus;
-    });
-  }, [tasks, filters]);
-
-  // Tasks grouped by stage
-  const filteredTasksByStage = useMemo(() => {
-    const grouped: Record<string, Task[]> = {};
-    stageOrder.forEach(stage => {
-      grouped[stage] = filteredTasks.filter(task => task.stage === stage);
-    });
-    return grouped;
-  }, [filteredTasks, stageOrder]);
-
-  // Handle task updates
-  const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
-    setTasks(prev => prev.map(task => 
-      task.id === taskId ? { ...task, ...updates } : task
-    ));
+  const handleChecklistValueChange = (itemId: string, value: any) => {
+    setChecklistItems(prev =>
+      prev.map(item =>
+        item.id === itemId ? { ...item, value } : item
+      )
+    );
   };
 
-  // Handle task moves
-  const handleTaskMove = (taskId: string, newStage: WorkStage) => {
-    setTasks(prev => prev.map(task => 
-      task.id === taskId ? { ...task, stage: newStage } : task
-    ));
+  const handleDeleteChecklistItem = (itemId: string) => {
+    setChecklistItems(prev => prev.filter(item => item.id !== itemId));
   };
 
-  // Handle action clicks
-  const handleActionClick = (key: string) => {
-    switch (key) {
-      case 'take-live':
-        // setIsTakeLiveModalVisible(true);
-        break;
-      case 'complete':
-        // setIsCompleteProjectModalVisible(true);
-        break;
-      case 'rebaseline':
-        // setIsRebaselineModalVisible(true);
-        break;
-      case 'archive':
-        // setIsArchiveModalVisible(true);
-        break;
-    }
-  };
-
-  // Handle add comment
   const handleAddComment = () => {
     if (newComment.trim()) {
       setWorkData(prev => ({
@@ -396,23 +269,7 @@ const WorkDetailsPage: React.FC = () => {
     }
   };
 
-  // Handle delete attachment
-  const handleDeleteAttachment = (attachmentId: string) => {
-    setWorkData(prev => ({
-      ...prev,
-      attachments: (prev.attachments || []).filter(att => att.id !== attachmentId)
-    }));
-    message.success('Attachment deleted successfully');
-  };
-
-  // Handle delete work
-  const handleDeleteWork = () => {
-    message.success('Work deleted successfully');
-    navigate('/work-management');
-  };
-
-  // Handle upload change
-  const handleUploadChange = (info: any) => {
+  const handleUpload = (info: any) => {
     if (info.file.status === 'done') {
       message.success(`${info.file.name} file uploaded successfully`);
     } else if (info.file.status === 'error') {
@@ -420,760 +277,498 @@ const WorkDetailsPage: React.FC = () => {
     }
   };
 
-  // Handle share work
-  const handleShareWork = () => {
-    message.success('Work shared successfully');
-    setIsShareModalOpen(false);
+  const formatTimeAgo = (timestamp: string) => {
+    const now = new Date();
+    const then = new Date(timestamp);
+    const diffMs = now.getTime() - then.getTime();
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    if (diffDays > 0) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+    if (diffHours > 0) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+    return 'Just now';
   };
 
+  const baseMenuItems = [
+    { key: 'Assigned', label: 'Assigned' },
+    { 
+      key: 'Working', 
+      label: (
+        <Tooltip title="You are not at or near the location coordinates of this work." placement="left">
+          <div style={{ color: '#bfbfbf', cursor: 'not-allowed' }}>
+            Working
+          </div>
+        </Tooltip>
+      )
+    },
+    { key: 'Completed', label: 'Completed' },
+  ];
+
+  const statusMenuItems = workData.status === 'Unassigned' 
+    ? [{ key: 'Unassigned', label: 'Unassigned' }, ...baseMenuItems]
+    : baseMenuItems;
+
+  const scheduledDateDisplay = workData.scheduledDate
+    ? `${dayjs(workData.scheduledDate).format('DD MMM YYYY').toUpperCase()} - ${dayjs(workData.scheduledDate).add(1, 'day').format('DD MMM YYYY').toUpperCase()}`
+    : '-';
+
   return (
-    <div className="project-detail">
-      {/* Header */}
-      <div className="project-header" style={{ marginBottom: '0px' }}>
-        <Space direction="vertical" size="small" style={{ width: '100%' }}>
-          <Breadcrumb style={{ color: '#666666' }}>
-            <Breadcrumb.Item>
-              <Button
-                type="text"
-                icon={<HomeOutlined style={{ color: '#666666' }} />}
-                onClick={() => navigate('/')}
-                style={{ padding: 0, height: 'auto', color: '#666666' }}
-              />
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>
-              <Button
+    <div className="wd-page">
+      {/* Header Section */}
+      <div className="wd-header">
+        <Breadcrumb
+          items={[
+            {
+              title: <Button
                 type="text"
                 onClick={() => navigate('/work-management')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               >
-                Work Management
+                Work-Management
               </Button>
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>{workData.title}</Breadcrumb.Item>
-          </Breadcrumb>
+            },
+            { title: workData.workId }
+          ]}
+          style={{ marginBottom: 12, color: '#666666' }}
+        />
 
-          <Row justify="space-between" align="middle">
-            <Col>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
-                <Title level={4} style={{ margin: 0, color: colors.text.primary }}>
-                  {workData.title}
-                </Title>
-                <Tag color={getStatusColor(workData.status)}>{workData.status}</Tag>
-                <PriorityDisplay priority={workData.priority} />
-
-                {/* Work Progress Bar */}
-                <div style={{
+        {/* Title Section */}
+        <div className="wd-title-section">
+          <div className="wd-title-left">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Title level={3} style={{ margin: 0, fontWeight: 600, color: '#262626' }}>
+                {workData.title}
+              </Title>
+              <EditOutlined style={{ fontSize: 16, color: '#8c8c8c', cursor: 'pointer' }} />
+            </div>
+            <Text style={{ fontSize: 12, color: '#8c8c8c', fontWeight: 500 }}>{workData.workId}</Text>
+          </div>
+          <div className="wd-title-right">
+            <Tooltip title="Work Details">
+              <Button
+                type="text"
+                icon={<FontAwesomeIcon icon={faCircleInfo} style={{ fontSize: 16 }} />}
+                className="wd-icon-btn"
+              />
+            </Tooltip>
+            <Dropdown
+              menu={{
+                items: statusMenuItems,
+                onClick: ({ key }) => {
+                  if (key === 'Working') {
+                    return; // Blocked by geo-fencing mock
+                  }
+                  setWorkData(prev => ({ ...prev, status: key as any }));
+                  message.success(`Status changed to ${key}`);
+                }
+              }}
+            >
+              <Button
+                style={{
+                  backgroundColor: colors.primary.main,
+                  color: '#fff',
+                  border: 'none',
+                  fontWeight: 500,
+                  height: 36,
+                  borderRadius: 6,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '8px',
-                  marginLeft: '12px'
-                }}>
-                  <div style={{
-                    width: '120px',
-                    height: '8px',
-                    backgroundColor: '#f0f0f0',
-                    borderRadius: '4px',
-                    overflow: 'hidden'
-                  }}>
-                    <div style={{
-                      width: `${workData.progress}%`,
-                      height: '100%',
-                      backgroundColor: '#1890ff',
-                      borderRadius: '4px',
-                      transition: 'width 0.3s ease'
-                    }} />
-                  </div>
-                  <Text style={{
-                    fontSize: '12px',
-                    color: '#666666',
-                    fontWeight: '500'
-                  }}>
-                    {workData.progress}%
-                  </Text>
-                </div>
-              </div>
-              <Text type="secondary">{workData.description}</Text>
-            </Col>
+                  gap: 8
+                }}
+              >
+                Change Status <CaretDownFilled style={{ fontSize: 12, marginLeft: 2 }} />
+              </Button>
+            </Dropdown>
+          </div>
+        </div>
 
-            <Col>
-              <Space size="middle">
-                <Tooltip title="History">
-                  <Button
-                    type="text"
-                    icon={<ClockCircleOutlined style={{ fontSize: '16px' }} />}
-                    onClick={() => setIsActivityModalVisible(true)}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '8px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #1890ff';
-                      e.currentTarget.style.backgroundColor = '#f0f8ff';
-                      e.currentTarget.style.color = '#1890ff';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
-                </Tooltip>
-                <Tooltip title="Work Details">
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
-                    onClick={() => setIsInfoModalVisible(true)}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '8px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #1890ff';
-                      e.currentTarget.style.backgroundColor = '#f0f8ff';
-                      e.currentTarget.style.color = '#1890ff';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
-                </Tooltip>
-                <Tooltip title="View Location">
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '16px' }} />}
-                    onClick={() => setIsMapModalVisible(true)}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '8px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #52c41a';
-                      e.currentTarget.style.backgroundColor = '#f6ffed';
-                      e.currentTarget.style.color = '#52c41a';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
-                </Tooltip>
-                <Badge count={3} size="small" offset={[-4, 4]}>
-                  <Button
-                    icon={<FontAwesomeIcon icon={faBell} style={{ fontSize: '16px' }} />}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '8px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #faad14';
-                      e.currentTarget.style.backgroundColor = '#fffbe6';
-                      e.currentTarget.style.color = '#faad14';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
-                </Badge>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Button
-                    onClick={() => setIsFilterModalVisible(true)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      paddingRight: '32px',
-                      position: 'relative',
-                      backgroundColor: '#f6f8fa',
-                      border: '1px solid #e1e5e9',
-                      color: '#172b4d'
-                    }}
-                  >
-                    <FontAwesomeIcon icon={faFilter} style={{ fontSize: '14px' }} />
-                    <span style={{ fontWeight: '600', color: '#172b4d' }}>Filter</span>
-                  </Button>
-                </div>
-                <Dropdown
-                  menu={{
-                    items: [
-                      {
-                        key: 'take-live',
-                        label: 'Take Live',
-                        icon: <ArrowUpOutlined style={{ transform: 'rotate(45deg)' }} />
-                      },
-                      {
-                        key: 'complete',
-                        label: 'Complete',
-                        icon: <CheckCircleOutlined />
-                      },
-                      {
-                        key: 'rebaseline',
-                        label: 'Rebaseline',
-                        icon: <ReloadOutlined />
-                      },
-                      {
-                        key: 'archive',
-                        label: 'Archive',
-                        icon: <InboxOutlined />
-                      }
-                    ],
-                    onClick: ({ key }) => handleActionClick(key)
-                  }}
-                >
-                  <Button icon={<DownOutlined />}>
-                    Actions
-                  </Button>
-                </Dropdown>
-              </Space>
-            </Col>
-          </Row>
-        </Space>
+        {/* Meta Info Bar */}
+        <div className="wd-meta-bar">
+          <div className="wd-meta-item">
+            <Text className="wd-meta-label">Status:</Text>
+            <Tag
+              style={{
+                backgroundColor: getStatusBgColor(workData.status),
+                color: getStatusColor(workData.status),
+                border: `1px solid ${getStatusColor(workData.status)}`,
+                borderRadius: 4,
+                fontWeight: 500,
+                fontSize: 11,
+                padding: '0 6px'
+              }}
+            >
+              {workData.status}
+            </Tag>
+          </div>
+          <div className="wd-meta-item">
+            <Text className="wd-meta-label">SLA:</Text>
+            <Text className="wd-meta-value">{workData.sla || 'NA'}</Text>
+          </div>
+          <div className="wd-meta-item">
+            <Text className="wd-meta-label">Work age:</Text>
+            <Text className="wd-meta-value">{workData.workAge || '1 day'}</Text>
+            <Tooltip title="Time since work was created">
+              <InfoCircleOutlined style={{ fontSize: 12, color: '#8c8c8c', cursor: 'pointer' }} />
+            </Tooltip>
+          </div>
+          <div className="wd-meta-item">
+            <Text className="wd-meta-label">Created by:</Text>
+            <Text className="wd-meta-value" style={{ color: colors.primary.main }}>{workData.createdBy || 'Admin'}</Text>
+          </div>
+          <div className="wd-meta-item">
+            <Text className="wd-meta-label">Assigned by:</Text>
+            <Text className="wd-meta-value" style={{ color: colors.primary.main }}>{workData.assignedBy || 'Admin'}</Text>
+          </div>
+          <div className="wd-meta-item">
+            <Text className="wd-meta-label">Owner:</Text>
+            <Select
+              defaultValue={workData.owner || 'Andrew'}
+              size="small"
+              style={{ minWidth: 120 }}
+              variant="borderless"
+            >
+              <Option value="Andrew">Andrew</Option>
+              <Option value="Rajesh P N">Rajesh P N</Option>
+              <Option value="Sivaselvan R">Sivaselvan R</Option>
+            </Select>
+          </div>
+          <div className="wd-meta-item">
+            <Text className="wd-meta-label">Members:</Text>
+            <Select
+              mode="multiple"
+              defaultValue={workData.members || ['Ben']}
+              size="small"
+              style={{ minWidth: 140 }}
+              variant="borderless"
+            >
+              <Option value="Ben">Ben</Option>
+              <Option value="Andrew">Andrew</Option>
+              <Option value="Sarah">Sarah</Option>
+              <Option value="John">John</Option>
+            </Select>
+          </div>
+        </div>
       </div>
 
-      {/* Filter Tags Display */}
-      {(filters.keyword || filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 6,
-          flexWrap: 'wrap',
-          marginTop: '12px',
-          padding: '8px 12px',
-          backgroundColor: '#fafafa',
-          borderRadius: '6px',
-          border: '1px solid #e8e8e8'
-        }}>
-          {filters.keyword && (
-            <Tag
-              closable
-              onClose={() => setFilters(prev => ({ ...prev, keyword: '' }))}
-              style={{
-                background: 'rgba(0, 0, 0, 0.10)',
-                color: '#000000',
-                border: 'none',
-                margin: 0,
-                fontSize: '12px',
-                padding: '1px 12px',
-                borderRadius: '50px',
-                fontWeight: 400,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              <span style={{ fontWeight: 600 }}>Search:</span> {filters.keyword}
-            </Tag>
-          )}
-          {filters.stage.map((stage, index) => (
-            <Tag
-              key={`stage-${stage}`}
-              closable
-              onClose={() => setFilters(prev => ({ ...prev, stage: prev.stage.filter(s => s !== stage) }))}
-              style={{
-                background: 'rgba(0, 0, 0, 0.10)',
-                color: '#000000',
-                border: 'none',
-                margin: 0,
-                fontSize: '12px',
-                padding: '1px 12px',
-                borderRadius: '50px',
-                fontWeight: 400,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              <span style={{ fontWeight: 600 }}>Stage:</span> {stageLabels[stage as WorkStage]}
-            </Tag>
-          ))}
-          {filters.assignee.map((assignee, index) => (
-            <Tag
-              key={`assignee-${assignee}`}
-              closable
-              onClose={() => setFilters(prev => ({ ...prev, assignee: prev.assignee.filter(a => a !== assignee) }))}
-              style={{
-                background: 'rgba(0, 0, 0, 0.10)',
-                color: '#000000',
-                border: 'none',
-                margin: 0,
-                fontSize: '12px',
-                padding: '1px 12px',
-                borderRadius: '50px',
-                fontWeight: 400,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              <span style={{ fontWeight: 600 }}>Assignee:</span> {assignee}
-            </Tag>
-          ))}
-          {filters.priority.map((priority, index) => (
-            <Tag
-              key={`priority-${priority}`}
-              closable
-              onClose={() => setFilters(prev => ({ ...prev, priority: prev.priority.filter(p => p !== priority) }))}
-              style={{
-                background: 'rgba(0, 0, 0, 0.10)',
-                color: '#000000',
-                border: 'none',
-                margin: 0,
-                fontSize: '12px',
-                padding: '1px 12px',
-                borderRadius: '50px',
-                fontWeight: 400,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              <span style={{ fontWeight: 600 }}>Priority:</span> {priority}
-            </Tag>
-          ))}
-          {filters.status.map((status, index) => (
-            <Tag
-              key={`status-${status}`}
-              closable
-              onClose={() => setFilters(prev => ({ ...prev, status: prev.status.filter(s => s !== status) }))}
-              style={{
-                background: 'rgba(0, 0, 0, 0.10)',
-                color: '#000000',
-                border: 'none',
-                margin: 0,
-                fontSize: '12px',
-                padding: '1px 12px',
-                borderRadius: '50px',
-                fontWeight: 400,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              <span style={{ fontWeight: 600 }}>Status:</span> {status}
-            </Tag>
-          ))}
-        </div>
-      )}
-
-      {/* Kanban View */}
-      <WorkKanbanView
-        tasks={filteredTasks}
-        tasksByStage={filteredTasksByStage}
-        stageOrder={stageOrder}
-        stageLabels={stageLabels}
-        getStageColor={getStageColor}
-        getPriorityColor={getPriorityColor}
-        onTaskUpdate={handleTaskUpdate}
-        onTaskMove={handleTaskMove}
-        expandAll={true}
-      />
-
-      {/* Filter Modal */}
-      <FilterModal
-        visible={isFilterModalVisible}
-        onClose={() => setIsFilterModalVisible(false)}
-        filters={filters}
-        onFiltersChange={setFilters}
-        assignees={Array.from(new Set(tasks.map(task => task.assignee).filter((assignee): assignee is string => Boolean(assignee))))}
-        stages={stageOrder}
-        statuses={['not-started', 'in-progress', 'completed', 'delayed']}
-      />
-
-      {/* Info Modal */}
-      <Modal
-        title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span>Work Details</span>
-            <Space size="small">
-              <Tooltip title="Work Details">
-                <Button
-                  type="text"
-                  icon={<InfoCircleOutlined style={{ fontSize: '16px' }} />}
-                  style={{
-                    width: '32px',
-                    height: '32px',
-                    padding: '0',
-                    border: '1px solid #d9d9d9',
-                    borderRadius: '6px',
-                    backgroundColor: '#ffffff',
-                    color: '#666666',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.border = '1px solid #1890ff';
-                    e.currentTarget.style.backgroundColor = '#f0f8ff';
-                    e.currentTarget.style.color = '#1890ff';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.border = '1px solid #d9d9d9';
-                    e.currentTarget.style.backgroundColor = '#ffffff';
-                    e.currentTarget.style.color = '#666666';
-                  }}
-                />
-              </Tooltip>
-              <Tooltip title="Attachments">
-                <Button
-                  type="text"
-                  icon={<PaperClipOutlined style={{ fontSize: '16px' }} />}
-                  onClick={() => {
-                    // Open attachment modal or scroll to attachments
-                    console.log('Open attachments');
-                  }}
-                  style={{
-                    width: '32px',
-                    height: '32px',
-                    padding: '0',
-                    border: '1px solid #d9d9d9',
-                    borderRadius: '6px',
-                    backgroundColor: '#ffffff',
-                    color: '#666666',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.border = '1px solid #fa8c16';
-                    e.currentTarget.style.backgroundColor = '#fff7e6';
-                    e.currentTarget.style.color = '#fa8c16';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.border = '1px solid #d9d9d9';
-                    e.currentTarget.style.backgroundColor = '#ffffff';
-                    e.currentTarget.style.color = '#666666';
-                  }}
-                />
-              </Tooltip>
-            </Space>
-          </div>
-        }
-        open={isInfoModalVisible}
-        onCancel={() => setIsInfoModalVisible(false)}
-        footer={null}
-        width={800}
-      >
+      {/* Main Content */}
+      <div className="wd-content">
         <Row gutter={[16, 16]}>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Work ID:</Text>
-              <div style={{ marginTop: 4, fontFamily: 'monospace' }}>
-                {workData.workId}
+          {/* Left Column */}
+          <Col xs={24} lg={16}>
+            {/* Description Card */}
+            <div className="wd-card">
+              <div className="wd-card-body">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div style={{ flex: 1 }}>
+                    <Text className="wd-field-label">Description</Text>
+                    <div style={{ marginTop: 4 }}>
+                      <Text style={{ fontSize: 13 }}>{workData.description}</Text>
+                    </div>
+                  </div>
+                  <Button
+                    type="text"
+                    icon={<EditOutlined style={{ fontSize: 14, color: '#8c8c8c' }} />}
+                    style={{ padding: 4, height: 'auto' }}
+                  />
+                </div>
+
+                <div className="wd-station-details">
+                  <div className="wd-station-row">
+                    <Text className="wd-field-label">Charge Station Name</Text>
+                    <Text style={{ fontSize: 13, fontWeight: 500 }}>{workData.stationName || workData.location}</Text>
+                  </div>
+
+                  <div className="wd-station-row">
+                    <Text className="wd-field-label">Charge Point</Text>
+                    <Text style={{ fontSize: 13, fontWeight: 500 }}>{workData.chargePoint || '-'}</Text>
+                  </div>
+                  
+                  <div className="wd-station-row">
+                    <Text className="wd-field-label">Station Contact</Text>
+                    <div style={{ marginTop: 2 }}>
+                      <Tag color="orange" style={{ borderRadius: 3, fontSize: 11, padding: '0 6px' }}>
+                        {workData.stationContact || 'Not Available'}
+                      </Tag>
+                    </div>
+                  </div>
+
+                  <div className="wd-station-row">
+                    <Text className="wd-field-label">Scheduled date</Text>
+                    <Text style={{ fontSize: 13, fontWeight: 500 }}>{scheduledDateDisplay}</Text>
+                  </div>
+
+                  <div className="wd-station-row">
+                    <Text className="wd-field-label">SLA details</Text>
+                    <Text style={{ fontSize: 13, fontWeight: 500 }}>{workData.slaDetails || 'N/A'}</Text>
+                  </div>
+                </div>
               </div>
             </div>
           </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Template:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Tag color="blue">{workData.template}</Tag>
+          {/* Right Column - Attachments */}
+          <Col xs={24} lg={8}>
+            <div className="wd-card">
+              <div className="wd-card-header">
+                <Text style={{ fontSize: 14, fontWeight: 600 }}>Attachments</Text>
               </div>
-            </div>
-          </Col>
-           <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Status:</Text>
-              <div style={{ marginTop: 4 }}>
-                <span 
-                  style={{ 
-                    textTransform: 'capitalize', 
-                    fontSize: '13px', 
-                    fontWeight: '600',
-                    color: workData.status.toLowerCase() === 'approved' ? '#52c41a' : workData.status.toLowerCase() === 'assigned' ? '#1890ff' : '#faad14'
-                  }}
+              <div className="wd-card-body">
+                <Upload.Dragger
+                  name="file"
+                  multiple
+                  action="https://run.mocky.io/v3/435e224c-44fb-4773-9faf-380c5e6a2188"
+                  onChange={handleUpload}
+                  style={{ background: '#fafafa', borderColor: '#d9d9d9' }}
                 >
-                  {workData.status}
-                </span>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Priority:</Text>
-              <div style={{ marginTop: 4 }}>
-                <PriorityDisplay priority={workData.priority} />
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Owner:</Text>
-              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Avatar size="small" icon={<UserOutlined />} />
-                <span>{workData.owner || 'Unassigned'}</span>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Members:</Text>
-              <div style={{ marginTop: 4, display: 'flex', gap: 4 }}>
-                {(workData.members || []).map((member, index) => (
-                  <Tag key={index}>{member}</Tag>
-                ))}
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Scheduled Date:</Text>
-              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <CalendarOutlined />
-                <span>{dayjs(workData.scheduledDate).format('DD MMM YYYY')}</span>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Location:</Text>
-              <div style={{ marginTop: 4 }}>
-                {workData.location}
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Progress:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Progress percent={workData.progress} size="small" />
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Estimated Hours:</Text>
-              <div style={{ marginTop: 4 }}>
-                {workData.estimatedHours} hours
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Actual Hours:</Text>
-              <div style={{ marginTop: 4 }}>
-                {workData.actualHours} hours
-              </div>
-            </div>
-          </Col>
-          <Col xs={24}>
-            <Divider style={{ margin: '8px 0' }} />
-            <Text strong style={{ fontSize: '16px', color: '#1890ff' }}>Project Details</Text>
-          </Col>
-          <Col xs={24} sm={8}>
-            <div>
-              <Text strong>Signature Date:</Text>
-              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <CalendarOutlined />
-                <span>{workData.signatureDate ? dayjs(workData.signatureDate).format('DD MMM YYYY') : '-'}</span>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={8}>
-            <div>
-              <Text strong>FOC:</Text>
-              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <CalendarOutlined />
-                <span>{workData.focDate ? dayjs(workData.focDate).format('DD MMM YYYY') : '-'}</span>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={8}>
-            <div>
-              <Text strong>COD:</Text>
-              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <CalendarOutlined />
-                <span>{workData.codDate ? dayjs(workData.codDate).format('DD MMM YYYY') : '-'}</span>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24}>
-            <Divider style={{ margin: '8px 0' }} />
-          </Col>
-          <Col xs={24}>
-            <div>
-              <Text strong>Description:</Text>
-              <div style={{ marginTop: 4 }}>
-                {workData.description}
+                  <p className="ant-upload-drag-icon">
+                    <UploadOutlined style={{ color: '#52c41a' }} />
+                  </p>
+                  <p className="ant-upload-text" style={{ fontSize: 13, color: '#8c8c8c' }}>
+                    Click on this area to upload
+                  </p>
+                </Upload.Dragger>
               </div>
             </div>
           </Col>
         </Row>
-      </Modal>
 
-      {/* Map Modal */}
-      <Modal
-        title="Location"
-        open={isMapModalVisible}
-        onCancel={() => setIsMapModalVisible(false)}
-        footer={null}
-        width={800}
-      >
-        <div style={{ height: 400, backgroundColor: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ textAlign: 'center' }}>
-            <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: 48, color: '#ccc' }} />
-            <div style={{ marginTop: 16, color: '#666' }}>Map view for {workData.location}</div>
-          </div>
-        </div>
-      </Modal>
-
-      {/* Attachment Modal */}
-      <Modal
-        title="Attachments"
-        open={isAttachmentModalVisible}
-        onCancel={() => setIsAttachmentModalVisible(false)}
-        footer={null}
-        width={600}
-      >
-        <div style={{ marginBottom: 16 }}>
-          <Upload
-            name="file"
-            multiple
-            action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-            onChange={handleUploadChange}
-            beforeUpload={() => false}
-          >
-            <Button icon={<UploadOutlined />}>Upload Files</Button>
-          </Upload>
-        </div>
-        <AttachmentGallery
-          attachments={workData.attachments?.map(att => ({
-            id: att.id,
-            url: att.url || '#',
-            fileName: att.name,
-            name: att.name,
-            fileType: att.type || 'document',
-            fileSize: parseFloat(att.size?.replace(/[^\d.]/g, '') || '0') * (att.size?.includes('MB') ? 1024 * 1024 : att.size?.includes('KB') ? 1024 : 1),
-            createdAt: att.uploadedAt,
-            updatedBy: att.uploadedBy,
-          })) || []}
-          title=""
-          emptyMessage="No attachments available"
-          simpleMode={false}
-          showDetails={true}
-          onDelete={(url) => {
-            const attachment = workData.attachments?.find(att => att.url === url);
-            if (attachment) {
-              handleDeleteAttachment(attachment.id);
-            }
-          }}
-        />
-      </Modal>
-
-      {/* Activity Modal */}
-      <Modal
-        title="Activity"
-        open={isActivityModalVisible}
-        onCancel={() => setIsActivityModalVisible(false)}
-        footer={null}
-        width={600}
-      >
-        <Timeline
-          items={(workData.activities || []).map(activity => ({
-            children: (
-              <div>
-                <div style={{ fontWeight: 500, marginBottom: 4 }}>
-                  {activity.description}
-                </div>
-                <div style={{ fontSize: 12, color: '#666' }}>
-                  {activity.user} • {new Date(activity.timestamp).toLocaleString()}
+        {/* Row 2: Checklist Section */}
+        <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+          <Col span={24}>
+            {/* Checklist Card */}
+            <div className="wd-card">
+              <div className="wd-card-header">
+                <Text style={{ fontSize: 15, fontWeight: 600, color: '#262626' }}>Tasks</Text>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Button
+                    type="primary"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faPlus} style={{ fontSize: 10 }} />}
+                    style={{ backgroundColor: colors.primary.main, border: 'none', borderRadius: 4, fontWeight: 500, fontSize: 12 }}
+                    onClick={() => {
+                      const newItem = {
+                        id: Date.now().toString(),
+                        description: 'New checklist item',
+                        checked: false
+                      };
+                      setChecklistItems(prev => [...prev, newItem]);
+                    }}
+                  >
+                    Add Item
+                  </Button>
+                  <DownOutlined style={{ fontSize: 12, color: '#8c8c8c' }} />
                 </div>
               </div>
-            )
-          }))}
-        />
-        
-        <div style={{ marginTop: 16, padding: 16, backgroundColor: '#fafafa', borderRadius: 8 }}>
-          <TextArea
-            placeholder="Add a comment..."
-            value={newComment}
-            onChange={(e) => setNewComment(e.target.value)}
-            rows={3}
-            style={{ marginBottom: 8 }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Button
-              type="primary"
-              icon={<SendOutlined />}
-              onClick={handleAddComment}
-              disabled={!newComment.trim()}
-            />
-          </div>
-        </div>
-      </Modal>
+              <div className="wd-card-body" style={{ padding: 0 }}>
+                {checklistItems.length > 0 ? (
+                  <div>
+                    <div className="wd-checklist-header">
+                      <Text style={{ fontSize: 12, fontWeight: 600, color: '#434343' }}>Description</Text>
+                    </div>
+                    {checklistItems.map(item => (
+                      <div key={item.id} className="wd-checklist-item">
+                        <div style={{ flex: 1 }}>
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                            {(!item.dataType || item.dataType === 'boolean') && (
+                              <Checkbox
+                                checked={item.checked}
+                                onChange={(e) => handleChecklistChange(item.id, e.target.checked)}
+                              />
+                            )}
+                            <div style={{ flex: 1 }}>
+                              <Text style={{ fontSize: 13, fontWeight: 500 }}>
+                                {item.description}
+                                {item.required && <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>}
+                              </Text>
+                              
+                              {/* Dynamic Input Rendering based on dataType */}
+                              <div style={{ marginTop: 8 }}>
+                                {item.dataType === 'three_phase_voltage' && (
+                                  <div className="three-phase-voltage-row">
+                                    {THREE_PHASE_VOLTAGE_FIELDS.map((fieldLabel) => (
+                                      <div key={fieldLabel} className="three-phase-voltage-field">
+                                        <span className="three-phase-voltage-label">{fieldLabel}</span>
+                                        <Space.Compact style={{ flex: 1, minWidth: 0 }}>
+                                          <Input
+                                            type="number"
+                                            placeholder="Value"
+                                            size="small"
+                                            style={{ fontSize: '11px', flex: 1, height: 24 }}
+                                            onChange={(e) => {
+                                              const currentVal = item.value || {};
+                                              handleChecklistValueChange(item.id, { ...currentVal, [fieldLabel]: e.target.value });
+                                            }}
+                                          />
+                                          <Select
+                                            value="V"
+                                            size="small"
+                                            style={{ width: 48, height: 24 }}
+                                            disabled
+                                            options={[{ value: 'V', label: 'V' }]}
+                                          />
+                                        </Space.Compact>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
 
-      {/* Share Modal */}
-      <Modal
-        title="Share Work"
-        open={isShareModalOpen}
-        onCancel={() => setIsShareModalOpen(false)}
-        footer={[
-          <Button key="cancel" onClick={() => setIsShareModalOpen(false)}>
-            Cancel
-          </Button>,
-          <Button key="share" type="primary" onClick={handleShareWork}>
-            Share
-          </Button>
-        ]}
-      >
-        <div style={{ padding: '16px 0' }}>
-          <Text>Share this work with team members or external stakeholders.</Text>
-        </div>
-      </Modal>
+                                {item.dataType === 'textarea' && (
+                                  <TextArea 
+                                    rows={2} 
+                                    placeholder="Enter your remarks..." 
+                                    value={item.value}
+                                    onChange={(e) => handleChecklistValueChange(item.id, e.target.value)}
+                                  />
+                                )}
 
-      {/* Delete Modal */}
-      <Modal
-        title="Delete Work"
-        open={isDeleteModalOpen}
-        onCancel={() => setIsDeleteModalOpen(false)}
-        footer={[
-          <Button key="cancel" onClick={() => setIsDeleteModalOpen(false)}>
-            Cancel
-          </Button>,
-          <Button key="delete" type="primary" danger onClick={handleDeleteWork}>
-            Delete
-          </Button>
-        ]}
-      >
-        <div style={{ padding: '16px 0' }}>
-          <Text>Are you sure you want to delete this work? This action cannot be undone.</Text>
+                                {item.dataType === 'text' && (
+                                  <Input 
+                                    placeholder="Enter details..." 
+                                    value={item.value}
+                                    onChange={(e) => handleChecklistValueChange(item.id, e.target.value)}
+                                  />
+                                )}
+
+                                {item.dataType === 'radio' && item.options && (
+                                  <Radio.Group 
+                                    value={item.value}
+                                    onChange={(e) => handleChecklistValueChange(item.id, e.target.value)}
+                                  >
+                                    {item.options.map(opt => (
+                                      <Radio key={opt} value={opt}>{opt}</Radio>
+                                    ))}
+                                  </Radio.Group>
+                                )}
+
+                                {item.dataType === 'dropdown' && item.options && (
+                                  <Select
+                                    placeholder="Select an option"
+                                    style={{ width: '100%', maxWidth: 300 }}
+                                    value={item.value}
+                                    onChange={(val) => handleChecklistValueChange(item.id, val)}
+                                  >
+                                    {item.options.map(opt => (
+                                      <Option key={opt} value={opt}>{opt}</Option>
+                                    ))}
+                                  </Select>
+                                )}
+
+                                {item.dataType === 'date' && (
+                                  <DatePicker 
+                                    style={{ width: '100%', maxWidth: 300 }}
+                                    onChange={(date, dateString) => handleChecklistValueChange(item.id, dateString)}
+                                  />
+                                )}
+
+                                {item.dataType === 'image' && (
+                                  <Upload>
+                                    <Button size="small" icon={<UploadOutlined />}>Click to Upload</Button>
+                                  </Upload>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faTrash} style={{ fontSize: 11 }} />}
+                          onClick={() => handleDeleteChecklistItem(item.id)}
+                          style={{ color: '#ff4d4f', padding: 2, height: 'auto', alignSelf: 'flex-start', marginTop: 2 }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description="No data"
+                    style={{ padding: '32px 0' }}
+                  />
+                )}
+              </div>
+            </div>
+          </Col>
+        </Row>
+
+        {/* Row 3: Comments & Activities Section */}
+        <div className="wd-card" style={{ marginTop: 16 }}>
+          <Collapse
+            defaultActiveKey={['comments']}
+            ghost
+            expandIconPosition="start"
+            style={{ background: 'transparent' }}
+          >
+            <Panel
+              header={
+                <Text style={{ fontSize: 14, fontWeight: 600, color: '#262626' }}>Comments & Activities</Text>
+              }
+              key="comments"
+              style={{ border: 'none' }}
+            >
+              <div style={{ marginBottom: 12 }}>
+                <TextArea
+                  placeholder="Write a comment..."
+                  value={newComment}
+                  onChange={(e) => setNewComment(e.target.value)}
+                  rows={3}
+                  style={{ borderRadius: 6, border: '1px solid #e8e8e8', resize: 'vertical' }}
+                />
+                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginTop: 8, gap: 8 }}>
+                  <Button
+                    icon={<FontAwesomeIcon icon={faUpload} style={{ fontSize: 12 }} />}
+                    style={{ borderRadius: 4 }}
+                  >
+                    Attach
+                  </Button>
+                  <Button
+                    type="primary"
+                    onClick={handleAddComment}
+                    disabled={!newComment.trim()}
+                    style={{
+                      backgroundColor: colors.primary.main,
+                      border: 'none',
+                      borderRadius: 4,
+                      fontWeight: 500
+                    }}
+                  >
+                    Submit
+                  </Button>
+                </div>
+                <Text type="secondary" style={{ fontSize: 11, display: 'block', textAlign: 'right', marginTop: 4 }}>
+                  Max 10 files · Total size limit: 250MB
+                </Text>
+              </div>
+
+              <div className="wd-activity-feed">
+                {(workData.activities || []).map((activity) => (
+                  <div key={activity.id} className="wd-activity-item">
+                    <Avatar
+                      size={32}
+                      style={{
+                        backgroundColor: '#f0f0f0',
+                        color: '#8c8c8c',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        flexShrink: 0
+                      }}
+                    >
+                      {activity.user.charAt(0).toUpperCase()}
+                    </Avatar>
+                    <div style={{ flex: 1 }}>
+                      <Text style={{ fontWeight: 600, fontSize: 13 }}>{activity.user}</Text>
+                      <div>
+                        <Text style={{ fontSize: 13 }}>{activity.description}</Text>
+                      </div>
+                      <Text type="secondary" style={{ fontSize: 11 }}>
+                        {formatTimeAgo(activity.timestamp)}
+                      </Text>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Panel>
+          </Collapse>
         </div>
-      </Modal>
+      </div>
     </div>
   );
 };

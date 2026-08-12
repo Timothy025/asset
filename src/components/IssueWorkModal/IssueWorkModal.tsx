@@ -6,21 +6,24 @@ import {
   Select,
   DatePicker,
   Button,
-  Space,
-  Typography,
-  Divider,
   message,
   Row,
-  Col
+  Col,
+  Switch,
+  Radio,
+  Upload,
+  Typography
 } from 'antd';
-import dayjs from 'dayjs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrash, faCalendar, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { InboxOutlined } from '@ant-design/icons';
 import './IssueWorkModal.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
-const { Title, Text } = Typography;
+const { Text } = Typography;
+const { RangePicker } = DatePicker;
+const { Dragger } = Upload;
 
 interface IssueWorkModalProps {
   visible: boolean;
@@ -38,11 +41,6 @@ interface IssueWorkModalProps {
   };
 }
 
-interface ChecklistItem {
-  id: string;
-  text: string;
-}
-
 const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   visible,
   onClose,
@@ -51,49 +49,10 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
 }) => {
   const [form] = Form.useForm();
 
-  const scheduledDates = React.useMemo(() => {
-    if (!initialData?.maintenanceDue) return [];
-    const baseDate = dayjs(initialData.maintenanceDue);
-    return [
-      baseDate.format('YYYY-MM-DD'),
-      baseDate.add(1, 'month').format('YYYY-MM-DD'),
-      baseDate.add(2, 'month').format('YYYY-MM-DD'),
-      baseDate.add(3, 'month').format('YYYY-MM-DD'),
-    ];
-  }, [initialData?.maintenanceDue]);
-  const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([
-    { id: '1', text: 'Environment' },
-    { id: '2', text: 'Painting' },
-    { id: '3', text: 'Fixing nuts and bolts' },
-    { id: '4', text: 'Filter cleaning' },
-    { id: '5', text: 'Tightness of the input cable termination' },
-    { id: '6', text: 'Emergency button functioning' },
-    { id: '7', text: 'Gun cable termination inside the charger' },
-    { id: '8', text: 'Gun holder damage' },
-    { id: '9', text: 'Gun cable check' },
-    { id: '10', text: 'Input voltages' },
-    { id: '11', text: 'Input RCBO functioning' },
-    { id: '12', text: 'Display visibility' },
-    { id: '13', text: 'Stickers - QR code' },
-    { id: '14', text: 'DB panel' },
-    { id: '15', text: 'Met the electrical maintenance staff' },
-    { id: '16', text: 'CCTV' }
-  ]);
-
-  const handleRemoveChecklistItem = (id: string) => {
-    setChecklistItems(prev => prev.filter(item => item.id !== id));
-  };
-
-  const handleAddChecklistItem = () => {
-    const newId = (checklistItems.length + 1).toString();
-    setChecklistItems(prev => [...prev, { id: newId, text: 'New checklist item' }]);
-  };
-
   const handleOk = () => {
     form.validateFields().then(values => {
       const formData = {
         ...values,
-        checklist: checklistItems,
         originalData: initialData
       };
       onOk(formData);
@@ -114,6 +73,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   React.useEffect(() => {
     if (visible && initialData) {
       form.setFieldsValue({
+        operationType: true,
         title: initialData.workTitle || 'Preventive Maintenance',
         description: `Preventive Maintenance for charger ${initialData.cpId}`,
         chargingStation: `${initialData.stationName} | ${initialData.location}`,
@@ -121,10 +81,10 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         priority: initialData.priority === 1 ? 'Highest' :
                  initialData.priority === 2 ? 'High' :
                  initialData.priority === 3 ? 'Medium' : 'Low',
-        startDate: initialData.maintenanceDue ? initialData.maintenanceDue : null
+        serviceType: 'internal'
       });
     }
-  }, [visible, initialData]);
+  }, [visible, initialData, form]);
 
   return (
     <Modal
@@ -157,6 +117,13 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         layout="vertical"
         className="issue-work-form"
       >
+        <div style={{ display: 'flex', alignItems: 'center', marginBottom: 20 }}>
+          <Text style={{ marginRight: 8 }}>Charger Operation Type</Text>
+          <Form.Item name="operationType" valuePropName="checked" noStyle>
+            <Switch size="small" checkedChildren="Network" unCheckedChildren="Local" />
+          </Form.Item>
+        </div>
+
         <Form.Item
           label="Title"
           name="title"
@@ -222,65 +189,99 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
           </Select>
         </Form.Item>
 
-        {initialData?.maintenanceDue ? (
-          <Form.Item
-            label="Scheduled Work Date"
-            name="startDate"
-            rules={[{ required: true, message: 'Please select scheduled work date' }]}
-          >
-            <Select placeholder="Select scheduled work date" style={{ width: '100%' }}>
-              {scheduledDates.map(date => (
-                <Option key={date} value={date}>
-                  {dayjs(date).format('D MMM YYYY')}{date === initialData.maintenanceDue ? ' (Respective Scheduled Date)' : ''}
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
-        ) : (
-          <Form.Item
-            label="Date Range"
-            name="startDate"
-            rules={[{ required: true, message: 'Please select start date' }]}
-          >
-            <DatePicker
-              placeholder="Start date"
-              style={{ width: '100%' }}
-              suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
-            />
-          </Form.Item>
-        )}
+        <Form.Item
+          label="Date Range"
+          name="dateRange"
+          rules={[{ required: true, message: 'Please select date range' }]}
+        >
+          <RangePicker
+            style={{ width: '100%' }}
+            suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
+            placeholder={['Start date', 'End date']}
+          />
+        </Form.Item>
 
-        <Divider />
+        <Form.Item
+          label="Choose template"
+          name="template"
+          rules={[{ required: true, message: 'Please select a template' }]}
+        >
+          <Select placeholder="Select template">
+            <Option value="routine_maintenance">Routine Maintenance Check</Option>
+            <Option value="preventive_maintenance">Preventive Maintenance Checklist</Option>
+            <Option value="safety_inspection">Safety Inspection</Option>
+          </Select>
+        </Form.Item>
 
-        <div className="checklist-section">
-          <Title level={5} style={{ marginBottom: 12, fontSize: '14px' }}>Checklist</Title>
-          <div className="checklist-items">
-            {checklistItems.map((item) => (
-              <div key={item.id} className="checklist-item">
-                <Text style={{ fontSize: '13px' }}>{item.text}</Text>
-                <Button
-                  type="text"
-                  icon={<FontAwesomeIcon icon={faTrash} />}
-                  onClick={() => handleRemoveChecklistItem(item.id)}
-                  className="remove-checklist-btn"
-                  size="small"
-                />
-              </div>
-            ))}
-          </div>
-          <Button
-            type="dashed"
-            icon={<FontAwesomeIcon icon={faPlus} />}
-            onClick={handleAddChecklistItem}
-            style={{
-              width: '100%',
-              marginTop: 8,
-              height: '32px',
-              fontSize: '12px'
+        <Form.Item
+          label="Service Type"
+          name="serviceType"
+          rules={[{ required: true, message: 'Please select service type' }]}
+        >
+          <Radio.Group>
+            <Radio value="internal">Internal</Radio>
+            <Radio value="external">External</Radio>
+          </Radio.Group>
+        </Form.Item>
+
+        <Row gutter={16}>
+          <Col span={12}>
+            <Form.Item
+              label="Team Lead"
+              name="teamLead"
+              rules={[{ required: true, message: 'Please select team lead' }]}
+            >
+              <Select placeholder="Choose lead">
+                <Option value="lead1">Lead 1</Option>
+                <Option value="lead2">Lead 2</Option>
+              </Select>
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              label="Team Members"
+              name="teamMembers"
+              rules={[{ required: true, message: 'Please select team members' }]}
+            >
+              <Select
+                mode="multiple"
+                placeholder="Choose team members"
+                maxTagCount="responsive"
+              >
+                <Option value="member1">Member 1</Option>
+                <Option value="member2">Member 2</Option>
+              </Select>
+            </Form.Item>
+          </Col>
+        </Row>
+
+        <div style={{ marginTop: 8 }}>
+          <Text style={{ marginBottom: 8, display: 'block' }}>Attachments</Text>
+          <Dragger
+            name="file"
+            multiple={true}
+            action="https://run.mocky.io/v3/435e224c-44fb-4773-9faf-380c5e6a2188"
+            onChange={(info) => {
+              const { status } = info.file;
+              if (status !== 'uploading') {
+                console.log(info.file, info.fileList);
+              }
+              if (status === 'done') {
+                message.success(`${info.file.name} file uploaded successfully.`);
+              } else if (status === 'error') {
+                message.error(`${info.file.name} file upload failed.`);
+              }
             }}
+            style={{ padding: '24px 0' }}
           >
-            Add Checklist Item
-          </Button>
+            <p className="ant-upload-drag-icon" style={{ color: '#E23151' }}>
+              <InboxOutlined style={{ fontSize: '48px', color: '#E23151' }} />
+            </p>
+            <p className="ant-upload-text">Click or drag file to this area to upload</p>
+            <p className="ant-upload-hint">
+              Images, doc, docx, pdf, xls, xlsx, txt, csv files are allowed. Upload less than 10 files
+            </p>
+          </Dragger>
         </div>
       </Form>
     </Modal>

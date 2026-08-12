@@ -1,60 +1,28 @@
-.issue-work-modal .ant-modal-header {
-  border-bottom: 1px solid #f0f0f0;
-  padding: 12px 20px;
-}
-
-.issue-work-modal .ant-modal-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #262626;
-}
-
-.issue-work-modal .ant-modal-body {
-  padding: 16px 20px;
-}
-
-.issue-work-modal .ant-modal-footer {
-  border-top: 1px solid #f0f0f0;
-  padding: 8px 20px;
-  text-align: right;
-}
-
-.issue-work-form .ant-form-item {
-  margin-bottom: 12px;
-}
-
-.issue-work-form .ant-form-item-label > label {
-  font-weight: 500;
-  color: #262626;
-  font-size: 13px;
-}
-
-.issue-work-form .ant-input,
-.issue-work-form .ant-select-selector,
-.issue-work-form .ant-picker {
-  border-radius: 6px;
-  border: 1px solid #d9d9d9;
-  font-size: 13px;
-}
-
-.issue-work-form .ant-input,
-.issue-work-form .ant-select-selector {
-  height: 32px;
-}
-
-.issue-work-form .ant-picker {
-  height: 32px;
-}
-
-.issue-work-form .ant-input:focus,
-.issue-work-form .ant-select-focused .ant-select-selector,
-.issue-work-form .ant-picker-focused {
-  border-color: #E23151;
-  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2);
-}
-
 .checklist-section {
   margin-top: 16px;
+}
+
+/* Consistent border radius (6px) for all fields to match other modals */
+.issue-work-modal .ant-select-selector,
+.issue-work-modal .ant-input,
+.issue-work-modal .ant-picker,
+.issue-work-modal .ant-input-affix-wrapper {
+  border-radius: 6px !important;
+}
+
+/* Move required asterisk to the right side of the label */
+.issue-work-form .ant-form-item-label > label.ant-form-item-required:not(.ant-form-item-required-mark-optional)::before {
+  display: none !important;
+}
+
+.issue-work-form .ant-form-item-label > label.ant-form-item-required:not(.ant-form-item-required-mark-optional)::after {
+  display: inline-block;
+  margin-left: 4px;
+  color: #ff4d4f;
+  font-size: 14px;
+  font-family: SimSun, sans-serif;
+  line-height: 1;
+  content: '*';
 }
 
 .checklist-items {
@@ -95,30 +63,6 @@
   background-color: rgba(255, 77, 79, 0.1);
 }
 
-.issue-work-modal .ant-btn-primary {
-  background-color: #E23151;
-  border-color: #E23151;
-  color: #fff !important;
-}
-
-.issue-work-modal .ant-btn-primary:hover {
-  background-color: #F04161;
-  border-color: #F04161;
-  color: #fff !important;
-}
-
-.issue-work-modal .ant-btn-primary:active {
-  background-color: #D12141;
-  border-color: #D12141;
-  color: #fff !important;
-}
-
-.issue-work-modal .ant-btn-primary:focus {
-  background-color: #E23151;
-  border-color: #E23151;
-  color: #fff !important;
-}
-
 /* Character count styling */
 .issue-work-form .ant-input-suffix {
   color: #8c8c8c;
@@ -130,10 +74,6 @@
   .issue-work-modal {
     width: 95% !important;
     margin: 0 auto;
-  }
-  
-  .issue-work-modal .ant-modal-body {
-    padding: 16px;
   }
   
   .checklist-items {

@@ -642,6 +642,7 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                         icon={<FontAwesomeIcon icon={faCopy} />}
                                         onClick={() => onDuplicateSubStage(stageId, subStage)}
                                         size="small"
+                                        style={{ color: '#000000' }}
                                         className="duplicate-checklist-button"
                                     />
                                 </Tooltip>

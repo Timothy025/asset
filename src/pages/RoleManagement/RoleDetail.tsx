@@ -1028,7 +1028,7 @@ const RoleDetail: React.FC = () => {
                                   ),
                                 },
                                 {
-                                  title: 'Allow View/Edit',
+                                  title: 'Permission',
                                   key: 'allow',
                                   width: '20%',
                                   render: (_: any, record: any) => {
@@ -1157,6 +1157,7 @@ const RoleDetail: React.FC = () => {
                                       key: `${prefix}work_details`,
                                       action: 'Work Details',
                                       children: [
+                                        { key: `${prefix}wd_geofenced_access`, action: 'Geo-fenced work access' },
                                         { key: `${prefix}wd_scheduled_date`, action: 'Scheduled date' },
                                         { key: `${prefix}wd_assignee`, action: 'Assignee' },
                                         { key: `${prefix}wd_description`, action: 'Description' },

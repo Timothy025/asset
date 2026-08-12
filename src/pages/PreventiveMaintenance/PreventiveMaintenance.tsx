@@ -17,12 +17,14 @@ import {
   Select,
   Tree,
   Segmented,
-  ConfigProvider
+  ConfigProvider,
+  Popover,
+  List
 } from 'antd';
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward, faBell, faCheck, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import ChecklistModal from '../../components/ChecklistModal';
 import IssueWorkModal from '../../components/IssueWorkModal';
@@ -45,8 +47,9 @@ interface MaintenanceTask {
   lastService: string;
   workAge: string;
   overdueBy: string;
+  scheduledStart?: string;
   sla: string;
-  status: 'Unassigned' | 'Assigned' | 'Working' | 'Under Review' | 'Completed';
+  status: 'Requested' | 'Unassigned' | 'Assigned' | 'Working' | 'Under Review' | 'Completed';
   state: string;
   lead: string;
   priority: number;
@@ -169,6 +172,7 @@ const PreventiveMaintenance: React.FC = () => {
     soldBy?: string | string[];
     chargerOwnership?: string | string[];
     overdueBy?: string | string[];
+    scheduledStartDeviation?: string | string[];
   }>({});
 
   // Handle table filter changes
@@ -201,6 +205,8 @@ const PreventiveMaintenance: React.FC = () => {
           newTableFilters.chargerOwnership = filters[key];
         } else if (key === 'overdueBy') {
           newTableFilters.overdueBy = filters[key];
+        } else if (key === 'scheduledStartDeviation') {
+          newTableFilters.scheduledStartDeviation = filters[key];
         }
       }
     });
@@ -226,7 +232,7 @@ const PreventiveMaintenance: React.FC = () => {
 
   // Mock data for maintenance tasks with date-shifting and persistence
   const [maintenanceTasks, setMaintenanceTasks] = useState<MaintenanceTask[]>(() => {
-    const saved = localStorage.getItem('pm_tasks_state_v2');
+    const saved = localStorage.getItem('pm_tasks_state_v3');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -292,7 +298,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '14 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'Unassigned',
+      status: 'Requested',
       priority: 3,
       location: 'Vienna',
       make: 'Delta',
@@ -306,6 +312,62 @@ const PreventiveMaintenance: React.FC = () => {
       createdBy: 'System',
       assignedBy: 'Tamizh Vanan',
       assignee: 'Tamizh Vanan',
+    },
+    {
+      key: '2a',
+      id: 'WID:1649',
+      serialNumber: 'TWBCE-HU1-4622-999',
+      workTitle: 'Preventive Maintenance - Screen issue',
+      stationName: 'Nexus Mall Bangalore',
+      cpId: '1097',
+      commissionedOn: '2024-05-10',
+      maintenanceDue: '2024-08-10',
+      lastService: '2024-05-10',
+      workAge: '2 days ago',
+      overdueBy: 'N/A',
+      sla: 'N/A',
+      status: 'Requested',
+      priority: 1,
+      location: 'Koramangala',
+      make: 'Delta',
+      model: 'ModelX',
+      charger: 'Delta ModelX',
+      chargerType: 'DC',
+      chargerOwnership: 'Client',
+      soldBy: 'Company',
+      state: 'Karnataka',
+      lead: 'Sarah Johnson',
+      createdBy: 'Mobile User',
+      assignedBy: 'System',
+      assignee: 'Unassigned',
+    },
+    {
+      key: '2b',
+      id: 'WID:1650',
+      serialNumber: 'TWBCE-HU1-4622-888',
+      workTitle: 'Routine Checkup - Cable wear',
+      stationName: 'Highway Stop Plaza',
+      cpId: '1098',
+      commissionedOn: '2024-06-20',
+      maintenanceDue: '2024-09-20',
+      lastService: '2024-06-20',
+      workAge: '1 day ago',
+      overdueBy: 'N/A',
+      sla: 'N/A',
+      status: 'Requested',
+      priority: 2,
+      location: 'Mumbai-Pune Highway',
+      make: 'ABB',
+      model: 'Terra 124',
+      charger: 'ABB Terra 124',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company',
+      state: 'Maharashtra',
+      lead: 'John Smith',
+      createdBy: 'Mobile User',
+      assignedBy: 'System',
+      assignee: 'Unassigned',
     },
     {
       key: '3',
@@ -975,7 +1037,7 @@ const PreventiveMaintenance: React.FC = () => {
       };
     });
 
-    localStorage.setItem('pm_tasks_state_v2', JSON.stringify(shifted));
+    localStorage.setItem('pm_tasks_state_v3', JSON.stringify(shifted));
     return shifted;
   });
 
@@ -1081,13 +1143,14 @@ const PreventiveMaintenance: React.FC = () => {
           return {
             ...task,
             status: 'Assigned' as const,
+            scheduledStart: selectedDate,
             maintenanceDue: selectedDate,
             overdueBy: 'N/A'
           };
         }
         return task;
       });
-      localStorage.setItem('pm_tasks_state_v2', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v3', JSON.stringify(updated));
       return updated;
     });
 
@@ -1122,7 +1185,7 @@ const PreventiveMaintenance: React.FC = () => {
             }
             return task;
           });
-          localStorage.setItem('pm_tasks_state_v2', JSON.stringify(updated));
+          localStorage.setItem('pm_tasks_state_v3', JSON.stringify(updated));
           return updated;
         });
 
@@ -1422,7 +1485,7 @@ const PreventiveMaintenance: React.FC = () => {
       {
         title: (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Deviation
+            Maintenance due deviation
             <Tooltip title="Difference between the Maintenance Due date and the actual work execution date">
               <span
                 style={{
@@ -1447,7 +1510,7 @@ const PreventiveMaintenance: React.FC = () => {
         ),
         dataIndex: 'overdueBy',
         key: 'overdueBy',
-        width: 100,
+        width: 170,
         filteredValue: getControlledFilterValue(tableFilters.overdueBy),
         filters: [
           { text: 'Delayed', value: 'Delayed' },
@@ -1481,12 +1544,90 @@ const PreventiveMaintenance: React.FC = () => {
         }
       },
       {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Scheduled start deviation
+            <Tooltip title="Difference between the Scheduled Start date and current/execution date (shows '-' for unissued works)">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        dataIndex: 'scheduledStartDeviation',
+        key: 'scheduledStartDeviation',
+        width: 180,
+        filteredValue: getControlledFilterValue(tableFilters.scheduledStartDeviation),
+        filters: [
+          { text: 'Delayed', value: 'Delayed' },
+          { text: 'Ahead', value: 'Ahead' },
+          { text: 'On-Time', value: 'On-Time' },
+          { text: 'Not Issued', value: '-' }
+        ],
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          if (record.status === 'Unassigned') {
+            return String(value) === '-' || String(value) === 'Not Issued';
+          }
+          const schedDate = record.scheduledStart || record.maintenanceDue;
+          const deviationDays = dayjs(schedDate).startOf('day').diff(dayjs().startOf('day'), 'day');
+          const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
+          return deviationStatus === String(value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
+          const aIsUnassigned = a.status === 'Unassigned';
+          const bIsUnassigned = b.status === 'Unassigned';
+          if (aIsUnassigned && bIsUnassigned) return 0;
+          if (aIsUnassigned) return 1;
+          if (bIsUnassigned) return -1;
+          const aSched = a.scheduledStart || a.maintenanceDue;
+          const bSched = b.scheduledStart || b.maintenanceDue;
+          const aDays = dayjs(aSched).startOf('day').diff(dayjs().startOf('day'), 'day');
+          const bDays = dayjs(bSched).startOf('day').diff(dayjs().startOf('day'), 'day');
+          return aDays - bDays;
+        },
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_val: string, record: MaintenanceTask) => {
+          if (record.status === 'Unassigned') {
+            return <span style={{ color: '#8c8c8c' }}>-</span>;
+          }
+          const schedDate = record.scheduledStart || record.maintenanceDue;
+          const deviationDays = dayjs(schedDate).startOf('day').diff(dayjs().startOf('day'), 'day');
+
+          if (deviationDays < 0) {
+            return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)}days delay</span>;
+          }
+
+          if (deviationDays > 0) {
+            return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays}days ahead</span>;
+          }
+
+          return <span style={{ color: '#1677ff', fontWeight: 500 }}>On-Time</span>;
+        }
+      },
+      {
         title: 'Work Status',
         dataIndex: 'status',
         key: 'status',
         width: 100,
         filteredValue: getControlledFilterValue(tableFilters.status),
         filters: [
+          { text: 'Requested', value: 'Requested' },
           { text: 'Unassigned', value: 'Unassigned' },
           { text: 'Assigned', value: 'Assigned' },
           { text: 'Working', value: 'Working' },
@@ -1502,6 +1643,7 @@ const PreventiveMaintenance: React.FC = () => {
           else if (status === 'Assigned') tagColor = 'orange';
           else if (status === 'Under Review') tagColor = 'purple';
           else if (status === 'Unassigned') tagColor = 'red';
+          else if (status === 'Requested') tagColor = 'cyan';
           
           return (
             <Tag
@@ -1615,7 +1757,32 @@ const PreventiveMaintenance: React.FC = () => {
 
         return (
           <Space size="small">
-            {record.status === 'Unassigned' && !record.skipped ? (
+            {record.status === 'Requested' && !record.skipped ? (
+              <>
+                <Button
+                  type="primary"
+                  size="small"
+                  style={{
+                    backgroundColor: '#E23151',
+                    borderColor: '#E23151',
+                    color: '#fff',
+                    fontSize: '12px',
+                    height: '24px',
+                    padding: '0 8px'
+                  }}
+                  onClick={() => handleIssueWorkClick(record)}
+                >
+                  Accept & Issue
+                </Button>
+                <Button
+                  danger
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faTimes} />}
+                  style={{ height: '24px' }}
+                  onClick={() => handleRejectTask(record.id)}
+                />
+              </>
+            ) : record.status === 'Unassigned' && !record.skipped ? (
               <Tooltip title={hasEarlierUnissued ? "Previous sequence work must be issued first" : undefined}>
                 <span>
                   <Button
@@ -1674,6 +1841,15 @@ const PreventiveMaintenance: React.FC = () => {
     setIsChecklistModalVisible(false);
     setSelectedTask(null);
     setSelectedChecklist(null);
+  };
+
+  const handleRejectTask = (id: string) => {
+    setMaintenanceTasks(prev => {
+      const updated = prev.filter(t => t.id !== id);
+      localStorage.setItem('pm_tasks_state_v3', JSON.stringify(updated));
+      return updated;
+    });
+    message.success('PM request rejected');
   };
 
   const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
@@ -1917,6 +2093,22 @@ const PreventiveMaintenance: React.FC = () => {
       });
     }
 
+    // Apply scheduled start deviation filter
+    if (tableFilters.scheduledStartDeviation && tableFilters.scheduledStartDeviation.length > 0) {
+      const filterValues = Array.isArray(tableFilters.scheduledStartDeviation)
+        ? tableFilters.scheduledStartDeviation
+        : [tableFilters.scheduledStartDeviation];
+      filtered = filtered.filter(task => {
+        if (task.status === 'Unassigned') {
+          return filterValues.includes('-') || filterValues.includes('Not Issued');
+        }
+        const schedDate = task.scheduledStart || task.maintenanceDue;
+        const deviationDays = dayjs(schedDate).startOf('day').diff(dayjs().startOf('day'), 'day');
+        const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
+        return filterValues.includes(deviationStatus);
+      });
+    }
+
 
     // Apply state filter
     if (tableFilters.state && tableFilters.state.length > 0) {
@@ -2034,6 +2226,35 @@ const PreventiveMaintenance: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Popover
+              placement="bottomRight"
+              title={<span style={{ fontFamily: 'sans-serif' }}>PM Requests from Mobile</span>}
+              content={
+                <List
+                  size="small"
+                  dataSource={maintenanceTasks.filter(t => t.status === 'Requested')}
+                  locale={{ emptyText: 'No pending requests' }}
+                  renderItem={item => (
+                    <List.Item
+                      actions={[
+                        <Button key="accept" size="small" type="primary" style={{ backgroundColor: '#E23151', borderColor: '#E23151' }} icon={<FontAwesomeIcon icon={faCheck} />} onClick={() => handleIssueWorkClick(item)} />,
+                        <Button key="reject" size="small" danger icon={<FontAwesomeIcon icon={faTimes} />} onClick={() => handleRejectTask(item.id)} />
+                      ]}
+                    >
+                      <List.Item.Meta
+                        title={<span style={{ fontFamily: 'sans-serif' }}>{item.stationName}</span>}
+                      />
+                    </List.Item>
+                  )}
+                  style={{ width: 300, maxHeight: 300, overflow: 'auto', fontFamily: 'sans-serif' }}
+                />
+              }
+              trigger="click"
+            >
+              <Badge count={maintenanceTasks.filter(t => t.status === 'Requested').length} size="small">
+                <Button type="default" size="large" icon={<FontAwesomeIcon icon={faBell} />} />
+              </Badge>
+            </Popover>
             <Button
               type="default"
               size="large"
@@ -2544,6 +2765,30 @@ const PreventiveMaintenance: React.FC = () => {
           </div>
         </ConfigProvider>
       </Modal>
+
+      {/* Issue Work Modal */}
+      <IssueWorkModal
+        visible={isIssueWorkModalVisible}
+        onClose={() => {
+          setIsIssueWorkModalVisible(false);
+          setSelectedIssueTask(null);
+        }}
+        onOk={(data) => {
+          console.log('Work issued with data:', data);
+          // Here you would typically dispatch an action or make an API call
+          // to update the status of the task to "Assigned"
+        }}
+        initialData={selectedIssueTask ? {
+          id: selectedIssueTask.id,
+          serialNumber: selectedIssueTask.serialNumber,
+          workTitle: selectedIssueTask.workTitle,
+          stationName: selectedIssueTask.stationName,
+          location: selectedIssueTask.location,
+          cpId: selectedIssueTask.cpId,
+          priority: selectedIssueTask.priority,
+          maintenanceDue: selectedIssueTask.maintenanceDue
+        } : undefined}
+      />
 
       {/* Checklist Modal */}
       <ChecklistModal
