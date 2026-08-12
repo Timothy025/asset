@@ -3583,11 +3583,11 @@ const TemplateBuilderPage: React.FC = () => {
       opacity: isDragging ? 0.5 : 1
     }
 
-    const isOptionType = task.dataType === 'multiple_choice' || task.dataType === 'radio' || task.dataType === 'dropdown'
+    const isOptionType = task.dataType === 'multiple_choice' || task.dataType === 'radio' || task.dataType === 'dropdown' || task.dataType === 'checkbox'
 
     return (
       <div ref={setNodeRef} style={style} {...attributes}>
-        <div className="checklist-task-item" style={{ position: 'relative', marginBottom: 24, padding: '12px 16px', background: '#fff', borderRadius: 6, border: '1px solid #e8e8e8' }}>
+        <div className="checklist-task-item" style={{ position: 'relative', marginBottom: 12, padding: '12px 16px', background: '#fff', borderRadius: 8, border: '1px solid #f0f0f0' }}>
           {isEditMode && (
             <div
               {...listeners}
@@ -3684,7 +3684,7 @@ const TemplateBuilderPage: React.FC = () => {
                   <Space direction="vertical" style={{ width: '100%' }} size={4}>
                     {(task.options || ['Option 1', 'Option 2']).map((option, optIdx) => (
                       <div key={optIdx} className="task-option-item" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <input type="radio" disabled className="task-option-indicator" />
+                        <input type={task.dataType === 'checkbox' ? 'checkbox' : 'radio'} disabled className="task-option-indicator" />
                         <Input
                           value={option}
                           onChange={(e) => onUpdateOption(task.id, optIdx, e.target.value)}
@@ -3717,7 +3717,10 @@ const TemplateBuilderPage: React.FC = () => {
                 ) : (
                   <Space direction="vertical" size={2}>
                     {(task.options || []).map((opt, idx) => (
-                      <div key={idx} style={{ fontSize: 12, color: '#555' }}>• {opt}</div>
+                      <div key={idx} style={{ fontSize: 12, color: '#555', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <input type={task.dataType === 'checkbox' ? 'checkbox' : 'radio'} disabled />
+                        <span>{opt}</span>
+                      </div>
                     ))}
                   </Space>
                 )}
@@ -3725,11 +3728,29 @@ const TemplateBuilderPage: React.FC = () => {
             )}
 
             {/* Field Preview */}
-            <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px dashed #f0f0f0', paddingLeft: 8 }}>
-              {task.dataType === 'text' && <Input placeholder="Short text response..." disabled size="small" style={{ maxWidth: 300 }} />}
-              {task.dataType === 'textarea' && <Input.TextArea placeholder="Long text response..." disabled rows={2} style={{ maxWidth: 450 }} />}
-              {task.dataType === 'number' && <InputNumber placeholder="0" disabled size="small" style={{ width: 150 }} />}
-              {task.dataType === 'date' && <DatePicker placeholder="Select date" disabled size="small" style={{ width: 160 }} />}
+            <div style={{ marginTop: 8 }}>
+              {task.dataType === 'textarea' && (
+                <div className="task-options-container">
+                  <Input.TextArea
+                    placeholder="User will type a longer answer here"
+                    rows={3}
+                    style={{ fontSize: '12px', minHeight: '60px', backgroundColor: '#fafafa', border: '1px solid #e8e8e8' }}
+                    disabled
+                  />
+                </div>
+              )}
+              
+              {(task.dataType === 'text' || task.dataType === 'number' || task.dataType === 'date') && (
+                <div className="task-options-container">
+                  <Input 
+                    type={task.dataType === 'number' ? 'number' : 'text'}
+                    placeholder="Response" 
+                    size="small" 
+                    disabled 
+                    style={{ fontSize: '12px', width: '100%', backgroundColor: '#fafafa', border: '1px solid #e8e8e8', padding: '8px 12px' }} 
+                  />
+                </div>
+              )}
               {task.dataType === 'image' && (
                 <div style={{ padding: '6px 14px', border: '1px dashed #d9d9d9', borderRadius: 4, display: 'inline-block', background: '#fafafa' }}>
                   <Text type="secondary" style={{ fontSize: 12 }}>📷 Upload Media / Image File</Text>
