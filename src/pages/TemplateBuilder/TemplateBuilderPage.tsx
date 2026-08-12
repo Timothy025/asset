@@ -1462,7 +1462,25 @@ const TemplateBuilderPage: React.FC = () => {
 
   // Number Input Component with local state for auto-save on blur/enter
 
-  const renderChecklistItem = (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => {
+    const ChecklistItemView = ({
+    item,
+    editMode,
+    onUpdate,
+    onDelete,
+    onDuplicate,
+    getDataTypeOptions,
+    getDataTypeColor,
+    getDataTypeLabel
+  }: {
+    item: ChecklistItem
+    editMode: boolean
+    onUpdate: (updates: Partial<ChecklistItem>) => void
+    onDelete: () => void
+    onDuplicate: () => void
+    getDataTypeOptions: () => Array<{ value: string; label: string }>
+    getDataTypeColor: (type: string) => string
+    getDataTypeLabel: (type: string) => string
+  }) => {
     return (
       <div
         key={item.id}
@@ -1477,13 +1495,13 @@ const TemplateBuilderPage: React.FC = () => {
                 onBlur={(e) => {
                   const newValue = e.target.value
                   if (newValue !== item.description) {
-                    handleUpdateChecklistItem(stageId, subStageId, item.id, { description: newValue })
+                    onUpdate({ description: newValue })
                   }
                 }}
                 onPressEnter={(e) => {
                   const newValue = e.currentTarget.value
                   if (newValue !== item.description) {
-                    handleUpdateChecklistItem(stageId, subStageId, item.id, { description: newValue })
+                    onUpdate({ description: newValue })
                   }
                 }}
                 style={{ fontSize: '13px', fontWeight: 500 }}
@@ -1502,7 +1520,7 @@ const TemplateBuilderPage: React.FC = () => {
                 placeholder="Data Type"
                 style={{ width: '100%' }}
                 value={item.dataType}
-                onChange={(value) => handleUpdateChecklistItem(stageId, subStageId, item.id, { dataType: value })}
+                onChange={(value) => onUpdate({ dataType: value })}
                 size="small"
               >
                 {getDataTypeOptions().map(opt => (
@@ -1533,7 +1551,7 @@ const TemplateBuilderPage: React.FC = () => {
                   <Button
                     type="text"
                     icon={<FontAwesomeIcon icon={faCopy} />}
-                    onClick={() => handleDuplicateChecklistItem(stageId, subStageId, item)}
+                    onClick={() => onDuplicate()}
                     size="small"
                     style={{
                       color: '#000000',
@@ -1545,7 +1563,7 @@ const TemplateBuilderPage: React.FC = () => {
                 <Button
                   type="text"
                   icon={<FontAwesomeIcon icon={faTrash} />}
-                  onClick={() => handleDeleteChecklistItem(stageId, subStageId, item.id)}
+                  onClick={() => onDelete()}
                   size="small"
                   style={{
                     color: '#E23151',
@@ -1571,7 +1589,7 @@ const TemplateBuilderPage: React.FC = () => {
                       onChange={(e) => {
                         const newOptions = [...(item.options || [''])]
                         newOptions[optionIndex] = e.target.value
-                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                        onUpdate({ options: newOptions })
                       }}
                       placeholder="Option text"
                       size="small"
@@ -1586,7 +1604,7 @@ const TemplateBuilderPage: React.FC = () => {
                         icon={<FontAwesomeIcon icon={faTrash} />}
                         onClick={() => {
                           const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
-                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                          onUpdate({ options: newOptions.length > 0 ? newOptions : [''] })
                         }}
                       />
                     )}
@@ -1596,7 +1614,7 @@ const TemplateBuilderPage: React.FC = () => {
                   type="text"
                   onClick={() => {
                     const newOptions = [...(item.options || ['']), '']
-                    handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                    onUpdate({ options: newOptions })
                   }}
                   className="add-option-button"
                 >
@@ -1658,7 +1676,7 @@ const TemplateBuilderPage: React.FC = () => {
                         onChange={(e) => {
                           const newOptions = [...(item.options || [''])]
                           newOptions[optionIndex] = e.target.value
-                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                          onUpdate({ options: newOptions })
                         }}
                         placeholder={`Remarks ${optionIndex + 1}`}
                         size="small"
@@ -1674,7 +1692,7 @@ const TemplateBuilderPage: React.FC = () => {
                         icon={<FontAwesomeIcon icon={faTrash} />}
                         onClick={() => {
                           const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
-                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                          onUpdate({ options: newOptions.length > 0 ? newOptions : [''] })
                         }}
                       />
                     )}
@@ -1687,7 +1705,7 @@ const TemplateBuilderPage: React.FC = () => {
                       block
                       onClick={() => {
                         const newOptions = [...(item.options || ['']), '']
-                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                        onUpdate({ options: newOptions })
                       }}
                       className="add-task-button"
                     >
@@ -1758,7 +1776,7 @@ const TemplateBuilderPage: React.FC = () => {
                     style={{ width: '100%', fontSize: '12px' }}
                     size="small"
                     value={item.emailChoice || undefined}
-                    onChange={(value) => handleUpdateChecklistItem(stageId, subStageId, item.id, { emailChoice: value ?? undefined })}
+                    onChange={(value) => onUpdate({ emailChoice: value ?? undefined })}
                     options={[
                       { value: 'notification', label: 'Notification' },
                       { value: 'reminder', label: 'Reminder' },
@@ -1774,7 +1792,7 @@ const TemplateBuilderPage: React.FC = () => {
                     style={{ width: '100%', fontSize: '12px' }}
                     size="small"
                     value={item.emailScheduleType ?? undefined}
-                    onChange={(value) => handleUpdateChecklistItem(stageId, subStageId, item.id, { emailScheduleType: value ?? undefined })}
+                    onChange={(value) => onUpdate({ emailScheduleType: value ?? undefined })}
                     options={[
                       { value: 'project-end', label: 'Project end' },
                       { value: 'checklist-end', label: 'Checklist end' },
@@ -1826,7 +1844,7 @@ const TemplateBuilderPage: React.FC = () => {
                       onSave={(newValue) => {
                         const newOptions = [...(item.options || [''])]
                         newOptions[optionIndex] = newValue
-                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                        onUpdate({ options: newOptions })
                       }}
                     />
                     {(item.options || []).length > 1 && (
@@ -1837,7 +1855,7 @@ const TemplateBuilderPage: React.FC = () => {
                         icon={<FontAwesomeIcon icon={faTrash} />}
                         onClick={() => {
                           const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
-                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                          onUpdate({ options: newOptions.length > 0 ? newOptions : [''] })
                         }}
                       />
                     )}
@@ -1847,7 +1865,7 @@ const TemplateBuilderPage: React.FC = () => {
                   type="text"
                   onClick={() => {
                     const newOptions = [...(item.options || ['']), '']
-                    handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                    onUpdate({ options: newOptions })
                   }}
                   className="add-option-button"
                 >
@@ -1881,7 +1899,7 @@ const TemplateBuilderPage: React.FC = () => {
                       onSave={(newValue) => {
                         const newOptions = [...(item.options || [''])]
                         newOptions[optionIndex] = newValue
-                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                        onUpdate({ options: newOptions })
                       }}
                     />
                     {(item.options || []).length > 1 && (
@@ -1892,7 +1910,7 @@ const TemplateBuilderPage: React.FC = () => {
                         icon={<FontAwesomeIcon icon={faTrash} />}
                         onClick={() => {
                           const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
-                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                          onUpdate({ options: newOptions.length > 0 ? newOptions : [''] })
                         }}
                       />
                     )}
@@ -1902,7 +1920,7 @@ const TemplateBuilderPage: React.FC = () => {
                   type="text"
                   onClick={() => {
                     const newOptions = [...(item.options || ['']), '']
-                    handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                    onUpdate({ options: newOptions })
                   }}
                   className="add-option-button"
                 >
@@ -1935,7 +1953,7 @@ const TemplateBuilderPage: React.FC = () => {
                       onSave={(newValue) => {
                         const newOptions = [...(item.options || [''])]
                         newOptions[optionIndex] = newValue
-                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                        onUpdate({ options: newOptions })
                       }}
                     />
                     {(item.options || []).length > 1 && (
@@ -1946,7 +1964,7 @@ const TemplateBuilderPage: React.FC = () => {
                         icon={<FontAwesomeIcon icon={faTrash} />}
                         onClick={() => {
                           const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
-                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                          onUpdate({ options: newOptions.length > 0 ? newOptions : [''] })
                         }}
                       />
                     )}
@@ -1956,7 +1974,7 @@ const TemplateBuilderPage: React.FC = () => {
                   type="text"
                   onClick={() => {
                     const newOptions = [...(item.options || ['']), '']
-                    handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                    onUpdate({ options: newOptions })
                   }}
                   className="add-option-button"
                 >
@@ -1991,6 +2009,21 @@ const TemplateBuilderPage: React.FC = () => {
           </div>
         )}
       </div>
+    )
+  }
+
+  const renderChecklistItem = (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => {
+    return (
+      <ChecklistItemView
+        item={item}
+        editMode={editMode}
+        onUpdate={(updates) => handleUpdateChecklistItem(stageId, subStageId, item.id, updates)}
+        onDelete={() => handleDeleteChecklistItem(stageId, subStageId, item.id)}
+        onDuplicate={() => handleDuplicateChecklistItem(stageId, subStageId, item)}
+        getDataTypeOptions={getDataTypeOptions}
+        getDataTypeColor={getDataTypeColor}
+        getDataTypeLabel={getDataTypeLabel}
+      />
     )
   }
 
@@ -3577,11 +3610,9 @@ const TemplateBuilderPage: React.FC = () => {
       opacity: isDragging ? 0.5 : 1
     }
 
-    const isOptionType = task.dataType === 'multiple_choice' || task.dataType === 'radio' || task.dataType === 'dropdown' || task.dataType === 'checkbox'
-
     return (
       <div ref={setNodeRef} style={style} {...attributes}>
-        <div className="checklist-task-item" style={{ position: 'relative', marginBottom: 12, padding: '12px 16px', background: '#fff', borderRadius: 8, border: '1px solid #f0f0f0' }}>
+        <div className="checklist-task-item" style={{ position: 'relative', marginBottom: 12, padding: '12px 16px', background: '#fff', borderRadius: 4, border: '1px solid #f0f0f0' }}>
           {isEditMode && (
             <div
               {...listeners}
@@ -3599,197 +3630,16 @@ const TemplateBuilderPage: React.FC = () => {
             </div>
           )}
           <div style={{ marginLeft: isEditMode ? '24px' : '0' }}>
-            {/* Task Row - matching exact Installation checklist item design */}
-            <Row gutter={[6, 6]} align="middle">
-              <Col flex="1">
-                {isEditMode ? (
-                  <Input
-                    placeholder="Enter task description"
-                    value={task.description || ''}
-                    onChange={(e) => onUpdate(task.id, { description: e.target.value })}
-                    style={{ fontSize: '13px', fontWeight: 500 }}
-                    bordered={false}
-                  />
-                ) : (
-                  <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', padding: '4px 0' }}>
-                    {task.description || 'No description'}
-                  </div>
-                )}
-              </Col>
-
-              <Col style={{ width: '160px' }}>
-                {isEditMode ? (
-                  <Select
-                    placeholder="Data Type"
-                    style={{ width: '100%' }}
-                    value={task.dataType}
-                    onChange={(value) => onUpdate(task.id, { dataType: value })}
-                    size="small"
-                  >
-                    {getDataTypeOptions().map(opt => (
-                      <Select.Option key={opt.value} value={opt.value}>{opt.label}</Select.Option>
-                    ))}
-                  </Select>
-                ) : (
-                  <Tag
-                    color={getDataTypeColor(task.dataType)}
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 500,
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      border: 'none',
-                      margin: 0
-                    }}
-                  >
-                    {getDataTypeLabel(task.dataType) || '-'}
-                  </Tag>
-                )}
-              </Col>
-
-              {isEditMode && (
-                <Col>
-                  <Space size="small">
-                    <Tooltip title="Duplicate Task">
-                      <Button
-                        type="text"
-                        icon={<FontAwesomeIcon icon={faCopy} />}
-                        onClick={() => onDuplicate(task)}
-                        size="small"
-                        style={{ color: '#000000', border: 'none', boxShadow: 'none' }}
-                      />
-                    </Tooltip>
-                    <Button
-                      type="text"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() => onDelete(task.id)}
-                      size="small"
-                      style={{ color: '#E23151', border: 'none', boxShadow: 'none' }}
-                    />
-                  </Space>
-                </Col>
-              )}
-            </Row>
-
-            {/* Choice options container */}
-            {isOptionType && (
-              <div className="task-options-container" style={{ marginTop: 8, paddingLeft: 8 }}>
-                {isEditMode ? (
-                  <Space direction="vertical" style={{ width: '100%' }} size={4}>
-                    {(task.options || ['Option 1', 'Option 2']).map((option, optIdx) => (
-                      <div key={optIdx} className="task-option-item" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <input type={task.dataType === 'checkbox' ? 'checkbox' : 'radio'} disabled className="task-option-indicator" />
-                        <Input
-                          value={option}
-                          onChange={(e) => onUpdateOption(task.id, optIdx, e.target.value)}
-                          placeholder="Option text"
-                          size="small"
-                          bordered={false}
-                          style={{ flex: 1, fontSize: '12px' }}
-                        />
-                        {(task.options || []).length > 1 && (
-                          <Button
-                            type="text"
-                            size="small"
-                            icon={<FontAwesomeIcon icon={faTrash} />}
-                            onClick={() => onDeleteOption(task.id, optIdx)}
-                            style={{ color: '#ff4d4f', fontSize: 11 }}
-                          />
-                        )}
-                      </div>
-                    ))}
-                    <Button
-                      type="link"
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faPlus} />}
-                      onClick={() => onAddOption(task.id)}
-                      style={{ padding: 0, fontSize: 12, height: 'auto', color: colors.primary.main }}
-                    >
-                      Add Option
-                    </Button>
-                  </Space>
-                ) : (
-                  <Space direction="vertical" size={4} style={{ marginTop: 8 }}>
-                    {(task.options || []).map((opt, idx) => (
-                      <div key={idx} style={{ fontSize: 12, color: '#333', display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <div style={{ width: 12, height: 12, border: '1px solid #d9d9d9', borderRadius: task.dataType === 'radio' ? '50%' : '2px', backgroundColor: '#fff' }} />
-                        <span>{opt}</span>
-                      </div>
-                    ))}
-                  </Space>
-                )}
-              </div>
-            )}
-
-            {/* Field Preview */}
-            <div style={{ marginTop: 8 }}>
-              {task.dataType === 'textarea' && (
-                <div className="task-options-container">
-                  <div style={{ 
-                    width: '100%', 
-                    backgroundColor: '#F5F5F5', 
-                    borderRadius: 4, 
-                    padding: '8px 12px', 
-                    fontSize: '12px', 
-                    color: '#bfbfbf',
-                    minHeight: '60px',
-                    position: 'relative'
-                  }}>
-                    User will type a longer answer here
-                    <div style={{ position: 'absolute', bottom: 4, right: 4, width: 0, height: 0, borderStyle: 'solid', borderWidth: '0 0 6px 6px', borderColor: 'transparent transparent #d9d9d9 transparent' }} />
-                  </div>
-                </div>
-              )}
-              
-              {(task.dataType === 'text' || task.dataType === 'number' || task.dataType === 'date') && (
-                <div className="task-options-container">
-                  <div style={{ 
-                    width: '100%', 
-                    backgroundColor: '#F5F5F5', 
-                    borderRadius: 4, 
-                    padding: '8px 12px', 
-                    fontSize: '12px', 
-                    color: '#bfbfbf' 
-                  }}>
-                    Response
-                  </div>
-                </div>
-              )}
-              {task.dataType === 'image' && (
-                <div style={{ padding: '6px 14px', border: '1px dashed #d9d9d9', borderRadius: 4, display: 'inline-block', background: '#fafafa' }}>
-                  <Text type="secondary" style={{ fontSize: 12 }}>📷 Upload Media / Image File</Text>
-                </div>
-              )}
-              {task.dataType === 'none' && <Text type="secondary" style={{ fontSize: 12, fontStyle: 'italic' }}>No input field required</Text>}
-              {task.dataType === 'three_phase_voltage' && (
-                <div className="task-options-container" style={{ marginTop: 8 }}>
-                  <div className="three-phase-voltage-row">
-                    {THREE_PHASE_VOLTAGE_FIELDS.map((fieldLabel) => (
-                      <div key={fieldLabel} className="three-phase-voltage-field">
-                        <span className="three-phase-voltage-label">{fieldLabel}</span>
-                        <div className="three-phase-voltage-value">
-                          <Input
-                            type="number"
-                            placeholder="Enter value"
-                            size="small"
-                            disabled
-                            style={{ fontSize: '11px' }}
-                          />
-                          <Select
-                            value="V"
-                            size="small"
-                            disabled
-                            style={{ width: 56 }}
-                            className="three-phase-voltage-unit"
-                            options={[{ value: 'V', label: 'V' }]}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            <ChecklistItemView
+              item={task}
+              editMode={isEditMode}
+              onUpdate={(updates) => onUpdate(task.id, updates)}
+              onDelete={() => onDelete(task.id)}
+              onDuplicate={() => onDuplicate(task)}
+              getDataTypeOptions={getDataTypeOptions}
+              getDataTypeColor={getDataTypeColor}
+              getDataTypeLabel={getDataTypeLabel}
+            />
           </div>
         </div>
       </div>
