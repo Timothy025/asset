@@ -182,7 +182,12 @@ const DEFAULT_PROJECT_DETAIL_SECTIONS = [
 ] as const
 
 const DEFAULT_CHARGER_CATALOG: ChargerCatalogItem[] = [
-  { key: 'charger-1', oem: 'ABB', model: 'TerraDCWallBox24KW', type: 'DC', powerKw: 24, connectors: 2, connectorTypes: ['css2', 'type2'] },
+  { 
+    key: 'charger-1', oem: 'ABB', model: 'TerraDCWallBox24KW', type: 'DC', powerKw: 24, connectors: 2, connectorTypes: ['css2', 'type2'],
+    assetCarePlan: [
+      { work: 'Preventive Maintenance for EV Infra', frequencyMonths: 1, templateId: 'TMP010' }
+    ]
+  },
   { key: 'charger-2', oem: 'ABB', model: 'Terra54', type: 'DC', powerKw: 50, connectors: 2, connectorTypes: ['css2', 'css2'] },
   { key: 'charger-3', oem: 'Exicom', model: 'EVDC Harmony 30kW', type: 'DC', powerKw: 33, connectors: 2, connectorTypes: ['css2', 'css2'] },
   { key: 'charger-4', oem: 'Exicom', model: 'EVDC Harmony 60kW.', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
