@@ -1495,7 +1495,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '9',
       templateId: 'TMP010',
-      templateTitle: 'Preventive Maintenance for EV Infra – Station Level – Frequency 1 Month',
+      templateTitle: 'Preventive Maintenance for EV Infra',
       templateType: 'Preventive',
       noOfChecklistGroups: 1,
       status: 'Active',
@@ -1506,7 +1506,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '10',
       templateId: 'TMP011',
-      templateTitle: 'Preventive Maintenance for HT Yard– Station  Level – Frequency 6 Months',
+      templateTitle: 'Preventive Maintenance for HT Yard',
       templateType: 'Preventive',
       noOfChecklistGroups: 1,
       status: 'Active',
@@ -1897,7 +1897,7 @@ const MasterDataPage: React.FC = () => {
 
     if (template.templateType === 'Service' || template.templateType === 'Preventive') {
       let defaultTasks: any[] = [];
-      if (template.templateTitle === 'Preventive Maintenance for HT Yard– Station  Level – Frequency 6 Months') {
+      if (template.templateTitle === 'Preventive Maintenance for HT Yard') {
         defaultTasks = [
           { id: 'task-1', description: 'Check that all Lighting Arrestors (LAs) and Gang Operated Switches (GOS) are operational through the AB switch, with no burnt marks or discoloration at the terminations, and ensure all LAs are free from physical damage.', dataType: 'none', required: true },
           { id: 'task-2', description: 'Check the earthing resistance and terminations for corrosion after switching OFF the HT power supply. Record EP-1 and EP-2 earthing resistance value.', dataType: 'number', required: true },
@@ -1922,7 +1922,7 @@ const MasterDataPage: React.FC = () => {
           { id: 'task-21', description: 'Perform oil filtration on a call basis in coordination with the DISCOM.', dataType: 'textarea', required: true },
           { id: 'task-22', description: 'Perform the BDV test on a call basis in coordination with the DISCOM.', dataType: 'textarea', required: true }
         ];
-      } else if (template.templateTitle === 'Preventive Maintenance for EV Infra – Station Level – Frequency 1 Month') {
+      } else if (template.templateTitle === 'Preventive Maintenance for EV Infra') {
         defaultTasks = [
           { id: 'task-1', description: 'Check cables in the cable alley for cuts or discoloration.', dataType: 'none', required: true },
           { id: 'task-2', description: 'If cuts or discoloration are found, replace the cable.', dataType: 'image', required: false },
