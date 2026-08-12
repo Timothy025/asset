@@ -59,12 +59,42 @@
 }
 
 /* Dense Mode for Row Cells */
-.work-management-page .projects-table .ant-table-tbody > tr > td {
+.work-management-page .projects-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
   padding: 4px 8px !important;
   font-size: 13px !important;
   border-bottom: 1px solid #f0f0f0 !important;
   background-color: #ffffff !important;
   vertical-align: middle !important;
+}
+
+/* Collapse rc-table measure row (page td padding overrides global zero-height rules) */
+.work-management-page .projects-table .ant-table-tbody > tr.ant-table-measure-row {
+  height: 0 !important;
+  max-height: 0 !important;
+  line-height: 0 !important;
+  font-size: 0 !important;
+  visibility: collapse !important;
+  overflow: hidden !important;
+}
+
+.work-management-page .projects-table .ant-table-tbody > tr.ant-table-measure-row > td {
+  padding: 0 !important;
+  border: 0 !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  line-height: 0 !important;
+  font-size: 0 !important;
+  background: transparent !important;
+  overflow: hidden !important;
+}
+
+.work-management-page .projects-table .ant-table-tbody > tr.ant-table-measure-row > td > div {
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 /* Clickable row hover */
