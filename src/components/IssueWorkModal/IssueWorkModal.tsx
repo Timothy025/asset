@@ -18,7 +18,8 @@ import { faCalendar, faEye, faRightLeft } from '@fortawesome/free-solid-svg-icon
 import { InboxOutlined } from '@ant-design/icons';
 import {
   MockTemplate,
-  SERVICE_MOCK_TEMPLATES,
+  WORK_MOCK_TEMPLATES,
+  DEFAULT_WORK_TEMPLATE,
   getTemplateTasks
 } from '../../data/mockTemplateData';
 import { getDataTypeLabel, getDataTypeColor } from '../../utils/checklistDataTypes';
@@ -29,8 +30,6 @@ const { TextArea } = Input;
 const { Option } = Select;
 const { RangePicker } = DatePicker;
 const { Dragger } = Upload;
-
-const DEFAULT_SERVICE_TEMPLATE = SERVICE_MOCK_TEMPLATES[0];
 
 interface IssueWorkModalProps {
   visible: boolean;
@@ -57,7 +56,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   const [form] = Form.useForm();
   const [isTemplateSwapMode, setIsTemplateSwapMode] = useState(false);
   const [isViewTemplateModalOpen, setIsViewTemplateModalOpen] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate>(DEFAULT_SERVICE_TEMPLATE);
+  const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate>(DEFAULT_WORK_TEMPLATE);
 
   const templateTasks = useMemo(
     () => getTemplateTasks(selectedTemplate),
@@ -86,7 +85,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   };
 
   const handleTemplateSelect = (templateId: string) => {
-    const template = SERVICE_MOCK_TEMPLATES.find((item) => item.templateId === templateId);
+    const template = WORK_MOCK_TEMPLATES.find((item) => item.templateId === templateId);
     if (!template) return;
 
     setSelectedTemplate(template);
@@ -102,12 +101,12 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
     if (!visible) {
       setIsTemplateSwapMode(false);
       setIsViewTemplateModalOpen(false);
-      setSelectedTemplate(DEFAULT_SERVICE_TEMPLATE);
+      setSelectedTemplate(DEFAULT_WORK_TEMPLATE);
       return;
     }
 
     form.setFieldsValue({
-      template: DEFAULT_SERVICE_TEMPLATE.templateId,
+      template: DEFAULT_WORK_TEMPLATE.templateId,
       title: initialData?.workTitle || 'Preventive Maintenance',
       description: initialData
         ? `Preventive Maintenance for charger ${initialData.cpId}`
@@ -260,7 +259,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                     value={selectedTemplate.templateId}
                     onChange={handleTemplateSelect}
                   >
-                    {SERVICE_MOCK_TEMPLATES.map((template) => (
+                    {WORK_MOCK_TEMPLATES.map((template) => (
                       <Option key={template.templateId} value={template.templateId}>
                         {template.templateTitle}
                       </Option>

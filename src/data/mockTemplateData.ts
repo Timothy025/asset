@@ -18,7 +18,29 @@ export interface TemplateTaskItem {
   options?: string[]
 }
 
-export const SERVICE_MOCK_TEMPLATES: MockTemplate[] = [
+export const WORK_MOCK_TEMPLATES: MockTemplate[] = [
+  {
+    key: '9',
+    templateId: 'TMP010',
+    templateTitle: 'Preventive Maintenance for EV Infra',
+    templateType: 'Work',
+    noOfChecklistGroups: 1,
+    status: 'Active',
+    createdDate: '2024-03-01',
+    lastModified: '2024-03-01',
+    createdBy: 'Sarah Johnson'
+  },
+  {
+    key: '10',
+    templateId: 'TMP011',
+    templateTitle: 'Preventive Maintenance for HT Yard',
+    templateType: 'Work',
+    noOfChecklistGroups: 1,
+    status: 'Active',
+    createdDate: '2024-03-01',
+    lastModified: '2024-03-01',
+    createdBy: 'Sarah Johnson'
+  },
   {
     key: '2',
     templateId: 'TMP003',
@@ -42,6 +64,17 @@ export const SERVICE_MOCK_TEMPLATES: MockTemplate[] = [
     createdBy: 'Emily Davis'
   },
   {
+    key: '4',
+    templateId: 'TMP005',
+    templateTitle: 'Routine Maintenance Check',
+    templateType: 'Work',
+    noOfChecklistGroups: 8,
+    status: 'Active',
+    createdDate: '2024-01-19',
+    lastModified: '2024-01-22',
+    createdBy: 'David Brown'
+  },
+  {
     key: '5',
     templateId: 'TMP006',
     templateTitle: 'Emergency Repair Protocol',
@@ -51,13 +84,28 @@ export const SERVICE_MOCK_TEMPLATES: MockTemplate[] = [
     createdDate: '2024-01-20',
     lastModified: '2024-01-23',
     createdBy: 'Lisa Anderson'
+  },
+  {
+    key: '8',
+    templateId: 'TMP009',
+    templateTitle: 'Commissioning & Go-Live Readiness',
+    templateType: 'Work',
+    noOfChecklistGroups: 9,
+    status: 'Active',
+    createdDate: '2024-02-03',
+    lastModified: '2024-02-03',
+    createdBy: 'Mike Wilson'
   }
 ]
 
-export const getTemplateTasks = (template: MockTemplate): TemplateTaskItem[] => {
-  const data = buildMockTemplateData(template) as { tasks?: TemplateTaskItem[] }
-  return data.tasks ?? []
-}
+/** @deprecated Use WORK_MOCK_TEMPLATES */
+export const SERVICE_MOCK_TEMPLATES = WORK_MOCK_TEMPLATES
+
+export const DEFAULT_WORK_TEMPLATE = WORK_MOCK_TEMPLATES[0]
+
+const isTaskOnlyTemplateType = (
+  templateType: MockTemplate['templateType'] | 'Service' | 'Preventive'
+) => templateType === 'Work' || templateType === 'Service' || templateType === 'Preventive'
 
 export const buildMockTemplateData = (template: MockTemplate) => {
 
@@ -344,7 +392,7 @@ export const buildMockTemplateData = (template: MockTemplate) => {
       }
     ]
 
-    if (template.templateType === 'Work') {
+    if (isTaskOnlyTemplateType(template.templateType)) {
       let defaultTasks: any[] = [];
       if (template.templateTitle === 'Preventive Maintenance for HT Yard') {
         defaultTasks = [
@@ -498,3 +546,13 @@ export const buildMockTemplateData = (template: MockTemplate) => {
       kpiTargets: undefined
     }
   }
+
+export const getTemplateTasks = (template: MockTemplate): TemplateTaskItem[] => {
+  const data = buildMockTemplateData(template) as { tasks?: TemplateTaskItem[] }
+  if (data.tasks && data.tasks.length > 0) {
+    return data.tasks
+  }
+
+  const fallbackData = buildMockTemplateData(DEFAULT_WORK_TEMPLATE) as { tasks?: TemplateTaskItem[] }
+  return fallbackData.tasks ?? []
+}
