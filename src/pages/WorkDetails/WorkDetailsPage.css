@@ -140,6 +140,27 @@
   gap: 2px;
 }
 
+/* ── Template-style tasks shell ── */
+.wd-tasks-template-shell {
+  padding: 16px !important;
+}
+
+.wd-tasks-template-shell .template-builder-page {
+  padding: 0;
+}
+
+.wd-tasks-template-shell .checklist-groups {
+  padding: 0;
+}
+
+.wd-tasks-template-shell .checklist-collapse {
+  margin-bottom: 8px;
+}
+
+.wd-tasks-template-shell .checklist-collapse:last-child {
+  margin-bottom: 0;
+}
+
 /* ── Checklist ── */
 .wd-checklist-header {
   padding: 8px 16px;

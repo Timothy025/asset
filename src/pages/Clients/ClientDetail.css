@@ -304,13 +304,16 @@
   font-size: 12px;
 }
 
-/* Hide Ant Design measurement row */
-.client-tabs .ant-table-measure-row,
-.nowrap-table .ant-table-measure-row,
-.ant-table-measure-row {
-  display: none !important;
+/* Collapse Ant Design's measurement row.
+   Must stay scoped and must NOT use `display: none`: rc-table measures column
+   widths from this row, and removing it from layout makes every width read as 0,
+   which zeroes the sticky offsets of any `fixed` column. */
+.client-tabs .ant-table-measure-row > td,
+.nowrap-table .ant-table-measure-row > td {
+  padding: 0 !important;
+  border: 0 !important;
   height: 0 !important;
-  visibility: hidden !important;
+  line-height: 0 !important;
 }
 
 .client-tabs .ant-table-thead > tr > th {

@@ -469,7 +469,10 @@ const TemplateBuilderPage: React.FC = () => {
     }
   })
 
-  const handleAddServiceTask = () => {
+  const [pendingScrollTaskId, setPendingScrollTaskId] = useState<string | null>(null)
+  const taskListBottomRef = useRef<HTMLDivElement>(null)
+
+  const handleAddServiceTask = (scrollToTask = false) => {
     const newTask: ChecklistItem = {
       id: `task_${Date.now()}`,
       description: 'New Task',
@@ -477,7 +480,26 @@ const TemplateBuilderPage: React.FC = () => {
       required: false
     }
     setFlatTasks(prev => [...prev, newTask])
+    if (scrollToTask) {
+      setPendingScrollTaskId(newTask.id)
+    }
   }
+
+  useEffect(() => {
+    if (!pendingScrollTaskId) return
+
+    const scrollTimer = window.setTimeout(() => {
+      const taskElement = document.getElementById(`task-only-${pendingScrollTaskId}`)
+      if (taskElement) {
+        taskElement.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      } else if (taskListBottomRef.current) {
+        taskListBottomRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+      setPendingScrollTaskId(null)
+    }, 100)
+
+    return () => window.clearTimeout(scrollTimer)
+  }, [flatTasks, pendingScrollTaskId])
 
   const handleUpdateServiceTask = (id: string, updates: Partial<ChecklistItem>) => {
     setFlatTasks(prev => prev.map(task => {
@@ -3611,7 +3633,7 @@ const TemplateBuilderPage: React.FC = () => {
     }
 
     return (
-      <div ref={setNodeRef} style={style} {...attributes}>
+      <div ref={setNodeRef} style={style} {...attributes} id={`task-only-${task.id}`}>
         <div className="checklist-task-item" style={{ position: 'relative', marginBottom: 12, padding: '12px 16px', background: '#fff', borderRadius: 4, border: '1px solid #f0f0f0' }}>
           {isEditMode && (
             <div
@@ -3651,6 +3673,17 @@ const TemplateBuilderPage: React.FC = () => {
 
     return (
       <div style={{ marginTop: 12 }}>
+        {isEditMode && (
+          <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0', marginBottom: 8 }}>
+            <Button
+              type="dashed"
+              onClick={() => handleAddServiceTask(true)}
+              className="add-task-button"
+            >
+              + Add Task
+            </Button>
+          </div>
+        )}
         {flatTasks.length === 0 ? (
           <div style={{ padding: 32, textAlign: 'center', background: '#fafafa', borderRadius: 6, border: '1px dashed #d9d9d9' }}>
             <Text type="secondary">No tasks configured for this template yet. Click "Add Task" to get started.</Text>
@@ -3684,11 +3717,11 @@ const TemplateBuilderPage: React.FC = () => {
         )}
         
         {isEditMode && (
-          <div style={{ marginTop: 12 }}>
+          <div ref={taskListBottomRef} style={{ marginTop: 12 }}>
             <Button
               type="dashed"
               block
-              onClick={handleAddServiceTask}
+              onClick={() => handleAddServiceTask()}
               className="add-task-button"
             >
               + Add Task

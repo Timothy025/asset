@@ -160,18 +160,65 @@
   background-color: #fafafa !important;
   color: #262626 !important;
   font-weight: 600 !important;
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 10 !important;
+}
+
+/* ── Fixed columns: give them solid opaque backgrounds so they never bleed through ── */
+.preventive-maintenance .pm-maintenance-table .ant-table-thead > tr > th.ant-table-cell-fix-left,
+.preventive-maintenance .pm-maintenance-table .ant-table-thead > tr > th.ant-table-cell-fix-right {
+  background: #fafafa !important;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table-tbody > tr > td.ant-table-cell-fix-left,
+.preventive-maintenance .pm-maintenance-table .ant-table-tbody > tr > td.ant-table-cell-fix-right {
+  background: #ffffff !important;
+}
+
+/* Action column button sizing */
+.preventive-maintenance .pm-maintenance-table .pm-action-btn {
+  width: 120px !important;
+  min-width: 120px !important;
+  height: 24px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.preventive-maintenance .pm-maintenance-table .pm-action-btn--cancel {
+  width: 24px !important;
+  min-width: 24px !important;
+  padding: 0 !important;
+}
+
+.preventive-maintenance .pm-maintenance-table .pm-action-tag {
+  width: 120px !important;
+  min-width: 120px !important;
+  height: 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-left,
+.preventive-maintenance .pm-maintenance-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-right {
+  background-color: #f5f5f5 !important;
 }
 
 .preventive-maintenance .ant-table-tbody > tr > td {
-  background-color: #ffffff !important;
+  background-color: #ffffff;
   color: #555 !important;
 }
 
 .preventive-maintenance .ant-table-tbody > tr:hover > td {
-  background-color: #f5f5f5 !important;
+  background-color: #f5f5f5;
+}
+
+/* Hover state for fixed cells */
+.preventive-maintenance .pm-maintenance-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-left,
+.preventive-maintenance .pm-maintenance-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-right {
+  background: #f5f5f5 !important;
 }
 
 /* Ensure first visible column starts from the beginning and last column ends at the edge */
@@ -194,10 +241,12 @@
   border-top: none !important;
 }
 
-/* Ensure no extra spacing in table container */
+/* Ensure no extra spacing in table container.
+   Must stay `separate`: `collapse` disables position:sticky on cells,
+   which breaks the fixed Charging Station / Charger Details / Work Name columns. */
 .preventive-maintenance .ant-table {
   border-spacing: 0 !important;
-  border-collapse: collapse !important;
+  border-collapse: separate !important;
 }
 
 .preventive-maintenance .ant-table-container {
@@ -245,9 +294,25 @@
   font-size: 12px !important;
 }
 
-/* Hide table measurement row */
+/* Collapse the measurement row without taking it out of layout: rc-table reads
+   the column widths from it to build the sticky offsets for the fixed
+   Charging Station / Charger Details / Work Name columns. */
 .preventive-maintenance .ant-table-measure-row {
-  display: none !important;
+  height: 0 !important;
+}
+
+.preventive-maintenance .ant-table-measure-row > td {
+  padding: 0 !important;
+  border: 0 !important;
+  height: 0 !important;
+  line-height: 0 !important;
+  font-size: 0 !important;
+}
+
+.preventive-maintenance .ant-table-measure-row > td > div {
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
 }
 
 /* Summary Table Styles - Matching Main Table Compact Design */
@@ -320,9 +385,13 @@
   font-size: 13px !important;
 }
 
-/* Hide table measurement row for summary table */
-.summary-table .ant-table-measure-row {
-  display: none !important;
+/* Collapse the summary table's measurement row (see note above). */
+.summary-table .ant-table-measure-row > td {
+  padding: 0 !important;
+  border: 0 !important;
+  height: 0 !important;
+  line-height: 0 !important;
+  font-size: 0 !important;
 }
 
 /* Summary table button text styling */
@@ -853,4 +922,53 @@
     padding: 2px 1px;
   }
   
+}
+
+/* PM Request Notification Popover */
+.pm-request-popover .ant-popover-inner-content {
+  padding: 0;
+}
+
+.pm-request-item {
+  padding: 12px 16px !important;
+  border-bottom: 1px solid #f0f0f0;
+  align-items: flex-start !important;
+}
+
+.pm-request-item:last-child {
+  border-bottom: none;
+}
+
+.pm-request-item:hover {
+  background-color: #fafafa;
+}
+
+.pm-request-item .ant-list-item-meta {
+  margin-inline-end: 8px !important;
+}
+
+.pm-request-item-title {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: #262626;
+}
+
+.pm-request-item-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.pm-request-item-detail {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px;
+  color: #666666;
+  line-height: 1.5;
+}
+
+.pm-request-item-detail-label {
+  font-weight: 600;
+  color: #8c8c8c;
 }

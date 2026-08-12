@@ -1,0 +1,206 @@
+import { buildMockTemplateData, MockTemplate } from '../data/mockTemplateData'
+
+export interface WorkChecklistItem {
+  id: string
+  description: string
+  dataType?: string
+  answer?: unknown
+  value?: unknown
+  options?: string[]
+  required?: boolean
+  completed?: boolean
+  checked?: boolean
+}
+
+export interface WorkChecklistGroup {
+  id: string
+  title: string
+  stageLabel?: string
+  items: WorkChecklistItem[]
+}
+
+const MASTER_TEMPLATES: MockTemplate[] = [
+  {
+    key: '9',
+    templateId: 'TMP010',
+    templateTitle: 'Preventive Maintenance for EV Infra',
+    templateType: 'Preventive',
+    noOfChecklistGroups: 1,
+    status: 'Active',
+    createdDate: '2024-03-01',
+    lastModified: '2024-03-01',
+    createdBy: 'Sarah Johnson'
+  },
+  {
+    key: '10',
+    templateId: 'TMP011',
+    templateTitle: 'Preventive Maintenance for HT Yard',
+    templateType: 'Preventive',
+    noOfChecklistGroups: 1,
+    status: 'Active',
+    createdDate: '2024-03-01',
+    lastModified: '2024-03-01',
+    createdBy: 'Sarah Johnson'
+  },
+  {
+    key: '1',
+    templateId: 'TMP002',
+    templateTitle: 'New Station Multi Station',
+    templateType: 'Installation',
+    noOfChecklistGroups: 5,
+    status: 'Active',
+    createdDate: '2024-01-16',
+    lastModified: '2024-01-18',
+    createdBy: 'Sarah Johnson'
+  },
+  {
+    key: '2',
+    templateId: 'TMP003',
+    templateTitle: 'Old Station Single Station',
+    templateType: 'Service',
+    noOfChecklistGroups: 12,
+    status: 'Active',
+    createdDate: '2024-01-17',
+    lastModified: '2024-01-19',
+    createdBy: 'Mike Wilson'
+  },
+  {
+    key: '7',
+    templateId: 'TMP008',
+    templateTitle: 'Executive Project – Standard Installation',
+    templateType: 'Installation',
+    noOfChecklistGroups: 10,
+    status: 'Active',
+    createdDate: '2024-02-02',
+    lastModified: '2024-02-06',
+    createdBy: 'Andrea Meuschke'
+  }
+]
+
+const TEMPLATE_ALIASES: Record<string, string> = {
+  'Standard Service Template': 'Old Station Single Station',
+  'Preventive Maintenance Template': 'Preventive Maintenance for EV Infra',
+  'Routine Maintenance Template': 'Preventive Maintenance for EV Infra'
+}
+
+const normalizeWorkChecklistItem = (item: {
+  id: string
+  description: string
+  dataType?: string
+  required?: boolean
+  options?: string[]
+  completed?: boolean
+  checked?: boolean
+  value?: unknown
+}): WorkChecklistItem => ({
+  id: item.id,
+  description: item.description,
+  dataType: item.dataType || 'boolean',
+  required: item.required,
+  options: item.options,
+  completed: item.completed,
+  checked: item.checked ?? item.completed ?? false,
+  value: item.value
+})
+
+export const templateDataToChecklistGroups = (templateData: {
+  templateTitle: string
+  templateType: 'Installation' | 'Service' | 'Preventive'
+  stages?: Array<{
+    id: string
+    stageLabel: string
+    subStages: Array<{
+      id: string
+      title: string
+      items: Array<{
+        id: string
+        description: string
+        dataType?: string
+        required?: boolean
+        options?: string[]
+      }>
+    }>
+  }>
+  tasks?: Array<{
+    id: string
+    description: string
+    dataType?: string
+    required?: boolean
+    options?: string[]
+  }>
+}): WorkChecklistGroup[] => {
+  if (Array.isArray(templateData.stages) && templateData.stages.length > 0) {
+    return templateData.stages.flatMap((stage) =>
+      stage.subStages.map((subStage) => ({
+        id: subStage.id,
+        title: subStage.title,
+        stageLabel: stage.stageLabel,
+        items: subStage.items.map(normalizeWorkChecklistItem)
+      }))
+    )
+  }
+
+  if (Array.isArray(templateData.tasks) && templateData.tasks.length > 0) {
+    return [{
+      id: `${templateData.templateTitle}-group`,
+      title: templateData.templateTitle,
+      items: templateData.tasks.map(normalizeWorkChecklistItem)
+    }]
+  }
+
+  return []
+}
+
+const findMasterTemplate = (templateRef: string): MockTemplate | undefined => {
+  const normalizedRef = String(templateRef || '').trim()
+  if (!normalizedRef) return undefined
+
+  const aliasTitle = TEMPLATE_ALIASES[normalizedRef]
+  if (aliasTitle) {
+    const aliasMatch = MASTER_TEMPLATES.find((template) => template.templateTitle === aliasTitle)
+    if (aliasMatch) return aliasMatch
+  }
+
+  return MASTER_TEMPLATES.find((template) =>
+    template.templateId === normalizedRef ||
+    template.templateTitle === normalizedRef ||
+    template.templateTitle.toLowerCase() === normalizedRef.toLowerCase() ||
+    normalizedRef.toLowerCase().includes(template.templateTitle.toLowerCase()) ||
+    template.templateTitle.toLowerCase().includes(normalizedRef.toLowerCase())
+  )
+}
+
+export const getChecklistGroupsForWorkTemplate = (
+  templateRef: string,
+  existingChecklist?: WorkChecklistItem[],
+  existingGroups?: WorkChecklistGroup[]
+): WorkChecklistGroup[] => {
+  if (Array.isArray(existingGroups) && existingGroups.length > 0) {
+    return existingGroups.map((group) => ({
+      ...group,
+      items: group.items.map(normalizeWorkChecklistItem)
+    }))
+  }
+
+  const masterTemplate = findMasterTemplate(templateRef)
+  if (masterTemplate) {
+    const templateData = buildMockTemplateData(masterTemplate)
+    const groups = templateDataToChecklistGroups(templateData)
+    if (groups.length > 0) return groups
+  }
+
+  if (Array.isArray(existingChecklist) && existingChecklist.length > 0) {
+    return [{
+      id: 'saved-checklist-group',
+      title: templateRef || 'Tasks',
+      items: existingChecklist.map(normalizeWorkChecklistItem)
+    }]
+  }
+
+  const fallbackTemplate = findMasterTemplate('Standard Service Template')
+  if (fallbackTemplate) {
+    return templateDataToChecklistGroups(buildMockTemplateData(fallbackTemplate))
+  }
+
+  return []
+}

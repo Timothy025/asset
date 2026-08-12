@@ -136,8 +136,10 @@
     background-color: #bae7ff !important;
 }
 
-/* Table header visibility fixes for Windows browsers */
-.ant-table-thead > tr > th {
+/* Table header visibility fixes for Windows browsers.
+   Kept scoped to the dashboard: unscoped, the `z-index` here overrides the
+   per-column stacking Ant Design applies to `fixed` columns on other pages. */
+.dashboard-page .ant-table-thead > tr > th {
     background-color: #fafafa !important;
     color: #262626 !important;
     font-weight: 600 !important;
@@ -149,16 +151,16 @@
     z-index: 1 !important;
 }
 
-.ant-table-thead > tr > th:hover {
+.dashboard-page .ant-table-thead > tr > th:hover {
     background-color: #f0f0f0 !important;
 }
 
 /* Ensure table headers are visible in scrollable containers */
-.ant-table-container {
+.dashboard-page .ant-table-container {
     overflow: visible !important;
 }
 
-.ant-table-header {
+.dashboard-page .ant-table-header {
     overflow: visible !important;
 }
 

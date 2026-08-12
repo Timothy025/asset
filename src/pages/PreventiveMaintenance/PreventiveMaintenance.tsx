@@ -67,6 +67,17 @@ interface MaintenanceTask {
 }
 
 const DEFAULT_PAGE_SIZE = 15;
+const PM_ACTION_BUTTON_WIDTH = 120;
+const PM_ACTION_BUTTON_STYLE: React.CSSProperties = {
+  width: PM_ACTION_BUTTON_WIDTH,
+  minWidth: PM_ACTION_BUTTON_WIDTH,
+  fontSize: '12px',
+  height: '24px',
+  padding: '0 8px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center'
+};
 
 const CustomTreeFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters, treeData, placeholder }: any) => {
   const [searchText, setSearchText] = useState('');
@@ -1201,6 +1212,7 @@ const PreventiveMaintenance: React.FC = () => {
         dataIndex: 'stationName',
         key: 'station',
         width: 180,
+        fixed: 'left' as const,
         ellipsis: true,
         filters: chargingStationTreeData,
         filteredValue: getControlledFilterValue(tableFilters.station),
@@ -1239,6 +1251,7 @@ const PreventiveMaintenance: React.FC = () => {
         dataIndex: 'serialNumber',
         key: 'charger',
         width: 180,
+        fixed: 'left' as const,
         ellipsis: true,
         filters: makeModelTreeData,
         filteredValue: getControlledFilterValue(tableFilters.charger),
@@ -1284,6 +1297,7 @@ const PreventiveMaintenance: React.FC = () => {
         dataIndex: 'workTitle',
         key: 'workName',
         width: 150,
+        fixed: 'left' as const,
         ellipsis: true,
         render: (title: string) => title || 'Preventive Maintenance'
       },
@@ -1547,7 +1561,7 @@ const PreventiveMaintenance: React.FC = () => {
         title: (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             Scheduled start deviation
-            <Tooltip title="Difference between the Scheduled Start date and current/execution date (shows '-' for unissued works)">
+            <Tooltip title="Difference between the Scheduled Start date and actual date (shows '-' for unissued works)">
               <span
                 style={{
                   display: 'inline-block',
@@ -1745,7 +1759,8 @@ const PreventiveMaintenance: React.FC = () => {
     baseColumns.push({
       title: 'Action',
       key: 'action',
-      width: 120,
+      width: 168,
+      fixed: 'right' as const,
       render: (_: any, record: MaintenanceTask) => {
         const hasEarlierUnissued = maintenanceTasks.some(t => 
           t.cpId === record.cpId && 
@@ -1762,13 +1777,12 @@ const PreventiveMaintenance: React.FC = () => {
                 <Button
                   type="primary"
                   size="small"
+                  className="pm-action-btn"
                   style={{
+                    ...PM_ACTION_BUTTON_STYLE,
                     backgroundColor: '#E23151',
                     borderColor: '#E23151',
-                    color: '#fff',
-                    fontSize: '12px',
-                    height: '24px',
-                    padding: '0 8px'
+                    color: '#fff'
                   }}
                   onClick={() => handleIssueWorkClick(record)}
                 >
@@ -1777,8 +1791,8 @@ const PreventiveMaintenance: React.FC = () => {
                 <Button
                   danger
                   size="small"
+                  className="pm-action-btn pm-action-btn--cancel"
                   icon={<FontAwesomeIcon icon={faTimes} />}
-                  style={{ height: '24px' }}
                   onClick={() => handleRejectTask(record.id)}
                 />
               </>
@@ -1789,14 +1803,13 @@ const PreventiveMaintenance: React.FC = () => {
                     type="primary"
                     danger
                     size="small"
+                    className="pm-action-btn"
                     disabled={hasEarlierUnissued}
                     style={{
+                      ...PM_ACTION_BUTTON_STYLE,
                       backgroundColor: hasEarlierUnissued ? '#f5f5f5' : '#E23151',
                       borderColor: hasEarlierUnissued ? '#d9d9d9' : '#E23151',
-                      color: hasEarlierUnissued ? 'rgba(0, 0, 0, 0.25)' : '#fff',
-                      fontSize: '12px',
-                      height: '24px',
-                      padding: '0 8px'
+                      color: hasEarlierUnissued ? 'rgba(0, 0, 0, 0.25)' : '#fff'
                     }}
                     onClick={() => handleIssueWorkClick(record)}
                   >
@@ -1805,17 +1818,25 @@ const PreventiveMaintenance: React.FC = () => {
                 </span>
               </Tooltip>
             ) : record.skipped ? (
-              <Tag color="orange" style={{ margin: 0 }}>Skipped</Tag>
+              <Tag
+                color="orange"
+                className="pm-action-tag"
+                style={{
+                  margin: 0,
+                  width: PM_ACTION_BUTTON_WIDTH,
+                  minWidth: PM_ACTION_BUTTON_WIDTH,
+                  textAlign: 'center'
+                }}
+              >
+                Skipped
+              </Tag>
             ) : (
               <Button
                 type="default"
                 size="small"
+                className="pm-action-btn"
                 icon={<FontAwesomeIcon icon={faEye} />}
-                style={{
-                  fontSize: '12px',
-                  height: '24px',
-                  padding: '0 8px'
-                }}
+                style={PM_ACTION_BUTTON_STYLE}
                 onClick={() => handleViewWork(record.id)}
               >
                 View Work
@@ -1828,6 +1849,11 @@ const PreventiveMaintenance: React.FC = () => {
 
     return baseColumns;
   }, [filterType, chargingStationTreeData, makeModelTreeData, navigate, tableFilters, maintenanceTasks]);
+
+  const tableScrollX = useMemo(
+    () => columns.reduce((total, col: any) => total + (Number(col.width) || 0), 0),
+    [columns]
+  );
 
   const handleChecklistSave = (checklist: Checklist) => {
     console.log('Checklist saved:', checklist);
@@ -2228,6 +2254,7 @@ const PreventiveMaintenance: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <Popover
               placement="bottomRight"
+              overlayClassName="pm-request-popover"
               title={<span style={{ fontFamily: 'sans-serif' }}>PM Requests from Mobile</span>}
               content={
                 <List
@@ -2236,17 +2263,34 @@ const PreventiveMaintenance: React.FC = () => {
                   locale={{ emptyText: 'No pending requests' }}
                   renderItem={item => (
                     <List.Item
+                      className="pm-request-item"
                       actions={[
                         <Button key="accept" size="small" type="primary" style={{ backgroundColor: '#E23151', borderColor: '#E23151' }} icon={<FontAwesomeIcon icon={faCheck} />} onClick={() => handleIssueWorkClick(item)} />,
                         <Button key="reject" size="small" danger icon={<FontAwesomeIcon icon={faTimes} />} onClick={() => handleRejectTask(item.id)} />
                       ]}
                     >
                       <List.Item.Meta
-                        title={<span style={{ fontFamily: 'sans-serif' }}>{item.stationName}</span>}
+                        title={<span className="pm-request-item-title">{item.workTitle || 'Preventive Maintenance'}</span>}
+                        description={
+                          <div className="pm-request-item-details">
+                            <div className="pm-request-item-detail">
+                              <span className="pm-request-item-detail-label">ID:</span> {item.id}
+                            </div>
+                            <div className="pm-request-item-detail">
+                              <span className="pm-request-item-detail-label">Station:</span> {item.stationName}
+                            </div>
+                            <div className="pm-request-item-detail">
+                              <span className="pm-request-item-detail-label">Charger:</span> {item.charger}
+                            </div>
+                            <div className="pm-request-item-detail">
+                              <span className="pm-request-item-detail-label">Maintenance Due:</span> {dayjs(item.maintenanceDue).format('D MMM YYYY')}
+                            </div>
+                          </div>
+                        }
                       />
                     </List.Item>
                   )}
-                  style={{ width: 300, maxHeight: 300, overflow: 'auto', fontFamily: 'sans-serif' }}
+                  style={{ width: 380, maxHeight: 400, overflow: 'auto', fontFamily: 'sans-serif' }}
                 />
               }
               trigger="click"
@@ -2625,6 +2669,7 @@ const PreventiveMaintenance: React.FC = () => {
         {/* Table */}
         <div className="table-section">
           <Table
+            className="pm-maintenance-table"
             columns={columns}
             dataSource={filteredMaintenanceTasks}
             rowKey="key"
@@ -2635,8 +2680,8 @@ const PreventiveMaintenance: React.FC = () => {
               style: { padding: '16px 24px 16px 0' },
               showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
             }}
-            scroll={{ x: 'max-content' }}
-            style={{ borderRadius: 4, overflow: 'hidden' }}
+            scroll={{ x: tableScrollX }}
+            style={{ borderRadius: 4 }}
             onChange={(pagination, filters, sorter) => {
               handleTableFilterChange(filters);
             }}

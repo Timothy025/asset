@@ -1,0 +1,39 @@
+export const getDataTypeOptions = () => [
+  { value: 'text', label: 'Short text' },
+  { value: 'textarea', label: 'Long text' },
+  { value: 'number', label: 'Number' },
+  { value: 'date', label: 'Date' },
+  { value: 'image', label: 'Media' },
+  { value: 'multiple_choice', label: 'Multiple Choice' },
+  { value: 'radio', label: 'Radio button' },
+  { value: 'dropdown', label: 'Dropdown' },
+  { value: 'none', label: 'None' },
+  { value: 'three_phase_voltage', label: '3 phase voltage' }
+]
+
+export const getDataTypeLabel = (dataType?: string): string => {
+  if (!dataType) return 'None'
+  const option = getDataTypeOptions().find((opt) => opt.value === dataType)
+  return option ? option.label : dataType.charAt(0).toUpperCase() + dataType.slice(1).replace(/_/g, ' ')
+}
+
+export const getDataTypeColor = (dataType?: string): string => {
+  const colorMap: Record<string, string> = {
+    text: 'blue',
+    textarea: 'cyan',
+    email: 'cyan',
+    multiple_choice: 'purple',
+    radio: 'purple',
+    checkbox: 'purple',
+    dropdown: 'purple',
+    none: 'default',
+    three_phase_voltage: 'geekblue',
+    image: 'green',
+    number: 'orange',
+    date: 'magenta',
+    boolean: 'default'
+  }
+  return colorMap[dataType || 'none'] || 'default'
+}
+
+export const THREE_PHASE_VOLTAGE_FIELDS = ['L-N', 'L-E', 'L-L', 'N-E'] as const

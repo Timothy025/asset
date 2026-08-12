@@ -228,7 +228,14 @@ function ChargingStationDetail() {
     pnrr: 'PNRR-2024-001',
     landlord: 'ABC Properties Ltd',
     contattoLandlord: '+1 (555) 987-6543',
-    mailLandlord: 'contact@abcproperties.com'
+    mailLandlord: 'contact@abcproperties.com',
+    stationLevelAcp: [
+      {
+        work: 'Preventive Maintenance for EV Infra',
+        frequencyMonths: 1,
+        templateType: 'Preventive'
+      }
+    ]
   };
 
   // Map coordinates (example coordinates for downtown area)
@@ -1030,6 +1037,32 @@ function ChargingStationDetail() {
                       <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.mailLandlord}</span>
                     </div>
                   </div>
+
+                  <div style={{ borderTop: '1px solid #f0f0f0', marginTop: '10px', paddingTop: '10px' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Station Level ACP
+                    </div>
+                    {stationDetails.stationLevelAcp.length > 0 ? (
+                      stationDetails.stationLevelAcp.map((acp, index) => (
+                        <div key={`${acp.work}-${index}`} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px', marginBottom: index < stationDetails.stationLevelAcp.length - 1 ? '8px' : 0 }}>
+                          <div>
+                            <span style={{ color: '#8c8c8c' }}>Work Name:</span>
+                            <span style={{ marginLeft: '4px', color: '#262626' }}>{acp.work}</span>
+                          </div>
+                          <div>
+                            <span style={{ color: '#8c8c8c' }}>Frequency:</span>
+                            <span style={{ marginLeft: '4px', color: '#262626' }}>{acp.frequencyMonths} {acp.frequencyMonths === 1 ? 'Month' : 'Months'}</span>
+                          </div>
+                          <div>
+                            <span style={{ color: '#8c8c8c' }}>Template Type:</span>
+                            <span style={{ marginLeft: '4px', color: '#262626' }}>{acp.templateType}</span>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <span style={{ fontSize: '12px', color: '#8c8c8c' }}>No station level ACP configured</span>
+                    )}
+                  </div>
                 </div>
               </div>
             </Card>
@@ -1043,7 +1076,7 @@ function ChargingStationDetail() {
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {/* Map Section */}
-                <div style={{ height: '120px', width: '100%' }}>
+                <div style={{ height: '240px', width: '100%' }}>
                   <iframe
                     title="Charging station location map"
                     width="100%"

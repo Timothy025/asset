@@ -11,3 +11,25 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* rc-table measures column widths from this row, so it must stay in layout
+   (never `display: none`) or `fixed` columns lose their sticky offsets.
+   Page-level `padding`/`border` overrides on `td` would otherwise render it
+   as a phantom empty row, so collapse it here instead. */
+.ant-table-measure-row {
+  height: 0 !important;
+}
+
+.ant-table-measure-row > td {
+  padding: 0 !important;
+  border: 0 !important;
+  height: 0 !important;
+  line-height: 0 !important;
+  font-size: 0 !important;
+}
+
+.ant-table-measure-row > td > div {
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}

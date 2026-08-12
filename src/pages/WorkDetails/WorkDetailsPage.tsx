@@ -10,23 +10,22 @@ import {
   Tag,
   Avatar,
   Tooltip,
-  Modal,
   Dropdown,
   message,
   Input,
   Upload,
   Select,
-  Checkbox,
   Collapse,
-  Table,
   Empty,
-  DatePicker,
-  Radio
+  Card
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEdit, faUpload, faPlus, faTrash, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
-import { HomeOutlined, DownOutlined, EditOutlined, PaperClipOutlined, InfoCircleOutlined, UploadOutlined, CaretDownFilled } from '@ant-design/icons';
+import { faEdit, faUpload, faCircleInfo, faCaretDown } from '@fortawesome/free-solid-svg-icons';
+import { EditOutlined, InfoCircleOutlined, UploadOutlined, CaretDownFilled } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
+import { getChecklistGroupsForWorkTemplate, WorkChecklistGroup, WorkChecklistItem } from '../../utils/templateChecklistGroups';
+import WorkChecklistTaskItem from '../../components/WorkChecklistTaskItem/WorkChecklistTaskItem';
+import '../TemplateBuilder/TemplateBuilderPage.css';
 import './WorkDetailsPage.css';
 import dayjs from 'dayjs';
 
@@ -78,6 +77,7 @@ export interface WorkDetailsData {
   actualHours: number;
   attachments: Attachment[];
   checklist: ChecklistItem[];
+  checklistGroups?: WorkChecklistGroup[];
   activities: Activity[];
   isLive?: boolean;
   liveFromDate?: string;
@@ -118,18 +118,6 @@ interface ChecklistItem {
   completed?: boolean;
   checked?: boolean; // Legacy compat
 }
-
-const SERVICE_TEMPLATE_TASKS: ChecklistItem[] = [
-  { id: 'task-1', description: 'Inspect AC/DC input power cable and terminals', dataType: 'three_phase_voltage', required: true },
-  { id: 'task-2', description: 'Charger cabinet visual damage report', dataType: 'textarea', required: false },
-  { id: 'task-3', description: 'Firmware & software version check', dataType: 'text', required: true },
-  { id: 'task-4', description: 'Emergency stop push-button test', dataType: 'radio', required: true, options: ['Pass', 'Fail'] },
-  { id: 'task-5', description: 'Servicing Completion Date', dataType: 'date', required: true },
-  { id: 'task-6', description: 'Upload component photos / site proof', dataType: 'image', required: false },
-  { id: 'task-7', description: 'Select Service Rating', dataType: 'dropdown', required: false, options: ['Excellent', 'Good', 'Average', 'Poor'] }
-];
-
-const THREE_PHASE_VOLTAGE_FIELDS = ['L-N', 'L-E', 'L-L', 'N-E'] as const;
 
 interface Activity {
   id: string;
@@ -194,18 +182,44 @@ const WorkDetailsPage: React.FC = () => {
   );
 
   const [newComment, setNewComment] = useState('');
-  
-  // Use template tasks if checklist is empty, else use existing checklist
-  const initialChecklist = workData.checklist && workData.checklist.length > 0
-    ? workData.checklist.map((item: any) => ({
-        id: item.id,
-        description: item.description,
-        checked: item.completed,
-        dataType: 'boolean'
-      }))
-    : SERVICE_TEMPLATE_TASKS.map(task => ({ ...task }));
 
-  const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>(initialChecklist);
+  const initialChecklistGroups = getChecklistGroupsForWorkTemplate(
+    workData.template,
+    workData.checklist,
+    workData.checklistGroups
+  );
+
+  const [checklistGroups, setChecklistGroups] = useState<WorkChecklistGroup[]>(initialChecklistGroups);
+  const [expandedGroupKeys, setExpandedGroupKeys] = useState<string[]>(
+    initialChecklistGroups.map((group) => group.id)
+  );
+
+  const updateChecklistItem = (
+    groupId: string,
+    itemId: string,
+    updates: Partial<WorkChecklistItem>
+  ) => {
+    setChecklistGroups((prev) =>
+      prev.map((group) =>
+        group.id === groupId
+          ? {
+              ...group,
+              items: group.items.map((item) =>
+                item.id === itemId ? { ...item, ...updates } : item
+              )
+            }
+          : group
+      )
+    );
+  };
+
+  const handleChecklistChange = (groupId: string, itemId: string, checked: boolean) => {
+    updateChecklistItem(groupId, itemId, { checked });
+  };
+
+  const handleChecklistValueChange = (groupId: string, itemId: string, value: unknown) => {
+    updateChecklistItem(groupId, itemId, { value });
+  };
 
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
@@ -227,26 +241,6 @@ const WorkDetailsPage: React.FC = () => {
       case 'approved': return '#f6ffed';
       default: return '#f5f5f5';
     }
-  };
-
-  const handleChecklistChange = (itemId: string, checked: boolean) => {
-    setChecklistItems(prev =>
-      prev.map(item =>
-        item.id === itemId ? { ...item, checked } : item
-      )
-    );
-  };
-
-  const handleChecklistValueChange = (itemId: string, value: any) => {
-    setChecklistItems(prev =>
-      prev.map(item =>
-        item.id === itemId ? { ...item, value } : item
-      )
-    );
-  };
-
-  const handleDeleteChecklistItem = (itemId: string) => {
-    setChecklistItems(prev => prev.filter(item => item.id !== itemId));
   };
 
   const handleAddComment = () => {
@@ -537,145 +531,72 @@ const WorkDetailsPage: React.FC = () => {
             <div className="wd-card">
               <div className="wd-card-header">
                 <Text style={{ fontSize: 15, fontWeight: 600, color: '#262626' }}>Tasks</Text>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Button
-                    type="primary"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faPlus} style={{ fontSize: 10 }} />}
-                    style={{ backgroundColor: colors.primary.main, border: 'none', borderRadius: 4, fontWeight: 500, fontSize: 12 }}
-                    onClick={() => {
-                      const newItem = {
-                        id: Date.now().toString(),
-                        description: 'New checklist item',
-                        checked: false
-                      };
-                      setChecklistItems(prev => [...prev, newItem]);
-                    }}
-                  >
-                    Add Item
-                  </Button>
-                  <DownOutlined style={{ fontSize: 12, color: '#8c8c8c' }} />
-                </div>
               </div>
-              <div className="wd-card-body" style={{ padding: 0 }}>
-                {checklistItems.length > 0 ? (
-                  <div>
-                    <div className="wd-checklist-header">
-                      <Text style={{ fontSize: 12, fontWeight: 600, color: '#434343' }}>Description</Text>
-                    </div>
-                    {checklistItems.map(item => (
-                      <div key={item.id} className="wd-checklist-item">
-                        <div style={{ flex: 1 }}>
-                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                            {(!item.dataType || item.dataType === 'boolean') && (
-                              <Checkbox
-                                checked={item.checked}
-                                onChange={(e) => handleChecklistChange(item.id, e.target.checked)}
-                              />
-                            )}
-                            <div style={{ flex: 1 }}>
-                              <Text style={{ fontSize: 13, fontWeight: 500 }}>
-                                {item.description}
-                                {item.required && <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>}
-                              </Text>
-                              
-                              {/* Dynamic Input Rendering based on dataType */}
-                              <div style={{ marginTop: 8 }}>
-                                {item.dataType === 'three_phase_voltage' && (
-                                  <div className="three-phase-voltage-row">
-                                    {THREE_PHASE_VOLTAGE_FIELDS.map((fieldLabel) => (
-                                      <div key={fieldLabel} className="three-phase-voltage-field">
-                                        <span className="three-phase-voltage-label">{fieldLabel}</span>
-                                        <Space.Compact style={{ flex: 1, minWidth: 0 }}>
-                                          <Input
-                                            type="number"
-                                            placeholder="Value"
-                                            size="small"
-                                            style={{ fontSize: '11px', flex: 1, height: 24 }}
-                                            onChange={(e) => {
-                                              const currentVal = item.value || {};
-                                              handleChecklistValueChange(item.id, { ...currentVal, [fieldLabel]: e.target.value });
-                                            }}
-                                          />
-                                          <Select
-                                            value="V"
-                                            size="small"
-                                            style={{ width: 48, height: 24 }}
-                                            disabled
-                                            options={[{ value: 'V', label: 'V' }]}
-                                          />
-                                        </Space.Compact>
-                                      </div>
-                                    ))}
+              <div className="wd-card-body wd-tasks-template-shell">
+                {checklistGroups.length > 0 ? (
+                  <div className="template-builder-page">
+                    <div className="checklist-groups">
+                      {checklistGroups.map((group) => (
+                        <Collapse
+                          key={group.id}
+                          ghost
+                          className="checklist-collapse"
+                          activeKey={expandedGroupKeys.includes(group.id) ? [group.id] : []}
+                          onChange={(keys) => {
+                            const nextKeys = Array.isArray(keys) ? keys : [keys]
+                            setExpandedGroupKeys((prev) => {
+                              const withoutCurrent = prev.filter((key) => key !== group.id)
+                              return nextKeys.includes(group.id)
+                                ? [...withoutCurrent, group.id]
+                                : withoutCurrent
+                            })
+                          }}
+                          expandIconPosition="end"
+                          expandIcon={({ isActive }) => (
+                            <FontAwesomeIcon
+                              icon={faCaretDown}
+                              style={{
+                                transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                                transition: 'transform 0.3s',
+                                fontSize: '12px'
+                              }}
+                            />
+                          )}
+                        >
+                          <Panel
+                            key={group.id}
+                            className="checklist-panel"
+                            header={
+                              <div className="checklist-header-wrapper" style={{ width: '100%' }}>
+                                <div>
+                                  <div style={{ fontSize: '14px', fontWeight: 500, padding: '4px 0' }}>
+                                    {group.title}
                                   </div>
-                                )}
-
-                                {item.dataType === 'textarea' && (
-                                  <TextArea 
-                                    rows={2} 
-                                    placeholder="Enter your remarks..." 
-                                    value={item.value}
-                                    onChange={(e) => handleChecklistValueChange(item.id, e.target.value)}
-                                  />
-                                )}
-
-                                {item.dataType === 'text' && (
-                                  <Input 
-                                    placeholder="Enter details..." 
-                                    value={item.value}
-                                    onChange={(e) => handleChecklistValueChange(item.id, e.target.value)}
-                                  />
-                                )}
-
-                                {item.dataType === 'radio' && item.options && (
-                                  <Radio.Group 
-                                    value={item.value}
-                                    onChange={(e) => handleChecklistValueChange(item.id, e.target.value)}
-                                  >
-                                    {item.options.map(opt => (
-                                      <Radio key={opt} value={opt}>{opt}</Radio>
-                                    ))}
-                                  </Radio.Group>
-                                )}
-
-                                {item.dataType === 'dropdown' && item.options && (
-                                  <Select
-                                    placeholder="Select an option"
-                                    style={{ width: '100%', maxWidth: 300 }}
-                                    value={item.value}
-                                    onChange={(val) => handleChecklistValueChange(item.id, val)}
-                                  >
-                                    {item.options.map(opt => (
-                                      <Option key={opt} value={opt}>{opt}</Option>
-                                    ))}
-                                  </Select>
-                                )}
-
-                                {item.dataType === 'date' && (
-                                  <DatePicker 
-                                    style={{ width: '100%', maxWidth: 300 }}
-                                    onChange={(date, dateString) => handleChecklistValueChange(item.id, dateString)}
-                                  />
-                                )}
-
-                                {item.dataType === 'image' && (
-                                  <Upload>
-                                    <Button size="small" icon={<UploadOutlined />}>Click to Upload</Button>
-                                  </Upload>
-                                )}
+                                  {group.stageLabel && (
+                                    <Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
+                                      {group.stageLabel}
+                                    </Text>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          </div>
-                        </div>
-                        <Button
-                          type="text"
-                          size="small"
-                          icon={<FontAwesomeIcon icon={faTrash} style={{ fontSize: 11 }} />}
-                          onClick={() => handleDeleteChecklistItem(item.id)}
-                          style={{ color: '#ff4d4f', padding: 2, height: 'auto', alignSelf: 'flex-start', marginTop: 2 }}
-                        />
-                      </div>
-                    ))}
+                            }
+                          >
+                            <Card className="checklist-card" bodyStyle={{ padding: '10px' }}>
+                              <div className="checklist-tasks-container">
+                                {group.items.map((item) => (
+                                  <WorkChecklistTaskItem
+                                    key={item.id}
+                                    item={item}
+                                    onCheckedChange={(checked) => handleChecklistChange(group.id, item.id, checked)}
+                                    onValueChange={(value) => handleChecklistValueChange(group.id, item.id, value)}
+                                  />
+                                ))}
+                              </div>
+                            </Card>
+                          </Panel>
+                        </Collapse>
+                      ))}
+                    </div>
                   </div>
                 ) : (
                   <Empty

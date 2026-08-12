@@ -27,6 +27,7 @@ import {
   Input as AntInput
 } from 'antd'
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
+import { buildMockTemplateData } from '../../data/mockTemplateData';
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -188,7 +189,12 @@ const DEFAULT_CHARGER_CATALOG: ChargerCatalogItem[] = [
       { work: 'Preventive Maintenance for EV Infra', frequencyMonths: 1, templateId: 'TMP010' }
     ]
   },
-  { key: 'charger-2', oem: 'ABB', model: 'Terra54', type: 'DC', powerKw: 50, connectors: 2, connectorTypes: ['css2', 'css2'] },
+  {
+    key: 'charger-2', oem: 'ABB', model: 'Terra54', type: 'DC', powerKw: 50, connectors: 2, connectorTypes: ['css2', 'css2'],
+    assetCarePlan: [
+      { work: 'Preventive Maintenance for HT Yard', frequencyMonths: 6, templateId: 'TMP011' }
+    ]
+  },
   { key: 'charger-3', oem: 'Exicom', model: 'EVDC Harmony 30kW', type: 'DC', powerKw: 33, connectors: 2, connectorTypes: ['css2', 'css2'] },
   { key: 'charger-4', oem: 'Exicom', model: 'EVDC Harmony 60kW.', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
   { key: 'charger-5', oem: 'TellusPower', model: 'Green Fast Charger TP', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
@@ -232,6 +238,28 @@ const getDefaultAssetCarePlan = (assetCarePlan?: ChargerAssetCarePlanItem[]): Ch
       : undefined,
     templateId: plan?.templateId ? String(plan.templateId) : undefined
   }))
+}
+
+const hasConfiguredAssetCarePlan = (assetCarePlan?: ChargerAssetCarePlanItem[]): boolean => {
+  return Array.isArray(assetCarePlan)
+    && assetCarePlan.some((plan) => String(plan?.work || '').trim())
+}
+
+const mergeChargerCatalogWithDefaults = (storedCatalog: ChargerCatalogItem[]): ChargerCatalogItem[] => {
+  const defaultByKey = new Map(DEFAULT_CHARGER_CATALOG.map((charger) => [charger.key, charger]))
+
+  return storedCatalog.map((charger) => {
+    const defaultCharger = defaultByKey.get(charger.key)
+
+    if (!hasConfiguredAssetCarePlan(charger.assetCarePlan) && defaultCharger?.assetCarePlan?.length) {
+      return normalizeChargerCatalogItem({
+        ...charger,
+        assetCarePlan: defaultCharger.assetCarePlan
+      })
+    }
+
+    return normalizeChargerCatalogItem(charger)
+  })
 }
 
 const getDefaultConnectorDetails = (
@@ -631,10 +659,6 @@ const MasterDataPage: React.FC = () => {
   }
   const [searchValue, setSearchValue] = useState<string>('')
   const [activeTab, setActiveTab] = useState<string>('chargers')
-  const [pmSkipOffset, setPmSkipOffset] = useState<number>(() => {
-    const saved = localStorage.getItem('pm_skip_offset_days');
-    return saved ? parseInt(saved, 10) : 30;
-  });
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
   const [projectDetailsActiveKeys, setProjectDetailsActiveKeys] = useState<string[]>([])
@@ -766,7 +790,7 @@ const MasterDataPage: React.FC = () => {
       if (storedChargerCatalog) {
         const parsedChargerCatalog = JSON.parse(storedChargerCatalog)
         if (Array.isArray(parsedChargerCatalog) && parsedChargerCatalog.length > 0) {
-          setChargerCatalog((parsedChargerCatalog as ChargerCatalogItem[]).map(normalizeChargerCatalogItem))
+          setChargerCatalog(mergeChargerCatalogWithDefaults(parsedChargerCatalog as ChargerCatalogItem[]))
         }
       }
     } catch (error) {
@@ -1614,453 +1638,6 @@ const MasterDataPage: React.FC = () => {
     const unique = new Set(templatesData.map(t => t.createdBy))
     return Array.from(unique).sort()
   }, [templatesData])
-
-  const buildMockTemplateData = (template: Template) => {
-
-
-    // Mock project template with all 5 stages used in Draft Project
-    const baseStages = [
-      // Executive Project
-      {
-        id: 'stage_executive-design',
-        stageKey: 'executive-design',
-        stageLabel: 'Executive Design',
-        dateRange: null,
-        subStages: [
-          {
-            id: 'substage_executive-charter',
-            title: 'Project Charter Development',
-            assignees: [],
-            dateRange: null,
-            items: [
-              {
-                id: 'item_ep_1',
-                description: 'Create comprehensive project charter with scope, timeline, and budget',
-                dataType: 'text',
-                required: true
-              },
-              {
-                id: 'item_ep_2',
-                description: 'Identify and analyze all project stakeholders',
-                dataType: 'text',
-                required: true
-              },
-              {
-                id: 'item_ep_3',
-                description: 'Conduct comprehensive risk assessment and mitigation planning',
-                dataType: 'text',
-                required: false
-              },
-              {
-                id: 'item_ep_4',
-                description: 'Define project success criteria and acceptance metrics',
-                dataType: 'text',
-                required: false
-              },
-              {
-                id: 'item_ep_5',
-                description: 'Document key project assumptions and dependencies',
-                dataType: 'textarea',
-                required: false
-              },
-              {
-                id: 'item_ep_6',
-                description: 'Capture sign-off from executive sponsor',
-                dataType: 'checkbox',
-                required: true,
-                options: ['Signed', 'Pending']
-              }
-            ]
-          }
-        ]
-      },
-      // Permitting
-      {
-        id: 'stage_permitting',
-        stageKey: 'permitting',
-        stageLabel: 'Permitting',
-        dateRange: null,
-        subStages: [
-          {
-            id: 'substage_permitting-main',
-            title: 'Permits & Approvals',
-            assignees: [],
-            dateRange: null,
-            items: [
-              {
-                id: 'item_perm_1',
-                description: 'Submit permit applications to all required authorities',
-                dataType: 'text',
-                required: true
-              },
-              {
-                id: 'item_perm_2',
-                description: 'Track approval status for all open permits',
-                dataType: 'checkbox',
-                required: true,
-                options: ['Received', 'Pending', 'Rejected']
-              },
-              {
-                id: 'item_perm_3',
-                description: 'Upload signed permit documents',
-                dataType: 'image',
-                required: false
-              },
-              {
-                id: 'item_perm_4',
-                description: 'Record planned permit signature date',
-                dataType: 'date',
-                required: false
-              },
-              {
-                id: 'item_perm_5',
-                description: 'Capture comments from permitting authorities',
-                dataType: 'textarea',
-                required: false
-              }
-            ]
-          }
-        ]
-      },
-      // Installation Planning
-      {
-        id: 'stage_installation-planning',
-        stageKey: 'installation-planning',
-        stageLabel: 'Installation Planning',
-        dateRange: null,
-        subStages: [
-          {
-            id: 'substage_planning-schedule',
-            title: 'Installation Schedule & Resources',
-            assignees: [],
-            dateRange: null,
-            items: [
-              {
-                id: 'item_pl_1',
-                description: 'Define installation start and end dates',
-                dataType: 'date',
-                required: true
-              },
-              {
-                id: 'item_pl_2',
-                description: 'Assign installation team and site supervisor',
-                dataType: 'text',
-                required: true
-              },
-              {
-                id: 'item_pl_3',
-                description: 'Confirm material delivery dates and logistics',
-                dataType: 'text',
-                required: false
-              },
-              {
-                id: 'item_pl_4',
-                description: 'Estimate total on-site working hours',
-                dataType: 'number',
-                required: false
-              },
-              {
-                id: 'item_pl_5',
-                description: 'List required tools and special equipment',
-                dataType: 'textarea',
-                required: false
-              }
-            ]
-          }
-        ]
-      },
-      // In Installation
-      {
-        id: 'stage_installation',
-        stageKey: 'installation',
-        stageLabel: 'Installation',
-        dateRange: null,
-        subStages: [
-          {
-            id: 'substage_installation-field',
-            title: 'Field Installation Checklist',
-            assignees: [],
-            dateRange: null,
-            items: [
-              {
-                id: 'item_inst_1',
-                description: 'Verify foundation and civil works completed as per drawing',
-                dataType: 'checkbox',
-                required: true,
-                options: ['OK', 'Issue found']
-              },
-              {
-                id: 'item_inst_2',
-                description: 'Confirm electrical connections and earthing completed',
-                dataType: 'checkbox',
-                required: true,
-                options: ['OK', 'Issue found']
-              },
-              {
-                id: 'item_inst_3',
-                description: 'Capture installation photographs',
-                dataType: 'image',
-                required: false
-              },
-              {
-                id: 'item_inst_4',
-                description: 'Record serial numbers of installed chargers',
-                dataType: 'textarea',
-                required: false
-              },
-              {
-                id: 'item_inst_5',
-                description: 'Check site safety signage and markings',
-                dataType: 'checkbox',
-                required: false,
-                options: ['OK', 'Missing']
-              }
-            ]
-          }
-        ]
-      },
-      // Operational
-      {
-        id: 'stage_commissioning',
-        stageKey: 'commissioning',
-        stageLabel: 'Commissioning',
-        dateRange: null,
-        subStages: [
-          {
-            id: 'substage_operational-handover',
-            title: 'Handover & Go-Live',
-            assignees: [],
-            dateRange: null,
-            items: [
-              {
-                id: 'item_op_1',
-                description: 'Perform final functional testing and validation',
-                dataType: 'checkbox',
-                required: true,
-                options: ['Passed', 'Failed']
-              },
-              {
-                id: 'item_op_2',
-                description: 'Conduct client training session',
-                dataType: 'text',
-                required: false
-              },
-              {
-                id: 'item_op_3',
-                description: 'Confirm handover sign-off from client',
-                dataType: 'checkbox',
-                required: true,
-                options: ['Signed', 'Pending']
-              },
-              {
-                id: 'item_op_4',
-                description: 'Capture Go-Live date',
-                dataType: 'date',
-                required: true
-              }
-            ]
-          }
-        ]
-      }
-    ]
-
-    const baseMilestones = [
-      {
-        id: 'ms-1',
-        name: 'Project Start',
-        dateType: 'start-date',
-        startDateSource: 'planned',
-        offsetDirection: 'after',
-        offsetDays: 0,
-        linkedStageKeys: ['executive-design'],
-        linkedChecklistItemIds: ['substage_executive-charter']
-      },
-      {
-        id: 'ms-2',
-        name: 'Permits approved',
-        dateType: 'signature-date',
-        offsetDirection: 'before',
-        offsetDays: 5,
-        linkedStageKeys: ['permitting'],
-        linkedChecklistItemIds: ['substage_permitting-main']
-      },
-      {
-        id: 'ms-3',
-        name: 'Installation completed',
-        dateType: 'checklist-start-date',
-        linkedStageKeys: ['installation'],
-        linkedChecklistItemIds: ['substage_installation-field']
-      },
-      {
-        id: 'ms-4',
-        name: 'Go-live',
-        dateType: 'checklist-start-date',
-        linkedStageKeys: ['commissioning'],
-        linkedChecklistItemIds: ['substage_operational-handover']
-      }
-    ]
-
-    if (template.templateType === 'Service' || template.templateType === 'Preventive') {
-      let defaultTasks: any[] = [];
-      if (template.templateTitle === 'Preventive Maintenance for HT Yard') {
-        defaultTasks = [
-          { id: 'task-1', description: 'Check that all Lighting Arrestors (LAs) and Gang Operated Switches (GOS) are operational through the AB switch, with no burnt marks or discoloration at the terminations, and ensure all LAs are free from physical damage.', dataType: 'none', required: true },
-          { id: 'task-2', description: 'Check the earthing resistance and terminations for corrosion after switching OFF the HT power supply. Record EP-1 and EP-2 earthing resistance value.', dataType: 'number', required: true },
-          { id: 'task-3', description: 'Verify that the RMU panel and switchgear are operational and have double, independent earthing for the meter box.', dataType: 'none', required: true },
-          { id: 'task-4', description: 'Check the earthing resistance and terminations of the RMU, VCB, and panel for corrosion after switching OFF the HT power supply. Record EP-1 and EP-2 earthing resistance value.', dataType: 'number', required: true },
-          { id: 'task-5', description: 'Check the tightness of all HT cable terminations at the transformer and VCB/RMU ends, including any burn marks.', dataType: 'none', required: true },
-          { id: 'task-6', description: 'Check the termination ends for discoloration or burn marks and record any damage observed.', dataType: 'textarea', required: true },
-          { id: 'task-7', description: 'Verify that the incoming VCB is operational and that the handle is intact for both power supplies, where applicable.', dataType: 'none', required: true },
-          { id: 'task-8', description: 'Inspect the HT yard for physical damage to the civil foundation, fencing, or gate.', dataType: 'none', required: true },
-          { id: 'task-9', description: 'Inspect the security systems for CCTV damage or obstruction to the camera view.', dataType: 'none', required: true },
-          { id: 'task-10', description: 'Ensure the HT yard is free from waterlogging, vegetation, and debris.', dataType: 'none', required: true },
-          { id: 'task-11', description: 'Apply lubrication to the engaged parts of the VCB used for establishing the connection, after taking the required shutdown and restoring the system after testing.', dataType: 'none', required: true },
-          { id: 'task-12', description: 'Verify and record all settings according to the load applied with SEB, after taking the required shutdown and restoring the system after testing.', dataType: 'textarea', required: true },
-          { id: 'task-13', description: 'Check the condition of the SEB seal on the meter box and record any damage observed.', dataType: 'textarea', required: true },
-          { id: 'task-14', description: 'Capture the HT meter reading.', dataType: 'image', required: true },
-          { id: 'task-15', description: 'Record the transformer winding temperature from the Winding Temperature Indicator (WTI).', dataType: 'number', required: true },
-          { id: 'task-16', description: 'Check the transformer conservator oil level through the sight glass and ensure it is above the half-level mark; top up if required.', dataType: 'textarea', required: true },
-          { id: 'task-17', description: 'Check the transformer unit for any oil leakage and record any leakage observed.', dataType: 'textarea', required: true },
-          { id: 'task-18', description: 'Check the transformer breather and ensure the silica gel is blue and in good condition; replace it if required.', dataType: 'none', required: true },
-          { id: 'task-19', description: 'Verify that the transformer neutral is solidly earthed and that two interconnected earthing electrodes/earth pits are provided, free from rust, in good condition, and properly marked. Record NEE-1 and NEE-2 earthing resistance value.', dataType: 'number', required: true },
-          { id: 'task-20', description: 'Verify that the statutory “Danger Notice” is displayed on the fencing facing the customer area near the gate.', dataType: 'none', required: true },
-          { id: 'task-21', description: 'Perform oil filtration on a call basis in coordination with the DISCOM.', dataType: 'textarea', required: true },
-          { id: 'task-22', description: 'Perform the BDV test on a call basis in coordination with the DISCOM.', dataType: 'textarea', required: true }
-        ];
-      } else if (template.templateTitle === 'Preventive Maintenance for EV Infra') {
-        defaultTasks = [
-          { id: 'task-1', description: 'Check cables in the cable alley for cuts or discoloration.', dataType: 'none', required: true },
-          { id: 'task-2', description: 'If cuts or discoloration are found, replace the cable.', dataType: 'image', required: false },
-          { id: 'task-3', description: 'Ensure all dummy holes in the cable alley are properly sealed.', dataType: 'none', required: true },
-          { id: 'task-4', description: 'If any dummy hole is open, seal it with puff seal.', dataType: 'image', required: false },
-          { id: 'task-5', description: 'Verify the functionality of the surge protection device (SPD) and check for warning indicators.', dataType: 'none', required: true },
-          { id: 'task-6', description: 'If any warning indicator is present, inspect and resolve the SPD issue.', dataType: 'image', required: false },
-          { id: 'task-7', description: 'Confirm the absence of loose or temporary connections.', dataType: 'none', required: true },
-          { id: 'task-8', description: 'Check for signs of burns or overheating at connections.', dataType: 'none', required: true },
-          { id: 'task-9', description: 'Ensure phase indication lamps are operational.', dataType: 'none', required: true },
-          { id: 'task-10', description: 'Verify that the multifunctional meter displays accurate readings.', dataType: 'none', required: true },
-          { id: 'task-11', description: 'If the readings are inaccurate, verify them using a multimeter.', dataType: 'image', required: false },
-          { id: 'task-12', description: 'Confirm that insulating shrouds are correctly installed.', dataType: 'none', required: true },
-          { id: 'task-13', description: 'If any insulating shroud is missing, install it.', dataType: 'image', required: false },
-          { id: 'task-14', description: 'Check for signs of rodent presence near the panel.', dataType: 'none', required: true },
-          { id: 'task-15', description: 'Ensure the internal area is free of dust and debris.', dataType: 'none', required: true },
-          { id: 'task-16', description: 'If dust or debris is present, clean the area using a blower.', dataType: 'image', required: false },
-          { id: 'task-17', description: 'Inspect the surroundings for signs of water accumulation.', dataType: 'none', required: true },
-          { id: 'task-18', description: 'If water accumulation or water marks are found, take a picture and report the issue for resolution at the source.', dataType: 'image', required: false },
-          { id: 'task-19', description: 'Verify IS 15652 compliance and ensure the insulation mat is undamaged.', dataType: 'none', required: true },
-          { id: 'task-20', description: 'If the insulation mat is damaged or missing, replace it.', dataType: 'image', required: false },
-          { id: 'task-21', description: 'Ensure cable glands are securely fitted, correctly sized, and free of gaps.', dataType: 'none', required: true },
-          { id: 'task-22', description: 'If a cable gland is loose, tighten it; if damaged, replace it.', dataType: 'none', required: false },
-          { id: 'task-23', description: 'Confirm that the single-line diagram (SLD) is displayed inside the panel door.', dataType: 'none', required: true },
-          { id: 'task-24', description: 'If the SLD is not available, paste the diagram inside the panel door.', dataType: 'none', required: false },
-          { id: 'task-25', description: 'Inspect terminal blocks and cable terminations for overheating or damage.', dataType: 'none', required: true },
-          { id: 'task-26', description: 'Ensure the power distribution board (PDB) is clean internally and externally.', dataType: 'none', required: true },
-          { id: 'task-27', description: 'If the PDB is dirty, clean it using a blower.', dataType: 'image', required: false },
-          { id: 'task-28', description: 'Measure neutral-to-earth voltage and verify earth integrity.', dataType: 'none', required: true },
-          { id: 'task-29', description: 'If required, check using a voltmeter or multimeter and record the reading.', dataType: 'none', required: false },
-          { id: 'task-30', description: 'Record power factor, current, voltage, kW, kWh, and demand from the multifunction meter (MFM).', dataType: 'none', required: true },
-          { id: 'task-31', description: 'Record the readings obtained from the MFM.', dataType: 'none', required: false },
-          { id: 'task-32', description: 'Verify that no MCCB is in bypass condition.', dataType: 'none', required: true },
-          { id: 'task-33', description: 'Check the MCCB by switching it off and verifying its operation.', dataType: 'none', required: false },
-          { id: 'task-34', description: 'Verify that the ELR is functioning properly.', dataType: 'none', required: true },
-          { id: 'task-35', description: 'Test the ELR using the test button.', dataType: 'none', required: false },
-          { id: 'task-36', description: 'Ensure the door is closed and locked.', dataType: 'none', required: true },
-          { id: 'task-37', description: 'Check for gaps or damage and report any issues found.', dataType: 'none', required: false },
-          { id: 'task-38', description: 'Verify that all lights are glowing and that no insects are trapped inside.', dataType: 'none', required: true },
-          { id: 'task-39', description: 'Turn the lights on for verification and clean/remove any insects found.', dataType: 'image', required: false },
-          { id: 'task-40', description: 'Ensure light fixtures are firmly fixed and not hanging.', dataType: 'none', required: true },
-          { id: 'task-41', description: 'Ensure no light fixture is hanging or has a loose connection.', dataType: 'none', required: false },
-          { id: 'task-42', description: 'Verify that earth pits are clearly marked and visible.', dataType: 'none', required: true },
-          { id: 'task-43', description: 'If the marking is not visible, clean the pit cover and mark it using paint or a marker.', dataType: 'image', required: false },
-          { id: 'task-44', description: 'Verify that all CCTV cameras are functional and that non-working cameras are recorded.', dataType: 'none', required: true },
-          { id: 'task-45', description: "Check for any obstruction or dirt on the camera lens and verify the camera's indication light, where available.", dataType: 'none', required: false },
-          { id: 'task-46', description: 'Check for any abnormal noise during operation.', dataType: 'none', required: true },
-          { id: 'task-47', description: 'Ensure all lights in the charger vicinity are glowing.', dataType: 'none', required: true },
-          { id: 'task-48', description: 'If required, clean the lights.', dataType: 'image', required: false },
-          { id: 'task-49', description: 'Inspect supporting accessories such as charging guns and connectors for damage.', dataType: 'none', required: true },
-          { id: 'task-50', description: 'If any damage is found, inform the Operations team.', dataType: 'image', required: false },
-          { id: 'task-51', description: 'Ensure all doors are locked, functional, and free from damage.', dataType: 'none', required: true },
-          { id: 'task-52', description: 'Check the error log for door-open errors and verify that the door-lock sensor has not been bypassed.', dataType: 'none', required: false },
-          { id: 'task-53', description: 'Verify that the foundation bolts are tight.', dataType: 'none', required: true },
-          { id: 'task-54', description: 'Ensure all bolts are tightened as per the charger diagram and tighten any loose bolts.', dataType: 'none', required: false },
-          { id: 'task-55', description: 'Verify that the emergency push button is functioning properly.', dataType: 'none', required: true },
-          { id: 'task-56', description: 'Test the emergency push button and release it after testing.', dataType: 'none', required: false },
-          { id: 'task-57', description: 'Ensure the entire area is free of scrap, flammable, and unwanted materials.', dataType: 'none', required: true },
-          { id: 'task-58', description: 'Remove any scrap, flammable, or unwanted materials found in the area.', dataType: 'image', required: false },
-          { id: 'task-59', description: 'Check for paan stains, cigarette waste, and trash.', dataType: 'none', required: true },
-          { id: 'task-60', description: 'Remove any paan stains, cigarette waste, or trash found in the area.', dataType: 'image', required: false },
-          { id: 'task-61', description: 'Check for water leakage and stagnation in any area.', dataType: 'none', required: true },
-          { id: 'task-62', description: 'Remove standing water and report any water leakage for corrective action.', dataType: 'image', required: false },
-          { id: 'task-63', description: 'Ensure the entire area is neat and clean.', dataType: 'none', required: true },
-          { id: 'task-64', description: 'Clean the charger, parking bay, canopy, pedestal, charging gun, cable, PDB, and lights using wet cleaning where applicable.', dataType: 'image', required: false },
-          { id: 'task-65', description: 'Check for bird nests or traces of bird activity anywhere on the premises.', dataType: 'none', required: true },
-          { id: 'task-66', description: 'Remove any bird nests found in the premises.', dataType: 'image', required: false },
-          { id: 'task-67', description: 'Verify that all fire extinguishers are placed at their designated locations as per SOP.', dataType: 'none', required: true },
-          { id: 'task-68', description: 'Clean the fire extinguisher pipe where required.', dataType: 'image', required: false },
-          { id: 'task-69', description: 'Verify that all fire extinguishers are charged, ready for use, and have valid test/inspection certificates.', dataType: 'none', required: true },
-          { id: 'task-70', description: 'Check that the validity date is clearly visible and rewrite it using paint or marker if it has faded.', dataType: 'image', required: false },
-          { id: 'task-71', description: 'Ensure the parking slot is free from potholes and damage.', dataType: 'none', required: true },
-          { id: 'task-72', description: 'If potholes or damage are found, inform the concerned team and take a picture.', dataType: 'image', required: false },
-          { id: 'task-73', description: 'Verify that the canopy is firmly fixed to the column and that there are no loose bolts.', dataType: 'none', required: true },
-          { id: 'task-74', description: 'Gently push the canopy structure to verify its stability.', dataType: 'none', required: false },
-          { id: 'task-75', description: 'Verify that the bollard foundation is in good condition and firmly fixed.', dataType: 'none', required: true },
-          { id: 'task-76', description: 'Check the bolting and tighten any loose bolts; replace the bollard or repaint it if required.', dataType: 'image', required: false },
-          { id: 'task-77', description: 'Verify that the charger is firmly bolted and does not wobble.', dataType: 'none', required: true },
-          { id: 'task-78', description: 'Gently push the charger to verify that it is stable and firmly fixed.', dataType: 'none', required: false },
-          { id: 'task-79', description: 'Verify that the wheel stopper is firmly fixed and undamaged.', dataType: 'none', required: true },
-          { id: 'task-80', description: 'Check the bolting and tighten any loose bolts; replace the wheel stopper if required.', dataType: 'image', required: false },
-          { id: 'task-81', description: 'Verify that the canopy structure is free from rust.', dataType: 'none', required: true },
-          { id: 'task-82', description: 'Inspect all canopy bolts and infrastructure for signs of rust.', dataType: 'none', required: false },
-          { id: 'task-83', description: 'If rust is found, apply anti-rust spray.', dataType: 'image', required: false },
-          { id: 'task-84', description: 'Verify that the PDB structure is free from rust.', dataType: 'none', required: true },
-          { id: 'task-85', description: 'Inspect the PDB and its stand for signs of rust.', dataType: 'none', required: false },
-          { id: 'task-86', description: 'If rust is found, apply anti-rust spray.', dataType: 'image', required: false },
-          { id: 'task-87', description: 'Verify that all signages are intact, undamaged, and properly fixed.', dataType: 'none', required: true },
-          { id: 'task-88', description: 'Clean the signages where required.', dataType: 'image', required: false },
-          { id: 'task-89', description: 'Check that there is no fading of colour on the signages.', dataType: 'none', required: true },
-          { id: 'task-90', description: 'Replace any faded signage.', dataType: 'image', required: false },
-          { id: 'task-91', description: "Verify that charger usage instructions, DOs and DON'Ts, and the Customer Care number are available.", dataType: 'none', required: true },
-          { id: 'task-92', description: 'Clean or replace the signage if required.', dataType: 'image', required: false }
-        ];
-      } else {
-        defaultTasks = template.templateType === 'Service' ? [
-          { id: 'task-1', description: 'Inspect AC/DC input power cable and terminals', dataType: 'three_phase_voltage', required: true },
-          { id: 'task-2', description: 'Charger cabinet visual damage report', dataType: 'textarea', required: false },
-          { id: 'task-3', description: 'Firmware & software version check', dataType: 'text', required: true },
-          { id: 'task-4', description: 'Emergency stop push-button test', dataType: 'radio', required: true, options: ['Pass', 'Fail'] },
-          { id: 'task-5', description: 'Servicing Completion Date', dataType: 'date', required: true },
-          { id: 'task-6', description: 'Upload component photos / site proof', dataType: 'image', required: false },
-          { id: 'task-7', description: 'Select Service Rating', dataType: 'dropdown', required: false, options: ['Excellent', 'Good', 'Average', 'Poor'] }
-        ] : [
-          { id: 'task-1', description: 'Check main input voltage readings', dataType: 'three_phase_voltage', required: true },
-          { id: 'task-2', description: 'Clean air filters & ventilation fans', dataType: 'radio', required: true, options: ['Done', 'Not Needed', 'Replaced'] },
-          { id: 'task-3', description: 'Torque check for all electrical connectors', dataType: 'number', required: false },
-          { id: 'task-4', description: 'Routine Maintenance Remarks', dataType: 'textarea', required: false },
-          { id: 'task-5', description: 'Maintenance Evidence Photos', dataType: 'image', required: false },
-          { id: 'task-6', description: 'Overall PM Status', dataType: 'multiple_choice', required: true, options: ['Safety Checked', 'Cleaned', 'Calibrated'] }
-        ];
-      }
-
-      return {
-        templateId: template.templateId,
-        templateTitle: template.templateTitle,
-        templateType: template.templateType,
-        stages: [],
-        milestones: [],
-        kpiTargets: [],
-        tasks: defaultTasks
-      }
-    }
-
-    return {
-      templateId: template.templateId,
-      templateTitle: template.templateTitle,
-      templateType: template.templateType,
-      stages: baseStages,
-      milestones: baseMilestones,
-      kpiTargets: undefined
-    }
-  }
 
   const getTemplateEditorRoute = (template: Template) => '/template-builder'
 
@@ -3884,7 +3461,8 @@ const MasterDataPage: React.FC = () => {
               work: String(plan?.work || '').trim(),
               frequencyMonths: plan?.frequencyMonths !== undefined && plan?.frequencyMonths !== null
                 ? Number(plan.frequencyMonths)
-                : undefined
+                : undefined,
+              templateId: plan?.templateId ? String(plan.templateId) : undefined
             }))
             .filter((plan: ChargerAssetCarePlanItem) => plan.work || plan.frequencyMonths !== undefined)
           : [],
@@ -4348,25 +3926,22 @@ const MasterDataPage: React.FC = () => {
           </div>
 
           {/* Search Bar - Center aligned */}
-          {activeTab !== 'pm-settings' && (
-            <div style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              flex: 1,
-              margin: '0 24px'
-            }}>
-              <CommonSearchInput
-                placeholder="Search master data..."
-                value={searchValue}
-                onChange={setSearchValue}
-                maxWidth={400}
-              />
-            </div>
-          )}
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            flex: 1,
+            margin: '0 24px'
+          }}>
+            <CommonSearchInput
+              placeholder="Search master data..."
+              value={searchValue}
+              onChange={setSearchValue}
+              maxWidth={400}
+            />
+          </div>
 
-          {activeTab !== 'pm-settings' && (
-            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
               <Button
                 type="primary"
                 icon={<FontAwesomeIcon icon={faPlus} />}
@@ -4379,7 +3954,6 @@ const MasterDataPage: React.FC = () => {
                 {getAddButtonText()}
               </Button>
             </div>
-          )}
         </div>
       </div>
 
@@ -4901,44 +4475,6 @@ const MasterDataPage: React.FC = () => {
                   showHeader={true}
                   locale={{ emptyText: 'No email templates found' }}
                 />
-              )
-            },
-            {
-              key: 'pm-settings',
-              label: 'PM Settings',
-              children: (
-                <div style={{ padding: '24px', background: '#fff', borderRadius: '8px', border: '1px solid #e8e8e8', maxWidth: '600px', margin: '24px 0' }}>
-                  <Typography.Title level={4} style={{ marginBottom: '16px', color: '#262626' }}>
-                    Preventive Maintenance Configuration
-                  </Typography.Title>
-                  <Typography.Paragraph type="secondary" style={{ marginBottom: '24px' }}>
-                    Configure system-wide settings and parameters for the Preventive Maintenance scheduling module.
-                  </Typography.Paragraph>
-                  <div style={{ marginBottom: '24px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span style={{ fontWeight: 500, color: '#262626' }}>
-                        PM Workpack Skip Offset (Days)
-                      </span>
-                      <Typography.Text type="secondary">System Default: 30 days</Typography.Text>
-                    </div>
-                    <InputNumber
-                      min={1}
-                      max={365}
-                      value={pmSkipOffset}
-                      onChange={(value) => {
-                        if (value !== null) {
-                          setPmSkipOffset(value);
-                          localStorage.setItem('pm_skip_offset_days', String(value));
-                          message.success(`PM skip offset updated to ${value} days`);
-                        }
-                      }}
-                      style={{ width: '100%', borderRadius: '6px' }}
-                    />
-                    <div style={{ fontSize: '12px', color: '#8c8c8c', marginTop: '6px' }}>
-                      Determines the default number of days to push back a PM workpack when manually skipped.
-                    </div>
-                  </div>
-                </div>
               )
             }
           ]}
