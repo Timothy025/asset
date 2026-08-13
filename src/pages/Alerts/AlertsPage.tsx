@@ -4814,7 +4814,6 @@ function AlertsPage() {
                     gap: 4,
                     marginBottom: 8
                   }}>
-                    <span style={{ color: '#ff4d4f', fontSize: 14, marginRight: 4 }}>*</span>
                     <span style={{
                       fontSize: 14,
                       color: 'rgba(0,0,0,0.88)',
@@ -4823,6 +4822,7 @@ function AlertsPage() {
                     }}>
                       Alert Name
                     </span>
+                    <span style={{ color: '#ff4d4f', fontSize: 14, marginLeft: 4 }}>*</span>
                   </div>
                   <Input
                     value={configForm.alertName}
@@ -4856,7 +4856,6 @@ function AlertsPage() {
                       gap: 4,
                       marginBottom: 8
                     }}>
-                      <span style={{ color: '#ff4d4f', fontSize: 14, marginRight: 4 }}>*</span>
                       <span style={{
                         fontSize: 14,
                         color: 'rgba(0,0,0,0.88)',
@@ -4865,6 +4864,7 @@ function AlertsPage() {
                       }}>
                         Error Code Criticality
                       </span>
+                      <span style={{ color: '#ff4d4f', fontSize: 14, marginLeft: 4 }}>*</span>
                     </div>
                     <div style={{ position: 'relative' }}>
                       <AntdSelect
@@ -4908,7 +4908,6 @@ function AlertsPage() {
                       gap: 4,
                       marginBottom: 8
                     }}>
-                      <span style={{ color: '#ff4d4f', fontSize: 14, marginRight: 4 }}>*</span>
                       <span style={{
                         fontSize: 14,
                         color: 'rgba(0,0,0,0.88)',
@@ -4917,6 +4916,7 @@ function AlertsPage() {
                       }}>
                         Threshold
                       </span>
+                      <span style={{ color: '#ff4d4f', fontSize: 14, marginLeft: 4 }}>*</span>
                     </div>
                     <Input
                       type="number"
@@ -4951,7 +4951,6 @@ function AlertsPage() {
                     gap: 4,
                     marginBottom: 8
                   }}>
-                    <span style={{ color: '#ff4d4f', fontSize: 14, marginRight: 4 }}>*</span>
                     <span style={{
                       fontSize: 14,
                       color: 'rgba(0,0,0,0.88)',
@@ -4960,6 +4959,7 @@ function AlertsPage() {
                     }}>
                       Alert Mapping
                     </span>
+                    <span style={{ color: '#ff4d4f', fontSize: 14, marginLeft: 4 }}>*</span>
                   </div>
                   <TreeSelect
                     value={configForm.mapping}

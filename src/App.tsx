@@ -25,8 +25,6 @@ import PreventiveMaintenance from './pages/PreventiveMaintenance';
 import PartnersPage from './pages/Partners/PartnersPage';
 import PartnerDetailsPage from './pages/Partners/PartnerDetailsPage';
 import WorkManagementPage from './pages/WorkManagement';
-import WorkDetailsPage from './pages/WorkDetails';
-import WorkDetail from './pages/WorkDetail';
 import ActivityModalDemo from './components/ActivityModal/ActivityModalDemo';
 import { ChargePointsPage } from './pages/ChargePoints';
 import ChargePointDetailNew from './pages/ChargePoints/ChargePointDetailNew';
@@ -55,6 +53,14 @@ const rootStyle = {
 const App = () => {
   return (
     <ConfigProvider
+      form={{
+        requiredMark: (label, info) => (
+          <>
+            {label}
+            {info.required && <span style={{ color: '#ff4d4f', fontFamily: 'SimSun, sans-serif', marginLeft: 4 }}>*</span>}
+          </>
+        )
+      }}
       theme={{
         token: {
           colorPrimary: colors.primary.main,
@@ -109,8 +115,6 @@ const App = () => {
                     <Route path="/partners/:partnerId" element={<PartnerDetailsPage />} />
                     <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
                     <Route path="/work-management" element={<WorkManagementPage />} />
-                    <Route path="/work-details/:workId" element={<WorkDetailsPage />} />
-                    <Route path="/work/:workId" element={<WorkDetail />} />
                     <Route path="/alerts" element={<AlertsPage />} />
                     <Route path="/notifications" element={<NotificationsPage />} />
                     <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />

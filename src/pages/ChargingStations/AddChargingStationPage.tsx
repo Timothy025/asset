@@ -10,7 +10,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import './AddChargingStationPage.css'
 
-import { primaryButtonStyle } from '../../styles/theme'
+import { primaryButtonStyle, colors } from '../../styles/theme'
 import { t } from '../../utils/i18n';
 
 // Fix for default markers in react-leaflet
@@ -616,10 +616,11 @@ const mapCountryName = (country: string): string => {
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                                 <Text style={{ fontWeight: 600, fontSize: 14 }}>Asset Care Plan</Text>
                                 <Button
-                                  type="primary"
+                                  type="text"
                                   size="small"
                                   icon={<FontAwesomeIcon icon={faPlus} style={{ fontSize: 11 }} />}
                                   onClick={() => add({ work: '', frequencyMonths: undefined, templateId: undefined })}
+                                  style={{ color: colors.primary.main }}
                                 >
                                   Add Work
                                 </Button>

@@ -1418,7 +1418,7 @@ const PreventiveMaintenance: React.FC = () => {
       },
       {
         title: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             Maintenance Due
             <Tooltip title="Scheduled date by which the preventive maintenance work should be completed">
               <span
@@ -1440,11 +1440,11 @@ const PreventiveMaintenance: React.FC = () => {
                 i
               </span>
             </Tooltip>
-          </div>
+          </span>
         ),
         dataIndex: 'maintenanceDue',
         key: 'maintenanceDue',
-        width: 120,
+        width: 160,
         filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
           <div style={{ padding: 8 }}>
             <DatePicker.RangePicker
@@ -1537,21 +1537,15 @@ const PreventiveMaintenance: React.FC = () => {
           const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
           return deviationStatus === String(value);
         },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
-          const aDays = dayjs(a.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
-          const bDays = dayjs(b.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
-          return aDays - bDays;
-        },
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_val: string, record: MaintenanceTask) => {
           const deviationDays = dayjs(record.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
 
           if (deviationDays < 0) {
-            return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)}days delay</span>;
+            return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)} days delay</span>;
           }
 
           if (deviationDays > 0) {
-            return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays}days ahead</span>;
+            return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays} days ahead</span>;
           }
 
           return <span style={{ color: '#1677ff', fontWeight: 500 }}>On-Time</span>;
@@ -1590,8 +1584,7 @@ const PreventiveMaintenance: React.FC = () => {
         filters: [
           { text: 'Delayed', value: 'Delayed' },
           { text: 'Ahead', value: 'Ahead' },
-          { text: 'On-Time', value: 'On-Time' },
-          { text: 'Not Issued', value: '-' }
+          { text: 'On-Time', value: 'On-Time' }
         ],
         filterMultiple: true,
         onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
@@ -1603,19 +1596,6 @@ const PreventiveMaintenance: React.FC = () => {
           const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
           return deviationStatus === String(value);
         },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
-          const aIsUnassigned = a.status === 'Unassigned';
-          const bIsUnassigned = b.status === 'Unassigned';
-          if (aIsUnassigned && bIsUnassigned) return 0;
-          if (aIsUnassigned) return 1;
-          if (bIsUnassigned) return -1;
-          const aSched = a.scheduledStart || a.maintenanceDue;
-          const bSched = b.scheduledStart || b.maintenanceDue;
-          const aDays = dayjs(aSched).startOf('day').diff(dayjs().startOf('day'), 'day');
-          const bDays = dayjs(bSched).startOf('day').diff(dayjs().startOf('day'), 'day');
-          return aDays - bDays;
-        },
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_val: string, record: MaintenanceTask) => {
           if (record.status === 'Unassigned') {
             return <span style={{ color: '#8c8c8c' }}>-</span>;
@@ -1624,11 +1604,11 @@ const PreventiveMaintenance: React.FC = () => {
           const deviationDays = dayjs(schedDate).startOf('day').diff(dayjs().startOf('day'), 'day');
 
           if (deviationDays < 0) {
-            return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)}days delay</span>;
+            return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)} days delay</span>;
           }
 
           if (deviationDays > 0) {
-            return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays}days ahead</span>;
+            return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays} days ahead</span>;
           }
 
           return <span style={{ color: '#1677ff', fontWeight: 500 }}>On-Time</span>;
@@ -1693,7 +1673,7 @@ const PreventiveMaintenance: React.FC = () => {
       {
         title: 'Assignees',
         key: 'assigneesCol',
-        width: 250,
+        width: 180,
         ellipsis: true,
         filteredValue: getControlledFilterValue(tableFilters.assignees),
         filters: Array.from(new Set(maintenanceTasks.flatMap(t => [t.lead, ...(t.assignees || [])]))).filter(Boolean).sort().map(name => ({ text: name, value: name })),
@@ -1731,7 +1711,7 @@ const PreventiveMaintenance: React.FC = () => {
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
-                      maxWidth: isLead ? '120px' : '80px'
+                      maxWidth: isLead ? '90px' : '70px'
                     }}
                   >
                     {member}

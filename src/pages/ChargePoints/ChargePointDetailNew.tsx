@@ -2519,7 +2519,7 @@ function ChargePointDetailNew() {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           Maintenance Due
           <Tooltip title="Scheduled date by which the preventive maintenance work should be completed">
             <span
@@ -2541,11 +2541,11 @@ function ChargePointDetailNew() {
               i
             </span>
           </Tooltip>
-        </div>
+        </span>
       ),
       dataIndex: 'maintenanceDue',
       key: 'maintenanceDue',
-      width: 120,
+      width: 160,
       defaultSortOrder: 'ascend' as const,
       sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => dayjs(a.maintenanceDue).valueOf() - dayjs(b.maintenanceDue).valueOf(),
       render: (date: string) => dayjs(date).format('D MMM YYYY')
@@ -2598,20 +2598,15 @@ function ChargePointDetailNew() {
         const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
         return deviationStatus === String(value);
       },
-      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => {
-        const aDays = dayjs(a.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
-        const bDays = dayjs(b.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
-        return aDays - bDays;
-      },
       render: (_val: string, record: PreventiveMaintenanceWork) => {
         const deviationDays = dayjs(record.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
 
         if (deviationDays < 0) {
-          return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)}days delay</span>;
+          return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)} days delay</span>;
         }
 
         if (deviationDays > 0) {
-          return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays}days ahead</span>;
+          return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays} days ahead</span>;
         }
 
         return <span style={{ color: '#1677ff', fontWeight: 500 }}>On-Time</span>;
@@ -2649,8 +2644,7 @@ function ChargePointDetailNew() {
       filters: [
         { text: 'Delayed', value: 'Delayed' },
         { text: 'Ahead', value: 'Ahead' },
-        { text: 'On-Time', value: 'On-Time' },
-        { text: 'Not Issued', value: '-' }
+        { text: 'On-Time', value: 'On-Time' }
       ],
       filterMultiple: true,
       onFilter: (value: boolean | React.Key, record: PreventiveMaintenanceWork) => {
@@ -2662,18 +2656,6 @@ function ChargePointDetailNew() {
         const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
         return deviationStatus === String(value);
       },
-      sorter: (a: PreventiveMaintenanceWork, b: PreventiveMaintenanceWork) => {
-        const aIsUnassigned = a.status === 'Unassigned';
-        const bIsUnassigned = b.status === 'Unassigned';
-        if (aIsUnassigned && bIsUnassigned) return 0;
-        if (aIsUnassigned) return 1;
-        if (bIsUnassigned) return -1;
-        const aSched = a.scheduledStart || a.maintenanceDue;
-        const bSched = b.scheduledStart || b.maintenanceDue;
-        const aDays = dayjs(aSched).startOf('day').diff(dayjs().startOf('day'), 'day');
-        const bDays = dayjs(bSched).startOf('day').diff(dayjs().startOf('day'), 'day');
-        return aDays - bDays;
-      },
       render: (_val: string, record: PreventiveMaintenanceWork) => {
         if (record.status === 'Unassigned') {
           return <span style={{ color: '#8c8c8c' }}>-</span>;
@@ -2682,11 +2664,11 @@ function ChargePointDetailNew() {
         const deviationDays = dayjs(schedDate).startOf('day').diff(dayjs().startOf('day'), 'day');
 
         if (deviationDays < 0) {
-          return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)}days delay</span>;
+          return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)} days delay</span>;
         }
 
         if (deviationDays > 0) {
-          return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays}days ahead</span>;
+          return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays} days ahead</span>;
         }
 
         return <span style={{ color: '#1677ff', fontWeight: 500 }}>On-Time</span>;

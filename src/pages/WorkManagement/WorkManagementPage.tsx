@@ -1,6 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Task as WorkTask, WorkDetailsData } from '../WorkDetails/WorkDetailsPage';
+
+interface WorkTask {
+  id: string;
+  title: string;
+  description?: string;
+  stage: string;
+  assignee?: string;
+  [key: string]: any;
+}
 import {
   Breadcrumb,
   Button,
@@ -35,10 +43,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical, faInfoCircle, faSearch, faDownload, faAnglesUp, faAngleUp, faEquals, faAngleDown, faAnglesDown, faCheck, faTimes, faRightLeft } from '@fortawesome/free-solid-svg-icons';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import IssueWorkModal from '../../components/IssueWorkModal';
-import WorkDetailsModal from '../../components/WorkDetailsModal';
 import PriorityDisplay from '../../components/PriorityDisplay';
 import ExportWorkReportModal from '../../components/ExportWorkReportModal';
-import { serviceWorkToWorkDetailsData } from '../../utils/workDetailsMapping';
 import {
   MockTemplate,
   WORK_MOCK_TEMPLATES,
@@ -1097,8 +1103,6 @@ const WorkManagementPage: React.FC = () => {
   const [searchValue, setSearchValue] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
   const [createWorkForm] = Form.useForm();
-  const [isWorkDetailsModalVisible, setIsWorkDetailsModalVisible] = useState(false);
-  const [selectedWorkDetails, setSelectedWorkDetails] = useState<WorkDetailsData | null>(null);
   const [isTemplateSwapMode, setIsTemplateSwapMode] = useState(false);
   const [isViewTemplateModalOpen, setIsViewTemplateModalOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate>(DEFAULT_WORK_TEMPLATE);
@@ -1419,34 +1423,12 @@ const WorkManagementPage: React.FC = () => {
     // Generate a new work ID
     const newWorkId = `SW${String(serviceWorksData.length + 1).padStart(3, '0')} `;
 
-    // Navigate to work details page
-    navigate('/work-details/' + newWorkId, {
-      state: {
-        workData: {
-          workId: newWorkId,
-          title: values.title,
-          description: values.description,
-          template: values.template,
-          status: 'Unassigned',
-          priority: values.priority,
-          owner: values.teamLead || '',
-          members: values.teamMembers || [],
-          scheduledDate: values.dateRange?.[0]?.format('YYYY-MM-DD'),
-          endDate: values.dateRange?.[1]?.format('YYYY-MM-DD'),
-          createdDate: new Date().toISOString().split('T')[0],
-          location: `${values.chargingStation} - ${values.chargePoint} `,
-          progress: 0,
-          serviceType: values.serviceType || 'Internal',
-          attachments: [],
-          checklist: []
-        }
-      }
-    });
+    // Navigation to /work-details removed as the page has been deleted
+    console.log('Would navigate to work details for:', newWorkId, values);
   };
 
   const handleWorkCardClick = (work: ServiceWork) => {
-    setSelectedWorkDetails(serviceWorkToWorkDetailsData(work));
-    setIsWorkDetailsModalVisible(true);
+    console.log('handleWorkCardClick called with work:', work);
   };
 
   const handleTaskCardClick = (task: WorkTask) => {
@@ -2258,51 +2240,7 @@ const WorkManagementPage: React.FC = () => {
             />
           </Form.Item>
 
-          {/* Template Selection */}
-          <Form.Item
-            label="Template"
-            required
-            className="issue-work-template-field"
-            style={{ marginBottom: 16 }}
-          >
-            <div className="issue-work-template-row">
-              <div className="issue-work-template-content">
-                {isTemplateSwapMode ? (
-                  <Select
-                    placeholder="Select template"
-                    value={selectedTemplate.templateId}
-                    onChange={handleTemplateSelect}
-                  >
-                    {WORK_MOCK_TEMPLATES.map((template) => (
-                      <Option key={template.templateId} value={template.templateId}>
-                        {template.templateTitle}
-                      </Option>
-                    ))}
-                  </Select>
-                ) : (
-                  <div className="issue-work-template-display">
-                    {selectedTemplate.templateTitle}
-                  </div>
-                )}
-              </div>
-              <div className="issue-work-template-actions">
-                <Button
-                  size="small"
-                  icon={<FontAwesomeIcon icon={faEye} />}
-                  onClick={() => setIsViewTemplateModalOpen(true)}
-                >
-                  View
-                </Button>
-                <Button
-                  size="small"
-                  icon={<FontAwesomeIcon icon={faRightLeft} />}
-                  onClick={handleSwapClick}
-                >
-                  Swap
-                </Button>
-              </div>
-            </div>
-          </Form.Item>
+
 
           {/* Priority */}
           <Form.Item
@@ -2473,6 +2411,52 @@ const WorkManagementPage: React.FC = () => {
               style={{ width: '100%' }}
               placeholder={['Start date', 'End date']}
             />
+          </Form.Item>
+
+          {/* Template Selection */}
+          <Form.Item
+            label="Template"
+            required
+            className="issue-work-template-field"
+            style={{ marginBottom: 16 }}
+          >
+            <div className="issue-work-template-row">
+              <div className="issue-work-template-content">
+                {isTemplateSwapMode ? (
+                  <Select
+                    placeholder="Select template"
+                    value={selectedTemplate.templateId}
+                    onChange={handleTemplateSelect}
+                  >
+                    {WORK_MOCK_TEMPLATES.map((template) => (
+                      <Option key={template.templateId} value={template.templateId}>
+                        {template.templateTitle}
+                      </Option>
+                    ))}
+                  </Select>
+                ) : (
+                  <div className="issue-work-template-display">
+                    {selectedTemplate.templateTitle}
+                  </div>
+                )}
+              </div>
+              <div className="issue-work-template-actions">
+                <Button
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faEye} />}
+                  onClick={() => setIsViewTemplateModalOpen(true)}
+                >
+                  View
+                </Button>
+                <Button
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faRightLeft} />}
+                  onClick={handleSwapClick}
+                >
+                  Swap
+                </Button>
+              </div>
+            </div>
           </Form.Item>
 
           {/* Service Type (Hidden, Defaults to Internal) */}
@@ -2770,14 +2754,7 @@ const WorkManagementPage: React.FC = () => {
         </div>
       </Modal>
 
-      <WorkDetailsModal
-        open={isWorkDetailsModalVisible}
-        workData={selectedWorkDetails}
-        onClose={() => {
-          setIsWorkDetailsModalVisible(false);
-          setSelectedWorkDetails(null);
-        }}
-      />
+
 
       <IssueWorkModal
         visible={isIssueWorkModalVisible}
