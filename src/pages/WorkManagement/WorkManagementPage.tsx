@@ -1105,6 +1105,7 @@ const WorkManagementPage: React.FC = () => {
   const [searchValue, setSearchValue] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
   const [selectedWork, setSelectedWork] = useState<ServiceWork | null>(null);
+  const [worksData, setWorksData] = useState<ServiceWork[]>(serviceWorksData);
   const [createWorkForm] = Form.useForm();
       const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate>({ templateId: '', templateTitle: '' } as any as MockTemplate);
   const [localTasks, setLocalTasks] = useState<any[]>([]);
@@ -1183,7 +1184,7 @@ const WorkManagementPage: React.FC = () => {
 
   // Filter data based on search, priority, and active card
   const filteredData = useMemo(() => {
-    let filtered = serviceWorksData;
+    let filtered = worksData;
 
     // Filter by Active Card
     if (activeCard !== 'All') {
@@ -1210,7 +1211,7 @@ const WorkManagementPage: React.FC = () => {
     }
 
     return filtered;
-  }, [searchValue, activeCard]);
+  }, [searchValue, activeCard, worksData]);
 
   const pmScheduleWindow = useMemo(() => ({
     start: dayjs().startOf('day'),
@@ -1426,6 +1427,30 @@ const WorkManagementPage: React.FC = () => {
 
   const handleWorkCardClick = (work: ServiceWork) => {
     setSelectedWork(work);
+  };
+
+  const handleWorkStatusChange = (workId: string, stage: WorkStage) => {
+    const applyStage = (work: ServiceWork): ServiceWork => ({
+      ...work,
+      stage,
+      status:
+        stage === 'completed'
+          ? 'completed'
+          : stage === 'unassigned'
+            ? 'not-started'
+            : 'in-progress',
+      completed: stage === 'completed',
+      updatedAt: new Date().toISOString()
+    });
+
+    setWorksData((prev) =>
+      prev.map((work) =>
+        work.workId === workId || work.id === workId ? applyStage(work) : work
+      )
+    );
+    setSelectedWork((prev) =>
+      prev && (prev.workId === workId || prev.id === workId) ? applyStage(prev) : prev
+    );
   };
 
   const handleTaskCardClick = (task: WorkTask) => {
@@ -1894,12 +1919,12 @@ const WorkManagementPage: React.FC = () => {
 
   // New Summary Cards Data
   const summaryCards = [
-    { key: 'All', label: 'All', count: serviceWorksData.length },
-    { key: 'Unassigned', label: 'Unassigned', count: serviceWorksData.filter(w => w.stage === 'unassigned').length },
-    { key: 'Assigned', label: 'Assigned', count: serviceWorksData.filter(w => w.stage === 'assigned' || (w.status === 'in-progress' && w.progress > 0 && w.progress < 10 && w.stage !== 'working')).length },
-    { key: 'Working', label: 'Working', count: serviceWorksData.filter(w => w.stage === 'working').length },
-    { key: 'Under Review', label: 'Under Review', count: serviceWorksData.filter(w => w.stage === 'in-review').length },
-    { key: 'Completed', label: 'Completed', count: serviceWorksData.filter(w => w.stage === 'completed').length },
+    { key: 'All', label: 'All', count: worksData.length },
+    { key: 'Unassigned', label: 'Unassigned', count: worksData.filter(w => w.stage === 'unassigned').length },
+    { key: 'Assigned', label: 'Assigned', count: worksData.filter(w => w.stage === 'assigned' || (w.status === 'in-progress' && w.progress > 0 && w.progress < 10 && w.stage !== 'working')).length },
+    { key: 'Working', label: 'Working', count: worksData.filter(w => w.stage === 'working').length },
+    { key: 'Under Review', label: 'Under Review', count: worksData.filter(w => w.stage === 'in-review').length },
+    { key: 'Completed', label: 'Completed', count: worksData.filter(w => w.stage === 'completed').length },
   ];
 
   // Table columns mimicking screenshot
@@ -2682,10 +2707,11 @@ const WorkManagementPage: React.FC = () => {
         onClose={() => setExportModalVisible(false)}
       />
 
-      <WorkDetailsModal 
-        isOpen={!!selectedWork} 
-        onClose={() => setSelectedWork(null)} 
-        work={selectedWork} 
+      <WorkDetailsModal
+        isOpen={!!selectedWork}
+        onClose={() => setSelectedWork(null)}
+        work={selectedWork}
+        onStatusChange={handleWorkStatusChange}
       />
     </div>
   );

@@ -22,14 +22,16 @@ import {
   Timeline
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {   faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan , faEllipsisVertical, faEdit , faCircleXmark } from '@fortawesome/free-solid-svg-icons';
+import {   faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan , faEllipsisVertical, faEdit , faCircleXmark, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
 import DateChangeConfirmationModal from '../DateChangeConfirmationModal';
+import PriorityDisplay from '../PriorityDisplay';
 import { validateDateRange, analyzeDependencyImpact, analyzeProjectDateImpact } from '../../utils/dependencyUtils';
 import type { DependencyImpact, ProjectDateImpact } from '../../utils/dependencyUtils';
 import dayjs from 'dayjs';
+import './ChecklistModal.css';
 
 const { TextArea } = Input;
 const { Text, Title } = Typography;
@@ -48,15 +50,42 @@ interface ChecklistModalProps {
   isChecklistNotApplicable?: boolean;
   reducedMargins?: boolean;
   hideSaveButton?: boolean;
+  hideFC?: boolean;
+  hideNotApplicable?: boolean;
+  workMeta?: {
+    workId?: string;
+    createdBy?: string;
+    requestedBy?: string;
+    assignedBy?: string;
+    lead?: string;
+    status?: string;
+    sla?: string;
+    workAge?: string;
+    stationName?: string;
+    chargePoint?: string;
+    stationContact?: string;
+    scheduledDateDisplay?: string;
+    slaDetails?: string;
+    location?: string;
+  } | null;
+  modalWidth?: number | string;
   readOnly?: boolean;
   isCompletedState?: boolean;
   onApprove?: (taskId: string, comment?: string) => void;
   onReject?: (taskId: string, comment?: string) => void;
+  onWorkStatusChange?: (status: string) => void;
   project?: ProjectDetailData;
   allTasks?: Task[];
   onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
   openFCModalForMilestone?: (milestoneId: string) => void;
 }
+
+const WORK_STATUS_OPTIONS = [
+  'Assigned',
+  'Working',
+  'Under Review',
+  'Completed'
+] as const;
 
 const ChecklistModal: React.FC<ChecklistModalProps> = ({
   visible,
@@ -70,10 +99,15 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   isChecklistNotApplicable = false,
   reducedMargins = false,
   hideSaveButton = false,
+  hideFC = false,
+  hideNotApplicable = false,
+  workMeta = null,
+  modalWidth,
   readOnly = false,
   isCompletedState = false,
   onApprove,
   onReject,
+  onWorkStatusChange,
   project,
   allTasks = [],
   onProjectUpdate,
@@ -95,7 +129,31 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     ];
   };
 
-  const effectiveChecklist = checklist ?? (task ? { taskId: task.id, items: [] } : null);
+  const [localChecklist, setLocalChecklist] = useState<Checklist | null>(null);
+  const [editingLabelId, setEditingLabelId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!visible) {
+      setLocalChecklist(null);
+      setEditingLabelId(null);
+      return;
+    }
+    if (checklist) {
+      setLocalChecklist(checklist);
+    } else if (task) {
+      setLocalChecklist({ taskId: task.id, items: [] });
+    } else {
+      setLocalChecklist(null);
+    }
+    // Sync when modal opens/switches task, or when checklist first becomes available
+  }, [visible, task?.id, checklist ? checklist.taskId : 'pending']);
+
+  const effectiveChecklist = localChecklist;
+
+  const updateChecklist = (updatedChecklist: Checklist) => {
+    setLocalChecklist(updatedChecklist);
+    onSave(updatedChecklist);
+  };
 
   // Add CSS for rounded checkboxes with green color (only for WorklistModal)
   React.useEffect(() => {
@@ -198,6 +256,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [isAssigneeDropdownVisible, setIsAssigneeDropdownVisible] = useState(false);
   const [approvers, setApprovers] = useState<string[]>([]);
   const [isApproverDropdownVisible, setIsApproverDropdownVisible] = useState(false);
+  const [leads, setLeads] = useState<string[]>([]);
+  const [isLeadDropdownVisible, setIsLeadDropdownVisible] = useState(false);
+  const [workStatus, setWorkStatus] = useState<string>(workMeta?.status || 'Assigned');
   const [activeTab, setActiveTab] = useState('comments');
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isWorkDetailsModalVisible, setIsWorkDetailsModalVisible] = useState(false);
@@ -225,7 +286,17 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     if (task && (task as any).status === 'under-review' && approvers.length === 0) {
       setApprovers([project?.manager || 'Sarah Johnson']);
     }
-  }, [visible, task, project, approvers.length]);
+
+    if (workMeta?.lead) {
+      setLeads([workMeta.lead]);
+    } else if (workMeta) {
+      setLeads([]);
+    }
+
+    if (workMeta?.status) {
+      setWorkStatus(workMeta.status);
+    }
+  }, [visible, task, project, approvers.length, workMeta]);
 
   // Log task changes for debugging
   useEffect(() => {
@@ -249,15 +320,18 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       if (!target.closest('.approver-dropdown-container')) {
         setIsApproverDropdownVisible(false);
       }
+      if (!target.closest('.lead-dropdown-container')) {
+        setIsLeadDropdownVisible(false);
+      }
     };
 
-    if (isAssigneeDropdownVisible || isApproverDropdownVisible) {
+    if (isAssigneeDropdownVisible || isApproverDropdownVisible || isLeadDropdownVisible) {
       document.addEventListener('mousedown', handleClickOutside);
       return () => {
         document.removeEventListener('mousedown', handleClickOutside);
       };
     }
-  }, [isAssigneeDropdownVisible, isApproverDropdownVisible]);
+  }, [isAssigneeDropdownVisible, isApproverDropdownVisible, isLeadDropdownVisible]);
 
   // Available assignees list from mock data
   const availableAssignees = [
@@ -856,17 +930,36 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   };
 
   const handleAddNewItem = () => {
-    setIsAddItemModalVisible(true);
-    // Reset form instead of using unused state
-    addItemForm.resetFields();
-    if (task?.assignee) {
-      addItemForm.setFieldsValue({ assignee: task.assignee });
+    if (!effectiveChecklist || !task) {
+      return;
     }
+
+    const newItem: ChecklistItem = {
+      id: `item-${Date.now()}`,
+      label: 'New Task',
+      type: 'string',
+      required: true,
+      value: '',
+      options: [''],
+      assignee: task.assignee || assignees[0] || ''
+    };
+
+    updateChecklist({
+      ...effectiveChecklist,
+      items: [...effectiveChecklist.items, newItem]
+    });
+    setEditingLabelId(newItem.id);
+
+    // Scroll new task into view after render
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`checklist-item-${newItem.id}`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
   };
 
   const handleSaveNewItem = () => {
     addItemForm.validateFields().then(values => {
-      if (onTaskUpdate && task && effectiveChecklist) {
+      if (task && effectiveChecklist) {
         const newItem: ChecklistItem = {
           id: `item-${Date.now()}`,
           label: values.label,
@@ -876,13 +969,11 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           value: ''
         };
 
-        const updatedChecklist = {
+        updateChecklist({
           ...effectiveChecklist,
           items: [...effectiveChecklist.items, newItem]
-        };
-
-        onSave(updatedChecklist);
-        message.success('New checklist item added successfully');
+        });
+        message.success('New task added successfully');
         setIsAddItemModalVisible(false);
         addItemForm.resetFields();
       }
@@ -915,7 +1006,15 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       }
       return updated;
     });
-    onSave({ ...effectiveChecklist, items: updatedItems });
+    updateChecklist({ ...effectiveChecklist, items: updatedItems });
+  };
+
+  const handleChecklistItemLabelChange = (itemId: string, newLabel: string) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map(item =>
+      item.id === itemId ? { ...item, label: newLabel } : item
+    );
+    updateChecklist({ ...effectiveChecklist, items: updatedItems });
   };
 
   const handleChecklistItemNotApplicable = (itemId: string, notApplicable: boolean) => {
@@ -923,7 +1022,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     const updatedItems = effectiveChecklist.items.map(item =>
       item.id === itemId ? { ...item, notApplicable } : item
     );
-    onSave({ ...effectiveChecklist, items: updatedItems });
+    updateChecklist({ ...effectiveChecklist, items: updatedItems });
   };
 
   const handleChecklistItemOptionChange = (itemId: string, optionIndex: number, value: string) => {
@@ -934,7 +1033,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       nextOptions[optionIndex] = value;
       return { ...item, options: nextOptions };
     });
-    onSave({ ...effectiveChecklist, items: updatedItems });
+    updateChecklist({ ...effectiveChecklist, items: updatedItems });
   };
 
   const handleChecklistItemAddAnother = (itemId: string) => {
@@ -945,7 +1044,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       if (nextOptions.length >= 4) return item;
       return { ...item, options: [...nextOptions, ''] };
     });
-    onSave({ ...effectiveChecklist, items: updatedItems });
+    updateChecklist({ ...effectiveChecklist, items: updatedItems });
   };
 
   const handleChecklistItemRemoveOption = (itemId: string, optionIndex: number) => {
@@ -955,7 +1054,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       const nextOptions = getMultiEntryOptions(item).filter((_, index) => index !== optionIndex);
       return { ...item, options: nextOptions.length > 0 ? nextOptions : [''] };
     });
-    onSave({ ...effectiveChecklist, items: updatedItems });
+    updateChecklist({ ...effectiveChecklist, items: updatedItems });
   };
 
   // Create completed checklist items when in completed state
@@ -997,7 +1096,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   };
 
   const renderChecklistItem = (item: ChecklistItem) => {
-    const { type, label, value, required, options, placeholder, description, notApplicable } = item;
+    const { type, label, value, options, placeholder, description, notApplicable } = item;
     const isCompleted = Boolean(value && value !== '');
     const isNACard = Boolean(notApplicable);
     const multiEntryOptions = getMultiEntryOptions(item);
@@ -1005,6 +1104,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     return (
       <div
         key={item.id}
+        id={`checklist-item-${item.id}`}
         style={{
           display: 'flex',
           alignItems: 'flex-start',
@@ -1035,9 +1135,44 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           )}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: isNACard ? 0 : '8px', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
-                <Text strong style={{ fontSize: '13px', color: isNACard ? '#8c8c8c' : '#262626' }}>{label}</Text>
-                {required && !isNACard && <Text style={{ color: '#ff4d4f', fontSize: '12px' }}>*</Text>}
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', flex: 1, minWidth: 0 }}>
+                {readOnly || editingLabelId !== item.id ? (
+                  <Text
+                    strong
+                    onClick={() => {
+                      if (!readOnly) {
+                        setEditingLabelId(item.id);
+                      }
+                    }}
+                    style={{
+                      fontSize: '13px',
+                      color: isNACard ? '#8c8c8c' : '#262626',
+                      cursor: readOnly ? 'default' : 'pointer',
+                      maxWidth: 420
+                    }}
+                  >
+                    {label || 'Untitled task'}
+                  </Text>
+                ) : (
+                  <Input
+                    value={label}
+                    onChange={(e) => handleChecklistItemLabelChange(item.id, e.target.value)}
+                    onBlur={() => setEditingLabelId(null)}
+                    onPressEnter={(e) => {
+                      (e.target as HTMLInputElement).blur();
+                    }}
+                    autoFocus
+                    size="small"
+                    placeholder="Task heading"
+                    style={{
+                      fontWeight: 600,
+                      fontSize: '13px',
+                      color: isNACard ? '#8c8c8c' : '#262626',
+                      maxWidth: 420,
+                      flex: '1 1 220px'
+                    }}
+                  />
+                )}
                 {readOnly ? (
                   <Tag color="blue" style={{ fontSize: '10px', lineHeight: '18px', margin: 0 }}>
                     {type.toUpperCase()}
@@ -1065,7 +1200,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 )}
               </div>
 
-              {!readOnly && (
+              {!readOnly && !hideNotApplicable && (
                 <div style={{ flexShrink: 0 }}>
                   {isNACard ? (
                     <Button
@@ -1537,16 +1672,63 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     }}
                   />
                 </Tooltip>
-                <Tag
-                  color={task?.priority === 'urgent' ? 'red' : task?.priority === 'high' ? 'orange' : task?.priority === 'medium' ? 'blue' : 'green'}
-                  style={{ marginLeft: '8px' }}
-                >
-                  {task?.priority?.toUpperCase() || 'MEDIUM'}
-                </Tag>
+                <div style={{ marginLeft: '8px' }}>
+                  <PriorityDisplay priority={task?.priority || 'medium'} />
+                </div>
               </Space>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: '16px' }}>
-              {!readOnly && !isCompletedState && (
+              {workMeta && (
+                <>
+                  <Tooltip title="Copy shareable link">
+                    <Button
+                      type="text"
+                      icon={<FontAwesomeIcon icon={faShareNodes} style={{ fontSize: '16px' }} />}
+                      onClick={() => {
+                        const workId = workMeta.workId || task?.id || '';
+                        const shareUrl = `${window.location.origin}${window.location.pathname}?workId=${encodeURIComponent(workId)}`;
+                        navigator.clipboard.writeText(shareUrl).then(() => {
+                          message.success('Shareable link copied to clipboard');
+                        }).catch(() => {
+                          message.error('Failed to copy link');
+                        });
+                      }}
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        padding: '0',
+                        border: 'none',
+                        background: 'transparent',
+                        color: '#E23151',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxShadow: 'none'
+                      }}
+                    />
+                  </Tooltip>
+                  <Select
+                    className="work-status-select"
+                    value={workStatus}
+                    onChange={(value) => {
+                      setWorkStatus(value);
+                      onWorkStatusChange?.(value);
+                      message.success(`Status updated to ${value}`);
+                    }}
+                    placeholder="Select status"
+                    disabled={readOnly}
+                    style={{ width: 130 }}
+                    getPopupContainer={(node) => node.parentElement ?? document.body}
+                  >
+                    {WORK_STATUS_OPTIONS.map((status) => (
+                      <Option key={status} value={status}>
+                        {status}
+                      </Option>
+                    ))}
+                  </Select>
+                </>
+              )}
+              {!hideFC && !readOnly && !isCompletedState && (
                 <div style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -1586,7 +1768,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   )}
                 </div>
               )}
-              {!readOnly && !isCompletedState && (
+              {!hideNotApplicable && !readOnly && !isCompletedState && (
                 <Space size="small">
                   {task && (onMarkNotApplicable || onMarkApplicable) && (
                     <Button
@@ -1619,9 +1801,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         open={visible}
         onCancel={onClose}
         maskClosable={true}
-        width={1200}
+        width={modalWidth ?? 1200}
         className="worklist-modal"
-        style={{ top: 0 }}
+        centered
         bodyStyle={{ maxHeight: '90vh', overflow: 'visible', padding: 0 }}
         footer={isCompletedState ? [
           <Button key="cancel" onClick={onClose} style={{ margin: '2px 0' }}>
@@ -1762,6 +1944,139 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               {/* Task Info */}
               <div style={{ marginBottom: '16px', flexShrink: 0 }}>
                 <Space size="middle" wrap>
+                  {workMeta && (
+                    <>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <Text strong>Created by: </Text>
+                        <Text style={{ color: '#e23151', fontWeight: 500 }}>
+                          {workMeta.createdBy || 'Admin'}
+                        </Text>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <Text strong>Requested by: </Text>
+                        <Text style={{ color: '#e23151', fontWeight: 500 }}>
+                          {workMeta.requestedBy || workMeta.createdBy || 'Admin'}
+                        </Text>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <Text strong>Assigned by: </Text>
+                        <Text style={{ color: '#e23151', fontWeight: 500 }}>
+                          {workMeta.assignedBy || 'Admin'}
+                        </Text>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <Text strong>Lead: </Text>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                          {leads.map((lead, index) => (
+                            <div
+                              key={`${lead}-${index}`}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                backgroundColor: '#f0f0f0',
+                                padding: '2px 8px',
+                                borderRadius: '12px',
+                                fontSize: '12px',
+                                color: '#262626'
+                              }}
+                            >
+                              <span>{lead}</span>
+                              {!readOnly && (
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  icon={<FontAwesomeIcon icon={faXmark} />}
+                                  onClick={() => {
+                                    setLeads((prev) => prev.filter((_, i) => i !== index));
+                                  }}
+                                  style={{
+                                    padding: '0',
+                                    width: '16px',
+                                    height: '16px',
+                                    minWidth: '16px',
+                                    fontSize: '10px'
+                                  }}
+                                />
+                              )}
+                            </div>
+                          ))}
+                          {!readOnly && (
+                            <div style={{ position: 'relative' }} className="lead-dropdown-container">
+                              <Button
+                                type="dashed"
+                                size="small"
+                                icon={<FontAwesomeIcon icon={faPlus} />}
+                                onClick={() => {
+                                  setIsLeadDropdownVisible((prev) => !prev);
+                                  setIsAssigneeDropdownVisible(false);
+                                  setIsApproverDropdownVisible(false);
+                                }}
+                                style={{
+                                  padding: '2px 8px',
+                                  height: '24px',
+                                  fontSize: '12px'
+                                }}
+                              >
+                                Add
+                              </Button>
+                              {isLeadDropdownVisible && (
+                                <div style={{
+                                  position: 'absolute',
+                                  top: '100%',
+                                  left: 0,
+                                  zIndex: 1000,
+                                  backgroundColor: 'white',
+                                  border: '1px solid #d9d9d9',
+                                  borderRadius: '6px',
+                                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+                                  minWidth: '200px',
+                                  maxHeight: '200px',
+                                  overflowY: 'auto'
+                                }}>
+                                  {availableAssignees.filter((person) => !leads.includes(person)).map((person) => (
+                                    <div
+                                      key={person}
+                                      style={{
+                                        padding: '8px 12px',
+                                        cursor: 'pointer',
+                                        fontSize: '12px',
+                                        color: '#262626',
+                                        borderBottom: '1px solid #f0f0f0'
+                                      }}
+                                      onMouseEnter={(e) => {
+                                        e.currentTarget.style.backgroundColor = '#f5f5f5';
+                                      }}
+                                      onMouseLeave={(e) => {
+                                        e.currentTarget.style.backgroundColor = 'white';
+                                      }}
+                                      onClick={() => {
+                                        setLeads((prev) => [...prev, person]);
+                                        setIsLeadDropdownVisible(false);
+                                      }}
+                                    >
+                                      {person}
+                                    </div>
+                                  ))}
+                                  {availableAssignees.filter((person) => !leads.includes(person)).length === 0 && (
+                                    <div style={{
+                                      padding: '8px 12px',
+                                      fontSize: '12px',
+                                      color: '#8c8c8c',
+                                      textAlign: 'center'
+                                    }}>
+                                      All leads added
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  )}
+
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <Text strong>Assignee: </Text>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
@@ -1873,7 +2188,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Approver Section */}
+                  {/* Approver Section - hidden for work details (replaced by Created by / Assigned by / Lead) */}
+                  {!workMeta && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <Text strong>Approver: </Text>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
@@ -1984,6 +2300,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       )}
                     </div>
                   </div>
+                  )}
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Text strong>Date Range: </Text>
@@ -2039,7 +2356,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   {(() => {
                     const allItems = getCompletedChecklist()?.items || [];
                     const applicableItems = allItems.filter(item => !item.notApplicable);
-                    const nonApplicableItems = allItems.filter(item => item.notApplicable);
+                    const nonApplicableItems = hideNotApplicable
+                      ? []
+                      : allItems.filter(item => item.notApplicable);
 
                     return (
                       <>
@@ -2067,7 +2386,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 </div>
               </div>
 
-              {/* Add Checklist Item Button Container - Fixed at bottom of items */}
+              {/* Add Task Button Container - Fixed at bottom of items */}
               {!isCompletedState && (
                 <div style={{ marginTop: '16px', flexShrink: 0, borderTop: '1px solid #e8e8e8', paddingTop: '16px' }}>
                   <Button
@@ -2076,7 +2395,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     icon={<FontAwesomeIcon icon={faPlus} />}
                     style={{ width: '100%', fontSize: '13px', padding: '10px 16px', borderStyle: 'dashed', borderColor: '#d9d9d9' }}
                   >
-                    Add Checklist Item
+                    Add Task
                   </Button>
                 </div>
               )}
@@ -2457,7 +2776,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
       {/* Add New Item Modal */}
       < Modal
-        title="Add New Checklist Item"
+        title="Add New Task"
         open={isAddItemModalVisible}
         onOk={handleSaveNewItem}
         onCancel={() => setIsAddItemModalVisible(false)}
@@ -2556,139 +2875,95 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         )
       }
 
-      {/* Work Details Modal */}
+      {/* Work Details Info Modal */}
       <Modal
-        title={`${(task as any)?.workId || (task?.id ? (task.id.startsWith('T') ? `WID${task.id.substring(1)}` : task.id) : 'WID001')} ${task?.title || 'Software Update'} - Station C`}
         open={isWorkDetailsModalVisible}
         onCancel={() => setIsWorkDetailsModalVisible(false)}
         footer={null}
-        width={800}
+        width={560}
         zIndex={2000}
         maskStyle={{ zIndex: 2000 }}
+        className="work-info-details-modal"
+        title="Work Details"
+        styles={{
+          header: {
+            padding: '16px 24px',
+            borderBottom: '1px solid #f0f0f0',
+            marginBottom: 0
+          },
+          body: { padding: '20px 24px 24px' }
+        }}
       >
-        <Row gutter={[16, 16]}>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Work ID:</Text>
-              <div style={{ marginTop: 4 }}>
-                <span
-                  onClick={() => {
-                    console.log('Work ID clicked:', task?.id);
-                  }}
-                  style={{
-                    fontFamily: 'monospace',
-                    color: '#1890ff',
-                    textDecoration: 'underline',
-                    fontWeight: 'bold',
-                    cursor: 'pointer'
-                  }}
-                >
-                  {task?.id || 'N/A'}
-                </span>
+        {(() => {
+          const scheduledDisplay =
+            workMeta?.scheduledDateDisplay ||
+            (localDateRange[0] && localDateRange[1]
+              ? `${localDateRange[0].format('DD MMM YYYY').toUpperCase()} - ${localDateRange[1].format('DD MMM YYYY').toUpperCase()}`
+              : task?.dueDate
+                ? dayjs(task.dueDate).format('DD MMM YYYY').toUpperCase()
+                : '-');
+
+          const InfoField = ({
+            label,
+            children
+          }: {
+            label: string;
+            children: React.ReactNode;
+          }) => (
+            <div style={{ minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: 12,
+                  color: '#8c8c8c',
+                  fontWeight: 400,
+                  marginBottom: 4
+                }}
+              >
+                {label}
+              </div>
+              <div style={{ fontSize: 13, color: '#262626', fontWeight: 500, lineHeight: 1.45 }}>
+                {children}
               </div>
             </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Status:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Tag color={task?.completed ? 'green' : task?.stage === 'installation' ? 'blue' : 'orange'}>
-                  {task?.completed ? 'Completed' : task?.stage || 'N/A'}
-                </Tag>
+          );
+
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <InfoField label="Description">
+                {task?.description || 'No description available'}
+              </InfoField>
+
+              <InfoField label="Charge Station Name">
+                {workMeta?.stationName || workMeta?.location || '-'}
+              </InfoField>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 16
+                }}
+              >
+                <InfoField label="Charge Point">
+                  {workMeta?.chargePoint || '-'}
+                </InfoField>
+                <InfoField label="Station Contact">
+                  <Tag color="orange" style={{ margin: 0, borderRadius: 3, fontSize: 11, padding: '0 6px' }}>
+                    {workMeta?.stationContact || 'Not Available'}
+                  </Tag>
+                </InfoField>
               </div>
+
+              <InfoField label="Scheduled date">
+                {scheduledDisplay}
+              </InfoField>
+
+              <InfoField label="SLA details">
+                {workMeta?.slaDetails || 'N/A'}
+              </InfoField>
             </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>SLA:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Text>24 Hours</Text>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Priority:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Tag color={task?.priority === 'urgent' ? 'red' : task?.priority === 'high' ? 'orange' : task?.priority === 'medium' ? 'blue' : 'green'}>
-                  {task?.priority || 'N/A'}
-                </Tag>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Charge Point:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Text>CP-001</Text>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Station Contact:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Text>+1 (555) 123-4567</Text>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Scheduled Date:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Text>{task?.dueDate ? dayjs(task.dueDate).format('D MMM YYYY') : 'N/A'}</Text>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Created By:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Text>John Smith</Text>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Assigned By:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Text>Sarah Johnson</Text>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Assigned To:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Text>{task?.assignee || 'N/A'}</Text>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Work Age:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Text>2 days</Text>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24}>
-            <div>
-              <Text strong>Description:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Text>{task?.description || 'No description available'}</Text>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24}>
-            <div>
-              <Text strong>SLA Details:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Text>Response time: 2 hours, Resolution time: 24 hours</Text>
-              </div>
-            </div>
-          </Col>
-        </Row>
+          );
+        })()}
       </Modal>
 
       {/* Checklist FC Modal */}
