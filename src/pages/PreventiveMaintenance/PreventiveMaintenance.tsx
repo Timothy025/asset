@@ -163,6 +163,7 @@ const PreventiveMaintenance: React.FC = () => {
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
+  const [selectedWorkMeta, setSelectedWorkMeta] = useState<any>(null);
   const [selectedIssueTask, setSelectedIssueTask] = useState<MaintenanceTask | null>(null);
   const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
   const [maintenanceDueFilter, setMaintenanceDueFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
@@ -1938,6 +1939,7 @@ const PreventiveMaintenance: React.FC = () => {
     setIsChecklistModalVisible(false);
     setSelectedTask(null);
     setSelectedChecklist(null);
+    setSelectedWorkMeta(null);
   };
 
   const handleRejectTask = (id: string) => {
@@ -1968,6 +1970,11 @@ const PreventiveMaintenance: React.FC = () => {
         priority: maintenanceTask.priority === 1 ? 'urgent' : maintenanceTask.priority === 2 ? 'high' : maintenanceTask.priority === 3 ? 'medium' : 'low',
         assignee: (maintenanceTask.assignees && maintenanceTask.assignees.length > 0) ? maintenanceTask.assignees[0] : 'Unassigned',
         dueDate: maintenanceTask.maintenanceDue,
+        startDate: maintenanceTask.maintenanceDue || '2024-01-20',
+        dateRange: [
+          maintenanceTask.maintenanceDue || '2024-01-20',
+          maintenanceTask.maintenanceDue || '2024-01-20'
+        ] as any,
         completed: maintenanceTask.status === 'Completed',
         createdAt: maintenanceTask.commissionedOn,
         updatedAt: maintenanceTask.lastService,
@@ -2019,8 +2026,36 @@ const PreventiveMaintenance: React.FC = () => {
         ]
       };
 
+      const workMeta = {
+        workId: maintenanceTask.id,
+        createdBy: 'Admin User',
+        requestedBy: 'Admin User',
+        assignedBy: 'Manager Ravi',
+        lead: (maintenanceTask.assignees && maintenanceTask.assignees.length > 0) ? maintenanceTask.assignees[0] : 'John Smith',
+        status: maintenanceTask.status || 'Assigned',
+        sla: 'NA',
+        workAge: (() => {
+          const days = Math.max(dayjs().diff(dayjs(maintenanceTask.commissionedOn || maintenanceTask.lastService || '2024-01-20'), 'day'), 0);
+          if (days === 0) return 'Today';
+          if (days === 1) return '1 day';
+          return `${days} days`;
+        })(),
+        stationName: maintenanceTask.stationName,
+        chargePoint: maintenanceTask.cpId || '-',
+        stationContact: 'Not Available',
+        scheduledDateDisplay: (() => {
+          const start = maintenanceTask.maintenanceDue ? dayjs(maintenanceTask.maintenanceDue) : dayjs('2024-01-20');
+          return `${start.format('D MMM YYYY')} – ${start.format('D MMM YYYY')}`;
+        })(),
+        slaDetails: 'N/A',
+        location: maintenanceTask.location || maintenanceTask.stationName,
+        templateId: 'work-tpl-1',
+        templateTitle: 'Preventive Maintenance for EV Infra'
+      };
+
       setSelectedTask(task);
       setSelectedChecklist(checklist);
+      setSelectedWorkMeta(workMeta);
       setIsChecklistModalVisible(true);
     }
   };
@@ -2944,8 +2979,13 @@ const PreventiveMaintenance: React.FC = () => {
         checklist={selectedChecklist}
         onSave={handleChecklistSave}
         onTaskUpdate={handleTaskUpdate}
-        reducedMargins={false}
+        workMeta={selectedWorkMeta}
+        modalWidth={1400}
+        reducedMargins
         hideSaveButton={false}
+        hideFC={true}
+        hidePriority={true}
+        hideNotApplicable={true}
         readOnly={false}
         isCompletedState={false}
       />

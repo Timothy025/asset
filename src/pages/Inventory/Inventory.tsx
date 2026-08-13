@@ -2935,14 +2935,6 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
       fixed: 'right',
       render: (_, record) => (
         <div style={{ display: 'flex', gap: '12px' }}>
-          <Tooltip title="Edit Request">
-            <Button 
-              type="text" 
-              size="small" 
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000', fontSize: '11px' }} />} 
-              onClick={() => handleEditRequestClick(record)}
-            />
-          </Tooltip>
           <Tooltip title="Approve">
             <Button 
               type="text" 

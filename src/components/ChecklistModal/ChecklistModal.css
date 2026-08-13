@@ -1,14 +1,71 @@
-/* Work meta — even 4-column card */
+/* Shared horizontal gutter: title row and body content share one inset */
+.worklist-modal .ant-modal-body {
+  padding: 0 !important;
+}
+
+.worklist-modal--compact .ant-modal-header {
+  padding: 12px 16px !important;
+  margin-bottom: 0 !important;
+  border-bottom: none;
+}
+
+.worklist-modal--compact .ant-modal-close {
+  inset-inline-end: 16px !important;
+  top: 12px !important;
+}
+
+.worklist-modal--compact .ant-modal-footer {
+  padding: 12px 16px !important;
+  margin-top: 0 !important;
+}
+
+.worklist-modal:not(.worklist-modal--compact) .ant-modal-header {
+  padding: 12px 24px !important;
+  margin-bottom: 0 !important;
+}
+
+.worklist-modal:not(.worklist-modal--compact) .ant-modal-close {
+  inset-inline-end: 24px !important;
+  top: 12px !important;
+}
+
+.worklist-modal:not(.worklist-modal--compact) .ant-modal-footer {
+  padding: 12px 24px !important;
+  margin-top: 0 !important;
+}
+
+.worklist-modal-content {
+  box-sizing: border-box;
+}
+
+/* Work meta — even 4-column card; no extra horizontal inset beyond body gutter */
 .checklist-work-meta {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px 20px;
-  padding: 14px 16px;
-  margin-bottom: 16px;
+  padding: 14px 24px;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  flex-shrink: 0;
+}
+
+/* Keep the gray card, with 24px left and right padding */
+.worklist-modal-content .checklist-work-meta {
+  padding: 14px 24px;
   background: #fafafa;
   border: 1px solid #f0f0f0;
   border-radius: 8px;
-  flex-shrink: 0;
+  margin-inline: -16px;
+  width: calc(100% + 32px);
+  box-sizing: border-box;
+}
+
+.worklist-modal:not(.worklist-modal--compact) .worklist-modal-content .checklist-work-meta {
+  margin-inline: -24px;
+  padding: 14px 24px;
+  width: calc(100% + 48px);
 }
 
 .checklist-work-meta--simple {

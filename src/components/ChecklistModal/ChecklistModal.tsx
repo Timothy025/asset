@@ -57,6 +57,7 @@ interface ChecklistModalProps {
   reducedMargins?: boolean;
   hideSaveButton?: boolean;
   hideFC?: boolean;
+  hidePriority?: boolean;
   hideNotApplicable?: boolean;
   workMeta?: {
     workId?: string;
@@ -177,6 +178,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   reducedMargins = false,
   hideSaveButton = false,
   hideFC = false,
+  hidePriority = false,
   hideNotApplicable = false,
   workMeta = null,
   modalWidth,
@@ -1847,9 +1849,11 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     }}
                   />
                 </Tooltip>
-                <div style={{ marginLeft: '8px' }}>
-                  <PriorityDisplay priority={task?.priority || 'medium'} />
-                </div>
+                {!hidePriority && (
+                  <div style={{ marginLeft: '8px' }}>
+                    <PriorityDisplay priority={task?.priority || 'medium'} />
+                  </div>
+                )}
               </Space>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: '16px' }}>
@@ -1977,9 +1981,19 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         onCancel={onClose}
         maskClosable={true}
         width={modalWidth ?? 1200}
-        className="worklist-modal"
+        className={`worklist-modal${reducedMargins ? ' worklist-modal--compact' : ''}`}
         centered
-        bodyStyle={{ maxHeight: '90vh', overflow: 'visible', padding: 0 }}
+        styles={{
+          header: {
+            padding: reducedMargins ? '12px 16px' : '12px 24px',
+            marginBottom: 0
+          },
+          body: { maxHeight: '90vh', overflow: 'visible', padding: 0 },
+          footer: {
+            padding: reducedMargins ? '12px 16px' : '12px 24px',
+            marginTop: 0
+          }
+        }}
         footer={isCompletedState ? [
           <Button key="cancel" onClick={onClose} style={{ margin: '2px 0' }}>
             Cancel
@@ -2105,13 +2119,16 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         destroyOnClose
       >
         {/* Main Content */}
-        <div style={{
-          display: 'flex',
-          flexDirection: 'column',
-          padding: reducedMargins ? '12px 16px' : '12px 24px',
-          gap: '20px',
-          height: '80vh'
-        }}>
+        <div
+          className="worklist-modal-content"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            padding: reducedMargins ? '12px 16px' : '12px 24px',
+            gap: '16px',
+            height: '80vh'
+          }}
+        >
 
           <div style={{ display: 'flex', gap: '20px', flex: 1, overflow: 'hidden' }}>
             {/* Left Panel - Checklist */}
