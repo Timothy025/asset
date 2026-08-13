@@ -4,7 +4,7 @@ import ChecklistModal from '../ChecklistModal';
 import { Task } from '../../pages/ProjectDetail/ProjectDetail';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import type { ServiceWork } from '../../pages/WorkManagement/WorkManagementPage';
-import { DEFAULT_WORK_TEMPLATE, getTemplateTasks } from '../../data/mockTemplateData';
+import { DEFAULT_WORK_TEMPLATE, getTemplateTasks, WORK_MOCK_TEMPLATES } from '../../data/mockTemplateData';
 
 type WorkStage = 'unassigned' | 'assigned' | 'working' | 'in-review' | 'completed';
 
@@ -102,8 +102,19 @@ const serviceWorkToTask = (work: ServiceWork): Task => ({
   ]
 });
 
-const buildWorkChecklist = (work: ServiceWork): Checklist => {
-  const templateTasks = getTemplateTasks(DEFAULT_WORK_TEMPLATE);
+const resolveWorkTemplate = (work: ServiceWork) => {
+  const byTitle = WORK_MOCK_TEMPLATES.find((item) => item.templateTitle === work.template);
+  if (byTitle) return byTitle;
+  const byId = WORK_MOCK_TEMPLATES.find((item) => item.templateId === work.template);
+  if (byId) return byId;
+  return DEFAULT_WORK_TEMPLATE;
+};
+
+const buildWorkChecklist = (work: ServiceWork, templateId?: string): Checklist => {
+  const template = templateId
+    ? WORK_MOCK_TEMPLATES.find((item) => item.templateId === templateId) || resolveWorkTemplate(work)
+    : resolveWorkTemplate(work);
+  const templateTasks = getTemplateTasks(template);
 
   return {
     taskId: work.workId || work.id,
@@ -121,14 +132,19 @@ const buildWorkChecklist = (work: ServiceWork): Checklist => {
 const WorkDetailsModal: React.FC<WorkDetailsModalProps> = ({ isOpen, onClose, work, onStatusChange }) => {
   const task = useMemo(() => (work ? serviceWorkToTask(work) : null), [work]);
   const [checklist, setChecklist] = useState<Checklist | null>(null);
+  const [activeTemplateId, setActiveTemplateId] = useState<string>(DEFAULT_WORK_TEMPLATE.templateId);
+  const [activeTemplateTitle, setActiveTemplateTitle] = useState<string>(DEFAULT_WORK_TEMPLATE.templateTitle);
 
   useEffect(() => {
     if (isOpen && work) {
-      setChecklist(buildWorkChecklist(work));
+      const template = resolveWorkTemplate(work);
+      setActiveTemplateId(template.templateId);
+      setActiveTemplateTitle(template.templateTitle);
+      setChecklist(buildWorkChecklist(work, template.templateId));
     } else if (!isOpen) {
       setChecklist(null);
     }
-  }, [isOpen, work?.id, work?.workId]);
+  }, [isOpen, work?.id, work?.workId, work?.template]);
 
   const handleSave = (savedChecklist: Checklist) => {
     setChecklist(savedChecklist);
@@ -145,6 +161,13 @@ const WorkDetailsModal: React.FC<WorkDetailsModalProps> = ({ isOpen, onClose, wo
     onStatusChange?.(work.workId || work.id, stage);
   };
 
+  const handleTemplateChange = (templateId: string, templateTitle: string) => {
+    if (!work) return;
+    setActiveTemplateId(templateId);
+    setActiveTemplateTitle(templateTitle);
+    setChecklist(buildWorkChecklist(work, templateId));
+  };
+
   return (
     <ChecklistModal
       visible={isOpen && !!work}
@@ -154,6 +177,7 @@ const WorkDetailsModal: React.FC<WorkDetailsModalProps> = ({ isOpen, onClose, wo
       onSave={handleSave}
       onTaskUpdate={handleTaskUpdate}
       onWorkStatusChange={handleWorkStatusChange}
+      onTemplateChange={handleTemplateChange}
       workMeta={
         work
           ? {
@@ -184,7 +208,9 @@ const WorkDetailsModal: React.FC<WorkDetailsModalProps> = ({ isOpen, onClose, wo
                 return `${start.format('DD MMM YYYY').toUpperCase()} - ${end.format('DD MMM YYYY').toUpperCase()}`;
               })(),
               slaDetails: 'N/A',
-              location: work.location
+              location: work.location,
+              templateId: activeTemplateId,
+              templateTitle: activeTemplateTitle
             }
           : null
       }

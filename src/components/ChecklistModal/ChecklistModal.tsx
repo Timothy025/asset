@@ -16,13 +16,14 @@ import {
   Avatar,
   Dropdown,
   Tooltip,
+  Popover,
   Row,
   Col,
   Divider,
   Timeline
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {   faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan , faEllipsisVertical, faEdit , faCircleXmark, faShareNodes } from '@fortawesome/free-solid-svg-icons';
+import {   faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan , faEllipsisVertical, faEdit , faCircleXmark, faShareNodes, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -30,6 +31,11 @@ import DateChangeConfirmationModal from '../DateChangeConfirmationModal';
 import PriorityDisplay from '../PriorityDisplay';
 import { validateDateRange, analyzeDependencyImpact, analyzeProjectDateImpact } from '../../utils/dependencyUtils';
 import type { DependencyImpact, ProjectDateImpact } from '../../utils/dependencyUtils';
+import {
+  WORK_MOCK_TEMPLATES,
+  DEFAULT_WORK_TEMPLATE,
+  getTemplateTasks
+} from '../../data/mockTemplateData';
 import dayjs from 'dayjs';
 import './ChecklistModal.css';
 
@@ -67,6 +73,8 @@ interface ChecklistModalProps {
     scheduledDateDisplay?: string;
     slaDetails?: string;
     location?: string;
+    templateId?: string;
+    templateTitle?: string;
   } | null;
   modalWidth?: number | string;
   readOnly?: boolean;
@@ -74,6 +82,7 @@ interface ChecklistModalProps {
   onApprove?: (taskId: string, comment?: string) => void;
   onReject?: (taskId: string, comment?: string) => void;
   onWorkStatusChange?: (status: string) => void;
+  onTemplateChange?: (templateId: string, templateTitle: string) => void;
   project?: ProjectDetailData;
   allTasks?: Task[];
   onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
@@ -86,6 +95,74 @@ const WORK_STATUS_OPTIONS = [
   'Under Review',
   'Completed'
 ] as const;
+
+const PeopleOverflowChips: React.FC<{
+  people: string[];
+  readOnly?: boolean;
+  visibleCount?: number;
+  onRemove: (index: number) => void;
+}> = ({ people, readOnly = false, visibleCount = 1, onRemove }) => {
+  const visiblePeople = people.slice(0, visibleCount);
+  const overflowPeople = people.slice(visibleCount);
+
+  const overflowContent = (
+    <div className="checklist-work-meta-overflow-list">
+      {overflowPeople.map((person, overflowIndex) => {
+        const absoluteIndex = visibleCount + overflowIndex;
+        return (
+          <div key={`${person}-${absoluteIndex}`} className="checklist-work-meta-overflow-item">
+            <span className="checklist-work-meta-overflow-name">{person}</span>
+            {!readOnly && (
+              <Button
+                type="text"
+                size="small"
+                icon={<FontAwesomeIcon icon={faXmark} />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRemove(absoluteIndex);
+                }}
+                className="checklist-work-meta-chip-remove"
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <>
+      {visiblePeople.map((person, index) => (
+        <div key={`${person}-${index}`} className="checklist-work-meta-chip">
+          <span>{person}</span>
+          {!readOnly && (
+            <Button
+              type="text"
+              size="small"
+              icon={<FontAwesomeIcon icon={faXmark} />}
+              onClick={() => onRemove(index)}
+              className="checklist-work-meta-chip-remove"
+            />
+          )}
+        </div>
+      ))}
+      {overflowPeople.length > 0 && (
+        <Popover
+          content={overflowContent}
+          trigger="hover"
+          placement="bottomLeft"
+          mouseEnterDelay={0.1}
+          mouseLeaveDelay={0.2}
+          overlayClassName="checklist-work-meta-overflow-popover"
+        >
+          <button type="button" className="checklist-work-meta-overflow-count">
+            +{overflowPeople.length}
+          </button>
+        </Popover>
+      )}
+    </>
+  );
+};
 
 const ChecklistModal: React.FC<ChecklistModalProps> = ({
   visible,
@@ -108,6 +185,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   onApprove,
   onReject,
   onWorkStatusChange,
+  onTemplateChange,
   project,
   allTasks = [],
   onProjectUpdate,
@@ -259,6 +337,16 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [leads, setLeads] = useState<string[]>([]);
   const [isLeadDropdownVisible, setIsLeadDropdownVisible] = useState(false);
   const [workStatus, setWorkStatus] = useState<string>(workMeta?.status || 'Assigned');
+  const [activeTemplateId, setActiveTemplateId] = useState<string>(
+    workMeta?.templateId || DEFAULT_WORK_TEMPLATE.templateId
+  );
+  const [activeTemplateTitle, setActiveTemplateTitle] = useState<string>(
+    workMeta?.templateTitle || DEFAULT_WORK_TEMPLATE.templateTitle
+  );
+  const [isEditingTemplate, setIsEditingTemplate] = useState(false);
+  const [pendingTemplateId, setPendingTemplateId] = useState<string>(
+    workMeta?.templateId || DEFAULT_WORK_TEMPLATE.templateId
+  );
   const [activeTab, setActiveTab] = useState('comments');
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isWorkDetailsModalVisible, setIsWorkDetailsModalVisible] = useState(false);
@@ -278,6 +366,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   useEffect(() => {
     if (!visible) {
+      setIsEditingTemplate(false);
       return;
     }
     setLocalDateRange(buildTaskDateRange(task));
@@ -296,7 +385,27 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     if (workMeta?.status) {
       setWorkStatus(workMeta.status);
     }
-  }, [visible, task, project, approvers.length, workMeta]);
+  }, [visible, task, project, approvers.length, workMeta?.lead, workMeta?.status]);
+
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
+
+    const nextTemplateId = workMeta?.templateId || DEFAULT_WORK_TEMPLATE.templateId;
+    const nextTemplateTitle = workMeta?.templateTitle
+      || WORK_MOCK_TEMPLATES.find((item) => item.templateId === nextTemplateId)?.templateTitle
+      || DEFAULT_WORK_TEMPLATE.templateTitle;
+
+    setActiveTemplateId((prev) => {
+      if (prev !== nextTemplateId) {
+        setIsEditingTemplate(false);
+        setPendingTemplateId(nextTemplateId);
+      }
+      return nextTemplateId;
+    });
+    setActiveTemplateTitle(nextTemplateTitle);
+  }, [visible, workMeta?.templateId, workMeta?.templateTitle]);
 
   // Log task changes for debugging
   useEffect(() => {
@@ -1057,6 +1166,83 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     updateChecklist({ ...effectiveChecklist, items: updatedItems });
   };
 
+  const mapTemplateDataTypeToChecklist = (dataType?: string): ChecklistItem['type'] => {
+    switch ((dataType || '').toLowerCase()) {
+      case 'number':
+        return 'number';
+      case 'textarea':
+        return 'textarea';
+      case 'image':
+        return 'image';
+      case 'date':
+        return 'date';
+      case 'select':
+      case 'dropdown':
+        return 'select';
+      case 'document':
+        return 'document';
+      case 'video':
+        return 'video';
+      case 'email':
+        return 'email';
+      default:
+        return 'string';
+    }
+  };
+
+  const applyTemplateChange = (templateId: string) => {
+    const template = WORK_MOCK_TEMPLATES.find((item) => item.templateId === templateId) || DEFAULT_WORK_TEMPLATE;
+    const templateTasks = getTemplateTasks(template);
+    const taskId = task?.id || effectiveChecklist?.taskId || 'work-task';
+
+    setActiveTemplateId(template.templateId);
+    setActiveTemplateTitle(template.templateTitle);
+    setPendingTemplateId(template.templateId);
+    setIsEditingTemplate(false);
+
+    updateChecklist({
+      taskId,
+      items: templateTasks.map((templateTask) => ({
+        id: templateTask.id,
+        type: mapTemplateDataTypeToChecklist(templateTask.dataType),
+        label: templateTask.description,
+        required: templateTask.required,
+        options: templateTask.options,
+        placeholder: templateTask.description
+      }))
+    });
+
+    onTemplateChange?.(template.templateId, template.templateTitle);
+    message.success(`Template changed to "${template.templateTitle}"`);
+  };
+
+  const handleConfirmTemplateChange = () => {
+    if (pendingTemplateId === activeTemplateId) {
+      setIsEditingTemplate(false);
+      return;
+    }
+
+    const nextTemplate = WORK_MOCK_TEMPLATES.find((item) => item.templateId === pendingTemplateId);
+    Modal.confirm({
+      title: 'Change template?',
+      content: `Changing the template to "${nextTemplate?.templateTitle || 'the selected template'}" will replace the current task list. Any progress on existing tasks may be lost. Do you want to continue?`,
+      okText: 'Change template',
+      okType: 'danger',
+      cancelText: 'Cancel',
+      centered: true,
+      zIndex: 11000,
+      onOk: () => applyTemplateChange(pendingTemplateId),
+      onCancel: () => {
+        setPendingTemplateId(activeTemplateId);
+      }
+    });
+  };
+
+  const handleCancelTemplateEdit = () => {
+    setPendingTemplateId(activeTemplateId);
+    setIsEditingTemplate(false);
+  };
+
   // Create completed checklist items when in completed state
   const getCompletedChecklist = () => {
     if (!effectiveChecklist || !isCompletedState) return effectiveChecklist;
@@ -1105,144 +1291,134 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       <div
         key={item.id}
         id={`checklist-item-${item.id}`}
-        style={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          padding: isNACard ? '12px 16px' : '16px',
-          border: `1px solid ${isNACard ? '#e8e8e8' : '#e8e8e8'}`,
-          borderRadius: '8px',
-          marginBottom: '12px',
-          backgroundColor: isNACard ? '#fafafa' : (isCompleted ? '#f6ffed' : '#fafafa'),
-          boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
-          opacity: isNACard ? 0.92 : 1,
-        }}
+        className={`checklist-work-task${isNACard ? ' checklist-work-task--na' : ''}${isCompleted ? ' checklist-work-task--done' : ''}`}
       >
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', flex: 1, minWidth: 0 }}>
-          {!isNACard && (
-            <div style={{ flexShrink: 0, paddingTop: '2px' }}>
-              <Checkbox
-                checked={isCompleted}
-                disabled={readOnly}
-                onChange={(e) => {
-                  if (onTaskUpdate && task) {
-                    onTaskUpdate(task.id, {
-                      [item.id]: e.target.checked ? 'Completed' : ''
-                    });
-                  }
-                }}
-              />
-            </div>
-          )}
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: isNACard ? 0 : '8px', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', flex: 1, minWidth: 0 }}>
-                {readOnly || editingLabelId !== item.id ? (
-                  <Text
-                    strong
-                    onClick={() => {
-                      if (!readOnly) {
-                        setEditingLabelId(item.id);
-                      }
-                    }}
-                    style={{
-                      fontSize: '13px',
-                      color: isNACard ? '#8c8c8c' : '#262626',
-                      cursor: readOnly ? 'default' : 'pointer',
-                      maxWidth: 420
-                    }}
-                  >
-                    {label || 'Untitled task'}
-                  </Text>
-                ) : (
-                  <Input
-                    value={label}
-                    onChange={(e) => handleChecklistItemLabelChange(item.id, e.target.value)}
-                    onBlur={() => setEditingLabelId(null)}
-                    onPressEnter={(e) => {
-                      (e.target as HTMLInputElement).blur();
-                    }}
-                    autoFocus
-                    size="small"
-                    placeholder="Task heading"
-                    style={{
-                      fontWeight: 600,
-                      fontSize: '13px',
-                      color: isNACard ? '#8c8c8c' : '#262626',
-                      maxWidth: 420,
-                      flex: '1 1 220px'
-                    }}
-                  />
-                )}
-                {readOnly ? (
-                  <Tag color="blue" style={{ fontSize: '10px', lineHeight: '18px', margin: 0 }}>
-                    {type.toUpperCase()}
-                  </Tag>
-                ) : (
-                  <Select
-                    value={type}
-                    size="small"
-                    onChange={(value) => handleChecklistItemTypeChange(item.id, value as ChecklistItem['type'])}
-                    style={{ minWidth: 110, fontSize: '12px' }}
-                    getPopupContainer={(node) => node.parentElement ?? document.body}
-                    dropdownStyle={{ zIndex: 10002 }}
-                    options={[
-                      { value: 'string', label: 'Text' },
-                      { value: 'number', label: 'Number' },
-                      { value: 'textarea', label: 'Long Text' },
-                      { value: 'date', label: 'Date' },
-                      { value: 'select', label: 'Dropdown' },
-                      { value: 'image', label: 'Image' },
-                      { value: 'video', label: 'Video' },
-                      { value: 'document', label: 'Document' },
-                      { value: 'email', label: 'Email' }
-                    ]}
-                  />
-                )}
-              </div>
+        {!isNACard && (
+          <div className="checklist-work-task-check">
+            <Checkbox
+              checked={isCompleted}
+              disabled={readOnly}
+              onChange={(e) => {
+                if (onTaskUpdate && task) {
+                  onTaskUpdate(task.id, {
+                    [item.id]: e.target.checked ? 'Completed' : ''
+                  });
+                }
+              }}
+            />
+          </div>
+        )}
 
-              {!readOnly && !hideNotApplicable && (
-                <div style={{ flexShrink: 0 }}>
-                  {isNACard ? (
-                    <Button
-                      type="link"
-                      size="small"
-                      onClick={() => handleChecklistItemNotApplicable(item.id, false)}
-                      style={{ fontSize: '11px', padding: '0 4px', color: '#1677ff' }}
-                    >
-                      Mark as applicable
-                    </Button>
-                  ) : (
-                    <Tooltip title="Mark as Not Applicable">
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<FontAwesomeIcon icon={faBan} />}
-                        onClick={() => handleChecklistItemNotApplicable(item.id, true)}
-                        style={{
-                          color: '#ff4d4f',
-                          fontSize: '11px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '0 4px'
-                        }}
-                      >
-                        Not Applicable
-                      </Button>
-                    </Tooltip>
-                  )}
-                </div>
+        <div className="checklist-work-task-main">
+          <div className="checklist-work-task-header">
+            <div className="checklist-work-task-title">
+              {readOnly || editingLabelId !== item.id ? (
+                <Text
+                  strong
+                  onClick={() => {
+                    if (!readOnly) {
+                      setEditingLabelId(item.id);
+                    }
+                  }}
+                  className="checklist-work-task-heading"
+                  style={{
+                    color: isNACard ? '#8c8c8c' : '#262626',
+                    cursor: readOnly ? 'default' : 'pointer'
+                  }}
+                >
+                  {label || 'Untitled task'}
+                </Text>
+              ) : (
+                <Input
+                  value={label}
+                  onChange={(e) => handleChecklistItemLabelChange(item.id, e.target.value)}
+                  onBlur={() => setEditingLabelId(null)}
+                  onPressEnter={(e) => {
+                    (e.target as HTMLInputElement).blur();
+                  }}
+                  autoFocus
+                  size="small"
+                  placeholder="Task heading"
+                  style={{
+                    fontWeight: 600,
+                    fontSize: '13px',
+                    color: isNACard ? '#8c8c8c' : '#262626',
+                    maxWidth: 420,
+                    flex: '1 1 220px'
+                  }}
+                />
               )}
             </div>
 
-            {!isNACard && description && (
-              <Text type="secondary" style={{ fontSize: '12px', display: 'block', marginBottom: '8px', lineHeight: 1.4 }}>
-                {description}
-              </Text>
-            )}
+            <div className="checklist-work-task-header-actions">
+              {readOnly ? (
+                <Tag color="blue" style={{ fontSize: '10px', lineHeight: '18px', margin: 0 }}>
+                  {type.toUpperCase()}
+                </Tag>
+              ) : (
+                <Select
+                  value={type}
+                  size="small"
+                  onChange={(value) => handleChecklistItemTypeChange(item.id, value as ChecklistItem['type'])}
+                  style={{ minWidth: 110, fontSize: '12px' }}
+                  getPopupContainer={(node) => node.parentElement ?? document.body}
+                  dropdownStyle={{ zIndex: 10002 }}
+                  options={[
+                    { value: 'string', label: 'Text' },
+                    { value: 'number', label: 'Number' },
+                    { value: 'textarea', label: 'Long Text' },
+                    { value: 'date', label: 'Date' },
+                    { value: 'select', label: 'Dropdown' },
+                    { value: 'image', label: 'Image' },
+                    { value: 'video', label: 'Video' },
+                    { value: 'document', label: 'Document' },
+                    { value: 'email', label: 'Email' }
+                  ]}
+                />
+              )}
 
-            {!isNACard && !isCompleted && !readOnly && (
-              <div style={{ marginTop: '8px' }}>
+              {!readOnly && !hideNotApplicable && (
+                isNACard ? (
+                  <Button
+                    type="link"
+                    size="small"
+                    onClick={() => handleChecklistItemNotApplicable(item.id, false)}
+                    style={{ fontSize: '11px', padding: '0 4px', color: '#1677ff' }}
+                  >
+                    Mark as applicable
+                  </Button>
+                ) : (
+                  <Tooltip title="Mark as Not Applicable">
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faBan} />}
+                      onClick={() => handleChecklistItemNotApplicable(item.id, true)}
+                      style={{
+                        color: '#ff4d4f',
+                        fontSize: '11px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '0 4px'
+                      }}
+                    >
+                      Not Applicable
+                    </Button>
+                  </Tooltip>
+                )
+              )}
+            </div>
+          </div>
+
+          {!isNACard && description && (
+            <Text type="secondary" className="checklist-work-task-description">
+              {description}
+            </Text>
+          )}
+
+          {!isNACard && !isCompleted && !readOnly && (
+            <div className="checklist-work-task-body">
                 {isMultiEntryType(type) && (
                   <Space direction="vertical" style={{ width: '100%' }} size={6}>
                     {multiEntryOptions.map((option, optionIndex) => (
@@ -1549,30 +1725,29 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     </Col>
                   </Row>
                 )}
-              </div>
-            )}
+            </div>
+          )}
 
-            {!isNACard && isCompleted && (value || item.emailChoice || item.emailScheduleType) && (
-              <div style={{ marginTop: '8px' }}>
-                <div style={{ fontSize: '13px', color: '#52c41a', lineHeight: 1.5 }}>
-                  {type === 'date' && value ? dayjs(value).format('D MMM YYYY') :
-                    type === 'number' && value ? value.toString() :
-                      typeof value === 'string' && value ? value : 'Completed'}
-                </div>
-                {(item.emailChoice || item.emailScheduleType) && (
-                  <div style={{ fontSize: '11px', color: 'rgba(0,0,0,0.45)', marginTop: 2 }}>
-                    {item.emailChoice && <span>Email: {item.emailChoice}</span>}
-                    {item.emailChoice && item.emailScheduleType && ' · '}
-                    {item.emailScheduleType && (
-                      <span>
-                        Schedule: {item.emailScheduleType === 'project-end' ? 'Project end' : item.emailScheduleType === 'checklist-end' ? 'Checklist end' : item.emailScheduleType === 'stage-end' ? 'Stage end' : 'Custom date/time'}
-                      </span>
-                    )}
-                  </div>
-                )}
+          {!isNACard && isCompleted && (value || item.emailChoice || item.emailScheduleType) && (
+            <div className="checklist-work-task-body">
+              <div style={{ fontSize: '13px', color: '#52c41a', lineHeight: 1.5 }}>
+                {type === 'date' && value ? dayjs(value).format('D MMM YYYY') :
+                  type === 'number' && value ? value.toString() :
+                    typeof value === 'string' && value ? value : 'Completed'}
               </div>
-            )}
-          </div>
+              {(item.emailChoice || item.emailScheduleType) && (
+                <div style={{ fontSize: '11px', color: 'rgba(0,0,0,0.45)', marginTop: 2 }}>
+                  {item.emailChoice && <span>Email: {item.emailChoice}</span>}
+                  {item.emailChoice && item.emailScheduleType && ' · '}
+                  {item.emailScheduleType && (
+                    <span>
+                      Schedule: {item.emailScheduleType === 'project-end' ? 'Project end' : item.emailScheduleType === 'checklist-end' ? 'Checklist end' : item.emailScheduleType === 'stage-end' ? 'Stage end' : 'Custom date/time'}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -1942,406 +2117,392 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             {/* Left Panel - Checklist */}
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
               {/* Task Info */}
-              <div style={{ marginBottom: '16px', flexShrink: 0 }}>
-                <Space size="middle" wrap>
-                  {workMeta && (
-                    <>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Text strong>Created by: </Text>
-                        <Text style={{ color: '#e23151', fontWeight: 500 }}>
-                          {workMeta.createdBy || 'Admin'}
-                        </Text>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Text strong>Requested by: </Text>
-                        <Text style={{ color: '#e23151', fontWeight: 500 }}>
-                          {workMeta.requestedBy || workMeta.createdBy || 'Admin'}
-                        </Text>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Text strong>Assigned by: </Text>
-                        <Text style={{ color: '#e23151', fontWeight: 500 }}>
-                          {workMeta.assignedBy || 'Admin'}
-                        </Text>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <Text strong>Lead: </Text>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
-                          {leads.map((lead, index) => (
-                            <div
-                              key={`${lead}-${index}`}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                                backgroundColor: '#f0f0f0',
-                                padding: '2px 8px',
-                                borderRadius: '12px',
-                                fontSize: '12px',
-                                color: '#262626'
+              <div className={`checklist-work-meta${workMeta ? '' : ' checklist-work-meta--simple'}`}>
+                {workMeta ? (
+                  <>
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Created by</span>
+                      <span className="checklist-work-meta-value checklist-work-meta-value--link">
+                        {workMeta.createdBy || 'Admin'}
+                      </span>
+                    </div>
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Requested by</span>
+                      <span className="checklist-work-meta-value checklist-work-meta-value--link">
+                        {workMeta.requestedBy || workMeta.createdBy || 'Admin'}
+                      </span>
+                    </div>
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Assigned by</span>
+                      <span className="checklist-work-meta-value checklist-work-meta-value--link">
+                        {workMeta.assignedBy || 'Admin'}
+                      </span>
+                    </div>
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Date range</span>
+                      {editingDateField === 'range' && !readOnly && !isCompletedState ? (
+                        <DatePicker.RangePicker
+                          value={localDateRange}
+                          onChange={(dates) => {
+                            console.log('Range selection:', dates?.map(d => d?.format('YYYY-MM-DD')));
+                            handleDateChange('range', null, dates as any);
+                          }}
+                          onOpenChange={(open) => {
+                            if (!open) setEditingDateField(null);
+                          }}
+                          format="D MMM YYYY"
+                          size="small"
+                          autoFocus
+                        />
+                      ) : (
+                        <span
+                          className={`checklist-work-meta-value${!readOnly && !isCompletedState ? ' checklist-work-meta-value--editable' : ''}`}
+                          onClick={() => {
+                            if (!readOnly && !isCompletedState) {
+                              setEditingDateField('range');
+                            }
+                          }}
+                        >
+                          {localDateRange[0] && localDateRange[1]
+                            ? `${localDateRange[0].format('D MMM YYYY')} – ${localDateRange[1].format('D MMM YYYY')}`
+                            : 'Not set'}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="checklist-work-meta-item checklist-work-meta-item--people">
+                      <span className="checklist-work-meta-label">Lead</span>
+                      <div className="checklist-work-meta-people">
+                        <PeopleOverflowChips
+                          people={leads}
+                          readOnly={readOnly}
+                          onRemove={(index) => {
+                            setLeads((prev) => prev.filter((_, i) => i !== index));
+                          }}
+                        />
+                        {!readOnly && leads.length === 0 && (
+                          <div style={{ position: 'relative' }} className="lead-dropdown-container">
+                            <Button
+                              type="dashed"
+                              size="small"
+                              icon={<FontAwesomeIcon icon={faPlus} />}
+                              onClick={() => {
+                                setIsLeadDropdownVisible((prev) => !prev);
+                                setIsAssigneeDropdownVisible(false);
+                                setIsApproverDropdownVisible(false);
                               }}
+                              className="checklist-work-meta-add"
                             >
-                              <span>{lead}</span>
-                              {!readOnly && (
-                                <Button
-                                  type="text"
-                                  size="small"
-                                  icon={<FontAwesomeIcon icon={faXmark} />}
-                                  onClick={() => {
-                                    setLeads((prev) => prev.filter((_, i) => i !== index));
-                                  }}
-                                  style={{
-                                    padding: '0',
-                                    width: '16px',
-                                    height: '16px',
-                                    minWidth: '16px',
-                                    fontSize: '10px'
-                                  }}
-                                />
-                              )}
-                            </div>
-                          ))}
-                          {!readOnly && (
-                            <div style={{ position: 'relative' }} className="lead-dropdown-container">
+                              Add
+                            </Button>
+                            {isLeadDropdownVisible && (
+                              <div className="checklist-work-meta-dropdown">
+                                {availableAssignees.filter((person) => !leads.includes(person)).map((person) => (
+                                  <div
+                                    key={person}
+                                    className="checklist-work-meta-dropdown-item"
+                                    onClick={() => {
+                                      setLeads([person]);
+                                      setIsLeadDropdownVisible(false);
+                                    }}
+                                  >
+                                    {person}
+                                  </div>
+                                ))}
+                                {availableAssignees.filter((person) => !leads.includes(person)).length === 0 && (
+                                  <div className="checklist-work-meta-dropdown-empty">All leads added</div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Work age</span>
+                      <span className="checklist-work-meta-value">
+                        {dayjs().diff(dayjs(task.createdAt), 'day')} days
+                      </span>
+                    </div>
+
+                    <div className="checklist-work-meta-item checklist-work-meta-item--people">
+                      <span className="checklist-work-meta-label">Assignee</span>
+                      <div className="checklist-work-meta-people">
+                        <PeopleOverflowChips
+                          people={assignees}
+                          readOnly={readOnly}
+                          onRemove={(index) => {
+                            setAssignees((prev) => prev.filter((_, i) => i !== index));
+                          }}
+                        />
+                        {!readOnly && (
+                          <div style={{ position: 'relative' }} className="assignee-dropdown-container">
+                            <Button
+                              type="dashed"
+                              size="small"
+                              icon={<FontAwesomeIcon icon={faPlus} />}
+                              onClick={() => {
+                                setIsAssigneeDropdownVisible(!isAssigneeDropdownVisible);
+                                setIsLeadDropdownVisible(false);
+                                setIsApproverDropdownVisible(false);
+                              }}
+                              className="checklist-work-meta-add"
+                            >
+                              Add
+                            </Button>
+                            {isAssigneeDropdownVisible && (
+                              <div className="checklist-work-meta-dropdown">
+                                {availableAssignees.filter(assignee => !assignees.includes(assignee)).map(assignee => (
+                                  <div
+                                    key={assignee}
+                                    className="checklist-work-meta-dropdown-item"
+                                    onClick={() => {
+                                      setAssignees(prev => [...prev, assignee]);
+                                      setIsAssigneeDropdownVisible(false);
+                                    }}
+                                  >
+                                    {assignee}
+                                  </div>
+                                ))}
+                                {availableAssignees.filter(assignee => !assignees.includes(assignee)).length === 0 && (
+                                  <div className="checklist-work-meta-dropdown-empty">All assignees added</div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        {readOnly && assignees.length === 0 && (
+                          <span className="checklist-work-meta-value checklist-work-meta-value--muted">—</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="checklist-work-meta-item checklist-work-meta-item--template">
+                      <span className="checklist-work-meta-label">Template</span>
+                      {isEditingTemplate && !readOnly && !isCompletedState ? (
+                        <div className="checklist-work-meta-template-edit">
+                          <Select
+                            showSearch
+                            size="small"
+                            value={pendingTemplateId}
+                            onChange={(value) => setPendingTemplateId(value)}
+                            optionFilterProp="children"
+                            className="checklist-work-meta-template-select"
+                            getPopupContainer={() => document.body}
+                            popupMatchSelectWidth={false}
+                            dropdownStyle={{ zIndex: 11000 }}
+                            autoFocus
+                            filterOption={(input, option) => {
+                              const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                              return label.toLowerCase().includes(input.toLowerCase());
+                            }}
+                          >
+                            {WORK_MOCK_TEMPLATES.map((template) => (
+                              <Option key={template.templateId} value={template.templateId}>
+                                {template.templateTitle}
+                              </Option>
+                            ))}
+                          </Select>
+                          <Tooltip title="Save">
+                            <Button
+                              type="text"
+                              size="small"
+                              icon={<FontAwesomeIcon icon={faCheck} />}
+                              onClick={handleConfirmTemplateChange}
+                              className="checklist-work-meta-template-action checklist-work-meta-template-action--save"
+                            />
+                          </Tooltip>
+                          <Tooltip title="Cancel">
+                            <Button
+                              type="text"
+                              size="small"
+                              icon={<FontAwesomeIcon icon={faXmark} />}
+                              onClick={handleCancelTemplateEdit}
+                              className="checklist-work-meta-template-action"
+                            />
+                          </Tooltip>
+                        </div>
+                      ) : (
+                        <div className="checklist-work-meta-template-view">
+                          <span className="checklist-work-meta-value checklist-work-meta-value--link">
+                            {activeTemplateTitle}
+                          </span>
+                          {!readOnly && !isCompletedState && (
+                            <Tooltip title="Change template">
                               <Button
-                                type="dashed"
+                                type="text"
                                 size="small"
-                                icon={<FontAwesomeIcon icon={faPlus} />}
+                                icon={<FontAwesomeIcon icon={faEdit} />}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  setPendingTemplateId(activeTemplateId);
+                                  setIsEditingTemplate(true);
+                                }}
+                                className="checklist-work-meta-template-action"
+                              />
+                            </Tooltip>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="checklist-work-meta-item checklist-work-meta-item--people">
+                      <span className="checklist-work-meta-label">Approver</span>
+                      <div className="checklist-work-meta-people">
+                        {approvers.map((approver, index) => (
+                          <div
+                            key={`${approver}-${index}`}
+                            className="checklist-work-meta-chip"
+                            style={{ backgroundColor: '#e6f7ff', borderColor: '#91d5ff', color: '#0050b3' }}
+                          >
+                            <span>{approver}</span>
+                            {!readOnly && (
+                              <Button
+                                type="text"
+                                size="small"
+                                icon={<FontAwesomeIcon icon={faXmark} />}
                                 onClick={() => {
-                                  setIsLeadDropdownVisible((prev) => !prev);
-                                  setIsAssigneeDropdownVisible(false);
-                                  setIsApproverDropdownVisible(false);
+                                  setApprovers(prev => prev.filter((_, i) => i !== index));
                                 }}
-                                style={{
-                                  padding: '2px 8px',
-                                  height: '24px',
-                                  fontSize: '12px'
-                                }}
-                              >
-                                Add
-                              </Button>
-                              {isLeadDropdownVisible && (
-                                <div style={{
-                                  position: 'absolute',
-                                  top: '100%',
-                                  left: 0,
-                                  zIndex: 1000,
-                                  backgroundColor: 'white',
-                                  border: '1px solid #d9d9d9',
-                                  borderRadius: '6px',
-                                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-                                  minWidth: '200px',
-                                  maxHeight: '200px',
-                                  overflowY: 'auto'
-                                }}>
-                                  {availableAssignees.filter((person) => !leads.includes(person)).map((person) => (
-                                    <div
-                                      key={person}
-                                      style={{
-                                        padding: '8px 12px',
-                                        cursor: 'pointer',
-                                        fontSize: '12px',
-                                        color: '#262626',
-                                        borderBottom: '1px solid #f0f0f0'
-                                      }}
-                                      onMouseEnter={(e) => {
-                                        e.currentTarget.style.backgroundColor = '#f5f5f5';
-                                      }}
-                                      onMouseLeave={(e) => {
-                                        e.currentTarget.style.backgroundColor = 'white';
-                                      }}
-                                      onClick={() => {
-                                        setLeads((prev) => [...prev, person]);
-                                        setIsLeadDropdownVisible(false);
-                                      }}
-                                    >
-                                      {person}
-                                    </div>
-                                  ))}
-                                  {availableAssignees.filter((person) => !leads.includes(person)).length === 0 && (
-                                    <div style={{
-                                      padding: '8px 12px',
-                                      fontSize: '12px',
-                                      color: '#8c8c8c',
-                                      textAlign: 'center'
-                                    }}>
-                                      All leads added
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
+                                className="checklist-work-meta-chip-remove"
+                              />
+                            )}
+                          </div>
+                        ))}
+                        {!readOnly && (
+                          <div style={{ position: 'relative' }} className="approver-dropdown-container">
+                            <Button
+                              type="dashed"
+                              size="small"
+                              icon={<FontAwesomeIcon icon={faPlus} />}
+                              onClick={() => {
+                                setIsApproverDropdownVisible(!isApproverDropdownVisible);
+                                setIsAssigneeDropdownVisible(false);
+                                setIsLeadDropdownVisible(false);
+                              }}
+                              className="checklist-work-meta-add"
+                            >
+                              Add
+                            </Button>
+                            {isApproverDropdownVisible && (
+                              <div className="checklist-work-meta-dropdown">
+                                {availableAssignees.filter(approver => !approvers.includes(approver)).map(approver => (
+                                  <div
+                                    key={approver}
+                                    className="checklist-work-meta-dropdown-item"
+                                    onClick={() => {
+                                      setApprovers(prev => [...prev, approver]);
+                                      setIsApproverDropdownVisible(false);
+                                    }}
+                                  >
+                                    {approver}
+                                  </div>
+                                ))}
+                                {availableAssignees.filter(approver => !approvers.includes(approver)).length === 0 && (
+                                  <div className="checklist-work-meta-dropdown-empty">All approvers added</div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
-                    </>
-                  )}
+                    </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <Text strong>Assignee: </Text>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
-                      {assignees.length > 0 ? (
-                        <>
-                          {assignees.map((assignee, index) => (
-                            <div
-                              key={index}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                                backgroundColor: '#f0f0f0',
-                                padding: '2px 8px',
-                                borderRadius: '12px',
-                                fontSize: '12px',
-                                color: '#262626'
+                    <div className="checklist-work-meta-item checklist-work-meta-item--people">
+                      <span className="checklist-work-meta-label">Assignee</span>
+                      <div className="checklist-work-meta-people">
+                        <PeopleOverflowChips
+                          people={assignees}
+                          readOnly={readOnly}
+                          onRemove={(index) => {
+                            setAssignees((prev) => prev.filter((_, i) => i !== index));
+                          }}
+                        />
+                        {!readOnly && (
+                          <div style={{ position: 'relative' }} className="assignee-dropdown-container">
+                            <Button
+                              type="dashed"
+                              size="small"
+                              icon={<FontAwesomeIcon icon={faPlus} />}
+                              onClick={() => {
+                                setIsAssigneeDropdownVisible(!isAssigneeDropdownVisible);
+                                setIsLeadDropdownVisible(false);
+                                setIsApproverDropdownVisible(false);
                               }}
+                              className="checklist-work-meta-add"
                             >
-                              <span>{assignee}</span>
-                              {!readOnly && (
-                                <Button
-                                  type="text"
-                                  size="small"
-                                  icon={<FontAwesomeIcon icon={faXmark} />}
-                                  onClick={() => {
-                                    setAssignees(prev => prev.filter((_, i) => i !== index));
-                                  }}
-                                  style={{
-                                    padding: '0',
-                                    width: '16px',
-                                    height: '16px',
-                                    minWidth: '16px',
-                                    fontSize: '10px'
-                                  }}
-                                />
-                              )}
-                            </div>
-                          ))}
-                        </>
-                      ) : null}
-                      {!readOnly && (
-                        <div style={{ position: 'relative' }} className="assignee-dropdown-container">
-                          <Button
-                            type="dashed"
-                            size="small"
-                            icon={<FontAwesomeIcon icon={faPlus} />}
-                            onClick={() => setIsAssigneeDropdownVisible(!isAssigneeDropdownVisible)}
-                            style={{
-                              padding: '2px 8px',
-                              height: '24px',
-                              fontSize: '12px'
-                            }}
-                          >
-                            Add
-                          </Button>
-                          {isAssigneeDropdownVisible && (
-                            <div style={{
-                              position: 'absolute',
-                              top: '100%',
-                              left: 0,
-                              zIndex: 1000,
-                              backgroundColor: 'white',
-                              border: '1px solid #d9d9d9',
-                              borderRadius: '6px',
-                              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-                              minWidth: '200px',
-                              maxHeight: '200px',
-                              overflowY: 'auto'
-                            }}>
-                              {availableAssignees.filter(assignee => !assignees.includes(assignee)).map(assignee => (
-                                <div
-                                  key={assignee}
-                                  style={{
-                                    padding: '8px 12px',
-                                    cursor: 'pointer',
-                                    fontSize: '12px',
-                                    color: '#262626',
-                                    borderBottom: '1px solid #f0f0f0'
-                                  }}
-                                  onMouseEnter={(e) => {
-                                    e.currentTarget.style.backgroundColor = '#f5f5f5';
-                                  }}
-                                  onMouseLeave={(e) => {
-                                    e.currentTarget.style.backgroundColor = 'white';
-                                  }}
-                                  onClick={() => {
-                                    setAssignees(prev => [...prev, assignee]);
-                                    setIsAssigneeDropdownVisible(false);
-                                  }}
-                                >
-                                  {assignee}
-                                </div>
-                              ))}
-                              {availableAssignees.filter(assignee => !assignees.includes(assignee)).length === 0 && (
-                                <div style={{
-                                  padding: '8px 12px',
-                                  fontSize: '12px',
-                                  color: '#8c8c8c',
-                                  textAlign: 'center'
-                                }}>
-                                  All assignees added
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
+                              Add
+                            </Button>
+                            {isAssigneeDropdownVisible && (
+                              <div className="checklist-work-meta-dropdown">
+                                {availableAssignees.filter(assignee => !assignees.includes(assignee)).map(assignee => (
+                                  <div
+                                    key={assignee}
+                                    className="checklist-work-meta-dropdown-item"
+                                    onClick={() => {
+                                      setAssignees(prev => [...prev, assignee]);
+                                      setIsAssigneeDropdownVisible(false);
+                                    }}
+                                  >
+                                    {assignee}
+                                  </div>
+                                ))}
+                                {availableAssignees.filter(assignee => !assignees.includes(assignee)).length === 0 && (
+                                  <div className="checklist-work-meta-dropdown-empty">All assignees added</div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        {readOnly && assignees.length === 0 && (
+                          <span className="checklist-work-meta-value checklist-work-meta-value--muted">—</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Date range</span>
+                      {editingDateField === 'range' && !readOnly && !isCompletedState ? (
+                        <DatePicker.RangePicker
+                          value={localDateRange}
+                          onChange={(dates) => {
+                            handleDateChange('range', null, dates as any);
+                          }}
+                          onOpenChange={(open) => {
+                            if (!open) setEditingDateField(null);
+                          }}
+                          format="D MMM YYYY"
+                          size="small"
+                          autoFocus
+                        />
+                      ) : (
+                        <span
+                          className={`checklist-work-meta-value${!readOnly && !isCompletedState ? ' checklist-work-meta-value--editable' : ''}`}
+                          onClick={() => {
+                            if (!readOnly && !isCompletedState) {
+                              setEditingDateField('range');
+                            }
+                          }}
+                        >
+                          {localDateRange[0] && localDateRange[1]
+                            ? `${localDateRange[0].format('D MMM YYYY')} – ${localDateRange[1].format('D MMM YYYY')}`
+                            : 'Not set'}
+                        </span>
                       )}
                     </div>
-                  </div>
 
-                  {/* Approver Section - hidden for work details (replaced by Created by / Assigned by / Lead) */}
-                  {!workMeta && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <Text strong>Approver: </Text>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
-                      {approvers.length > 0 ? (
-                        <>
-                          {approvers.map((approver, index) => (
-                            <div
-                              key={index}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                                backgroundColor: '#e6f7ff',
-                                padding: '2px 8px',
-                                borderRadius: '12px',
-                                fontSize: '12px',
-                                color: '#0050b3'
-                              }}
-                            >
-                              <span>{approver}</span>
-                              {!readOnly && (
-                                <Button
-                                  type="text"
-                                  size="small"
-                                  icon={<FontAwesomeIcon icon={faXmark} />}
-                                  onClick={() => {
-                                    setApprovers(prev => prev.filter((_, i) => i !== index));
-                                  }}
-                                  style={{
-                                    padding: '0',
-                                    width: '16px',
-                                    height: '16px',
-                                    minWidth: '16px',
-                                    fontSize: '10px'
-                                  }}
-                                />
-                              )}
-                            </div>
-                          ))}
-                        </>
-                      ) : null}
-                      {!readOnly && (
-                        <div style={{ position: 'relative' }} className="approver-dropdown-container">
-                          <Button
-                            type="dashed"
-                            size="small"
-                            icon={<FontAwesomeIcon icon={faPlus} />}
-                            onClick={() => setIsApproverDropdownVisible(!isApproverDropdownVisible)}
-                            style={{
-                              padding: '2px 8px',
-                              height: '24px',
-                              fontSize: '12px'
-                            }}
-                          >
-                            Add
-                          </Button>
-                          {isApproverDropdownVisible && (
-                            <div style={{
-                              position: 'absolute',
-                              top: '100%',
-                              left: 0,
-                              zIndex: 1000,
-                              backgroundColor: 'white',
-                              border: '1px solid #d9d9d9',
-                              borderRadius: '6px',
-                              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-                              minWidth: '200px',
-                              maxHeight: '200px',
-                              overflowY: 'auto'
-                            }}>
-                              {availableAssignees.filter(approver => !approvers.includes(approver)).map(approver => (
-                                <div
-                                  key={approver}
-                                  style={{
-                                    padding: '8px 12px',
-                                    cursor: 'pointer',
-                                    fontSize: '12px',
-                                    color: '#262626',
-                                    borderBottom: '1px solid #f0f0f0'
-                                  }}
-                                  onMouseEnter={(e) => {
-                                    e.currentTarget.style.backgroundColor = '#f5f5f5';
-                                  }}
-                                  onMouseLeave={(e) => {
-                                    e.currentTarget.style.backgroundColor = 'white';
-                                  }}
-                                  onClick={() => {
-                                    setApprovers(prev => [...prev, approver]);
-                                    setIsApproverDropdownVisible(false);
-                                  }}
-                                >
-                                  {approver}
-                                </div>
-                              ))}
-                              {availableAssignees.filter(approver => !approvers.includes(approver)).length === 0 && (
-                                <div style={{
-                                  padding: '8px 12px',
-                                  fontSize: '12px',
-                                  color: '#8c8c8c',
-                                  textAlign: 'center'
-                                }}>
-                                  All approvers added
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      )}
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Work age</span>
+                      <span className="checklist-work-meta-value">
+                        {dayjs().diff(dayjs(task.createdAt), 'day')} days
+                      </span>
                     </div>
-                  </div>
-                  )}
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Text strong>Date Range: </Text>
-                    {editingDateField === 'range' && !readOnly && !isCompletedState ? (
-                      <DatePicker.RangePicker
-                        value={localDateRange}
-                        onChange={(dates) => {
-                          console.log('Range selection:', dates?.map(d => d?.format('YYYY-MM-DD')));
-                          handleDateChange('range', null, dates as any);
-                        }}
-                        onOpenChange={(open) => {
-                          if (!open) setEditingDateField(null);
-                        }}
-                        format="D MMM YYYY"
-                        size="small"
-                        autoFocus
-                      />
-                    ) : (
-                      <Text
-                        onClick={() => {
-                          if (!readOnly && !isCompletedState) {
-                            setEditingDateField('range');
-                          }
-                        }}
-                        style={{
-                          cursor: !readOnly && !isCompletedState ? 'pointer' : 'default',
-                          textDecoration: !readOnly && !isCompletedState ? 'underline' : 'none',
-                          textDecorationStyle: 'dashed'
-                        }}
-                      >
-                        {localDateRange[0] && localDateRange[1]
-                          ? `${localDateRange[0].format('D MMM YYYY')} - ${localDateRange[1].format('D MMM YYYY')}`
-                          : 'Not set'}
-                      </Text>
-                    )}
-                  </div>
-                  <div>
-                    <Text strong>Work Age: </Text>
-                    <Text>{dayjs().diff(dayjs(task.createdAt), 'day')} days</Text>
-                  </div>
-                </Space>
+                  </>
+                )}
               </div>
 
               {/* Checklist Section */}

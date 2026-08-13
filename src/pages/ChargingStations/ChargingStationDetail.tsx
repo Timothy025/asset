@@ -1424,7 +1424,7 @@ function ChargingStationDetail() {
               extra={<Button type="link" onClick={() => setIsMoreDetailsModalOpen(true)} style={{ padding: 0, color: '#e23151' }}><Space size={4}><span>More Details</span><FontAwesomeIcon icon={faArrowUpRightFromSquare} /></Space></Button>}
               size="small"
               styles={{ body: { padding: '12px', display: 'flex', flexDirection: 'column' } }}
-              style={{ width: '100%', display: 'flex', flexDirection: 'column' }}
+              style={{ width: '100%', display: 'flex', flexDirection: 'column', height: '100%' }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
                 {/* Contact Information Section */}
@@ -1479,29 +1479,6 @@ function ChargingStationDetail() {
                       <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.businessUnit}</span>
                     </div>
                   </div>
-                </div></div>
-            </Card>
-          </Col>
-          <Col xs={24} lg={12} style={{ display: 'flex' }}>
-            <Card
-              title="Location"
-              size="small"
-              styles={{ body: { padding: '12px', display: 'flex', flexDirection: 'column', flex: 1 } }}
-              style={{ width: '100%', display: 'flex', flexDirection: 'column' }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {/* Map Section */}
-                <div style={{ height: '140px', width: '100%' }}>
-                  <iframe
-                    title="Charging station location map"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0, borderRadius: '4px' }}
-                    src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${mapCenter[0]},${mapCenter[1]}&zoom=15`}
-                    allowFullScreen
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
                 </div>
 
                 {/* Location Details Section */}
@@ -1533,6 +1510,24 @@ function ChargingStationDetail() {
                   </div>
                 </div>
               </div>
+            </Card>
+          </Col>
+          <Col xs={24} lg={12} style={{ display: 'flex' }}>
+            <Card
+              size="small"
+              styles={{ body: { padding: 0, flex: 1, display: 'flex', minHeight: 0 } }}
+              style={{ width: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', height: '100%' }}
+            >
+              <iframe
+                title="Charging station location map"
+                width="100%"
+                height="100%"
+                style={{ border: 0, display: 'block', flex: 1, minHeight: '220px', width: '100%' }}
+                src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${mapCenter[0]},${mapCenter[1]}&zoom=15`}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
             </Card>
           </Col>
         </Row>

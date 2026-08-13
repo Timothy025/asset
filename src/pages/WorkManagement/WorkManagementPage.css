@@ -555,3 +555,134 @@
   gap: 16px;
   margin-bottom: 16px;
 }
+
+/* Create Service Work modal — match Create Project modal spacing & radius */
+.create-service-work-modal .ant-select-selector,
+.create-service-work-modal .ant-input,
+.create-service-work-modal .ant-picker,
+.create-service-work-modal .ant-input-affix-wrapper {
+  border-radius: 6px !important;
+}
+
+.create-service-work-modal .ant-form-item {
+  margin-bottom: 8px;
+}
+
+.create-service-work-modal .ant-form-item-label {
+  padding-bottom: 2px !important;
+}
+
+.create-service-work-modal .ant-form-item-label > label {
+  font-size: 13px;
+  color: #595959;
+}
+
+.create-service-work-modal .ant-modal-header {
+  padding: 12px 16px 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.create-service-work-modal .ant-modal-body {
+  padding: 16px !important;
+}
+
+.create-service-work-modal .ant-modal-close {
+  top: 12px;
+}
+
+.create-service-work-modal .create-service-work-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  max-height: 65vh;
+}
+
+.create-service-work-modal .create-service-work-col-left {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  padding-right: 16px;
+  border-right: 1px solid #f0f0f0;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.create-service-work-modal .create-service-work-col-right {
+  grid-column: 2;
+  grid-row: 1;
+  /* Match left column height without expanding the row */
+  height: 0;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-left: 16px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.create-service-work-modal .create-service-work-section-card {
+  background-color: #fafafa;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid #f0f0f0;
+}
+
+.create-service-work-modal .create-service-work-tasks-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.create-service-work-modal .create-service-work-tasks-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: transparent;
+}
+
+.create-service-work-modal .create-service-work-tasks-panel .checklist-task-item {
+  background: #ffffff !important;
+}
+
+.create-service-work-modal .preventive-work-feature {
+  margin: 0 0 8px;
+}
+
+.create-service-work-modal .preventive-work-feature-card {
+  padding: 10px;
+  border-radius: 6px;
+  gap: 8px;
+}
+
+.create-service-work-modal .view-preventive-work-btn,
+.create-service-work-modal .view-preventive-work-btn:hover,
+.create-service-work-modal .view-preventive-work-btn:focus,
+.create-service-work-modal .view-preventive-work-btn:active {
+  min-width: auto;
+  height: 32px;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 0 16px;
+}
+
+.create-service-work-modal .preventive-work-ai-panel {
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.create-service-work-modal .checklist-task-item {
+  margin-bottom: 8px !important;
+}
+
+.create-service-work-modal .checklist-task-item .ant-row {
+  min-height: 28px;
+}
+
+.create-service-work-modal .task-options-container {
+  margin-top: 6px !important;
+  padding-top: 4px !important;
+}

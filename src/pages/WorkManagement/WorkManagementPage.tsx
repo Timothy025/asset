@@ -41,7 +41,7 @@ import {
 } from 'antd';
 import { colors } from '../../styles/theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical, faInfoCircle, faSearch, faDownload, faAnglesUp, faAngleUp, faEquals, faAngleDown, faAnglesDown, faCheck, faTimes, faRightLeft, faPen } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faHome, faPlus, faEye, faTrash, faEllipsisVertical, faInfoCircle, faSearch, faDownload, faAnglesUp, faAngleUp, faEquals, faAngleDown, faAnglesDown, faRightLeft, faGripVertical, faCopy } from '@fortawesome/free-solid-svg-icons';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import IssueWorkModal from '../../components/IssueWorkModal';
 import PriorityDisplay from '../../components/PriorityDisplay';
@@ -53,13 +53,27 @@ import {
   DEFAULT_WORK_TEMPLATE,
   getTemplateTasks
 } from '../../data/mockTemplateData';
-import { getDataTypeLabel, getDataTypeColor } from '../../utils/checklistDataTypes';
+import { getDataTypeOptions, CHOICE_DATA_TYPES, MULTI_INPUT_DATA_TYPES, usesTaskOptions } from '../../utils/checklistDataTypes';
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  verticalListSortingStrategy,
+  useSortable
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
 import '../../components/IssueWorkModal/IssueWorkModal.css';
+import '../TemplateBuilder/TemplateBuilderPage.css';
 
-// { Title } = Typography is not needed if the warning says it's unused.
-// const { Title } = Typography;
 const { Option } = Select;
 
 // Work Management Interfaces
@@ -104,12 +118,13 @@ interface ScheduledPmWork {
   workTitle: string;
   stationName: string;
   location: string;
-  cpId: string;
+  cpId?: string;
   priority: number;
   maintenanceDue: string;
   assignee: string;
   charger: string;
   status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed' | 'Overdue';
+  workScope?: 'Station' | 'Asset';
 }
 
 const scheduledPmWorksData: ScheduledPmWork[] = [
@@ -124,7 +139,8 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
     maintenanceDue: dayjs().add(7, 'day').format('YYYY-MM-DD'),
     assignee: 'John Smith',
     charger: 'ABB Terra 54',
-    status: 'UnAssigned'
+    status: 'UnAssigned',
+    workScope: 'Asset'
   },
   {
     id: 'PM-1002',
@@ -137,7 +153,8 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
     maintenanceDue: dayjs().add(45, 'day').format('YYYY-MM-DD'),
     assignee: 'Sarah Johnson',
     charger: 'ABB Terra 54',
-    status: 'Assigned'
+    status: 'Assigned',
+    workScope: 'Asset'
   },
   {
     id: 'PM-1003',
@@ -150,7 +167,21 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
     maintenanceDue: dayjs().add(18, 'day').format('YYYY-MM-DD'),
     assignee: 'Mike Wilson',
     charger: 'Delta UFC 150',
-    status: 'UnAssigned'
+    status: 'UnAssigned',
+    workScope: 'Asset'
+  },
+  {
+    id: 'PM-ST-1001',
+    serialNumber: '-',
+    workTitle: 'Station Electrical Panel Inspection',
+    stationName: 'Shell Recharge',
+    location: 'Downtown Charging Hub',
+    priority: 2,
+    maintenanceDue: dayjs().add(14, 'day').format('YYYY-MM-DD'),
+    assignee: 'John Smith',
+    charger: '-',
+    status: 'UnAssigned',
+    workScope: 'Station'
   },
   {
     id: 'PM-1004',
@@ -163,7 +194,21 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
     maintenanceDue: dayjs().add(11, 'day').format('YYYY-MM-DD'),
     assignee: 'Lisa Brown',
     charger: 'Exicom Harmony',
-    status: 'UnAssigned'
+    status: 'UnAssigned',
+    workScope: 'Asset'
+  },
+  {
+    id: 'PM-ST-1002',
+    serialNumber: '-',
+    workTitle: 'HT Yard Preventive Maintenance',
+    stationName: 'Tesco Extra',
+    location: 'Mall Area',
+    priority: 3,
+    maintenanceDue: dayjs().add(20, 'day').format('YYYY-MM-DD'),
+    assignee: 'Mike Wilson',
+    charger: '-',
+    status: 'UnAssigned',
+    workScope: 'Station'
   },
   {
     id: 'PM-1005',
@@ -176,7 +221,21 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
     maintenanceDue: dayjs().add(36, 'day').format('YYYY-MM-DD'),
     assignee: 'David Foster',
     charger: 'Tritium RTM75',
-    status: 'Assigned'
+    status: 'Assigned',
+    workScope: 'Asset'
+  },
+  {
+    id: 'PM-ST-1003',
+    serialNumber: '-',
+    workTitle: 'Site Civil & Canopy Inspection',
+    stationName: 'Heathrow T5',
+    location: 'Airport Parking',
+    priority: 2,
+    maintenanceDue: dayjs().add(28, 'day').format('YYYY-MM-DD'),
+    assignee: 'Lisa Brown',
+    charger: '-',
+    status: 'UnAssigned',
+    workScope: 'Station'
   },
   {
     id: 'PM-1006',
@@ -189,7 +248,8 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
     maintenanceDue: dayjs().add(26, 'day').format('YYYY-MM-DD'),
     assignee: 'Emma Green',
     charger: 'Tesla Supercharger V3',
-    status: 'UnAssigned'
+    status: 'UnAssigned',
+    workScope: 'Asset'
   },
   {
     id: 'PM-1007',
@@ -202,7 +262,8 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
     maintenanceDue: dayjs().add(74, 'day').format('YYYY-MM-DD'),
     assignee: 'Carol Evans',
     charger: 'Delta UFC 150',
-    status: 'Assigned'
+    status: 'Assigned',
+    workScope: 'Asset'
   },
   {
     id: 'PM-1008',
@@ -215,7 +276,21 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
     maintenanceDue: dayjs().add(21, 'day').format('YYYY-MM-DD'),
     assignee: 'Alice Cooper',
     charger: 'ABB Terra 54',
-    status: 'UnAssigned'
+    status: 'UnAssigned',
+    workScope: 'Asset'
+  },
+  {
+    id: 'PM-ST-1004',
+    serialNumber: '-',
+    workTitle: 'Station Lighting & CCTV Check',
+    stationName: 'Westfield',
+    location: 'Shopping Center',
+    priority: 3,
+    maintenanceDue: dayjs().add(16, 'day').format('YYYY-MM-DD'),
+    assignee: 'Emma Green',
+    charger: '-',
+    status: 'UnAssigned',
+    workScope: 'Station'
   }
 ];
 
@@ -1100,6 +1175,254 @@ const CustomTreeFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clea
   );
 };
 
+interface CreateWorkTaskItem {
+  id: string;
+  description?: string;
+  dataType?: string;
+  required?: boolean;
+  options?: string[];
+}
+
+/** Mirrors TemplateBuilder SortableTaskOnlyItem + ChecklistItemView (edit mode). */
+const SortableCreateWorkTaskItem: React.FC<{
+  task: CreateWorkTaskItem;
+  onUpdate: (id: string, updates: Partial<CreateWorkTaskItem>) => void;
+  onDelete: (id: string) => void;
+  onDuplicate: (task: CreateWorkTaskItem) => void;
+}> = ({ task, onUpdate, onDelete, onDuplicate }) => {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: task.id
+  });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1
+  };
+
+  const handleDataTypeChange = (value: string) => {
+    const updates: Partial<CreateWorkTaskItem> = { dataType: value };
+    if (usesTaskOptions(value) && (!task.options || task.options.length === 0)) {
+      updates.options = [''];
+    }
+    if (!usesTaskOptions(value) && task.options) {
+      updates.options = undefined;
+    }
+    onUpdate(task.id, updates);
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} {...attributes} id={`task-only-${task.id}`}>
+      <div
+        className="checklist-task-item"
+        style={{
+          position: 'relative',
+          marginBottom: 8,
+          padding: '8px 12px',
+          background: '#fff',
+          borderRadius: 6,
+          border: '1px solid #f0f0f0'
+        }}
+      >
+        <div
+          {...listeners}
+          style={{
+            cursor: 'grab',
+            position: 'absolute',
+            left: '8px',
+            top: '12px',
+            padding: '4px',
+            color: '#999',
+            zIndex: 1
+          }}
+        >
+          <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '13px' }} />
+        </div>
+        <div style={{ marginLeft: '24px' }}>
+          <div style={{ marginBottom: 0 }}>
+            <Row gutter={[6, 6]} align="middle">
+              <Col flex="1">
+                <Input
+                  placeholder="Enter task description"
+                  defaultValue={task.description || ''}
+                  onBlur={(e) => {
+                    const newValue = e.target.value;
+                    if (newValue !== task.description) {
+                      onUpdate(task.id, { description: newValue });
+                    }
+                  }}
+                  onPressEnter={(e) => {
+                    const newValue = e.currentTarget.value;
+                    if (newValue !== task.description) {
+                      onUpdate(task.id, { description: newValue });
+                    }
+                  }}
+                  style={{ fontSize: '13px', fontWeight: 500, padding: '2px 0' }}
+                  bordered={false}
+                />
+              </Col>
+              <Col style={{ width: '160px' }}>
+                <Select
+                  placeholder="Data Type"
+                  style={{ width: '100%' }}
+                  value={task.dataType || 'text'}
+                  onChange={handleDataTypeChange}
+                  size="small"
+                >
+                  {getDataTypeOptions().map(opt => (
+                    <Option key={opt.value} value={opt.value}>{opt.label}</Option>
+                  ))}
+                </Select>
+              </Col>
+              <Col>
+                <Space size="small">
+                  <Tooltip title="Duplicate">
+                    <Button
+                      type="text"
+                      icon={<FontAwesomeIcon icon={faCopy} />}
+                      onClick={() => onDuplicate(task)}
+                      size="small"
+                      style={{
+                        color: '#000000',
+                        border: 'none',
+                        boxShadow: 'none'
+                      }}
+                    />
+                  </Tooltip>
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faTrash} />}
+                    onClick={() => onDelete(task.id)}
+                    size="small"
+                    style={{
+                      color: '#E23151',
+                      border: 'none',
+                      boxShadow: 'none'
+                    }}
+                  />
+                </Space>
+              </Col>
+            </Row>
+
+            {(CHOICE_DATA_TYPES as readonly string[]).includes(task.dataType || '') && (
+              <div className="task-options-container" style={{ marginTop: 6 }}>
+                <Space direction="vertical" style={{ width: '100%' }} size={2}>
+                  {(task.options || ['']).map((option, optionIndex) => (
+                    <div key={optionIndex} className="task-option-item">
+                      <input
+                        type={task.dataType === 'checkbox' || task.dataType === 'multiple_choice' ? 'checkbox' : 'radio'}
+                        disabled
+                        className="task-option-indicator"
+                      />
+                      <Input
+                        value={option}
+                        onChange={(e) => {
+                          const newOptions = [...(task.options || [''])];
+                          newOptions[optionIndex] = e.target.value;
+                          onUpdate(task.id, { options: newOptions });
+                        }}
+                        placeholder="Option text"
+                        size="small"
+                        bordered={false}
+                        style={{ flex: 1, fontSize: '12px' }}
+                      />
+                      {(task.options || []).length > 1 && (
+                        <Button
+                          type="text"
+                          danger
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faTrash} />}
+                          onClick={() => {
+                            const newOptions = (task.options || []).filter((_, i) => i !== optionIndex);
+                            onUpdate(task.id, { options: newOptions.length > 0 ? newOptions : [''] });
+                          }}
+                        />
+                      )}
+                    </div>
+                  ))}
+                  <Button
+                    type="text"
+                    onClick={() => {
+                      const newOptions = [...(task.options || ['']), ''];
+                      onUpdate(task.id, { options: newOptions });
+                    }}
+                    className="add-option-button"
+                  >
+                    + Add Option
+                  </Button>
+                </Space>
+              </div>
+            )}
+
+            {(MULTI_INPUT_DATA_TYPES as readonly string[]).includes(task.dataType || '') && (
+              <div className="task-options-container" style={{ marginTop: 6 }}>
+                <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                  {(task.options || ['']).map((option, optionIndex) => (
+                    <div key={optionIndex} className="task-option-item" style={{ display: 'flex', gap: '8px' }}>
+                      <div style={{ flex: 3 }}>
+                        {task.dataType === 'text' && (
+                          <Input placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
+                        )}
+                        {task.dataType === 'number' && (
+                          <Input type="number" placeholder="Response" size="small" disabled style={{ fontSize: '11px' }} />
+                        )}
+                        {task.dataType === 'date' && (
+                          <DatePicker placeholder="Response" size="small" disabled style={{ width: '100%', fontSize: '11px' }} />
+                        )}
+                      </div>
+                      {(task.options || []).length > 1 && (
+                        <Input
+                          value={option}
+                          onChange={(e) => {
+                            const newOptions = [...(task.options || [''])];
+                            newOptions[optionIndex] = e.target.value;
+                            onUpdate(task.id, { options: newOptions });
+                          }}
+                          placeholder={`Remarks ${optionIndex + 1}`}
+                          size="small"
+                          bordered={false}
+                          style={{ flex: 1, fontSize: '12px', fontWeight: 500, textAlign: 'left' }}
+                        />
+                      )}
+                      {(task.options || []).length > 1 && (
+                        <Button
+                          type="text"
+                          danger
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faTrash} />}
+                          onClick={() => {
+                            const newOptions = (task.options || []).filter((_, i) => i !== optionIndex);
+                            onUpdate(task.id, { options: newOptions.length > 0 ? newOptions : [''] });
+                          }}
+                        />
+                      )}
+                    </div>
+                  ))}
+                  {(task.options || []).length < 4 && (
+                    <div style={{ marginTop: 4 }}>
+                      <Button
+                        type="text"
+                        block
+                        onClick={() => {
+                          const newOptions = [...(task.options || ['']), ''];
+                          onUpdate(task.id, { options: newOptions });
+                        }}
+                        className="add-task-button"
+                      >
+                        + Add Another
+                      </Button>
+                    </div>
+                  )}
+                </Space>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const WorkManagementPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState<string>('');
@@ -1107,21 +1430,22 @@ const WorkManagementPage: React.FC = () => {
   const [selectedWork, setSelectedWork] = useState<ServiceWork | null>(null);
   const [worksData, setWorksData] = useState<ServiceWork[]>(serviceWorksData);
   const [createWorkForm] = Form.useForm();
-      const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate>({ templateId: '', templateTitle: '' } as any as MockTemplate);
-  const [localTasks, setLocalTasks] = useState<any[]>([]);
-  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
-  const [editingText, setEditingText] = useState('');
-  const [isAddingTask, setIsAddingTask] = useState(false);
-  const [newTaskText, setNewTaskText] = useState('');
-  const [newTaskType, setNewTaskType] = useState('string');
+  const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate>({ templateId: '', templateTitle: '' } as any as MockTemplate);
+  const [localTasks, setLocalTasks] = useState<CreateWorkTaskItem[]>([]);
+  const taskListEndRef = React.useRef<HTMLDivElement>(null);
+  const createWorkRightColRef = React.useRef<HTMLDivElement>(null);
+  const taskSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   React.useEffect(() => {
     if (isCreateWorkModalOpen) {
-      setLocalTasks(getTemplateTasks(selectedTemplate));
-      setEditingTaskId(null);
-      setIsAddingTask(false);
+      if (selectedTemplate.templateId) {
+        setLocalTasks(getTemplateTasks(selectedTemplate));
+      } else {
+        setLocalTasks([]);
+      }
     } else {
-                  setSelectedTemplate({ templateId: '', templateTitle: '' } as any as MockTemplate);
+      setSelectedTemplate({ templateId: '', templateTitle: '' } as any as MockTemplate);
+      setLocalTasks([]);
     }
   }, [selectedTemplate, isCreateWorkModalOpen]);
 
@@ -1131,7 +1455,60 @@ const WorkManagementPage: React.FC = () => {
 
     setSelectedTemplate(template);
     createWorkForm.setFieldValue('template', templateId);
+  };
+
+  const scrollToNewTask = () => {
+    setTimeout(() => {
+      taskListEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+  };
+
+  const handleAddTaskClick = () => {
+    const newId = `newTask-${Date.now()}`;
+    setLocalTasks(prev => [...prev, {
+      id: newId,
+      description: 'New Task',
+      dataType: 'text',
+      required: true
+    }]);
+    scrollToNewTask();
+  };
+
+  const handleUpdateCreateWorkTask = (id: string, updates: Partial<CreateWorkTaskItem>) => {
+    setLocalTasks(prev => prev.map(task => (task.id === id ? { ...task, ...updates } : task)));
+  };
+
+  const handleDeleteCreateWorkTask = (id: string) => {
+    setLocalTasks(prev => prev.filter(task => task.id !== id));
+  };
+
+  const handleDuplicateCreateWorkTask = (task: CreateWorkTaskItem) => {
+    const newId = `newTask-${Date.now()}`;
+    setLocalTasks(prev => {
+      const index = prev.findIndex(item => item.id === task.id);
+      const duplicate: CreateWorkTaskItem = {
+        ...task,
+        id: newId,
+        description: `${task.description || 'New Task'} (copy)`,
+        options: task.options ? [...task.options] : undefined
       };
+      if (index < 0) return [...prev, duplicate];
+      const next = [...prev];
+      next.splice(index + 1, 0, duplicate);
+      return next;
+    });
+  };
+
+  const handleCreateWorkTaskDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setLocalTasks(prev => {
+      const oldIndex = prev.findIndex(task => task.id === active.id);
+      const newIndex = prev.findIndex(task => task.id === over.id);
+      if (oldIndex < 0 || newIndex < 0) return prev;
+      return arrayMove(prev, oldIndex, newIndex);
+    });
+  };
 
   const handleSwapClick = () => {
       };
@@ -1312,7 +1689,7 @@ const WorkManagementPage: React.FC = () => {
                   <div className="pm-schedule-item-meta">
                     <span>{work.id}</span>
                     <span>{work.stationName}</span>
-                    <span>{work.cpId}</span>
+                    <span>{work.cpId || '-'}</span>
                     <span>{work.charger}</span>
                   </div>
                   <div className="pm-schedule-item-meta">
@@ -2224,69 +2601,82 @@ const WorkManagementPage: React.FC = () => {
 
       {/* Create Service Work Modal */}
       <Modal
-        title={editingWork ? 'Edit Service Work' : 'Create Service Work'}
+        className="create-service-work-modal"
+        title={
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontSize: '16px',
+            fontWeight: 600,
+            paddingRight: '40px'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <FontAwesomeIcon icon={faPlus} style={{ color: '#E23151', fontSize: '14px' }} />
+              {editingWork ? 'Edit Service Work' : 'Create Service Work'}
+            </div>
+          </div>
+        }
         open={isCreateWorkModalOpen}
         onCancel={handleCloseCreateWorkModal}
         footer={null}
         width={1350}
+        style={{ top: 20 }}
         destroyOnHidden
-        styles={{ body: { padding: '24px' } }}
+        styles={{ body: { padding: '16px' } }}
       >
         <Form
           form={createWorkForm}
           layout="vertical"
           onFinish={handleCreateWork}
-          style={{ marginTop: 8 }}
+          requiredMark={false}
         >
-          <Row gutter={24}>
+          <div className="create-service-work-columns">
             {/* Left Column - Form Fields */}
-            <Col span={12} style={{ maxHeight: '65vh', overflowY: 'auto', paddingRight: '16px' }}>
-              {/* Work Title */}
-              <Form.Item
-                name="title"
-                label="Work Title"
-                rules={[
-                  { required: true, message: 'Please enter the work title.' },
-                  { max: 100, message: 'Title cannot exceed 100 characters.' }
-                ]}
-                style={{ marginBottom: 16 }}
-              >
-                <Input
-                  placeholder="Enter work title (max 100 characters)"
-                  maxLength={100}
-                  suffix={<span style={{ color: '#999', fontSize: '12px' }}>
-                    {createWorkForm.getFieldValue('title')?.length || 0} / 100
-                  </span>}
-                />
-              </Form.Item>
+            <div className="create-service-work-col-left">
+              <div className="create-service-work-section-card" style={{ marginBottom: '8px' }}>
+                <Form.Item
+                  name="title"
+                  label={<span>Work Title <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                  rules={[
+                    { required: true, message: 'Please enter the work title.' },
+                    { max: 100, message: 'Title cannot exceed 100 characters.' }
+                  ]}
+                  style={{ marginBottom: 8 }}
+                >
+                  <Input
+                    placeholder="Enter work title (max 100 characters)"
+                    maxLength={100}
+                    suffix={<span style={{ color: '#999', fontSize: '12px' }}>
+                      {createWorkForm.getFieldValue('title')?.length || 0} / 100
+                    </span>}
+                  />
+                </Form.Item>
 
-              {/* Priority */}
-              <Form.Item
-                name="priority"
-                label="Priority"
-                rules={[
-                  { required: true, message: 'Please select priority.' }
-                ]}
-                style={{ marginBottom: 16 }}
-              >
-                <Select placeholder="Choose priority">
-                  <Option value="Low">Low</Option>
-                  <Option value="Medium">Medium</Option>
-                  <Option value="High">High</Option>
-                  <Option value="Critical">Critical</Option>
-                </Select>
-              </Form.Item>
+                <Form.Item
+                  name="priority"
+                  label={<span>Priority <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                  rules={[
+                    { required: true, message: 'Please select priority.' }
+                  ]}
+                  style={{ marginBottom: 8 }}
+                >
+                  <Select placeholder="Choose priority">
+                    <Option value="Low">Low</Option>
+                    <Option value="Medium">Medium</Option>
+                    <Option value="High">High</Option>
+                    <Option value="Critical">Critical</Option>
+                  </Select>
+                </Form.Item>
 
-              {/* Charging Station and Charge Point Row */}
-              <Row gutter={16}>
-                <Col span={12}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                   <Form.Item
                     name="chargingStation"
-                    label="Charging Station"
+                    label={<span>Charging Station <span style={{ color: '#ff4d4f' }}>*</span></span>}
                     rules={[
                       { required: true, message: 'Please select a charging station.' }
                     ]}
-                    style={{ marginBottom: 16 }}
+                    style={{ marginBottom: 8 }}
                   >
                     <Select placeholder="Choose charge station">
                       <Option value="Shell Recharge">Shell Recharge</Option>
@@ -2296,15 +2686,13 @@ const WorkManagementPage: React.FC = () => {
                       <Option value="Westfield">Westfield</Option>
                     </Select>
                   </Form.Item>
-                </Col>
-                <Col span={12}>
                   <Form.Item
                     name="chargePoint"
-                    label="Charge Point"
+                    label={<span>Charge Point <span style={{ color: '#ff4d4f' }}>*</span></span>}
                     rules={[
                       { required: true, message: 'Please select a charge point.' }
                     ]}
-                    style={{ marginBottom: 16 }}
+                    style={{ marginBottom: 8 }}
                   >
                     <Select placeholder="Choose CPID">
                       <Option value="CP001">CP001</Option>
@@ -2314,8 +2702,8 @@ const WorkManagementPage: React.FC = () => {
                       <Option value="CP005">CP005</Option>
                     </Select>
                   </Form.Item>
-                </Col>
-              </Row>
+                </div>
+              </div>
 
               <div className="preventive-work-feature">
                 {selectedChargingStation && !showCombinedWorks && (
@@ -2332,7 +2720,7 @@ const WorkManagementPage: React.FC = () => {
                       className="view-preventive-work-btn"
                       onClick={() => setShowCombinedWorks(true)}
                     >
-                      Recommended preventive works
+                      View
                     </Button>
                   </div>
                 )}
@@ -2357,7 +2745,8 @@ const WorkManagementPage: React.FC = () => {
                         status: work.status,
                         assignee: work.assignee,
                         stationName: work.stationName,
-                        cpId: work.cpId
+                        cpId: work.cpId || '-',
+                        workScope: work.workScope || (work.cpId ? 'Asset' : 'Station')
                       }))}
                       rowSelection={{
                         selectedRowKeys: linkedWorkIds,
@@ -2368,7 +2757,14 @@ const WorkManagementPage: React.FC = () => {
                       pagination={{ pageSize: 5 }}
                       size="small"
                       columns={[
-                        { title: 'CPID', dataIndex: 'cpId', key: 'cpId' },
+                        {
+                          title: 'CPID',
+                          dataIndex: 'cpId',
+                          key: 'cpId',
+                          render: (cpId: string) => (
+                            <span style={{ color: cpId === '-' ? '#8c8c8c' : undefined }}>{cpId}</span>
+                          )
+                        },
                         { title: 'Station', dataIndex: 'stationName', key: 'stationName' },
                         { title: 'Work ID', dataIndex: 'id', key: 'id' },
                         { title: 'Title', dataIndex: 'title', key: 'title' },
@@ -2416,36 +2812,34 @@ const WorkManagementPage: React.FC = () => {
                 )}
               </div>
 
-              {/* Date Range */}
-              <Form.Item
-                name="dateRange"
-                label="Date Range"
-                rules={[
-                  { required: true, message: 'Please select date range.' }
-                ]}
-                style={{ marginBottom: 16 }}
-              >
-                <DatePicker.RangePicker
-                  style={{ width: '100%' }}
-                  placeholder={['Start date', 'End date']}
-                />
-              </Form.Item>
+              <div className="create-service-work-section-card">
+                <Form.Item
+                  name="dateRange"
+                  label={<span>Date Range <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                  rules={[
+                    { required: true, message: 'Please select date range.' }
+                  ]}
+                  style={{ marginBottom: 8 }}
+                >
+                  <DatePicker.RangePicker
+                    style={{ width: '100%' }}
+                    placeholder={['Start date', 'End date']}
+                  />
+                </Form.Item>
 
-              {/* Service Type (Hidden, Defaults to Internal) */}
-              <Form.Item name="serviceType" initialValue="Internal" hidden>
-                <Input />
-              </Form.Item>
+                {/* Service Type (Hidden, Defaults to Internal) */}
+                <Form.Item name="serviceType" initialValue="Internal" hidden>
+                  <Input />
+                </Form.Item>
 
-              {/* Team Lead and Team Members Row */}
-              <Row gutter={16}>
-                <Col span={12}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                   <Form.Item
                     name="teamLead"
-                    label="Team Lead"
+                    label={<span>Team Lead <span style={{ color: '#ff4d4f' }}>*</span></span>}
                     rules={[
                       { required: true, message: 'Please select a team lead.' }
                     ]}
-                    style={{ marginBottom: 16 }}
+                    style={{ marginBottom: 8 }}
                   >
                     <Select placeholder="Choose lead">
                       <Option value="John Smith">John Smith</Option>
@@ -2454,15 +2848,13 @@ const WorkManagementPage: React.FC = () => {
                       <Option value="Lisa Brown">Lisa Brown</Option>
                     </Select>
                   </Form.Item>
-                </Col>
-                <Col span={12}>
                   <Form.Item
                     name="teamMembers"
-                    label="Team Members"
+                    label={<span>Team Members <span style={{ color: '#ff4d4f' }}>*</span></span>}
                     rules={[
                       { required: true, message: 'Please select team members.' }
                     ]}
-                    style={{ marginBottom: 16 }}
+                    style={{ marginBottom: 8 }}
                   >
                     <Select
                       mode="multiple"
@@ -2476,206 +2868,183 @@ const WorkManagementPage: React.FC = () => {
                       <Option value="Emma Green">Emma Green</Option>
                     </Select>
                   </Form.Item>
-                </Col>
-              </Row>
+                </div>
 
-              {/* Attachments */}
-              <Form.Item label="Attachments" style={{ marginBottom: 16 }}>
-                <Upload.Dragger
-                  name="files"
-                  multiple
-                  beforeUpload={() => false}
-                  style={{
-                    border: '2px dashed #d9d9d9',
-                    borderRadius: '6px',
-                    backgroundColor: '#fafafa',
-                    padding: '12px'
-                  }}
-                >
-                  <div style={{ padding: '8px' }}>
-                    <FontAwesomeIcon icon={faPaperclip} style={{
-                      fontSize: '24px',
-                      color: '#ff4d4f',
-                      marginBottom: '8px'
-                    }} />
-                    <p style={{ margin: 0, color: '#666', fontSize: '14px' }}>
-                      Click or drag file to this area to upload
-                    </p>
-                  </div>
-                </Upload.Dragger>
-              </Form.Item>
-            </Col>
+                <Form.Item label="Attachments" style={{ marginBottom: 0 }}>
+                  <Upload.Dragger
+                    name="files"
+                    multiple
+                    beforeUpload={() => false}
+                    style={{
+                      border: '1px dashed #d9d9d9',
+                      borderRadius: '6px',
+                      backgroundColor: '#ffffff',
+                      padding: '8px'
+                    }}
+                  >
+                    <div style={{ padding: '4px' }}>
+                      <FontAwesomeIcon icon={faPaperclip} style={{
+                        fontSize: '18px',
+                        color: '#E23151',
+                        marginBottom: '4px'
+                      }} />
+                      <p style={{ margin: 0, color: '#666', fontSize: '13px' }}>
+                        Click or drag file to this area to upload
+                      </p>
+                    </div>
+                  </Upload.Dragger>
+                </Form.Item>
+              </div>
+            </div>
 
             {/* Right Column - Template Selection and Tasks */}
-            <Col span={12} style={{ maxHeight: '65vh', overflowY: 'auto', paddingLeft: '8px', paddingRight: '8px' }}>
-              <Form.Item
-                name="template"
-                label="Template"
-                required
-                style={{ marginBottom: 16 }}
-              >
-                <Select
-                  placeholder="Select template"
-                  value={selectedTemplate.templateId}
-                  onChange={handleTemplateSelect}
-                >
-                  {WORK_MOCK_TEMPLATES.map((template) => (
-                    <Option key={template.templateId} value={template.templateId}>
-                      {template.templateTitle}
-                    </Option>
-                  ))}
-                </Select>
+            <div className="create-service-work-col-right" ref={createWorkRightColRef}>
+              <Form.Item name="template" hidden>
+                <Input />
               </Form.Item>
 
-              <div style={{ marginTop: '16px', background: '#fafafa', padding: '16px', borderRadius: '8px', border: '1px solid #f0f0f0', minHeight: '300px' }}>
-                <h4 style={{ marginTop: 0, marginBottom: '16px', color: '#262626' }}>Template Tasks</h4>
-                
-                {!selectedTemplate.templateId ? (
-                  <Empty 
-                    image={Empty.PRESENTED_IMAGE_SIMPLE} 
-                    description="Select a template above to view its tasks"
-                    style={{ marginTop: '60px' }}
-                  />
+              <div className="create-service-work-section-card create-service-work-tasks-panel">
+                {(!selectedTemplate.templateId && localTasks.length === 0) ? (
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    marginBottom: '8px',
+                    gap: '8px'
+                  }}>
+                    <Button
+                      icon={<FontAwesomeIcon icon={faPlus} />}
+                      onClick={handleAddTaskClick}
+                      style={{ borderRadius: '6px', flex: 1 }}
+                    >
+                      Add Task
+                    </Button>
+                    <Select
+                      showSearch
+                      placeholder="Select Template"
+                      style={{ flex: 1 }}
+                      value={selectedTemplate.templateId || undefined}
+                      onChange={handleTemplateSelect}
+                      optionFilterProp="children"
+                      filterOption={(input, option) => {
+                        const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                        return label.toLowerCase().includes(input.toLowerCase());
+                      }}
+                    >
+                      {WORK_MOCK_TEMPLATES.map((template) => (
+                        <Option key={template.templateId} value={template.templateId}>
+                          {template.templateTitle}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
                 ) : (
-                  <>
-                    {localTasks.length === 0 ? (
-                      <Empty 
-                        image={Empty.PRESENTED_IMAGE_SIMPLE} 
-                        description="No tasks configured for this template"
-                        style={{ marginTop: '40px', marginBottom: '24px' }}
-                      />
-                    ) : (
-                      <div className="issue-work-template-task-list">
-                        {localTasks.map((task) => (
-                          <div
-                            key={task.id}
-                            className="checklist-task-item"
-                            style={{
-                              position: 'relative',
-                              marginBottom: 12,
-                              padding: '12px 16px',
-                              background: '#fff',
-                              borderRadius: 4,
-                              border: '1px solid #e8e8e8'
-                            }}
-                          >
-                            <Row gutter={[6, 6]} align="middle">
-                              <Col flex="1">
-                                {editingTaskId === task.id ? (
-                                  <Input 
-                                    value={editingText} 
-                                    onChange={(e) => setEditingText(e.target.value)} 
-                                    size="small" 
-                                  />
-                                ) : (
-                                  <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', padding: '4px 0' }}>
-                                    {task.description || 'No description'}
-                                    {task.required && (
-                                      <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>
-                                    )}
-                                  </div>
-                                )}
-                              </Col>
-                              <Col style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
-                                {editingTaskId !== task.id && (
-                                  <Tag
-                                    color={getDataTypeColor(task.dataType)}
-                                    style={{
-                                      fontSize: '11px',
-                                      fontWeight: 500,
-                                      padding: '2px 8px',
-                                      borderRadius: '4px',
-                                      border: 'none',
-                                      margin: 0
-                                    }}
-                                  >
-                                    {getDataTypeLabel(task.dataType) || '-'}
-                                  </Tag>
-                                )}
-                                {editingTaskId === task.id ? (
-                                  <>
-                                    <Button 
-                                      type="text" 
-                                      size="small" 
-                                      icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />} 
-                                      onClick={() => {
-                                        setLocalTasks(localTasks.map(t => t.id === task.id ? { ...t, description: editingText } : t));
-                                        setEditingTaskId(null);
-                                      }}
-                                    />
-                                    <Button 
-                                      type="text" 
-                                      size="small" 
-                                      icon={<FontAwesomeIcon icon={faTimes} style={{ color: '#ff4d4f' }} />} 
-                                      onClick={() => setEditingTaskId(null)}
-                                    />
-                                  </>
-                                ) : (
-                                  <>
-                                    <Button 
-                                      type="text" 
-                                      size="small" 
-                                      icon={<FontAwesomeIcon icon={faPen} style={{ color: '#8c8c8c' }} />} 
-                                      onClick={() => {
-                                        setEditingTaskId(task.id);
-                                        setEditingText(task.description);
-                                      }}
-                                    />
-                                    <Button 
-                                      type="text" 
-                                      size="small" 
-                                      icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />} 
-                                      onClick={() => setLocalTasks(localTasks.filter(t => t.id !== task.id))}
-                                    />
-                                  </>
-                                )}
-                              </Col>
-                            </Row>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </>
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    marginBottom: '8px'
+                  }}>
+                    <div style={{
+                      fontSize: '14px',
+                      fontWeight: 600,
+                      color: '#262626',
+                      flexShrink: 0
+                    }}>
+                      Tasks
+                    </div>
+                    <Select
+                      showSearch
+                      placeholder="Select Template"
+                      style={{ width: 260, maxWidth: '60%' }}
+                      value={selectedTemplate.templateId || undefined}
+                      onChange={handleTemplateSelect}
+                      optionFilterProp="children"
+                      filterOption={(input, option) => {
+                        const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                        return label.toLowerCase().includes(input.toLowerCase());
+                      }}
+                      allowClear
+                      onClear={() => {
+                        setSelectedTemplate({ templateId: '', templateTitle: '' } as any as MockTemplate);
+                        createWorkForm.setFieldValue('template', undefined);
+                      }}
+                    >
+                      {WORK_MOCK_TEMPLATES.map((template) => (
+                        <Option key={template.templateId} value={template.templateId}>
+                          {template.templateTitle}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
                 )}
+                
+                <div className="create-service-work-tasks-panel-body">
+                  {!selectedTemplate.templateId && localTasks.length === 0 ? (
+                    <Empty 
+                      image={Empty.PRESENTED_IMAGE_SIMPLE} 
+                      description="Select a template or add a task"
+                      style={{ marginTop: '60px' }}
+                    />
+                  ) : localTasks.length === 0 ? (
+                    <Empty 
+                      image={Empty.PRESENTED_IMAGE_SIMPLE} 
+                      description="No tasks configured for this template"
+                      style={{ marginTop: '40px', marginBottom: '24px' }}
+                    />
+                  ) : (
+                    <DndContext
+                      sensors={taskSensors}
+                      collisionDetection={closestCenter}
+                      onDragEnd={handleCreateWorkTaskDragEnd}
+                    >
+                      <SortableContext
+                        items={localTasks.map(task => task.id)}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        <div className="template-builder-page issue-work-template-task-list">
+                          {localTasks.map((task) => (
+                            <SortableCreateWorkTaskItem
+                              key={task.id}
+                              task={task}
+                              onUpdate={handleUpdateCreateWorkTask}
+                              onDelete={handleDeleteCreateWorkTask}
+                              onDuplicate={handleDuplicateCreateWorkTask}
+                            />
+                          ))}
+                        </div>
+                      </SortableContext>
+                    </DndContext>
+                  )}
+                  {(!!selectedTemplate.templateId || localTasks.length > 0) && (
+                    <>
+                      <div ref={taskListEndRef} />
+                      <Button
+                        type="dashed"
+                        block
+                        icon={<FontAwesomeIcon icon={faPlus} />}
+                        onClick={handleAddTaskClick}
+                        style={{ marginTop: '8px', borderRadius: '6px' }}
+                      >
+                        Add Task
+                      </Button>
+                    </>
+                  )}
+                </div>
               </div>
-              <Button 
-                type="dashed" 
-                block 
-                icon={<FontAwesomeIcon icon={faPlus} />} 
-                onClick={() => {
-                  const newId = `newTask-${Date.now()}`;
-                  setLocalTasks([...localTasks, {
-                    id: newId,
-                    description: 'New Task',
-                    dataType: 'checkbox',
-                    required: true
-                  }]);
-                  setEditingTaskId(newId);
-                  setEditingText('New Task');
-                }}
-                style={{ marginTop: '24px' }}
-              >
-                Add Task
-              </Button>
-            </Col>
-          </Row>
+            </div>
+          </div>
 
           {/* Footer */}
           <div style={{
             display: 'flex',
             justifyContent: 'flex-end',
-            gap: '12px',
-            marginTop: '24px',
-            paddingTop: '16px',
-            borderTop: '1px solid #f0f0f0'
+            gap: '8px',
+            marginTop: '16px'
           }}>
             <Button
               onClick={handleCloseCreateWorkModal}
-              style={{
-                border: '1px solid #d9d9d9',
-                backgroundColor: 'white',
-                color: '#262626'
-              }}
+              style={{ borderRadius: '6px' }}
             >
               Cancel
             </Button>
@@ -2683,8 +3052,10 @@ const WorkManagementPage: React.FC = () => {
               type="primary"
               htmlType="submit"
               style={{
-                backgroundColor: colors.primary.main,
-                borderColor: colors.primary.main
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                borderRadius: '6px',
+                color: '#ffffff'
               }}
             >
               {editingWork ? 'Update' : 'Create Work'}
@@ -2699,7 +3070,10 @@ const WorkManagementPage: React.FC = () => {
         visible={isIssueWorkModalVisible}
         onClose={handleIssueWorkClose}
         onOk={handleIssueWorkConfirm}
-        initialData={selectedIssueWork || undefined}
+        initialData={selectedIssueWork ? {
+          ...selectedIssueWork,
+          cpId: selectedIssueWork.cpId || '-'
+        } : undefined}
       />
 
       <ExportWorkReportModal

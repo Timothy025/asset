@@ -68,6 +68,11 @@ import { Gantt } from 'iris-gantt'
 import 'iris-gantt/gantt.css'
 import './TemplateBuilderPage.css'
 import SortableChecklistItem from './SortableChecklistItem'
+import {
+  getDataTypeOptions as sharedGetDataTypeOptions,
+  getDataTypeLabel as sharedGetDataTypeLabel,
+  getDataTypeColor as sharedGetDataTypeColor
+} from '../../utils/checklistDataTypes'
 
 dayjs.extend(isoWeek)
 
@@ -1392,43 +1397,11 @@ const TemplateBuilderPage: React.FC = () => {
     setIsEditMode(false)
   }
 
-  const getDataTypeOptions = () => [
-    { value: 'text', label: 'Text' },
-    { value: 'number', label: 'Number' },
-    { value: 'date', label: 'Date' },
-    { value: 'textarea', label: 'Long Text' },
-    { value: 'image', label: 'Image' },
-    { value: 'multiple_choice', label: 'Multiple Choice' },
-    { value: 'radio', label: 'Radio' },
-    { value: 'checkbox', label: 'Checkbox' },
-    { value: 'dropdown', label: 'Dropdown' },
-    { value: 'none', label: 'None' },
-    { value: 'three_phase_voltage', label: '3 Phase Voltage' },
-    { value: 'email', label: 'Email' }
-  ]
+  const getDataTypeOptions = () => sharedGetDataTypeOptions()
 
-  const getDataTypeLabel = (dataType: string): string => {
-    const option = getDataTypeOptions().find(opt => opt.value === dataType)
-    return option ? option.label : dataType.charAt(0).toUpperCase() + dataType.slice(1).replace(/_/g, ' ')
-  }
+  const getDataTypeLabel = (dataType: string): string => sharedGetDataTypeLabel(dataType)
 
-  const getDataTypeColor = (dataType: string): string => {
-    const colorMap: Record<string, string> = {
-      'text': 'blue',
-      'textarea': 'cyan',
-      'email': 'cyan',
-      'multiple_choice': 'purple',
-      'radio': 'purple',
-      'checkbox': 'purple',
-      'dropdown': 'purple',
-      'none': 'default',
-      'three_phase_voltage': 'geekblue',
-      'image': 'green',
-      'number': 'orange',
-      'date': 'magenta'
-    }
-    return colorMap[dataType] || 'default'
-  }
+  const getDataTypeColor = (dataType: string): string => sharedGetDataTypeColor(dataType)
 
   const getTemplateTypeColor = (type: string) => {
     const colors = {

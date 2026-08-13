@@ -1,14 +1,16 @@
 export const getDataTypeOptions = () => [
-  { value: 'text', label: 'Short text' },
-  { value: 'textarea', label: 'Long text' },
+  { value: 'text', label: 'Text' },
   { value: 'number', label: 'Number' },
   { value: 'date', label: 'Date' },
-  { value: 'image', label: 'Media' },
+  { value: 'textarea', label: 'Long Text' },
+  { value: 'image', label: 'Image' },
   { value: 'multiple_choice', label: 'Multiple Choice' },
-  { value: 'radio', label: 'Radio button' },
+  { value: 'radio', label: 'Radio' },
+  { value: 'checkbox', label: 'Checkbox' },
   { value: 'dropdown', label: 'Dropdown' },
   { value: 'none', label: 'None' },
-  { value: 'three_phase_voltage', label: '3 phase voltage' }
+  { value: 'three_phase_voltage', label: '3 Phase Voltage' },
+  { value: 'email', label: 'Email' }
 ]
 
 export const getDataTypeLabel = (dataType?: string): string => {
@@ -37,3 +39,13 @@ export const getDataTypeColor = (dataType?: string): string => {
 }
 
 export const THREE_PHASE_VOLTAGE_FIELDS = ['L-N', 'L-E', 'L-L', 'N-E'] as const
+
+export const CHOICE_DATA_TYPES = ['multiple_choice', 'radio', 'checkbox', 'dropdown'] as const
+
+/** Text / number / date can have multiple response slots (+ Add Another), max 4 */
+export const MULTI_INPUT_DATA_TYPES = ['text', 'number', 'date'] as const
+
+export const usesTaskOptions = (dataType?: string): boolean =>
+  !!dataType &&
+  ((CHOICE_DATA_TYPES as readonly string[]).includes(dataType) ||
+    (MULTI_INPUT_DATA_TYPES as readonly string[]).includes(dataType))

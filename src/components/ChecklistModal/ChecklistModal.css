@@ -1,3 +1,326 @@
+/* Work meta — even 4-column card */
+.checklist-work-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 20px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.checklist-work-meta--simple {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.checklist-work-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.checklist-work-meta-item--people,
+.checklist-work-meta-item--template {
+  min-width: 0;
+}
+
+.checklist-work-meta-item--span-2 {
+  grid-column: span 2;
+}
+
+.checklist-work-meta-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #8c8c8c;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.checklist-work-meta-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: #262626;
+  line-height: 22px;
+}
+
+.checklist-work-meta-value--link {
+  color: #e23151;
+}
+
+.checklist-work-meta-value--muted {
+  color: #8c8c8c;
+  font-weight: 400;
+}
+
+.checklist-work-meta-value--editable {
+  cursor: pointer;
+  border-bottom: 1px dashed #bfbfbf;
+  width: fit-content;
+}
+
+.checklist-work-meta-value--editable:hover {
+  color: #e23151;
+  border-bottom-color: #e23151;
+}
+
+.checklist-work-meta-people {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 22px;
+}
+
+.checklist-work-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ffffff;
+  border: 1px solid #f0f0f0;
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #262626;
+  line-height: 20px;
+}
+
+.checklist-work-meta-chip-remove {
+  padding: 0 !important;
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  font-size: 9px !important;
+  color: #8c8c8c !important;
+}
+
+.checklist-work-meta-chip-remove:hover {
+  color: #e23151 !important;
+}
+
+.checklist-work-meta-add {
+  padding: 0 8px !important;
+  height: 22px !important;
+  font-size: 12px !important;
+  border-radius: 6px !important;
+  color: #595959 !important;
+}
+
+.checklist-work-meta-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 1000;
+  background: #ffffff;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  min-width: 200px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.checklist-work-meta-dropdown-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #262626;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.checklist-work-meta-dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.checklist-work-meta-dropdown-item:hover {
+  background: #fafafa;
+}
+
+.checklist-work-meta-dropdown-empty {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #8c8c8c;
+  text-align: center;
+}
+
+.checklist-work-meta-template-view,
+.checklist-work-meta-template-edit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.checklist-work-meta-template-select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  flex: 1;
+}
+
+.checklist-work-meta-template-action {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  padding: 0 !important;
+  color: #8c8c8c !important;
+}
+
+.checklist-work-meta-template-action:hover {
+  color: #e23151 !important;
+}
+
+.checklist-work-meta-template-action--save {
+  color: #52c41a !important;
+}
+
+.checklist-work-meta-template-action--save:hover {
+  color: #389e0d !important;
+}
+
+.checklist-work-meta-overflow-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #595959;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.checklist-work-meta-overflow-count:hover {
+  border-color: #e23151;
+  color: #e23151;
+}
+
+.checklist-work-meta-overflow-popover .ant-popover-inner {
+  padding: 6px;
+}
+
+.checklist-work-meta-overflow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 160px;
+  max-width: 240px;
+}
+
+.checklist-work-meta-overflow-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.checklist-work-meta-overflow-item:hover {
+  background: #fafafa;
+}
+
+.checklist-work-meta-overflow-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: #262626;
+  line-height: 20px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Checklist task cards — heading + body share the same left edge */
+.checklist-work-task {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  align-items: start;
+  padding: 16px;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  background-color: #fafafa;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.checklist-work-task--na {
+  padding: 12px 16px;
+  opacity: 0.92;
+  grid-template-columns: 1fr;
+}
+
+.checklist-work-task--done {
+  background-color: #f6ffed;
+}
+
+.checklist-work-task-check {
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.checklist-work-task-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checklist-work-task-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.checklist-work-task-title {
+  min-width: 0;
+  flex: 1;
+}
+
+.checklist-work-task-heading {
+  font-size: 13px !important;
+  display: block;
+}
+
+.checklist-work-task-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.checklist-work-task-description {
+  font-size: 12px !important;
+  display: block !important;
+  line-height: 1.4;
+  margin: 0 !important;
+}
+
+.checklist-work-task-body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.checklist-work-task-body .ant-space,
+.checklist-work-task-body .ant-upload,
+.checklist-work-task-body .ant-input,
+.checklist-work-task-body .ant-input-number,
+.checklist-work-task-body .ant-picker,
+.checklist-work-task-body .ant-btn {
+  margin-left: 0 !important;
+}
+
 .work-info-details-modal .ant-modal-content {
   border-radius: 12px;
   overflow: hidden;

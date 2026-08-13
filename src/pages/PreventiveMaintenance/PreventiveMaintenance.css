@@ -948,10 +948,10 @@
 }
 
 .pm-request-item {
-  padding: 8px 10px !important;
+  padding: 10px 12px !important;
   border-bottom: 1px solid #f0f0f0;
   align-items: flex-start !important;
-  gap: 6px !important;
+  gap: 8px !important;
 }
 
 .pm-request-item:last-child {
@@ -962,19 +962,6 @@
   background-color: #fafafa;
 }
 
-.pm-request-item .ant-list-item-meta {
-  margin-inline-end: 4px !important;
-}
-
-.pm-request-item .ant-list-item-meta-title {
-  margin-bottom: 2px !important;
-  line-height: 1.3 !important;
-}
-
-.pm-request-item .ant-list-item-meta-description {
-  line-height: 1.3 !important;
-}
-
 .pm-request-item .ant-list-item-action {
   margin-inline-start: 4px !important;
 }
@@ -983,34 +970,83 @@
   padding: 0 2px !important;
 }
 
+.pm-request-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pm-request-item-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.pm-request-item-id {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e23151;
+  line-height: 1.35;
+  flex-shrink: 0;
+}
+
+.pm-request-item-heading-sep {
+  color: #bfbfbf;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
 .pm-request-item-title {
   font-family: 'IBM Plex Sans', sans-serif;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13px;
   color: #262626;
-}
-
-.pm-request-item-details {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px 12px;
-  margin-top: 2px;
-}
-
-.pm-request-item-detail {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 11px;
-  color: #666666;
   line-height: 1.35;
   min-width: 0;
+  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.pm-request-item-detail-label {
-  font-weight: 600;
+.pm-request-item-title-sep {
+  color: #bfbfbf;
+  font-weight: 500;
+}
+
+.pm-request-item-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pm-request-chip.ant-tag {
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #f0f0f0;
+  background: #ffffff;
+  color: #262626;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-request-chip-label {
   color: #8c8c8c;
+  font-weight: 500;
+  margin-right: 4px;
 }
 
 .pm-request-action-btn {

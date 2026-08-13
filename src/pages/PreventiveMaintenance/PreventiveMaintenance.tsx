@@ -1592,6 +1592,12 @@ const PreventiveMaintenance: React.FC = () => {
           const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
           return deviationStatus === String(value);
         },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
+          const aDays = dayjs(a.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
+          const bDays = dayjs(b.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
+          return aDays - bDays;
+        },
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_val: string, record: MaintenanceTask) => {
           const deviationDays = dayjs(record.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
 
@@ -1651,6 +1657,16 @@ const PreventiveMaintenance: React.FC = () => {
           const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
           return deviationStatus === String(value);
         },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
+          // Unassigned works show "-" and sort to the end
+          const getDeviationDays = (task: MaintenanceTask) => {
+            if (task.status === 'Unassigned') return Number.POSITIVE_INFINITY;
+            const schedDate = task.scheduledStart || task.maintenanceDue;
+            return dayjs(schedDate).startOf('day').diff(dayjs().startOf('day'), 'day');
+          };
+          return getDeviationDays(a) - getDeviationDays(b);
+        },
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_val: string, record: MaintenanceTask) => {
           if (record.status === 'Unassigned') {
             return <span style={{ color: '#8c8c8c' }}>-</span>;
@@ -2334,35 +2350,48 @@ const PreventiveMaintenance: React.FC = () => {
                         <Button key="reject" size="small" danger className="pm-request-action-btn" icon={<FontAwesomeIcon icon={faTimes} />} onClick={() => handleRejectTask(item.id)} />
                       ]}
                     >
-                      <List.Item.Meta
-                        title={<span className="pm-request-item-title">{item.workTitle || 'Preventive Maintenance'}</span>}
-                        description={
-                          <div className="pm-request-item-details">
-                            <div className="pm-request-item-detail">
-                              <span className="pm-request-item-detail-label">ID:</span> {item.id}
-                            </div>
-                            <div className="pm-request-item-detail">
-                              <span className="pm-request-item-detail-label">Station:</span> {item.stationName}
-                            </div>
-                            <div className="pm-request-item-detail">
-                              <span className="pm-request-item-detail-label">Charger:</span> {item.charger}
-                            </div>
-                            <div className="pm-request-item-detail">
-                              <span className="pm-request-item-detail-label">Maintenance Due:</span> {dayjs(item.maintenanceDue).format('D MMM YYYY')}
-                            </div>
-                            <div className="pm-request-item-detail">
-                              <span className="pm-request-item-detail-label">Requested By:</span> {item.requestedBy || item.createdBy || '-'}
-                            </div>
-                            <div className="pm-request-item-detail">
-                              <span className="pm-request-item-detail-label">Requested Time:</span>{' '}
-                              {item.requestedAt ? dayjs(item.requestedAt).format('D MMM YYYY, hh:mm A') : '-'}
-                            </div>
-                          </div>
-                        }
-                      />
+                      <div className="pm-request-item-body">
+                        <div className="pm-request-item-heading">
+                          <span className="pm-request-item-id">
+                            {(item.id || '').replace(/^WID:?\s*/i, '')}
+                          </span>
+                          <span className="pm-request-item-heading-sep">·</span>
+                          <span className="pm-request-item-title">
+                            {item.workTitle || 'Preventive Maintenance'}
+                            <span className="pm-request-item-title-sep"> | </span>
+                            {item.stationName}
+                          </span>
+                        </div>
+                        <div className="pm-request-item-chips">
+                          {item.charger && (
+                            <Tag className="pm-request-chip">
+                              <span className="pm-request-chip-label">Charger</span>
+                              {item.charger}
+                            </Tag>
+                          )}
+                          {item.cpId && (
+                            <Tag className="pm-request-chip">
+                              <span className="pm-request-chip-label">CPID</span>
+                              {item.cpId}
+                            </Tag>
+                          )}
+                          <Tag className="pm-request-chip">
+                            <span className="pm-request-chip-label">Due</span>
+                            {dayjs(item.maintenanceDue).format('D MMM YYYY')}
+                          </Tag>
+                          <Tag className="pm-request-chip">
+                            <span className="pm-request-chip-label">By</span>
+                            {item.requestedBy || item.createdBy || '-'}
+                          </Tag>
+                          <Tag className="pm-request-chip">
+                            <span className="pm-request-chip-label">Requested</span>
+                            {item.requestedAt ? dayjs(item.requestedAt).format('D MMM YYYY, hh:mm A') : '-'}
+                          </Tag>
+                        </div>
+                      </div>
                     </List.Item>
                   )}
-                  style={{ width: 420, maxHeight: 360, overflow: 'auto', fontFamily: 'sans-serif' }}
+                  style={{ width: 440, maxHeight: 400, overflow: 'auto', fontFamily: 'sans-serif' }}
                 />
               }
               trigger="click"
