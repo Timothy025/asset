@@ -35,6 +35,7 @@ function ChargingStationDetail() {
   const [activeTab, setActiveTab] = useState('chargers');
   const [isAssignSpareModalOpen, setIsAssignSpareModalOpen] = useState(false);
   const [isUnassignSpareModalOpen, setIsUnassignSpareModalOpen] = useState(false);
+  const [isMoreDetailsModalOpen, setIsMoreDetailsModalOpen] = useState(false);
   const [selectedSpareForUnassign, setSelectedSpareForUnassign] = useState<any>(null);
   const [assignSpareForm] = Form.useForm();
   const [unassignSpareForm] = Form.useForm();
@@ -1006,65 +1007,13 @@ function ChargingStationDetail() {
                   </div>
                 </div>
 
-                {/* Other Details Section */}
-                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                    Other Details
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Codice Operation:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.codiceOperation}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Landlord Type:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.landlordType}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>PNRR:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.pnrr}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Landlord:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.landlord}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Contatto Landlord:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.contattoLandlord}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Mail Landlord:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.mailLandlord}</span>
-                    </div>
-                  </div>
-
-                  <div style={{ borderTop: '1px solid #f0f0f0', marginTop: '10px', paddingTop: '10px' }}>
-                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                      Station Level ACP
-                    </div>
-                    {stationDetails.stationLevelAcp.length > 0 ? (
-                      stationDetails.stationLevelAcp.map((acp, index) => (
-                        <div key={`${acp.work}-${index}`} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px', marginBottom: index < stationDetails.stationLevelAcp.length - 1 ? '8px' : 0 }}>
-                          <div>
-                            <span style={{ color: '#8c8c8c' }}>Work Name:</span>
-                            <span style={{ marginLeft: '4px', color: '#262626' }}>{acp.work}</span>
-                          </div>
-                          <div>
-                            <span style={{ color: '#8c8c8c' }}>Frequency:</span>
-                            <span style={{ marginLeft: '4px', color: '#262626' }}>{acp.frequencyMonths} {acp.frequencyMonths === 1 ? 'Month' : 'Months'}</span>
-                          </div>
-                          <div>
-                            <span style={{ color: '#8c8c8c' }}>Template Type:</span>
-                            <span style={{ marginLeft: '4px', color: '#262626' }}>{acp.templateType}</span>
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <span style={{ fontSize: '12px', color: '#8c8c8c' }}>No station level ACP configured</span>
-                    )}
-                  </div>
+                
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px', marginTop: '10px', display: 'flex', justifyContent: 'flex-end' }}>
+                  <Button type="link" onClick={() => setIsMoreDetailsModalOpen(true)} style={{ padding: 0 }}>
+                    More Details
+                  </Button>
                 </div>
-              </div>
+</div>
             </Card>
           </Col>
           <Col xs={24} lg={12} style={{ display: 'flex' }}>
@@ -1505,7 +1454,78 @@ function ChargingStationDetail() {
 
 
       </div>
-    </div>
+          <Modal
+        title="More Details"
+        open={isMoreDetailsModalOpen}
+        onCancel={() => setIsMoreDetailsModalOpen(false)}
+        footer={null}
+        width={800}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {/* Custom Fields Section */}
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Custom Fields
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Codice Operation:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.codiceOperation}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Landlord Type:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.landlordType}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>PNRR:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.pnrr}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Landlord:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.landlord}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Contatto Landlord:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.contattoLandlord}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Mail Landlord:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.mailLandlord}</span>
+                    </div>
+                  </div>
+
+                  <div style={{ borderTop: '1px solid #f0f0f0', marginTop: '10px', paddingTop: '10px' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Station Level ACP
+                    </div>
+                    {stationDetails.stationLevelAcp.length > 0 ? (
+                      stationDetails.stationLevelAcp.map((acp, index) => (
+                        <div key={`${acp.work}-${index}`} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px', marginBottom: index < stationDetails.stationLevelAcp.length - 1 ? '8px' : 0 }}>
+                          <div>
+                            <span style={{ color: '#8c8c8c' }}>Work Name:</span>
+                            <span style={{ marginLeft: '4px', color: '#262626' }}>{acp.work}</span>
+                          </div>
+                          <div>
+                            <span style={{ color: '#8c8c8c' }}>Frequency:</span>
+                            <span style={{ marginLeft: '4px', color: '#262626' }}>{acp.frequencyMonths} {acp.frequencyMonths === 1 ? 'Month' : 'Months'}</span>
+                          </div>
+                          <div>
+                            <span style={{ color: '#8c8c8c' }}>Template Type:</span>
+                            <span style={{ marginLeft: '4px', color: '#262626' }}>{acp.templateType}</span>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <span style={{ fontSize: '12px', color: '#8c8c8c' }}>No station level ACP configured</span>
+                    )}
+                  </div>
+                </div>
+              
+        </div>
+      </Modal>
+
+
+</div>
   );
 }
 

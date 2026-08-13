@@ -1673,7 +1673,7 @@ const PreventiveMaintenance: React.FC = () => {
       {
         title: 'Assignees',
         key: 'assigneesCol',
-        width: 180,
+        width: 250,
         ellipsis: true,
         filteredValue: getControlledFilterValue(tableFilters.assignees),
         filters: Array.from(new Set(maintenanceTasks.flatMap(t => [t.lead, ...(t.assignees || [])]))).filter(Boolean).sort().map(name => ({ text: name, value: name })),
@@ -1711,7 +1711,7 @@ const PreventiveMaintenance: React.FC = () => {
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
-                      maxWidth: isLead ? '90px' : '70px'
+                      maxWidth: isLead ? '120px' : '80px'
                     }}
                   >
                     {member}
