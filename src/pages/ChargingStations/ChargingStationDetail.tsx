@@ -980,8 +980,13 @@ function ChargingStationDetail() {
 
                 {/* Station Information Section */}
                 <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                    Station Information
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Station Information
+                    </div>
+                    <Button type="link" onClick={() => setIsMoreDetailsModalOpen(true)} style={{ padding: 0, fontSize: '11px', fontWeight: 600 }}>
+                      More Details
+                    </Button>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
                     <div>
@@ -1005,15 +1010,7 @@ function ChargingStationDetail() {
                       <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.businessUnit}</span>
                     </div>
                   </div>
-                </div>
-
-                
-                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px', marginTop: '10px', display: 'flex', justifyContent: 'flex-end' }}>
-                  <Button type="link" onClick={() => setIsMoreDetailsModalOpen(true)} style={{ padding: 0 }}>
-                    More Details
-                  </Button>
-                </div>
-</div>
+                </div></div>
             </Card>
           </Col>
           <Col xs={24} lg={12} style={{ display: 'flex' }}>
