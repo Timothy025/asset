@@ -91,7 +91,7 @@
     border-bottom: 1px solid #f0f0f0 !important;
 }
 
-.inventory-page .ant-table-tbody>tr>td {
+.inventory-page .ant-table-tbody>tr:not(.ant-table-measure-row)>td {
     font-size: 13px !important;
     padding: 2px 8px !important;
     height: 36px !important;
@@ -101,8 +101,38 @@
     background: white !important;
 }
 
-.inventory-page .ant-table-tbody>tr {
+.inventory-page .ant-table-tbody>tr:not(.ant-table-measure-row) {
     height: 36px !important;
+}
+
+/* Collapse rc-table measure row (page td padding/height overrides global zero-height rules) */
+.inventory-page .ant-table-tbody>tr.ant-table-measure-row {
+    height: 0 !important;
+    max-height: 0 !important;
+    line-height: 0 !important;
+    font-size: 0 !important;
+    visibility: collapse !important;
+    overflow: hidden !important;
+}
+
+.inventory-page .ant-table-tbody>tr.ant-table-measure-row>td {
+    padding: 0 !important;
+    border: 0 !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    line-height: 0 !important;
+    font-size: 0 !important;
+    background: transparent !important;
+    overflow: hidden !important;
+}
+
+.inventory-page .ant-table-tbody>tr.ant-table-measure-row>td>div {
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 /* Remove gap between header and data rows */
@@ -110,7 +140,7 @@
     border-bottom: 1px solid #f0f0f0 !important;
 }
 
-.inventory-page .ant-table-tbody>tr:first-child>td {
+.inventory-page .ant-table-tbody>tr.ant-table-measure-row+tr.ant-table-row>td {
     border-top: none !important;
 }
 

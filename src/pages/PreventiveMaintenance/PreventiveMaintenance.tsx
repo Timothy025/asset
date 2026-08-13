@@ -40,6 +40,7 @@ interface MaintenanceTask {
   id: string;
   serialNumber: string;
   workTitle: string;
+  workType: 'Station' | 'Asset';
   stationName: string;
   cpId: string;
   commissionedOn: string;
@@ -64,6 +65,8 @@ interface MaintenanceTask {
   soldBy: 'Company' | 'Third Party';
   charger: string; // Charger name (make + model)
   skipped?: boolean;
+  requestedBy?: string;
+  requestedAt?: string;
 }
 
 const DEFAULT_PAGE_SIZE = 15;
@@ -184,6 +187,7 @@ const PreventiveMaintenance: React.FC = () => {
     chargerOwnership?: string | string[];
     overdueBy?: string | string[];
     scheduledStartDeviation?: string | string[];
+    workType?: string | string[];
   }>({});
 
   // Handle table filter changes
@@ -218,6 +222,8 @@ const PreventiveMaintenance: React.FC = () => {
           newTableFilters.overdueBy = filters[key];
         } else if (key === 'scheduledStartDeviation') {
           newTableFilters.scheduledStartDeviation = filters[key];
+        } else if (key === 'workType') {
+          newTableFilters.workType = filters[key];
         }
       }
     });
@@ -243,7 +249,7 @@ const PreventiveMaintenance: React.FC = () => {
 
   // Mock data for maintenance tasks with date-shifting and persistence
   const [maintenanceTasks, setMaintenanceTasks] = useState<MaintenanceTask[]>(() => {
-    const saved = localStorage.getItem('pm_tasks_state_v3');
+    const saved = localStorage.getItem('pm_tasks_state_v4');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -252,7 +258,14 @@ const PreventiveMaintenance: React.FC = () => {
         }
         return parsed.map((task: any) => ({
           ...task,
-          status: task.status === 'Overdue' ? 'Unassigned' : task.status
+          workType: task.workType === 'Station' || task.workType === 'Asset' ? task.workType : 'Asset',
+          status: task.status === 'Overdue' ? 'Unassigned' : task.status,
+          requestedBy: task.requestedBy
+            || (task.status === 'Requested'
+              ? (task.createdBy === 'System' ? 'Field Technician' : task.createdBy)
+              : undefined),
+          requestedAt: task.requestedAt
+            || (task.status === 'Requested' ? dayjs().subtract(30, 'minute').toISOString() : undefined)
         }));
       } catch (e) {
         console.error(e);
@@ -267,7 +280,7 @@ const PreventiveMaintenance: React.FC = () => {
       '23': 125, '24': 135, '25': -12
     };
 
-    const rawMockData: MaintenanceTask[] = [
+    const rawMockData: Omit<MaintenanceTask, 'workType'>[] = [
     {
       key: '1',
       id: 'WID:1647',
@@ -1026,6 +1039,13 @@ const PreventiveMaintenance: React.FC = () => {
     }
     ];
 
+    const stationWorkKeys = new Set(['1', '5', '11', '17', '2a', '2b']);
+    const requestTimeOffsets: Record<string, number> = {
+      '2': 45,
+      '2a': 120,
+      '2b': 15
+    };
+
     const shifted = rawMockData.map(task => {
       const offsetDays = taskOffsets[task.key] || 0;
       const due = today.add(offsetDays, 'day');
@@ -1038,17 +1058,26 @@ const PreventiveMaintenance: React.FC = () => {
         overdueStr = `${Math.abs(offsetDays)} days`;
       }
 
+      const isRequested = status === 'Requested';
+
       return {
         ...task,
+        workType: stationWorkKeys.has(task.key) ? 'Station' as const : 'Asset' as const,
         maintenanceDue: due.format('YYYY-MM-DD'),
         commissionedOn: commissioned.format('YYYY-MM-DD'),
         lastService: last.format('YYYY-MM-DD'),
         overdueBy: overdueStr,
         status: status,
+        requestedBy: isRequested
+          ? (task.createdBy === 'System' ? 'Field Technician' : task.createdBy)
+          : task.requestedBy,
+        requestedAt: isRequested
+          ? today.subtract(requestTimeOffsets[task.key] || 30, 'minute').toISOString()
+          : task.requestedAt,
       };
     });
 
-    localStorage.setItem('pm_tasks_state_v3', JSON.stringify(shifted));
+    localStorage.setItem('pm_tasks_state_v4', JSON.stringify(shifted));
     return shifted;
   });
 
@@ -1161,7 +1190,7 @@ const PreventiveMaintenance: React.FC = () => {
         }
         return task;
       });
-      localStorage.setItem('pm_tasks_state_v3', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v4', JSON.stringify(updated));
       return updated;
     });
 
@@ -1196,7 +1225,7 @@ const PreventiveMaintenance: React.FC = () => {
             }
             return task;
           });
-          localStorage.setItem('pm_tasks_state_v3', JSON.stringify(updated));
+          localStorage.setItem('pm_tasks_state_v4', JSON.stringify(updated));
           return updated;
         });
 
@@ -1300,6 +1329,32 @@ const PreventiveMaintenance: React.FC = () => {
         fixed: 'left' as const,
         ellipsis: true,
         render: (title: string) => title || 'Preventive Maintenance'
+      },
+      {
+        title: 'Work Type',
+        dataIndex: 'workType',
+        key: 'workType',
+        width: 110,
+        filteredValue: getControlledFilterValue(tableFilters.workType),
+        filters: [
+          { text: 'Station', value: 'Station' },
+          { text: 'Asset', value: 'Asset' }
+        ],
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) =>
+          record.workType === String(value),
+        render: (workType: 'Station' | 'Asset') => (
+          <Tag
+            color={workType === 'Station' ? 'purple' : 'cyan'}
+            style={{
+              border: 'none',
+              borderRadius: '4px',
+              fontWeight: 500
+            }}
+          >
+            {workType}
+          </Tag>
+        )
       },
       {
         title: (
@@ -1872,7 +1927,7 @@ const PreventiveMaintenance: React.FC = () => {
   const handleRejectTask = (id: string) => {
     setMaintenanceTasks(prev => {
       const updated = prev.filter(t => t.id !== id);
-      localStorage.setItem('pm_tasks_state_v3', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v4', JSON.stringify(updated));
       return updated;
     });
     message.success('PM request rejected');
@@ -2012,6 +2067,7 @@ const PreventiveMaintenance: React.FC = () => {
         task.id.toLowerCase().includes(searchTerm) ||
         task.serialNumber.toLowerCase().includes(searchTerm) ||
         task.workTitle.toLowerCase().includes(searchTerm) ||
+        task.workType.toLowerCase().includes(searchTerm) ||
         task.stationName.toLowerCase().includes(searchTerm) ||
         task.location.toLowerCase().includes(searchTerm) ||
         task.cpId.toLowerCase().includes(searchTerm) ||
@@ -2041,6 +2097,15 @@ const PreventiveMaintenance: React.FC = () => {
         const taskDate = task.maintenanceDue;
         return taskDate >= startDate && taskDate <= endDate;
       });
+    }
+
+    if (tableFilters.workType && tableFilters.workType.length > 0) {
+      const filterValues = Array.isArray(tableFilters.workType)
+        ? tableFilters.workType
+        : [tableFilters.workType];
+      filtered = filtered.filter(task =>
+        filterValues.some(filterValue => task.workType === String(filterValue))
+      );
     }
 
     // Apply charging station filter (station-level and CPID-level selections)
@@ -2265,8 +2330,8 @@ const PreventiveMaintenance: React.FC = () => {
                     <List.Item
                       className="pm-request-item"
                       actions={[
-                        <Button key="accept" size="small" type="primary" style={{ backgroundColor: '#E23151', borderColor: '#E23151' }} icon={<FontAwesomeIcon icon={faCheck} />} onClick={() => handleIssueWorkClick(item)} />,
-                        <Button key="reject" size="small" danger icon={<FontAwesomeIcon icon={faTimes} />} onClick={() => handleRejectTask(item.id)} />
+                        <Button key="accept" size="small" type="primary" className="pm-request-action-btn" style={{ backgroundColor: '#E23151', borderColor: '#E23151' }} icon={<FontAwesomeIcon icon={faCheck} />} onClick={() => handleIssueWorkClick(item)} />,
+                        <Button key="reject" size="small" danger className="pm-request-action-btn" icon={<FontAwesomeIcon icon={faTimes} />} onClick={() => handleRejectTask(item.id)} />
                       ]}
                     >
                       <List.Item.Meta
@@ -2285,12 +2350,19 @@ const PreventiveMaintenance: React.FC = () => {
                             <div className="pm-request-item-detail">
                               <span className="pm-request-item-detail-label">Maintenance Due:</span> {dayjs(item.maintenanceDue).format('D MMM YYYY')}
                             </div>
+                            <div className="pm-request-item-detail">
+                              <span className="pm-request-item-detail-label">Requested By:</span> {item.requestedBy || item.createdBy || '-'}
+                            </div>
+                            <div className="pm-request-item-detail">
+                              <span className="pm-request-item-detail-label">Requested Time:</span>{' '}
+                              {item.requestedAt ? dayjs(item.requestedAt).format('D MMM YYYY, hh:mm A') : '-'}
+                            </div>
                           </div>
                         }
                       />
                     </List.Item>
                   )}
-                  style={{ width: 380, maxHeight: 400, overflow: 'auto', fontFamily: 'sans-serif' }}
+                  style={{ width: 420, maxHeight: 360, overflow: 'auto', fontFamily: 'sans-serif' }}
                 />
               }
               trigger="click"

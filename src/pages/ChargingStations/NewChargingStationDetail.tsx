@@ -17,8 +17,10 @@ import {
   Select,
   DatePicker,
   Slider,
-  Checkbox
+  Checkbox,
+  Tooltip
 } from 'antd';
+import type { SortOrder } from 'antd/es/table/interface';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import type { Key } from 'antd/es/table/interface';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -238,6 +240,477 @@ function NewChargingStationDetail() {
       }
     ]
   };
+
+  type StationPmStatus = 'Requested' | 'Unassigned' | 'Assigned' | 'Working' | 'Under Review' | 'Completed';
+
+  interface StationPmWork {
+    key: string;
+    id: string;
+    workTitle: string;
+    workAge: string;
+    chargerType: 'AC' | 'DC';
+    chargerOwnership: 'Company' | 'Client';
+    soldBy: 'Company' | 'Third Party';
+    commissionedOn: string;
+    maintenanceDue: string;
+    lastService: string;
+    scheduledStart?: string;
+    status: StationPmStatus;
+    state: string;
+    lead: string;
+    assignees: string[];
+    skipped?: boolean;
+  }
+
+  const getPmStatusColor = (status: string) => {
+    switch (status) {
+      case 'Completed': return '#52c41a';
+      case 'Working': return '#1677ff';
+      case 'Assigned': return '#fa8c16';
+      case 'Under Review': return '#722ed1';
+      case 'Unassigned': return '#ff4d4f';
+      case 'Requested': return '#13c2c2';
+      default: return '#8c8c8c';
+    }
+  };
+
+  const stationPmWorks: StationPmWork[] = useMemo(() => [
+    {
+      key: 'spm-1',
+      id: 'WID:ST-1001',
+      workTitle: 'Preventive Maintenance for EV Infra',
+      workAge: '7 days ago',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company',
+      commissionedOn: stationDetails.operationalSince,
+      maintenanceDue: dayjs().add(5, 'day').format('YYYY-MM-DD'),
+      lastService: dayjs().subtract(25, 'day').format('YYYY-MM-DD'),
+      scheduledStart: dayjs().subtract(2, 'day').format('YYYY-MM-DD'),
+      status: 'Assigned',
+      state: 'Tamil Nadu',
+      lead: 'John Smith',
+      assignees: ['Rohit Kumar']
+    },
+    {
+      key: 'spm-2',
+      id: 'WID:ST-1002',
+      workTitle: 'Station Level Infrastructure Check',
+      workAge: '2 days ago',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company',
+      commissionedOn: stationDetails.operationalSince,
+      maintenanceDue: dayjs().subtract(3, 'day').format('YYYY-MM-DD'),
+      lastService: dayjs().subtract(40, 'day').format('YYYY-MM-DD'),
+      status: 'Unassigned',
+      state: 'Tamil Nadu',
+      lead: 'Sarah Johnson',
+      assignees: []
+    },
+    {
+      key: 'spm-3',
+      id: 'WID:ST-1003',
+      workTitle: 'Preventive Maintenance for EV Infra',
+      workAge: '14 days ago',
+      chargerType: 'AC',
+      chargerOwnership: 'Company',
+      soldBy: 'Third Party',
+      commissionedOn: stationDetails.operationalSince,
+      maintenanceDue: dayjs().subtract(20, 'day').format('YYYY-MM-DD'),
+      lastService: dayjs().subtract(20, 'day').format('YYYY-MM-DD'),
+      scheduledStart: dayjs().subtract(22, 'day').format('YYYY-MM-DD'),
+      status: 'Completed',
+      state: 'Tamil Nadu',
+      lead: 'John Smith',
+      assignees: ['Tamizh Vanan', 'Andrea Meuschke']
+    },
+    {
+      key: 'spm-4',
+      id: 'WID:ST-1004',
+      workTitle: 'HT Yard Safety Inspection',
+      workAge: '1 day ago',
+      chargerType: 'DC',
+      chargerOwnership: 'Client',
+      soldBy: 'Company',
+      commissionedOn: stationDetails.operationalSince,
+      maintenanceDue: dayjs().add(12, 'day').format('YYYY-MM-DD'),
+      lastService: dayjs().subtract(60, 'day').format('YYYY-MM-DD'),
+      scheduledStart: dayjs().add(1, 'day').format('YYYY-MM-DD'),
+      status: 'Working',
+      state: 'Karnataka',
+      lead: 'Lukas Weber',
+      assignees: ['Rohit Kumar']
+    }
+  ], [stationDetails.operationalSince]);
+
+  const stationPmColumns: any[] = useMemo(() => [
+    {
+      title: 'Work Name',
+      dataIndex: 'workTitle',
+      key: 'workName',
+      width: 180,
+      fixed: 'left' as const,
+      ellipsis: true,
+      render: (title: string) => title || 'Preventive Maintenance'
+    },
+    {
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          Work Age
+          <Tooltip title="Number of days since the preventive maintenance work was issued">
+            <span
+              style={{
+                display: 'inline-block',
+                width: '14px',
+                height: '14px',
+                borderRadius: '50%',
+                border: '1px solid #d9d9d9',
+                backgroundColor: '#f5f5f5',
+                fontSize: '9px',
+                color: '#666666',
+                cursor: 'pointer',
+                textAlign: 'center',
+                lineHeight: '14px',
+                flexShrink: 0
+              }}
+            >
+              i
+            </span>
+          </Tooltip>
+        </div>
+      ),
+      dataIndex: 'workAge',
+      key: 'workAge',
+      width: 110,
+      sorter: (a: StationPmWork, b: StationPmWork) => {
+        const aNum = parseInt(a.workAge) || 0;
+        const bNum = parseInt(b.workAge) || 0;
+        return aNum - bNum;
+      },
+      sortDirections: ['ascend', 'descend'] as SortOrder[],
+      render: (age: string) => age || 'N/A'
+    },
+    {
+      title: 'Charger Ownership',
+      dataIndex: 'chargerOwnership',
+      key: 'chargerOwnership',
+      width: 110,
+      filters: [
+        { text: 'Company', value: 'Company' },
+        { text: 'Client', value: 'Client' }
+      ],
+      onFilter: (value: boolean | Key, record: StationPmWork) => record.chargerOwnership === value
+    },
+    {
+      title: 'Sold By',
+      dataIndex: 'soldBy',
+      key: 'soldBy',
+      width: 100,
+      filters: [
+        { text: 'Company', value: 'Company' },
+        { text: 'Third Party', value: 'Third Party' }
+      ],
+      onFilter: (value: boolean | Key, record: StationPmWork) => record.soldBy === value
+    },
+    {
+      title: 'Commissioned on',
+      dataIndex: 'commissionedOn',
+      key: 'commissionedOn',
+      width: 120,
+      sorter: (a: StationPmWork, b: StationPmWork) => dayjs(a.commissionedOn).valueOf() - dayjs(b.commissionedOn).valueOf(),
+      sortDirections: ['ascend', 'descend'] as SortOrder[],
+      render: (date: string) => dayjs(date).format('D MMM YYYY')
+    },
+    {
+      title: (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          Maintenance Due
+          <Tooltip title="Scheduled date by which the preventive maintenance work should be completed">
+            <span
+              style={{
+                display: 'inline-block',
+                width: '14px',
+                height: '14px',
+                borderRadius: '50%',
+                border: '1px solid #d9d9d9',
+                backgroundColor: '#f5f5f5',
+                fontSize: '9px',
+                color: '#666666',
+                cursor: 'pointer',
+                textAlign: 'center',
+                lineHeight: '14px',
+                flexShrink: 0
+              }}
+            >
+              i
+            </span>
+          </Tooltip>
+        </span>
+      ),
+      dataIndex: 'maintenanceDue',
+      key: 'maintenanceDue',
+      width: 160,
+      sorter: (a: StationPmWork, b: StationPmWork) => dayjs(a.maintenanceDue).valueOf() - dayjs(b.maintenanceDue).valueOf(),
+      sortDirections: ['ascend', 'descend'] as SortOrder[],
+      render: (date: string) => dayjs(date).format('D MMM YYYY')
+    },
+    {
+      title: 'Completed on',
+      dataIndex: 'lastService',
+      key: 'lastService',
+      width: 120,
+      sorter: (a: StationPmWork, b: StationPmWork) => dayjs(a.lastService).valueOf() - dayjs(b.lastService).valueOf(),
+      sortDirections: ['ascend', 'descend'] as SortOrder[],
+      render: (date: string) => dayjs(date).format('D MMM YYYY')
+    },
+    {
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          Maintenance due deviation
+          <Tooltip title="Difference between the Maintenance Due date and the actual work execution date">
+            <span
+              style={{
+                display: 'inline-block',
+                width: '14px',
+                height: '14px',
+                borderRadius: '50%',
+                border: '1px solid #d9d9d9',
+                backgroundColor: '#f5f5f5',
+                fontSize: '9px',
+                color: '#666666',
+                cursor: 'pointer',
+                textAlign: 'center',
+                lineHeight: '14px',
+                flexShrink: 0
+              }}
+            >
+              i
+            </span>
+          </Tooltip>
+        </div>
+      ),
+      key: 'overdueBy',
+      width: 170,
+      filters: [
+        { text: 'Delayed', value: 'Delayed' },
+        { text: 'Ahead', value: 'Ahead' },
+        { text: 'On-Time', value: 'On-Time' }
+      ],
+      filterMultiple: true,
+      onFilter: (value: boolean | Key, record: StationPmWork) => {
+        const deviationDays = dayjs(record.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
+        const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
+        return deviationStatus === String(value);
+      },
+      render: (_: string, record: StationPmWork) => {
+        const deviationDays = dayjs(record.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
+        if (deviationDays < 0) {
+          return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)} days delay</span>;
+        }
+        if (deviationDays > 0) {
+          return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays} days ahead</span>;
+        }
+        return <span style={{ color: '#1677ff', fontWeight: 500 }}>On-Time</span>;
+      }
+    },
+    {
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          Scheduled start deviation
+          <Tooltip title="Difference between the Scheduled Start date and actual date (shows '-' for unissued works)">
+            <span
+              style={{
+                display: 'inline-block',
+                width: '14px',
+                height: '14px',
+                borderRadius: '50%',
+                border: '1px solid #d9d9d9',
+                backgroundColor: '#f5f5f5',
+                fontSize: '9px',
+                color: '#666666',
+                cursor: 'pointer',
+                textAlign: 'center',
+                lineHeight: '14px',
+                flexShrink: 0
+              }}
+            >
+              i
+            </span>
+          </Tooltip>
+        </div>
+      ),
+      key: 'scheduledStartDeviation',
+      width: 180,
+      filters: [
+        { text: 'Delayed', value: 'Delayed' },
+        { text: 'Ahead', value: 'Ahead' },
+        { text: 'On-Time', value: 'On-Time' }
+      ],
+      filterMultiple: true,
+      onFilter: (value: boolean | Key, record: StationPmWork) => {
+        if (record.status === 'Unassigned') {
+          return String(value) === '-' || String(value) === 'Not Issued';
+        }
+        const schedDate = record.scheduledStart || record.maintenanceDue;
+        const deviationDays = dayjs(schedDate).startOf('day').diff(dayjs().startOf('day'), 'day');
+        const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
+        return deviationStatus === String(value);
+      },
+      render: (_: string, record: StationPmWork) => {
+        if (record.status === 'Unassigned') {
+          return <span style={{ color: '#8c8c8c' }}>-</span>;
+        }
+        const schedDate = record.scheduledStart || record.maintenanceDue;
+        const deviationDays = dayjs(schedDate).startOf('day').diff(dayjs().startOf('day'), 'day');
+        if (deviationDays < 0) {
+          return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)} days delay</span>;
+        }
+        if (deviationDays > 0) {
+          return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays} days ahead</span>;
+        }
+        return <span style={{ color: '#1677ff', fontWeight: 500 }}>On-Time</span>;
+      }
+    },
+    {
+      title: 'Work Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: 110,
+      filters: [
+        { text: 'Requested', value: 'Requested' },
+        { text: 'Unassigned', value: 'Unassigned' },
+        { text: 'Assigned', value: 'Assigned' },
+        { text: 'Working', value: 'Working' },
+        { text: 'Under Review', value: 'Under Review' },
+        { text: 'Completed', value: 'Completed' }
+      ],
+      onFilter: (value: boolean | Key, record: StationPmWork) => record.status === value,
+      render: (status: StationPmStatus) => {
+        let tagColor = 'default';
+        if (status === 'Completed') tagColor = 'green';
+        else if (status === 'Working') tagColor = 'blue';
+        else if (status === 'Assigned') tagColor = 'orange';
+        else if (status === 'Under Review') tagColor = 'purple';
+        else if (status === 'Unassigned') tagColor = 'red';
+        else if (status === 'Requested') tagColor = 'cyan';
+
+        return (
+          <Tag
+            color={tagColor}
+            style={{
+              color: getPmStatusColor(status),
+              fontWeight: 500,
+              border: 'none',
+              borderRadius: '4px'
+            }}
+          >
+            {status}
+          </Tag>
+        );
+      }
+    },
+    {
+      title: 'State',
+      dataIndex: 'state',
+      key: 'state',
+      width: 130,
+      ellipsis: true,
+      filters: Array.from(new Set(stationPmWorks.map(t => t.state).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+      onFilter: (value: boolean | Key, record: StationPmWork) => record.state === String(value),
+      sorter: (a: StationPmWork, b: StationPmWork) => (a.state || '').localeCompare(b.state || ''),
+      sortDirections: ['ascend', 'descend'] as SortOrder[],
+      render: (state: string) => state || '-'
+    },
+    {
+      title: 'Assignees',
+      key: 'assigneesCol',
+      width: 220,
+      ellipsis: true,
+      render: (_: unknown, record: StationPmWork) => {
+        const lead = record.lead;
+        const assignees = record.assignees || [];
+        const allAssignees = lead ? [lead, ...assignees.filter(a => a !== lead)] : assignees;
+        if (allAssignees.length === 0) return <span>-</span>;
+
+        const displayMembers = allAssignees.slice(0, 2);
+        const remainingCount = allAssignees.length - displayMembers.length;
+
+        return (
+          <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+            {displayMembers.map((member, index) => {
+              const isLead = lead && member === lead;
+              return (
+                <Tag
+                  key={index}
+                  style={{
+                    margin: 0,
+                    fontSize: '13px',
+                    padding: '2px 6px',
+                    height: '20px',
+                    lineHeight: '16px',
+                    backgroundColor: isLead ? '#1890ff' : '#e6f7ff',
+                    color: isLead ? '#ffffff' : '#1890ff',
+                    border: isLead ? '1px solid #1890ff' : '1px solid #91d5ff',
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: isLead ? '120px' : '80px'
+                  }}
+                >
+                  {member}
+                </Tag>
+              );
+            })}
+            {remainingCount > 0 && (
+              <Tooltip title={allAssignees.slice(2).join(', ')}>
+                <Tag style={{ margin: 0, fontSize: '13px', padding: '2px 6px', height: '20px', lineHeight: '16px' }}>
+                  +{remainingCount}
+                </Tag>
+              </Tooltip>
+            )}
+          </span>
+        );
+      }
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      width: 140,
+      fixed: 'right' as const,
+      render: (_: unknown, record: StationPmWork) => {
+        if (record.status === 'Unassigned' && !record.skipped) {
+          return (
+            <Button
+              type="primary"
+              size="small"
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                height: 24,
+                fontSize: 12
+              }}
+              onClick={() => message.success(`Issue work started for ${record.id}`)}
+            >
+              + Issue work
+            </Button>
+          );
+        }
+
+        return (
+          <Button
+            type="link"
+            size="small"
+            style={{ color: '#E23151', padding: 0, height: 'auto', fontWeight: 500 }}
+            onClick={() => navigate(`/work-details/${record.id}`)}
+          >
+            View Work
+          </Button>
+        );
+      }
+    }
+  ], [navigate, stationPmWorks]);
 
   // Map coordinates (example coordinates for downtown area)
   const mapCenter = [40.7128, -74.0060]; // New York City coordinates
@@ -1143,6 +1616,40 @@ function NewChargingStationDetail() {
                   />
                 </div>
               )
+            },
+            {
+              key: 'preventive-maintenance',
+              label: `Preventive Maintenance (${stationPmWorks.length})`,
+              children: (
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                    <div style={{ fontSize: 14, color: '#666' }}>
+                      {stationPmWorks.length} station-level preventive maintenance work{stationPmWorks.length !== 1 ? 's' : ''} for this station
+                    </div>
+                  </div>
+                  <Table
+                    columns={stationPmColumns}
+                    dataSource={stationPmWorks}
+                    rowKey="key"
+                    pagination={{
+                      pageSize: 20,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      style: { padding: '16px 24px 16px 0' },
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    style={{ borderRadius: 4, overflow: 'hidden' }}
+                    locale={{
+                      emptyText: (
+                        <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                          No station-level preventive maintenance works found
+                        </div>
+                      )
+                    }}
+                  />
+                </div>
+              )
             }
           ]}
         />
@@ -1543,7 +2050,7 @@ function NewChargingStationDetail() {
 
                   <div style={{ borderTop: '1px solid #f0f0f0', marginTop: '10px', paddingTop: '10px' }}>
                     <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                      Station Level ACP
+                      Station Maintenance Plan
                     </div>
                     {stationDetails.stationLevelAcp.length > 0 ? (
                       stationDetails.stationLevelAcp.map((acp, index) => (
@@ -1563,7 +2070,7 @@ function NewChargingStationDetail() {
                         </div>
                       ))
                     ) : (
-                      <span style={{ fontSize: '12px', color: '#8c8c8c' }}>No station level ACP configured</span>
+                      <span style={{ fontSize: '12px', color: '#8c8c8c' }}>No station maintenance plan configured</span>
                     )}
                   </div>
                 </div>

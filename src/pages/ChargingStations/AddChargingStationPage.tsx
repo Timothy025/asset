@@ -609,12 +609,12 @@ const mapCountryName = (country: string): string => {
                     label: 'Other Details',
                     children: (
                       <div>
-                        {/* Asset Care Plan Section */}
+                        {/* Station Maintenance Plan Section */}
                         <Form.List name="assetCarePlan">
                           {(fields, { add, remove }) => (
                             <div style={{ marginBottom: 24 }}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                                <Text style={{ fontWeight: 600, fontSize: 14 }}>Asset Care Plan</Text>
+                                <Text style={{ fontWeight: 600, fontSize: 14 }}>Station Maintenance Plan</Text>
                                 <Button
                                   type="text"
                                   size="small"
