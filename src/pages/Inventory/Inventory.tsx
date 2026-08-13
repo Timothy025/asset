@@ -4041,13 +4041,13 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
               borderRadius: 8,
               boxShadow: 'none'
             }}
-            bodyStyle={{
+            styles={{ body: {
               padding: 8,
               backgroundColor: '#f6ffed',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center'
-            }}
+            } }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', gap: 8 }}>
@@ -4117,13 +4117,13 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
               borderRadius: 8,
               boxShadow: 'none'
             }}
-            bodyStyle={{
+            styles={{ body: {
               padding: 8,
               backgroundColor: '#fff7e6',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center'
-            }}
+            } }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', gap: 8 }}>
@@ -4203,13 +4203,13 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
               borderRadius: 8,
               boxShadow: 'none'
             }}
-            bodyStyle={{
+            styles={{ body: {
               padding: 8,
               backgroundColor: '#f0f9ff',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center'
-            }}
+            } }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%', gap: 2 }}>
@@ -4285,7 +4285,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         maskClosable={true}
         footer={null}
         width={700}
-        destroyOnClose
+        destroyOnHidden
         closeIcon={<FontAwesomeIcon icon={faXmark} />}
       >
         <Form
@@ -4422,7 +4422,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         maskClosable={true}
         footer={null}
         width={500}
-        destroyOnClose
+        destroyOnHidden
         closeIcon={<FontAwesomeIcon icon={faXmark} />}
       >
         <Form
@@ -4536,7 +4536,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         maskClosable={true}
         footer={null}
         width={600}
-        destroyOnClose
+        destroyOnHidden
         closeIcon={<FontAwesomeIcon icon={faXmark} />}
       >
         <Form
@@ -4665,7 +4665,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         maskClosable={true}
         footer={null}
         width={600}
-        destroyOnClose
+        destroyOnHidden
         closeIcon={<FontAwesomeIcon icon={faXmark} />}
       >
         <Form
@@ -4961,7 +4961,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         okButtonProps={{ style: { backgroundColor: '#E23151', borderColor: '#E23151' }, loading: loading }}
         centered
         width={400}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form form={snEditForm} layout="vertical" style={{ marginTop: 16 }}>
           <Form.Item label="Original Serial Number" name="originalSerialNumber">
@@ -5010,7 +5010,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         ]}
         centered
         width={750}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 16 }}>
           <Table

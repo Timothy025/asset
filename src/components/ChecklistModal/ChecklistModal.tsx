@@ -1535,7 +1535,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         width={1200}
         className="worklist-modal"
         style={{ top: 0 }}
-        bodyStyle={{ maxHeight: '90vh', overflow: 'visible', padding: 0 }}
+        styles={{ body: { maxHeight: '90vh', overflow: 'visible', padding: 0 } }}
         footer={isCompletedState ? [
           <Button key="cancel" onClick={onClose} style={{ margin: '2px 0' }}>
             Cancel
@@ -1658,7 +1658,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             </Button>
           )
         ].filter(Boolean)}
-        destroyOnClose
+        destroyOnHidden
       >
         {/* Main Content */}
         <div style={{
@@ -1681,34 +1681,36 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 marginRight: '-4px' // Compensation for padding to keep alignment
               }}>
                 <div style={{ height: 'auto', paddingTop: '4px' }}>
-                  {(() => {
-                    const allItems = getCompletedChecklist()?.items || [];
-                    const applicableItems = allItems.filter(item => !item.notApplicable);
-                    const nonApplicableItems = allItems.filter(item => item.notApplicable);
+                  <Form form={form} component={false}>
+                    {(() => {
+                      const allItems = getCompletedChecklist()?.items || [];
+                      const applicableItems = allItems.filter(item => !item.notApplicable);
+                      const nonApplicableItems = allItems.filter(item => item.notApplicable);
 
-                    return (
-                      <>
-                        {applicableItems.map(item => renderChecklistItem(item))}
-                        {nonApplicableItems.length > 0 && applicableItems.length > 0 && (
-                          <Divider
-                            orientation="left"
-                            style={{
-                              margin: '24px 0 12px 0',
-                              borderTopColor: '#e8e8e8',
-                              fontSize: '12px',
-                              color: '#8c8c8c',
-                              fontWeight: 400,
-                              textTransform: 'uppercase',
-                              letterSpacing: '0.05em'
-                            }}
-                          >
-                            Not Applicable Tasks
-                          </Divider>
-                        )}
-                        {nonApplicableItems.map(item => renderChecklistItem(item))}
-                      </>
-                    );
-                  })()}
+                      return (
+                        <>
+                          {applicableItems.map(item => renderChecklistItem(item))}
+                          {nonApplicableItems.length > 0 && applicableItems.length > 0 && (
+                            <Divider
+                              orientation="left"
+                              style={{
+                                margin: '24px 0 12px 0',
+                                borderTopColor: '#e8e8e8',
+                                fontSize: '12px',
+                                color: '#8c8c8c',
+                                fontWeight: 400,
+                                textTransform: 'uppercase',
+                                letterSpacing: '0.05em'
+                              }}
+                            >
+                              Not Applicable Tasks
+                            </Divider>
+                          )}
+                          {nonApplicableItems.map(item => renderChecklistItem(item))}
+                        </>
+                      );
+                    })()}
+                  </Form>
                 </div>
               </div>
 
@@ -2362,7 +2364,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         onOk={handleSaveNewItem}
         onCancel={() => setIsAddItemModalVisible(false)}
         width={500}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={addItemForm}

@@ -671,7 +671,7 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
 
                     <Card
                         className="checklist-card"
-                        bodyStyle={{ padding: '10px' }}
+                        styles={{ body: { padding: '10px' } }}
                     >
                         {/* Checklist Tasks */}
                         <div className="checklist-tasks-container">

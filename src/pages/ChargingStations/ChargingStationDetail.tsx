@@ -22,7 +22,7 @@ import {
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import type { Key } from 'antd/es/table/interface';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faPlus, faSearch, faEdit, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faPlus, faSearch, faEdit, faArrowUpRightFromSquare, faExpand, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import './ChargingStationsPage.css';
 import dayjs from 'dayjs';
 
@@ -948,8 +948,9 @@ function ChargingStationDetail() {
           <Col xs={24} lg={12} style={{ display: 'flex' }}>
             <Card
               title="Station Details"
+              extra={<Button type="link" onClick={() => setIsMoreDetailsModalOpen(true)} style={{ padding: 0, color: '#e23151' }}><Space size={4}><span>More Details</span><FontAwesomeIcon icon={faArrowUpRightFromSquare} /></Space></Button>}
               size="small"
-              bodyStyle={{ padding: '12px', display: 'flex', flexDirection: 'column' }}
+              styles={{ body: { padding: '12px', display: 'flex', flexDirection: 'column' } }}
               style={{ width: '100%', display: 'flex', flexDirection: 'column' }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
@@ -980,13 +981,8 @@ function ChargingStationDetail() {
 
                 {/* Station Information Section */}
                 <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                    <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                      Station Information
-                    </div>
-                    <Button type="link" onClick={() => setIsMoreDetailsModalOpen(true)} style={{ padding: 0, fontSize: '11px', fontWeight: 600 }}>
-                      More Details
-                    </Button>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Station Information
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
                     <div>
@@ -1017,7 +1013,7 @@ function ChargingStationDetail() {
             <Card
               title="Location"
               size="small"
-              bodyStyle={{ padding: '12px', display: 'flex', flexDirection: 'column', flex: 1 }}
+              styles={{ body: { padding: '12px', display: 'flex', flexDirection: 'column', flex: 1 } }}
               style={{ width: '100%', display: 'flex', flexDirection: 'column' }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -1161,7 +1157,7 @@ function ChargingStationDetail() {
           }}
           footer={null}
           width={600}
-          destroyOnClose
+          destroyOnHidden
         >
           <Form
             form={assignSpareForm}
@@ -1343,7 +1339,7 @@ function ChargingStationDetail() {
           }}
           footer={null}
           width={600}
-          destroyOnClose
+          destroyOnHidden
         >
           <Form
             form={unassignSpareForm}
@@ -1459,6 +1455,60 @@ function ChargingStationDetail() {
         width={800}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {/* Contact Information Section */}
+                <div style={{ paddingTop: '0px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Contact Information
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Contact Person:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.contactPerson}</span>
+                    </div>
+                    <div style={{ color: '#262626' }}>
+                      <Space size={4}>
+                        <FontAwesomeIcon icon={faPhone} style={{ fontSize: '11px', color: '#666' }} />
+                        <span>{stationDetails.phone}</span>
+                      </Space>
+                    </div>
+                    <div style={{ color: '#262626' }}>
+                      <Space size={4}>
+                        <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '11px', color: '#666' }} />
+                        <span>{stationDetails.email}</span>
+                      </Space>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Station Information Section */}
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Station Information
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Total Chargers:</span>
+                      <span style={{ marginLeft: '4px', fontWeight: 500, color: '#262626' }}>{stationDetails.totalChargers}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Site Capacity:</span>
+                      <span style={{ marginLeft: '4px', fontWeight: 500, color: '#262626' }}>{stationDetails.siteCapacity}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Operational Since:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetails.operationalSince).format('D MMM YYYY')}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Created On:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetails.createdOn).format('D MMM YYYY')}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Business Unit:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.businessUnit}</span>
+                    </div>
+                  </div>
+                </div>
+                
           {/* Custom Fields Section */}
                 <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
                   <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>

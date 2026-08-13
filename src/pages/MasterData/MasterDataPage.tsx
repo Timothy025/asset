@@ -4446,7 +4446,7 @@ const MasterDataPage: React.FC = () => {
         cancelText="Cancel"
         width={1080}
         className="charger-catalog-modal"
-        destroyOnClose
+        destroyOnHidden
         cancelButtonProps={{
           style: {
             height: 36,
@@ -4781,7 +4781,7 @@ const MasterDataPage: React.FC = () => {
           }
         }}
         width={440}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ padding: '12px 0 8px 0', fontSize: 13, lineHeight: '1.6', color: '#555555' }}>
           Are you sure you want to proceed creating the charger without Asset Care Plan which will not create preventive maintenance record when the charger is taken live?
@@ -4799,7 +4799,7 @@ const MasterDataPage: React.FC = () => {
         }}
         footer={null}
         width={800}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={addSpareForm}
@@ -4930,7 +4930,7 @@ const MasterDataPage: React.FC = () => {
         }}
         footer={null}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={addTemplateForm}
@@ -5011,7 +5011,7 @@ const MasterDataPage: React.FC = () => {
         }}
         width={900}
         centered
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 16 }}>
           <div style={{ marginBottom: 24 }}>
@@ -5125,7 +5125,7 @@ const MasterDataPage: React.FC = () => {
         }}
         width={820}
         centered
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8 }}>
           <div style={{ marginBottom: 16 }}>
@@ -5332,7 +5332,7 @@ const MasterDataPage: React.FC = () => {
         }}
         centered
         width={400}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8 }}>
           <Input
@@ -5362,7 +5362,7 @@ const MasterDataPage: React.FC = () => {
         }}
         centered
         width={400}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -5432,7 +5432,7 @@ const MasterDataPage: React.FC = () => {
         }}
         centered
         width={500}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -5676,7 +5676,7 @@ const MasterDataPage: React.FC = () => {
         }}
         centered
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div>
@@ -5764,7 +5764,7 @@ const MasterDataPage: React.FC = () => {
         }}
         centered
         width={500}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -5929,7 +5929,7 @@ const MasterDataPage: React.FC = () => {
           }
         }}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div>
@@ -6037,7 +6037,7 @@ const MasterDataPage: React.FC = () => {
         }}
         width={600}
         centered
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 16 }}>
           <div style={{ marginBottom: 16 }}>
@@ -6082,7 +6082,7 @@ const MasterDataPage: React.FC = () => {
             borderColor: colors.primary.main
           }
         }}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={addProjectDetailsSectionForm}
@@ -6113,7 +6113,7 @@ const MasterDataPage: React.FC = () => {
         }}
         footer={null}
         width={680}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={customFieldForm}

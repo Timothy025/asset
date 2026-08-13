@@ -324,7 +324,7 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
       maskClosable={true}
       footer={null}
       width={700}
-      destroyOnClose
+      destroyOnHidden
       closeIcon={<FontAwesomeIcon icon={faXmark} />}
     >
       <Form

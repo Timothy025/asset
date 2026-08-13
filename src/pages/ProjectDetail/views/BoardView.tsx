@@ -889,7 +889,7 @@ const BoardView: React.FC<BoardViewProps> = ({
         ]}
         width={400}
         centered={true}
-        destroyOnClose={true}
+        destroyOnHidden={true}
       >
         <div style={{ padding: '16px 0' }}>
           <div style={{ marginBottom: '16px' }}>

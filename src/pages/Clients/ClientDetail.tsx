@@ -1932,7 +1932,7 @@ const ClientDetail: React.FC = () => {
         width={1400}
         zIndex={1000}
         maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
-        destroyOnClose={false}
+        destroyOnHidden={false}
         centered={true}
         closeIcon={null}
       >

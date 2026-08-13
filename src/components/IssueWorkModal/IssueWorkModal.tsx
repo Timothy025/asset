@@ -146,7 +146,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         width={640}
         className="issue-work-modal"
         centered
-        destroyOnClose
+        destroyOnHidden
         footer={[
           <Button key="cancel" onClick={handleCancel}>
             Cancel
@@ -375,7 +375,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         width={720}
         className="issue-work-template-view-modal"
         centered
-        destroyOnClose
+        destroyOnHidden
       >
         <div className="issue-work-template-task-list">
           {localTasks.length === 0 && !isAddingTask ? (

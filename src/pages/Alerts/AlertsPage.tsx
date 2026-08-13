@@ -3780,7 +3780,7 @@ function AlertsPage() {
         {/* <Row gutter={[24, 24]} style={{ marginTop: 16 }}>
           {priorityStats.map(stat => (
             <Col xs={24} md={6} key={stat.title}>
-              <Card className="priority-card" style={{ borderRadius: 4 }} bodyStyle={{ padding: '12px !important' }}>
+              <Card className="priority-card" style={{ borderRadius: 4 }} styles={{ body: { padding: '12px !important' } }}>
                 <div style={{ fontSize: 12, color: '#666666', marginBottom: 8, fontFamily: 'IBM Plex Sans, sans-serif' }}>
                   {stat.title}
                 </div>
@@ -4734,7 +4734,7 @@ function AlertsPage() {
           width={480}
           zIndex={1005}
           maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
-          destroyOnClose={false}
+          destroyOnHidden={false}
           centered={true}
         >
           {configModal.alert && (
@@ -5110,7 +5110,7 @@ function AlertsPage() {
           width={1400}
           zIndex={1000}
           maskStyle={{ backgroundColor: (configModal.open || ocppLogsModal.open) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(0, 0, 0, 0.45)' }}
-          destroyOnClose={false}
+          destroyOnHidden={false}
           centered={true}
           closeIcon={null}
         >
@@ -5407,7 +5407,7 @@ function AlertsPage() {
           style={{ maxWidth: 600 }}
           zIndex={1005}
           maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
-          destroyOnClose={false}
+          destroyOnHidden={false}
           centered={true}
           closeIcon={null}
         >
@@ -5577,7 +5577,7 @@ function AlertsPage() {
           width={480}
           zIndex={1005}
           maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
-          destroyOnClose={false}
+          destroyOnHidden={false}
           centered={true}
         >
           <div style={{ padding: '0' }}>

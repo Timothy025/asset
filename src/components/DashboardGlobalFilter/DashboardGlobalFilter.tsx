@@ -144,12 +144,12 @@ const DashboardGlobalFilter: React.FC<DashboardGlobalFilterProps> = ({
           display: 'flex',
           flexDirection: 'column'
         }}
-        bodyStyle={{
+        styles={{ body: {
           padding: '16px',
           height: '100%',
           display: 'flex',
           flexDirection: 'column'
-        }}
+        } }}
       >
         {/* Sticky Header */}
         <div style={{

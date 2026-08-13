@@ -6,7 +6,7 @@ import { Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, 
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faPlus, faCheck, faClock, faFolderPlus, faFileExport, faCircleInfo, faCaretUp, faCaretDown, faColumns, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag, faFilter, faSearch, faBan } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faPlus, faCheck, faClock, faFolderPlus, faFileExport, faCircleInfo, faCaretUp, faCaretDown, faColumns, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag, faFilter, faSearch, faBan, faCaretRight } from '@fortawesome/free-solid-svg-icons';
 import { FilterFilled, RightOutlined } from '@ant-design/icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
@@ -2723,17 +2723,22 @@ const Installation: React.FC = () => {
             />
             <div className="installation-page">
                 <div className="page-header">
-                    <Breadcrumb style={{ color: '#666666' }}>
-                        <Breadcrumb.Item>
-                            <Button
-                                type="text"
-                                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
-                                onClick={() => navigate('/')}
-                                style={{ padding: 0, height: 'auto', color: '#666666' }}
-                            />
-                        </Breadcrumb.Item>
-                        <Breadcrumb.Item>Projects</Breadcrumb.Item>
-                    </Breadcrumb>
+                    <Breadcrumb 
+                        style={{ color: '#666666' }} 
+                        items={[
+                            {
+                                title: (
+                                    <Button
+                                        type="text"
+                                        icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
+                                        onClick={() => navigate('/')}
+                                        style={{ padding: 0, height: 'auto', color: '#666666' }}
+                                    />
+                                )
+                            },
+                            { title: 'Projects' }
+                        ]} 
+                    />
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 16 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                             <h1>Projects</h1>
@@ -2885,7 +2890,7 @@ const Installation: React.FC = () => {
                                                                 <Button
                                                                     type="text"
                                                                     size="small"
-                                                                    icon={<RightOutlined rotate={isExpanded ? 90 : 0} style={{ fontSize: 11 }} />}
+                                                                    icon={<FontAwesomeIcon icon={faCaretRight} style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.2s', fontSize: 11 }} />}
                                                                     onClick={(e) => {
                                                                         e.stopPropagation();
                                                                         setExpandedColumnGroup((prev) => prev === option.key ? null : option.key);

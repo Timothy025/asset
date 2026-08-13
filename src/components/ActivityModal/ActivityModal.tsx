@@ -2134,9 +2134,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       maskClosable={true}
       footer={null}
       width={800}
-      destroyOnClose
+      destroyOnHidden
       style={{ top: 20 }}
-      bodyStyle={{
+      styles={{ body: {
         padding: '0',
         backgroundColor: '#ffffff',
         borderRadius: '8px',
@@ -2144,7 +2144,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden'
-      }}
+      } }}
     >
       {/* Tabs */}
       <div style={{
@@ -2515,7 +2515,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         ]}
         width={400}
         centered
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: '12px' }}>
           <Text style={{ fontSize: '14px', color: '#4a5568', display: 'block', marginBottom: '16px' }}>

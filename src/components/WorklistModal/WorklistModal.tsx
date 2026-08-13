@@ -490,7 +490,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         width={900}
         className="worklist-modal"
         style={{ top: 0 }}
-        bodyStyle={{ maxHeight: '90vh', overflow: 'visible', padding: 0 }}
+        styles={{ body: { maxHeight: '90vh', overflow: 'visible', padding: 0 } }}
         footer={[
           <Button key="cancel" onClick={onClose} style={{ margin: '0 8px 0 0' }}>
             Cancel
@@ -512,7 +512,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             </Button>
           )
         ].filter(Boolean)}
-        destroyOnClose
+        destroyOnHidden
       >
         {/* Main Content */}
         <div style={{ 
@@ -727,9 +727,11 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
             {/* Checklist Section */}
             <div style={{ flexShrink: 0 }}>
-              <div style={{ height: 'auto' }}>
-                {checklist.items.map(item => renderChecklistItem(item))}
-              </div>
+              <Form form={form} component={false}>
+                <div style={{ height: 'auto' }}>
+                  {checklist.items.map(item => renderChecklistItem(item))}
+                </div>
+              </Form>
               
               {/* Add Checklist Item Button */}
               <div style={{ marginTop: '12px' }}>
@@ -776,13 +778,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 flexDirection: 'column',
                 flex: 1
               }}
-              bodyStyle={{ 
+              styles={{ body: { 
                 padding: 0,
                 backgroundColor: '#f5f5f5',
                 display: 'flex',
                 flexDirection: 'column',
                 flex: 1
-              }}
+              } }}
             >
               {/* Tab Navigation */}
               <div style={{ 
@@ -1047,7 +1049,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             Save Item
           </Button>
         ]}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={addItemForm}

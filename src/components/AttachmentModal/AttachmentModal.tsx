@@ -59,7 +59,7 @@ const AttachmentModal: React.FC<AttachmentModalProps> = ({
       maskClosable={true}
       footer={null}
       width={900}
-      destroyOnClose
+      destroyOnHidden
       style={{ top: 20 }}
     >
       <AttachmentGallery

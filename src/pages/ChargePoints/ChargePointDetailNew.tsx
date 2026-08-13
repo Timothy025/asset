@@ -3152,7 +3152,7 @@ function ChargePointDetailNew() {
                                   background: bg,
                                   borderColor: border
                                 }}
-                                bodyStyle={{ padding: 12 }}
+                                styles={{ body: { padding: 12 } }}
                               >
                                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8 }}>
                                   <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, display: 'inline-block' }} />
@@ -4188,7 +4188,7 @@ function ChargePointDetailNew() {
         }}
         footer={null}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={editForm}
@@ -4294,7 +4294,7 @@ function ChargePointDetailNew() {
         }}
         footer={null}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={assignSpareForm}
@@ -4384,7 +4384,7 @@ function ChargePointDetailNew() {
         }}
         footer={null}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={unassignSpareForm}
@@ -4501,7 +4501,7 @@ function ChargePointDetailNew() {
         }}
         footer={null}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={globalUnassignForm}
@@ -4620,7 +4620,7 @@ function ChargePointDetailNew() {
         width={480}
         zIndex={1005}
         maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
-        destroyOnClose={false}
+        destroyOnHidden={false}
         centered={true}
       >
         <div style={{ padding: '0' }}>
@@ -4684,17 +4684,17 @@ function ChargePointDetailNew() {
         width={900}
         zIndex={1006}
         maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.75)' }}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         centered={true}
         style={{ top: 20 }}
-        bodyStyle={{
+        styles={{ body: {
           padding: 0,
           maxHeight: '85vh',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
           backgroundColor: '#525659'
-        }}
+        } }}
       >
         {/* PDF Viewer Container */}
         <div style={{

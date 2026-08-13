@@ -14,17 +14,22 @@ const Dashboard: React.FC = () => {
         <div className="dashboard-page">
             {/* Page Header */}
             <div className="page-header">
-                <Breadcrumb style={{ color: '#666666' }}>
-                    <Breadcrumb.Item>
-                        <Button
-                            type="text"
-                            icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
-                            onClick={() => navigate('/dashboard')}
-                            style={{ padding: 0, height: 'auto', color: '#666666' }}
-                        />
-                    </Breadcrumb.Item>
-                    <Breadcrumb.Item>Dashboard</Breadcrumb.Item>
-                </Breadcrumb>
+                <Breadcrumb 
+                    style={{ color: '#666666' }} 
+                    items={[
+                        {
+                            title: (
+                                <Button
+                                    type="text"
+                                    icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
+                                    onClick={() => navigate('/dashboard')}
+                                    style={{ padding: 0, height: 'auto', color: '#666666' }}
+                                />
+                            )
+                        },
+                        { title: 'Dashboard' }
+                    ]} 
+                />
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 16 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <FontAwesomeIcon icon={faChartBar} style={{ fontSize: '24px', color: '#1890ff' }} />

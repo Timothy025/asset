@@ -2800,26 +2800,33 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
       {/* Header */}
       <div className="project-header" style={{ marginBottom: '0px' }}>
         <Space direction="vertical" size="small" style={{ width: '100%' }}>
-          <Breadcrumb style={{ color: '#666666' }}>
-            <Breadcrumb.Item>
-              <Button
-                type="text"
-                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
-                onClick={() => navigate('/')}
-                style={{ padding: 0, height: 'auto', color: '#666666' }}
-              />
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>
-              <Button
-                type="text"
-                onClick={() => navigate('/installation')}
-                style={{ padding: 0, height: 'auto', color: '#666666' }}
-              >
-                Installation
-              </Button>
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>{project.name}</Breadcrumb.Item>
-          </Breadcrumb>
+          <Breadcrumb 
+            style={{ color: '#666666' }} 
+            items={[
+              {
+                title: (
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
+                    onClick={() => navigate('/')}
+                    style={{ padding: 0, height: 'auto', color: '#666666' }}
+                  />
+                )
+              },
+              {
+                title: (
+                  <Button
+                    type="text"
+                    onClick={() => navigate('/installation')}
+                    style={{ padding: 0, height: 'auto', color: '#666666' }}
+                  >
+                    Installation
+                  </Button>
+                )
+              },
+              { title: project.name }
+            ]} 
+          />
 
           <Row justify="space-between" align="middle">
             <Col>
@@ -3520,7 +3527,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
                         border: '1px solid #d9d9d9',
                         borderRadius: '8px'
                       }}
-                      bodyStyle={{ padding: '10px 12px' }}
+                      styles={{ body: { padding: '10px 12px' } }}
                     >
                       <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
                         <Text style={{ fontSize: '13px', color: '#8c8c8c', fontWeight: 500 }}>
@@ -3946,16 +3953,16 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         width={1200}
         zIndex={1000}
         maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
-        destroyOnClose={false}
+        destroyOnHidden={false}
         centered={true}
         closeIcon={null}
-        bodyStyle={{
+        styles={{ body: {
           padding: 0,
           maxHeight: 'calc(100vh - 200px)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden'
-        }}
+        } }}
       >
         <div style={{ background: '#fff', borderRadius: 8, padding: '4px', width: '100%', boxSizing: 'border-box', overflow: 'hidden', maxWidth: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
           {/* Compact Header */}
@@ -5524,7 +5531,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         footer={null}
         width={1200}
         centered={true}
-        destroyOnClose={false}
+        destroyOnHidden={false}
       >
         <div style={{ padding: '8px' }}>
           <Table
@@ -6454,7 +6461,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         }}
         width={820}
         centered
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8 }}>
           <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
@@ -6631,7 +6638,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         }}
         centered
         width={400}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8 }}>
           <Input
@@ -6662,7 +6669,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         }}
         centered
         width={400}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -6732,7 +6739,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         }}
         centered
         width={500}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -6994,7 +7001,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         }}
         centered
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div>
@@ -7082,7 +7089,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         }}
         centered
         width={500}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -7185,7 +7192,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         }}
         width={820}
         centered
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8 }}>
           <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
@@ -7526,7 +7533,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         onCancel={handleFCConfirmCancel}
         footer={null}
         width={400}
-        destroyOnClose
+        destroyOnHidden
         style={{ top: 20 }}
         zIndex={10000}
       >
@@ -7598,7 +7605,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         onCancel={handleArchiveCancel}
         footer={null}
         width={400}
-        destroyOnClose
+        destroyOnHidden
         style={{ top: 20 }}
       >
         <div style={{
@@ -7724,7 +7731,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         onCancel={handleTakeLiveCancel}
         footer={null}
         width={1200}
-        destroyOnClose
+        destroyOnHidden
         style={{ top: 20 }}
       >
         <div style={{
@@ -7827,7 +7834,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         onCancel={() => setIsLiveEditModalVisible(false)}
         footer={null}
         width={1200}
-        destroyOnClose
+        destroyOnHidden
         style={{ top: 20 }}
       >
         <div style={{
@@ -7910,8 +7917,8 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         footer={null}
         width={1000}
         centered={true}
-        destroyOnClose={true}
-        bodyStyle={{ padding: 0 }}
+        destroyOnHidden={true}
+        styles={{ body: { padding: 0 } }}
       >
         {(() => {
           // Mock data matching the Charging Station Detail UI
@@ -8109,13 +8116,13 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         footer={null}
         width={1200}
         centered={true}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         style={{ top: 20 }}
-        bodyStyle={{
+        styles={{ body: {
           maxHeight: '70vh',
           overflowY: 'auto',
           padding: '16px 24px'
-        }}
+        } }}
       >
 
         {/* Stages Accordion */}
@@ -8123,7 +8130,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
           defaultActiveKey={Object.keys(tasksByStage)}
           ghost
           expandIcon={({ isActive }) => (
-            <DownOutlined rotate={isActive ? 180 : 0} />
+            <FontAwesomeIcon icon={faCaretDown} style={{ transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
           )}
         >
           {Object.entries(tasksByStage).map(([stage, stageTasks]) => {
@@ -8201,7 +8208,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
                     boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
                     marginTop: '2px'
                   }}
-                  bodyStyle={{ padding: '12px' }}
+                  styles={{ body: { padding: '12px' } }}
                 >
                   {/* Stage Header */}
                   <div style={{
@@ -8422,7 +8429,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         footer={null}
         width={400}
         centered={true}
-        destroyOnClose={true}
+        destroyOnHidden={true}
       >
         <div style={{ padding: '20px 0' }}>
           <div style={{ marginBottom: '20px' }}>

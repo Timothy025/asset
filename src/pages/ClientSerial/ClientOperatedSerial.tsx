@@ -431,7 +431,7 @@ const ClientOperatedSerial: React.FC = () => {
         }}
         footer={null}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={assignSpareForm}
@@ -519,7 +519,7 @@ const ClientOperatedSerial: React.FC = () => {
         }}
         footer={null}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={unassignSpareForm}

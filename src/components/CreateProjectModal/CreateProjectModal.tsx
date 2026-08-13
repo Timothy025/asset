@@ -324,7 +324,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         footer={null}
         width={900}
         style={{ top: 20 }}
-        bodyStyle={{ padding: '8px' }}
+        styles={{ body: { padding: '8px' } }}
       >
         <div style={{ marginBottom: '12px' }}>
           <Checkbox

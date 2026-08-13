@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Tooltip, Dropdown, Checkbox, Modal } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faList, faTh, faColumns, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faList, faTh, faColumns, faTrash, faCaretRight } from '@fortawesome/free-solid-svg-icons';
 import './ChargingStationsPage.css'
 import { RightOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -1193,7 +1193,7 @@ function ChargingStationsPage() {
                               <Button 
                                 type="text" 
                                 size="small" 
-                                icon={<RightOutlined rotate={isExpanded ? 90 : 0} style={{ fontSize: 11 }} />}
+                                icon={<FontAwesomeIcon icon={faCaretRight} style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.2s', fontSize: 11 }} />}
                                 onClick={() => setExpandedColumnGroup(isExpanded ? null : option.key)}
                                 style={{ width: 20, height: 20, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                               />

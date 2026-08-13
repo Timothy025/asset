@@ -2482,7 +2482,7 @@ function SpareManagementPage() {
         }}
         footer={null}
         width={1800}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={addSpareForm}
@@ -2915,7 +2915,7 @@ function SpareManagementPage() {
         }}
         footer={null}
         width={500}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={moveForm}
@@ -3119,7 +3119,7 @@ function SpareManagementPage() {
         }}
         footer={null}
         width={500}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={replaceForm}
@@ -3208,7 +3208,7 @@ function SpareManagementPage() {
         onCancel={() => setIsHistoryModalOpen(false)}
         footer={null}
         width={1400}
-        destroyOnClose
+        destroyOnHidden
       >
         {/* Spare assignment/unassignment history */}
         <div style={{ marginTop: 16 }}>
@@ -3514,7 +3514,7 @@ function SpareManagementPage() {
         }}
         footer={null}
         width={1800}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={editForm}
@@ -3741,7 +3741,7 @@ function SpareManagementPage() {
         }}
         footer={null}
         width={800}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={editPartForm}
@@ -3960,7 +3960,7 @@ function SpareManagementPage() {
         }}
         footer={null}
         width={1400}
-        destroyOnClose
+        destroyOnHidden
         style={{ overflow: 'hidden' }}
       >
         {selectedGroupedPart && (
@@ -4042,7 +4042,7 @@ function SpareManagementPage() {
                         {/* Right Arrow - Outside the frame */}
                         <Button
                           type="text"
-                          icon={<RightOutlined />}
+                          icon={<FontAwesomeIcon icon={faCaretRight} />}
                           onClick={() => {
                             const container = attachmentCarouselRef.current?.querySelector('[class*="AttachmentGalleryScroll"]') as HTMLElement;
                             if (container) {
@@ -4219,7 +4219,7 @@ function SpareManagementPage() {
           </Button>
         ]}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={unassignForm}
@@ -4324,7 +4324,7 @@ function SpareManagementPage() {
         width={480}
         zIndex={1005}
         maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
-        destroyOnClose={false}
+        destroyOnHidden={false}
         centered={true}
       >
         <div style={{ padding: '0' }}>

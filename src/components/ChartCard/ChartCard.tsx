@@ -123,7 +123,7 @@ const ChartCard: React.FC<ChartCardProps> = ({
                 footer={null}
                 width="90vw"
                 style={{ top: 20 }}
-                bodyStyle={{ height: '80vh', padding: 0 }}
+                styles={{ body: { height: '80vh', padding: 0 } }}
             >
                 <div style={{ height: '100%', width: '100%' }}>
                     {children}

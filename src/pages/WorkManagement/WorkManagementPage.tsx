@@ -36,11 +36,12 @@ import {
   Switch,
   Badge,
   Menu,
-  Tree
+  Tree,
+  Empty
 } from 'antd';
 import { colors } from '../../styles/theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical, faInfoCircle, faSearch, faDownload, faAnglesUp, faAngleUp, faEquals, faAngleDown, faAnglesDown, faCheck, faTimes, faRightLeft } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical, faInfoCircle, faSearch, faDownload, faAnglesUp, faAngleUp, faEquals, faAngleDown, faAnglesDown, faCheck, faTimes, faRightLeft, faPen } from '@fortawesome/free-solid-svg-icons';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import IssueWorkModal from '../../components/IssueWorkModal';
 import PriorityDisplay from '../../components/PriorityDisplay';
@@ -114,8 +115,8 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
   {
     id: 'PM-1001',
     serialNumber: 'SN-CP001-A',
-    workTitle: 'Preventive Maintenance',
-    stationName: 'Station A',
+    workTitle: 'EV Charger Diagnostics and Repair',
+    stationName: 'Shell Recharge',
     location: 'Downtown Charging Hub',
     cpId: 'CP001',
     priority: 3,
@@ -127,8 +128,8 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
   {
     id: 'PM-1002',
     serialNumber: 'SN-CP001-A',
-    workTitle: 'Quarterly Preventive Maintenance',
-    stationName: 'Station A',
+    workTitle: 'DC Fast Charger Filter Replacement',
+    stationName: 'Shell Recharge',
     location: 'Downtown Charging Hub',
     cpId: 'CP001',
     priority: 2,
@@ -140,8 +141,8 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
   {
     id: 'PM-1003',
     serialNumber: 'SN-CP002-A',
-    workTitle: 'Preventive Maintenance',
-    stationName: 'Station A',
+    workTitle: 'CCS2 Connector Cable Inspection',
+    stationName: 'Shell Recharge',
     location: 'Downtown Charging Hub',
     cpId: 'CP002',
     priority: 4,
@@ -153,8 +154,8 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
   {
     id: 'PM-1004',
     serialNumber: 'SN-CP003-B',
-    workTitle: 'Preventive Maintenance',
-    stationName: 'Station B',
+    workTitle: 'RFID Reader Firmware Update',
+    stationName: 'Tesco Extra',
     location: 'Mall Area',
     cpId: 'CP003',
     priority: 3,
@@ -166,8 +167,8 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
   {
     id: 'PM-1005',
     serialNumber: 'SN-CP004-C',
-    workTitle: 'Safety Preventive Maintenance',
-    stationName: 'Station C',
+    workTitle: 'Power Module Calibration',
+    stationName: 'Heathrow T5',
     location: 'Airport Parking',
     cpId: 'CP004',
     priority: 2,
@@ -179,8 +180,8 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
   {
     id: 'PM-1006',
     serialNumber: 'SN-CP005-D',
-    workTitle: 'Preventive Maintenance',
-    stationName: 'Station D',
+    workTitle: 'Cooling System Maintenance',
+    stationName: 'Moto Services',
     location: 'Highway Plaza',
     cpId: 'CP005',
     priority: 3,
@@ -192,8 +193,8 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
   {
     id: 'PM-1007',
     serialNumber: 'SN-CP002-A',
-    workTitle: 'Biannual Preventive Maintenance',
-    stationName: 'Station A',
+    workTitle: 'Grid Connection Stability Check',
+    stationName: 'Shell Recharge',
     location: 'Downtown Charging Hub',
     cpId: 'CP002',
     priority: 1,
@@ -205,8 +206,8 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
   {
     id: 'PM-1008',
     serialNumber: 'SN-CP006-E',
-    workTitle: 'Preventive Maintenance',
-    stationName: 'Station E',
+    workTitle: 'AC Charger Contactor Replacement',
+    stationName: 'Westfield',
     location: 'Shopping Center',
     cpId: 'CP006',
     priority: 3,
@@ -222,8 +223,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '1',
     id: '1',
     workId: 'SW001',
-    title: 'Charger Maintenance - Station A',
-    description: 'Routine maintenance for DC fast charger at Station A',
+    title: 'EV Charger Preventive Maintenance - Shell Recharge',
+    description: 'Routine maintenance for DC fast charger at Shell Recharge',
     template: 'Standard Service Template',
     stage: 'assigned',
     priority: 'medium',
@@ -232,7 +233,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['John Smith', 'Sarah Johnson'],
     scheduledDate: '2024-01-20',
     createdDate: '2024-01-15',
-    location: 'Station A - Downtown',
+    location: 'Shell Recharge - Downtown',
     progress: 25,
     estimatedHours: 4,
     actualHours: 1,
@@ -250,8 +251,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '2',
     id: '2',
     workId: 'SW002',
-    title: 'Connector Replacement - Station B',
-    description: 'Replace damaged Type 2 connector at Station B',
+    title: 'CCS2 Connector Replacement - Tesco Extra',
+    description: 'Replace damaged Type 2 connector at Tesco Extra',
     template: 'Connector Service Template',
     stage: 'working',
     priority: 'high',
@@ -260,7 +261,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Mike Wilson', 'Emily Davis'],
     scheduledDate: '2024-01-18',
     createdDate: '2024-01-16',
-    location: 'Station B - Mall Area',
+    location: 'Tesco Extra - Mall Area',
     progress: 60,
     estimatedHours: 2,
     actualHours: 1.2,
@@ -278,7 +279,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '3',
     id: '3',
     workId: 'SW003',
-    title: 'Software Update - Station C',
+    title: 'Charger OS Software Update - Heathrow T5',
     description: 'Update charging station software to latest version',
     template: 'Software Update Template',
     stage: 'unassigned',
@@ -288,7 +289,7 @@ const serviceWorksData: ServiceWork[] = [
     members: [],
     scheduledDate: '2024-01-25',
     createdDate: '2024-01-17',
-    location: 'Station C - Airport',
+    location: 'Heathrow T5 - Airport',
     progress: 0,
     estimatedHours: 1,
     actualHours: 0,
@@ -305,7 +306,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '4',
     id: '4',
     workId: 'SW004',
-    title: 'Emergency Repair - Station D',
+    title: 'DC Fast Charger Emergency Repair - Moto Services',
     description: 'Emergency repair for power supply issue',
     template: 'Emergency Service Template',
     stage: 'completed',
@@ -315,7 +316,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['David Brown', 'Lisa Anderson'],
     scheduledDate: '2024-01-17',
     createdDate: '2024-01-17',
-    location: 'Station D - Highway',
+    location: 'Moto Services - Highway',
     progress: 100,
     estimatedHours: 6,
     actualHours: 5.5,
@@ -334,7 +335,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '5',
     id: '5',
     workId: 'SW005',
-    title: 'Cable Inspection - Station E',
+    title: 'Liquid Cooled Cable Inspection - Westfield',
     description: 'Inspect and test charging cables for wear and tear',
     template: 'Inspection Template',
     stage: 'unassigned',
@@ -344,7 +345,7 @@ const serviceWorksData: ServiceWork[] = [
     members: [],
     scheduledDate: '2024-01-22',
     createdDate: '2024-01-18',
-    location: 'Station E - Shopping Center',
+    location: 'Westfield - Shopping Center',
     progress: 0,
     estimatedHours: 3,
     actualHours: 0,
@@ -361,7 +362,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '6',
     id: '6',
     workId: 'SW006',
-    title: 'Display Screen Calibration',
+    title: 'HMI Touch Screen Calibration',
     description: 'Calibrate touch screen display for better user experience',
     template: 'Calibration Template',
     stage: 'unassigned',
@@ -371,7 +372,7 @@ const serviceWorksData: ServiceWork[] = [
     members: [],
     scheduledDate: '2024-01-24',
     createdDate: '2024-01-19',
-    location: 'Station F - Office Complex',
+    location: 'WeWork - Office Complex',
     progress: 0,
     estimatedHours: 2,
     actualHours: 0,
@@ -388,7 +389,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '7',
     id: '7',
     workId: 'SW007',
-    title: 'Network Connectivity Check',
+    title: 'OCPP Network Connectivity Check',
     description: 'Verify network connectivity and data transmission',
     template: 'Network Template',
     stage: 'unassigned',
@@ -398,7 +399,7 @@ const serviceWorksData: ServiceWork[] = [
     members: [],
     scheduledDate: '2024-01-26',
     createdDate: '2024-01-20',
-    location: 'Station G - Residential Area',
+    location: 'Greenwich Peninsula - Residential Area',
     progress: 0,
     estimatedHours: 1.5,
     actualHours: 0,
@@ -416,7 +417,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '8',
     id: '8',
     workId: 'SW008',
-    title: 'Ground Fault Testing - Station H',
+    title: 'AC Charger Ground Fault Testing - Park Royal',
     description: 'Test ground fault protection systems',
     template: 'Safety Testing Template',
     stage: 'assigned',
@@ -426,7 +427,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Sarah Johnson', 'Tom Wilson'],
     scheduledDate: '2024-01-21',
     createdDate: '2024-01-19',
-    location: 'Station H - Industrial Zone',
+    location: 'Park Royal - Industrial Zone',
     progress: 15,
     estimatedHours: 4,
     actualHours: 0.6,
@@ -444,7 +445,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '9',
     id: '9',
     workId: 'SW009',
-    title: 'Payment System Update',
+    title: 'RFID Payment System Update',
     description: 'Update payment processing system to latest version',
     template: 'Payment System Template',
     stage: 'assigned',
@@ -454,7 +455,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Mike Wilson'],
     scheduledDate: '2024-01-23',
     createdDate: '2024-01-20',
-    location: 'Station I - Business District',
+    location: 'Canary Wharf - Business District',
     progress: 30,
     estimatedHours: 3,
     actualHours: 0.9,
@@ -473,7 +474,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '10',
     id: '10',
     workId: 'SW010',
-    title: 'Cooling System Maintenance',
+    title: 'Cooling System Fluid Replacement',
     description: 'Clean and service cooling fans and heat sinks',
     template: 'Cooling Maintenance Template',
     stage: 'working',
@@ -483,7 +484,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Emily Davis', 'Alex Chen'],
     scheduledDate: '2024-01-19',
     createdDate: '2024-01-18',
-    location: 'Station J - University Campus',
+    location: 'Oxford Uni - University Campus',
     progress: 75,
     estimatedHours: 2.5,
     actualHours: 1.9,
@@ -501,7 +502,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '11',
     id: '11',
     workId: 'SW011',
-    title: 'Charging Port Cleaning',
+    title: 'Type 2 Charging Port Cleaning',
     description: 'Deep clean and sanitize all charging ports',
     template: 'Cleaning Template',
     stage: 'working',
@@ -511,7 +512,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Lisa Anderson'],
     scheduledDate: '2024-01-20',
     createdDate: '2024-01-19',
-    location: 'Station K - Hospital',
+    location: 'St Thomas Hospital - Hospital',
     progress: 45,
     estimatedHours: 2,
     actualHours: 0.9,
@@ -529,7 +530,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '12',
     id: '12',
     workId: 'SW012',
-    title: 'Safety Inspection - Station L',
+    title: 'High Voltage Safety Inspection - Wembley Stadium',
     description: 'Comprehensive safety inspection of all components',
     template: 'Safety Inspection Template',
     stage: 'working',
@@ -539,7 +540,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['David Brown', 'Sarah Johnson'],
     scheduledDate: '2024-01-18',
     createdDate: '2024-01-17',
-    location: 'Station L - Sports Complex',
+    location: 'Wembley Stadium - Sports Complex',
     progress: 85,
     estimatedHours: 5,
     actualHours: 4.2,
@@ -558,7 +559,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '13',
     id: '13',
     workId: 'SW013',
-    title: 'Routine Maintenance - Station M',
+    title: 'EVSE Routine Maintenance - Hyde Park',
     description: 'Scheduled routine maintenance completed successfully',
     template: 'Routine Maintenance Template',
     stage: 'completed',
@@ -568,7 +569,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['John Smith'],
     scheduledDate: '2024-01-16',
     createdDate: '2024-01-15',
-    location: 'Station M - Park Area',
+    location: 'Hyde Park - Park Area',
     progress: 100,
     estimatedHours: 3,
     actualHours: 2.8,
@@ -586,7 +587,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '14',
     id: '14',
     workId: 'SW014',
-    title: 'Firmware Update - Station N',
+    title: 'Power Module Firmware Update - British Library',
     description: 'Successfully updated firmware to version 2.1.3',
     template: 'Firmware Update Template',
     stage: 'completed',
@@ -596,7 +597,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Mike Wilson'],
     scheduledDate: '2024-01-15',
     createdDate: '2024-01-14',
-    location: 'Station N - Library',
+    location: 'British Library - Library',
     progress: 100,
     estimatedHours: 1,
     actualHours: 0.8,
@@ -614,7 +615,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '15',
     id: '15',
     workId: 'SW015',
-    title: 'Cable Replacement - Station O',
+    title: 'DC Cable Replacement - King\'s Cross',
     description: 'Replaced damaged charging cable with new one',
     template: 'Cable Replacement Template',
     stage: 'completed',
@@ -624,7 +625,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Emily Davis', 'Alex Chen'],
     scheduledDate: '2024-01-14',
     createdDate: '2024-01-13',
-    location: 'Station O - Train Station',
+    location: 'King\'s Cross - Train Station',
     progress: 100,
     estimatedHours: 2,
     actualHours: 1.5,
@@ -643,7 +644,7 @@ const serviceWorksData: ServiceWork[] = [
     key: '16',
     id: '16',
     workId: 'SW016',
-    title: 'Software Update - Station P',
+    title: 'Controller Board Software Update - Cambridge Uni',
     description: 'Update charging station software to latest version',
     template: 'Software Service Template',
     stage: 'unassigned',
@@ -653,7 +654,7 @@ const serviceWorksData: ServiceWork[] = [
     members: [],
     scheduledDate: '2024-01-25',
     createdDate: '2024-01-20',
-    location: 'Station P - University',
+    location: 'Cambridge Uni - University',
     progress: 0,
     estimatedHours: 2,
     actualHours: 0,
@@ -671,8 +672,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '17',
     id: '17',
     workId: 'SW017',
-    title: 'Cable Inspection - Station Q',
-    description: 'Inspect and test all power cables at Station Q',
+    title: 'Charging Gun Cable Inspection - Guy\'s Hospital',
+    description: 'Inspect and test all power cables at Guy\'s Hospital',
     template: 'Cable Service Template',
     stage: 'unassigned',
     priority: 'high',
@@ -681,7 +682,7 @@ const serviceWorksData: ServiceWork[] = [
     members: [],
     scheduledDate: '2024-01-22',
     createdDate: '2024-01-19',
-    location: 'Station Q - Hospital',
+    location: 'Guy\'s Hospital - Hospital',
     progress: 0,
     estimatedHours: 4,
     actualHours: 0,
@@ -699,8 +700,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '18',
     id: '18',
     workId: 'SW018',
-    title: 'Display Screen Repair - Station R',
-    description: 'Repair cracked display screen on Station R',
+    title: 'LED Display Screen Repair - Bluewater',
+    description: 'Repair cracked display screen on Bluewater',
     template: 'Display Service Template',
     stage: 'assigned',
     priority: 'medium',
@@ -709,7 +710,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['David Brown'],
     scheduledDate: '2024-01-21',
     createdDate: '2024-01-18',
-    location: 'Station R - Shopping Center',
+    location: 'Bluewater - Shopping Center',
     progress: 30,
     estimatedHours: 3,
     actualHours: 0.9,
@@ -727,8 +728,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '19',
     id: '19',
     workId: 'SW019',
-    title: 'Payment System Test - Station S',
-    description: 'Test and calibrate payment system at Station S',
+    title: 'Card Reader Payment Test - Bank',
+    description: 'Test and calibrate payment system at Bank',
     template: 'Payment Service Template',
     stage: 'assigned',
     priority: 'low',
@@ -737,7 +738,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Sarah Johnson', 'Tom Wilson'],
     scheduledDate: '2024-01-23',
     createdDate: '2024-01-20',
-    location: 'Station S - Business District',
+    location: 'Bank - Business District',
     progress: 15,
     estimatedHours: 2.5,
     actualHours: 0.4,
@@ -755,8 +756,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '20',
     id: '20',
     workId: 'SW020',
-    title: 'Ground Fault Testing - Station T',
-    description: 'Perform ground fault testing on Station T',
+    title: 'Inverter Ground Fault Testing - Slough Trading Estate',
+    description: 'Perform ground fault testing on Slough Trading Estate',
     template: 'Electrical Service Template',
     stage: 'working',
     priority: 'high',
@@ -765,7 +766,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Mike Wilson', 'Emily Davis'],
     scheduledDate: '2024-01-19',
     createdDate: '2024-01-17',
-    location: 'Station T - Industrial Zone',
+    location: 'Slough Trading Estate - Industrial Zone',
     progress: 75,
     estimatedHours: 3.5,
     actualHours: 2.6,
@@ -783,8 +784,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '21',
     id: '21',
     workId: 'SW021',
-    title: 'Cooling System Maintenance - Station U',
-    description: 'Clean and maintain cooling system at Station U',
+    title: 'Thermal Management System Maintenance - Sainsbury\'s',
+    description: 'Clean and maintain cooling system at Sainsbury\'s',
     template: 'Cooling Service Template',
     stage: 'working',
     priority: 'medium',
@@ -793,7 +794,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['John Smith'],
     scheduledDate: '2024-01-20',
     createdDate: '2024-01-18',
-    location: 'Station U - Residential Area',
+    location: 'Sainsbury\'s - Residential Area',
     progress: 50,
     estimatedHours: 2,
     actualHours: 1,
@@ -811,8 +812,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '22',
     id: '22',
     workId: 'SW022',
-    title: 'Safety Inspection - Station V',
-    description: 'Complete safety inspection and certification for Station V',
+    title: 'Emergency Shutdown Safety Inspection - Asda Supercentre',
+    description: 'Complete safety inspection and certification for Asda Supercentre',
     template: 'Safety Service Template',
     stage: 'completed',
     priority: 'high',
@@ -821,7 +822,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Lisa Chen', 'Robert Kim'],
     scheduledDate: '2024-01-15',
     createdDate: '2024-01-12',
-    location: 'Station V - Government Building',
+    location: 'Asda Supercentre - Government Building',
     progress: 100,
     estimatedHours: 4,
     actualHours: 3.8,
@@ -839,8 +840,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '23',
     id: '23',
     workId: 'SW023',
-    title: 'Communication Module Update - Station W',
-    description: 'Update communication module firmware at Station W',
+    title: '4G Communication Module Update - IKEA',
+    description: 'Update communication module firmware at IKEA',
     template: 'Communication Service Template',
     stage: 'completed',
     priority: 'medium',
@@ -849,7 +850,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Alex Turner'],
     scheduledDate: '2024-01-14',
     createdDate: '2024-01-11',
-    location: 'Station W - Tech Park',
+    location: 'IKEA - Tech Park',
     progress: 100,
     estimatedHours: 1.5,
     actualHours: 1.3,
@@ -867,8 +868,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '24',
     id: '24',
     workId: 'SW024',
-    title: 'Emergency Stop Test - Station X',
-    description: 'Test emergency stop functionality at Station X',
+    title: 'E-Stop Button Test - Marriott Hotel',
+    description: 'Test emergency stop functionality at Marriott Hotel',
     template: 'Emergency Service Template',
     stage: 'unassigned',
     priority: 'urgent',
@@ -877,7 +878,7 @@ const serviceWorksData: ServiceWork[] = [
     members: [],
     scheduledDate: '2024-01-24',
     createdDate: '2024-01-21',
-    location: 'Station X - School District',
+    location: 'Marriott Hotel - School District',
     progress: 0,
     estimatedHours: 1,
     actualHours: 0,
@@ -895,8 +896,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '25',
     id: '25',
     workId: 'SW025',
-    title: 'Load Testing - Station Y',
-    description: 'Perform load testing on Station Y charging capacity',
+    title: 'Max Power Load Testing - NCP Car Park',
+    description: 'Perform load testing on NCP Car Park charging capacity',
     template: 'Load Test Service Template',
     stage: 'assigned',
     priority: 'low',
@@ -905,7 +906,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Emily Davis'],
     scheduledDate: '2024-01-26',
     createdDate: '2024-01-22',
-    location: 'Station Y - Sports Complex',
+    location: 'NCP Car Park - Sports Complex',
     progress: 20,
     estimatedHours: 5,
     actualHours: 1,
@@ -924,8 +925,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '26',
     id: '26',
     workId: 'SW026',
-    title: 'Final Inspection - Station Z',
-    description: 'Conduct final inspection and quality check for Station Z',
+    title: 'Commissioning Final Inspection - Waitrose',
+    description: 'Conduct final inspection and quality check for Waitrose',
     template: 'Inspection Service Template',
     stage: 'in-review',
     priority: 'high',
@@ -934,7 +935,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Lisa Chen', 'Robert Kim'],
     scheduledDate: '2024-01-21',
     createdDate: '2024-01-19',
-    location: 'Station Z - Corporate Office',
+    location: 'Waitrose - Corporate Office',
     progress: 90,
     estimatedHours: 3,
     actualHours: 2.7,
@@ -952,8 +953,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '27',
     id: '27',
     workId: 'SW027',
-    title: 'Documentation Review - Station AA',
-    description: 'Review and approve all documentation for Station AA installation',
+    title: 'Compliance Documentation Review - Shell RechargeA',
+    description: 'Review and approve all documentation for Shell RechargeA installation',
     template: 'Documentation Service Template',
     stage: 'in-review',
     priority: 'medium',
@@ -962,7 +963,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Alex Turner'],
     scheduledDate: '2024-01-23',
     createdDate: '2024-01-20',
-    location: 'Station AA - Research Center',
+    location: 'Shell RechargeA - Research Center',
     progress: 85,
     estimatedHours: 2,
     actualHours: 1.7,
@@ -980,8 +981,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '28',
     id: '28',
     workId: 'SW028',
-    title: 'Safety Compliance Check - Station BB',
-    description: 'Verify safety compliance and regulatory requirements for Station BB',
+    title: 'Electrical Safety Compliance Check - Tesco ExtraB',
+    description: 'Verify safety compliance and regulatory requirements for Tesco ExtraB',
     template: 'Safety Compliance Template',
     stage: 'in-review',
     priority: 'urgent',
@@ -990,7 +991,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['Mike Wilson', 'Sarah Johnson'],
     scheduledDate: '2024-01-22',
     createdDate: '2024-01-21',
-    location: 'Station BB - Manufacturing Plant',
+    location: 'Tesco ExtraB - Manufacturing Plant',
     progress: 95,
     estimatedHours: 4,
     actualHours: 3.8,
@@ -1008,8 +1009,8 @@ const serviceWorksData: ServiceWork[] = [
     key: '29',
     id: '29',
     workId: 'SW029',
-    title: 'Performance Testing - Station CC',
-    description: 'Complete performance testing and validation for Station CC',
+    title: 'Charging Speed Performance Testing - Heathrow T5C',
+    description: 'Complete performance testing and validation for Heathrow T5C',
     template: 'Performance Test Template',
     stage: 'in-review',
     priority: 'medium',
@@ -1018,7 +1019,7 @@ const serviceWorksData: ServiceWork[] = [
     members: ['John Smith', 'David Brown'],
     scheduledDate: '2024-01-24',
     createdDate: '2024-01-22',
-    location: 'Station CC - Distribution Center',
+    location: 'Heathrow T5C - Distribution Center',
     progress: 88,
     estimatedHours: 3.5,
     actualHours: 3.1,
@@ -1103,9 +1104,7 @@ const WorkManagementPage: React.FC = () => {
   const [searchValue, setSearchValue] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
   const [createWorkForm] = Form.useForm();
-  const [isTemplateSwapMode, setIsTemplateSwapMode] = useState(false);
-  const [isViewTemplateModalOpen, setIsViewTemplateModalOpen] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate>(DEFAULT_WORK_TEMPLATE);
+      const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate>({ templateId: '', templateTitle: '' } as any as MockTemplate);
   const [localTasks, setLocalTasks] = useState<any[]>([]);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState('');
@@ -1119,9 +1118,7 @@ const WorkManagementPage: React.FC = () => {
       setEditingTaskId(null);
       setIsAddingTask(false);
     } else {
-      setIsTemplateSwapMode(false);
-      setIsViewTemplateModalOpen(false);
-      setSelectedTemplate(DEFAULT_WORK_TEMPLATE);
+                  setSelectedTemplate({ templateId: '', templateTitle: '' } as any as MockTemplate);
     }
   }, [selectedTemplate, isCreateWorkModalOpen]);
 
@@ -1131,12 +1128,10 @@ const WorkManagementPage: React.FC = () => {
 
     setSelectedTemplate(template);
     createWorkForm.setFieldValue('template', templateId);
-    setIsTemplateSwapMode(false);
-  };
+      };
 
   const handleSwapClick = () => {
-    setIsTemplateSwapMode((prev) => !prev);
-  };
+      };
 
   const [showAllChargerPmWorks, setShowAllChargerPmWorks] = useState(false);
   const [showAllStationPmWorks, setShowAllStationPmWorks] = useState(false);
@@ -1964,19 +1959,9 @@ const WorkManagementPage: React.FC = () => {
       dataIndex: 'title',
       key: 'title',
       ellipsis: true,
-      render: (text: string) => {
-        // Simplified title matching mock
-        let simpleTitle = 'service';
-        if (text.toLowerCase().includes('connector')) simpleTitle = 'Connector replacement work';
-        else if (text.toLowerCase().includes('cable')) simpleTitle = 'Cable issue';
-        else if (text.toLowerCase().includes('update')) simpleTitle = 'test issue';
-        else if (text.toLowerCase().includes('repair')) simpleTitle = 'attachment';
-        else if (text.toLowerCase().includes('test')) simpleTitle = 'test';
-        else if (text.toLowerCase().includes('cooling')) simpleTitle = 'coolent change';
-        else if (text.toLowerCase().includes('inspection')) simpleTitle = 'TET';
-
-        return <span style={{ fontSize: '13px', color: '#262626' }}>{simpleTitle}</span>;
-      }
+      render: (text: string) => (
+        <span style={{ fontSize: '13px', color: '#262626' }}>{text}</span>
+      )
     },
     {
       title: 'Assignees',
@@ -2098,17 +2083,22 @@ const WorkManagementPage: React.FC = () => {
   return (
     <div className="work-management-page">
       <div className="page-header">
-        <Breadcrumb style={{ color: '#666666' }}>
-          <Breadcrumb.Item>
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
-              onClick={() => navigate('/')}
-              style={{ padding: 0, height: 'auto', color: '#666666' }}
-            />
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>Work Management</Breadcrumb.Item>
-        </Breadcrumb>
+        <Breadcrumb 
+          style={{ color: '#666666' }} 
+          items={[
+            {
+              title: (
+                <Button
+                  type="text"
+                  icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
+                  onClick={() => navigate('/')}
+                  style={{ padding: 0, height: 'auto', color: '#666666' }}
+                />
+              )
+            },
+            { title: 'Work Management' }
+          ]} 
+        />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <h1>Work Management</h1>
@@ -2211,9 +2201,9 @@ const WorkManagementPage: React.FC = () => {
         open={isCreateWorkModalOpen}
         onCancel={handleCloseCreateWorkModal}
         footer={null}
-        width={860}
-        destroyOnClose
-        bodyStyle={{ padding: '16px' }}
+        width={1350}
+        destroyOnHidden
+        styles={{ body: { padding: '24px' } }}
       >
         <Form
           form={createWorkForm}
@@ -2221,325 +2211,435 @@ const WorkManagementPage: React.FC = () => {
           onFinish={handleCreateWork}
           style={{ marginTop: 8 }}
         >
-          {/* Work Title */}
-          <Form.Item
-            name="title"
-            label="Work Title"
-            rules={[
-              { required: true, message: 'Please enter the work title.' },
-              { max: 100, message: 'Title cannot exceed 100 characters.' }
-            ]}
-            style={{ marginBottom: 16 }}
-          >
-            <Input
-              placeholder="Enter work title (max 100 characters)"
-              maxLength={100}
-              suffix={<span style={{ color: '#999', fontSize: '12px' }}>
-                {createWorkForm.getFieldValue('title')?.length || 0} / 100
-              </span>}
-            />
-          </Form.Item>
-
-
-
-          {/* Priority */}
-          <Form.Item
-            name="priority"
-            label="Priority"
-            rules={[
-              { required: true, message: 'Please select priority.' }
-            ]}
-            style={{ marginBottom: 16 }}
-          >
-            <Select placeholder="Choose priority">
-              <Option value="Low">Low</Option>
-              <Option value="Medium">Medium</Option>
-              <Option value="High">High</Option>
-              <Option value="Critical">Critical</Option>
-            </Select>
-          </Form.Item>
-
-          {/* Charging Station and Charge Point Row */}
-          <Row gutter={16}>
-            <Col span={12}>
+          <Row gutter={24}>
+            {/* Left Column - Form Fields */}
+            <Col span={12} style={{ maxHeight: '65vh', overflowY: 'auto', paddingRight: '16px' }}>
+              {/* Work Title */}
               <Form.Item
-                name="chargingStation"
-                label="Charging Station"
+                name="title"
+                label="Work Title"
                 rules={[
-                  { required: true, message: 'Please select a charging station.' }
+                  { required: true, message: 'Please enter the work title.' },
+                  { max: 100, message: 'Title cannot exceed 100 characters.' }
                 ]}
                 style={{ marginBottom: 16 }}
               >
-                <Select placeholder="Choose charge station">
-                  <Option value="Station A">Station A</Option>
-                  <Option value="Station B">Station B</Option>
-                  <Option value="Station C">Station C</Option>
-                  <Option value="Station D">Station D</Option>
-                  <Option value="Station E">Station E</Option>
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                name="chargePoint"
-                label="Charge Point"
-                rules={[
-                  { required: true, message: 'Please select a charge point.' }
-                ]}
-                style={{ marginBottom: 16 }}
-              >
-                <Select placeholder="Choose CPID">
-                  <Option value="CP001">CP001</Option>
-                  <Option value="CP002">CP002</Option>
-                  <Option value="CP003">CP003</Option>
-                  <Option value="CP004">CP004</Option>
-                  <Option value="CP005">CP005</Option>
-                </Select>
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <div className="preventive-work-feature">
-            {selectedChargingStation && !showCombinedWorks && (
-              <div className="preventive-work-feature-card">
-                <div className="preventive-work-feature-copy">
-                  <div className="preventive-work-feature-title">Recommended preventive works available</div>
-                  <div className="preventive-work-feature-meta">
-                    {stationPmWorks.length} scheduled for {selectedChargingStation} and nearby stations (10km radius)
-                  </div>
-                </div>
-                <Button 
-                  type="primary" 
-                  icon={<FontAwesomeIcon icon={faEye} />}
-                  className="view-preventive-work-btn"
-                  onClick={() => setShowCombinedWorks(true)}
-                >
-                  Recommended preventive works
-                </Button>
-              </div>
-            )}
-            
-            {showCombinedWorks && (
-              <div className="preventive-work-ai-panel">
-                <div className="preventive-work-ai-header">
-                  <div>
-                    <h4>Preventive Works for Selected and Nearby Station(s)</h4>
-                  </div>
-                  <Button type="text" size="small" onClick={() => setShowCombinedWorks(false)}>
-                    Hide
-                  </Button>
-                </div>
-                <Table
-                  className="preventive-work-ai-table"
-                  dataSource={stationPmWorks.map(work => ({
-                    key: work.id,
-                    id: work.id,
-                    title: work.workTitle,
-                    date: work.maintenanceDue,
-                    status: work.status,
-                    assignee: work.assignee,
-                    stationName: work.stationName,
-                    cpId: work.cpId
-                  }))}
-                  rowSelection={{
-                    selectedRowKeys: linkedWorkIds,
-                    onChange: (selectedRowKeys) => {
-                      setLinkedWorkIds(selectedRowKeys.map(key => String(key)));
-                    }
-                  }}
-                  pagination={{ pageSize: 5 }}
-                  size="small"
-                  columns={[
-                    { title: 'CPID', dataIndex: 'cpId', key: 'cpId' },
-                    { title: 'Station', dataIndex: 'stationName', key: 'stationName' },
-                    { title: 'Work ID', dataIndex: 'id', key: 'id' },
-                    { title: 'Title', dataIndex: 'title', key: 'title' },
-                    { 
-                      title: 'Date', 
-                      dataIndex: 'date', 
-                      key: 'date',
-                      render: (date: string) => dayjs(date).format('D MMM YYYY')
-                    },
-                    {
-                      title: 'Action',
-                      key: 'action',
-                      render: (_, record) => {
-                        const isLinked = linkedWorkIds.includes(record.id);
-                        return (
-                          <Button
-                            type={isLinked ? 'default' : 'primary'}
-                            size="small"
-                            onClick={() => {
-                              setLinkedWorkIds(prev => 
-                                prev.includes(record.id) 
-                                  ? prev.filter(id => id !== record.id)
-                                  : [...prev, record.id]
-                              );
-                            }}
-                            style={{
-                              backgroundColor: isLinked ? undefined : colors.primary.main,
-                              borderColor: isLinked ? undefined : colors.primary.main,
-                              color: isLinked ? colors.primary.main : undefined
-                            }}
-                          >
-                            {isLinked ? 'Remove' : 'Include'}
-                          </Button>
-                        );
-                      }
-                    }
-                  ]}
+                <Input
+                  placeholder="Enter work title (max 100 characters)"
+                  maxLength={100}
+                  suffix={<span style={{ color: '#999', fontSize: '12px' }}>
+                    {createWorkForm.getFieldValue('title')?.length || 0} / 100
+                  </span>}
                 />
-                {linkedWorkIds.length > 0 && (
-                  <div className="linked-work-summary">
-                    <span style={{ color: colors.primary.main }}>{linkedWorkIds.join(', ')}</span> will be issued along with this service work based on the details entered in this modal.
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+              </Form.Item>
 
-          {/* Date Range */}
-          <Form.Item
-            name="dateRange"
-            label="Date Range"
-            rules={[
-              { required: true, message: 'Please select date range.' }
-            ]}
-            style={{ marginBottom: 16 }}
-          >
-            <DatePicker.RangePicker
-              style={{ width: '100%' }}
-              placeholder={['Start date', 'End date']}
-            />
-          </Form.Item>
-
-          {/* Template Selection */}
-          <Form.Item
-            label="Template"
-            required
-            className="issue-work-template-field"
-            style={{ marginBottom: 16 }}
-          >
-            <div className="issue-work-template-row">
-              <div className="issue-work-template-content">
-                {isTemplateSwapMode ? (
-                  <Select
-                    placeholder="Select template"
-                    value={selectedTemplate.templateId}
-                    onChange={handleTemplateSelect}
-                  >
-                    {WORK_MOCK_TEMPLATES.map((template) => (
-                      <Option key={template.templateId} value={template.templateId}>
-                        {template.templateTitle}
-                      </Option>
-                    ))}
-                  </Select>
-                ) : (
-                  <div className="issue-work-template-display">
-                    {selectedTemplate.templateTitle}
-                  </div>
-                )}
-              </div>
-              <div className="issue-work-template-actions">
-                <Button
-                  size="small"
-                  icon={<FontAwesomeIcon icon={faEye} />}
-                  onClick={() => setIsViewTemplateModalOpen(true)}
-                >
-                  View
-                </Button>
-                <Button
-                  size="small"
-                  icon={<FontAwesomeIcon icon={faRightLeft} />}
-                  onClick={handleSwapClick}
-                >
-                  Swap
-                </Button>
-              </div>
-            </div>
-          </Form.Item>
-
-          {/* Service Type (Hidden, Defaults to Internal) */}
-          <Form.Item name="serviceType" initialValue="Internal" hidden>
-            <Input />
-          </Form.Item>
-
-          {/* Team Lead and Team Members Row */}
-          <Row gutter={16}>
-            <Col span={12}>
+              {/* Priority */}
               <Form.Item
-                name="teamLead"
-                label="Team Lead"
+                name="priority"
+                label="Priority"
                 rules={[
-                  { required: true, message: 'Please select a team lead.' }
+                  { required: true, message: 'Please select priority.' }
                 ]}
                 style={{ marginBottom: 16 }}
               >
-                <Select placeholder="Choose lead">
-                  <Option value="John Smith">John Smith</Option>
-                  <Option value="Sarah Johnson">Sarah Johnson</Option>
-                  <Option value="Mike Wilson">Mike Wilson</Option>
-                  <Option value="Lisa Brown">Lisa Brown</Option>
+                <Select placeholder="Choose priority">
+                  <Option value="Low">Low</Option>
+                  <Option value="Medium">Medium</Option>
+                  <Option value="High">High</Option>
+                  <Option value="Critical">Critical</Option>
                 </Select>
               </Form.Item>
-            </Col>
-            <Col span={12}>
+
+              {/* Charging Station and Charge Point Row */}
+              <Row gutter={16}>
+                <Col span={12}>
+                  <Form.Item
+                    name="chargingStation"
+                    label="Charging Station"
+                    rules={[
+                      { required: true, message: 'Please select a charging station.' }
+                    ]}
+                    style={{ marginBottom: 16 }}
+                  >
+                    <Select placeholder="Choose charge station">
+                      <Option value="Shell Recharge">Shell Recharge</Option>
+                      <Option value="Tesco Extra">Tesco Extra</Option>
+                      <Option value="Heathrow T5">Heathrow T5</Option>
+                      <Option value="Moto Services">Moto Services</Option>
+                      <Option value="Westfield">Westfield</Option>
+                    </Select>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="chargePoint"
+                    label="Charge Point"
+                    rules={[
+                      { required: true, message: 'Please select a charge point.' }
+                    ]}
+                    style={{ marginBottom: 16 }}
+                  >
+                    <Select placeholder="Choose CPID">
+                      <Option value="CP001">CP001</Option>
+                      <Option value="CP002">CP002</Option>
+                      <Option value="CP003">CP003</Option>
+                      <Option value="CP004">CP004</Option>
+                      <Option value="CP005">CP005</Option>
+                    </Select>
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              <div className="preventive-work-feature">
+                {selectedChargingStation && !showCombinedWorks && (
+                  <div className="preventive-work-feature-card">
+                    <div className="preventive-work-feature-copy">
+                      <div className="preventive-work-feature-title">Recommended preventive works available</div>
+                      <div className="preventive-work-feature-meta">
+                        {stationPmWorks.length} scheduled for {selectedChargingStation} and nearby stations (10km radius)
+                      </div>
+                    </div>
+                    <Button 
+                      type="primary" 
+                      icon={<FontAwesomeIcon icon={faEye} />}
+                      className="view-preventive-work-btn"
+                      onClick={() => setShowCombinedWorks(true)}
+                    >
+                      Recommended preventive works
+                    </Button>
+                  </div>
+                )}
+                
+                {showCombinedWorks && (
+                  <div className="preventive-work-ai-panel">
+                    <div className="preventive-work-ai-header">
+                      <div>
+                        <h4>Preventive Works for Selected and Nearby Station(s)</h4>
+                      </div>
+                      <Button type="text" size="small" onClick={() => setShowCombinedWorks(false)}>
+                        Hide
+                      </Button>
+                    </div>
+                    <Table
+                      className="preventive-work-ai-table"
+                      dataSource={stationPmWorks.map(work => ({
+                        key: work.id,
+                        id: work.id,
+                        title: work.workTitle,
+                        date: work.maintenanceDue,
+                        status: work.status,
+                        assignee: work.assignee,
+                        stationName: work.stationName,
+                        cpId: work.cpId
+                      }))}
+                      rowSelection={{
+                        selectedRowKeys: linkedWorkIds,
+                        onChange: (selectedRowKeys) => {
+                          setLinkedWorkIds(selectedRowKeys.map(key => String(key)));
+                        }
+                      }}
+                      pagination={{ pageSize: 5 }}
+                      size="small"
+                      columns={[
+                        { title: 'CPID', dataIndex: 'cpId', key: 'cpId' },
+                        { title: 'Station', dataIndex: 'stationName', key: 'stationName' },
+                        { title: 'Work ID', dataIndex: 'id', key: 'id' },
+                        { title: 'Title', dataIndex: 'title', key: 'title' },
+                        { 
+                          title: 'Date', 
+                          dataIndex: 'date', 
+                          key: 'date',
+                          render: (date: string) => dayjs(date).format('D MMM YYYY')
+                        },
+                        {
+                          title: 'Action',
+                          key: 'action',
+                          render: (_, record) => {
+                            const isLinked = linkedWorkIds.includes(record.id);
+                            return (
+                              <Button
+                                type={isLinked ? 'default' : 'primary'}
+                                size="small"
+                                onClick={() => {
+                                  setLinkedWorkIds(prev => 
+                                    prev.includes(record.id) 
+                                      ? prev.filter(id => id !== record.id)
+                                      : [...prev, record.id]
+                                  );
+                                }}
+                                style={{
+                                  backgroundColor: isLinked ? undefined : colors.primary.main,
+                                  borderColor: isLinked ? undefined : colors.primary.main,
+                                  color: isLinked ? colors.primary.main : undefined
+                                }}
+                              >
+                                {isLinked ? 'Remove' : 'Include'}
+                              </Button>
+                            );
+                          }
+                        }
+                      ]}
+                    />
+                    {linkedWorkIds.length > 0 && (
+                      <div className="linked-work-summary">
+                        <span style={{ color: colors.primary.main }}>{linkedWorkIds.join(', ')}</span> will be issued along with this service work based on the details entered in this modal.
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Date Range */}
               <Form.Item
-                name="teamMembers"
-                label="Team Members"
+                name="dateRange"
+                label="Date Range"
                 rules={[
-                  { required: true, message: 'Please select team members.' }
+                  { required: true, message: 'Please select date range.' }
                 ]}
+                style={{ marginBottom: 16 }}
+              >
+                <DatePicker.RangePicker
+                  style={{ width: '100%' }}
+                  placeholder={['Start date', 'End date']}
+                />
+              </Form.Item>
+
+              {/* Service Type (Hidden, Defaults to Internal) */}
+              <Form.Item name="serviceType" initialValue="Internal" hidden>
+                <Input />
+              </Form.Item>
+
+              {/* Team Lead and Team Members Row */}
+              <Row gutter={16}>
+                <Col span={12}>
+                  <Form.Item
+                    name="teamLead"
+                    label="Team Lead"
+                    rules={[
+                      { required: true, message: 'Please select a team lead.' }
+                    ]}
+                    style={{ marginBottom: 16 }}
+                  >
+                    <Select placeholder="Choose lead">
+                      <Option value="John Smith">John Smith</Option>
+                      <Option value="Sarah Johnson">Sarah Johnson</Option>
+                      <Option value="Mike Wilson">Mike Wilson</Option>
+                      <Option value="Lisa Brown">Lisa Brown</Option>
+                    </Select>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="teamMembers"
+                    label="Team Members"
+                    rules={[
+                      { required: true, message: 'Please select team members.' }
+                    ]}
+                    style={{ marginBottom: 16 }}
+                  >
+                    <Select
+                      mode="multiple"
+                      placeholder="Choose team members"
+                      style={{ borderColor: createWorkForm.getFieldError('teamMembers') ? 'red' : undefined }}
+                    >
+                      <Option value="Alice Cooper">Alice Cooper</Option>
+                      <Option value="Bob Davis">Bob Davis</Option>
+                      <Option value="Carol Evans">Carol Evans</Option>
+                      <Option value="David Foster">David Foster</Option>
+                      <Option value="Emma Green">Emma Green</Option>
+                    </Select>
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              {/* Attachments */}
+              <Form.Item label="Attachments" style={{ marginBottom: 16 }}>
+                <Upload.Dragger
+                  name="files"
+                  multiple
+                  beforeUpload={() => false}
+                  style={{
+                    border: '2px dashed #d9d9d9',
+                    borderRadius: '6px',
+                    backgroundColor: '#fafafa',
+                    padding: '12px'
+                  }}
+                >
+                  <div style={{ padding: '8px' }}>
+                    <FontAwesomeIcon icon={faPaperclip} style={{
+                      fontSize: '24px',
+                      color: '#ff4d4f',
+                      marginBottom: '8px'
+                    }} />
+                    <p style={{ margin: 0, color: '#666', fontSize: '14px' }}>
+                      Click or drag file to this area to upload
+                    </p>
+                  </div>
+                </Upload.Dragger>
+              </Form.Item>
+            </Col>
+
+            {/* Right Column - Template Selection and Tasks */}
+            <Col span={12} style={{ maxHeight: '65vh', overflowY: 'auto', paddingLeft: '8px', paddingRight: '8px' }}>
+              <Form.Item
+                name="template"
+                label="Template"
+                required
                 style={{ marginBottom: 16 }}
               >
                 <Select
-                  mode="multiple"
-                  placeholder="Choose team members"
-                  style={{ borderColor: createWorkForm.getFieldError('teamMembers') ? 'red' : undefined }}
+                  placeholder="Select template"
+                  value={selectedTemplate.templateId}
+                  onChange={handleTemplateSelect}
                 >
-                  <Option value="Alice Cooper">Alice Cooper</Option>
-                  <Option value="Bob Davis">Bob Davis</Option>
-                  <Option value="Carol Evans">Carol Evans</Option>
-                  <Option value="David Foster">David Foster</Option>
-                  <Option value="Emma Green">Emma Green</Option>
+                  {WORK_MOCK_TEMPLATES.map((template) => (
+                    <Option key={template.templateId} value={template.templateId}>
+                      {template.templateTitle}
+                    </Option>
+                  ))}
                 </Select>
               </Form.Item>
+
+              <div style={{ marginTop: '16px', background: '#fafafa', padding: '16px', borderRadius: '8px', border: '1px solid #f0f0f0', minHeight: '300px' }}>
+                <h4 style={{ marginTop: 0, marginBottom: '16px', color: '#262626' }}>Template Tasks</h4>
+                
+                {!selectedTemplate.templateId ? (
+                  <Empty 
+                    image={Empty.PRESENTED_IMAGE_SIMPLE} 
+                    description="Select a template above to view its tasks"
+                    style={{ marginTop: '60px' }}
+                  />
+                ) : (
+                  <>
+                    {localTasks.length === 0 ? (
+                      <Empty 
+                        image={Empty.PRESENTED_IMAGE_SIMPLE} 
+                        description="No tasks configured for this template"
+                        style={{ marginTop: '40px', marginBottom: '24px' }}
+                      />
+                    ) : (
+                      <div className="issue-work-template-task-list">
+                        {localTasks.map((task) => (
+                          <div
+                            key={task.id}
+                            className="checklist-task-item"
+                            style={{
+                              position: 'relative',
+                              marginBottom: 12,
+                              padding: '12px 16px',
+                              background: '#fff',
+                              borderRadius: 4,
+                              border: '1px solid #e8e8e8'
+                            }}
+                          >
+                            <Row gutter={[6, 6]} align="middle">
+                              <Col flex="1">
+                                {editingTaskId === task.id ? (
+                                  <Input 
+                                    value={editingText} 
+                                    onChange={(e) => setEditingText(e.target.value)} 
+                                    size="small" 
+                                  />
+                                ) : (
+                                  <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', padding: '4px 0' }}>
+                                    {task.description || 'No description'}
+                                    {task.required && (
+                                      <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>
+                                    )}
+                                  </div>
+                                )}
+                              </Col>
+                              <Col style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
+                                {editingTaskId !== task.id && (
+                                  <Tag
+                                    color={getDataTypeColor(task.dataType)}
+                                    style={{
+                                      fontSize: '11px',
+                                      fontWeight: 500,
+                                      padding: '2px 8px',
+                                      borderRadius: '4px',
+                                      border: 'none',
+                                      margin: 0
+                                    }}
+                                  >
+                                    {getDataTypeLabel(task.dataType) || '-'}
+                                  </Tag>
+                                )}
+                                {editingTaskId === task.id ? (
+                                  <>
+                                    <Button 
+                                      type="text" 
+                                      size="small" 
+                                      icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />} 
+                                      onClick={() => {
+                                        setLocalTasks(localTasks.map(t => t.id === task.id ? { ...t, description: editingText } : t));
+                                        setEditingTaskId(null);
+                                      }}
+                                    />
+                                    <Button 
+                                      type="text" 
+                                      size="small" 
+                                      icon={<FontAwesomeIcon icon={faTimes} style={{ color: '#ff4d4f' }} />} 
+                                      onClick={() => setEditingTaskId(null)}
+                                    />
+                                  </>
+                                ) : (
+                                  <>
+                                    <Button 
+                                      type="text" 
+                                      size="small" 
+                                      icon={<FontAwesomeIcon icon={faPen} style={{ color: '#8c8c8c' }} />} 
+                                      onClick={() => {
+                                        setEditingTaskId(task.id);
+                                        setEditingText(task.description);
+                                      }}
+                                    />
+                                    <Button 
+                                      type="text" 
+                                      size="small" 
+                                      icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />} 
+                                      onClick={() => setLocalTasks(localTasks.filter(t => t.id !== task.id))}
+                                    />
+                                  </>
+                                )}
+                              </Col>
+                            </Row>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+              <Button 
+                type="dashed" 
+                block 
+                icon={<FontAwesomeIcon icon={faPlus} />} 
+                onClick={() => {
+                  const newId = `newTask-${Date.now()}`;
+                  setLocalTasks([...localTasks, {
+                    id: newId,
+                    description: 'New Task',
+                    dataType: 'checkbox',
+                    required: true
+                  }]);
+                  setEditingTaskId(newId);
+                  setEditingText('New Task');
+                }}
+                style={{ marginTop: '24px' }}
+              >
+                Add Task
+              </Button>
             </Col>
           </Row>
-
-          {/* Attachments */}
-          <Form.Item label="Attachments" style={{ marginBottom: 16 }}>
-            <Upload.Dragger
-              name="files"
-              multiple
-              beforeUpload={() => false}
-              style={{
-                border: '2px dashed #d9d9d9',
-                borderRadius: '6px',
-                backgroundColor: '#fafafa',
-                padding: '12px'
-              }}
-            >
-              <div style={{ padding: '8px' }}>
-                <FontAwesomeIcon icon={faPaperclip} style={{
-                  fontSize: '24px',
-                  color: '#ff4d4f',
-                  marginBottom: '8px'
-                }} />
-                <p style={{ margin: 0, color: '#666', fontSize: '14px' }}>
-                  Click or drag file to this area to upload
-                </p>
-              </div>
-            </Upload.Dragger>
-          </Form.Item>
 
           {/* Footer */}
           <div style={{
             display: 'flex',
             justifyContent: 'flex-end',
             gap: '12px',
-            marginTop: '16px',
-            paddingTop: '12px',
+            marginTop: '24px',
+            paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
           }}>
             <Button
@@ -2560,198 +2660,10 @@ const WorkManagementPage: React.FC = () => {
                 borderColor: colors.primary.main
               }}
             >
-              {editingWork ? 'Update' : 'OK'}
+              {editingWork ? 'Update' : 'Create Work'}
             </Button>
           </div>
         </Form>
-      </Modal>
-
-      <Modal
-        title={`Template Tasks — ${selectedTemplate.templateTitle}`}
-        open={isViewTemplateModalOpen}
-        onCancel={() => setIsViewTemplateModalOpen(false)}
-        footer={[
-          <Button key="close" onClick={() => setIsViewTemplateModalOpen(false)}>
-            Close
-          </Button>
-        ]}
-        width={720}
-        className="issue-work-template-view-modal"
-        centered
-        destroyOnClose
-      >
-        <div className="issue-work-template-task-list" style={{ paddingBottom: 16 }}>
-          {localTasks.length === 0 ? (
-            <div className="issue-work-template-empty">No tasks configured for this template.</div>
-          ) : (
-            <div className="template-builder-page">
-              {localTasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="checklist-task-item"
-                  style={{
-                    position: 'relative',
-                    marginBottom: 12,
-                    padding: '12px 16px',
-                    background: '#fff',
-                    borderRadius: 4,
-                    border: '1px solid #f0f0f0'
-                  }}
-                >
-                  <Row gutter={[6, 6]} align="middle">
-                    <Col flex="1">
-                      {editingTaskId === task.id ? (
-                        <Input 
-                          value={editingText} 
-                          onChange={(e) => setEditingText(e.target.value)} 
-                          size="small" 
-                        />
-                      ) : (
-                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', padding: '4px 0' }}>
-                          {task.description || 'No description'}
-                          {task.required && (
-                            <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>
-                          )}
-                        </div>
-                      )}
-                    </Col>
-                    <Col style={{ width: '160px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
-                      {editingTaskId !== task.id && (
-                        <Tag
-                          color={getDataTypeColor(task.dataType)}
-                          style={{
-                            fontSize: '11px',
-                            fontWeight: 500,
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            border: 'none',
-                            margin: 0
-                          }}
-                        >
-                          {getDataTypeLabel(task.dataType) || '-'}
-                        </Tag>
-                      )}
-                      {editingTaskId === task.id ? (
-                        <>
-                          <Button 
-                            type="text" 
-                            size="small" 
-                            icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />} 
-                            onClick={() => {
-                              setLocalTasks(localTasks.map(t => t.id === task.id ? { ...t, description: editingText } : t));
-                              setEditingTaskId(null);
-                            }}
-                          />
-                          <Button 
-                            type="text" 
-                            size="small" 
-                            icon={<FontAwesomeIcon icon={faTimes} style={{ color: '#ff4d4f' }} />} 
-                            onClick={() => setEditingTaskId(null)}
-                          />
-                        </>
-                      ) : (
-                        <>
-                          <Button 
-                            type="text" 
-                            size="small" 
-                            icon={<FontAwesomeIcon icon={faEdit} />} 
-                            onClick={() => {
-                              setEditingTaskId(task.id);
-                              setEditingText(task.description);
-                            }}
-                          />
-                          <Button 
-                            type="text" 
-                            size="small" 
-                            icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />} 
-                            onClick={() => {
-                              setLocalTasks(localTasks.filter(t => t.id !== task.id));
-                            }}
-                          />
-                        </>
-                      )}
-                    </Col>
-                  </Row>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '16px' }}>
-          {isAddingTask ? (
-            <div
-              className="checklist-task-item"
-              style={{
-                position: 'relative',
-                background: '#fff',
-                borderRadius: 4,
-                border: '1px solid #1890ff',
-                padding: '12px 16px'
-              }}
-            >
-              <Row gutter={[6, 6]} align="middle">
-                <Col flex="1">
-                  <Input 
-                    placeholder="Task description"
-                    value={newTaskText} 
-                    onChange={(e) => setNewTaskText(e.target.value)} 
-                    size="small" 
-                    onPressEnter={() => {
-                      if (newTaskText.trim()) {
-                        setLocalTasks([...localTasks, { id: `task-${Date.now()}`, description: newTaskText, dataType: newTaskType, required: true }]);
-                        setIsAddingTask(false);
-                        setNewTaskText('');
-                      }
-                    }}
-                  />
-                </Col>
-                <Col style={{ width: '160px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
-                  <Select 
-                    value={newTaskType} 
-                    onChange={(val) => setNewTaskType(val)}
-                    size="small"
-                    style={{ width: 90 }}
-                  >
-                    <Option value="string">Text</Option>
-                    <Option value="boolean">Yes/No</Option>
-                    <Option value="image">Image</Option>
-                  </Select>
-                  <Button 
-                    type="text" 
-                    size="small" 
-                    icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />} 
-                    onClick={() => {
-                      if (newTaskText.trim()) {
-                        setLocalTasks([...localTasks, { id: `task-${Date.now()}`, description: newTaskText, dataType: newTaskType, required: true }]);
-                        setIsAddingTask(false);
-                        setNewTaskText('');
-                      }
-                    }}
-                  />
-                  <Button 
-                    type="text" 
-                    size="small" 
-                    icon={<FontAwesomeIcon icon={faTimes} style={{ color: '#ff4d4f' }} />} 
-                    onClick={() => {
-                      setIsAddingTask(false);
-                      setNewTaskText('');
-                    }}
-                  />
-                </Col>
-              </Row>
-            </div>
-          ) : (
-            <Button 
-              type="dashed" 
-              block 
-              icon={<FontAwesomeIcon icon={faPlus} />} 
-              onClick={() => setIsAddingTask(true)}
-            >
-              Add Task
-            </Button>
-          )}
-        </div>
       </Modal>
 
 

@@ -257,7 +257,7 @@ const PartnerDetailsPage: React.FC = () => {
                         <Card
                             title="Partner Details"
                             size="small"
-                            bodyStyle={{ padding: '10px 12px' }}
+                            styles={{ body: { padding: '10px 12px' } }}
                             style={{ width: '100%', height: '100%' }}
                         >
                             <div style={{ overflowX: 'auto' }}>
@@ -294,7 +294,7 @@ const PartnerDetailsPage: React.FC = () => {
                         <Card
                             title="Attachments"
                             size="small"
-                            bodyStyle={{ padding: '10px 12px' }}
+                            styles={{ body: { padding: '10px 12px' } }}
                             style={{ width: '100%', height: '100%' }}
                         >
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -336,7 +336,7 @@ const PartnerDetailsPage: React.FC = () => {
                                 </div>
                             }
                             size="small"
-                            bodyStyle={{ padding: '12px' }}
+                            styles={{ body: { padding: '12px' } }}
                             style={{ width: '100%' }}
                         >
                             <div style={{ overflowX: 'auto', paddingBottom: 4 }}>
@@ -506,7 +506,7 @@ const PartnerDetailsPage: React.FC = () => {
                 onCancel={handleCloseModal}
                 footer={null}
                 width={500}
-                destroyOnClose
+                destroyOnHidden
             >
                 <Form form={form} layout="vertical" onFinish={handleSaveContact} style={{ marginTop: 24 }} initialValues={{ countryCode: '+39' }}>
                     <Form.Item name="contactPersonName" label="Name" rules={[{ required: true, message: 'Please enter name' }]}>

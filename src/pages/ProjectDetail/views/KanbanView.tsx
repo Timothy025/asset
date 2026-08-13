@@ -2693,7 +2693,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         ]}
         width={500}
         centered={true}
-        destroyOnClose={true}
+        destroyOnHidden={true}
       >
         <div style={{ padding: '16px 0' }}>
           <div style={{ marginBottom: '16px' }}>
@@ -2826,7 +2826,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
             borderColor: pendingApprovalAction?.action === 'approve' ? '#52c41a' : '#ff4d4f'
           }
         }}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ padding: '10px 0' }}>
           <Text strong style={{ display: 'block', marginBottom: '8px' }}>

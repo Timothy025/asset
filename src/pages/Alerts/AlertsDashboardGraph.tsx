@@ -79,7 +79,7 @@ function AlertsDashboardGraph() {
   }
 
   return (
-    <Card style={{ borderRadius: 16, boxShadow: '0 2px 8px #0001', background: '#fff', padding: 0 }} bodyStyle={{ padding: 0 }}>
+    <Card style={{ borderRadius: 16, boxShadow: '0 2px 8px #0001', background: '#fff', padding: 0 }} styles={{ body: { padding: 0 } }}>
       <div style={{ display: 'flex', alignItems: 'center', padding: '32px 32px 0 32px', gap: 24 }}>
         <Title level={2} style={{ color: '#E23151', fontWeight: 700, margin: 0, fontSize: 36, letterSpacing: 1 }}>Alerts</Title>
         <RangePicker

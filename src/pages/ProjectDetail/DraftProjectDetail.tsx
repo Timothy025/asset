@@ -707,26 +707,33 @@ const DraftProjectDetail: React.FC = () => {
       {/* Header */}
       <div className="project-header" style={{ marginBottom: '0px' }}>
         <Space direction="vertical" size="small" style={{ width: '100%' }}>
-          <Breadcrumb style={{ color: '#666666' }}>
-            <Breadcrumb.Item>
-              <Button
-                type="text"
-                icon={<HomeOutlined style={{ color: '#666666' }} />}
-                onClick={() => navigate('/')}
-                style={{ padding: 0, height: 'auto', color: '#666666' }}
-              />
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>
-              <Button
-                type="text"
-                onClick={() => navigate('/installation')}
-                style={{ padding: 0, height: 'auto', color: '#666666' }}
-              >
-                Installation
-              </Button>
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>{project.name}</Breadcrumb.Item>
-          </Breadcrumb>
+          <Breadcrumb 
+            style={{ color: '#666666' }} 
+            items={[
+              {
+                title: (
+                  <Button
+                    type="text"
+                    icon={<HomeOutlined style={{ color: '#666666' }} />}
+                    onClick={() => navigate('/')}
+                    style={{ padding: 0, height: 'auto', color: '#666666' }}
+                  />
+                )
+              },
+              {
+                title: (
+                  <Button
+                    type="text"
+                    onClick={() => navigate('/installation')}
+                    style={{ padding: 0, height: 'auto', color: '#666666' }}
+                  >
+                    Installation
+                  </Button>
+                )
+              },
+              { title: project.name }
+            ]} 
+          />
 
           <Row justify="space-between" align="middle">
             <Col>
@@ -848,7 +855,7 @@ const DraftProjectDetail: React.FC = () => {
                     onClick: ({ key }: { key: string }) => handleActionClick(key)
                   }}
                 >
-                  <Button icon={<DownOutlined />}>
+                  <Button icon={<FontAwesomeIcon icon={faCaretDown} />}>
                     Actions
                   </Button>
                 </Dropdown>
@@ -1276,10 +1283,10 @@ const DraftProjectDetail: React.FC = () => {
         footer={null}
         width={700}
         centered={true}
-        destroyOnClose={true}
-        bodyStyle={{
+        destroyOnHidden={true}
+        styles={{ body: {
           padding: '16px 24px'
-        }}
+        } }}
       >
         {/* Counts Row */}
         <div style={{ display: 'flex', gap: '32px', flexWrap: 'wrap', marginBottom: '20px' }}>
@@ -1503,7 +1510,7 @@ const DraftProjectDetail: React.FC = () => {
         footer={null}
         width={400}
         centered={true}
-        destroyOnClose={true}
+        destroyOnHidden={true}
       >
         <div style={{ padding: '20px 0' }}>
           <div style={{ marginBottom: '20px' }}>
@@ -1817,7 +1824,7 @@ const DraftProjectDetail: React.FC = () => {
         }}
         width={820}
         centered
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8 }}>
           <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
@@ -1971,7 +1978,7 @@ const DraftProjectDetail: React.FC = () => {
         }}
         centered
         width={400}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8 }}>
           <Input
@@ -2001,7 +2008,7 @@ const DraftProjectDetail: React.FC = () => {
         }}
         centered
         width={400}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -2071,7 +2078,7 @@ const DraftProjectDetail: React.FC = () => {
         }}
         centered
         width={500}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -2138,7 +2145,7 @@ const DraftProjectDetail: React.FC = () => {
         }}
         centered
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div>
@@ -2226,7 +2233,7 @@ const DraftProjectDetail: React.FC = () => {
         }}
         centered
         width={500}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -2325,7 +2332,7 @@ const DraftProjectDetail: React.FC = () => {
         }}
         width={820}
         centered
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8 }}>
           <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>

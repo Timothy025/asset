@@ -1418,7 +1418,7 @@ const ListView: React.FC<ListViewProps> = ({
             Save Item
           </Button>
         ]}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={addItemForm}

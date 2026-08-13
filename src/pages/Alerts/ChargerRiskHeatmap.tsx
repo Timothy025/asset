@@ -260,7 +260,7 @@ function ChargerRiskHeatmap({ onNavigateToAlerts, onClearFilters }: HeatmapProps
       <Card
         title={<span style={{ fontSize: 20, fontWeight: 700 }}>Charger Risk Heatmap</span>}
         style={{ height: 420, borderRadius: 4, background: '#fff', boxShadow: '0 2px 8px #0001', padding: 0 }}
-        bodyStyle={{ padding: 24, height: 376, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}
+        styles={{ body: { padding: 24, height: 376, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' } }}
       >
         <div style={{ color: '#666', marginBottom: 16, fontSize: 14 }}>
           Heat intensity represents charger density across priority and impact levels

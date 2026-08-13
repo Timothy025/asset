@@ -146,7 +146,7 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
             footer={null}
             width={1200}
             centered
-            bodyStyle={{ padding: 0, height: '80vh', display: 'flex', flexDirection: 'column' }}
+            styles={{ body: { padding: 0, height: '80vh', display: 'flex', flexDirection: 'column' } }}
             closeIcon={<span style={{ color: '#666', fontSize: 18, fontWeight: 700 }}>&times;</span>}
         >
             {/* Header */}

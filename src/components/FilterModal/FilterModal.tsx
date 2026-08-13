@@ -173,12 +173,12 @@ const FilterModal: React.FC<FilterModalProps> = ({
           display: 'flex',
           flexDirection: 'column'
         }}
-        bodyStyle={{
+        styles={{ body: {
           padding: '16px',
           height: '100%',
           display: 'flex',
           flexDirection: 'column'
-        }}
+        } }}
       >
         {/* Sticky Header and Search Container */}
         <div style={{

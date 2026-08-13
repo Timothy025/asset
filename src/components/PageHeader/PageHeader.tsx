@@ -59,20 +59,22 @@ const PageHeader: React.FC<PageHeaderProps> = ({
     <div className={`page-header ${className}`}>
       {/* Breadcrumb Section */}
       <div className="page-header-breadcrumb">
-        <Breadcrumb style={{ color: '#666666' }}>
-          {showBackButton && (
-            <Breadcrumb.Item>
-              <Button
-                type="text"
-                icon={<ArrowLeftOutlined />}
-                onClick={handleBackClick}
-                style={{ padding: 0, height: 'auto' }}
-              />
-            </Breadcrumb.Item>
-          )}
-          {defaultBreadcrumbs.map((item, index) => (
-            <Breadcrumb.Item key={index}>
-              {item.href ? (
+        <Breadcrumb 
+          style={{ color: '#666666' }} 
+          items={[
+            ...(showBackButton ? [{
+              title: (
+                <Button
+                  type="text"
+                  icon={<ArrowLeftOutlined />}
+                  onClick={handleBackClick}
+                  style={{ padding: 0, height: 'auto' }}
+                />
+              )
+            }] : []),
+            ...defaultBreadcrumbs.map((item, index) => ({
+              key: index,
+              title: item.href ? (
                 <Button
                   type="text"
                   onClick={() => navigate(item.href!)}
@@ -90,10 +92,10 @@ const PageHeader: React.FC<PageHeaderProps> = ({
                 </Button>
               ) : (
                 item.title
-              )}
-            </Breadcrumb.Item>
-          ))}
-        </Breadcrumb>
+              )
+            }))
+          ]}
+        />
       </div>
 
       {/* Main Header Content */}

@@ -1374,7 +1374,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           >
             <Card
               className="checklist-card"
-              bodyStyle={{ padding: '10px' }}
+              styles={{ body: { padding: '10px' } }}
             >
               {/* Signature Date Warning */}
               {(() => {
@@ -2352,7 +2352,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         footer={null}
         width={400}
         centered={true}
-        destroyOnClose={true}
+        destroyOnHidden={true}
       >
         <Form
           form={addItemForm}

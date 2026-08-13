@@ -639,7 +639,7 @@ const PartnersPage: React.FC = () => {
                 }}
                 footer={null}
                 width={700}
-                destroyOnClose
+                destroyOnHidden
             >
                 <Form form={form} layout="vertical" onFinish={handleSavePartner} style={{ marginTop: 24 }}>
                     <div style={{ maxHeight: 'calc(100vh - 300px)', overflowY: 'auto', overflowX: 'hidden', padding: '0 8px' }}>

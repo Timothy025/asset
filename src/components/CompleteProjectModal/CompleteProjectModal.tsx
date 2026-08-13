@@ -189,7 +189,7 @@ const CompleteProjectModal: React.FC<CompleteProjectModalProps> = ({
       maskClosable={true}
       footer={null}
       width={1200}
-      destroyOnClose
+      destroyOnHidden
       style={{ top: 20 }}
     >
       <div style={{ 
@@ -295,7 +295,7 @@ const CompleteProjectModal: React.FC<CompleteProjectModalProps> = ({
       onCancel={() => setIsPartnerRatingModalVisible(false)}
       footer={null}
       width={1320}
-      destroyOnClose
+      destroyOnHidden
     >
       <div style={{ maxHeight: '60vh', overflowY: 'auto', paddingRight: 4 }}>
         {projectName && (

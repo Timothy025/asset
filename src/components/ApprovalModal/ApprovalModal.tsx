@@ -450,7 +450,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             footer={null}
             width={1000}
             style={{ top: 20 }}
-            bodyStyle={{ padding: '8px 8px' }}
+            styles={{ body: { padding: '8px 8px' } }}
         >
             <div style={{ 
                 backgroundColor: '#fafafa', 

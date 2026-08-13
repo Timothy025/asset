@@ -229,7 +229,7 @@ function MilestoneTemplateModal (props: MilestoneTemplateModalProps) {
           borderColor: colors.primary.main
         }
       }}
-      destroyOnClose
+      destroyOnHidden
     >
       <div style={{ display: 'flex', gap: 16, marginTop: 8 }}>
         <div style={{ flex: 1, minWidth: 0 }}>

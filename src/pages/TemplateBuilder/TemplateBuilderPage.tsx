@@ -3896,7 +3896,7 @@ const TemplateBuilderPage: React.FC = () => {
             borderColor: colors.primary.main
           }
         }}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8 }}>
           <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
@@ -4128,7 +4128,7 @@ const TemplateBuilderPage: React.FC = () => {
         }}
         centered
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Mode selector */}
@@ -4522,7 +4522,7 @@ const TemplateBuilderPage: React.FC = () => {
         }}
         centered
         width={400}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8 }}>
           <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
@@ -4553,7 +4553,7 @@ const TemplateBuilderPage: React.FC = () => {
         }}
         centered
         width={400}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -4623,7 +4623,7 @@ const TemplateBuilderPage: React.FC = () => {
         }}
         centered
         width={500}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
@@ -4909,7 +4909,7 @@ const TemplateBuilderPage: React.FC = () => {
         }}
         centered
         width={500}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 8 }}>
           <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 12 }}>
@@ -5085,7 +5085,7 @@ const TemplateBuilderPage: React.FC = () => {
         }}
         centered
         width={500}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 16 }}>
           <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
