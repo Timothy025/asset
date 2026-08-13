@@ -200,6 +200,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [isApproverDropdownVisible, setIsApproverDropdownVisible] = useState(false);
   const [activeTab, setActiveTab] = useState('comments');
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
+  const [isWorkDetailsModalVisible, setIsWorkDetailsModalVisible] = useState(false);
   const [editingDateField, setEditingDateField] = useState<'start' | 'end' | 'range' | null>(null);
   const [pendingDateChange, setPendingDateChange] = useState<{
     field: 'start' | 'end';
@@ -1064,7 +1065,39 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 )}
               </div>
 
-
+              {!readOnly && (
+                <div style={{ flexShrink: 0 }}>
+                  {isNACard ? (
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => handleChecklistItemNotApplicable(item.id, false)}
+                      style={{ fontSize: '11px', padding: '0 4px', color: '#1677ff' }}
+                    >
+                      Mark as applicable
+                    </Button>
+                  ) : (
+                    <Tooltip title="Mark as Not Applicable">
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faBan} />}
+                        onClick={() => handleChecklistItemNotApplicable(item.id, true)}
+                        style={{
+                          color: '#ff4d4f',
+                          fontSize: '11px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '0 4px'
+                        }}
+                      >
+                        Not Applicable
+                      </Button>
+                    </Tooltip>
+                  )}
+                </div>
+              )}
             </div>
 
             {!isNACard && description && (
@@ -1442,7 +1475,37 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 {task?.title || 'Checklist'}
               </Title>
               <Space size="small">
-
+                <Tooltip title="Work Details">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
+                    onClick={() => {
+                      setIsWorkDetailsModalVisible(true);
+                    }}
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '6px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #1890ff';
+                      e.currentTarget.style.backgroundColor = '#f0f8ff';
+                      e.currentTarget.style.color = '#1890ff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
                 <Tooltip title="Attachments">
                   <Button
                     type="text"
@@ -1524,7 +1587,31 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 </div>
               )}
               {!readOnly && !isCompletedState && (
-<></>
+                <Space size="small">
+                  {task && (onMarkNotApplicable || onMarkApplicable) && (
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={isChecklistNotApplicable ? faCheckCircle : faBan} />}
+                      onClick={() => {
+                        if (task && isChecklistNotApplicable && onMarkApplicable) {
+                          onMarkApplicable(task);
+                        } else if (task && onMarkNotApplicable) {
+                          onMarkNotApplicable(task);
+                        }
+                      }}
+                      style={{
+                        color: isChecklistNotApplicable ? '#1677ff' : '#E23151',
+                        fontSize: '13px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      {isChecklistNotApplicable ? 'Mark as applicable' : 'Not Applicable'}
+                    </Button>
+                  )}
+                </Space>
               )}
             </div>
           </div>
@@ -1535,7 +1622,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         width={1200}
         className="worklist-modal"
         style={{ top: 0 }}
-        styles={{ body: { maxHeight: '90vh', overflow: 'visible', padding: 0 } }}
+        bodyStyle={{ maxHeight: '90vh', overflow: 'visible', padding: 0 }}
         footer={isCompletedState ? [
           <Button key="cancel" onClick={onClose} style={{ margin: '2px 0' }}>
             Cancel
@@ -1658,7 +1745,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             </Button>
           )
         ].filter(Boolean)}
-        destroyOnHidden
+        destroyOnClose
       >
         {/* Main Content */}
         <div style={{
@@ -1672,317 +1759,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           <div style={{ display: 'flex', gap: '20px', flex: 1, overflow: 'hidden' }}>
             {/* Left Panel - Checklist */}
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-              {/* Checklist Section */}
-              <div style={{
-                flex: 1,
-                overflowY: 'auto',
-                overflowX: 'hidden',
-                paddingRight: '4px',
-                marginRight: '-4px' // Compensation for padding to keep alignment
-              }}>
-                <div style={{ height: 'auto', paddingTop: '4px' }}>
-                  <Form form={form} component={false}>
-                    {(() => {
-                      const allItems = getCompletedChecklist()?.items || [];
-                      const applicableItems = allItems.filter(item => !item.notApplicable);
-                      const nonApplicableItems = allItems.filter(item => item.notApplicable);
-
-                      return (
-                        <>
-                          {applicableItems.map(item => renderChecklistItem(item))}
-                          {nonApplicableItems.length > 0 && applicableItems.length > 0 && (
-                            <Divider
-                              orientation="left"
-                              style={{
-                                margin: '24px 0 12px 0',
-                                borderTopColor: '#e8e8e8',
-                                fontSize: '12px',
-                                color: '#8c8c8c',
-                                fontWeight: 400,
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.05em'
-                              }}
-                            >
-                              Not Applicable Tasks
-                            </Divider>
-                          )}
-                          {nonApplicableItems.map(item => renderChecklistItem(item))}
-                        </>
-                      );
-                    })()}
-                  </Form>
-                </div>
-              </div>
-
-              {/* Add Checklist Item Button Container - Fixed at bottom of items */}
-              {!isCompletedState && (
-                <div style={{ marginTop: '16px', flexShrink: 0, borderTop: '1px solid #e8e8e8', paddingTop: '16px' }}>
-                  <Button
-                    type="dashed"
-                    onClick={handleAddNewItem}
-                    icon={<FontAwesomeIcon icon={faPlus} />}
-                    style={{ width: '100%', fontSize: '13px', padding: '10px 16px', borderStyle: 'dashed', borderColor: '#d9d9d9' }}
-                  >
-                    Add Checklist Item
-                  </Button>
-                </div>
-              )}
-            </div>
-
-            {/* Right Panel - Activities and Timeline */}
-            <div style={{ width: '400px', display: 'flex', flexDirection: 'column', borderLeft: '1px solid #f0f0f0', paddingLeft: '20px' }}>
-              {/* Activities and Timeline Panel - ActivityModal Style */}
-              <div style={{
-                backgroundColor: '#ffffff',
-                borderRadius: '8px',
-                border: '1px solid #e1e5e9',
-                overflow: 'hidden',
-                height: '100%',
-                display: 'flex',
-                flexDirection: 'column'
-              }}>
-                {/* Tabs Header */}
-                <div style={{
-                  backgroundColor: '#ffffff',
-                  borderBottom: '1px solid #e1e5e9',
-                  padding: '0 16px'
-                }}>
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    borderBottom: '1px solid #e1e5e9'
-                  }}>
-                    <div style={{ display: 'flex', gap: '24px' }}>
-                      <Button
-                        type="text"
-                        size="small"
-                        onClick={() => setActiveTab('all')}
-                        style={{
-                          fontSize: '13px',
-                          fontWeight: 500,
-                          color: activeTab === 'all' ? '#172b4d' : '#6b778c',
-                          padding: '8px 0',
-                          borderBottom: activeTab === 'all' ? '2px solid #E23151' : 'none',
-                          borderRadius: '0'
-                        }}
-                      >
-                        All ({currentComments.length})
-                      </Button>
-                      <Button
-                        type="text"
-                        size="small"
-                        onClick={() => setActiveTab('comments')}
-                        style={{
-                          fontSize: '13px',
-                          fontWeight: 500,
-                          color: activeTab === 'comments' ? '#172b4d' : '#6b778c',
-                          padding: '8px 0',
-                          borderBottom: activeTab === 'comments' ? '2px solid #E23151' : 'none',
-                          borderRadius: '0'
-                        }}
-                      >
-                        Comments ({currentComments.length})
-                      </Button>
-                      <Button
-                        type="text"
-                        size="small"
-                        onClick={() => setActiveTab('details')}
-                        style={{
-                          fontSize: '13px',
-                          fontWeight: 500,
-                          color: activeTab === 'details' ? '#172b4d' : '#6b778c',
-                          padding: '8px 0',
-                          borderBottom: activeTab === 'details' ? '2px solid #E23151' : 'none',
-                          borderRadius: '0'
-                        }}
-                      >
-                        Details
-                      </Button>
-                    </div>
-
-                    <Dropdown
-                      menu={{
-                        items: [
-                          { key: 'newest', label: 'Newest first' },
-                          { key: 'oldest', label: 'Oldest first' }
-                        ]
-                      }}
-                      trigger={['click']}
-                    >
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<FontAwesomeIcon icon={faCaretDown} />}
-                        style={{ color: '#6b778c' }}
-                      >
-                        Sort
-                      </Button>
-                    </Dropdown>
-                  </div>
-                </div>
-
-                {/* Content Area */}
-                <div style={{
-                  flex: 1,
-                  overflowY: 'auto',
-                  padding: '16px'
-                }}>
-                  {activeTab === 'comments' && (
-                    <>
-                      {currentComments.length === 0 ? (
-                        <div style={{
-                          textAlign: 'center',
-                          padding: '30px 20px',
-                          color: '#6b778c',
-                          backgroundColor: '#f4f5f7',
-                          borderRadius: '6px',
-                          margin: '6px 0'
-                        }}>
-                          <FontAwesomeIcon icon={faComment} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
-                          <div style={{ fontSize: '14px', color: '#6b778c' }}>
-                            No comments found
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
-                            Comments will appear here
-                          </div>
-                        </div>
-                      ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column' }}>
-                          {currentComments.map((comment: any) => (
-                            <div
-                              key={comment.id}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'flex-start',
-                                gap: '12px',
-                                padding: '12px 0',
-                                borderBottom: '1px solid #e1e5e9',
-                                color: '#172b4d'
-                              }}
-                            >
-                              <Avatar
-                                size={32}
-                                style={{
-                                  backgroundColor: '#27ae60',
-                                  color: '#ffffff',
-                                  flexShrink: 0,
-                                  fontWeight: 600
-                                }}
-                              >
-                                {comment.avatar}
-                              </Avatar>
-
-                              <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <Text strong style={{
-                                      fontSize: '14px',
-                                      color: '#172b4d',
-                                      textTransform: 'uppercase'
-                                    }}>
-                                      {comment.user}
-                                    </Text>
-                                    <Text style={{
-                                      fontSize: '13px',
-                                      color: '#6b778c',
-                                      textTransform: 'lowercase'
-                                    }}>
-                                      added a comment
-                                    </Text>
-                                  </div>
-                                  <Text style={{
-                                    fontSize: '12px',
-                                    color: '#6b778c'
-                                  }}>
-                                    {formatTimestamp(comment.timestamp)}
-                                  </Text>
-                                </div>
-
-                                <Text style={{
-                                  fontSize: '14px',
-                                  color: '#172b4d',
-                                  lineHeight: '1.4',
-                                  marginBottom: '8px'
-                                }}>
-                                  {comment.content}
-                                </Text>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </>
-                  )}
-
-                  {activeTab === 'all' && (
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      {currentComments.map((comment: any) => (
-                        <div
-                          key={comment.id}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: '12px',
-                            padding: '12px 0',
-                            borderBottom: '1px solid #e1e5e9',
-                            color: '#172b4d'
-                          }}
-                        >
-                          <Avatar
-                            size={32}
-                            style={{
-                              backgroundColor: '#27ae60',
-                              color: '#ffffff',
-                              flexShrink: 0,
-                              fontWeight: 600
-                            }}
-                          >
-                            {comment.avatar}
-                          </Avatar>
-
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <Text strong style={{
-                                  fontSize: '14px',
-                                  color: '#172b4d',
-                                  textTransform: 'uppercase'
-                                }}>
-                                  {comment.user}
-                                </Text>
-                                <Text style={{
-                                  fontSize: '13px',
-                                  color: '#6b778c',
-                                  textTransform: 'lowercase'
-                                }}>
-                                  added a comment
-                                </Text>
-                              </div>
-                              <Text style={{
-                                fontSize: '12px',
-                                color: '#6b778c'
-                              }}>
-                                {formatTimestamp(comment.timestamp)}
-                              </Text>
-                            </div>
-
-                            <Text style={{
-                              fontSize: '14px',
-                              color: '#172b4d',
-                              lineHeight: '1.4',
-                              marginBottom: '8px'
-                            }}>
-                              {comment.content}
-                            </Text>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {activeTab === 'details' && (
-                    <div style={{ padding: '16px' }}>
               {/* Task Info */}
               <div style={{ marginBottom: '16px', flexShrink: 0 }}>
                 <Space size="middle" wrap>
@@ -2251,7 +2027,329 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 </Space>
               </div>
 
+              {/* Checklist Section */}
+              <div style={{
+                flex: 1,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                paddingRight: '4px',
+                marginRight: '-4px' // Compensation for padding to keep alignment
+              }}>
+                <div style={{ height: 'auto', paddingTop: '4px' }}>
+                  {(() => {
+                    const allItems = getCompletedChecklist()?.items || [];
+                    const applicableItems = allItems.filter(item => !item.notApplicable);
+                    const nonApplicableItems = allItems.filter(item => item.notApplicable);
 
+                    return (
+                      <>
+                        {applicableItems.map(item => renderChecklistItem(item))}
+                        {nonApplicableItems.length > 0 && applicableItems.length > 0 && (
+                          <Divider
+                            orientation="left"
+                            style={{
+                              margin: '24px 0 12px 0',
+                              borderTopColor: '#e8e8e8',
+                              fontSize: '12px',
+                              color: '#8c8c8c',
+                              fontWeight: 400,
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.05em'
+                            }}
+                          >
+                            Not Applicable Tasks
+                          </Divider>
+                        )}
+                        {nonApplicableItems.map(item => renderChecklistItem(item))}
+                      </>
+                    );
+                  })()}
+                </div>
+              </div>
+
+              {/* Add Checklist Item Button Container - Fixed at bottom of items */}
+              {!isCompletedState && (
+                <div style={{ marginTop: '16px', flexShrink: 0, borderTop: '1px solid #e8e8e8', paddingTop: '16px' }}>
+                  <Button
+                    type="dashed"
+                    onClick={handleAddNewItem}
+                    icon={<FontAwesomeIcon icon={faPlus} />}
+                    style={{ width: '100%', fontSize: '13px', padding: '10px 16px', borderStyle: 'dashed', borderColor: '#d9d9d9' }}
+                  >
+                    Add Checklist Item
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {/* Right Panel - Activities and Timeline */}
+            <div style={{ width: '400px', display: 'flex', flexDirection: 'column', borderLeft: '1px solid #f0f0f0', paddingLeft: '20px' }}>
+              {/* Activities and Timeline Panel - ActivityModal Style */}
+              <div style={{
+                backgroundColor: '#ffffff',
+                borderRadius: '8px',
+                border: '1px solid #e1e5e9',
+                overflow: 'hidden',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column'
+              }}>
+                {/* Tabs Header */}
+                <div style={{
+                  backgroundColor: '#ffffff',
+                  borderBottom: '1px solid #e1e5e9',
+                  padding: '0 16px'
+                }}>
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    borderBottom: '1px solid #e1e5e9'
+                  }}>
+                    <div style={{ display: 'flex', gap: '24px' }}>
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => setActiveTab('all')}
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 500,
+                          color: activeTab === 'all' ? '#172b4d' : '#6b778c',
+                          padding: '8px 0',
+                          borderBottom: activeTab === 'all' ? '2px solid #E23151' : 'none',
+                          borderRadius: '0'
+                        }}
+                      >
+                        All ({currentComments.length})
+                      </Button>
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => setActiveTab('comments')}
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 500,
+                          color: activeTab === 'comments' ? '#172b4d' : '#6b778c',
+                          padding: '8px 0',
+                          borderBottom: activeTab === 'comments' ? '2px solid #E23151' : 'none',
+                          borderRadius: '0'
+                        }}
+                      >
+                        Comments ({currentComments.length})
+                      </Button>
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => setActiveTab('timeline')}
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 500,
+                          color: activeTab === 'timeline' ? '#172b4d' : '#6b778c',
+                          padding: '8px 0',
+                          borderBottom: activeTab === 'timeline' ? '2px solid #E23151' : 'none',
+                          borderRadius: '0'
+                        }}
+                      >
+                        Activity ({currentComments.length})
+                      </Button>
+                    </div>
+
+                    <Dropdown
+                      menu={{
+                        items: [
+                          { key: 'newest', label: 'Newest first' },
+                          { key: 'oldest', label: 'Oldest first' }
+                        ]
+                      }}
+                      trigger={['click']}
+                    >
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faCaretDown} />}
+                        style={{ color: '#6b778c' }}
+                      >
+                        Sort
+                      </Button>
+                    </Dropdown>
+                  </div>
+                </div>
+
+                {/* Content Area */}
+                <div style={{
+                  flex: 1,
+                  overflowY: 'auto',
+                  padding: '16px'
+                }}>
+                  {activeTab === 'comments' && (
+                    <>
+                      {currentComments.length === 0 ? (
+                        <div style={{
+                          textAlign: 'center',
+                          padding: '30px 20px',
+                          color: '#6b778c',
+                          backgroundColor: '#f4f5f7',
+                          borderRadius: '6px',
+                          margin: '6px 0'
+                        }}>
+                          <FontAwesomeIcon icon={faComment} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+                          <div style={{ fontSize: '14px', color: '#6b778c' }}>
+                            No comments found
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
+                            Comments will appear here
+                          </div>
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                          {currentComments.map((comment: any) => (
+                            <div
+                              key={comment.id}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: '12px',
+                                padding: '12px 0',
+                                borderBottom: '1px solid #e1e5e9',
+                                color: '#172b4d'
+                              }}
+                            >
+                              <Avatar
+                                size={32}
+                                style={{
+                                  backgroundColor: '#27ae60',
+                                  color: '#ffffff',
+                                  flexShrink: 0,
+                                  fontWeight: 600
+                                }}
+                              >
+                                {comment.avatar}
+                              </Avatar>
+
+                              <div style={{ flex: 1, minWidth: 0 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <Text strong style={{
+                                      fontSize: '14px',
+                                      color: '#172b4d',
+                                      textTransform: 'uppercase'
+                                    }}>
+                                      {comment.user}
+                                    </Text>
+                                    <Text style={{
+                                      fontSize: '13px',
+                                      color: '#6b778c',
+                                      textTransform: 'lowercase'
+                                    }}>
+                                      added a comment
+                                    </Text>
+                                  </div>
+                                  <Text style={{
+                                    fontSize: '12px',
+                                    color: '#6b778c'
+                                  }}>
+                                    {formatTimestamp(comment.timestamp)}
+                                  </Text>
+                                </div>
+
+                                <Text style={{
+                                  fontSize: '14px',
+                                  color: '#172b4d',
+                                  lineHeight: '1.4',
+                                  marginBottom: '8px'
+                                }}>
+                                  {comment.content}
+                                </Text>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {activeTab === 'all' && (
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      {currentComments.map((comment: any) => (
+                        <div
+                          key={comment.id}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '12px',
+                            padding: '12px 0',
+                            borderBottom: '1px solid #e1e5e9',
+                            color: '#172b4d'
+                          }}
+                        >
+                          <Avatar
+                            size={32}
+                            style={{
+                              backgroundColor: '#27ae60',
+                              color: '#ffffff',
+                              flexShrink: 0,
+                              fontWeight: 600
+                            }}
+                          >
+                            {comment.avatar}
+                          </Avatar>
+
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <Text strong style={{
+                                  fontSize: '14px',
+                                  color: '#172b4d',
+                                  textTransform: 'uppercase'
+                                }}>
+                                  {comment.user}
+                                </Text>
+                                <Text style={{
+                                  fontSize: '13px',
+                                  color: '#6b778c',
+                                  textTransform: 'lowercase'
+                                }}>
+                                  added a comment
+                                </Text>
+                              </div>
+                              <Text style={{
+                                fontSize: '12px',
+                                color: '#6b778c'
+                              }}>
+                                {formatTimestamp(comment.timestamp)}
+                              </Text>
+                            </div>
+
+                            <Text style={{
+                              fontSize: '14px',
+                              color: '#172b4d',
+                              lineHeight: '1.4',
+                              marginBottom: '8px'
+                            }}>
+                              {comment.content}
+                            </Text>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {activeTab === 'timeline' && (
+                    <div style={{
+                      textAlign: 'center',
+                      padding: '30px 20px',
+                      color: '#6b778c',
+                      backgroundColor: '#f4f5f7',
+                      borderRadius: '6px',
+                      margin: '6px 0'
+                    }}>
+                      <FontAwesomeIcon icon={faHistory} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+                      <div style={{ fontSize: '14px', color: '#6b778c' }}>
+                        No timeline activities found
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
+                        Timeline updates will appear here
+                      </div>
                     </div>
                   )}
                 </div>
@@ -2364,7 +2462,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         onOk={handleSaveNewItem}
         onCancel={() => setIsAddItemModalVisible(false)}
         width={500}
-        destroyOnHidden
+        destroyOnClose
       >
         <Form
           form={addItemForm}
@@ -2457,6 +2555,141 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           />
         )
       }
+
+      {/* Work Details Modal */}
+      <Modal
+        title={`${(task as any)?.workId || (task?.id ? (task.id.startsWith('T') ? `WID${task.id.substring(1)}` : task.id) : 'WID001')} ${task?.title || 'Software Update'} - Station C`}
+        open={isWorkDetailsModalVisible}
+        onCancel={() => setIsWorkDetailsModalVisible(false)}
+        footer={null}
+        width={800}
+        zIndex={2000}
+        maskStyle={{ zIndex: 2000 }}
+      >
+        <Row gutter={[16, 16]}>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Work ID:</Text>
+              <div style={{ marginTop: 4 }}>
+                <span
+                  onClick={() => {
+                    console.log('Work ID clicked:', task?.id);
+                  }}
+                  style={{
+                    fontFamily: 'monospace',
+                    color: '#1890ff',
+                    textDecoration: 'underline',
+                    fontWeight: 'bold',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {task?.id || 'N/A'}
+                </span>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Status:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Tag color={task?.completed ? 'green' : task?.stage === 'installation' ? 'blue' : 'orange'}>
+                  {task?.completed ? 'Completed' : task?.stage || 'N/A'}
+                </Tag>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>SLA:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>24 Hours</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Priority:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Tag color={task?.priority === 'urgent' ? 'red' : task?.priority === 'high' ? 'orange' : task?.priority === 'medium' ? 'blue' : 'green'}>
+                  {task?.priority || 'N/A'}
+                </Tag>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Charge Point:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>CP-001</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Station Contact:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>+1 (555) 123-4567</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Scheduled Date:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>{task?.dueDate ? dayjs(task.dueDate).format('D MMM YYYY') : 'N/A'}</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Created By:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>John Smith</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Assigned By:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>Sarah Johnson</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Assigned To:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>{task?.assignee || 'N/A'}</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Work Age:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>2 days</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24}>
+            <div>
+              <Text strong>Description:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>{task?.description || 'No description available'}</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24}>
+            <div>
+              <Text strong>SLA Details:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>Response time: 2 hours, Resolution time: 24 hours</Text>
+              </div>
+            </div>
+          </Col>
+        </Row>
+      </Modal>
 
       {/* Checklist FC Modal */}
       <Modal

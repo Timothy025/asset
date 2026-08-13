@@ -1393,16 +1393,18 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const getDataTypeOptions = () => [
-    { value: 'text', label: 'Short text' },
-    { value: 'textarea', label: 'Long text' },
+    { value: 'text', label: 'Text' },
     { value: 'number', label: 'Number' },
     { value: 'date', label: 'Date' },
-    { value: 'image', label: 'Media' },
+    { value: 'textarea', label: 'Long Text' },
+    { value: 'image', label: 'Image' },
     { value: 'multiple_choice', label: 'Multiple Choice' },
-    { value: 'radio', label: 'Radio button' },
+    { value: 'radio', label: 'Radio' },
+    { value: 'checkbox', label: 'Checkbox' },
     { value: 'dropdown', label: 'Dropdown' },
     { value: 'none', label: 'None' },
-    { value: 'three_phase_voltage', label: '3 phase voltage' }
+    { value: 'three_phase_voltage', label: '3 Phase Voltage' },
+    { value: 'email', label: 'Email' }
   ]
 
   const getDataTypeLabel = (dataType: string): string => {
