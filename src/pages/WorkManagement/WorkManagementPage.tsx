@@ -45,6 +45,7 @@ import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import IssueWorkModal from '../../components/IssueWorkModal';
 import PriorityDisplay from '../../components/PriorityDisplay';
+import WorkDetailsModal from '../../components/WorkDetailsModal/WorkDetailsModal';
 import ExportWorkReportModal from '../../components/ExportWorkReportModal';
 import {
   MockTemplate,
@@ -1103,6 +1104,7 @@ const WorkManagementPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
+  const [selectedWork, setSelectedWork] = useState<ServiceWork | null>(null);
   const [createWorkForm] = Form.useForm();
       const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate>({ templateId: '', templateTitle: '' } as any as MockTemplate);
   const [localTasks, setLocalTasks] = useState<any[]>([]);
@@ -1423,7 +1425,7 @@ const WorkManagementPage: React.FC = () => {
   };
 
   const handleWorkCardClick = (work: ServiceWork) => {
-    console.log('handleWorkCardClick called with work:', work);
+    setSelectedWork(work);
   };
 
   const handleTaskCardClick = (task: WorkTask) => {
@@ -2678,6 +2680,12 @@ const WorkManagementPage: React.FC = () => {
       <ExportWorkReportModal
         visible={exportModalVisible}
         onClose={() => setExportModalVisible(false)}
+      />
+
+      <WorkDetailsModal 
+        isOpen={!!selectedWork} 
+        onClose={() => setSelectedWork(null)} 
+        work={selectedWork} 
       />
     </div>
   );

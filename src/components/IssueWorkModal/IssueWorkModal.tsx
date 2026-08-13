@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Modal,
   Form,
@@ -14,7 +14,7 @@ import {
   Tag
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faEye, faRightLeft, faTrash, faEdit, faPlus, faCheck, faTimes } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faTrash, faEdit, faPlus, faCheck, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { InboxOutlined } from '@ant-design/icons';
 import {
   MockTemplate,
@@ -54,8 +54,6 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   initialData
 }) => {
   const [form] = Form.useForm();
-  const [isTemplateSwapMode, setIsTemplateSwapMode] = useState(false);
-  const [isViewTemplateModalOpen, setIsViewTemplateModalOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate>(DEFAULT_WORK_TEMPLATE);
   const [localTasks, setLocalTasks] = useState<any[]>([]);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
@@ -99,17 +97,10 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
 
     setSelectedTemplate(template);
     form.setFieldValue('template', templateId);
-    setIsTemplateSwapMode(false);
-  };
-
-  const handleSwapClick = () => {
-    setIsTemplateSwapMode((prev) => !prev);
   };
 
   useEffect(() => {
     if (!visible) {
-      setIsTemplateSwapMode(false);
-      setIsViewTemplateModalOpen(false);
       setSelectedTemplate(DEFAULT_WORK_TEMPLATE);
       return;
     }
@@ -143,9 +134,10 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         title="Issue Preventive Maintenance Work"
         open={visible}
         onCancel={handleCancel}
-        width={640}
+        width={1350}
         className="issue-work-modal"
         centered
+        styles={{ body: { padding: '24px' } }}
         destroyOnHidden
         footer={[
           <Button key="cancel" onClick={handleCancel}>
@@ -169,11 +161,14 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
           layout="vertical"
           className="issue-work-form"
         >
-          <Form.Item name="template" hidden>
-            <Input />
-          </Form.Item>
+          <Row gutter={24}>
+            {/* Left Column - Form Fields */}
+            <Col span={12} style={{ maxHeight: '65vh', overflowY: 'auto', paddingRight: '16px' }}>
+              <Form.Item name="template" hidden>
+                <Input />
+              </Form.Item>
 
-          <Form.Item
+              <Form.Item
             label="Title"
             name="title"
             rules={[{ required: true, message: 'Please enter a title' }]}
@@ -255,50 +250,6 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
             </Col>
           </Row>
 
-          <Form.Item
-            label="Template"
-            required
-            className="issue-work-template-field"
-          >
-            <div className="issue-work-template-row">
-              <div className="issue-work-template-content">
-                {isTemplateSwapMode ? (
-                  <Select
-                    placeholder="Select template"
-                    value={selectedTemplate.templateId}
-                    onChange={handleTemplateSelect}
-                  >
-                    {WORK_MOCK_TEMPLATES.map((template) => (
-                      <Option key={template.templateId} value={template.templateId}>
-                        {template.templateTitle}
-                      </Option>
-                    ))}
-                  </Select>
-                ) : (
-                  <div className="issue-work-template-display">
-                    {selectedTemplate.templateTitle}
-                  </div>
-                )}
-              </div>
-              <div className="issue-work-template-actions">
-                <Button
-                  size="small"
-                  icon={<FontAwesomeIcon icon={faEye} />}
-                  onClick={() => setIsViewTemplateModalOpen(true)}
-                >
-                  View
-                </Button>
-                <Button
-                  size="small"
-                  icon={<FontAwesomeIcon icon={faRightLeft} />}
-                  onClick={handleSwapClick}
-                >
-                  Swap
-                </Button>
-              </div>
-            </div>
-          </Form.Item>
-
           <Form.Item name="serviceType" hidden>
             <Input />
           </Form.Item>
@@ -360,195 +311,210 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
               </p>
             </Dragger>
           </Form.Item>
-        </Form>
-      </Modal>
+            </Col>
 
-      <Modal
-        title={`Template Tasks — ${selectedTemplate.templateTitle}`}
-        open={isViewTemplateModalOpen}
-        onCancel={() => setIsViewTemplateModalOpen(false)}
-        footer={[
-          <Button key="close" onClick={() => setIsViewTemplateModalOpen(false)}>
-            Close
-          </Button>
-        ]}
-        width={720}
-        className="issue-work-template-view-modal"
-        centered
-        destroyOnHidden
-      >
-        <div className="issue-work-template-task-list">
-          {localTasks.length === 0 && !isAddingTask ? (
-            <div className="issue-work-template-empty">No tasks configured for this template.</div>
-          ) : (
-            <div className="template-builder-page">
-              {localTasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="checklist-task-item"
-                  style={{
-                    position: 'relative',
-                    marginBottom: 12,
-                    padding: '12px 16px',
-                    background: '#fff',
-                    borderRadius: 4,
-                    border: '1px solid #f0f0f0'
-                  }}
+            {/* Right Column - Template Selection and Tasks */}
+            <Col span={12} style={{ maxHeight: '65vh', overflowY: 'auto', paddingLeft: '8px', paddingRight: '8px' }}>
+              <Form.Item
+                name="template"
+                label="Template"
+                rules={[{ required: true, message: 'Please select a template' }]}
+                className="issue-work-template-field"
+                style={{ marginBottom: 16 }}
+              >
+                <Select
+                  placeholder="Select template"
+                  value={selectedTemplate.templateId}
+                  onChange={handleTemplateSelect}
+                  style={{ width: '100%' }}
                 >
-                  <Row gutter={[6, 6]} align="middle">
-                    <Col flex="1">
-                      {editingTaskId === task.id ? (
-                        <Input 
-                          value={editingText} 
-                          onChange={(e) => setEditingText(e.target.value)} 
-                          size="small" 
-                        />
-                      ) : (
-                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', padding: '4px 0' }}>
-                          {task.description || 'No description'}
-                          {task.required && (
-                            <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>
-                          )}
-                        </div>
-                      )}
-                    </Col>
-                    <Col style={{ width: '160px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
-                      {editingTaskId !== task.id && (
-                        <Tag
-                          color={getDataTypeColor(task.dataType)}
+                  {WORK_MOCK_TEMPLATES.map((template) => (
+                    <Option key={template.templateId} value={template.templateId}>
+                      {template.templateTitle}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+
+              <div style={{ marginTop: '16px', background: '#fafafa', padding: '16px', borderRadius: '8px', border: '1px solid #f0f0f0', minHeight: '300px' }}>
+                <h4 style={{ marginTop: 0, marginBottom: '16px', color: '#262626' }}>Template Tasks</h4>
+                
+                <div className="issue-work-template-task-list">
+                  {localTasks.length === 0 && !isAddingTask ? (
+                    <div className="issue-work-template-empty">No tasks configured for this template.</div>
+                  ) : (
+                    <div className="template-builder-page">
+                      {localTasks.map((task) => (
+                        <div
+                          key={task.id}
+                          className="checklist-task-item"
                           style={{
-                            fontSize: '11px',
-                            fontWeight: 500,
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            border: 'none',
-                            margin: 0
+                            position: 'relative',
+                            marginBottom: 12,
+                            padding: '12px 16px',
+                            background: '#fff',
+                            borderRadius: 4,
+                            border: '1px solid #f0f0f0'
                           }}
                         >
-                          {getDataTypeLabel(task.dataType) || '-'}
-                        </Tag>
-                      )}
-                      {editingTaskId === task.id ? (
-                        <>
+                          <Row gutter={[6, 6]} align="middle">
+                            <Col flex="1">
+                              {editingTaskId === task.id ? (
+                                <Input 
+                                  value={editingText} 
+                                  onChange={(e) => setEditingText(e.target.value)} 
+                                  size="small" 
+                                />
+                              ) : (
+                                <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', padding: '4px 0' }}>
+                                  {task.description || 'No description'}
+                                  {task.required && (
+                                    <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>
+                                  )}
+                                </div>
+                              )}
+                            </Col>
+                            <Col style={{ width: '160px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
+                              {editingTaskId !== task.id && (
+                                <Tag
+                                  color={getDataTypeColor(task.dataType)}
+                                  style={{
+                                    fontSize: '11px',
+                                    fontWeight: 500,
+                                    padding: '2px 8px',
+                                    borderRadius: '4px',
+                                    border: 'none',
+                                    margin: 0
+                                  }}
+                                >
+                                  {getDataTypeLabel(task.dataType) || '-'}
+                                </Tag>
+                              )}
+                              {editingTaskId === task.id ? (
+                                <>
+                                  <Button 
+                                    type="text" 
+                                    size="small" 
+                                    icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />} 
+                                    onClick={() => {
+                                      setLocalTasks(localTasks.map(t => t.id === task.id ? { ...t, description: editingText } : t));
+                                      setEditingTaskId(null);
+                                    }}
+                                  />
+                                  <Button 
+                                    type="text" 
+                                    size="small" 
+                                    icon={<FontAwesomeIcon icon={faTimes} style={{ color: '#ff4d4f' }} />} 
+                                    onClick={() => setEditingTaskId(null)}
+                                  />
+                                </>
+                              ) : (
+                                <>
+                                  <Button 
+                                    type="text" 
+                                    size="small" 
+                                    icon={<FontAwesomeIcon icon={faEdit} />} 
+                                    onClick={() => {
+                                      setEditingTaskId(task.id);
+                                      setEditingText(task.description);
+                                    }}
+                                  />
+                                  <Button 
+                                    type="text" 
+                                    size="small" 
+                                    icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />} 
+                                    onClick={() => {
+                                      setLocalTasks(localTasks.filter(t => t.id !== task.id));
+                                    }}
+                                  />
+                                </>
+                              )}
+                            </Col>
+                          </Row>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '16px' }}>
+                  {isAddingTask ? (
+                    <div
+                      className="checklist-task-item"
+                      style={{
+                        position: 'relative',
+                        background: '#fff',
+                        borderRadius: 4,
+                        border: '1px solid #1890ff',
+                        padding: '12px 16px'
+                      }}
+                    >
+                      <Row gutter={[6, 6]} align="middle">
+                        <Col flex="1">
+                          <Input 
+                            placeholder="Task description"
+                            value={newTaskText} 
+                            onChange={(e) => setNewTaskText(e.target.value)} 
+                            size="small" 
+                            onPressEnter={() => {
+                              if (newTaskText.trim()) {
+                                setLocalTasks([...localTasks, { id: `task-${Date.now()}`, description: newTaskText, dataType: newTaskType, required: true }]);
+                                setIsAddingTask(false);
+                                setNewTaskText('');
+                              }
+                            }}
+                          />
+                        </Col>
+                        <Col style={{ width: '160px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
+                          <Select 
+                            value={newTaskType} 
+                            onChange={(val) => setNewTaskType(val)}
+                            size="small"
+                            style={{ width: 90 }}
+                          >
+                            <Option value="string">Text</Option>
+                            <Option value="boolean">Yes/No</Option>
+                            <Option value="image">Image</Option>
+                          </Select>
                           <Button 
                             type="text" 
                             size="small" 
                             icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />} 
                             onClick={() => {
-                              setLocalTasks(localTasks.map(t => t.id === task.id ? { ...t, description: editingText } : t));
-                              setEditingTaskId(null);
+                              if (newTaskText.trim()) {
+                                setLocalTasks([...localTasks, { id: `task-${Date.now()}`, description: newTaskText, dataType: newTaskType, required: true }]);
+                                setIsAddingTask(false);
+                                setNewTaskText('');
+                              }
                             }}
                           />
                           <Button 
                             type="text" 
                             size="small" 
                             icon={<FontAwesomeIcon icon={faTimes} style={{ color: '#ff4d4f' }} />} 
-                            onClick={() => setEditingTaskId(null)}
-                          />
-                        </>
-                      ) : (
-                        <>
-                          <Button 
-                            type="text" 
-                            size="small" 
-                            icon={<FontAwesomeIcon icon={faEdit} />} 
                             onClick={() => {
-                              setEditingTaskId(task.id);
-                              setEditingText(task.description);
+                              setIsAddingTask(false);
+                              setNewTaskText('');
                             }}
                           />
-                          <Button 
-                            type="text" 
-                            size="small" 
-                            icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />} 
-                            onClick={() => {
-                              setLocalTasks(localTasks.filter(t => t.id !== task.id));
-                            }}
-                          />
-                        </>
-                      )}
-                    </Col>
-                  </Row>
+                        </Col>
+                      </Row>
+                    </div>
+                  ) : (
+                    <Button 
+                      type="dashed" 
+                      block 
+                      icon={<FontAwesomeIcon icon={faPlus} />} 
+                      onClick={() => setIsAddingTask(true)}
+                    >
+                      Add Task
+                    </Button>
+                  )}
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '16px' }}>
-          {isAddingTask ? (
-            <div
-              className="checklist-task-item"
-              style={{
-                position: 'relative',
-                background: '#fff',
-                borderRadius: 4,
-                border: '1px solid #1890ff',
-                padding: '12px 16px'
-              }}
-            >
-              <Row gutter={[6, 6]} align="middle">
-                <Col flex="1">
-                  <Input 
-                    placeholder="Task description"
-                    value={newTaskText} 
-                    onChange={(e) => setNewTaskText(e.target.value)} 
-                    size="small" 
-                    onPressEnter={() => {
-                      if (newTaskText.trim()) {
-                        setLocalTasks([...localTasks, { id: `task-${Date.now()}`, description: newTaskText, dataType: newTaskType, required: true }]);
-                        setIsAddingTask(false);
-                        setNewTaskText('');
-                      }
-                    }}
-                  />
-                </Col>
-                <Col style={{ width: '160px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
-                  <Select 
-                    value={newTaskType} 
-                    onChange={(val) => setNewTaskType(val)}
-                    size="small"
-                    style={{ width: 90 }}
-                  >
-                    <Option value="string">Text</Option>
-                    <Option value="boolean">Yes/No</Option>
-                    <Option value="image">Image</Option>
-                  </Select>
-                  <Button 
-                    type="text" 
-                    size="small" 
-                    icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />} 
-                    onClick={() => {
-                      if (newTaskText.trim()) {
-                        setLocalTasks([...localTasks, { id: `task-${Date.now()}`, description: newTaskText, dataType: newTaskType, required: true }]);
-                        setIsAddingTask(false);
-                        setNewTaskText('');
-                      }
-                    }}
-                  />
-                  <Button 
-                    type="text" 
-                    size="small" 
-                    icon={<FontAwesomeIcon icon={faTimes} style={{ color: '#ff4d4f' }} />} 
-                    onClick={() => {
-                      setIsAddingTask(false);
-                      setNewTaskText('');
-                    }}
-                  />
-                </Col>
-              </Row>
-            </div>
-          ) : (
-            <Button 
-              type="dashed" 
-              block 
-              icon={<FontAwesomeIcon icon={faPlus} />} 
-              onClick={() => setIsAddingTask(true)}
-            >
-              Add Task
-            </Button>
-          )}
-        </div>
+              </div>
+            </Col>
+          </Row>
+        </Form>
       </Modal>
     </>
   );

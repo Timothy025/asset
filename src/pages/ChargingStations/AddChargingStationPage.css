@@ -132,19 +132,7 @@
   color: #262626;
 }
 
-.add-charging-station-page .ant-input,
-.add-charging-station-page .ant-select-selector,
-.add-charging-station-page .ant-picker {
-  border-radius: 4px;
-  border-color: #d9d9d9;
-}
 
-.add-charging-station-page .ant-input:focus,
-.add-charging-station-page .ant-select-focused .ant-select-selector,
-.add-charging-station-page .ant-picker-focused {
-  border-color: #E23151;
-  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2);
-}
 
 .add-charging-station-page .ant-btn-primary {
   background: #E23151;

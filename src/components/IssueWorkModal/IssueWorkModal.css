@@ -90,44 +90,6 @@
   min-height: auto;
 }
 
-.issue-work-template-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.issue-work-template-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.issue-work-template-display {
-  padding: 6px 11px;
-  border: 1px solid #d9d9d9;
-  border-radius: 6px;
-  background: #fafafa;
-  font-size: 13px;
-  color: #262626;
-  line-height: 1.4;
-}
-
-.issue-work-template-actions {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-  align-self: flex-end;
-}
-
-.issue-work-template-actions .ant-btn {
-  min-width: 72px;
-  font-size: 12px;
-  height: 32px;
-  padding: 0 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .issue-work-template-view-modal .ant-modal-header {
   border-bottom: 1px solid #f0f0f0;
   padding: 16px 24px;

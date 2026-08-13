@@ -315,7 +315,7 @@ const RoleDetail: React.FC = () => {
     },
     {
       key: 'service',
-      label: 'Service',
+      label: 'Work Management',
       items: [
         {
           key: 'service_works',
@@ -338,7 +338,7 @@ const RoleDetail: React.FC = () => {
     },
     {
       key: 'preventive_maintenance',
-      label: 'Preventive',
+      label: 'Preventive Maintenance',
       items: [
         {
           key: 'preventive_works',

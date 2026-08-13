@@ -1,0 +1,181 @@
+.work-details-modal .ant-modal-content {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.work-details-modal .ant-modal-header {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 24px;
+  margin-bottom: 0;
+}
+
+.work-details-modal .ant-modal-body {
+  padding: 0 !important;
+  background-color: #f9fafb;
+}
+
+.work-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.work-details-title-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.work-details-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.work-details-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 24px;
+}
+
+.work-details-avatars {
+  display: flex;
+  align-items: center;
+}
+
+/* Split Pane Layout */
+.work-details-layout {
+  display: flex;
+  height: 80vh;
+  min-height: 600px;
+}
+
+.work-details-left-pane {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  border-right: 1px solid #e5e7eb;
+  background-color: #ffffff;
+}
+
+.work-details-right-pane {
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+}
+
+/* Field items matching screenshot */
+.checklist-field-box {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background-color: #ffffff;
+}
+
+.checklist-field-box:focus-within {
+  border-color: #e23151;
+  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.1);
+}
+
+.checklist-field-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.checklist-field-label {
+  font-weight: 600;
+  color: #374151;
+  font-size: 14px;
+}
+
+.checklist-field-content {
+  padding-left: 28px;
+}
+
+/* Right pane specific */
+.right-pane-tabs .ant-tabs-nav {
+  margin-bottom: 0;
+  padding: 0 16px;
+}
+
+.right-pane-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  background-color: #f9fafb;
+}
+
+.activity-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.activity-item {
+  display: flex;
+  gap: 12px;
+}
+
+.activity-item-content {
+  flex: 1;
+  background-color: #ffffff;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.activity-item-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.activity-item-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: #111827;
+}
+
+.activity-item-time {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.activity-item-text {
+  font-size: 14px;
+  color: #374151;
+}
+
+.right-pane-footer {
+  padding: 16px;
+  border-top: 1px solid #e5e7eb;
+  background-color: #ffffff;
+}
+
+.comment-input-area {
+  position: relative;
+}
+
+.comment-input-area .ant-input {
+  padding-right: 40px;
+  border-radius: 8px;
+}
+
+/* Modal overall footer */
+.work-details-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 16px 24px;
+  border-top: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  gap: 12px;
+}

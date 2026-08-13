@@ -924,8 +924,8 @@ const MasterDataPage: React.FC = () => {
   // Filter states
   const [categoryFilter, setCategoryFilter] = useState<string>('')
   const [skuFilter, setSkuFilter] = useState<string>('')
-  const [templateTypeFilter, setTemplateTypeFilter] = useState<string[]>([])
   const [createdByFilter, setCreatedByFilter] = useState<string[]>([])
+
 
   // Stage labels and order (matching Project Detail)
   const stageLabels: Record<ProjectStage, string> = {
@@ -1019,14 +1019,7 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
-  // Handle template type filter toggle
-  const handleTemplateTypeToggle = (type: string) => {
-    setTemplateTypeFilter(prev =>
-      prev.includes(type)
-        ? prev.filter(t => t !== type)
-        : [...prev, type]
-    )
-  }
+
 
   // Handle created by filter toggle
   const handleCreatedByToggle = (createdBy: string) => {
@@ -1706,10 +1699,7 @@ const MasterDataPage: React.FC = () => {
       )
     }
 
-    // Apply template type filter
-    if (templateTypeFilter.length > 0) {
-      filtered = filtered.filter(template => templateTypeFilter.includes(template.templateType))
-    }
+    // Removed manual template type filtering, handled by Table onFilter
 
     // Apply created by filter
     if (createdByFilter.length > 0) {
@@ -1717,7 +1707,7 @@ const MasterDataPage: React.FC = () => {
     }
 
     return filtered
-  }, [searchValue, templateTypeFilter, createdByFilter, templatesData])
+  }, [searchValue, createdByFilter, templatesData])
 
   const workTemplates = useMemo(() => {
     return templatesData.filter(t => t.templateType === 'Work')
@@ -2088,102 +2078,48 @@ const MasterDataPage: React.FC = () => {
       )
     },
     {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>Template Type</span>
-          <Popover
-            content={
-              <div style={{ width: 150 }}>
-                <div style={{ padding: '4px 0' }}>
-                  <div
-                    style={{
-                      padding: '6px 12px',
-                      cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Installation') ? colors.primary.light : 'transparent',
-                      color: templateTypeFilter.includes('Installation') ? colors.primary.main : '#262626',
-                      borderRadius: '4px',
-                      fontSize: '12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                    onClick={() => handleTemplateTypeToggle('Installation')}
-                  >
-                    <span style={{
-                      width: '12px',
-                      height: '12px',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Installation') ? colors.primary.main : 'transparent',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '8px',
-                      color: 'white'
-                    }}>
-                      {templateTypeFilter.includes('Installation') && '✓'}
-                    </span>
-                    Installation
-                  </div>
-                  <div
-                    style={{
-                      padding: '6px 12px',
-                      cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Work') ? colors.primary.light : 'transparent',
-                      color: templateTypeFilter.includes('Work') ? colors.primary.main : '#262626',
-                      borderRadius: '4px',
-                      fontSize: '12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                    onClick={() => handleTemplateTypeToggle('Work')}
-                  >
-                    <span style={{
-                      width: '12px',
-                      height: '12px',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Work') ? colors.primary.main : 'transparent',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '8px',
-                      color: 'white'
-                    }}>
-                      {templateTypeFilter.includes('Work') && '✓'}
-                    </span>
-                    Work
-                  </div>
-                  {templateTypeFilter.length > 0 && (
-                    <div
-                      style={{
-                        padding: '6px 12px',
-                        cursor: 'pointer',
-                        color: '#ff4d4f',
-                        fontSize: '12px',
-                        borderTop: '1px solid #f0f0f0',
-                        marginTop: '4px'
-                      }}
-                      onClick={() => setTemplateTypeFilter([])}
-                    >
-                      Clear All Filters
-                    </div>
-                  )}
-                </div>
-              </div>
-            }
-            title="Filter by Template Type"
-            trigger="click"
-            placement="bottomRight"
-          >
-            {renderTableFilterIcon(templateTypeFilter.length > 0)}
-          </Popover>
-        </div>
-      ),
+      title: 'Template Type',
       dataIndex: 'templateType',
       key: 'templateType',
-      sorter: (a, b) => a.templateType.localeCompare(b.templateType),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
+        const selectedValues = (selectedKeys as string[]) || [];
+
+        return (
+          <div style={{ padding: 8 }}>
+            <Checkbox.Group
+              value={selectedValues}
+              onChange={(checkedValues) => {
+                setSelectedKeys(checkedValues);
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '4px' }}
+            >
+              <Checkbox value="Installation">Installation</Checkbox>
+              <Checkbox value="Work">Work</Checkbox>
+            </Checkbox.Group>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, gap: 8 }}>
+              <Button
+                type="primary"
+                size="small"
+                style={{ width: 90 }}
+                onClick={() => confirm()}
+              >
+                OK
+              </Button>
+              <Button
+                size="small"
+                style={{ width: 90 }}
+                onClick={() => {
+                  clearFilters?.();
+                  confirm();
+                }}
+              >
+                Reset
+              </Button>
+            </div>
+          </div>
+        );
+      },
+      onFilter: (value: any, record: Template) => record.templateType === value,
       render: (type: string) => {
         const colors = {
           'Installation': 'blue',
