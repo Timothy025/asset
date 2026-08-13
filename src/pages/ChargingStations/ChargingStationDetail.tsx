@@ -1025,7 +1025,7 @@ function ChargingStationDetail() {
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {/* Map Section */}
-                <div style={{ height: '240px', width: '100%' }}>
+                <div style={{ height: '140px', width: '100%' }}>
                   <iframe
                     title="Charging station location map"
                     width="100%"
