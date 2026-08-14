@@ -2986,6 +2986,7 @@ const PreventiveMaintenance: React.FC = () => {
         hideFC={true}
         hidePriority={true}
         hideNotApplicable={true}
+        allowTemplateEdit={true}
         readOnly={false}
         isCompletedState={false}
       />

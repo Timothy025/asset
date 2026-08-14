@@ -219,6 +219,7 @@ const WorkDetailsModal: React.FC<WorkDetailsModalProps> = ({ isOpen, onClose, wo
       hideSaveButton
       hideFC
       hideNotApplicable
+      allowTemplateEdit={false}
     />
   );
 };

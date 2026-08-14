@@ -58,6 +58,7 @@ interface ChecklistModalProps {
   hideSaveButton?: boolean;
   hideFC?: boolean;
   hidePriority?: boolean;
+  allowTemplateEdit?: boolean;
   hideNotApplicable?: boolean;
   workMeta?: {
     workId?: string;
@@ -179,6 +180,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   hideSaveButton = false,
   hideFC = false,
   hidePriority = false,
+  allowTemplateEdit = true,
   hideNotApplicable = false,
   workMeta = null,
   modalWidth,
@@ -2378,10 +2380,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         </div>
                       ) : (
                         <div className="checklist-work-meta-template-view">
-                          <span className="checklist-work-meta-value checklist-work-meta-value--link">
+                          <span className={`checklist-work-meta-value${allowTemplateEdit ? ' checklist-work-meta-value--link' : ''}`}>
                             {activeTemplateTitle}
                           </span>
-                          {!readOnly && !isCompletedState && (
+                          {!readOnly && !isCompletedState && allowTemplateEdit && (
                             <Tooltip title="Change template">
                               <Button
                                 type="text"
