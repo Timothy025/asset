@@ -23,7 +23,7 @@ import {
   Timeline
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {   faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan , faEllipsisVertical, faEdit , faCircleXmark, faShareNodes, faCheck } from '@fortawesome/free-solid-svg-icons';
+import {   faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan , faEllipsisVertical, faEdit , faCircleXmark, faShareNodes, faCheck, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -338,6 +338,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [isApproverDropdownVisible, setIsApproverDropdownVisible] = useState(false);
   const [leads, setLeads] = useState<string[]>([]);
   const [isLeadDropdownVisible, setIsLeadDropdownVisible] = useState(false);
+  const [leadSearchText, setLeadSearchText] = useState('');
+  const [assigneeSearchText, setAssigneeSearchText] = useState('');
   const [workStatus, setWorkStatus] = useState<string>(workMeta?.status || 'Assigned');
   const [activeTemplateId, setActiveTemplateId] = useState<string>(
     workMeta?.templateId || DEFAULT_WORK_TEMPLATE.templateId
@@ -2205,6 +2207,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                               icon={<FontAwesomeIcon icon={faPlus} />}
                               onClick={() => {
                                 setIsLeadDropdownVisible((prev) => !prev);
+                                setLeadSearchText('');
                                 setIsAssigneeDropdownVisible(false);
                                 setIsApproverDropdownVisible(false);
                               }}
@@ -2214,33 +2217,42 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                             </Button>
                             {isLeadDropdownVisible && (
                               <div className="checklist-work-meta-dropdown">
-                                {availableAssignees.filter((person) => !leads.includes(person)).map((person) => (
-                                  <div
-                                    key={person}
-                                    className="checklist-work-meta-dropdown-item"
-                                    onClick={() => {
-                                      setLeads([person]);
-                                      setIsLeadDropdownVisible(false);
-                                    }}
-                                  >
-                                    {person}
-                                  </div>
-                                ))}
-                                {availableAssignees.filter((person) => !leads.includes(person)).length === 0 && (
-                                  <div className="checklist-work-meta-dropdown-empty">All leads added</div>
-                                )}
+                                <div style={{ padding: '6px 8px', borderBottom: '1px solid #f0f0f0' }}>
+                                  <Input
+                                    placeholder="Search lead..."
+                                    size="small"
+                                    prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#bfbfbf', fontSize: '11px' }} />}
+                                    value={leadSearchText}
+                                    onChange={(e) => setLeadSearchText(e.target.value)}
+                                    autoFocus
+                                    onClick={(e) => e.stopPropagation()}
+                                  />
+                                </div>
+                                <div style={{ maxHeight: '180px', overflowY: 'auto' }}>
+                                  {availableAssignees
+                                    .filter((person) => !leads.includes(person) && person.toLowerCase().includes(leadSearchText.toLowerCase()))
+                                    .map((person) => (
+                                      <div
+                                        key={person}
+                                        className="checklist-work-meta-dropdown-item"
+                                        onClick={() => {
+                                          setLeads([person]);
+                                          setIsLeadDropdownVisible(false);
+                                          setLeadSearchText('');
+                                        }}
+                                      >
+                                        {person}
+                                      </div>
+                                    ))}
+                                  {availableAssignees.filter((person) => !leads.includes(person) && person.toLowerCase().includes(leadSearchText.toLowerCase())).length === 0 && (
+                                    <div className="checklist-work-meta-dropdown-empty">No matching leads</div>
+                                  )}
+                                </div>
                               </div>
                             )}
                           </div>
                         )}
                       </div>
-                    </div>
-
-                    <div className="checklist-work-meta-item">
-                      <span className="checklist-work-meta-label">Work age</span>
-                      <span className="checklist-work-meta-value">
-                        {dayjs().diff(dayjs(task.createdAt), 'day')} days
-                      </span>
                     </div>
 
                     <div className="checklist-work-meta-item checklist-work-meta-item--people">
@@ -2261,6 +2273,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                               icon={<FontAwesomeIcon icon={faPlus} />}
                               onClick={() => {
                                 setIsAssigneeDropdownVisible(!isAssigneeDropdownVisible);
+                                setAssigneeSearchText('');
                                 setIsLeadDropdownVisible(false);
                                 setIsApproverDropdownVisible(false);
                               }}
@@ -2270,21 +2283,37 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                             </Button>
                             {isAssigneeDropdownVisible && (
                               <div className="checklist-work-meta-dropdown">
-                                {availableAssignees.filter(assignee => !assignees.includes(assignee)).map(assignee => (
-                                  <div
-                                    key={assignee}
-                                    className="checklist-work-meta-dropdown-item"
-                                    onClick={() => {
-                                      setAssignees(prev => [...prev, assignee]);
-                                      setIsAssigneeDropdownVisible(false);
-                                    }}
-                                  >
-                                    {assignee}
-                                  </div>
-                                ))}
-                                {availableAssignees.filter(assignee => !assignees.includes(assignee)).length === 0 && (
-                                  <div className="checklist-work-meta-dropdown-empty">All assignees added</div>
-                                )}
+                                <div style={{ padding: '6px 8px', borderBottom: '1px solid #f0f0f0' }}>
+                                  <Input
+                                    placeholder="Search assignee..."
+                                    size="small"
+                                    prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#bfbfbf', fontSize: '11px' }} />}
+                                    value={assigneeSearchText}
+                                    onChange={(e) => setAssigneeSearchText(e.target.value)}
+                                    autoFocus
+                                    onClick={(e) => e.stopPropagation()}
+                                  />
+                                </div>
+                                <div style={{ maxHeight: '180px', overflowY: 'auto' }}>
+                                  {availableAssignees
+                                    .filter(assignee => !assignees.includes(assignee) && assignee.toLowerCase().includes(assigneeSearchText.toLowerCase()))
+                                    .map(assignee => (
+                                      <div
+                                        key={assignee}
+                                        className="checklist-work-meta-dropdown-item"
+                                        onClick={() => {
+                                          setAssignees(prev => [...prev, assignee]);
+                                          setIsAssigneeDropdownVisible(false);
+                                          setAssigneeSearchText('');
+                                        }}
+                                      >
+                                        {assignee}
+                                      </div>
+                                    ))}
+                                  {availableAssignees.filter(assignee => !assignees.includes(assignee) && assignee.toLowerCase().includes(assigneeSearchText.toLowerCase())).length === 0 && (
+                                    <div className="checklist-work-meta-dropdown-empty">No matching assignees</div>
+                                  )}
+                                </div>
                               </div>
                             )}
                           </div>
@@ -2293,6 +2322,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           <span className="checklist-work-meta-value checklist-work-meta-value--muted">—</span>
                         )}
                       </div>
+                    </div>
+
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Work age</span>
+                      <span className="checklist-work-meta-value">
+                        {dayjs().diff(dayjs(task.createdAt), 'day')} days
+                      </span>
                     </div>
 
                     <div className="checklist-work-meta-item checklist-work-meta-item--template">
