@@ -384,6 +384,10 @@
   box-shadow: 0 12px 40px rgba(15, 23, 42, 0.16);
 }
 
+.work-info-details-modal .ant-modal-header {
+  border-bottom: none !important;
+}
+
 .work-info-details-modal .ant-modal-body {
   padding: 0 !important;
 }

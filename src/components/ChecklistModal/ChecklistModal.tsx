@@ -3065,11 +3065,11 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         title="Work Details"
         styles={{
           header: {
-            padding: '16px 24px',
-            borderBottom: '1px solid #f0f0f0',
+            padding: '24px 24px 8px 24px',
+            borderBottom: 'none',
             marginBottom: 0
           },
-          body: { padding: '20px 24px 24px' }
+          body: { padding: '8px 24px 24px 24px' }
         }}
       >
         {(() => {
