@@ -1081,7 +1081,7 @@ const RoleDetail: React.FC = () => {
                                       key: `${prefix}work_details`,
                                       action: 'Work Details',
                                       children: [
-                                        { key: `${prefix}wd_geofenced_access`, action: 'Geo-fenced work access' },
+                                        { key: `${prefix}wd_geofenced_access`, action: 'Geo-fence override' },
                                         ...(isPreventive ? [{ key: `${prefix}wd_request_work`, action: 'Request work' }] : []),
                                         { key: `${prefix}wd_scheduled_date`, action: 'Scheduled date' },
                                         { key: `${prefix}wd_assignee`, action: 'Assignee' },
