@@ -3132,13 +3132,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 </InfoField>
               </div>
 
-              <InfoField label="Scheduled date">
-                {scheduledDisplay}
-              </InfoField>
-
-              <InfoField label="SLA details">
-                {workMeta?.slaDetails || 'N/A'}
-              </InfoField>
             </div>
           );
         })()}
