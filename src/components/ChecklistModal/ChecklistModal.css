@@ -382,14 +382,26 @@
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 12px 40px rgba(15, 23, 42, 0.16);
+  padding: 0 !important;
 }
 
 .work-info-details-modal .ant-modal-header {
   border-bottom: none !important;
+  padding: 24px 32px 12px 32px !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
+
+.work-info-details-modal .ant-modal-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #111827 !important;
 }
 
 .work-info-details-modal .ant-modal-body {
-  padding: 0 !important;
+  padding: 0 32px 32px 32px !important;
 }
 
 .work-status-select.ant-select .ant-select-selector {

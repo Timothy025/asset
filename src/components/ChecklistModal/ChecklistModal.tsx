@@ -3099,14 +3099,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         maskStyle={{ zIndex: 2000 }}
         className="work-info-details-modal"
         title="Work Details"
-        styles={{
-          header: {
-            padding: '24px 24px 8px 24px',
-            borderBottom: 'none',
-            marginBottom: 0
-          },
-          body: { padding: '8px 24px 24px 24px' }
-        }}
       >
         {(() => {
           const scheduledDisplay =
