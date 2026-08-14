@@ -1097,7 +1097,7 @@ const RoleDetail: React.FC = () => {
                                       action: 'Reports',
                                       children: [
                                         { key: `${prefix}rep_workpack`, action: 'Workpack report' },
-                                        { key: `${prefix}rep_monitoring`, action: 'Service/preventive maintenance monitoring report' },
+                                        { key: `${prefix}rep_monitoring`, action: isPreventive ? 'Preventive maintenance monitoring report' : 'Service maintenance monitoring report' },
                                       ]
                                     }
                                   ];
