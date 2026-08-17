@@ -1,0 +1,97 @@
+# Commit Changes Record
+
+This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
+
+---
+
+### Commit: `9884c9cd6906c01345302acd74db7cd8f67150be`
+- **Date**: Mon Aug 17 10:26:09 2026 +0530
+- **Message**: `Add Approved status, mock rows, and green tag color to Status column in Charger Requests table`
+- **Files Modified**:
+  - `src/pages/Inventory/Inventory.tsx`
+- **Summary**: Updated `ChargerData` status type to include `'Approved'`, added `'Approved'` mock rows in `chargerRequestsData`, and rendered `'Approved'` with a green tag in the Status column.
+
+---
+
+### Commit: `c405c70664126e19f81a32048f3d3ae315551813`
+- **Date**: Mon Aug 17 10:22:54 2026 +0530
+- **Message**: `Add Draft project status, mock rows, and tag color rendering to Charger Requests table`
+- **Files Modified**:
+  - `src/pages/Inventory/Inventory.tsx`
+- **Summary**: Added `'Draft'` project status option, added mock data rows with Draft status, and rendered Draft status tags with default gray styling in the Charger Requests table.
+
+---
+
+### Commit: `5b306d859858e013db131407a274e33e2833f7bd`
+- **Date**: Fri Aug 14 15:25:08 2026 +0530
+- **Message**: `Change Geo-fenced work access to Geo-fence override in Role Management`
+- **Files Modified**:
+  - `src/pages/RoleManagement/RoleDetail.tsx`
+- **Summary**: Renamed permission label from `"Geo-fenced work access"` to `"Geo-fence override"` in Role Management.
+
+---
+
+### Commit: `7582fca59ebf73c05852821c7563d2a63c1dd622`
+- **Date**: Fri Aug 14 11:41:23 2026 +0530
+- **Message**: `Update report labels for Service and Preventive Maintenance in Role Management`
+- **Files Modified**:
+  - `src/pages/RoleManagement/RoleDetail.tsx`
+- **Summary**: Updated report permission labels in Role Management to display `"Service maintenance monitoring report"` and `"Preventive maintenance monitoring report"`.
+
+---
+
+### Commit: `30a41f8c8220a639d9e06ccbfa39c46a61d1661a`
+- **Date**: Fri Aug 14 10:49:01 2026 +0530
+- **Message**: `Disable template edit in Preventive Maintenance details modal`
+- **Files Modified**:
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- **Summary**: Passed `allowTemplateEdit={false}` to ChecklistModal in Preventive Maintenance to render template as read-only.
+
+---
+
+### Commit: `a2e5695baef2070a99626830e6f1e48e0af6e867`
+- **Date**: Fri Aug 14 10:46:03 2026 +0530
+- **Message**: `Disable template edit in Work Management details modal and enable template edit in Preventive Maintenance details modal`
+- **Files Modified**:
+  - `src/components/ChecklistModal/ChecklistModal.tsx`
+  - `src/components/WorkDetailsModal/WorkDetailsModal.tsx`
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- **Summary**: Added `allowTemplateEdit` prop to `ChecklistModal` to control template editability per module.
+
+---
+
+### Commit: `693b59a8575b82fc287a2dcdc8830361e9e0168f`
+- **Date**: Fri Aug 14 07:17:37 2026 +0530
+- **Message**: `Align Work Details title left padding directly above description heading and remove divider line`
+- **Files Modified**:
+  - `src/components/ChecklistModal/ChecklistModal.css`
+  - `src/components/ChecklistModal/ChecklistModal.tsx`
+- **Summary**: Aligned modal header title and content left padding to 32px and removed bottom border line.
+
+---
+
+### Commit: `a7d7d881f65eca6fdbc0b1dd4287c95288a6c1d2`
+- **Date**: Fri Aug 14 07:15:31 2026 +0530
+- **Message**: `Position Lead and Assignee next to each other and add search input to Add Lead/Assignee dropdowns`
+- **Files Modified**:
+  - `src/components/ChecklistModal/ChecklistModal.tsx`
+- **Summary**: Positioned Lead and Assignee adjacent to each other in work meta card and added search filter inputs inside Add Lead and Add Assignee popover menus.
+
+---
+
+### Commit: `4d2d868d4e882f1985d934fc0a26900174908264`
+- **Date**: Fri Aug 14 07:12:43 2026 +0530
+- **Message**: `Remove divider line below Work Details header and align header and content left padding`
+- **Files Modified**:
+  - `src/components/ChecklistModal/ChecklistModal.css`
+  - `src/components/ChecklistModal/ChecklistModal.tsx`
+- **Summary**: Removed header divider line and set consistent padding for Work Details modal.
+
+---
+
+### Commit: `0bd9e92dd41cd4100a2640e9cb96bd42f0cb6a53`
+- **Date**: Fri Aug 14 06:58:32 2026 +0530
+- **Message**: `Remove Scheduled date and SLA details from work detail info modal`
+- **Files Modified**:
+  - `src/components/ChecklistModal/ChecklistModal.tsx`
+- **Summary**: Removed Scheduled date and SLA details fields from Work Details Info Modal.
