@@ -100,7 +100,7 @@ interface ChargerData {
   connectors: number;
   ownership: 'Company Owned' | 'Client Owned';
   warrantyExpiration: string;
-  status: 'Operational' | 'Faulted' | 'Waiting for Replacement' | 'Requested' | 'Assigned' | 'Rejected';
+  status: 'Operational' | 'Faulted' | 'Waiting for Replacement' | 'Requested' | 'Assigned' | 'Approved' | 'Rejected';
   amcDate?: string;
   eta?: string;
   destinationWarehouse?: string;
@@ -1341,10 +1341,11 @@ const Inventory: React.FC = () => {
 
   const [chargerRequestsData, setChargerRequestsData] = useState<ChargerData[]>(() => {
     const projectStatuses = ['In-progress', 'Completed', 'Draft', 'In-progress', 'Draft', 'Completed'];
+    const requestStatuses: Array<ChargerData['status']> = ['Requested', 'Approved', 'Assigned', 'Rejected', 'Approved', 'Requested'];
     return staticNetworkChargersData.slice(0, 6).map((item, index) => ({
       ...item,
       serialNumber: inventoryStore.getCurrentSN(item.serialNumber),
-      status: index % 3 === 0 ? 'Requested' : index % 3 === 1 ? 'Assigned' : 'Rejected',
+      status: requestStatuses[index % requestStatuses.length],
       source: 'request' as const,
       projectName: `Project ${String.fromCharCode(65 + index)} Expansion`,
       projectStatus: projectStatuses[index % projectStatuses.length],
@@ -2764,11 +2765,11 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
       key: 'status',
       width: 120,
       filters: Array.from(new Set(chargerRequestsData.map(item => item.status))).filter((val: any): val is string => Boolean(val)).map(val => ({ text: val, value: val })),
-      defaultFilteredValue: Array.from(new Set(chargerRequestsData.map(item => item.status))).filter((val: any): val is string => Boolean(val) && val !== 'Assigned'),
       onFilter: (value, record) => record.status === value,
       render: (status) => {
         let color = 'blue';
         if (status === 'Requested') color = 'gold';
+        else if (status === 'Approved') color = 'green';
         else if (status === 'Assigned') color = 'blue';
         else if (status === 'Rejected') color = 'red';
         return <Tag color={color}>{status}</Tag>;
