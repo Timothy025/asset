@@ -1339,14 +1339,15 @@ const Inventory: React.FC = () => {
     }))
   );
 
-  const [chargerRequestsData, setChargerRequestsData] = useState<ChargerData[]>(() =>
-    staticNetworkChargersData.slice(0, 5).map((item, index) => ({
+  const [chargerRequestsData, setChargerRequestsData] = useState<ChargerData[]>(() => {
+    const projectStatuses = ['In-progress', 'Completed', 'Draft', 'In-progress', 'Draft', 'Completed'];
+    return staticNetworkChargersData.slice(0, 6).map((item, index) => ({
       ...item,
       serialNumber: inventoryStore.getCurrentSN(item.serialNumber),
       status: index % 3 === 0 ? 'Requested' : index % 3 === 1 ? 'Assigned' : 'Rejected',
       source: 'request' as const,
       projectName: `Project ${String.fromCharCode(65 + index)} Expansion`,
-      projectStatus: index % 2 === 0 ? 'In-progress' : 'Completed',
+      projectStatus: projectStatuses[index % projectStatuses.length],
       quantity: Math.floor(Math.random() * 5) + 1,
       requestedBy: index % 2 === 0 ? 'Sarah Johnson' : 'Michael Thompson',
       requestedTo: 'Warehouse Team',
@@ -1361,8 +1362,8 @@ const Inventory: React.FC = () => {
           timestamp: new Date().toISOString()
         }]
       } : {})
-    }))
-  );
+    }));
+  });
 
   // Active Role and RBAC State - Hardcoded to 'Business Admin' to keep edit buttons working without role switcher
   const [currentRole] = useState<string>('Business Admin');
@@ -2588,11 +2589,14 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
       width: 120,
       filters: Array.from(new Set(chargerRequestsData.map(item => item.projectStatus))).filter((val: any): val is string => Boolean(val)).map(val => ({ text: val, value: val })),
       filterSearch: true,
-      defaultFilteredValue: Array.from(new Set(chargerRequestsData.map(item => item.projectStatus))).filter((val: any): val is string => Boolean(val) && val !== 'Completed'),
       onFilter: (value, record) => record.projectStatus === value,
-      render: (status) => (
-        <Tag color={status === 'Completed' ? 'green' : 'gold'}>{status}</Tag>
-      )
+      render: (status) => {
+        let color = 'gold';
+        if (status === 'Completed') color = 'green';
+        else if (status === 'Draft') color = 'default';
+        else if (status === 'In-progress') color = 'gold';
+        return <Tag color={color}>{status}</Tag>;
+      }
     },
     {
       title: 'Project Signature Date',
