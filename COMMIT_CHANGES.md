@@ -4,6 +4,17 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: `73de514`
+- **Date**: Mon Aug 17 10:28:00 2026 +0530
+- **Message**: `Add commit changes recording rule and COMMIT_CHANGES.md log`
+- **Files Modified**:
+  - `AGENTS.md`
+  - `.agents/rules/commit_recording.md`
+  - `COMMIT_CHANGES.md`
+- **Summary**: Established workspace rule to record all commit details in `COMMIT_CHANGES.md` for every commit in every project.
+
+---
+
 ### Commit: `9884c9cd6906c01345302acd74db7cd8f67150be`
 - **Date**: Mon Aug 17 10:26:09 2026 +0530
 - **Message**: `Add Approved status, mock rows, and green tag color to Status column in Charger Requests table`
