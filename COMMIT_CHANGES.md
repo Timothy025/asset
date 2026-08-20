@@ -167,3 +167,13 @@ This document maintains a chronological record of all commits, changed files, an
   - `package.json`
   - `package-lock.json`
 - **Summary**: Removed `<React.StrictMode>` from `index.tsx` to prevent double-mounting bugs in legacy drag-and-drop libraries, and added NPM overrides for `react-dnd` to prevent version clashing between the project and FormEngine, fixing `Invalid hook call` in `FormBuilder`.
+
+---
+
+### Commit: `3a63829`
+- **Date**: Thu Aug 20 15:38:45 2026 +0530
+- **Message**: `fix(deps): downgrade mobx to 6.13.5 to fix FormEngine Invalid annotation error`
+- **Files Modified**:
+  - `package.json`
+  - `package-lock.json`
+- **Summary**: Downgraded `mobx` from `7.0.3` to `6.13.5`. MobX 7 introduced breaking changes to `makeObservable` annotations, which caused FormEngine (`@react-form-builder/core`) to crash on mount with `Invalid annotation` errors. Downgrading to the exact v6 version required by FormEngine's peer dependencies resolved the issue.
