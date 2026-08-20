@@ -22,4 +22,17 @@ export default defineConfig({
     },
     dedupe: ['react', 'react-dom', 'mobx', 'mobx-react'],
   },
+  css: {
+    preprocessorOptions: {
+      less: {
+        javascriptEnabled: true,
+        modifyVars: {
+          '@ant-prefix': 'ant',
+          '@border-color-split': '#f0f0f0',
+          '@primary-color': '#E23151',
+          '@border-color-base': '#d9d9d9',
+        },
+      },
+    },
+  },
 });

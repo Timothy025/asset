@@ -50,6 +50,8 @@ import { FormProvider, createSchemaField } from '@formily/react';
 import { FormItem, FormLayout, Input as FormilyInput, Select as FormilySelect, Radio as FormilyRadio, Checkbox as FormilyCheckbox, DatePicker as FormilyDatePicker, NumberPicker as FormilyNumberPicker, Password as FormilyPassword, Switch as FormilySwitch, TimePicker as FormilyTimePicker, Upload as FormilyUpload, ArrayItems as FormilyArrayItems, Space as FormilySpace } from '@formily/antd-v5';
 
 
+import '@antd5-designable/designable-react/dist/theme.less';
+import '@antd5-designable/designable-react-settings-form/dist/styles.less';
 
 setNpmCDNRegistry('//unpkg.com');
 
