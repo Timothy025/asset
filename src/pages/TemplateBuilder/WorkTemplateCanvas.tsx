@@ -51,7 +51,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
   }
 
   return (
-    <div className="work-template-canvas-container" style={{ height: '70vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="work-template-canvas-container" style={{ height: 'calc(100vh - 120px)', display: 'flex', flexDirection: 'column' }}>
       <div style={{ flex: 1, border: '1px solid #e2e8f0', borderRadius: '8px', overflow: 'hidden' }}>
         <FormBuilder
           view={builderView}

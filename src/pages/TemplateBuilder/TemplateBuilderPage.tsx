@@ -3567,7 +3567,7 @@ const TemplateBuilderPage: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '4px 0', marginTop: '-4px', width: '100%', minWidth: 0 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%', minWidth: 0 }}>
         {isTaskOnlyTemplate ? (
           <div className="work-template-wrap">
             <WorkTemplateCanvas
