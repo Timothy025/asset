@@ -248,3 +248,13 @@ This document maintains a chronological record of all commits, changed files, an
   - `package.json`
   - `package-lock.json`
 - **Summary**: Reinstalled FormEngine packages (`@react-form-builder/designer`, `@react-form-builder/core`, `@react-form-builder/components-rsuite`) to fix a missing import error caused by accidental uninstallation.
+
+---
+
+### Commit: `9b9afa6`
+- **Date**: Thu Aug 20 16:38:18 2026 +0530
+- **Message**: `chore: reinstall rsuite to fix missing css import`
+- **Files Modified**:
+  - `package.json`
+  - `package-lock.json`
+- **Summary**: Reinstalled `rsuite` package to fix a Vite runtime crash caused by a missing CSS file.
