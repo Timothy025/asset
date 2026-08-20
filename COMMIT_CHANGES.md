@@ -238,3 +238,13 @@ This document maintains a chronological record of all commits, changed files, an
   - `vite.config.ts`
   - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
 - **Summary**: Fixed broken overlapping UI in Formily Designer by importing the required `theme.less` and `styles.less` files. Also added mock Ant Design v4 LESS variables (`@border-color-split`, etc.) to `vite.config.ts` so Vite's LESS preprocessor successfully compiles the legacy Formily styles within an Ant Design v5 project.
+
+---
+
+### Commit: `b5516f8`
+- **Date**: Thu Aug 20 16:28:43 2026 +0530
+- **Message**: `chore: reinstall FormEngine packages`
+- **Files Modified**:
+  - `package.json`
+  - `package-lock.json`
+- **Summary**: Reinstalled FormEngine packages (`@react-form-builder/designer`, `@react-form-builder/core`, `@react-form-builder/components-rsuite`) to fix a missing import error caused by accidental uninstallation.
