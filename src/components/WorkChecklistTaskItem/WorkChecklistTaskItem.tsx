@@ -27,15 +27,62 @@ interface WorkChecklistTaskItemProps {
   item: WorkChecklistItem
   onCheckedChange: (checked: boolean) => void
   onValueChange: (value: unknown) => void
+  onItemPatch?: (itemId: string, patch: Partial<WorkChecklistItem>) => void
 }
 
 const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
   item,
   onCheckedChange,
-  onValueChange
+  onValueChange,
+  onItemPatch
 }) => {
   const dataType = item.dataType || 'none'
-  const showCompletionCheckbox = dataType === 'none' || dataType === 'boolean'
+  const hasChildren = Boolean(item.fields?.length || item.subTasks?.length || item.children?.length)
+  const showCompletionCheckbox = dataType === 'none'
+
+  if (hasChildren) {
+    return (
+      <div className="checklist-task-item" style={{ padding: '12px 0' }}>
+        <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', marginBottom: 8 }}>
+          {item.description || 'No description'}
+          {item.required && <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>}
+        </div>
+        {item.linkedTaskId && (
+          <Tag style={{ marginBottom: 8 }}>Do after previous linked task</Tag>
+        )}
+        {(item.fields || []).map((field) => (
+          <div key={field.id} style={{ marginLeft: 8, marginBottom: 8 }}>
+            <WorkChecklistTaskItem
+              item={field}
+              onCheckedChange={(checked) => onItemPatch?.(field.id, { checked })}
+              onValueChange={(value) => onItemPatch?.(field.id, { value })}
+              onItemPatch={onItemPatch}
+            />
+          </div>
+        ))}
+        {(item.subTasks || []).map((subTask) => (
+          <div key={subTask.id} style={{ marginLeft: 16, marginTop: 8, padding: 8, background: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 8 }}>
+            <WorkChecklistTaskItem
+              item={subTask}
+              onCheckedChange={(checked) => onItemPatch?.(subTask.id, { checked })}
+              onValueChange={(value) => onItemPatch?.(subTask.id, { value })}
+              onItemPatch={onItemPatch}
+            />
+          </div>
+        ))}
+        {(item.children || []).map((child) => (
+          <div key={child.id} style={{ marginLeft: 8, marginTop: 8 }}>
+            <WorkChecklistTaskItem
+              item={child}
+              onCheckedChange={(checked) => onItemPatch?.(child.id, { checked })}
+              onValueChange={(value) => onItemPatch?.(child.id, { value })}
+              onItemPatch={onItemPatch}
+            />
+          </div>
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div className="checklist-task-item">
@@ -71,6 +118,20 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
           </Tag>
         </Col>
       </Row>
+
+      {dataType === 'boolean' && (
+        <div className="task-options-container" style={{ marginTop: 8 }}>
+          <Radio.Group
+            value={item.value}
+            onChange={(e) => onValueChange(e.target.value)}
+          >
+            <Space size={16}>
+              <Radio value="yes">Yes</Radio>
+              <Radio value="no">No</Radio>
+            </Space>
+          </Radio.Group>
+        </div>
+      )}
 
       {dataType === 'textarea' && (
         <div className="task-options-container" style={{ marginTop: 8 }}>

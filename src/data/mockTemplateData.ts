@@ -1,3 +1,5 @@
+import { flattenWorkTasksForRuntime, migrateWorkTasks } from '../utils/workTemplateModel'
+
 export interface MockTemplate {
   key: string
   templateId: string
@@ -519,7 +521,29 @@ export const buildMockTemplateData = (template: MockTemplate) => {
           { id: 'task-1', description: 'Inspect AC/DC input power cable and terminals', dataType: 'three_phase_voltage', required: true },
           { id: 'task-2', description: 'Charger cabinet visual damage report', dataType: 'textarea', required: false },
           { id: 'task-3', description: 'Firmware & software version check', dataType: 'text', required: true },
-          { id: 'task-4', description: 'Emergency stop push-button test', dataType: 'radio', required: true, options: ['Pass', 'Fail'] },
+          {
+            id: 'task-4',
+            description: 'Emergency stop push-button test',
+            dataType: 'none',
+            required: true,
+            itemKind: 'task',
+            fields: [
+              { id: 'task-4-f1', description: 'Test result', dataType: 'radio', required: true, options: ['Pass', 'Fail'], itemKind: 'field' },
+              { id: 'task-4-f2', description: 'Photo of the button', dataType: 'image', required: false, itemKind: 'field' }
+            ],
+            subTasks: [
+              {
+                id: 'task-4-s1',
+                description: 'If fail, isolate the charger',
+                dataType: 'none',
+                required: true,
+                itemKind: 'subtask',
+                fields: [
+                  { id: 'task-4-s1-f1', description: 'Charger isolated?', dataType: 'boolean', required: true, itemKind: 'field' }
+                ]
+              }
+            ]
+          },
           { id: 'task-5', description: 'Servicing Completion Date', dataType: 'date', required: true },
           { id: 'task-6', description: 'Upload component photos / site proof', dataType: 'image', required: false },
           { id: 'task-7', description: 'Select Service Rating', dataType: 'dropdown', required: false, options: ['Excellent', 'Good', 'Average', 'Poor'] }
@@ -549,10 +573,8 @@ export const buildMockTemplateData = (template: MockTemplate) => {
 
 export const getTemplateTasks = (template: MockTemplate): TemplateTaskItem[] => {
   const data = buildMockTemplateData(template) as { tasks?: TemplateTaskItem[] }
-  if (data.tasks && data.tasks.length > 0) {
-    return data.tasks
-  }
-
-  const fallbackData = buildMockTemplateData(DEFAULT_WORK_TEMPLATE) as { tasks?: TemplateTaskItem[] }
-  return fallbackData.tasks ?? []
+  const source = data.tasks && data.tasks.length > 0
+    ? data.tasks
+    : (buildMockTemplateData(DEFAULT_WORK_TEMPLATE) as { tasks?: TemplateTaskItem[] }).tasks ?? []
+  return flattenWorkTasksForRuntime(migrateWorkTasks(source as any)) as TemplateTaskItem[]
 }

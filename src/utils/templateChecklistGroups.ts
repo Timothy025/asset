@@ -10,6 +10,10 @@ export interface WorkChecklistItem {
   required?: boolean
   completed?: boolean
   checked?: boolean
+  fields?: WorkChecklistItem[]
+  subTasks?: WorkChecklistItem[]
+  children?: WorkChecklistItem[]
+  linkedTaskId?: string
 }
 
 export interface WorkChecklistGroup {
@@ -92,6 +96,10 @@ const normalizeWorkChecklistItem = (item: {
   completed?: boolean
   checked?: boolean
   value?: unknown
+  fields?: WorkChecklistItem[]
+  subTasks?: WorkChecklistItem[]
+  children?: WorkChecklistItem[]
+  linkedTaskId?: string
 }): WorkChecklistItem => ({
   id: item.id,
   description: item.description,
@@ -100,7 +108,11 @@ const normalizeWorkChecklistItem = (item: {
   options: item.options,
   completed: item.completed,
   checked: item.checked ?? item.completed ?? false,
-  value: item.value
+  value: item.value,
+  fields: item.fields?.map(normalizeWorkChecklistItem),
+  subTasks: item.subTasks?.map(normalizeWorkChecklistItem),
+  children: item.children?.map(normalizeWorkChecklistItem),
+  linkedTaskId: item.linkedTaskId
 })
 
 export const templateDataToChecklistGroups = (templateData: {
@@ -127,6 +139,9 @@ export const templateDataToChecklistGroups = (templateData: {
     dataType?: string
     required?: boolean
     options?: string[]
+    fields?: WorkChecklistItem[]
+    subTasks?: WorkChecklistItem[]
+    linkedTaskId?: string
   }>
 }): WorkChecklistGroup[] => {
   if (Array.isArray(templateData.stages) && templateData.stages.length > 0) {

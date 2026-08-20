@@ -1,5 +1,6 @@
 .template-builder-page {
-  padding: 0;
+  padding: 24px;
+  box-sizing: border-box;
 }
 
 .template-builder-page .page-header {
@@ -55,7 +56,28 @@
 }
 
 .template-builder-page .checklist-groups {
-  padding: 0 24px;
+  padding: 0;
+}
+
+.template-builder-page .work-template-wrap {
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Work task headings stay inline (text until clicked), not boxed inputs */
+.template-builder-page .work-heading-input.ant-input,
+.template-builder-page .work-heading-input.ant-input:focus {
+  height: auto !important;
+  min-height: 0 !important;
+  border: none !important;
+  border-width: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 4px 0 !important;
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 .template-builder-page .checklist-items {

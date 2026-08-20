@@ -1,4 +1,5 @@
 export const getDataTypeOptions = () => [
+  { value: 'boolean', label: 'Yes / No' },
   { value: 'text', label: 'Text' },
   { value: 'number', label: 'Number' },
   { value: 'date', label: 'Date' },
@@ -29,11 +30,11 @@ export const getDataTypeColor = (dataType?: string): string => {
     checkbox: 'purple',
     dropdown: 'purple',
     none: 'default',
+    boolean: 'default',
     three_phase_voltage: 'geekblue',
     image: 'green',
     number: 'orange',
     date: 'magenta',
-    boolean: 'default'
   }
   return colorMap[dataType || 'none'] || 'default'
 }

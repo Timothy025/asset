@@ -68,6 +68,8 @@ import { Gantt } from 'iris-gantt'
 import 'iris-gantt/gantt.css'
 import './TemplateBuilderPage.css'
 import SortableChecklistItem from './SortableChecklistItem'
+import WorkTemplateCanvas from './WorkTemplateCanvas'
+import { migrateWorkTasks } from '../../utils/workTemplateModel'
 import {
   getDataTypeOptions as sharedGetDataTypeOptions,
   getDataTypeLabel as sharedGetDataTypeLabel,
@@ -88,7 +90,7 @@ export type EmailScheduleType = 'project-end' | 'checklist-end' | 'stage-end' | 
 export interface ChecklistItem {
   id: string
   description: string
-  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown' | 'none' | 'three_phase_voltage' | 'email' | 'rating'
+  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown' | 'none' | 'three_phase_voltage' | 'email' | 'rating' | 'boolean'
   required?: boolean
   options?: string[]
   /** Email data type: which email (template key or label) */
@@ -96,6 +98,11 @@ export interface ChecklistItem {
   /** Email data type: when to send – project end, checklist end, stage end, or custom date/time */
   emailScheduleType?: EmailScheduleType
   isMultiple?: boolean
+  itemKind?: 'task' | 'field' | 'subtask' | 'section'
+  fields?: ChecklistItem[]
+  subTasks?: ChecklistItem[]
+  children?: ChecklistItem[]
+  linkedTaskId?: string
 }
 
 export const AVAILABLE_USERS = [
@@ -443,17 +450,16 @@ const TemplateBuilderPage: React.FC = () => {
   const isTaskOnlyTemplate = templateData.templateType === 'Work'
 
   const [flatTasks, setFlatTasks] = useState<ChecklistItem[]>(() => {
+    let initialTasks: ChecklistItem[] = []
     if (location.state?.templateData?.tasks && location.state.templateData.tasks.length > 0) {
-      return location.state.templateData.tasks
-    }
-    if (location.state?.templateData?.stages && location.state.templateData.stages.length > 0) {
+      initialTasks = location.state.templateData.tasks
+    } else if (location.state?.templateData?.stages && location.state.templateData.stages.length > 0) {
       const items = location.state.templateData.stages.flatMap((stage: Stage) =>
         stage.subStages.flatMap((sub: SubStage) => sub.items)
       )
-      if (items.length > 0) return items
-    }
-    if (templateData.templateType === 'Work') {
-      return [
+      if (items.length > 0) initialTasks = items
+    } else if (templateData.templateType === 'Work') {
+      initialTasks = [
         { id: 'task-1', description: 'Inspect AC/DC input power cable and terminals', dataType: 'three_phase_voltage', required: true },
         { id: 'task-2', description: 'Charger cabinet visual damage report', dataType: 'textarea', required: false },
         { id: 'task-3', description: 'Firmware & software version check', dataType: 'text', required: true },
@@ -463,7 +469,7 @@ const TemplateBuilderPage: React.FC = () => {
         { id: 'task-7', description: 'Select Service Rating', dataType: 'dropdown', required: false, options: ['Excellent', 'Good', 'Average', 'Poor'] }
       ]
     } else {
-      return [
+      initialTasks = [
         { id: 'task-1', description: 'Check main input voltage readings', dataType: 'three_phase_voltage', required: true },
         { id: 'task-2', description: 'Clean air filters & ventilation fans', dataType: 'radio', required: true, options: ['Done', 'Not Needed', 'Replaced'] },
         { id: 'task-3', description: 'Torque check for all electrical connectors', dataType: 'number', required: false },
@@ -472,125 +478,8 @@ const TemplateBuilderPage: React.FC = () => {
         { id: 'task-6', description: 'Overall PM Status', dataType: 'multiple_choice', required: true, options: ['Safety Checked', 'Cleaned', 'Calibrated'] }
       ]
     }
+    return templateData.templateType === 'Work' ? migrateWorkTasks(initialTasks) as ChecklistItem[] : initialTasks
   })
-
-  const [pendingScrollTaskId, setPendingScrollTaskId] = useState<string | null>(null)
-  const taskListBottomRef = useRef<HTMLDivElement>(null)
-
-  const handleAddServiceTask = (scrollToTask = false) => {
-    const newTask: ChecklistItem = {
-      id: `task_${Date.now()}`,
-      description: 'New Task',
-      dataType: 'text',
-      required: false
-    }
-    setFlatTasks(prev => [...prev, newTask])
-    if (scrollToTask) {
-      setPendingScrollTaskId(newTask.id)
-    }
-  }
-
-  useEffect(() => {
-    if (!pendingScrollTaskId) return
-
-    const scrollTimer = window.setTimeout(() => {
-      const taskElement = document.getElementById(`task-only-${pendingScrollTaskId}`)
-      if (taskElement) {
-        taskElement.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      } else if (taskListBottomRef.current) {
-        taskListBottomRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      }
-      setPendingScrollTaskId(null)
-    }, 100)
-
-    return () => window.clearTimeout(scrollTimer)
-  }, [flatTasks, pendingScrollTaskId])
-
-  const handleUpdateServiceTask = (id: string, updates: Partial<ChecklistItem>) => {
-    setFlatTasks(prev => prev.map(task => {
-      if (task.id === id) {
-        const updated = { ...task, ...updates }
-        if ((updates.dataType === 'multiple_choice' || updates.dataType === 'radio' || updates.dataType === 'dropdown') && (!updated.options || updated.options.length === 0)) {
-          updated.options = ['Option 1', 'Option 2']
-        }
-        return updated
-      }
-      return task
-    }))
-  }
-
-  const handleDeleteServiceTask = (id: string) => {
-    setFlatTasks(prev => prev.filter(task => task.id !== id))
-  }
-
-  const handleMoveServiceTask = (index: number, direction: 'up' | 'down') => {
-    if (direction === 'up' && index === 0) return
-    if (direction === 'down' && index === flatTasks.length - 1) return
-    const targetIndex = direction === 'up' ? index - 1 : index + 1
-    const copy = [...flatTasks]
-    const temp = copy[index]
-    copy[index] = copy[targetIndex]
-    copy[targetIndex] = temp
-    setFlatTasks(copy)
-  }
-
-  const handleFlatTaskDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event
-    if (over && active.id !== over.id) {
-      const oldIndex = flatTasks.findIndex(task => task.id === active.id)
-      const newIndex = flatTasks.findIndex(task => task.id === over.id)
-      if (oldIndex !== -1 && newIndex !== -1) {
-        setFlatTasks(prev => arrayMove(prev, oldIndex, newIndex))
-      }
-    }
-  }
-
-  const handleDuplicateServiceTask = (task: ChecklistItem) => {
-    const duplicated: ChecklistItem = {
-      ...task,
-      id: `task_${Date.now()}`,
-      description: task.description ? `${task.description} (Copy)` : 'Copy'
-    }
-    setFlatTasks(prev => {
-      const idx = prev.findIndex(t => t.id === task.id)
-      if (idx !== -1) {
-        const copy = [...prev]
-        copy.splice(idx + 1, 0, duplicated)
-        return copy
-      }
-      return [...prev, duplicated]
-    })
-  }
-
-  const handleAddServiceTaskOption = (taskId: string) => {
-    setFlatTasks(prev => prev.map(task => {
-      if (task.id === taskId) {
-        const opts = task.options || []
-        return { ...task, options: [...opts, `Option ${opts.length + 1}`] }
-      }
-      return task
-    }))
-  }
-
-  const handleUpdateServiceTaskOption = (taskId: string, optIndex: number, val: string) => {
-    setFlatTasks(prev => prev.map(task => {
-      if (task.id === taskId && task.options) {
-        const newOpts = [...task.options]
-        newOpts[optIndex] = val
-        return { ...task, options: newOpts }
-      }
-      return task
-    }))
-  }
-
-  const handleDeleteServiceTaskOption = (taskId: string, optIndex: number) => {
-    setFlatTasks(prev => prev.map(task => {
-      if (task.id === taskId && task.options) {
-        return { ...task, options: task.options.filter((_, idx) => idx !== optIndex) }
-      }
-      return task
-    }))
-  }
 
   const [isEditingTitle, setIsEditingTitle] = useState(false)
   const [tempTitle, setTempTitle] = useState(templateData.templateTitle)
@@ -1262,6 +1151,22 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const handleSaveTemplate = () => {
+    if (isTaskOnlyTemplate) {
+      const finalTemplateData: TemplateData = {
+        ...templateData,
+        templateTitle: tempTitle,
+        stages: [],
+        milestones: [],
+        kpiTargets: [],
+        tasks: flatTasks
+      }
+      console.log('Saving task-only template:', finalTemplateData)
+      message.success('Template saved successfully')
+      setTemplateData(finalTemplateData)
+      setIsEditMode(false)
+      return
+    }
+
     // Validation 1: Check if at least one milestone or KPI is linked to the template
     const hasLinkedMilestones = stages.some(stage =>
       stage.subStages.some(sub => sub.linkedMilestoneId)
@@ -1346,22 +1251,6 @@ const TemplateBuilderPage: React.FC = () => {
 
     // Clear any previous duration errors
     setChecklistsWithDurationError(new Set())
-
-    if (isTaskOnlyTemplate) {
-      const finalTemplateData: TemplateData = {
-        ...templateData,
-        templateTitle: tempTitle,
-        stages: [],
-        milestones: [],
-        kpiTargets: [],
-        tasks: flatTasks
-      }
-      console.log('Saving task-only template:', finalTemplateData)
-      message.success('Template saved successfully')
-      setTemplateData(finalTemplateData)
-      setIsEditMode(false)
-      return
-    }
 
     // Keep TemplateData in state using Dayjs-based stages
     const finalTemplateData: TemplateData = {
@@ -3569,143 +3458,6 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
-  const SortableTaskOnlyItem: React.FC<{
-    task: ChecklistItem
-    index: number
-    isEditMode: boolean
-    onUpdate: (id: string, updates: Partial<ChecklistItem>) => void
-    onDelete: (id: string) => void
-    onDuplicate: (task: ChecklistItem) => void
-    onAddOption: (id: string) => void
-    onUpdateOption: (id: string, optIdx: number, val: string) => void
-    onDeleteOption: (id: string, optIdx: number) => void
-    getDataTypeOptions: () => Array<{ value: string; label: string }>
-    getDataTypeColor: (type: string) => string
-    getDataTypeLabel: (type: string) => string
-  }> = React.memo(({
-    task,
-    index,
-    isEditMode,
-    onUpdate,
-    onDelete,
-    onDuplicate,
-    onAddOption,
-    onUpdateOption,
-    onDeleteOption,
-    getDataTypeOptions,
-    getDataTypeColor,
-    getDataTypeLabel
-  }) => {
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-      id: task.id
-    })
-
-    const style = {
-      transform: CSS.Transform.toString(transform),
-      transition,
-      opacity: isDragging ? 0.5 : 1
-    }
-
-    return (
-      <div ref={setNodeRef} style={style} {...attributes} id={`task-only-${task.id}`}>
-        <div className="checklist-task-item" style={{ position: 'relative', marginBottom: 12, padding: '12px 16px', background: '#fff', borderRadius: 4, border: '1px solid #f0f0f0' }}>
-          {isEditMode && (
-            <div
-              {...listeners}
-              style={{
-                cursor: 'grab',
-                position: 'absolute',
-                left: '8px',
-                top: '18px',
-                padding: '4px',
-                color: '#999',
-                zIndex: 1
-              }}
-            >
-              <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '13px' }} />
-            </div>
-          )}
-          <div style={{ marginLeft: isEditMode ? '24px' : '0' }}>
-            <ChecklistItemView
-              item={task}
-              editMode={isEditMode}
-              onUpdate={(updates) => onUpdate(task.id, updates)}
-              onDelete={() => onDelete(task.id)}
-              onDuplicate={() => onDuplicate(task)}
-              getDataTypeOptions={getDataTypeOptions}
-              getDataTypeColor={getDataTypeColor}
-              getDataTypeLabel={getDataTypeLabel}
-            />
-          </div>
-        </div>
-      </div>
-    )
-  })
-
-  const renderTaskOnlyTemplateContent = () => {
-    const taskIds = flatTasks.map(t => t.id)
-
-    return (
-      <div style={{ marginTop: 12 }}>
-        {isEditMode && (
-          <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0', marginBottom: 8 }}>
-            <Button
-              type="dashed"
-              onClick={() => handleAddServiceTask(true)}
-              className="add-task-button"
-            >
-              + Add Task
-            </Button>
-          </div>
-        )}
-        {flatTasks.length === 0 ? (
-          <div style={{ padding: 32, textAlign: 'center', background: '#fafafa', borderRadius: 6, border: '1px dashed #d9d9d9' }}>
-            <Text type="secondary">No tasks configured for this template yet. Click "Add Task" to get started.</Text>
-          </div>
-        ) : (
-          <DndContext
-            sensors={isEditMode ? sensors : []}
-            collisionDetection={closestCenter}
-            onDragEnd={isEditMode ? handleFlatTaskDragEnd : undefined}
-          >
-            <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
-              {flatTasks.map((task, index) => (
-                <SortableTaskOnlyItem
-                  key={task.id}
-                  task={task}
-                  index={index}
-                  isEditMode={isEditMode}
-                  onUpdate={handleUpdateServiceTask}
-                  onDelete={handleDeleteServiceTask}
-                  onDuplicate={handleDuplicateServiceTask}
-                  onAddOption={handleAddServiceTaskOption}
-                  onUpdateOption={handleUpdateServiceTaskOption}
-                  onDeleteOption={handleDeleteServiceTaskOption}
-                  getDataTypeOptions={getDataTypeOptions}
-                  getDataTypeColor={getDataTypeColor}
-                  getDataTypeLabel={getDataTypeLabel}
-                />
-              ))}
-            </SortableContext>
-          </DndContext>
-        )}
-        
-        {isEditMode && (
-          <div ref={taskListBottomRef} style={{ marginTop: 12 }}>
-            <Button
-              type="dashed"
-              block
-              onClick={() => handleAddServiceTask()}
-              className="add-task-button"
-            >
-              + Add Task
-            </Button>
-          </div>
-        )}
-      </div>
-    )
-  }
-
   return (
     <div className="template-builder-page">
       <div className="page-header">
@@ -3815,10 +3567,14 @@ const TemplateBuilderPage: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0', marginTop: '-4px', width: '100%', minWidth: 0 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '4px 0', marginTop: '-4px', width: '100%', minWidth: 0 }}>
         {isTaskOnlyTemplate ? (
-          <div style={{ width: '100%' }}>
-            {renderTaskOnlyTemplateContent()}
+          <div className="work-template-wrap">
+            <WorkTemplateCanvas
+              tasks={flatTasks}
+              isEditMode={isEditMode}
+              onChange={(next) => setFlatTasks(next as ChecklistItem[])}
+            />
           </div>
         ) : (
           <Tabs

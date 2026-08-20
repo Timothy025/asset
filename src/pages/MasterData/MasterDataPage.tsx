@@ -2422,7 +2422,7 @@ const MasterDataPage: React.FC = () => {
     addTemplateForm.resetFields()
 
     navigate(getTemplateEditorRoute(newTemplate), {
-      state: { templateData: buildMockTemplateData(newTemplate) }
+      state: { templateData: buildMockTemplateData(newTemplate), isEditMode: true }
     })
   }
 
