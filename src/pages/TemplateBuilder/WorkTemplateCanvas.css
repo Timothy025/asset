@@ -57,3 +57,13 @@
 .work-template-canvas-container .rs-dropdown-item {
   font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
+
+/* Hide FormEngine Commercial Watermark */
+div:has(> div > a[href="https://formengine.io/pricing"]) {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  width: 0 !important;
+  overflow: hidden !important;
+}
