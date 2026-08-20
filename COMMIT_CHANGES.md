@@ -145,3 +145,14 @@ This document maintains a chronological record of all commits, changed files, an
 - **Files Modified**:
   - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
 - **Summary**: Overrode FormEngine and RSuite default CSS variables (`--rs-primary-*`, `--fe-color-primary`) to match the application's primary red theme (`#E23151`) and updated typography variables to use the `IBM Plex Sans` font family for a consistent visual style.
+
+---
+
+### Commit: `467195f`
+- **Date**: Thu Aug 20 13:20:25 2026 +0530
+- **Message**: `fix(deps): dedupe react in vite and fix mobx-react version for FormEngine`
+- **Files Modified**:
+  - `vite.config.ts`
+  - `package.json`
+  - `package-lock.json`
+- **Summary**: Fixed an `Invalid hook call` runtime error caused by Vite resolving multiple copies of React and mismatched `mobx-react` versions. Explicitly set `mobx-react` to `9.2.0` (as required by FormEngine) and added `dedupe: ['react', 'react-dom', 'mobx', 'mobx-react', 'rsuite']` to `vite.config.ts` to ensure consistent dependency resolution in the Vite dev server.
