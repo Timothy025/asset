@@ -206,3 +206,12 @@ This document maintains a chronological record of all commits, changed files, an
 - **Files Modified**:
   - `src/pages/TemplateBuilder/TemplateBuilderPage.css`
 - **Summary**: Removed the 24px padding from `.template-builder-page` as requested by the user.
+
+---
+
+### Commit: `34eb870`
+- **Date**: Thu Aug 20 15:57:25 2026 +0530
+- **Message**: `style(WorkTemplate): hide FormEngine license banner`
+- **Files Modified**:
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+- **Summary**: Implemented a CSS `:has()` selector hack to explicitly target and hide the FormEngine non-commercial use license banner overlay during prototyping.
