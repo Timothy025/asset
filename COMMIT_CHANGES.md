@@ -177,3 +177,12 @@ This document maintains a chronological record of all commits, changed files, an
   - `package.json`
   - `package-lock.json`
 - **Summary**: Downgraded `mobx` from `7.0.3` to `6.13.5`. MobX 7 introduced breaking changes to `makeObservable` annotations, which caused FormEngine (`@react-form-builder/core`) to crash on mount with `Invalid annotation` errors. Downgrading to the exact v6 version required by FormEngine's peer dependencies resolved the issue.
+
+---
+
+### Commit: `9180bb8`
+- **Date**: Thu Aug 20 15:41:51 2026 +0530
+- **Message**: `fix(deps): add strict path alias for mobx to prevent ESM/CJS duplication`
+- **Files Modified**:
+  - `vite.config.ts`
+- **Summary**: Added strict absolute path aliases for `mobx` and `mobx-react` in Vite configuration. This forces Vite to resolve all MobX imports to a single file, preventing `Invalid annotation` errors caused by FormEngine loading the CJS bundle of MobX while the project loaded the ESM bundle.
