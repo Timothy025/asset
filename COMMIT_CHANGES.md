@@ -186,3 +186,14 @@ This document maintains a chronological record of all commits, changed files, an
 - **Files Modified**:
   - `vite.config.ts`
 - **Summary**: Added strict absolute path aliases for `mobx` and `mobx-react` in Vite configuration. This forces Vite to resolve all MobX imports to a single file, preventing `Invalid annotation` errors caused by FormEngine loading the CJS bundle of MobX while the project loaded the ESM bundle.
+
+---
+
+### Commit: `5c1c2e3`
+- **Date**: Thu Aug 20 15:44:48 2026 +0530
+- **Message**: `style(WorkTemplate): enforce 24px padding on all sides of the page`
+- **Files Modified**:
+  - `src/pages/TemplateBuilder/TemplateBuilderPage.css`
+  - `src/pages/TemplateBuilder/TemplateBuilderPage.tsx`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- **Summary**: Enforced strict `24px` padding on all sides of the template builder page by adding `!important` to `.template-builder-page` and removing inline negative margins. Also adjusted the FormEngine canvas height to `calc(100vh - 120px)` so it correctly fits within the padded page bounds.
