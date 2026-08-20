@@ -4,6 +4,24 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: `c1bbed1`
+- **Date**: Thu Aug 20 11:18:43 2026 +0530
+- **Message**: `Refine Work Template Builder drag-and-drop canvas, Add field sidebar, and align page padding to 24px`
+- **Files Modified**:
+  - `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+  - `src/data/mockTemplateData.ts`
+  - `src/pages/MasterData/MasterDataPage.tsx`
+  - `src/pages/TemplateBuilder/TemplateBuilderPage.css`
+  - `src/pages/TemplateBuilder/TemplateBuilderPage.tsx`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+  - `src/utils/checklistDataTypes.ts`
+  - `src/utils/templateChecklistGroups.ts`
+  - `src/utils/workTemplateModel.ts`
+- **Summary**: Refined Work Template Builder canvas layout, drag-and-drop field insertion, Add field sidebar with LAYOUT and INPUT categories, and aligned page padding to 24px to match app UI layout standard.
+
+---
+
 ### Commit: `73de514`
 - **Date**: Mon Aug 17 10:28:00 2026 +0530
 - **Message**: `Add commit changes recording rule and COMMIT_CHANGES.md log`
