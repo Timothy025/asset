@@ -215,3 +215,16 @@ This document maintains a chronological record of all commits, changed files, an
 - **Files Modified**:
   - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
 - **Summary**: Implemented a CSS `:has()` selector hack to explicitly target and hide the FormEngine non-commercial use license banner overlay during prototyping.
+
+---
+
+### Commit: `7fe91bb`
+- **Date**: Thu Aug 20 16:09:07 2026 +0530
+- **Message**: `feat(TemplateBuilder): migrate from FormEngine to Formily Designable`
+- **Files Modified**:
+  - `package.json`
+  - `package-lock.json`
+  - `vite.config.ts`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+- **Summary**: Successfully replaced the commercial FormEngine UI builder with the 100% open-source Formily Designer (`@antd5-designable`). The new visual designer relies natively on Ant Design v5, resulting in perfect theme parity without any watermarks or license restrictions.
