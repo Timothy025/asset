@@ -136,3 +136,12 @@ This document maintains a chronological record of all commits, changed files, an
   - `package.json`
   - `package-lock.json`
 - **Summary**: Replaced the custom drag-and-drop template builder with the actual FormEngine visual designer (`@react-form-builder/designer`) and core renderer. Added the required dependencies (`@react-form-builder/core`, `@react-form-builder/designer`, `@react-form-builder/components-rsuite`, `rsuite`, `mobx`, and `react-number-format`), downgraded `date-fns` to `2.30.0` for compatibility, and mapped the builder output to `TemplateBuilderPage` state.
+
+---
+
+### Commit: `6955ec7`
+- **Date**: Thu Aug 20 13:07:11 2026 +0530
+- **Message**: `style(WorkTemplate): match FormEngine colors and fonts to application theme`
+- **Files Modified**:
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+- **Summary**: Overrode FormEngine and RSuite default CSS variables (`--rs-primary-*`, `--fe-color-primary`) to match the application's primary red theme (`#E23151`) and updated typography variables to use the `IBM Plex Sans` font family for a consistent visual style.
