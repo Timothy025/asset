@@ -90,6 +90,8 @@
   "overrides": {
     "react": "$react",
     "react-dom": "$react-dom",
+    "react-dnd": "$react-dnd",
+    "react-dnd-html5-backend": "$react-dnd-html5-backend",
     "@types/d3-dispatch": "3.0.2"
   }
 }
