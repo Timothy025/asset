@@ -228,3 +228,13 @@ This document maintains a chronological record of all commits, changed files, an
   - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
   - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
 - **Summary**: Successfully replaced the commercial FormEngine UI builder with the 100% open-source Formily Designer (`@antd5-designable`). The new visual designer relies natively on Ant Design v5, resulting in perfect theme parity without any watermarks or license restrictions.
+
+---
+
+### Commit: `34cd050`
+- **Date**: Thu Aug 20 16:20:56 2026 +0530
+- **Message**: `style(TemplateBuilder): fix missing LESS styles for Formily Designer UI`
+- **Files Modified**:
+  - `vite.config.ts`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- **Summary**: Fixed broken overlapping UI in Formily Designer by importing the required `theme.less` and `styles.less` files. Also added mock Ant Design v4 LESS variables (`@border-color-split`, etc.) to `vite.config.ts` so Vite's LESS preprocessor successfully compiles the legacy Formily styles within an Ant Design v5 project.
