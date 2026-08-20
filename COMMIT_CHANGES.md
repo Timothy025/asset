@@ -124,3 +124,15 @@ This document maintains a chronological record of all commits, changed files, an
 - **Files Modified**:
   - `src/components/ChecklistModal/ChecklistModal.tsx`
 - **Summary**: Removed Scheduled date and SLA details fields from Work Details Info Modal.
+
+---
+
+### Commit: `31c9e65`
+- **Date**: Thu Aug 20 13:04:49 2026 +0530
+- **Message**: `feat(WorkTemplate): replace template builder with FormEngine UI designer`
+- **Files Modified**:
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+  - `package.json`
+  - `package-lock.json`
+- **Summary**: Replaced the custom drag-and-drop template builder with the actual FormEngine visual designer (`@react-form-builder/designer`) and core renderer. Added the required dependencies (`@react-form-builder/core`, `@react-form-builder/designer`, `@react-form-builder/components-rsuite`, `rsuite`, `mobx`, and `react-number-format`), downgraded `date-fns` to `2.30.0` for compatibility, and mapped the builder output to `TemplateBuilderPage` state.
