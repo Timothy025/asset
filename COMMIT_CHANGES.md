@@ -156,3 +156,14 @@ This document maintains a chronological record of all commits, changed files, an
   - `package.json`
   - `package-lock.json`
 - **Summary**: Fixed an `Invalid hook call` runtime error caused by Vite resolving multiple copies of React and mismatched `mobx-react` versions. Explicitly set `mobx-react` to `9.2.0` (as required by FormEngine) and added `dedupe: ['react', 'react-dom', 'mobx', 'mobx-react', 'rsuite']` to `vite.config.ts` to ensure consistent dependency resolution in the Vite dev server.
+
+---
+
+### Commit: `45b49d4`
+- **Date**: Thu Aug 20 15:33:07 2026 +0530
+- **Message**: `fix(React): remove StrictMode and force react-dnd overrides to fix hook errors`
+- **Files Modified**:
+  - `src/index.tsx`
+  - `package.json`
+  - `package-lock.json`
+- **Summary**: Removed `<React.StrictMode>` from `index.tsx` to prevent double-mounting bugs in legacy drag-and-drop libraries, and added NPM overrides for `react-dnd` to prevent version clashing between the project and FormEngine, fixing `Invalid hook call` in `FormBuilder`.
