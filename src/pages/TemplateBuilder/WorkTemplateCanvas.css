@@ -1,6 +1,23 @@
 .work-template-canvas-container {
   width: 100%;
-  background: #fff;
+  background: #ffffff;
+  
+  /* RSuite Primary Color Overrides */
+  --rs-primary-50: #FFE6E9;
+  --rs-primary-100: #ffd1d8;
+  --rs-primary-200: #ffa2b0;
+  --rs-primary-300: #ff7289;
+  --rs-primary-400: #f04161;
+  --rs-primary-500: #E23151; /* Main */
+  --rs-primary-600: #d12141; /* Active */
+  --rs-primary-700: #b81f3a;
+  --rs-primary-800: #93172e;
+  --rs-primary-900: #710f22;
+
+  /* Font Overrides */
+  --rs-font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --rs-text-primary: #262626;
+  --rs-text-secondary: #525252;
 }
 
 .work-template-canvas-viewer {
@@ -14,4 +31,29 @@
 /* Ensure FormEngine fills height */
 .work-template-canvas-container .FE_FormBuilder {
   height: 100% !important;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* FormEngine specific variable overrides */
+.work-template-canvas-container {
+  --fe-color-primary: #E23151;
+  --fe-color-primary-hover: #F04161;
+  --fe-color-primary-active: #D12141;
+  --fe-font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Customize buttons inside FormEngine */
+.work-template-canvas-container .rs-btn-primary {
+  background-color: #E23151 !important;
+  border-color: #E23151 !important;
+}
+
+.work-template-canvas-container .rs-btn-primary:hover {
+  background-color: #F04161 !important;
+}
+
+/* Header text inside the FormEngine */
+.work-template-canvas-container .rs-nav-item,
+.work-template-canvas-container .rs-dropdown-item {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
