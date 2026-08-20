@@ -20,6 +20,6 @@ export default defineConfig({
       mobx: path.resolve('./node_modules/mobx'),
       'mobx-react': path.resolve('./node_modules/mobx-react')
     },
-    dedupe: ['react', 'react-dom', 'mobx', 'mobx-react', 'rsuite'],
+    dedupe: ['react', 'react-dom', 'mobx', 'mobx-react'],
   },
 });

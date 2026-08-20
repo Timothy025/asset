@@ -1,69 +1,18 @@
 .work-template-canvas-container {
   width: 100%;
   background: #ffffff;
-  
-  /* RSuite Primary Color Overrides */
-  --rs-primary-50: #FFE6E9;
-  --rs-primary-100: #ffd1d8;
-  --rs-primary-200: #ffa2b0;
-  --rs-primary-300: #ff7289;
-  --rs-primary-400: #f04161;
-  --rs-primary-500: #E23151; /* Main */
-  --rs-primary-600: #d12141; /* Active */
-  --rs-primary-700: #b81f3a;
-  --rs-primary-800: #93172e;
-  --rs-primary-900: #710f22;
-
-  /* Font Overrides */
-  --rs-font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --rs-text-primary: #262626;
-  --rs-text-secondary: #525252;
 }
 
 .work-template-canvas-viewer {
   width: 100%;
-  padding: 24px;
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
 }
 
-/* Ensure FormEngine fills height */
-.work-template-canvas-container .FE_FormBuilder {
+/* Force Formily Designer to take full height of the container */
+.work-template-canvas-container .dn-designer {
   height: 100% !important;
-  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* FormEngine specific variable overrides */
-.work-template-canvas-container {
-  --fe-color-primary: #E23151;
-  --fe-color-primary-hover: #F04161;
-  --fe-color-primary-active: #D12141;
-  --fe-font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-/* Customize buttons inside FormEngine */
-.work-template-canvas-container .rs-btn-primary {
-  background-color: #E23151 !important;
-  border-color: #E23151 !important;
-}
-
-.work-template-canvas-container .rs-btn-primary:hover {
-  background-color: #F04161 !important;
-}
-
-/* Header text inside the FormEngine */
-.work-template-canvas-container .rs-nav-item,
-.work-template-canvas-container .rs-dropdown-item {
-  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-/* Hide FormEngine Commercial Watermark */
-div:has(> div > a[href="https://formengine.io/pricing"]) {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  height: 0 !important;
-  width: 0 !important;
-  overflow: hidden !important;
+.work-template-canvas-container .dn-studio-panel {
+  height: 100% !important;
 }
