@@ -12,4 +12,7 @@ export default defineConfig({
   build: {
     outDir: 'build',
   },
+  resolve: {
+    dedupe: ['react', 'react-dom', 'mobx', 'mobx-react', 'rsuite'],
+  },
 });
