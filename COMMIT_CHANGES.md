@@ -4,6 +4,15 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: Pending Push (2026-08-21)
+- **Date**: Fri Aug 21 14:05:35 2026 +0530
+- **Message**: `Render Yes/No radio buttons for Boolean tasks and mark conditional sub-tasks as optional in Work Template Builder`
+- **Files Modified**:
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- **Summary**: Rendered Yes/No Radio.Group buttons for Boolean tasks in Work Template Builder and updated conditional branch headers to clarify that conditional sub-tasks are optional.
+
+---
+
 ### Commit: `c33cfe5`
 - **Date**: Fri Aug 21 14:02:03 2026 +0530
 - **Message**: `Remove Do after task linking and sidebar hint text from Work Template Builder`

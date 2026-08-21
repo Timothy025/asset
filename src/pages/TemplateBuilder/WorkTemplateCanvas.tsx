@@ -9,7 +9,8 @@ import {
   Space,
   Tag,
   Tooltip,
-  Typography
+  Typography,
+  Radio
 } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -353,10 +354,12 @@ const PreviewTaskRow: React.FC<{ item: WorkTemplateItem; title?: string; number?
       {dataType !== 'none' && (
         <div className="task-options-container" style={{ marginTop: 8 }}>
           {dataType === 'boolean' && (
-            <div style={{ display: 'flex', gap: 16, fontSize: 12, color: '#595959' }}>
-              <span>Yes</span>
-              <span>No</span>
-            </div>
+            <Radio.Group value="yes">
+              <Space size={16}>
+                <Radio value="yes" style={{ fontSize: 13 }}>Yes</Radio>
+                <Radio value="no" style={{ fontSize: 13 }}>No</Radio>
+              </Space>
+            </Radio.Group>
           )}
           {(dataType === 'radio' || dataType === 'checkbox' || dataType === 'multiple_choice') && (
             <div>
@@ -489,7 +492,7 @@ const SortableFieldRow: React.FC<{
   const renderBranch = (branch: BooleanBranch, items: WorkTemplateItem[]) => (
     <div className={`work-boolean-branch work-boolean-branch--${branch}`}>
       <div className="work-boolean-branch-label">
-        If {branch === 'yes' ? 'Yes' : 'No'} → show
+        If {branch === 'yes' ? 'Yes' : 'No'} → show (Optional)
       </div>
       <SortableContext items={items.map((child) => `field:${child.id}`)} strategy={verticalListSortingStrategy}>
         {isEditMode && (
@@ -498,7 +501,7 @@ const SortableFieldRow: React.FC<{
             data={{ kind: 'insert-branch', fieldId: item.id, branch, index: 0 }}
             compact={items.length > 0}
             isDragging={isDraggingAnything}
-            label="Drop a question or sub-task here"
+            label="Drop an optional question or sub-task here"
           />
         )}
         {items.map((child, index) => (
@@ -727,7 +730,7 @@ const SortableSubTaskCard: React.FC<{
             const items = branch === 'yes' ? item.yesItems || [] : item.noItems || []
             return (
               <div key={branch} className={`work-boolean-branch work-boolean-branch--${branch}`}>
-                <div className="work-boolean-branch-label">If {branch === 'yes' ? 'Yes' : 'No'} → show</div>
+                <div className="work-boolean-branch-label">If {branch === 'yes' ? 'Yes' : 'No'} → show (Optional)</div>
                 <SortableContext items={items.map((child) => `field:${child.id}`)} strategy={verticalListSortingStrategy}>
                   {isEditMode && (
                     <InsertSlot
@@ -897,7 +900,7 @@ const SortableTaskCard: React.FC<{
             const branchItems = branch === 'yes' ? item.yesItems || [] : item.noItems || []
             return (
               <div key={branch} className={`work-boolean-branch work-boolean-branch--${branch}`}>
-                <div className="work-boolean-branch-label">If {branch === 'yes' ? 'Yes' : 'No'} → show</div>
+                <div className="work-boolean-branch-label">If {branch === 'yes' ? 'Yes' : 'No'} → show (Optional)</div>
                 <SortableContext items={branchItems.map((child) => `field:${child.id}`)} strategy={verticalListSortingStrategy}>
                   {isEditMode && (
                     <InsertSlot
