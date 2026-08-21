@@ -4,6 +4,15 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: `cfbfcf6`
+- **Date**: Thu Aug 21 15:08:52 2026 +0530
+- **Message**: `feat: remove Label and Choices from right-side settings panel - both are now inline-editable on the canvas`
+- **Files Modified**:
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- **Summary**: Removed the Label input and Choices/options editing block from the right-side FieldSettingsPanel. Both are already editable inline directly on the canvas cards (click to edit label, input boxes for options). The settings panel now only shows the logic controls (Data Type, Selection Type, Style, Layout, Default Value, Help Text, Show/Require/Read-Only logic, Custom Error, Protect field).
+
+---
+
 ### Commit: `9e723ca`
 - **Date**: Thu Aug 21 15:06:41 2026 +0530
 - **Message**: `feat: Cognito Forms parity for WorkTemplateCanvas - inline toolbar, clickable Add buttons, clipboard support`
