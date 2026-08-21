@@ -1,7 +1,7 @@
 # Commits — 21 August 2026
 
 Branch: `2026_aug`  
-Total commits today: **14**  
+Total commits today: **15** (including this README)  
 Author: Tim
 
 This file lists every commit made on **Friday, 21 August 2026** (chronological order, oldest first).
@@ -26,6 +26,7 @@ This file lists every commit made on **Friday, 21 August 2026** (chronological o
 | 12 | `9b1813e` | 15:44:10 | docs | Update COMMIT_CHANGES.md for When conditions commit |
 | 13 | `cd79aa6` | 15:46:15 | feat | Switch Work template Preview to in-page view instead of modal |
 | 14 | `8363261` | 15:46:20 | docs | Update COMMIT_CHANGES.md for in-page Preview commit |
+| 15 | `ed5bffa` | 15:47:56 | docs | Add README of all commits made on 2026-08-21 |
 
 ---
 
@@ -191,6 +192,14 @@ This file lists every commit made on **Friday, 21 August 2026** (chronological o
 **Message:** docs: update COMMIT_CHANGES.md for in-page Preview commit
 
 **Files:** `COMMIT_CHANGES.md`
+
+---
+
+### 15. `ed5bffa` — 15:47:56 *(docs)*
+
+**Message:** docs: add README of all commits made on 2026-08-21
+
+**Files:** `README_COMMITS_2026-08-21.md`
 
 ---
 
