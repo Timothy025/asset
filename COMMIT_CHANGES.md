@@ -4,6 +4,16 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: `9e723ca`
+- **Date**: Thu Aug 21 15:06:41 2026 +0530
+- **Message**: `feat: Cognito Forms parity for WorkTemplateCanvas - inline toolbar, clickable Add buttons, clipboard support`
+- **Files Modified**:
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+- **Summary**: Implemented Cognito Forms-style functionality in the Work Template Canvas. Added an inline action toolbar (Cut/Copy/Delete/Insert/Paste/Shrink/Grow) that appears above a selected field/task/section on the canvas. Added clickable "+" InlineAddButton at the bottom of each task, section, and the form itself — allowing fields to be added without dragging from the palette. Added clipboard state so Cut/Copy/Paste works across the builder. Build passes with 0 TypeScript errors.
+
+---
+
 ### Commit: `0904454`
 - **Date**: Fri Aug 21 14:05:47 2026 +0530
 - **Message**: `Render Yes/No radio buttons for Boolean tasks and mark conditional sub-tasks as optional in Work Template Builder`
