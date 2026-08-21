@@ -4,6 +4,15 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: `cd79aa6`
+- **Date**: Thu Aug 21 15:46:15 2026 +0530
+- **Message**: `feat: switch Work template Preview to in-page view instead of modal`
+- **Files Modified**:
+  - `src/pages/TemplateBuilder/TemplateBuilderPage.tsx`
+- **Summary**: Replaced the Preview modal with an in-page preview mode that uses the same read-only canvas layout as after Save. Preview does not mutate or save template data; Save Template stays available, and Exit Preview returns to edit mode.
+
+---
+
 ### Commit: `e867748`
 - **Date**: Thu Aug 21 15:43:58 2026 +0530
 - **Message**: `feat: Cognito-style When conditions and Yes/No radio UX in Work template builder`
