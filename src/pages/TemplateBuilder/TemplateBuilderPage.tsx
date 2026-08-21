@@ -69,8 +69,8 @@ import { Gantt } from 'iris-gantt'
 import 'iris-gantt/gantt.css'
 import './TemplateBuilderPage.css'
 import SortableChecklistItem from './SortableChecklistItem'
-import WorkTemplateCanvas, { WorkTemplatePreview } from './WorkTemplateCanvas'
-import { migrateWorkTasks, type WorkTemplateItem } from '../../utils/workTemplateModel'
+import WorkTemplateCanvas from './WorkTemplateCanvas'
+import { migrateWorkTasks } from '../../utils/workTemplateModel'
 import {
   getDataTypeOptions as sharedGetDataTypeOptions,
   getDataTypeLabel as sharedGetDataTypeLabel,
@@ -569,7 +569,7 @@ const TemplateBuilderPage: React.FC = () => {
       ? location.state.isEditMode
       : !location.state?.templateData
   )
-  const [isWorkPreviewOpen, setIsWorkPreviewOpen] = useState(false)
+  const [isWorkPreviewMode, setIsWorkPreviewMode] = useState(false)
   // Track checklists with duration validation errors
   const [checklistsWithDurationError, setChecklistsWithDurationError] = useState<Set<string>>(new Set())
   const [viewScale, setViewScale] = useState<'day' | 'week' | 'month'>('day')
@@ -1206,6 +1206,7 @@ const TemplateBuilderPage: React.FC = () => {
       console.log('Saving task-only template:', finalTemplateData)
       message.success('Template saved successfully')
       setTemplateData(finalTemplateData)
+      setIsWorkPreviewMode(false)
       setIsEditMode(false)
       return
     }
@@ -3580,13 +3581,22 @@ const TemplateBuilderPage: React.FC = () => {
             </div>
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            {isTaskOnlyTemplate && (
-              <Button
-                icon={<FontAwesomeIcon icon={faEye} />}
-                onClick={() => setIsWorkPreviewOpen(true)}
-              >
-                Preview
-              </Button>
+            {isTaskOnlyTemplate && isEditMode && (
+              isWorkPreviewMode ? (
+                <Button
+                  icon={<FontAwesomeIcon icon={faEdit} />}
+                  onClick={() => setIsWorkPreviewMode(false)}
+                >
+                  Exit Preview
+                </Button>
+              ) : (
+                <Button
+                  icon={<FontAwesomeIcon icon={faEye} />}
+                  onClick={() => setIsWorkPreviewMode(true)}
+                >
+                  Preview
+                </Button>
+              )
             )}
             {!isEditMode && location.state?.templateData ? (
               <Button
@@ -3622,23 +3632,9 @@ const TemplateBuilderPage: React.FC = () => {
           <div className="work-template-wrap">
             <WorkTemplateCanvas
               tasks={flatTasks}
-              isEditMode={isEditMode}
+              isEditMode={isEditMode && !isWorkPreviewMode}
               onChange={(next) => setFlatTasks(next as ChecklistItem[])}
             />
-            <Modal
-              title="Template Preview"
-              open={isWorkPreviewOpen}
-              onCancel={() => setIsWorkPreviewOpen(false)}
-              footer={
-                <Button type="primary" onClick={() => setIsWorkPreviewOpen(false)}>
-                  Close
-                </Button>
-              }
-              width={720}
-              destroyOnClose
-            >
-              <WorkTemplatePreview tasks={flatTasks as WorkTemplateItem[]} />
-            </Modal>
           </div>
         ) : (
           <Tabs
