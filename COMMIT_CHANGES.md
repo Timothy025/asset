@@ -4,6 +4,20 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: `e867748`
+- **Date**: Thu Aug 21 15:43:58 2026 +0530
+- **Message**: `feat: Cognito-style When conditions and Yes/No radio UX in Work template builder`
+- **Files Modified**:
+  - `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+  - `src/pages/TemplateBuilder/TemplateBuilderPage.tsx`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+  - `src/utils/templateChecklistGroups.ts`
+  - `src/utils/workTemplateModel.ts`
+- **Summary**: Added Cognito-style When condition rows (field / is|is not / datatype-aware value, + AND, delete) stacked vertically with app primary colors. Value options follow the selected field datatype (Yes/No, Pass/Fail choices, free text, etc.). Yes/No fields render as radio buttons; Sub-task removed from Add field palette. Preview visibility evaluates multi-condition AND logic including is_not.
+
+---
+
 ### Commit: `cfbfcf6`
 - **Date**: Thu Aug 21 15:08:52 2026 +0530
 - **Message**: `feat: remove Label and Choices from right-side settings panel - both are now inline-editable on the canvas`
