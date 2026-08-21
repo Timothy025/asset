@@ -18,6 +18,15 @@ export type WorkDataType =
 
 export type CognitoLogicMode = 'always' | 'when' | 'roles' | 'never'
 
+export type FieldConditionOperator = 'is' | 'is_not'
+
+export interface FieldCondition {
+  id: string
+  fieldId?: string
+  operator?: FieldConditionOperator
+  value?: string
+}
+
 export interface WorkTemplateItem {
   id: string
   description: string
@@ -45,17 +54,79 @@ export interface WorkTemplateItem {
   showWhenFieldId?: string
   showWhenEquals?: string
   showWhenRoles?: string[]
+  showWhenConditions?: FieldCondition[]
   requireMode?: CognitoLogicMode
   requireWhenFieldId?: string
   requireWhenEquals?: string
   requireWhenRoles?: string[]
+  requireWhenConditions?: FieldCondition[]
   readOnlyMode?: CognitoLogicMode
   readOnlyWhenFieldId?: string
   readOnlyWhenEquals?: string
   readOnlyWhenRoles?: string[]
+  readOnlyWhenConditions?: FieldCondition[]
   showCustomError?: 'when' | 'never'
   customErrorText?: string
   protectField?: boolean
+}
+
+export const newConditionId = () => `cond_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
+
+export const createEmptyCondition = (): FieldCondition => ({
+  id: newConditionId(),
+  operator: 'is'
+})
+
+/** Normalize legacy single-condition fields into a conditions array. */
+export const getLogicConditions = (
+  item: WorkTemplateItem,
+  kind: 'show' | 'require' | 'readOnly'
+): FieldCondition[] => {
+  const listKey =
+    kind === 'show' ? 'showWhenConditions' : kind === 'require' ? 'requireWhenConditions' : 'readOnlyWhenConditions'
+  const existing = item[listKey]
+  if (existing && existing.length > 0) return existing
+
+  const fieldId =
+    kind === 'show' ? item.showWhenFieldId : kind === 'require' ? item.requireWhenFieldId : item.readOnlyWhenFieldId
+  const value =
+    kind === 'show' ? item.showWhenEquals : kind === 'require' ? item.requireWhenEquals : item.readOnlyWhenEquals
+  if (fieldId || value) {
+    return [{ id: `${item.id}_${kind}_legacy`, fieldId, operator: 'is', value }]
+  }
+  return [{ id: `${item.id}_${kind}_0`, operator: 'is' }]
+}
+
+export const conditionsMatch = (
+  conditions: FieldCondition[] | undefined,
+  resolveAnswer?: (fieldId: string) => unknown,
+  legacyFieldId?: string,
+  legacyEquals?: string
+): boolean => {
+  const list =
+    conditions && conditions.length > 0
+      ? conditions
+      : legacyFieldId || legacyEquals
+        ? [{ id: 'legacy', fieldId: legacyFieldId, operator: 'is' as const, value: legacyEquals }]
+        : []
+  if (list.length === 0) return true
+  return list.every((condition) => {
+    if (!condition.fieldId) return false
+    const raw = resolveAnswer?.(condition.fieldId)
+    const expected = String(condition.value ?? '')
+    const matchesExpected = (actual: string) =>
+      condition.operator === 'is_not' ? actual !== expected : actual === expected
+
+    if (Array.isArray(raw)) {
+      const hit = raw.map(String).includes(expected)
+      return condition.operator === 'is_not' ? !hit : hit
+    }
+    if (typeof raw === 'boolean') {
+      const actual = raw ? 'checked' : 'unchecked'
+      return matchesExpected(actual)
+    }
+    return matchesExpected(String(raw ?? ''))
+  })
 }
 
 export type BooleanBranch = 'yes' | 'no'
@@ -100,8 +171,7 @@ export type WorkPaletteType =
 
 export const WORK_PALETTE_LAYOUT: Array<{ type: WorkPaletteType; label: string }> = [
   { type: 'section', label: 'Section' },
-  { type: 'task', label: 'Task' },
-  { type: 'subtask', label: 'Sub-task' }
+  { type: 'task', label: 'Task' }
 ]
 
 export const WORK_PALETTE_FIELDS: Array<{ type: WorkPaletteType; label: string }> = [
@@ -185,6 +255,9 @@ export const createFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
   if (type === 'boolean') {
     item.yesItems = []
     item.noItems = []
+    item.choiceStyle = 'radio'
+    item.selectionType = 'single'
+    item.options = ['Yes', 'No']
   }
 
   return item

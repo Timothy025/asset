@@ -19,6 +19,7 @@ import {
   THREE_PHASE_VOLTAGE_FIELDS
 } from '../../utils/checklistDataTypes'
 import { WorkChecklistItem } from '../../utils/templateChecklistGroups'
+import { conditionsMatch } from '../../utils/workTemplateModel'
 
 const { TextArea } = Input
 const { Option } = Select
@@ -49,9 +50,14 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
   const showCompletionCheckbox = dataType === 'none'
 
   if (item.visibility === 'never') return null
-  if (item.visibility === 'when' && item.showWhenFieldId) {
-    const answer = resolveAnswer?.(item.showWhenFieldId)
-    if (String(answer ?? '') !== String(item.showWhenEquals ?? '')) return null
+  if (item.visibility === 'when') {
+    const visible = conditionsMatch(
+      item.showWhenConditions,
+      resolveAnswer,
+      item.showWhenFieldId,
+      item.showWhenEquals
+    )
+    if (!visible) return null
   }
 
   const renderChild = (child: WorkChecklistItem) => (

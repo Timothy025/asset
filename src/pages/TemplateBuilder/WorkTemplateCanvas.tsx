@@ -65,12 +65,15 @@ import {
   WORK_PALETTE_LAYOUT,
   WorkPaletteType,
   WorkTemplateItem,
+  FieldCondition,
   BooleanBranch,
   cloneWithNewIds,
+  createEmptyCondition,
   createFromPalette,
   findBranchParent,
   findFieldParent,
   findItemById,
+  getLogicConditions,
   insertBranchItem,
   insertFieldInContainer,
   insertSubTaskInTask,
@@ -138,6 +141,9 @@ const applyDataTypeChange = (
   if (dataType === 'boolean') {
     updates.yesItems = item.yesItems || []
     updates.noItems = item.noItems || []
+    updates.choiceStyle = 'radio'
+    updates.selectionType = 'single'
+    updates.options = ['Yes', 'No']
   }
   if (dataType !== 'boolean' && item.dataType === 'boolean') {
     updates.yesItems = undefined
@@ -206,17 +212,8 @@ const collectAllFields = (items: WorkTemplateItem[]): WorkTemplateItem[] => {
 const LOGIC_MODE_OPTIONS = [
   { label: 'Always', value: 'always' },
   { label: 'When', value: 'when' },
-  { label: 'For Roles', value: 'roles' },
   { label: 'Never', value: 'never' }
 ] as const
-
-const WORK_ROLE_OPTIONS = [
-  'Asset Manager',
-  'Technician',
-  'Supervisor',
-  'Partner',
-  'Admin'
-].map((role) => ({ value: role, label: role }))
 
 const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
   const { rootTasks, onUpdate, onDelete, onDuplicate, setSelectedId } = useBuilderUi()
@@ -242,12 +239,12 @@ const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
     item.choiceStyle ||
     (item.dataType === 'dropdown' ? 'dropdown' : item.dataType === 'boolean' || item.dataType === 'radio' ? 'radio' : 'radio')
   const choiceLayout = item.choiceLayout || 'side_by_side'
-  const visibility = item.visibility || 'always'
-  const requireMode = item.requireMode || (item.required ? 'always' : 'never')
-  const readOnlyMode = item.readOnlyMode || 'never'
-  const showCustomError = item.showCustomError || 'never'
+  const visibility = item.visibility === 'roles' ? 'always' : item.visibility || 'always'
+  const requireMode =
+    item.requireMode === 'roles' ? (item.required ? 'always' : 'never') : item.requireMode || (item.required ? 'always' : 'never')
+  const readOnlyMode = item.readOnlyMode === 'roles' ? 'never' : item.readOnlyMode || 'never'
   const choiceOptions =
-    item.dataType === 'boolean' ? item.options?.length ? item.options : ['Yes', 'No'] : item.options || ['']
+    item.dataType === 'boolean' ? (item.options?.length ? item.options : ['Yes', 'No']) : item.options || ['']
 
   const applyChoiceStyle = (style: 'dropdown' | 'radio' | 'cards') => {
     const updates: Partial<WorkTemplateItem> = { choiceStyle: style }
@@ -269,67 +266,195 @@ const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
     onUpdate(item.id, updates)
   }
 
-  const renderWhenControls = (
-    mode: string,
-    fieldKey: 'showWhenFieldId' | 'requireWhenFieldId' | 'readOnlyWhenFieldId',
-    equalsKey: 'showWhenEquals' | 'requireWhenEquals' | 'readOnlyWhenEquals',
-    rolesKey: 'showWhenRoles' | 'requireWhenRoles' | 'readOnlyWhenRoles'
-  ) => {
-    if (mode === 'when') {
-      return (
-        <Space direction="vertical" style={{ width: '100%', marginTop: 8 }} size={6}>
-          <Select
-            size="small"
-            style={{ width: '100%' }}
-            placeholder="Depends on field"
-            value={item[fieldKey]}
-            options={otherFields.map((field) => ({
-              value: field.id,
-              label: field.description || getDataTypeLabel(field.dataType)
-            }))}
-            onChange={(value) => onUpdate(item.id, { [fieldKey]: value })}
-          />
-          <Select
-            size="small"
-            style={{ width: '100%' }}
-            placeholder="Equals"
-            value={item[equalsKey]}
-            options={(() => {
-              const source = otherFields.find((field) => field.id === item[fieldKey])
-              if (!source) return []
-              if (source.dataType === 'boolean') {
-                return [
-                  { value: 'yes', label: 'Yes' },
-                  { value: 'no', label: 'No' }
-                ]
-              }
-              return (source.options || []).map((option) => ({ value: option, label: option }))
-            })()}
-            onChange={(value) => onUpdate(item.id, { [equalsKey]: value })}
-          />
-        </Space>
+  const renderWhenControls = (mode: string, kind: 'show' | 'require' | 'readOnly') => {
+    if (mode !== 'when') return null
+
+    const listKey =
+      kind === 'show'
+        ? 'showWhenConditions'
+        : kind === 'require'
+          ? 'requireWhenConditions'
+          : 'readOnlyWhenConditions'
+    const conditions = getLogicConditions(item, kind)
+
+    const persistConditions = (next: FieldCondition[]) => {
+      const first = next[0]
+      const updates: Partial<WorkTemplateItem> = { [listKey]: next }
+      if (kind === 'show') {
+        updates.showWhenFieldId = first?.fieldId
+        updates.showWhenEquals = first?.value
+      } else if (kind === 'require') {
+        updates.requireWhenFieldId = first?.fieldId
+        updates.requireWhenEquals = first?.value
+      } else {
+        updates.readOnlyWhenFieldId = first?.fieldId
+        updates.readOnlyWhenEquals = first?.value
+      }
+      onUpdate(item.id, updates)
+    }
+
+    const updateCondition = (conditionId: string, patch: Partial<FieldCondition>) => {
+      persistConditions(
+        conditions.map((condition) =>
+          condition.id === conditionId ? { ...condition, ...patch } : condition
+        )
       )
     }
-    if (mode === 'roles') {
-      return (
-        <Select
-          mode="multiple"
-          size="small"
-          style={{ width: '100%', marginTop: 8 }}
-          placeholder="Select roles"
-          options={WORK_ROLE_OPTIONS}
-          value={item[rolesKey] || []}
-          onChange={(value) => onUpdate(item.id, { [rolesKey]: value })}
-        />
-      )
+
+    const getAnswerControl = (source?: WorkTemplateItem) => {
+      if (!source) {
+        return {
+          mode: 'select' as const,
+          options: [] as Array<{ value: string; label: string }>,
+          placeholder: 'Select a field first'
+        }
+      }
+
+      const dataType = source.dataType || 'none'
+
+      if (dataType === 'boolean') {
+        return {
+          mode: 'select' as const,
+          options: [
+            { value: 'yes', label: 'Yes' },
+            { value: 'no', label: 'No' }
+          ],
+          placeholder: 'Select answer'
+        }
+      }
+
+      if (['radio', 'dropdown', 'checkbox', 'multiple_choice'].includes(dataType)) {
+        const configured = (source.options || []).map((option) => option.trim()).filter(Boolean)
+        const fallback =
+          dataType === 'radio'
+            ? ['Pass', 'Fail']
+            : dataType === 'multiple_choice'
+              ? ['Choice 1', 'Choice 2']
+              : ['Option 1', 'Option 2']
+        const answers = configured.length > 0 ? configured : fallback
+        return {
+          mode: 'select' as const,
+          options: answers.map((option) => ({ value: option, label: option })),
+          placeholder: 'Select answer'
+        }
+      }
+
+      if (dataType === 'none') {
+        return {
+          mode: 'select' as const,
+          options: [
+            { value: 'checked', label: 'Completed' },
+            { value: 'unchecked', label: 'Not completed' }
+          ],
+          placeholder: 'Select answer'
+        }
+      }
+
+      const placeholders: Record<string, string> = {
+        text: 'Enter text answer',
+        textarea: 'Enter text answer',
+        number: 'Enter number',
+        date: 'Enter date (YYYY-MM-DD)',
+        email: 'Enter email',
+        image: 'Has photo / empty',
+        three_phase_voltage: 'Enter voltage value'
+      }
+
+      return {
+        mode: 'input' as const,
+        options: [],
+        placeholder: placeholders[dataType] || 'Enter answer value'
+      }
     }
-    return null
+
+    return (
+      <div className="work-when-conditions">
+        {conditions.map((condition) => {
+          const source = otherFields.find((field) => field.id === condition.fieldId)
+          const answerControl = getAnswerControl(source)
+
+          return (
+            <div key={condition.id} className="work-when-condition-row">
+              <Select
+                size="small"
+                className="work-when-field"
+                style={{ width: '100%' }}
+                placeholder="Field"
+                value={condition.fieldId}
+                options={otherFields.map((field) => ({
+                  value: field.id,
+                  label: `${field.description || 'Untitled'} (${getDataTypeLabel(field.dataType)})`
+                }))}
+                onChange={(value) => updateCondition(condition.id, { fieldId: value, value: undefined })}
+              />
+              <Select
+                size="small"
+                className="work-when-operator"
+                style={{ width: '100%' }}
+                value={condition.operator || 'is'}
+                options={[
+                  { value: 'is', label: 'is' },
+                  { value: 'is_not', label: 'is not' }
+                ]}
+                onChange={(value) =>
+                  updateCondition(condition.id, { operator: value as FieldCondition['operator'] })
+                }
+              />
+              {answerControl.mode === 'select' ? (
+                <Select
+                  size="small"
+                  className="work-when-value"
+                  style={{ width: '100%' }}
+                  placeholder={answerControl.placeholder}
+                  value={condition.value}
+                  options={answerControl.options}
+                  disabled={!condition.fieldId}
+                  onChange={(value) => updateCondition(condition.id, { value })}
+                />
+              ) : (
+                <Input
+                  size="small"
+                  className="work-when-value"
+                  style={{ width: '100%' }}
+                  placeholder={answerControl.placeholder}
+                  value={condition.value || ''}
+                  disabled={!condition.fieldId}
+                  onChange={(e) => updateCondition(condition.id, { value: e.target.value })}
+                />
+              )}
+              <div className="work-when-actions">
+                <button
+                  type="button"
+                  className="work-when-add-and"
+                  title="Add AND condition"
+                  onClick={() => persistConditions([...conditions, createEmptyCondition()])}
+                >
+                  <FontAwesomeIcon icon={faPlus} />
+                  <span>AND</span>
+                </button>
+                <button
+                  type="button"
+                  className="work-when-delete"
+                  title="Remove condition"
+                  disabled={conditions.length <= 1}
+                  onClick={() => {
+                    if (conditions.length <= 1) return
+                    persistConditions(conditions.filter((row) => row.id !== condition.id))
+                  }}
+                >
+                  <FontAwesomeIcon icon={faTrash} />
+                </button>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    )
   }
 
   return (
     <div className="work-field-settings">
       <div className="work-field-settings-title">Field Settings - {kindLabel}</div>
-
 
       {(item.itemKind === 'field' || item.itemKind === 'task' || item.itemKind === 'subtask') && !isChoiceLike && (
         <div className="work-field-settings-group">
@@ -344,6 +469,8 @@ const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
 
       {isChoiceLike && (
         <>
+          {item.dataType !== 'boolean' && (
+            <>
           <div className="work-field-settings-group">
             <div className="work-field-settings-label">Selection Type</div>
             <Segmented
@@ -387,27 +514,75 @@ const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
               onChange={(value) => onUpdate(item.id, { choiceLayout: value })}
             />
           </div>
+            </>
+          )}
+
+          <div className="work-field-settings-group">
+            <div className="work-field-settings-label">Choices</div>
+            {item.dataType === 'boolean' ? (
+              <Radio.Group disabled value="yes">
+                <Space size={16}>
+                  <Radio value="yes">Yes</Radio>
+                  <Radio value="no">No</Radio>
+                </Space>
+              </Radio.Group>
+            ) : (
+            <Space direction="vertical" style={{ width: '100%' }} size={6}>
+              {choiceOptions.map((option, optionIndex) => (
+                <div key={`${item.id}-choice-${optionIndex}`} className="work-field-settings-choice-edit">
+                  <FontAwesomeIcon icon={faGripVertical} className="work-field-settings-choice-grip" />
+                  {selectionType === 'multiple' || choiceStyle === 'dropdown' ? (
+                    <Checkbox disabled />
+                  ) : (
+                    <Radio disabled />
+                  )}
+                  <Input
+                    size="small"
+                    value={option}
+                    onChange={(e) => {
+                      const next = [...choiceOptions]
+                      next[optionIndex] = e.target.value
+                      onUpdate(item.id, { options: next })
+                    }}
+                  />
+                  {choiceOptions.length > 1 && (
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faTrash} />}
+                      onClick={() =>
+                        onUpdate(item.id, {
+                          options: choiceOptions.filter((_, idx) => idx !== optionIndex)
+                        })
+                      }
+                    />
+                  )}
+                </div>
+              ))}
+              <Button
+                type="link"
+                size="small"
+                style={{ padding: 0, color: '#0d9488' }}
+                icon={<FontAwesomeIcon icon={faPlus} />}
+                onClick={() =>
+                  onUpdate(item.id, {
+                    options: [...choiceOptions, `Choice ${choiceOptions.length + 1}`]
+                  })
+                }
+              >
+                Add Choice
+              </Button>
+              <Checkbox
+                checked={Boolean(item.allowFillIn)}
+                onChange={(e) => onUpdate(item.id, { allowFillIn: e.target.checked })}
+              >
+                Allow Fill In
+              </Checkbox>
+            </Space>
+            )}
+          </div>
         </>
       )}
-
-      <div className="work-field-settings-group">
-        <div className="work-field-settings-label">Default Value</div>
-        <Input
-          value={item.defaultValue || ''}
-          placeholder="= "
-          onChange={(e) => onUpdate(item.id, { defaultValue: e.target.value })}
-        />
-      </div>
-
-      <div className="work-field-settings-group">
-        <div className="work-field-settings-label">Help Text</div>
-        <Input.TextArea
-          rows={3}
-          value={item.helpText || ''}
-          placeholder="Help text shown to the user"
-          onChange={(e) => onUpdate(item.id, { helpText: e.target.value })}
-        />
-      </div>
 
       <div className="work-field-settings-group">
         <div className="work-field-settings-label">Show This Field</div>
@@ -418,11 +593,14 @@ const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
           options={[...LOGIC_MODE_OPTIONS]}
           onChange={(value) =>
             onUpdate(item.id, {
-              visibility: value as WorkTemplateItem['visibility']
+              visibility: value as WorkTemplateItem['visibility'],
+              ...(value === 'when' && !item.showWhenConditions?.length
+                ? { showWhenConditions: [createEmptyCondition()] }
+                : {})
             })
           }
         />
-        {renderWhenControls(visibility, 'showWhenFieldId', 'showWhenEquals', 'showWhenRoles')}
+        {renderWhenControls(visibility, 'show')}
       </div>
 
       <div className="work-field-settings-group">
@@ -435,11 +613,14 @@ const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
           onChange={(value) =>
             onUpdate(item.id, {
               requireMode: value as WorkTemplateItem['requireMode'],
-              required: value === 'always'
+              required: value === 'always',
+              ...(value === 'when' && !item.requireWhenConditions?.length
+                ? { requireWhenConditions: [createEmptyCondition()] }
+                : {})
             })
           }
         />
-        {renderWhenControls(requireMode, 'requireWhenFieldId', 'requireWhenEquals', 'requireWhenRoles')}
+        {renderWhenControls(requireMode, 'require')}
       </div>
 
       <div className="work-field-settings-group">
@@ -450,35 +631,15 @@ const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
           value={readOnlyMode}
           options={[...LOGIC_MODE_OPTIONS]}
           onChange={(value) =>
-            onUpdate(item.id, { readOnlyMode: value as WorkTemplateItem['readOnlyMode'] })
+            onUpdate(item.id, {
+              readOnlyMode: value as WorkTemplateItem['readOnlyMode'],
+              ...(value === 'when' && !item.readOnlyWhenConditions?.length
+                ? { readOnlyWhenConditions: [createEmptyCondition()] }
+                : {})
+            })
           }
         />
-        {renderWhenControls(readOnlyMode, 'readOnlyWhenFieldId', 'readOnlyWhenEquals', 'readOnlyWhenRoles')}
-      </div>
-
-      <div className="work-field-settings-group">
-        <div className="work-field-settings-label">Show Custom Error</div>
-        <Segmented
-          block
-          size="small"
-          value={showCustomError}
-          options={[
-            { label: 'When', value: 'when' },
-            { label: 'Never', value: 'never' }
-          ]}
-          onChange={(value) =>
-            onUpdate(item.id, { showCustomError: value as 'when' | 'never' })
-          }
-        />
-        {showCustomError === 'when' && (
-          <Input.TextArea
-            rows={2}
-            style={{ marginTop: 8 }}
-            placeholder="Custom error message"
-            value={item.customErrorText || ''}
-            onChange={(e) => onUpdate(item.id, { customErrorText: e.target.value })}
-          />
-        )}
+        {renderWhenControls(readOnlyMode, 'readOnly')}
       </div>
 
       <div className="work-field-settings-group">
@@ -510,106 +671,7 @@ const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
   )
 }
 
-/** Inline action toolbar shown when a field/task/section is selected on the canvas (Cognito Forms style) */
-const FieldToolbar: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
-  const { onDelete, onCut, onCopy, onPaste, onDuplicate, onAddAfter, clipboard, setSelectedId, onShrink, onGrow } = useBuilderUi()
-  const [addOpen, setAddOpen] = useState(false)
 
-  const paletteOptions: Array<{ type: WorkPaletteType; label: string }> = [
-    ...WORK_PALETTE_LAYOUT,
-    ...WORK_PALETTE_FIELDS
-  ]
-
-  const addPickerContent = (
-    <div style={{ width: 200 }}>
-      <div style={{ fontSize: 11, fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Insert After</div>
-      {paletteOptions.map((opt) => (
-        <div
-          key={opt.type}
-          style={{
-            padding: '6px 8px',
-            cursor: 'pointer',
-            borderRadius: 4,
-            fontSize: 13,
-            color: '#334155',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8
-          }}
-          onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = '#f1f5f9' }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'transparent' }}
-          onClick={() => {
-            onAddAfter(item.id, opt.type)
-            setAddOpen(false)
-          }}
-        >
-          <FontAwesomeIcon icon={PALETTE_ICONS[opt.type]} style={{ color: '#64748b', width: 14 }} />
-          {opt.label}
-        </div>
-      ))}
-    </div>
-  )
-
-  return (
-    <div
-      className="work-field-toolbar"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <Tooltip title="Cut">
-        <button className="work-field-toolbar-btn" onClick={() => { onCut(item); setSelectedId(null) }}>
-          <FontAwesomeIcon icon={faMinus} />
-          <span>Cut</span>
-        </button>
-      </Tooltip>
-      <Tooltip title="Copy">
-        <button className="work-field-toolbar-btn" onClick={() => { onCopy(item) }}>
-          <FontAwesomeIcon icon={faCopy} />
-          <span>Copy</span>
-        </button>
-      </Tooltip>
-      <Tooltip title="Delete">
-        <button className="work-field-toolbar-btn danger" onClick={() => { onDelete(item.id); setSelectedId(null) }}>
-          <FontAwesomeIcon icon={faTrash} />
-          <span>Delete</span>
-        </button>
-      </Tooltip>
-      <div className="work-field-toolbar-divider" />
-      <Popover
-        open={addOpen}
-        onOpenChange={setAddOpen}
-        content={addPickerContent}
-        trigger="click"
-        placement="bottomLeft"
-      >
-        <button className="work-field-toolbar-btn accent">
-          <FontAwesomeIcon icon={faPlus} />
-          <span>Insert</span>
-        </button>
-      </Popover>
-      {clipboard && (
-        <Tooltip title="Paste after">
-          <button className="work-field-toolbar-btn" onClick={() => onPaste(item.id)}>
-            <FontAwesomeIcon icon={faClone} />
-            <span>Paste</span>
-          </button>
-        </Tooltip>
-      )}
-      <div className="work-field-toolbar-divider" />
-      <Tooltip title="Shrink (half width)">
-        <button className="work-field-toolbar-btn" onClick={() => onShrink(item.id)}>
-          <FontAwesomeIcon icon={faArrowLeft} />
-          <span>Shrink</span>
-        </button>
-      </Tooltip>
-      <Tooltip title="Grow (full width)">
-        <button className="work-field-toolbar-btn" onClick={() => onGrow(item.id)}>
-          <FontAwesomeIcon icon={faArrowRight} />
-          <span>Grow</span>
-        </button>
-      </Tooltip>
-    </div>
-  )
-}
 
 /** Clickable "+ Add field" button at the bottom of a task/section/branch */
 const InlineAddButton: React.FC<{
@@ -660,7 +722,6 @@ const InlineAddButton: React.FC<{
         className="work-inline-add-btn"
         onClick={(e) => e.stopPropagation()}
       >
-        <FontAwesomeIcon icon={faPlus} style={{ fontSize: 11 }} />
         {label}
       </button>
     </Popover>
@@ -1008,7 +1069,14 @@ const BooleanBranchPanel: React.FC<{
 
 const FieldPreview: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
   if (item.dataType === 'boolean') {
-    return <Text type="secondary" style={{ fontSize: 12 }}>Yes / No</Text>
+    return (
+      <Radio.Group disabled>
+        <Space size={16}>
+          <Radio value="yes">Yes</Radio>
+          <Radio value="no">No</Radio>
+        </Space>
+      </Radio.Group>
+    )
   }
   if (item.dataType === 'radio' || item.dataType === 'dropdown' || item.dataType === 'checkbox' || item.dataType === 'multiple_choice') {
     return (
@@ -1229,7 +1297,6 @@ const SortableFieldRow: React.FC<{
         setSelectedId(item.id)
       }}
     >
-      {isEditMode && selected && <FieldToolbar item={item} />}
       <div className="work-field-row-main">
         {isEditMode && (
           <div
@@ -1428,6 +1495,16 @@ const SortableSubTaskCard: React.FC<{
         </div>
       )}
       {item.dataType === 'boolean' && (
+        <div className="work-field-control-preview" style={{ marginLeft: 26 }} onClick={(e) => e.stopPropagation()}>
+          <Radio.Group disabled>
+            <Space size={16}>
+              <Radio value="yes">Yes</Radio>
+              <Radio value="no">No</Radio>
+            </Space>
+          </Radio.Group>
+        </div>
+      )}
+      {item.dataType === 'boolean' && (
         <div className="work-boolean-branches" style={{ marginLeft: 26 }}>
           <BooleanBranchPanel
             fieldId={item.id}
@@ -1526,7 +1603,6 @@ const SortableTaskCard: React.FC<{
         setSelectedId(item.id)
       }}
     >
-      {isEditMode && selected && <FieldToolbar item={item} />}
       <div className="work-task-header">
         {isEditMode && (
           <div className="work-task-grip" {...attributes} {...listeners}>
@@ -1595,6 +1671,16 @@ const SortableTaskCard: React.FC<{
         </div>
       )}
       {item.dataType === 'boolean' && (
+        <div className="work-field-control-preview" style={{ marginLeft: 26 }} onClick={(e) => e.stopPropagation()}>
+          <Radio.Group disabled>
+            <Space size={16}>
+              <Radio value="yes">Yes</Radio>
+              <Radio value="no">No</Radio>
+            </Space>
+          </Radio.Group>
+        </div>
+      )}
+      {item.dataType === 'boolean' && (
         <div className="work-boolean-branches" style={{ marginLeft: 26 }}>
           <BooleanBranchPanel
             fieldId={item.id}
@@ -1627,34 +1713,39 @@ const SortableTaskCard: React.FC<{
 
       <div className="work-nested-block">
         <SortableContext items={fields.map((field) => `field:${field.id}`)} strategy={verticalListSortingStrategy}>
+          {/* Hidden insert slot for DnD — compact so zero height */}
           {isEditMode && (
             <InsertSlot
               id={`insert-field:${item.id}:0`}
               data={{ kind: 'insert-field', containerId: item.id, index: 0 }}
-              compact={fields.length > 0}
+              compact
               isDragging={isDraggingAnything}
               label="Drop Yes/No, Photo, or Number here"
             />
           )}
-          {fields.map((field, index) => (
-            <React.Fragment key={field.id}>
-              <SortableFieldRow
-                item={field}
-                rootTasks={tasks}
-                isEditMode={isEditMode}
-                isDraggingAnything={isDraggingAnything}
-                onUpdate={onUpdate}
-                onDelete={onDelete}
-              />
-              {isEditMode && (
-                <InsertSlot
-                  id={`insert-field:${item.id}:${index + 1}`}
-                  data={{ kind: 'insert-field', containerId: item.id, index: index + 1 }}
-                  compact
-                  isDragging={isDraggingAnything}
+          {fields.length > 0 && (
+            <div className="work-fields-grid">
+              {fields.map((field) => (
+                <SortableFieldRow
+                  key={field.id}
+                  item={field}
+                  rootTasks={tasks}
+                  isEditMode={isEditMode}
+                  isDraggingAnything={isDraggingAnything}
+                  onUpdate={onUpdate}
+                  onDelete={onDelete}
                 />
-              )}
-            </React.Fragment>
+              ))}
+            </div>
+          )}
+          {isEditMode && fields.map((field, index) => (
+            <InsertSlot
+              key={`ins-${field.id}`}
+              id={`insert-field:${item.id}:${index + 1}`}
+              data={{ kind: 'insert-field', containerId: item.id, index: index + 1 }}
+              compact
+              isDragging={isDraggingAnything}
+            />
           ))}
         </SortableContext>
         {isEditMode && (
@@ -1672,42 +1763,44 @@ const SortableTaskCard: React.FC<{
         )}
       </div>
 
-      <div className="work-nested-block">
-        <SortableContext items={subTasks.map((subTask) => `subtask:${subTask.id}`)} strategy={verticalListSortingStrategy}>
-          {isEditMode && (
-            <InsertSlot
-              id={`insert-subtask:${item.id}:0`}
-              data={{ kind: 'insert-subtask', taskId: item.id, index: 0 }}
-              compact={subTasks.length > 0}
-              isDragging={isDraggingAnything}
-              label="Drop a sub-task here"
-            />
-          )}
-          {subTasks.map((subTask, index) => (
-            <React.Fragment key={subTask.id}>
-              <SortableSubTaskCard
-                item={subTask}
-                number={numbers.get(subTask.id)}
-                rootTasks={tasks}
-                isEditMode={isEditMode}
-                isDraggingAnything={isDraggingAnything}
-                onUpdate={onUpdate}
-                onDelete={onDelete}
-                onDuplicate={onDuplicate}
+      {(subTasks.length > 0 || isEditMode) && (
+        <div className="work-nested-block">
+          <SortableContext items={subTasks.map((subTask) => `subtask:${subTask.id}`)} strategy={verticalListSortingStrategy}>
+            {isEditMode && (
+              <InsertSlot
+                id={`insert-subtask:${item.id}:0`}
+                data={{ kind: 'insert-subtask', taskId: item.id, index: 0 }}
+                compact
+                isDragging={isDraggingAnything}
+                label="Insert sub-task"
               />
-              {isEditMode && (
-                <InsertSlot
-                  id={`insert-subtask:${item.id}:${index + 1}`}
-                  data={{ kind: 'insert-subtask', taskId: item.id, index: index + 1 }}
-                  compact
-                  isDragging={isDraggingAnything}
-                  label="Drop a sub-task here"
+            )}
+            {subTasks.map((subTask, index) => (
+              <React.Fragment key={subTask.id}>
+                <SortableSubTaskCard
+                  item={subTask}
+                  number={numbers.get(subTask.id)}
+                  rootTasks={tasks}
+                  isEditMode={isEditMode}
+                  isDraggingAnything={isDraggingAnything}
+                  onUpdate={onUpdate}
+                  onDelete={onDelete}
+                  onDuplicate={onDuplicate}
                 />
-              )}
-            </React.Fragment>
-          ))}
-        </SortableContext>
-      </div>
+                {isEditMode && (
+                  <InsertSlot
+                    id={`insert-subtask:${item.id}:${index + 1}`}
+                    data={{ kind: 'insert-subtask', taskId: item.id, index: index + 1 }}
+                    compact
+                    isDragging={isDraggingAnything}
+                    label="Insert sub-task"
+                  />
+                )}
+              </React.Fragment>
+            ))}
+          </SortableContext>
+        </div>
+      )}
     </div>
   )
 }
@@ -1742,7 +1835,6 @@ const SortableSectionCard: React.FC<{
         setSelectedId(item.id)
       }}
     >
-      {isEditMode && selected && <FieldToolbar item={item} />}
       <div className="work-section-label">Section</div>
       <div className="work-task-header">
         {isEditMode && (
@@ -2283,13 +2375,17 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
                 <>
                   <div className="work-template-palette-title">Add field</div>
                   <div className="work-template-palette-section">Layout</div>
-                  {WORK_PALETTE_LAYOUT.map((item) => (
-                    <PaletteItem key={item.type} type={item.type} label={item.label} />
-                  ))}
+                  <div className="work-palette-grid">
+                    {WORK_PALETTE_LAYOUT.map((item) => (
+                      <PaletteItem key={item.type} type={item.type} label={item.label} />
+                    ))}
+                  </div>
                   <div className="work-template-palette-section">Input</div>
-                  {WORK_PALETTE_FIELDS.map((item) => (
-                    <PaletteItem key={item.type} type={item.type} label={item.label} />
-                  ))}
+                  <div className="work-palette-grid">
+                    {WORK_PALETTE_FIELDS.map((item) => (
+                      <PaletteItem key={item.type} type={item.type} label={item.label} />
+                    ))}
+                  </div>
                   {clipboard && (
                     <div style={{ marginTop: 12, padding: '8px', background: '#f0fdf4', borderRadius: 6, border: '1px solid #86efac' }}>
                       <div style={{ fontSize: 11, fontWeight: 600, color: '#16a34a', marginBottom: 4 }}>Clipboard</div>
@@ -2327,6 +2423,7 @@ const toChecklistItem = (item: WorkTemplateItem): WorkChecklistItem => ({
   visibility: item.visibility,
   showWhenFieldId: item.showWhenFieldId,
   showWhenEquals: item.showWhenEquals,
+  showWhenConditions: item.showWhenConditions,
   fields: item.fields?.map(toChecklistItem),
   subTasks: item.subTasks?.map(toChecklistItem),
   children: item.children?.map(toChecklistItem),

@@ -409,6 +409,88 @@
   background: #fff;
 }
 
+.work-when-conditions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.work-when-condition-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.work-when-field,
+.work-when-operator,
+.work-when-value {
+  width: 100%;
+  min-width: 0;
+}
+
+.work-when-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.work-when-add-and {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 28px;
+  padding: 2px 4px;
+  border: none;
+  background: transparent;
+  color: #E23151;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.work-when-add-and span {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.work-when-add-and:hover {
+  color: #F04161;
+}
+
+.work-when-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #E23151;
+  cursor: pointer;
+}
+
+.work-when-delete:hover:not(:disabled) {
+  color: #D12141;
+}
+
+.work-when-delete:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .work-template-palette {
   width: 300px;
 }
@@ -560,23 +642,25 @@
 .work-inline-add-btn {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 6px 12px;
-  border: 1px dashed #cbd5e1;
+  padding: 8px 12px;
+  border: 1px dashed #d9d9d9;
   border-radius: 6px;
-  background: transparent;
-  color: #64748b;
+  background: #fafafa;
+  color: #8c8c8c;
   font-size: 12px;
   cursor: pointer;
   margin-top: 8px;
   width: 100%;
-  transition: all 0.15s ease;
-  text-align: left;
+  min-height: 36px;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  text-align: center;
 }
 
 .work-inline-add-btn:hover {
-  border-color: #0d9488;
-  color: #0d9488;
-  background: rgba(13, 148, 136, 0.04);
+  border-color: #94a3b8;
+  color: #64748b;
+  background: #f1f5f9;
 }
 

@@ -22,6 +22,12 @@ export interface WorkChecklistItem {
   showWhenFieldId?: string
   showWhenEquals?: string
   showWhenRoles?: string[]
+  showWhenConditions?: Array<{
+    id: string
+    fieldId?: string
+    operator?: 'is' | 'is_not'
+    value?: string
+  }>
   requireMode?: 'always' | 'when' | 'roles' | 'never'
   readOnlyMode?: 'always' | 'when' | 'roles' | 'never'
   showCustomError?: 'when' | 'never'

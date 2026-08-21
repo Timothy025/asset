@@ -116,14 +116,32 @@ export interface ChecklistItem {
   showWhenFieldId?: string
   showWhenEquals?: string
   showWhenRoles?: string[]
+  showWhenConditions?: Array<{
+    id: string
+    fieldId?: string
+    operator?: 'is' | 'is_not'
+    value?: string
+  }>
   requireMode?: 'always' | 'when' | 'roles' | 'never'
   requireWhenFieldId?: string
   requireWhenEquals?: string
   requireWhenRoles?: string[]
+  requireWhenConditions?: Array<{
+    id: string
+    fieldId?: string
+    operator?: 'is' | 'is_not'
+    value?: string
+  }>
   readOnlyMode?: 'always' | 'when' | 'roles' | 'never'
   readOnlyWhenFieldId?: string
   readOnlyWhenEquals?: string
   readOnlyWhenRoles?: string[]
+  readOnlyWhenConditions?: Array<{
+    id: string
+    fieldId?: string
+    operator?: 'is' | 'is_not'
+    value?: string
+  }>
   showCustomError?: 'when' | 'never'
   customErrorText?: string
   protectField?: boolean
