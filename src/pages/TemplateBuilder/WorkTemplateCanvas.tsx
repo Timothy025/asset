@@ -330,15 +330,6 @@ const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
     <div className="work-field-settings">
       <div className="work-field-settings-title">Field Settings - {kindLabel}</div>
 
-      <div className="work-field-settings-group">
-        <div className="work-field-settings-label">Label</div>
-        <Input
-          value={item.description}
-          placeholder="Field label"
-          suffix={<FontAwesomeIcon icon={faEye} style={{ color: '#0d9488' }} />}
-          onChange={(e) => onUpdate(item.id, { description: e.target.value })}
-        />
-      </div>
 
       {(item.itemKind === 'field' || item.itemKind === 'task' || item.itemKind === 'subtask') && !isChoiceLike && (
         <div className="work-field-settings-group">
@@ -395,62 +386,6 @@ const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
               ]}
               onChange={(value) => onUpdate(item.id, { choiceLayout: value })}
             />
-          </div>
-
-          <div className="work-field-settings-group">
-            <div className="work-field-settings-label">Choices</div>
-            <Space direction="vertical" style={{ width: '100%' }} size={6}>
-              {choiceOptions.map((option, optionIndex) => (
-                <div key={`${item.id}-choice-${optionIndex}`} className="work-field-settings-choice-edit">
-                  <FontAwesomeIcon icon={faGripVertical} className="work-field-settings-choice-grip" />
-                  <Checkbox disabled={item.dataType === 'boolean'} />
-                  <Input
-                    size="small"
-                    value={option}
-                    disabled={item.dataType === 'boolean'}
-                    onChange={(e) => {
-                      const next = [...choiceOptions]
-                      next[optionIndex] = e.target.value
-                      onUpdate(item.id, { options: next })
-                    }}
-                  />
-                  <Button type="text" size="small" icon={<FontAwesomeIcon icon={faEllipsisV} />} />
-                  {item.dataType !== 'boolean' && choiceOptions.length > 1 && (
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() =>
-                        onUpdate(item.id, {
-                          options: choiceOptions.filter((_, idx) => idx !== optionIndex)
-                        })
-                      }
-                    />
-                  )}
-                </div>
-              ))}
-              {item.dataType !== 'boolean' && (
-                <Button
-                  type="link"
-                  size="small"
-                  style={{ padding: 0, color: '#0d9488' }}
-                  icon={<FontAwesomeIcon icon={faPlus} />}
-                  onClick={() =>
-                    onUpdate(item.id, {
-                      options: [...choiceOptions, `Choice ${choiceOptions.length + 1}`]
-                    })
-                  }
-                >
-                  Add Choice
-                </Button>
-              )}
-              <Checkbox
-                checked={Boolean(item.allowFillIn)}
-                onChange={(e) => onUpdate(item.id, { allowFillIn: e.target.checked })}
-              >
-                Allow Fill In
-              </Checkbox>
-            </Space>
           </div>
         </>
       )}
