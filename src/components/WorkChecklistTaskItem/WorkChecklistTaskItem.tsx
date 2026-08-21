@@ -28,13 +28,15 @@ interface WorkChecklistTaskItemProps {
   onCheckedChange: (checked: boolean) => void
   onValueChange: (value: unknown) => void
   onItemPatch?: (itemId: string, patch: Partial<WorkChecklistItem>) => void
+  resolveAnswer?: (fieldId: string) => unknown
 }
 
 const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
   item,
   onCheckedChange,
   onValueChange,
-  onItemPatch
+  onItemPatch,
+  resolveAnswer
 }) => {
   const dataType = item.dataType || 'none'
   const hasChildren = Boolean(
@@ -45,6 +47,23 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
     item.noItems?.length
   )
   const showCompletionCheckbox = dataType === 'none'
+
+  if (item.visibility === 'never') return null
+  if (item.visibility === 'when' && item.showWhenFieldId) {
+    const answer = resolveAnswer?.(item.showWhenFieldId)
+    if (String(answer ?? '') !== String(item.showWhenEquals ?? '')) return null
+  }
+
+  const renderChild = (child: WorkChecklistItem) => (
+    <WorkChecklistTaskItem
+      key={child.id}
+      item={child}
+      onCheckedChange={(checked) => onItemPatch?.(child.id, { checked })}
+      onValueChange={(value) => onItemPatch?.(child.id, { value })}
+      onItemPatch={onItemPatch}
+      resolveAnswer={resolveAnswer}
+    />
+  )
 
   if (hasChildren) {
     return (
@@ -68,12 +87,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
               <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #86efac' }}>
                 {(item.yesItems || []).map((followUp) => (
                   <div key={followUp.id} style={{ marginBottom: 8 }}>
-                    <WorkChecklistTaskItem
-                      item={followUp}
-                      onCheckedChange={(checked) => onItemPatch?.(followUp.id, { checked })}
-                      onValueChange={(value) => onItemPatch?.(followUp.id, { value })}
-                      onItemPatch={onItemPatch}
-                    />
+                    {renderChild(followUp)}
                   </div>
                 ))}
               </div>
@@ -82,12 +96,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
               <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #fca5a5' }}>
                 {(item.noItems || []).map((followUp) => (
                   <div key={followUp.id} style={{ marginBottom: 8 }}>
-                    <WorkChecklistTaskItem
-                      item={followUp}
-                      onCheckedChange={(checked) => onItemPatch?.(followUp.id, { checked })}
-                      onValueChange={(value) => onItemPatch?.(followUp.id, { value })}
-                      onItemPatch={onItemPatch}
-                    />
+                    {renderChild(followUp)}
                   </div>
                 ))}
               </div>
@@ -96,32 +105,17 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
         )}
         {(item.fields || []).map((field) => (
           <div key={field.id} style={{ marginLeft: 8, marginBottom: 8 }}>
-            <WorkChecklistTaskItem
-              item={field}
-              onCheckedChange={(checked) => onItemPatch?.(field.id, { checked })}
-              onValueChange={(value) => onItemPatch?.(field.id, { value })}
-              onItemPatch={onItemPatch}
-            />
+            {renderChild(field)}
           </div>
         ))}
         {(item.subTasks || []).map((subTask) => (
           <div key={subTask.id} style={{ marginLeft: 16, marginTop: 8, padding: 8, background: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 8 }}>
-            <WorkChecklistTaskItem
-              item={subTask}
-              onCheckedChange={(checked) => onItemPatch?.(subTask.id, { checked })}
-              onValueChange={(value) => onItemPatch?.(subTask.id, { value })}
-              onItemPatch={onItemPatch}
-            />
+            {renderChild(subTask)}
           </div>
         ))}
         {(item.children || []).map((child) => (
           <div key={child.id} style={{ marginLeft: 8, marginTop: 8 }}>
-            <WorkChecklistTaskItem
-              item={child}
-              onCheckedChange={(checked) => onItemPatch?.(child.id, { checked })}
-              onValueChange={(value) => onItemPatch?.(child.id, { value })}
-              onItemPatch={onItemPatch}
-            />
+            {renderChild(child)}
           </div>
         ))}
       </div>
@@ -178,12 +172,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
             <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #86efac' }}>
               {(item.yesItems || []).map((followUp) => (
                 <div key={followUp.id} style={{ marginBottom: 8 }}>
-                  <WorkChecklistTaskItem
-                    item={followUp}
-                    onCheckedChange={(checked) => onItemPatch?.(followUp.id, { checked })}
-                    onValueChange={(value) => onItemPatch?.(followUp.id, { value })}
-                    onItemPatch={onItemPatch}
-                  />
+                  {renderChild(followUp)}
                 </div>
               ))}
             </div>
@@ -192,12 +181,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
             <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #fca5a5' }}>
               {(item.noItems || []).map((followUp) => (
                 <div key={followUp.id} style={{ marginBottom: 8 }}>
-                  <WorkChecklistTaskItem
-                    item={followUp}
-                    onCheckedChange={(checked) => onItemPatch?.(followUp.id, { checked })}
-                    onValueChange={(value) => onItemPatch?.(followUp.id, { value })}
-                    onItemPatch={onItemPatch}
-                  />
+                  {renderChild(followUp)}
                 </div>
               ))}
             </div>

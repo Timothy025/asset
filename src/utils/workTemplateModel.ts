@@ -16,6 +16,8 @@ export type WorkDataType =
   | 'rating'
   | 'boolean'
 
+export type CognitoLogicMode = 'always' | 'when' | 'roles' | 'never'
+
 export interface WorkTemplateItem {
   id: string
   description: string
@@ -30,10 +32,30 @@ export interface WorkTemplateItem {
   subTasks?: WorkTemplateItem[]
   children?: WorkTemplateItem[]
   linkedTaskId?: string
-  /** Follow-up items shown when a Yes/No field answers Yes */
   yesItems?: WorkTemplateItem[]
-  /** Follow-up items shown when a Yes/No field answers No */
   noItems?: WorkTemplateItem[]
+  /** Cognito Field Settings */
+  selectionType?: 'single' | 'multiple'
+  choiceStyle?: 'dropdown' | 'radio' | 'cards'
+  choiceLayout?: 'side_by_side' | 'one_column' | 'two_column'
+  allowFillIn?: boolean
+  defaultValue?: string
+  helpText?: string
+  visibility?: CognitoLogicMode
+  showWhenFieldId?: string
+  showWhenEquals?: string
+  showWhenRoles?: string[]
+  requireMode?: CognitoLogicMode
+  requireWhenFieldId?: string
+  requireWhenEquals?: string
+  requireWhenRoles?: string[]
+  readOnlyMode?: CognitoLogicMode
+  readOnlyWhenFieldId?: string
+  readOnlyWhenEquals?: string
+  readOnlyWhenRoles?: string[]
+  showCustomError?: 'when' | 'never'
+  customErrorText?: string
+  protectField?: boolean
 }
 
 export type BooleanBranch = 'yes' | 'no'

@@ -7,7 +7,7 @@
 }
 
 .work-template-palette {
-  width: 260px;
+  width: 280px;
   flex-shrink: 0;
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -355,9 +355,62 @@
   gap: 8px;
 }
 
-.work-field-row.is-dragging,
-.work-subtask-card.is-dragging {
-  opacity: 0.5;
+.work-field-row.is-selected,
+.work-task-card.is-selected,
+.work-subtask-card.is-selected,
+.work-section-card.is-selected {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.2);
+}
+
+.work-field-control-preview {
+  margin-top: 8px;
+  margin-left: 26px;
+}
+
+.work-field-settings-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 16px;
+  line-height: 1.3;
+}
+
+.work-field-settings-group {
+  margin-bottom: 16px;
+}
+
+.work-field-settings-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 8px;
+}
+
+.work-field-settings-choice-edit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.work-field-settings-choice-grip {
+  color: #94a3b8;
+  font-size: 11px;
+  cursor: grab;
+}
+
+.work-field-settings-choice-row {
+  font-size: 13px;
+  padding: 6px 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  background: #fff;
+}
+
+.work-template-palette {
+  width: 300px;
 }
 
 .work-field-preview {
@@ -399,6 +452,15 @@
   letter-spacing: 0.04em;
 }
 
+.work-boolean-branch-controls {
+  margin-bottom: 8px;
+}
+
+.work-boolean-branch .work-insert-slot:not(.compact) {
+  min-height: 44px;
+  margin-top: 4px;
+}
+
 .work-boolean-branch .work-field-row {
   margin-top: 6px;
   background: #ffffff;
@@ -424,3 +486,97 @@
 .work-nested-block {
   margin-top: 4px;
 }
+
+.work-template-preview-fill {
+  max-height: min(70vh, 640px);
+  overflow: auto;
+  padding: 4px 8px 16px;
+}
+
+.work-template-preview-fill .checklist-task-item {
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+}
+
+/* ===== Cognito Forms Inline Toolbar (Cut/Copy/Delete/Insert/Shrink/Grow) ===== */
+.work-field-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  background: #1e293b;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 10;
+}
+
+.work-field-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: #e2e8f0;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+  white-space: nowrap;
+}
+
+.work-field-toolbar-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.work-field-toolbar-btn.danger:hover {
+  background: rgba(226, 49, 81, 0.25);
+  color: #fca5a5;
+}
+
+.work-field-toolbar-btn.accent {
+  background: rgba(13, 148, 136, 0.25);
+  color: #5eead4;
+}
+
+.work-field-toolbar-btn.accent:hover {
+  background: rgba(13, 148, 136, 0.4);
+  color: #ffffff;
+}
+
+.work-field-toolbar-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.15);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+/* ===== Inline Add Field Button ===== */
+.work-inline-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font-size: 12px;
+  cursor: pointer;
+  margin-top: 8px;
+  width: 100%;
+  transition: all 0.15s ease;
+  text-align: left;
+}
+
+.work-inline-add-btn:hover {
+  border-color: #0d9488;
+  color: #0d9488;
+  background: rgba(13, 148, 136, 0.04);
+}
+

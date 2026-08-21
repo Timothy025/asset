@@ -38,7 +38,8 @@ import {
   faCircleCheck,
   faBan,
   faCopy,
-  faGripVertical
+  faGripVertical,
+  faEye
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -68,8 +69,8 @@ import { Gantt } from 'iris-gantt'
 import 'iris-gantt/gantt.css'
 import './TemplateBuilderPage.css'
 import SortableChecklistItem from './SortableChecklistItem'
-import WorkTemplateCanvas from './WorkTemplateCanvas'
-import { migrateWorkTasks } from '../../utils/workTemplateModel'
+import WorkTemplateCanvas, { WorkTemplatePreview } from './WorkTemplateCanvas'
+import { migrateWorkTasks, type WorkTemplateItem } from '../../utils/workTemplateModel'
 import {
   getDataTypeOptions as sharedGetDataTypeOptions,
   getDataTypeLabel as sharedGetDataTypeLabel,
@@ -105,6 +106,27 @@ export interface ChecklistItem {
   linkedTaskId?: string
   yesItems?: ChecklistItem[]
   noItems?: ChecklistItem[]
+  selectionType?: 'single' | 'multiple'
+  choiceStyle?: 'dropdown' | 'radio' | 'cards'
+  choiceLayout?: 'side_by_side' | 'one_column' | 'two_column'
+  allowFillIn?: boolean
+  defaultValue?: string
+  helpText?: string
+  visibility?: 'always' | 'when' | 'roles' | 'never'
+  showWhenFieldId?: string
+  showWhenEquals?: string
+  showWhenRoles?: string[]
+  requireMode?: 'always' | 'when' | 'roles' | 'never'
+  requireWhenFieldId?: string
+  requireWhenEquals?: string
+  requireWhenRoles?: string[]
+  readOnlyMode?: 'always' | 'when' | 'roles' | 'never'
+  readOnlyWhenFieldId?: string
+  readOnlyWhenEquals?: string
+  readOnlyWhenRoles?: string[]
+  showCustomError?: 'when' | 'never'
+  customErrorText?: string
+  protectField?: boolean
 }
 
 export const AVAILABLE_USERS = [
@@ -529,6 +551,7 @@ const TemplateBuilderPage: React.FC = () => {
       ? location.state.isEditMode
       : !location.state?.templateData
   )
+  const [isWorkPreviewOpen, setIsWorkPreviewOpen] = useState(false)
   // Track checklists with duration validation errors
   const [checklistsWithDurationError, setChecklistsWithDurationError] = useState<Set<string>>(new Set())
   const [viewScale, setViewScale] = useState<'day' | 'week' | 'month'>('day')
@@ -3539,7 +3562,14 @@ const TemplateBuilderPage: React.FC = () => {
             </div>
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            {/* Checklist actions */}
+            {isTaskOnlyTemplate && (
+              <Button
+                icon={<FontAwesomeIcon icon={faEye} />}
+                onClick={() => setIsWorkPreviewOpen(true)}
+              >
+                Preview
+              </Button>
+            )}
             {!isEditMode && location.state?.templateData ? (
               <Button
                 onClick={() => setIsEditMode(true)}
@@ -3577,6 +3607,20 @@ const TemplateBuilderPage: React.FC = () => {
               isEditMode={isEditMode}
               onChange={(next) => setFlatTasks(next as ChecklistItem[])}
             />
+            <Modal
+              title="Template Preview"
+              open={isWorkPreviewOpen}
+              onCancel={() => setIsWorkPreviewOpen(false)}
+              footer={
+                <Button type="primary" onClick={() => setIsWorkPreviewOpen(false)}>
+                  Close
+                </Button>
+              }
+              width={720}
+              destroyOnClose
+            >
+              <WorkTemplatePreview tasks={flatTasks as WorkTemplateItem[]} />
+            </Modal>
           </div>
         ) : (
           <Tabs

@@ -16,6 +16,21 @@ export interface WorkChecklistItem {
   linkedTaskId?: string
   yesItems?: WorkChecklistItem[]
   noItems?: WorkChecklistItem[]
+  helpText?: string
+  defaultValue?: string
+  visibility?: 'always' | 'when' | 'roles' | 'never'
+  showWhenFieldId?: string
+  showWhenEquals?: string
+  showWhenRoles?: string[]
+  requireMode?: 'always' | 'when' | 'roles' | 'never'
+  readOnlyMode?: 'always' | 'when' | 'roles' | 'never'
+  showCustomError?: 'when' | 'never'
+  customErrorText?: string
+  protectField?: boolean
+  allowFillIn?: boolean
+  selectionType?: 'single' | 'multiple'
+  choiceStyle?: 'dropdown' | 'radio' | 'cards'
+  choiceLayout?: 'side_by_side' | 'one_column' | 'two_column'
 }
 
 export interface WorkChecklistGroup {
