@@ -37,7 +37,13 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
   onItemPatch
 }) => {
   const dataType = item.dataType || 'none'
-  const hasChildren = Boolean(item.fields?.length || item.subTasks?.length || item.children?.length)
+  const hasChildren = Boolean(
+    item.fields?.length ||
+    item.subTasks?.length ||
+    item.children?.length ||
+    item.yesItems?.length ||
+    item.noItems?.length
+  )
   const showCompletionCheckbox = dataType === 'none'
 
   if (hasChildren) {
@@ -47,8 +53,46 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
           {item.description || 'No description'}
           {item.required && <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>}
         </div>
-        {item.linkedTaskId && (
-          <Tag style={{ marginBottom: 8 }}>Do after previous linked task</Tag>
+        {dataType === 'boolean' && (
+          <div className="task-options-container" style={{ marginBottom: 8 }}>
+            <Radio.Group
+              value={item.value}
+              onChange={(e) => onValueChange(e.target.value)}
+            >
+              <Space size={16}>
+                <Radio value="yes">Yes</Radio>
+                <Radio value="no">No</Radio>
+              </Space>
+            </Radio.Group>
+            {item.value === 'yes' && (item.yesItems || []).length > 0 && (
+              <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #86efac' }}>
+                {(item.yesItems || []).map((followUp) => (
+                  <div key={followUp.id} style={{ marginBottom: 8 }}>
+                    <WorkChecklistTaskItem
+                      item={followUp}
+                      onCheckedChange={(checked) => onItemPatch?.(followUp.id, { checked })}
+                      onValueChange={(value) => onItemPatch?.(followUp.id, { value })}
+                      onItemPatch={onItemPatch}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+            {item.value === 'no' && (item.noItems || []).length > 0 && (
+              <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #fca5a5' }}>
+                {(item.noItems || []).map((followUp) => (
+                  <div key={followUp.id} style={{ marginBottom: 8 }}>
+                    <WorkChecklistTaskItem
+                      item={followUp}
+                      onCheckedChange={(checked) => onItemPatch?.(followUp.id, { checked })}
+                      onValueChange={(value) => onItemPatch?.(followUp.id, { value })}
+                      onItemPatch={onItemPatch}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
         {(item.fields || []).map((field) => (
           <div key={field.id} style={{ marginLeft: 8, marginBottom: 8 }}>
@@ -130,6 +174,34 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
               <Radio value="no">No</Radio>
             </Space>
           </Radio.Group>
+          {item.value === 'yes' && (item.yesItems || []).length > 0 && (
+            <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #86efac' }}>
+              {(item.yesItems || []).map((followUp) => (
+                <div key={followUp.id} style={{ marginBottom: 8 }}>
+                  <WorkChecklistTaskItem
+                    item={followUp}
+                    onCheckedChange={(checked) => onItemPatch?.(followUp.id, { checked })}
+                    onValueChange={(value) => onItemPatch?.(followUp.id, { value })}
+                    onItemPatch={onItemPatch}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+          {item.value === 'no' && (item.noItems || []).length > 0 && (
+            <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #fca5a5' }}>
+              {(item.noItems || []).map((followUp) => (
+                <div key={followUp.id} style={{ marginBottom: 8 }}>
+                  <WorkChecklistTaskItem
+                    item={followUp}
+                    onCheckedChange={(checked) => onItemPatch?.(followUp.id, { checked })}
+                    onValueChange={(value) => onItemPatch?.(followUp.id, { value })}
+                    onItemPatch={onItemPatch}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

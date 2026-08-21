@@ -30,7 +30,36 @@ export interface WorkTemplateItem {
   subTasks?: WorkTemplateItem[]
   children?: WorkTemplateItem[]
   linkedTaskId?: string
+  /** Follow-up items shown when a Yes/No field answers Yes */
+  yesItems?: WorkTemplateItem[]
+  /** Follow-up items shown when a Yes/No field answers No */
+  noItems?: WorkTemplateItem[]
 }
+
+export type BooleanBranch = 'yes' | 'no'
+
+const mapNested = (
+  item: WorkTemplateItem,
+  mapFn: (items: WorkTemplateItem[]) => WorkTemplateItem[]
+): WorkTemplateItem => ({
+  ...item,
+  fields: item.fields ? mapFn(item.fields) : item.fields,
+  subTasks: item.subTasks ? mapFn(item.subTasks) : item.subTasks,
+  children: item.children ? mapFn(item.children) : item.children,
+  yesItems: item.yesItems ? mapFn(item.yesItems) : item.yesItems,
+  noItems: item.noItems ? mapFn(item.noItems) : item.noItems
+})
+
+const walkNested = (
+  item: WorkTemplateItem,
+  visit: (items: WorkTemplateItem[]) => WorkTemplateItem | undefined
+): WorkTemplateItem | undefined =>
+  visit(item.fields || []) ||
+  visit(item.subTasks || []) ||
+  visit(item.children || []) ||
+  visit(item.yesItems || []) ||
+  visit(item.noItems || [])
+
 
 export type WorkPaletteType =
   | 'section'
@@ -131,6 +160,10 @@ export const createFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
   if (type === 'dropdown' || type === 'checkbox') {
     item.options = ['Option 1', 'Option 2']
   }
+  if (type === 'boolean') {
+    item.yesItems = []
+    item.noItems = []
+  }
 
   return item
 }
@@ -141,7 +174,26 @@ export const cloneWithNewIds = (item: WorkTemplateItem): WorkTemplateItem => ({
   description: item.description ? `${item.description} (Copy)` : 'Copy',
   fields: item.fields?.map((field) => ({ ...cloneWithNewIds(field), description: field.description })),
   subTasks: item.subTasks?.map((subTask) => ({ ...cloneWithNewIds(subTask), description: subTask.description })),
-  children: item.children?.map((child) => ({ ...cloneWithNewIds(child), description: child.description }))
+  children: item.children?.map((child) => ({ ...cloneWithNewIds(child), description: child.description })),
+  yesItems: item.yesItems?.map((child) => ({ ...cloneWithNewIds(child), description: child.description })),
+  noItems: item.noItems?.map((child) => ({ ...cloneWithNewIds(child), description: child.description }))
+})
+
+const migrateField = (field: WorkTemplateItem): WorkTemplateItem => ({
+  ...field,
+  itemKind: field.itemKind || 'field',
+  yesItems: field.dataType === 'boolean' || field.yesItems
+    ? (field.yesItems || []).map(migrateField)
+    : field.yesItems,
+  noItems: field.dataType === 'boolean' || field.noItems
+    ? (field.noItems || []).map(migrateField)
+    : field.noItems,
+  fields: field.fields?.map(migrateField),
+  subTasks: field.subTasks?.map((subTask) => ({
+    ...subTask,
+    itemKind: 'subtask' as const,
+    fields: (subTask.fields || []).map(migrateField)
+  }))
 })
 
 export const migrateWorkTasks = (tasks: WorkTemplateItem[] = []): WorkTemplateItem[] =>
@@ -159,11 +211,11 @@ export const migrateWorkTasks = (tasks: WorkTemplateItem[] = []): WorkTemplateIt
         ...task,
         itemKind: 'task',
         dataType: task.dataType || 'none',
-        fields: (task.fields || []).map((field) => ({ ...field, itemKind: 'field' as const })),
+        fields: (task.fields || []).map(migrateField),
         subTasks: (task.subTasks || []).map((subTask) => ({
           ...subTask,
           itemKind: 'subtask' as const,
-          fields: (subTask.fields || []).map((field) => ({ ...field, itemKind: 'field' as const }))
+          fields: (subTask.fields || []).map(migrateField)
         })),
         children: task.children ? migrateWorkTasks(task.children) : task.children
       }
@@ -178,7 +230,7 @@ export const migrateWorkTasks = (tasks: WorkTemplateItem[] = []): WorkTemplateIt
       itemKind: 'task',
       linkedTaskId: task.linkedTaskId,
       fields: hasOwnField
-        ? [{ ...task, id: `${task.id}_field`, itemKind: 'field' }]
+        ? [migrateField({ ...task, id: `${task.id}_field`, itemKind: 'field' })]
         : [],
       subTasks: []
     }
@@ -201,26 +253,72 @@ export const updateItemById = (
       ) {
         next.options = updates.dataType === 'radio' ? ['Pass', 'Fail'] : ['Option 1', 'Option 2']
       }
+      if (updates.dataType === 'boolean') {
+        next.yesItems = next.yesItems || []
+        next.noItems = next.noItems || []
+      }
       return next
     }
-    return {
-      ...item,
-      fields: item.fields ? updateItemById(item.fields, id, updates) : item.fields,
-      subTasks: item.subTasks ? updateItemById(item.subTasks, id, updates) : item.subTasks,
-      children: item.children ? updateItemById(item.children, id, updates) : item.children
-    }
+    return mapNested(item, (nested) => updateItemById(nested, id, updates))
   })
 
 export const removeItemById = (items: WorkTemplateItem[], id: string): WorkTemplateItem[] =>
   items
     .filter((item) => item.id !== id)
     .map((item) => ({
-      ...item,
-      fields: item.fields ? removeItemById(item.fields, id) : item.fields,
-      subTasks: item.subTasks ? removeItemById(item.subTasks, id) : item.subTasks,
-      children: item.children ? removeItemById(item.children, id) : item.children,
+      ...mapNested(item, (nested) => removeItemById(nested, id)),
       linkedTaskId: item.linkedTaskId === id ? undefined : item.linkedTaskId
     }))
+
+export type BranchParent = {
+  fieldId: string
+  branch: BooleanBranch
+  index: number
+}
+
+export const findBranchParent = (
+  tasks: WorkTemplateItem[],
+  itemId: string
+): BranchParent | null => {
+  const searchFields = (fields: WorkTemplateItem[]): BranchParent | null => {
+    for (const field of fields) {
+      const yesIndex = (field.yesItems || []).findIndex((item) => item.id === itemId)
+      if (yesIndex !== -1) return { fieldId: field.id, branch: 'yes', index: yesIndex + 1 }
+      const noIndex = (field.noItems || []).findIndex((item) => item.id === itemId)
+      if (noIndex !== -1) return { fieldId: field.id, branch: 'no', index: noIndex + 1 }
+      const nestedYes = searchFields(field.yesItems || [])
+      if (nestedYes) return nestedYes
+      const nestedNo = searchFields(field.noItems || [])
+      if (nestedNo) return nestedNo
+    }
+    return null
+  }
+
+  for (const task of tasks) {
+    // Item itself may be a boolean field (e.g. nested in a branch list)
+    if (task.dataType === 'boolean') {
+      const yesIndex = (task.yesItems || []).findIndex((item) => item.id === itemId)
+      if (yesIndex !== -1) return { fieldId: task.id, branch: 'yes', index: yesIndex + 1 }
+      const noIndex = (task.noItems || []).findIndex((item) => item.id === itemId)
+      if (noIndex !== -1) return { fieldId: task.id, branch: 'no', index: noIndex + 1 }
+      const nestedYes = searchFields(task.yesItems || [])
+      if (nestedYes) return nestedYes
+      const nestedNo = searchFields(task.noItems || [])
+      if (nestedNo) return nestedNo
+    }
+
+    const inFields = searchFields(task.fields || [])
+    if (inFields) return inFields
+
+    for (const subTask of task.subTasks || []) {
+      const found = searchFields(subTask.fields || [])
+      if (found) return found
+    }
+    const inChildren = findBranchParent(task.children || [], itemId)
+    if (inChildren) return inChildren
+  }
+  return null
+}
 
 export const findFieldParent = (
   tasks: WorkTemplateItem[],
@@ -233,13 +331,15 @@ export const findFieldParent = (
       const subFieldIndex = (subTask.fields || []).findIndex((field) => field.id === fieldId)
       if (subFieldIndex !== -1) return { containerId: subTask.id, index: subFieldIndex + 1 }
     }
+    for (const field of task.fields || []) {
+      const inYes = findFieldParent(field.yesItems || [], fieldId)
+      if (inYes) return inYes
+      const inNo = findFieldParent(field.noItems || [], fieldId)
+      if (inNo) return inNo
+    }
     for (const nestedTask of task.children || []) {
-      const nestedIndex = (nestedTask.fields || []).findIndex((field) => field.id === fieldId)
-      if (nestedIndex !== -1) return { containerId: nestedTask.id, index: nestedIndex + 1 }
-      for (const subTask of nestedTask.subTasks || []) {
-        const nestedSubIndex = (subTask.fields || []).findIndex((field) => field.id === fieldId)
-        if (nestedSubIndex !== -1) return { containerId: subTask.id, index: nestedSubIndex + 1 }
-      }
+      const nested = findFieldParent([nestedTask], fieldId)
+      if (nested) return nested
     }
   }
   return null
@@ -248,12 +348,8 @@ export const findFieldParent = (
 export const findItemById = (items: WorkTemplateItem[], id: string): WorkTemplateItem | undefined => {
   for (const item of items) {
     if (item.id === id) return item
-    const nestedField = item.fields ? findItemById(item.fields, id) : undefined
-    if (nestedField) return nestedField
-    const nestedSubTask = item.subTasks ? findItemById(item.subTasks, id) : undefined
-    if (nestedSubTask) return nestedSubTask
-    const nestedChild = item.children ? findItemById(item.children, id) : undefined
-    if (nestedChild) return nestedChild
+    const nested = walkNested(item, (list) => findItemById(list, id))
+    if (nested) return nested
   }
   return undefined
 }
@@ -278,11 +374,22 @@ export const insertFieldInContainer = (
     if (task.id === containerId) {
       return { ...task, fields: insertAt(task.fields || [], index, item) }
     }
-    return {
-      ...task,
-      subTasks: task.subTasks ? insertFieldInContainer(task.subTasks, containerId, index, item) : task.subTasks,
-      children: task.children ? insertFieldInContainer(task.children, containerId, index, item) : task.children
+    return mapNested(task, (nested) => insertFieldInContainer(nested, containerId, index, item))
+  })
+
+export const insertBranchItem = (
+  tasks: WorkTemplateItem[],
+  fieldId: string,
+  branch: BooleanBranch,
+  index: number,
+  item: WorkTemplateItem
+): WorkTemplateItem[] =>
+  tasks.map((task) => {
+    if (task.id === fieldId) {
+      const key = branch === 'yes' ? 'yesItems' : 'noItems'
+      return { ...task, [key]: insertAt(task[key] || [], index, item) }
     }
+    return mapNested(task, (nested) => insertBranchItem(nested, fieldId, branch, index, item))
   })
 
 export const insertSubTaskInTask = (
@@ -328,6 +435,17 @@ export const insertTaskInSection = (
   })
 
 export const flattenWorkTasksForRuntime = (tasks: WorkTemplateItem[] = []): WorkTemplateItem[] => {
+  const flattenField = (field: WorkTemplateItem): WorkTemplateItem[] => {
+    const output: WorkTemplateItem[] = [
+      {
+        ...field,
+        yesItems: field.yesItems,
+        noItems: field.noItems
+      }
+    ]
+    return output
+  }
+
   const output: WorkTemplateItem[] = []
   tasks.forEach((task) => {
     if (task.itemKind === 'section') {
@@ -349,7 +467,7 @@ export const flattenWorkTasksForRuntime = (tasks: WorkTemplateItem[] = []): Work
         required: task.required,
         linkedTaskId: task.linkedTaskId
       })
-      ;(task.fields || []).forEach((field) => output.push(field))
+      ;(task.fields || []).forEach((field) => output.push(...flattenField(field)))
       if (task.subTasks?.length) {
         output.push(...flattenWorkTasksForRuntime(task.subTasks))
       }

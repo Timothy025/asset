@@ -4,6 +4,16 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: Pending Push (2026-08-21)
+- **Date**: Fri Aug 21 14:01:50 2026 +0530
+- **Message**: `Remove Do after task linking and sidebar hint text from Work Template Builder`
+- **Files Modified**:
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+  - `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+- **Summary**: Removed the "Do after" task linking selection and tag rendering from Work Template Builder canvas and checklist task items, and removed the sidebar hint instruction text.
+
+---
+
 ### Commit: `4ae8b2d`
 - **Date**: Fri Aug 21 10:35:15 2026 +0530
 - **Message**: `Integrate PM Policy tab into Master Data, remove PM Policies button from PM page, native FormEngine UI, and User Management Work Pre-Assignment tree & multi-select controls`

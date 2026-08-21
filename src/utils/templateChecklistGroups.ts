@@ -14,6 +14,8 @@ export interface WorkChecklistItem {
   subTasks?: WorkChecklistItem[]
   children?: WorkChecklistItem[]
   linkedTaskId?: string
+  yesItems?: WorkChecklistItem[]
+  noItems?: WorkChecklistItem[]
 }
 
 export interface WorkChecklistGroup {

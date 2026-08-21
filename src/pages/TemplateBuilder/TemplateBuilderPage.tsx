@@ -103,6 +103,8 @@ export interface ChecklistItem {
   subTasks?: ChecklistItem[]
   children?: ChecklistItem[]
   linkedTaskId?: string
+  yesItems?: ChecklistItem[]
+  noItems?: ChecklistItem[]
 }
 
 export const AVAILABLE_USERS = [
