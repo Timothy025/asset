@@ -4,6 +4,28 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: `5fb6372`
+- **Date**: Fri Aug 21 10:35:15 2026 +0530
+- **Message**: `Integrate PM Policy tab into Master Data, remove PM Policies button from PM page, native FormEngine UI, and User Management Work Pre-Assignment tree & multi-select controls`
+- **Files Modified**:
+  - `src/components/ChecklistModal/ChecklistModal.tsx`
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+  - `src/components/PMPolicyManagementModal/PMPolicyManagementModal.css`
+  - `src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx`
+  - `src/pages/ChargingStations/AddChargingStationPage.tsx`
+  - `src/pages/MasterData/MasterDataPage.css`
+  - `src/pages/MasterData/MasterDataPage.tsx`
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.css`
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+  - `src/pages/ProjectDetail/views/KanbanView.tsx`
+  - `src/pages/RoleManagement/RoleManagement.tsx`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+  - `vite.config.ts`
+- **Summary**: Centralized PM Policy management into Master Data Policy tab, removed PM Policies trigger button & modal from Preventive Maintenance header, updated User Management table Work Pre-Assignment column with Installation table circular info badge + popover card, updated Add User modal with Asset Category radio buttons, multi-select dropdowns for OEMs/Spares (single line with responsive +N overflow), and checkboxed Hierarchy Tree dropdown.
+
+---
+
 ### Commit: `c1bbed1`
 - **Date**: Thu Aug 20 11:18:43 2026 +0530
 - **Message**: `Refine Work Template Builder drag-and-drop canvas, Add field sidebar, and align page padding to 24px`

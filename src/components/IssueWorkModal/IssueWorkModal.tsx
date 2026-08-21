@@ -407,7 +407,11 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
               ? 'Medium'
               : 'Low'
         : undefined,
-      serviceType: 'internal'
+      serviceType: 'internal',
+      teamLead: 'lead1',
+      teamMembers: ['member1'],
+      secondaryApprover: 'Alex Turner',
+      primaryApprover: 'Sarah Johnson'
     });
   }, [visible, initialData, form]);
 
@@ -598,6 +602,10 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                   rules={[{ required: true, message: 'Please select team lead' }]}
                 >
                   <Select placeholder="Choose lead">
+                    <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
+                    <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
+                    <Option value="John Smith">John Smith (Pre-assigned: Region South)</Option>
+                    <Option value="Emily Davis">Emily Davis (Pre-assigned: OEM Delta)</Option>
                     <Option value="lead1">Lead 1</Option>
                     <Option value="lead2">Lead 2</Option>
                   </Select>
@@ -614,8 +622,43 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                     placeholder="Choose team members"
                     maxTagCount="responsive"
                   >
+                    <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
+                    <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
+                    <Option value="John Smith">John Smith (Pre-assigned: Region South)</Option>
+                    <Option value="Emily Davis">Emily Davis (Pre-assigned: OEM Delta)</Option>
                     <Option value="member1">Member 1</Option>
                     <Option value="member2">Member 2</Option>
+                  </Select>
+                </Form.Item>
+              </Col>
+            </Row>
+
+            <Row gutter={12}>
+              <Col span={12}>
+                <Form.Item
+                  label="Secondary Approver"
+                  name="secondaryApprover"
+                >
+                  <Select placeholder="Choose secondary approver" allowClear>
+                    <Option value="Alex Turner">Alex Turner</Option>
+                    <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
+                    <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
+                    <Option value="Manager Ravi">Manager Ravi</Option>
+                    <Option value="David Lee">David Lee</Option>
+                  </Select>
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item
+                  label="Primary Approver"
+                  name="primaryApprover"
+                >
+                  <Select placeholder="Choose primary approver" allowClear>
+                    <Option value="Alex Turner">Alex Turner</Option>
+                    <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
+                    <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
+                    <Option value="Manager Ravi">Manager Ravi</Option>
+                    <Option value="David Lee">David Lee</Option>
                   </Select>
                 </Form.Item>
               </Col>

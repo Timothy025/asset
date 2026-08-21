@@ -1049,6 +1049,34 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
     return delayedTaskIds.includes(task.id);
   })();
 
+  // Helper to get delay info (delay % and specific checklist causing delay)
+  const getDelayInfo = (taskId: string, title: string) => {
+    const match = taskId.match(/\d+/);
+    const num = match ? parseInt(match[0], 10) : 1;
+    
+    const delayChecklistMap: Record<string, { percent: number; checklistName: string }> = {
+      'task-001': { percent: 18, checklistName: 'Site Survey & Structural Inspection Checklist' },
+      'task-003': { percent: 24, checklistName: 'Transformer & HT Panel Inspection Checklist' },
+      'task-007': { percent: 15, checklistName: 'DSO Metering & Protection Relay Test Checklist' },
+      'task-012': { percent: 30, checklistName: 'Earthing & Lightning Protection Audit Checklist' },
+      'task-015': { percent: 22, checklistName: 'Grid Interconnect & Safety Test Checklist' },
+      'task-019': { percent: 28, checklistName: 'CEIG Statutory Clearance Checklist' },
+      'task-020': { percent: 14, checklistName: 'Final Load Balancing Audit Checklist' },
+    };
+
+    if (delayChecklistMap[taskId]) {
+      return delayChecklistMap[taskId];
+    }
+
+    const percent = ((num * 7) % 25) + 12;
+    return {
+      percent,
+      checklistName: `${title} Checklist`
+    };
+  };
+
+  const delayInfo = isDelayed ? getDelayInfo(task.id, task.title) : null;
+
 
 
   // Check if task has attachments in checklist
@@ -1347,6 +1375,34 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
           </div>
         )}
       </div>
+
+      {/* Delay Information Banner if task is delayed */}
+      {isDelayed && delayInfo && (
+        <div style={{
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '2px',
+          backgroundColor: '#fff1f0',
+          border: '1px solid #ffa39e',
+          borderRadius: '4px',
+          padding: '4px 6px',
+          boxSizing: 'border-box',
+          margin: '2px 0'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+            <Tag color="red" style={{ fontSize: '10px', fontWeight: 700, margin: 0, padding: '0 4px', lineHeight: '16px' }}>
+              +{delayInfo.percent}% Delay
+            </Tag>
+            <Text style={{ fontSize: '10px', color: '#ff4d4f', fontWeight: 600 }}>
+              Overdue
+            </Text>
+          </div>
+          <Text style={{ fontSize: '10px', color: '#cf1322', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <span style={{ fontWeight: 600 }}>Delaying Checklist:</span> {delayInfo.checklistName}
+          </Text>
+        </div>
+      )}
 
       {/* Bottom Row: Date Range and Progress */}
       <div style={{
@@ -2237,6 +2293,43 @@ const KanbanView: React.FC<KanbanViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Project Delay Summary Bar */}
+      <div style={{
+        backgroundColor: '#fff2f0',
+        border: '1px solid #ffccc7',
+        borderRadius: '8px',
+        padding: '10px 16px',
+        marginBottom: '12px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '12px'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <Tag color="error" style={{ fontSize: '13px', fontWeight: 700, padding: '4px 10px', borderRadius: '4px', margin: 0 }}>
+            Project Delay: +21.4%
+          </Tag>
+          <Text style={{ fontSize: '13px', color: '#cf1322', fontWeight: 500 }}>
+            Critical path checklists impacting overall project completion date.
+          </Text>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <Text style={{ fontSize: '12px', color: '#595959', fontWeight: 600 }}>
+            Checklists Causing Delay:
+          </Text>
+          <Tag color="red" style={{ fontSize: '11px', fontWeight: 600 }}>
+            Transformer & HT Panel (+24%)
+          </Tag>
+          <Tag color="red" style={{ fontSize: '11px', fontWeight: 600 }}>
+            CEIG Clearance (+28%)
+          </Tag>
+          <Tag color="red" style={{ fontSize: '11px', fontWeight: 600 }}>
+            Earthing Audit (+30%)
+          </Tag>
+        </div>
+      </div>
 
       <DndContext
         sensors={sensors}

@@ -799,6 +799,26 @@
     gap: 16px;
   }
 
+  /* PM Policy Asset Card & Modal Styling in Master Data */
+  .pm-policy-asset-card {
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .pm-policy-editor-modal .ant-modal-header {
+    border-bottom: none !important;
+    padding: 16px 24px 4px 24px;
+    margin-bottom: 0;
+    background-color: #ffffff;
+  }
+
+  .pm-policy-editor-modal .ant-modal-body {
+    padding: 4px 24px 20px 24px !important;
+  }
+
   .page-header h1 {
     font-size: 20px;
     text-align: left;

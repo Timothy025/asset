@@ -1,18 +1,171 @@
+/* Native Application FormEngine & Work Template Canvas Styling */
+
 .work-template-canvas-container {
   width: 100%;
-  background: #ffffff;
+  height: calc(100vh - 140px);
+  min-height: 650px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-.work-template-canvas-viewer {
+.work-template-canvas-header {
+  padding: 12px 20px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.work-template-canvas-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Left Component Palette Sidebar */
+.work-template-palette {
+  width: 260px;
+  background-color: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.palette-item-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 10px 12px;
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.palette-item-card:hover {
+  border-color: #E23151;
+  background-color: #fff1f0;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(226, 49, 81, 0.12);
+}
+
+.palette-item-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background-color: #fff1f0;
+  color: #E23151;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* Center Canvas */
+.work-template-main-canvas {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.canvas-field-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #ffffff;
+  padding: 14px 16px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  position: relative;
+}
+
+.canvas-field-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.canvas-field-card.selected {
+  border: 2px solid #E23151 !important;
+  background-color: #ffffff;
+  box-shadow: 0 4px 12px rgba(226, 49, 81, 0.15) !important;
+}
+
+.canvas-field-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.canvas-field-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.85;
+}
+
+.canvas-field-card:hover .canvas-field-card-actions {
+  opacity: 1;
+}
+
+/* Right Property Inspector Sidebar */
+.work-template-inspector {
+  width: 320px;
+  background-color: #ffffff;
+  border-left: 1px solid #e2e8f0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.inspector-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* Live Preview Mode Styling */
+.work-template-preview-container {
   width: 100%;
-  background: #fff;
+  max-width: 720px;
+  margin: 0 auto;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
-/* Force Formily Designer to take full height of the container */
-.work-template-canvas-container .dn-designer {
-  height: 100% !important;
-}
-
-.work-template-canvas-container .dn-studio-panel {
-  height: 100% !important;
+.three-phase-voltage-box {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  background-color: #fafafa;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #f0f0f0;
 }

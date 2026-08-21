@@ -1,0 +1,95 @@
+/* PM Policy Management Modals Styling */
+
+.pm-policy-modal .ant-modal-content,
+.pm-policy-editor-modal .ant-modal-content {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.pm-policy-modal .ant-modal-header,
+.pm-policy-editor-modal .ant-modal-header {
+  border-bottom: none !important;
+  padding: 16px 24px 4px 24px;
+  margin-bottom: 0;
+  background-color: #ffffff;
+}
+
+.pm-policy-modal .ant-modal-title,
+.pm-policy-editor-modal .ant-modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  display: flex;
+  align-items: center;
+}
+
+.pm-policy-modal .ant-modal-close,
+.pm-policy-editor-modal .ant-modal-close {
+  top: 16px;
+  right: 16px;
+}
+
+.pm-policy-modal .ant-modal-body,
+.pm-policy-editor-modal .ant-modal-body {
+  padding: 4px 24px 20px 24px !important;
+}
+
+.pm-policy-editor-modal .ant-modal-footer {
+  border-top: 1px solid #f0f0f0;
+  padding: 12px 24px;
+  background-color: #ffffff;
+}
+
+/* Form Item Styling */
+.pm-policy-editor-form .ant-form-item {
+  margin-bottom: 14px;
+}
+
+.pm-policy-editor-form .ant-form-item-label > label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.pm-policy-editor-form .ant-input,
+.pm-policy-editor-form .ant-select-selector {
+  font-size: 13px;
+  border-radius: 4px;
+}
+
+/* Radio Button Theme Override */
+.pm-policy-editor-form .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  color: #E23151;
+  border-color: #E23151;
+  background: #fff1f0;
+}
+
+.pm-policy-editor-form .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled)::before {
+  background-color: #E23151;
+}
+
+.pm-policy-editor-form .ant-radio-button-wrapper:hover {
+  color: #E23151;
+}
+
+/* Asset Container Card */
+.pm-policy-asset-card {
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+/* Table Styling inside Modal */
+.pm-policy-table .ant-table-thead > tr > th {
+  background-color: #fafafa;
+  font-weight: 600;
+  color: #374151;
+  font-size: 13px;
+}
+
+.pm-policy-table .ant-table-tbody > tr > td {
+  font-size: 13px;
+}

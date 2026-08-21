@@ -448,9 +448,8 @@ const mapCountryName = (country: string): string => {
             <Form.Item
               label="Business Unit"
               name="businessUnit"
-              rules={[{ required: true, message: 'Please select business unit' }]}
             >
-              <Select placeholder="Select Business Unit">
+              <Select placeholder="Select Business Unit (Optional)" allowClear>
                 <Select.Option value="unit1">Business Unit 1</Select.Option>
                 <Select.Option value="unit2">Business Unit 2</Select.Option>
                 <Select.Option value="unit3">Business Unit 3</Select.Option>

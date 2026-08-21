@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   Button,
   Space,
@@ -19,18 +19,22 @@ import {
   Segmented,
   ConfigProvider,
   Popover,
-  List
+  List,
+  Dropdown,
+  Checkbox,
+  Collapse
 } from 'antd';
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward, faBell, faCheck, faTimes } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward, faBell, faCheck, faTimes, faColumns, faCaretRight, faSliders, faLayerGroup } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import ChecklistModal from '../../components/ChecklistModal';
 import IssueWorkModal from '../../components/IssueWorkModal';
 import { Task } from '../ProjectDetail/ProjectDetail';
 import { Checklist } from '../ProjectDetail/data/mockData';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
+import useLocalStorage from '../../hooks/useLocalStorage';
 import './PreventiveMaintenance.css';
 
 const { RangePicker } = DatePicker;
@@ -67,6 +71,8 @@ interface MaintenanceTask {
   skipped?: boolean;
   requestedBy?: string;
   requestedAt?: string;
+  secondaryApprover?: string;
+  primaryApprover?: string;
 }
 
 const DEFAULT_PAGE_SIZE = 15;
@@ -156,6 +162,172 @@ const CustomTreeFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clea
   );
 };
 
+const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters, title }: any) => {
+  const [minVal, setMinVal] = useState<string>(selectedKeys[0]?.min ?? '');
+  const [maxVal, setMaxVal] = useState<string>(selectedKeys[0]?.max ?? '');
+
+  const handleSearch = () => {
+    setSelectedKeys([{ min: minVal, max: maxVal }]);
+    confirm();
+  };
+
+  const handleReset = () => {
+    setMinVal('');
+    setMaxVal('');
+    clearFilters && clearFilters();
+    setSelectedKeys([]);
+    confirm();
+  };
+
+  return (
+    <div style={{ padding: 12, width: 220 }}>
+      <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, color: '#333' }}>
+        Filter {title || 'Age'} (Days)
+      </div>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+        <Input
+          type="number"
+          placeholder="Min days"
+          value={minVal}
+          onChange={(e) => setMinVal(e.target.value)}
+          onPressEnter={handleSearch}
+          size="small"
+        />
+        <span style={{ color: '#8c8c8c' }}>-</span>
+        <Input
+          type="number"
+          placeholder="Max days"
+          value={maxVal}
+          onChange={(e) => setMaxVal(e.target.value)}
+          onPressEnter={handleSearch}
+          size="small"
+        />
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Button
+          type="primary"
+          onClick={handleSearch}
+          size="small"
+          style={{ width: 90, backgroundColor: '#E23151', borderColor: '#E23151' }}
+        >
+          Apply
+        </Button>
+        <Button onClick={handleReset} size="small" style={{ width: 90 }}>
+          Reset
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+const getStatusAgeDays = (task: MaintenanceTask, field: string): number => {
+  if ((task as any)[field] !== undefined) {
+    return Number((task as any)[field]) || 0;
+  }
+  const hash = (task.id || '').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  if (field === 'unassignedWorkAge') {
+    return task.status === 'Unassigned' ? (hash % 10) + 1 : (hash % 4) + 1;
+  }
+  if (field === 'assignedWorkAge') {
+    return task.status === 'Assigned' ? (hash % 8) + 1 : task.status === 'Unassigned' ? 0 : (hash % 3) + 1;
+  }
+  if (field === 'workingWorkAge') {
+    return task.status === 'Working' ? (hash % 6) + 1 : ['Unassigned', 'Assigned'].includes(task.status) ? 0 : (hash % 3) + 1;
+  }
+  if (field === 'underReviewApprover1WorkAge') {
+    return task.status === 'Under Review' ? (hash % 5) + 1 : task.status === 'Completed' ? (hash % 2) + 1 : 0;
+  }
+  if (field === 'underReviewApprover2WorkAge') {
+    return task.status === 'Under Review' ? (hash % 4) + 1 : task.status === 'Completed' ? (hash % 2) + 1 : 0;
+  }
+  return parseInt(task.workAge) || 0;
+};
+
+type ColumnConfigOption = {
+  key: string;
+  label: string;
+  children?: Array<{
+    key: string;
+    label: string;
+  }>;
+};
+
+const DEFAULT_VISIBLE_COLUMN_KEYS = [
+  'station',
+  'charger',
+  'workName',
+  'workType',
+  'workAgeGroup',
+  'workAge',
+  'unassignedWorkAge',
+  'assignedWorkAge',
+  'workingWorkAge',
+  'underReviewApprover1WorkAge',
+  'underReviewApprover2WorkAge',
+  'chargerSpecs',
+  'chargerType',
+  'chargerOwnership',
+  'soldBy',
+  'dates',
+  'commissionedOn',
+  'maintenanceDue',
+  'lastService',
+  'deviations',
+  'overdueBy',
+  'scheduledStartDeviation',
+  'status',
+  'state',
+  'assigneesCol'
+];
+
+const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
+  { key: 'station', label: 'Charging Station' },
+  { key: 'charger', label: 'Charger Details' },
+  { key: 'workName', label: 'Work Name' },
+  { key: 'workType', label: 'Work Type' },
+  {
+    key: 'workAgeGroup',
+    label: 'Work Age Breakdown',
+    children: [
+      { key: 'workAge', label: 'Total Work Age' },
+      { key: 'unassignedWorkAge', label: 'Unassigned Work Age' },
+      { key: 'assignedWorkAge', label: 'Assigned Work Age' },
+      { key: 'workingWorkAge', label: 'Working Work Age' },
+      { key: 'underReviewApprover1WorkAge', label: 'Under Review Approver 1 Work Age' },
+      { key: 'underReviewApprover2WorkAge', label: 'Under Review Approver 2 Work Age' }
+    ]
+  },
+  {
+    key: 'chargerSpecs',
+    label: 'Charger Specifications',
+    children: [
+      { key: 'chargerType', label: 'CP Type' },
+      { key: 'chargerOwnership', label: 'Charger Ownership' },
+      { key: 'soldBy', label: 'Sold By' }
+    ]
+  },
+  {
+    key: 'dates',
+    label: 'Key Dates',
+    children: [
+      { key: 'commissionedOn', label: 'Commissioned on' },
+      { key: 'maintenanceDue', label: 'Maintenance Due' },
+      { key: 'lastService', label: 'Completed on' }
+    ]
+  },
+  {
+    key: 'deviations',
+    label: 'Deviations',
+    children: [
+      { key: 'overdueBy', label: 'Maintenance due deviation' },
+      { key: 'scheduledStartDeviation', label: 'Scheduled start deviation' }
+    ]
+  },
+  { key: 'status', label: 'Work Status' },
+  { key: 'state', label: 'State' },
+  { key: 'assigneesCol', label: 'Assignees' }
+];
+
 const PreventiveMaintenance: React.FC = () => {
   const navigate = useNavigate();
   const [filterType, setFilterType] = useState<'all' | 'due3m' | 'skipped'>('all');
@@ -171,6 +343,7 @@ const PreventiveMaintenance: React.FC = () => {
   const [lastMaintenanceFilter, setLastMaintenanceFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [lastServiceDateFilter, setLastServiceDateFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [isExportModalVisible, setIsExportModalVisible] = useState(false);
+  const [isGroupedByStationDate, setIsGroupedByStationDate] = useState<boolean>(false);
   const [exportDateRange, setExportDateRange] = useState<any>(null);
   const [exportActiveTab, setExportActiveTab] = useState<string>('export-preventive');
   const [downloadType, setDownloadType] = useState<'maintenance-due' | 'scheduled-dates' | 'actual-dates' | 'preventive-maintenance-monitoring'>('maintenance-due');
@@ -190,6 +363,83 @@ const PreventiveMaintenance: React.FC = () => {
     scheduledStartDeviation?: string | string[];
     workType?: string | string[];
   }>({});
+
+  const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorage<string[]>(
+    'pm-visible-columns',
+    DEFAULT_VISIBLE_COLUMN_KEYS
+  );
+  const [expandedColumnGroup, setExpandedColumnGroup] = useState<string | null>(null);
+
+  const groupedColumnConfigOptions = useMemo<ColumnConfigOption[]>(
+    () => BASE_PM_COLUMN_CONFIG_OPTIONS,
+    []
+  );
+
+  const effectiveVisibleColumnKeys = useMemo(() => {
+    const next = new Set(visibleColumnKeys);
+
+    groupedColumnConfigOptions.forEach((option) => {
+      const childKeys = option.children?.map((child) => child.key) || [];
+      if (next.has(option.key) && !childKeys.some((key) => next.has(key))) {
+        childKeys.forEach((key) => next.add(key));
+      }
+    });
+
+    return Array.from(next);
+  }, [groupedColumnConfigOptions, visibleColumnKeys]);
+
+  useEffect(() => {
+    const hasDifferentKeys =
+      effectiveVisibleColumnKeys.length !== visibleColumnKeys.length ||
+      effectiveVisibleColumnKeys.some((key) => !visibleColumnKeys.includes(key));
+
+    if (hasDifferentKeys) {
+      setVisibleColumnKeys(effectiveVisibleColumnKeys);
+    }
+  }, [effectiveVisibleColumnKeys, setVisibleColumnKeys, visibleColumnKeys]);
+
+  const availableColumnOptions = useMemo<ColumnConfigOption[]>(
+    () => BASE_PM_COLUMN_CONFIG_OPTIONS,
+    []
+  );
+
+  const handleColumnOptionToggle = useCallback((option: ColumnConfigOption, checked: boolean) => {
+    setVisibleColumnKeys((prevKeys) => {
+      const nextKeys = new Set(prevKeys);
+      const childKeys = option.children?.map((child) => child.key) || [];
+
+      if (checked) {
+        nextKeys.add(option.key);
+        childKeys.forEach((key) => nextKeys.add(key));
+      } else {
+        nextKeys.delete(option.key);
+        childKeys.forEach((key) => nextKeys.delete(key));
+      }
+
+      return Array.from(nextKeys);
+    });
+  }, [setVisibleColumnKeys]);
+
+  const handleNestedColumnOptionToggle = useCallback((option: ColumnConfigOption, childKey: string, checked: boolean) => {
+    const siblingKeys = option.children?.map((child) => child.key) || [];
+
+    setVisibleColumnKeys((prevKeys) => {
+      const nextKeys = new Set(prevKeys);
+
+      if (checked) {
+        nextKeys.add(option.key);
+        nextKeys.add(childKey);
+      } else {
+        nextKeys.delete(childKey);
+        const hasRemainingSelectedChildren = siblingKeys.some((key) => key !== childKey && nextKeys.has(key));
+        if (!hasRemainingSelectedChildren) {
+          nextKeys.delete(option.key);
+        }
+      }
+
+      return Array.from(nextKeys);
+    });
+  }, [setVisibleColumnKeys]);
 
   // Handle table filter changes
   const handleTableFilterChange = (filters: any) => {
@@ -1186,7 +1436,11 @@ const PreventiveMaintenance: React.FC = () => {
             status: 'Assigned' as const,
             scheduledStart: selectedDate,
             maintenanceDue: selectedDate,
-            overdueBy: 'N/A'
+            overdueBy: 'N/A',
+            lead: formData.teamLead || task.lead,
+            assignees: formData.teamMembers || task.assignees,
+            secondaryApprover: formData.secondaryApprover,
+            primaryApprover: formData.primaryApprover
           };
         }
         return task;
@@ -1360,8 +1614,8 @@ const PreventiveMaintenance: React.FC = () => {
       {
         title: (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Work Age
-            <Tooltip title="Number of days since the preventive maintenance work was issued">
+            Total Work Age
+            <Tooltip title="Total number of days since the preventive maintenance work was created/issued">
               <span
                 style={{
                   display: 'inline-block',
@@ -1385,14 +1639,259 @@ const PreventiveMaintenance: React.FC = () => {
         ),
         dataIndex: 'workAge',
         key: 'workAge',
-        width: 110,
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
-          const aNum = parseInt(a.workAge) || 0;
-          const bNum = parseInt(b.workAge) || 0;
-          return aNum - bNum;
+        width: 140,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Total Work Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          if (!value || (value.min === '' && value.max === '')) return true;
+          const days = getStatusAgeDays(record, 'workAge');
+          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
+          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
+          return days >= min && days <= max;
         },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'workAge') - getStatusAgeDays(b, 'workAge'),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (age: string) => age || 'N/A'
+        render: (_val: string, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'workAge');
+          return `${days} ${days === 1 ? 'day' : 'days'}`;
+        }
+      },
+      {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Unassigned Work Age
+            <Tooltip title="Number of days work remained in Unassigned status">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        key: 'unassignedWorkAge',
+        width: 160,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Unassigned Work Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          if (!value || (value.min === '' && value.max === '')) return true;
+          const days = getStatusAgeDays(record, 'unassignedWorkAge');
+          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
+          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
+          return days >= min && days <= max;
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'unassignedWorkAge') - getStatusAgeDays(b, 'unassignedWorkAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_: any, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'unassignedWorkAge');
+          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
+          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+        }
+      },
+      {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Assigned Work Age
+            <Tooltip title="Number of days work remained in Assigned status">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        key: 'assignedWorkAge',
+        width: 150,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Assigned Work Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          if (!value || (value.min === '' && value.max === '')) return true;
+          const days = getStatusAgeDays(record, 'assignedWorkAge');
+          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
+          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
+          return days >= min && days <= max;
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'assignedWorkAge') - getStatusAgeDays(b, 'assignedWorkAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_: any, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'assignedWorkAge');
+          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
+          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+        }
+      },
+      {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Working Work Age
+            <Tooltip title="Number of days work remained in Working status">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        key: 'workingWorkAge',
+        width: 150,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Working Work Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          if (!value || (value.min === '' && value.max === '')) return true;
+          const days = getStatusAgeDays(record, 'workingWorkAge');
+          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
+          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
+          return days >= min && days <= max;
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'workingWorkAge') - getStatusAgeDays(b, 'workingWorkAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_: any, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'workingWorkAge');
+          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
+          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+        }
+      },
+      {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Under Review (Approver 1) Work Age
+            <Tooltip title="Number of days work remained under review with Secondary Approver">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        key: 'underReviewApprover1WorkAge',
+        width: 210,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Under Review (Approver 1) Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          if (!value || (value.min === '' && value.max === '')) return true;
+          const days = getStatusAgeDays(record, 'underReviewApprover1WorkAge');
+          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
+          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
+          return days >= min && days <= max;
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'underReviewApprover1WorkAge') - getStatusAgeDays(b, 'underReviewApprover1WorkAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_: any, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'underReviewApprover1WorkAge');
+          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
+          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+        }
+      },
+      {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Under Review (Approver 2) Work Age
+            <Tooltip title="Number of days work remained under review with Primary Approver">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        key: 'underReviewApprover2WorkAge',
+        width: 210,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Under Review (Approver 2) Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          if (!value || (value.min === '' && value.max === '')) return true;
+          const days = getStatusAgeDays(record, 'underReviewApprover2WorkAge');
+          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
+          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
+          return days >= min && days <= max;
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'underReviewApprover2WorkAge') - getStatusAgeDays(b, 'underReviewApprover2WorkAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_: any, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'underReviewApprover2WorkAge');
+          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
+          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+        }
       },
       {
         title: 'CP Type',
@@ -1704,24 +2203,29 @@ const PreventiveMaintenance: React.FC = () => {
           record.status === value,
         render: (status: string) => {
           let tagColor = 'default';
+          let displayLabel = status;
           if (status === 'Completed') tagColor = 'green';
           else if (status === 'Working') tagColor = 'blue';
           else if (status === 'Assigned') tagColor = 'orange';
           else if (status === 'Under Review') tagColor = 'purple';
           else if (status === 'Unassigned') tagColor = 'red';
-          else if (status === 'Requested') tagColor = 'cyan';
+          else if (status === 'Requested') {
+            tagColor = 'warning';
+            displayLabel = 'Field Request';
+          }
           
           return (
             <Tag
               color={tagColor}
               style={{
-                color: getStatusColor(status),
-                fontWeight: 500,
-                border: 'none',
+                color: status === 'Requested' ? '#d46b08' : getStatusColor(status),
+                backgroundColor: status === 'Requested' ? '#fffbe6' : undefined,
+                borderColor: status === 'Requested' ? '#ffe58f' : undefined,
+                fontWeight: 600,
                 borderRadius: '4px'
               }}
             >
-              {status}
+              {displayLabel}
             </Tag>
           );
         },
@@ -1828,10 +2332,14 @@ const PreventiveMaintenance: React.FC = () => {
       },
     ];
 
-    baseColumns.push({
+    const filteredBaseColumns = baseColumns.filter((col) =>
+      effectiveVisibleColumnKeys.includes(col.key)
+    );
+
+    filteredBaseColumns.push({
       title: 'Action',
       key: 'action',
-      width: 168,
+      width: 230,
       fixed: 'right' as const,
       render: (_: any, record: MaintenanceTask) => {
         const hasEarlierUnissued = maintenanceTasks.some(t => 
@@ -1849,21 +2357,38 @@ const PreventiveMaintenance: React.FC = () => {
                 <Button
                   type="primary"
                   size="small"
-                  className="pm-action-btn"
+                  className="pm-action-btn pm-action-btn--accept-field-request"
                   style={{
-                    ...PM_ACTION_BUTTON_STYLE,
-                    backgroundColor: '#E23151',
-                    borderColor: '#E23151',
-                    color: '#fff'
+                    height: '28px',
+                    width: '150px',
+                    minWidth: '150px',
+                    padding: '0 10px',
+                    backgroundColor: '#1677ff',
+                    borderColor: '#1677ff',
+                    color: '#fff',
+                    fontWeight: 600,
+                    fontSize: '12px',
+                    borderRadius: '4px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
                   }}
                   onClick={() => handleIssueWorkClick(record)}
                 >
-                  Accept & Issue
+                  Accept Field Request
                 </Button>
                 <Button
                   danger
                   size="small"
                   className="pm-action-btn pm-action-btn--cancel"
+                  style={{
+                    height: '30px',
+                    width: '30px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: '4px'
+                  }}
                   icon={<FontAwesomeIcon icon={faTimes} />}
                   onClick={() => handleRejectTask(record.id)}
                 />
@@ -1919,8 +2444,8 @@ const PreventiveMaintenance: React.FC = () => {
       }
     });
 
-    return baseColumns;
-  }, [filterType, chargingStationTreeData, makeModelTreeData, navigate, tableFilters, maintenanceTasks]);
+    return filteredBaseColumns;
+  }, [effectiveVisibleColumnKeys, filterType, chargingStationTreeData, makeModelTreeData, navigate, tableFilters, maintenanceTasks]);
 
   const tableScrollX = useMemo(
     () => columns.reduce((total, col: any) => total + (Number(col.width) || 0), 0),
@@ -2032,6 +2557,8 @@ const PreventiveMaintenance: React.FC = () => {
         requestedBy: 'Admin User',
         assignedBy: 'Manager Ravi',
         lead: (maintenanceTask.assignees && maintenanceTask.assignees.length > 0) ? maintenanceTask.assignees[0] : 'John Smith',
+        secondaryApprover: maintenanceTask.secondaryApprover || 'Alex Turner',
+        primaryApprover: maintenanceTask.primaryApprover || 'Sarah Johnson',
         status: maintenanceTask.status || 'Assigned',
         sla: 'NA',
         workAge: (() => {
@@ -2328,6 +2855,163 @@ const PreventiveMaintenance: React.FC = () => {
     return filtered;
   }, [maintenanceTasks, filterType, globalSearch, maintenanceDueFilter, commissionedOnFilter, lastMaintenanceFilter, lastServiceDateFilter, tableFilters]);
 
+  // Compute PM Work Groups clustered by same station and dates within ±15 days
+  const pmWorkGroups = useMemo(() => {
+    if (!isGroupedByStationDate) return [];
+
+    // Group tasks by stationName
+    const stationMap: Record<string, MaintenanceTask[]> = {};
+    filteredMaintenanceTasks.forEach((task) => {
+      const st = task.stationName || 'Unknown Station';
+      if (!stationMap[st]) stationMap[st] = [];
+      stationMap[st].push(task);
+    });
+
+    const groups: Array<{
+      key: string;
+      stationName: string;
+      state: string;
+      location: string;
+      minDueDate: dayjs.Dayjs;
+      maxDueDate: dayjs.Dayjs;
+      dateRangeLabel: string;
+      tasks: MaintenanceTask[];
+    }> = [];
+
+    Object.entries(stationMap).forEach(([stationName, tasks]) => {
+      // Sort tasks by due date
+      const sorted = [...tasks].sort((a, b) => {
+        const dA = dayjs(a.maintenanceDue);
+        const dB = dayjs(b.maintenanceDue);
+        return dA.valueOf() - dB.valueOf();
+      });
+
+      let currentCluster: MaintenanceTask[] = [];
+      let clusterAnchorDate: dayjs.Dayjs | null = null;
+
+      sorted.forEach((task) => {
+        const taskDate = dayjs(task.maintenanceDue);
+        if (!clusterAnchorDate) {
+          clusterAnchorDate = taskDate;
+          currentCluster.push(task);
+        } else {
+          const diffDays = Math.abs(taskDate.diff(clusterAnchorDate, 'day'));
+          if (diffDays <= 15) {
+            currentCluster.push(task);
+          } else {
+            // Finalize previous cluster
+            const dates = currentCluster.map((t) => dayjs(t.maintenanceDue));
+            const minD = dates.reduce((min, d) => (d.isBefore(min) ? d : min), dates[0]);
+            const maxD = dates.reduce((max, d) => (d.isAfter(max) ? d : max), dates[0]);
+            groups.push({
+              key: `${stationName}-${minD.format('YYYYMMDD')}`,
+              stationName,
+              state: currentCluster[0].state || 'TN',
+              location: currentCluster[0].location || stationName,
+              minDueDate: minD,
+              maxDueDate: maxD,
+              dateRangeLabel: `${minD.format('D MMM YYYY')} – ${maxD.format('D MMM YYYY')}`,
+              tasks: currentCluster
+            });
+
+            // Start new cluster
+            currentCluster = [task];
+            clusterAnchorDate = taskDate;
+          }
+        }
+      });
+
+      if (currentCluster.length > 0 && clusterAnchorDate) {
+        const dates = currentCluster.map((t) => dayjs(t.maintenanceDue));
+        const minD = dates.reduce((min, d) => (d.isBefore(min) ? d : min), dates[0]);
+        const maxD = dates.reduce((max, d) => (d.isAfter(max) ? d : max), dates[0]);
+        groups.push({
+          key: `${stationName}-${minD.format('YYYYMMDD')}`,
+          stationName,
+          state: currentCluster[0].state || 'TN',
+          location: currentCluster[0].location || stationName,
+          minDueDate: minD,
+          maxDueDate: maxD,
+          dateRangeLabel: `${minD.format('D MMM YYYY')} – ${maxD.format('D MMM YYYY')}`,
+          tasks: currentCluster
+        });
+      }
+    });
+
+    return groups;
+  }, [filteredMaintenanceTasks, isGroupedByStationDate]);
+
+  const groupedTableColumns = [
+    {
+      title: 'Charging Station',
+      dataIndex: 'stationName',
+      key: 'stationName',
+      render: (text: string, record: any) => (
+        <div>
+          <div style={{ fontWeight: 600, color: '#111827', fontSize: 14 }}>{text}</div>
+          <div style={{ fontSize: 12, color: '#6b7280' }}>{record.location}</div>
+        </div>
+      )
+    },
+    {
+      title: 'State',
+      dataIndex: 'state',
+      key: 'state',
+      width: 100,
+      render: (st: string) => <Tag color="geekblue">{st}</Tag>
+    },
+    {
+      title: 'Due Window (±15 Days)',
+      dataIndex: 'dateRangeLabel',
+      key: 'dateRangeLabel',
+      width: 240,
+      render: (label: string) => (
+        <span style={{ fontWeight: 500, color: '#374151' }}>
+          <FontAwesomeIcon icon={faCalendar} style={{ marginRight: 6, color: '#E23151' }} />
+          {label}
+        </span>
+      )
+    },
+    {
+      title: 'Bundled PM Works',
+      key: 'bundledCount',
+      width: 160,
+      render: (_: any, record: any) => (
+        <Tag color="volcano" style={{ fontWeight: 600, borderRadius: 4, padding: '2px 8px' }}>
+          {record.tasks.length} PM {record.tasks.length === 1 ? 'Work' : 'Works'}
+        </Tag>
+      )
+    },
+    {
+      title: 'Chargers Included',
+      key: 'chargers',
+      render: (_: any, record: any) => (
+        <div style={{ fontSize: 13, color: '#4b5563' }}>
+          {record.tasks.map((t: MaintenanceTask) => t.charger).filter(Boolean).join(', ') || 'Station General'}
+        </div>
+      )
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 170,
+      render: (_: any, record: any) => (
+        <Button
+          type="primary"
+          size="small"
+          icon={<FontAwesomeIcon icon={faCheck} />}
+          onClick={() => {
+            setSelectedIssueTask(record.tasks[0]);
+            setIsIssueWorkModalVisible(true);
+          }}
+          style={{ backgroundColor: '#E23151', borderColor: '#E23151', borderRadius: 4, fontWeight: 500 }}
+        >
+          Issue Bundle ({record.tasks.length})
+        </Button>
+      )
+    }
+  ];
+
   return (
     <div className="preventive-maintenance">
       {/* Header Section */}
@@ -2368,6 +3052,136 @@ const PreventiveMaintenance: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Dropdown
+              trigger={['click']}
+              dropdownRender={() => (
+                <div
+                  style={{
+                    backgroundColor: '#fff',
+                    borderRadius: 8,
+                    boxShadow: '0 6px 24px rgba(0, 0, 0, 0.12)',
+                    padding: '12px',
+                    minWidth: 220
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
+                    Configure columns
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '350px', overflowY: 'auto', paddingRight: '8px' }}>
+                    {availableColumnOptions.map((option) => {
+                      if (!option.children) {
+                        return (
+                          <div
+                            key={option.key}
+                            style={{ display: 'flex', alignItems: 'center', minHeight: 32 }}
+                          >
+                            <Checkbox
+                              checked={effectiveVisibleColumnKeys.includes(option.key)}
+                              onChange={(e) => handleColumnOptionToggle(option, e.target.checked)}
+                            >
+                              {option.label}
+                            </Checkbox>
+                          </div>
+                        );
+                      }
+
+                      const childKeys = option.children.map((child) => child.key);
+                      const selectedChildCount = childKeys.filter((key) => effectiveVisibleColumnKeys.includes(key)).length;
+                      const isChecked = selectedChildCount === childKeys.length && childKeys.length > 0;
+                      const isIndeterminate = selectedChildCount > 0 && selectedChildCount < childKeys.length;
+                      const isExpanded = expandedColumnGroup === option.key;
+                      const hasChildren = childKeys.length > 0;
+
+                      return (
+                        <div
+                          key={option.key}
+                          style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              minHeight: 32
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                              <Checkbox
+                                checked={isChecked}
+                                indeterminate={isIndeterminate}
+                                disabled={!hasChildren}
+                                onChange={(e) => handleColumnOptionToggle(option, e.target.checked)}
+                              />
+                              <span style={{ fontSize: 13, fontWeight: 500, color: hasChildren ? '#262626' : '#8c8c8c' }}>
+                                {option.label}
+                              </span>
+                            </div>
+                            {hasChildren && (
+                              <Button
+                                type="text"
+                                size="small"
+                                icon={<FontAwesomeIcon icon={faCaretRight} style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.2s', fontSize: 11 }} />}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setExpandedColumnGroup((prev) => prev === option.key ? null : option.key);
+                                }}
+                                style={{
+                                  color: '#262626',
+                                  width: 20,
+                                  height: 20,
+                                  padding: 0,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center'
+                                }}
+                              />
+                            )}
+                          </div>
+                          {hasChildren && isExpanded && (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingLeft: 28 }}>
+                              {option.children.map((child) => (
+                                <Checkbox
+                                  key={child.key}
+                                  checked={effectiveVisibleColumnKeys.includes(child.key)}
+                                  onChange={(e) => handleNestedColumnOptionToggle(option, child.key, e.target.checked)}
+                                >
+                                  {child.label}
+                                </Checkbox>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div style={{ marginTop: 10, display: 'flex', justifyContent: 'flex-end' }}>
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => setVisibleColumnKeys(DEFAULT_VISIBLE_COLUMN_KEYS)}
+                      style={{ padding: 0 }}
+                    >
+                      Reset
+                    </Button>
+                  </div>
+                </div>
+              )}
+            >
+              <Button
+                size="large"
+                icon={<FontAwesomeIcon icon={faColumns} />}
+                style={{
+                  borderColor: '#E23151',
+                  color: '#E23151',
+                  height: 40,
+                  borderRadius: 4,
+                  fontWeight: 600,
+                  borderWidth: '1.5px',
+                  fontSize: 14
+                }}
+              />
+            </Dropdown>
             <Popover
               placement="bottomRight"
               overlayClassName="pm-request-popover"
@@ -2431,8 +3245,23 @@ const PreventiveMaintenance: React.FC = () => {
               }
               trigger="click"
             >
-              <Badge count={maintenanceTasks.filter(t => t.status === 'Requested').length} size="small">
-                <Button type="default" size="large" icon={<FontAwesomeIcon icon={faBell} />} />
+              <Badge count={maintenanceTasks.filter(t => t.status === 'Requested').length} size="small" offset={[-2, 2]}>
+                <Button
+                  type="default"
+                  size="large"
+                  icon={<FontAwesomeIcon icon={faBell} style={{ color: '#fa8c16' }} />}
+                  style={{
+                    height: 40,
+                    borderRadius: 4,
+                    fontWeight: 600,
+                    fontSize: 14,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6
+                  }}
+                >
+                  Field Request
+                </Button>
               </Badge>
             </Popover>
             <Button
@@ -2798,37 +3627,106 @@ const PreventiveMaintenance: React.FC = () => {
                 </Tag>
               )}
             </div>
+
+            <Button
+              type={isGroupedByStationDate ? 'primary' : 'default'}
+              icon={<FontAwesomeIcon icon={faLayerGroup} />}
+              onClick={() => setIsGroupedByStationDate(!isGroupedByStationDate)}
+              style={
+                isGroupedByStationDate
+                  ? { backgroundColor: '#E23151', borderColor: '#E23151', color: '#fff', fontWeight: 600 }
+                  : { borderColor: '#E23151', color: '#E23151', fontWeight: 500 }
+              }
+            >
+              {isGroupedByStationDate ? 'Grouped View (±15 Days)' : 'Group by Station & Date (±15 Days)'}
+            </Button>
           </div>
 
         </div>
 
         {/* Table */}
         <div className="table-section">
-          <Table
-            className="pm-maintenance-table"
-            columns={columns}
-            dataSource={filteredMaintenanceTasks}
-            rowKey="key"
-            pagination={{
-              pageSize: 20,
-              showSizeChanger: true,
-              showQuickJumper: true,
-              style: { padding: '16px 24px 16px 0' },
-              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-            }}
-            scroll={{ x: tableScrollX }}
-            style={{ borderRadius: 4 }}
-            onChange={(pagination, filters, sorter) => {
-              handleTableFilterChange(filters);
-            }}
-            locale={{
-              emptyText: (
-                <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
-                  {globalSearch ? `No maintenance tasks found matching "${globalSearch}"` : 'No maintenance tasks found'}
-                </div>
-              )
-            }}
-          />
+          {isGroupedByStationDate ? (
+            <Collapse
+              defaultActiveKey={pmWorkGroups.map(g => g.key)}
+              style={{ background: 'transparent', border: 'none' }}
+            >
+              {pmWorkGroups.map((group) => {
+                const unassignedInGroup = group.tasks.filter(t => t.status === 'Unassigned' && !t.skipped);
+                const firstTask = group.tasks[0];
+                const lastTask = group.tasks[group.tasks.length - 1];
+                const dateRangeStr = firstTask && lastTask
+                  ? `${dayjs(firstTask.maintenanceDue).format('D MMM YYYY')} - ${dayjs(lastTask.maintenanceDue).format('D MMM YYYY')}`
+                  : '';
+
+                return (
+                  <Collapse.Panel
+                    key={group.key}
+                    style={{
+                      marginBottom: 12,
+                      backgroundColor: '#ffffff',
+                      borderRadius: 8,
+                      border: '1px solid #e5e7eb',
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                      overflow: 'hidden'
+                    }}
+                    header={
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', paddingRight: 8 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <span style={{ fontSize: 14, fontWeight: 600, color: '#111827' }}>
+                            {group.stationName}
+                          </span>
+                          <Badge
+                            count={`${group.tasks.length} Works`}
+                            style={{ backgroundColor: '#E23151', fontSize: 11, fontWeight: 600 }}
+                          />
+                          <Tag color="orange" style={{ margin: 0, fontSize: 11, fontWeight: 500, borderRadius: 4 }}>
+                            ±15 Days Window: {dateRangeStr}
+                          </Tag>
+                        </div>
+                      </div>
+                    }
+                  >
+                    <Table
+                      className="pm-maintenance-table"
+                      columns={columns}
+                      dataSource={group.tasks}
+                      pagination={false}
+                      rowKey="key"
+                      size="small"
+                      scroll={{ x: tableScrollX }}
+                    />
+                  </Collapse.Panel>
+                );
+              })}
+            </Collapse>
+          ) : (
+            <Table
+              className="pm-maintenance-table"
+              columns={columns}
+              dataSource={filteredMaintenanceTasks}
+              rowKey="key"
+              pagination={{
+                pageSize: 20,
+                showSizeChanger: true,
+                showQuickJumper: true,
+                style: { padding: '16px 24px 16px 0' },
+                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+              }}
+              scroll={{ x: tableScrollX }}
+              style={{ borderRadius: 4 }}
+              onChange={(pagination, filters, sorter) => {
+                handleTableFilterChange(filters);
+              }}
+              locale={{
+                emptyText: (
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                    {globalSearch ? `No maintenance tasks found matching "${globalSearch}"` : 'No maintenance tasks found'}
+                  </div>
+                )
+              }}
+            />
+          )}
         </div>
       </div>
 
@@ -2990,6 +3888,7 @@ const PreventiveMaintenance: React.FC = () => {
         readOnly={false}
         isCompletedState={false}
       />
+
     </div>
   );
 };

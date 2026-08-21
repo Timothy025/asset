@@ -66,6 +66,10 @@ interface ChecklistModalProps {
     requestedBy?: string;
     assignedBy?: string;
     lead?: string;
+    secondaryApprover?: string;
+    primaryApprover?: string;
+    secondaryApprovers?: string[];
+    primaryApprovers?: string[];
     status?: string;
     sla?: string;
     workAge?: string;
@@ -341,6 +345,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [leads, setLeads] = useState<string[]>([]);
   const [isLeadDropdownVisible, setIsLeadDropdownVisible] = useState(false);
   const [leadSearchText, setLeadSearchText] = useState('');
+  const [secondaryApprovers, setSecondaryApprovers] = useState<string[]>([]);
+  const [primaryApprovers, setPrimaryApprovers] = useState<string[]>([]);
+  const [isSecondaryApproverDropdownVisible, setIsSecondaryApproverDropdownVisible] = useState(false);
+  const [isPrimaryApproverDropdownVisible, setIsPrimaryApproverDropdownVisible] = useState(false);
+  const [secondaryApproverSearchText, setSecondaryApproverSearchText] = useState('');
+  const [primaryApproverSearchText, setPrimaryApproverSearchText] = useState('');
   const [assigneeSearchText, setAssigneeSearchText] = useState('');
   const [workStatus, setWorkStatus] = useState<string>(workMeta?.status || 'Assigned');
   const [activeTemplateId, setActiveTemplateId] = useState<string>(
@@ -388,10 +398,26 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       setLeads([]);
     }
 
+    if (workMeta?.secondaryApprover) {
+      setSecondaryApprovers([workMeta.secondaryApprover]);
+    } else if (workMeta?.secondaryApprovers) {
+      setSecondaryApprovers(workMeta.secondaryApprovers);
+    } else if (workMeta && secondaryApprovers.length === 0) {
+      setSecondaryApprovers(['Alex Turner']);
+    }
+
+    if (workMeta?.primaryApprover) {
+      setPrimaryApprovers([workMeta.primaryApprover]);
+    } else if (workMeta?.primaryApprovers) {
+      setPrimaryApprovers(workMeta.primaryApprovers);
+    } else if (workMeta && primaryApprovers.length === 0) {
+      setPrimaryApprovers(['Sarah Johnson']);
+    }
+
     if (workMeta?.status) {
       setWorkStatus(workMeta.status);
     }
-  }, [visible, task, project, approvers.length, workMeta?.lead, workMeta?.status]);
+  }, [visible, task, project, approvers.length, workMeta?.lead, workMeta?.secondaryApprover, workMeta?.primaryApprover, workMeta?.status]);
 
   useEffect(() => {
     if (!visible) {
@@ -438,15 +464,21 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       if (!target.closest('.lead-dropdown-container')) {
         setIsLeadDropdownVisible(false);
       }
+      if (!target.closest('.secondary-approver-dropdown-container')) {
+        setIsSecondaryApproverDropdownVisible(false);
+      }
+      if (!target.closest('.primary-approver-dropdown-container')) {
+        setIsPrimaryApproverDropdownVisible(false);
+      }
     };
 
-    if (isAssigneeDropdownVisible || isApproverDropdownVisible || isLeadDropdownVisible) {
+    if (isAssigneeDropdownVisible || isApproverDropdownVisible || isLeadDropdownVisible || isSecondaryApproverDropdownVisible || isPrimaryApproverDropdownVisible) {
       document.addEventListener('mousedown', handleClickOutside);
       return () => {
         document.removeEventListener('mousedown', handleClickOutside);
       };
     }
-  }, [isAssigneeDropdownVisible, isApproverDropdownVisible, isLeadDropdownVisible]);
+  }, [isAssigneeDropdownVisible, isApproverDropdownVisible, isLeadDropdownVisible, isSecondaryApproverDropdownVisible, isPrimaryApproverDropdownVisible]);
 
   // Available assignees list from mock data
   const availableAssignees = [
@@ -2321,6 +2353,148 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           </div>
                         )}
                         {readOnly && assignees.length === 0 && (
+                          <span className="checklist-work-meta-value checklist-work-meta-value--muted">—</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="checklist-work-meta-item checklist-work-meta-item--people">
+                      <span className="checklist-work-meta-label">Secondary Approver</span>
+                      <div className="checklist-work-meta-people">
+                        <PeopleOverflowChips
+                          people={secondaryApprovers}
+                          readOnly={readOnly}
+                          onRemove={(index) => {
+                            setSecondaryApprovers((prev) => prev.filter((_, i) => i !== index));
+                          }}
+                        />
+                        {!readOnly && (
+                          <div style={{ position: 'relative' }} className="secondary-approver-dropdown-container">
+                            <Button
+                              type="dashed"
+                              size="small"
+                              icon={<FontAwesomeIcon icon={faPlus} />}
+                              onClick={() => {
+                                setIsSecondaryApproverDropdownVisible((prev) => !prev);
+                                setSecondaryApproverSearchText('');
+                                setIsLeadDropdownVisible(false);
+                                setIsAssigneeDropdownVisible(false);
+                                setIsApproverDropdownVisible(false);
+                                setIsPrimaryApproverDropdownVisible(false);
+                              }}
+                              className="checklist-work-meta-add"
+                            >
+                              Add
+                            </Button>
+                            {isSecondaryApproverDropdownVisible && (
+                              <div className="checklist-work-meta-dropdown">
+                                <div style={{ padding: '6px 8px', borderBottom: '1px solid #f0f0f0' }}>
+                                  <Input
+                                    placeholder="Search secondary approver..."
+                                    size="small"
+                                    prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#bfbfbf', fontSize: '11px' }} />}
+                                    value={secondaryApproverSearchText}
+                                    onChange={(e) => setSecondaryApproverSearchText(e.target.value)}
+                                    autoFocus
+                                    onClick={(e) => e.stopPropagation()}
+                                  />
+                                </div>
+                                <div style={{ maxHeight: '180px', overflowY: 'auto' }}>
+                                  {availableAssignees
+                                    .filter((person) => !secondaryApprovers.includes(person) && person.toLowerCase().includes(secondaryApproverSearchText.toLowerCase()))
+                                    .map((person) => (
+                                      <div
+                                        key={person}
+                                        className="checklist-work-meta-dropdown-item"
+                                        onClick={() => {
+                                          setSecondaryApprovers((prev) => [...prev, person]);
+                                          setIsSecondaryApproverDropdownVisible(false);
+                                          setSecondaryApproverSearchText('');
+                                        }}
+                                      >
+                                        {person}
+                                      </div>
+                                    ))}
+                                  {availableAssignees.filter((person) => !secondaryApprovers.includes(person) && person.toLowerCase().includes(secondaryApproverSearchText.toLowerCase())).length === 0 && (
+                                    <div className="checklist-work-meta-dropdown-empty">No matching approvers</div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        {readOnly && secondaryApprovers.length === 0 && (
+                          <span className="checklist-work-meta-value checklist-work-meta-value--muted">—</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="checklist-work-meta-item checklist-work-meta-item--people">
+                      <span className="checklist-work-meta-label">Primary Approver</span>
+                      <div className="checklist-work-meta-people">
+                        <PeopleOverflowChips
+                          people={primaryApprovers}
+                          readOnly={readOnly}
+                          onRemove={(index) => {
+                            setPrimaryApprovers((prev) => prev.filter((_, i) => i !== index));
+                          }}
+                        />
+                        {!readOnly && (
+                          <div style={{ position: 'relative' }} className="primary-approver-dropdown-container">
+                            <Button
+                              type="dashed"
+                              size="small"
+                              icon={<FontAwesomeIcon icon={faPlus} />}
+                              onClick={() => {
+                                setIsPrimaryApproverDropdownVisible((prev) => !prev);
+                                setPrimaryApproverSearchText('');
+                                setIsLeadDropdownVisible(false);
+                                setIsAssigneeDropdownVisible(false);
+                                setIsApproverDropdownVisible(false);
+                                setIsSecondaryApproverDropdownVisible(false);
+                              }}
+                              className="checklist-work-meta-add"
+                            >
+                              Add
+                            </Button>
+                            {isPrimaryApproverDropdownVisible && (
+                              <div className="checklist-work-meta-dropdown">
+                                <div style={{ padding: '6px 8px', borderBottom: '1px solid #f0f0f0' }}>
+                                  <Input
+                                    placeholder="Search primary approver..."
+                                    size="small"
+                                    prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#bfbfbf', fontSize: '11px' }} />}
+                                    value={primaryApproverSearchText}
+                                    onChange={(e) => setPrimaryApproverSearchText(e.target.value)}
+                                    autoFocus
+                                    onClick={(e) => e.stopPropagation()}
+                                  />
+                                </div>
+                                <div style={{ maxHeight: '180px', overflowY: 'auto' }}>
+                                  {availableAssignees
+                                    .filter((person) => !primaryApprovers.includes(person) && person.toLowerCase().includes(primaryApproverSearchText.toLowerCase()))
+                                    .map((person) => (
+                                      <div
+                                        key={person}
+                                        className="checklist-work-meta-dropdown-item"
+                                        onClick={() => {
+                                          setPrimaryApprovers((prev) => [...prev, person]);
+                                          setIsPrimaryApproverDropdownVisible(false);
+                                          setPrimaryApproverSearchText('');
+                                        }}
+                                      >
+                                        {person}
+                                      </div>
+                                    ))}
+                                  {availableAssignees.filter((person) => !primaryApprovers.includes(person) && person.toLowerCase().includes(primaryApproverSearchText.toLowerCase())).length === 0 && (
+                                    <div className="checklist-work-meta-dropdown-empty">No matching approvers</div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        {readOnly && primaryApprovers.length === 0 && (
                           <span className="checklist-work-meta-value checklist-work-meta-value--muted">—</span>
                         )}
                       </div>

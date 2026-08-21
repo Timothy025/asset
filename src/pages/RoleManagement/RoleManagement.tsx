@@ -26,11 +26,15 @@ import {
   Collapse,
   Divider,
   InputNumber,
-  MenuProps
+  MenuProps,
+  Radio,
+  TreeSelect,
+  Tree
 } from 'antd';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
+import useLocalStorage from '../../hooks/useLocalStorage';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faUser, faGear, faEllipsisVertical, faUsers, faLock, faUnlock, faEye, faCopy } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faUser, faGear, faEllipsisVertical, faUsers, faLock, faUnlock, faEye, faCopy, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import { CopyOutlined } from '@ant-design/icons';
 import './RoleManagement.css';
 
@@ -77,6 +81,12 @@ interface User {
   phoneNumber?: string;
   countryCode?: string;
   phone?: string;
+  assignmentType?: 'none' | 'hierarchy' | 'oem' | 'asset';
+  hierarchyLevel?: 'country' | 'region' | 'state' | 'station' | 'chargePoint';
+  hierarchyValue?: string;
+  oem?: string;
+  assetCategory?: 'charger_oem' | 'spare_part';
+  sparePart?: string;
 }
 
 const RoleManagement: React.FC = () => {
@@ -90,6 +100,9 @@ const RoleManagement: React.FC = () => {
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [hierarchySearch, setHierarchySearch] = useState('');
   const [form] = Form.useForm();
+  const assignmentTypeWatch = Form.useWatch('assignmentType', form);
+  const hierarchyLevelWatch = Form.useWatch('hierarchyLevel', form);
+  const assetCategoryWatch = Form.useWatch('assetCategory', form);
 
   // Country code mapping
   const countryCodeMap: Record<string, string> = {
@@ -106,23 +119,134 @@ const RoleManagement: React.FC = () => {
     'Russia': '+7',
   };
 
-  // Mock hierarchy data matching actual product structure
-  const hierarchyData = {
-    countries: ['India'],
-    regions: ['South India', 'North India', 'East India', 'West India'],
-    states: ['Tamil Nadu', 'Kerala', 'Karnataka', 'Telangana', 'Andhra Pradesh', 'Maharashtra', 'Delhi', 'Gujarat'],
-    stations: [
-      'PSG College of Technology',
-      'Coimbatore Airport',
-      'KMCH',
-      'Goa | Azora by Ayatana',
-      'Ayyappaa Weigh Bridge | Pollachi',
-      'Arunachalam Mahal | Pollachi',
-      'Pantaloons | Tirupur',
-      'Kollam | Pooyappally Service Co-Operative Bank Ltd'
-    ],
-    chargePoints: ['CP001', 'CP002', 'CP003', 'CP007', 'CP008', 'CS001', 'CS002']
-  };
+  // Mock hierarchy tree data matching actual EV infrastructure tree structure
+  const hierarchyTreeData = [
+    {
+      title: 'India (Country)',
+      value: 'India',
+      key: 'country_India',
+      level: 'country',
+      children: [
+        {
+          title: 'South India (Region)',
+          value: 'South India',
+          key: 'region_South_India',
+          level: 'region',
+          children: [
+            {
+              title: 'Tamil Nadu (State)',
+              value: 'Tamil Nadu',
+              key: 'state_Tamil_Nadu',
+              level: 'state',
+              children: [
+                {
+                  title: 'PSG College of Technology (Station)',
+                  value: 'PSG College of Technology',
+                  key: 'station_PSG',
+                  level: 'station',
+                  children: [
+                    { title: 'CP001 (Charge Point)', value: 'CP001', key: 'cp_CP001', level: 'chargePoint' },
+                    { title: 'CP002 (Charge Point)', value: 'CP002', key: 'cp_CP002', level: 'chargePoint' }
+                  ]
+                },
+                {
+                  title: 'Coimbatore Airport (Station)',
+                  value: 'Coimbatore Airport',
+                  key: 'station_CBE_Airport',
+                  level: 'station',
+                  children: [
+                    { title: 'CP003 (Charge Point)', value: 'CP003', key: 'cp_CP003', level: 'chargePoint' }
+                  ]
+                },
+                {
+                  title: 'KMCH (Station)',
+                  value: 'KMCH',
+                  key: 'station_KMCH',
+                  level: 'station',
+                  children: [
+                    { title: 'CS001 (Charge Point)', value: 'CS001', key: 'cp_CS001', level: 'chargePoint' }
+                  ]
+                }
+              ]
+            },
+            {
+              title: 'Kerala (State)',
+              value: 'Kerala',
+              key: 'state_Kerala',
+              level: 'state',
+              children: [
+                {
+                  title: 'Kollam | Service Co-Op (Station)',
+                  value: 'Kollam | Service Co-Op',
+                  key: 'station_Kollam',
+                  level: 'station',
+                  children: [
+                    { title: 'CP007 (Charge Point)', value: 'CP007', key: 'cp_CP007', level: 'chargePoint' }
+                  ]
+                }
+              ]
+            },
+            {
+              title: 'Karnataka (State)',
+              value: 'Karnataka',
+              key: 'state_Karnataka',
+              level: 'state',
+              children: [
+                {
+                  title: 'Bangalore Tech Park (Station)',
+                  value: 'Bangalore Tech Park',
+                  key: 'station_BTP',
+                  level: 'station',
+                  children: [
+                    { title: 'CP008 (Charge Point)', value: 'CP008', key: 'cp_CP008', level: 'chargePoint' }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          title: 'West India (Region)',
+          value: 'West India',
+          key: 'region_West_India',
+          level: 'region',
+          children: [
+            {
+              title: 'Goa (State)',
+              value: 'Goa',
+              key: 'state_Goa',
+              level: 'state',
+              children: [
+                {
+                  title: 'Goa | Azora by Ayatana (Station)',
+                  value: 'Goa | Azora by Ayatana',
+                  key: 'station_Goa_Azora',
+                  level: 'station',
+                  children: [
+                    { title: 'CS002 (Charge Point)', value: 'CS002', key: 'cp_CS002', level: 'chargePoint' }
+                  ]
+                }
+              ]
+            },
+            {
+              title: 'Maharashtra (State)',
+              value: 'Maharashtra',
+              key: 'state_Maharashtra',
+              level: 'state',
+              children: [
+                {
+                  title: 'Mumbai Central Hub (Station)',
+                  value: 'Mumbai Central Hub',
+                  key: 'station_Mumbai',
+                  level: 'station'
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ];
 
   // Access control data matching actual product modules
   const accessControlData = [
@@ -341,7 +465,7 @@ const RoleManagement: React.FC = () => {
     }
   ];
 
-  const users: User[] = [
+  const [users, setUsers] = useLocalStorage<User[]>('user_management_users_v2', [
     {
       id: '1',
       name: 'John Smith',
@@ -352,7 +476,10 @@ const RoleManagement: React.FC = () => {
       avatar: 'JS',
       country: 'United States',
       countryCode: '+1',
-      phone: '5551234567'
+      phone: '5551234567',
+      assignmentType: 'hierarchy',
+      hierarchyLevel: 'region',
+      hierarchyValue: 'South India'
     },
     {
       id: '2',
@@ -364,7 +491,9 @@ const RoleManagement: React.FC = () => {
       avatar: 'SJ',
       country: 'United Kingdom',
       countryCode: '+44',
-      phone: '7700123456'
+      phone: '7700123456',
+      assignmentType: 'oem',
+      oem: 'ABB'
     },
     {
       id: '3',
@@ -376,7 +505,10 @@ const RoleManagement: React.FC = () => {
       avatar: 'MW',
       country: 'India',
       countryCode: '+91',
-      phone: '9876543210'
+      phone: '9876543210',
+      assignmentType: 'hierarchy',
+      hierarchyLevel: 'station',
+      hierarchyValue: 'PSG College of Technology'
     },
     {
       id: '4',
@@ -388,9 +520,11 @@ const RoleManagement: React.FC = () => {
       avatar: 'ED',
       country: 'Australia',
       countryCode: '+61',
-      phone: '412345678'
+      phone: '412345678',
+      assignmentType: 'oem',
+      oem: 'Delta'
     }
-  ];
+  ]);
 
   const filteredRoles = useMemo(() => {
     return roles.filter(role =>
@@ -427,14 +561,20 @@ const RoleManagement: React.FC = () => {
     setEditingUser(null);
     setIsUserModalVisible(true);
     form.resetFields();
-    // Set default country code
-    form.setFieldsValue({ countryCode: '+1' });
+    // Set default country code & assignment type
+    form.setFieldsValue({ countryCode: '+1', assignmentType: 'none' });
   };
 
   const handleEditUser = (user: User) => {
     setEditingUser(user);
     setIsUserModalVisible(true);
-    const formValues: any = { ...user };
+    const formValues: any = {
+      ...user,
+      assignmentType: user.assignmentType || 'none',
+      hierarchyTreeSelect: user.hierarchyValue || undefined,
+      oem: user.oem ? (typeof user.oem === 'string' ? user.oem.split(', ') : user.oem) : undefined,
+      sparePart: user.sparePart ? (typeof user.sparePart === 'string' ? user.sparePart.split(', ') : user.sparePart) : undefined
+    };
     // If user has a country, prepopulate the country code
     if (user.country && countryCodeMap[user.country]) {
       formValues.countryCode = countryCodeMap[user.country];
@@ -465,6 +605,7 @@ const RoleManagement: React.FC = () => {
   };
 
   const handleDeleteUser = (userId: string) => {
+    setUsers((prev) => prev.filter((u) => u.id !== userId));
     message.success('User deleted successfully');
   };
 
@@ -571,6 +712,140 @@ const RoleManagement: React.FC = () => {
           {country || '-'}
         </div>
       ),
+    },
+    {
+      title: 'Work Pre-Assignment',
+      key: 'preAssignment',
+      width: 220,
+      render: (_: any, record: User) => {
+        if (record.assignmentType === 'hierarchy' && record.hierarchyValue) {
+          const levelLabel = record.hierarchyLevel
+            ? record.hierarchyLevel.charAt(0).toUpperCase() + record.hierarchyLevel.slice(1)
+            : 'Level';
+          return (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Tag color="purple" style={{ borderRadius: 4, fontWeight: 500, margin: 0 }}>
+                Hierarchy: {levelLabel}
+              </Tag>
+              <Tooltip
+                title={
+                  <div style={{ maxWidth: '300px' }}>
+                    <div style={{
+                      color: '#666',
+                      fontSize: '13px',
+                      padding: '8px',
+                      backgroundColor: '#f8f9fa',
+                      borderRadius: '4px',
+                      border: '1px solid #e9ecef'
+                    }}>
+                      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                        Pre-Assignment Details
+                      </div>
+                      <div style={{
+                        padding: '6px 8px',
+                        backgroundColor: 'white',
+                        borderRadius: '3px',
+                        border: '1px solid #e9ecef'
+                      }}>
+                        <div style={{ fontSize: '12px', lineHeight: '1.4', color: '#262626' }}>
+                          <div><strong>Assigned {levelLabel}:</strong> {record.hierarchyValue}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+                placement="top"
+                overlayStyle={{ maxWidth: '320px' }}
+              >
+                <span
+                  style={{
+                    display: 'inline-block',
+                    width: '14px',
+                    height: '14px',
+                    borderRadius: '50%',
+                    border: '1px solid #d9d9d9',
+                    backgroundColor: '#f5f5f5',
+                    fontSize: '9px',
+                    color: '#666666',
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    lineHeight: '14px',
+                    fontWeight: 'bold',
+                    flexShrink: 0
+                  }}
+                >
+                  i
+                </span>
+              </Tooltip>
+            </div>
+          );
+        }
+        if (record.assignmentType === 'asset' || record.assignmentType === 'oem' || record.oem || record.sparePart) {
+          const isSpare = record.assetCategory === 'spare_part' || Boolean(record.sparePart);
+          const assignedVal = isSpare ? (record.sparePart || 'All Spares') : (record.oem || 'All OEMs');
+          const tagLabel = isSpare ? 'Spare Pre-assigned' : 'OEM Pre-assigned';
+          const tagColor = isSpare ? 'cyan' : 'orange';
+
+          return (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Tag color={tagColor} style={{ borderRadius: 4, fontWeight: 500, margin: 0 }}>
+                {tagLabel}
+              </Tag>
+              <Tooltip
+                title={
+                  <div style={{ maxWidth: '300px' }}>
+                    <div style={{
+                      color: '#666',
+                      fontSize: '13px',
+                      padding: '8px',
+                      backgroundColor: '#f8f9fa',
+                      borderRadius: '4px',
+                      border: '1px solid #e9ecef'
+                    }}>
+                      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                        Pre-Assignment Details
+                      </div>
+                      <div style={{
+                        padding: '6px 8px',
+                        backgroundColor: 'white',
+                        borderRadius: '3px',
+                        border: '1px solid #e9ecef'
+                      }}>
+                        <div style={{ fontSize: '12px', lineHeight: '1.4', color: '#262626' }}>
+                          <div><strong>{isSpare ? 'Assigned Spare Part:' : 'Assigned OEM:'}</strong> {assignedVal}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+                placement="top"
+                overlayStyle={{ maxWidth: '320px' }}
+              >
+                <span
+                  style={{
+                    display: 'inline-block',
+                    width: '14px',
+                    height: '14px',
+                    borderRadius: '50%',
+                    border: '1px solid #d9d9d9',
+                    backgroundColor: '#f5f5f5',
+                    fontSize: '9px',
+                    color: '#666666',
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    lineHeight: '14px',
+                    fontWeight: 'bold',
+                    flexShrink: 0
+                  }}
+                >
+                  i
+                </span>
+              </Tooltip>
+            </div>
+          );
+        }
+        return <span style={{ color: '#9ca3af', fontSize: 13 }}>None</span>;
+      },
     },
     {
       title: 'Phone Number',
@@ -926,8 +1201,47 @@ const RoleManagement: React.FC = () => {
           form={form}
           layout="vertical"
           onFinish={(values) => {
-            message.success(editingUser ? 'User updated successfully' : 'User created successfully');
+            const assignmentType = values.assignmentType || 'none';
+            const oem = Array.isArray(values.oem) ? values.oem.join(', ') : values.oem;
+            const sparePart = Array.isArray(values.sparePart) ? values.sparePart.join(', ') : values.sparePart;
+
+            if (editingUser) {
+              setUsers((prev) =>
+                prev.map((u) =>
+                  u.id === editingUser.id
+                    ? {
+                        ...u,
+                        ...values,
+                        assignmentType,
+                        oem,
+                        sparePart,
+                        phoneNumber: `${values.countryCode || ''} ${values.phone || ''}`.trim()
+                      }
+                    : u
+                )
+              );
+              message.success('User updated successfully');
+            } else {
+              const newUser: User = {
+                id: String(Date.now()),
+                ...values,
+                assignmentType,
+                oem,
+                sparePart,
+                lastLogin: 'Just now',
+                avatar: (values.name || 'U')
+                  .split(' ')
+                  .map((n: string) => n[0])
+                  .join('')
+                  .toUpperCase()
+                  .slice(0, 2),
+                phoneNumber: `${values.countryCode || ''} ${values.phone || ''}`.trim()
+              };
+              setUsers((prev) => [newUser, ...prev]);
+              message.success('User added successfully');
+            }
             setIsUserModalVisible(false);
+            setEditingUser(null);
           }}
         >
           <Form.Item
@@ -1034,6 +1348,114 @@ const RoleManagement: React.FC = () => {
               unCheckedChildren="Inactive"
             />
           </Form.Item>
+
+          <Divider style={{ margin: '16px 0 12px 0' }} />
+
+          <Form.Item
+            name="assignmentType"
+            label="Pre-assign By"
+          >
+            <Radio.Group style={{ display: 'flex', gap: 16 }}>
+              <Radio value="none">None</Radio>
+              <Radio value="hierarchy">Hierarchy</Radio>
+              <Radio value="asset">Asset</Radio>
+            </Radio.Group>
+          </Form.Item>
+
+          {assignmentTypeWatch === 'hierarchy' && (
+            <div style={{ backgroundColor: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 6, padding: 14, marginBottom: 14 }}>
+              <Form.Item
+                name="hierarchyTreeSelect"
+                label="Hierarchy Selection"
+              >
+                <TreeSelect
+                  style={{ width: '100%' }}
+                  dropdownStyle={{ maxHeight: 350, overflow: 'auto' }}
+                  treeData={hierarchyTreeData}
+                  placeholder="Select Country, Region, State, Station or Charge Point..."
+                  treeDefaultExpandAll={false}
+                  treeCheckable={true}
+                  showCheckedStrategy={TreeSelect.SHOW_ALL}
+                  maxTagCount="responsive"
+                  allowClear
+                  showSearch
+                  treeNodeFilterProp="title"
+                  onChange={(val, labelList, extra: any) => {
+                    const formattedVal = Array.isArray(val) ? val.join(', ') : val;
+                    form.setFieldsValue({
+                      hierarchyValue: formattedVal
+                    });
+                  }}
+                />
+              </Form.Item>
+              <Form.Item name="hierarchyLevel" hidden><Input /></Form.Item>
+              <Form.Item name="hierarchyValue" hidden><Input /></Form.Item>
+            </div>
+          )}
+
+          {assignmentTypeWatch === 'asset' && (
+            <div style={{ backgroundColor: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 6, padding: 14, marginBottom: 14 }}>
+              <Form.Item
+                name="assetCategory"
+                label="Asset Category"
+              >
+                <Radio.Group style={{ display: 'flex', gap: 16 }}>
+                  <Radio value="charger_oem">Charger OEM</Radio>
+                  <Radio value="spare_part">Spare Part</Radio>
+                </Radio.Group>
+              </Form.Item>
+
+              {assetCategoryWatch === 'charger_oem' && (
+                <Form.Item
+                  name="oem"
+                  label="Charger OEM / Brand"
+                >
+                  <Select
+                    mode="multiple"
+                    placeholder="Select Charger OEMs..."
+                    maxTagCount="responsive"
+                    allowClear
+                    options={[
+                      { label: 'All OEMs', value: 'All OEMs' },
+                      { label: 'ABB', value: 'ABB' },
+                      { label: 'Delta', value: 'Delta' },
+                      { label: 'Tritium', value: 'Tritium' },
+                      { label: 'Schneider Electric', value: 'Schneider Electric' },
+                      { label: 'Kempower', value: 'Kempower' },
+                      { label: 'Alpitronic', value: 'Alpitronic' },
+                      { label: 'Phihong', value: 'Phihong' },
+                      { label: 'Tellus', value: 'Tellus' }
+                    ]}
+                  />
+                </Form.Item>
+              )}
+
+              {assetCategoryWatch === 'spare_part' && (
+                <Form.Item
+                  name="sparePart"
+                  label="Spare Part Name"
+                >
+                  <Select
+                    mode="multiple"
+                    placeholder="Select Spare Parts..."
+                    maxTagCount="responsive"
+                    allowClear
+                    options={[
+                      { label: 'Cable Assemblies', value: 'Cable Assemblies' },
+                      { label: 'Power Modules', value: 'Power Modules' },
+                      { label: 'Connectors & Guns', value: 'Connectors & Guns' },
+                      { label: 'Controllers & PCBA', value: 'Controllers & PCBA' },
+                      { label: 'Air & Dust Filters', value: 'Air & Dust Filters' },
+                      { label: 'Surge Protection Devices (SPD)', value: 'Surge Protection Devices (SPD)' },
+                      { label: 'Circuit Breakers & Contactors', value: 'Circuit Breakers & Contactors' },
+                      { label: 'Cooling Fans & Heat Exchangers', value: 'Cooling Fans & Heat Exchangers' },
+                      { label: 'Metering & Sensors', value: 'Metering & Sensors' }
+                    ]}
+                  />
+                </Form.Item>
+              )}
+            </div>
+          )}
 
           <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
             <Space>

@@ -24,14 +24,18 @@ import {
   Upload,
   Divider,
   AutoComplete,
-  Input as AntInput
+  Input as AntInput,
+  Row,
+  Col
 } from 'antd'
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { buildMockTemplateData } from '../../data/mockTemplateData';
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faCopy } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faCopy, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
+import useLocalStorage from '../../hooks/useLocalStorage';
+import { INITIAL_PM_POLICIES, PMPolicy } from '../../components/PMPolicyManagementModal/PMPolicyManagementModal';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
@@ -55,6 +59,7 @@ import './MasterDataPage.css'
 
 const { TextArea } = Input
 const { Text } = Typography
+const { Option } = Select
 
 // MilestoneTemplateMilestone interface (matching Project Detail structure)
 export interface MilestoneTemplateMilestone {
@@ -145,6 +150,8 @@ interface ChargerCatalogItem {
   assetCarePlan?: ChargerAssetCarePlanItem[]
   acOutputCurrent?: number
   acOutputVoltage?: number
+  outputVoltageMin?: number
+  outputVoltageMax?: number
   acInputCurrent?: number
   acInputVoltage?: number
   skipPreparingStatus?: boolean
@@ -185,24 +192,26 @@ const DEFAULT_PROJECT_DETAIL_SECTIONS = [
 const DEFAULT_CHARGER_CATALOG: ChargerCatalogItem[] = [
   { 
     key: 'charger-1', oem: 'ABB', model: 'TerraDCWallBox24KW', type: 'DC', powerKw: 24, connectors: 2, connectorTypes: ['css2', 'type2'],
+    outputVoltageMin: 150, outputVoltageMax: 920,
     assetCarePlan: [
       { work: 'Preventive Maintenance for EV Infra', frequencyMonths: 1, templateId: 'TMP010' }
     ]
   },
   {
     key: 'charger-2', oem: 'ABB', model: 'Terra54', type: 'DC', powerKw: 50, connectors: 2, connectorTypes: ['css2', 'css2'],
+    outputVoltageMin: 150, outputVoltageMax: 950,
     assetCarePlan: [
       { work: 'Preventive Maintenance for HT Yard', frequencyMonths: 6, templateId: 'TMP011' }
     ]
   },
-  { key: 'charger-3', oem: 'Exicom', model: 'EVDC Harmony 30kW', type: 'DC', powerKw: 33, connectors: 2, connectorTypes: ['css2', 'css2'] },
-  { key: 'charger-4', oem: 'Exicom', model: 'EVDC Harmony 60kW.', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
-  { key: 'charger-5', oem: 'TellusPower', model: 'Green Fast Charger TP', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
-  { key: 'charger-6', oem: 'ADORDigatron', model: 'Quench 60', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
-  { key: 'charger-7', oem: 'Chatura Energies', model: '60kW DC', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'] },
-  { key: 'charger-8', oem: 'ABB', model: 'Terra54HV', type: 'DC', powerKw: 50, connectors: 1, connectorTypes: ['css2'] },
-  { key: 'charger-9', oem: 'ABB', model: 'TerraACWallbox22KW', type: 'AC', powerKw: 22, connectors: 1, connectorTypes: ['type2'] },
-  { key: 'charger-10', oem: 'ABB', model: 'Terra54HVCJG', type: 'DC', powerKw: 50, connectors: 3, connectorTypes: ['css2', 'css2', 'chademo'] }
+  { key: 'charger-3', oem: 'Exicom', model: 'EVDC Harmony 30kW', type: 'DC', powerKw: 33, connectors: 2, connectorTypes: ['css2', 'css2'], outputVoltageMin: 200, outputVoltageMax: 750 },
+  { key: 'charger-4', oem: 'Exicom', model: 'EVDC Harmony 60kW.', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'], outputVoltageMin: 200, outputVoltageMax: 1000 },
+  { key: 'charger-5', oem: 'TellusPower', model: 'Green Fast Charger TP', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'], outputVoltageMin: 200, outputVoltageMax: 1000 },
+  { key: 'charger-6', oem: 'ADORDigatron', model: 'Quench 60', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'], outputVoltageMin: 150, outputVoltageMax: 1000 },
+  { key: 'charger-7', oem: 'Chatura Energies', model: '60kW DC', type: 'DC', powerKw: 60, connectors: 2, connectorTypes: ['css2', 'css2'], outputVoltageMin: 200, outputVoltageMax: 800 },
+  { key: 'charger-8', oem: 'ABB', model: 'Terra54HV', type: 'DC', powerKw: 50, connectors: 1, connectorTypes: ['css2'], outputVoltageMin: 150, outputVoltageMax: 950 },
+  { key: 'charger-9', oem: 'ABB', model: 'TerraACWallbox22KW', type: 'AC', powerKw: 22, connectors: 1, connectorTypes: ['type2'], outputVoltageMin: 230, outputVoltageMax: 400 },
+  { key: 'charger-10', oem: 'ABB', model: 'Terra54HVCJG', type: 'DC', powerKw: 50, connectors: 3, connectorTypes: ['css2', 'css2', 'chademo'], outputVoltageMin: 150, outputVoltageMax: 1000 }
 ]
 
 const getDefaultConnectorTypes = (
@@ -322,6 +331,12 @@ const normalizeChargerCatalogItem = (charger: ChargerCatalogItem): ChargerCatalo
     acOutputVoltage: charger.acOutputVoltage !== undefined && charger.acOutputVoltage !== null
       ? Number(charger.acOutputVoltage) || undefined
       : undefined,
+    outputVoltageMin: charger.outputVoltageMin !== undefined && charger.outputVoltageMin !== null
+      ? Number(charger.outputVoltageMin) || undefined
+      : (charger.acOutputVoltage ? Number(charger.acOutputVoltage) : undefined),
+    outputVoltageMax: charger.outputVoltageMax !== undefined && charger.outputVoltageMax !== null
+      ? Number(charger.outputVoltageMax) || undefined
+      : (charger.acOutputVoltage ? Number(charger.acOutputVoltage) : undefined),
     acInputCurrent: charger.acInputCurrent !== undefined && charger.acInputCurrent !== null
       ? Number(charger.acInputCurrent) || undefined
       : undefined,
@@ -364,6 +379,8 @@ const getDefaultChargerDraft = (type: ChargerCurrentType = 'DC', connectors = 1)
   assetCarePlan: getDefaultAssetCarePlan(),
   acOutputCurrent: undefined,
   acOutputVoltage: undefined,
+  outputVoltageMin: undefined,
+  outputVoltageMax: undefined,
   acInputCurrent: undefined,
   acInputVoltage: undefined,
   skipPreparingStatus: false,
@@ -661,6 +678,247 @@ const MasterDataPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('chargers')
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
+  
+  // PM Policy State & Handlers
+  const [pmPolicies, setPmPolicies] = useLocalStorage<PMPolicy[]>('pm-policies-list', INITIAL_PM_POLICIES);
+  const [isPolicyEditorOpen, setIsPolicyEditorOpen] = useState(false);
+  const [editingPolicy, setEditingPolicy] = useState<PMPolicy | null>(null);
+  const [policyForm] = Form.useForm();
+  const policyTargetTypeWatch = Form.useWatch('targetType', policyForm);
+  const policyAssetTypeWatch = Form.useWatch('assetType', policyForm);
+
+  const SPARE_OPTIONS = [
+    'All Spares',
+    'Cable Assemblies',
+    'Power Modules',
+    'Connectors & Guns',
+    'Controllers & PCBA',
+    'Air & Dust Filters',
+    'Surge Protection Devices (SPD)',
+    'Circuit Breakers & Contactors',
+    'Cooling Fans & Liquid Heat Exchangers',
+    'Metering & Sensors'
+  ];
+
+  const OEM_OPTIONS = [
+    'All OEMs',
+    'ABB',
+    'Delta',
+    'Tritium',
+    'Schneider Electric',
+    'Kempower',
+    'Alpitronic',
+    'Phihong',
+    'Tellus'
+  ];
+
+  const FREQUENCY_OPTIONS = [
+    'Monthly',
+    'Every 2 Months',
+    'Quarterly',
+    'Bi-Annually',
+    'Annually'
+  ];
+
+  const filteredPmPolicies = useMemo(() => {
+    if (!searchValue) return pmPolicies;
+    const term = searchValue.toLowerCase();
+    return pmPolicies.filter(p =>
+      p.name.toLowerCase().includes(term) ||
+      p.templateTitle.toLowerCase().includes(term) ||
+      p.targetType.toLowerCase().includes(term) ||
+      (p.assetType && p.assetType.toLowerCase().includes(term))
+    );
+  }, [pmPolicies, searchValue]);
+
+  const handleEditPolicy = (policy: PMPolicy) => {
+    setEditingPolicy(policy);
+    policyForm.setFieldsValue({
+      name: policy.name,
+      frequency: policy.frequency,
+      templateId: policy.templateId,
+      targetType: policy.targetType,
+      assetType: policy.assetType || 'Chargers',
+      chargerCategory: policy.chargerCategory || 'All',
+      oems: policy.oems || ['All OEMs'],
+      spareTypes: policy.spareTypes || ['All Spares']
+    });
+    setIsPolicyEditorOpen(true);
+  };
+
+  const handleDeletePolicy = (id: string) => {
+    setPmPolicies(prev => prev.filter(p => p.id !== id));
+    message.success('PM Policy deleted successfully');
+  };
+
+  const handlePolicyFormSubmit = async () => {
+    try {
+      const values = await policyForm.validateFields();
+      const selectedTemplate = templatesData.find(t => t.templateId === values.templateId);
+      const templateTitle = selectedTemplate ? selectedTemplate.templateTitle : 'Standard PM Checklist';
+
+      if (editingPolicy) {
+        setPmPolicies(prev => prev.map(p => {
+          if (p.id === editingPolicy.id) {
+            return {
+              ...p,
+              name: values.name,
+              frequency: values.frequency,
+              templateId: values.templateId,
+              templateTitle,
+              targetType: values.targetType,
+              assetType: values.targetType === 'Asset' ? values.assetType : undefined,
+              chargerCategory: values.assetType === 'Chargers' ? values.chargerCategory : undefined,
+              oems: values.assetType === 'Chargers' ? values.oems : undefined,
+              spareTypes: values.assetType === 'Spares' ? values.spareTypes : undefined
+            };
+          }
+          return p;
+        }));
+        message.success('PM Policy updated successfully');
+      } else {
+        const newPolicy: PMPolicy = {
+          id: `POL-00${pmPolicies.length + 1}`,
+          name: values.name,
+          frequency: values.frequency,
+          templateId: values.templateId,
+          templateTitle,
+          targetType: values.targetType,
+          assetType: values.targetType === 'Asset' ? values.assetType : undefined,
+          chargerCategory: values.assetType === 'Chargers' ? values.chargerCategory : undefined,
+          oems: values.assetType === 'Chargers' ? values.oems : undefined,
+          spareTypes: values.assetType === 'Spares' ? values.spareTypes : undefined,
+          createdAt: dayjs().format('YYYY-MM-DD')
+        };
+        setPmPolicies(prev => [newPolicy, ...prev]);
+        message.success('New PM Policy created successfully');
+      }
+
+      setIsPolicyEditorOpen(false);
+      setEditingPolicy(null);
+      policyForm.resetFields();
+    } catch (e) {
+      console.error('Validation error:', e);
+    }
+  };
+
+  const pmPolicyColumns: ColumnsType<PMPolicy> = [
+    {
+      title: '#',
+      key: 'sno',
+      width: 60,
+      render: (_: any, __: any, index: number) => (
+        <Text style={{ fontSize: '12px', color: '#262626' }}>{index + 1}</Text>
+      )
+    },
+    {
+      title: 'Policy Name',
+      key: 'name',
+      dataIndex: 'name',
+      render: (text: string) => (
+        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+          {text}
+        </Text>
+      )
+    },
+    {
+      title: 'Type & Scope',
+      key: 'scope',
+      width: 240,
+      render: (_: any, record: PMPolicy) => {
+        if (record.targetType === 'Station') {
+          return <Tag color="purple" style={{ borderRadius: 4, fontWeight: 500 }}>Station</Tag>;
+        }
+        if (record.assetType === 'Spares') {
+          const sparesStr = (record.spareTypes || ['All Spares']).join(', ');
+          return (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Tag color="cyan" style={{ borderRadius: 4, fontWeight: 500, margin: 0 }}>Asset: Spares</Tag>
+              <Tooltip title={<div><strong>Spare List:</strong><br />{sparesStr}</div>} placement="top">
+                <FontAwesomeIcon
+                  icon={faInfoCircle}
+                  style={{ color: '#13c2c2', cursor: 'pointer', fontSize: 14 }}
+                />
+              </Tooltip>
+            </div>
+          );
+        }
+        const categoryStr = record.chargerCategory || 'All';
+        const oemsStr = (record.oems || ['All OEMs']).join(', ');
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Tag color="orange" style={{ borderRadius: 4, fontWeight: 500, margin: 0 }}>Asset: Chargers ({categoryStr})</Tag>
+            <Tooltip title={<div><strong>OEMs List:</strong><br />{oemsStr}</div>} placement="top">
+              <FontAwesomeIcon
+                icon={faInfoCircle}
+                style={{ color: '#fa8c16', cursor: 'pointer', fontSize: 14 }}
+              />
+            </Tooltip>
+          </div>
+        );
+      }
+    },
+    {
+      title: 'Frequency',
+      key: 'frequency',
+      dataIndex: 'frequency',
+      width: 140,
+      render: (text: string) => (
+        <Tag color="blue" style={{ borderRadius: 4, fontWeight: 500 }}>{text}</Tag>
+      )
+    },
+    {
+      title: 'Work Template',
+      key: 'templateTitle',
+      dataIndex: 'templateTitle',
+      render: (text: string) => (
+        <Text style={{ fontSize: '13px', color: '#374151' }}>{text}</Text>
+      )
+    },
+    {
+      title: 'Created Date',
+      key: 'createdAt',
+      dataIndex: 'createdAt',
+      width: 120,
+      render: (text: string) => (
+        <Text style={{ fontSize: '12px', color: '#6b7280' }}>{text || '2026-01-15'}</Text>
+      )
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      fixed: 'right',
+      render: (_: any, record: PMPolicy) => (
+        <Space size="small">
+          <Tooltip title="Edit Policy">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditPolicy(record)}
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          <Popconfirm
+            title="Delete Policy"
+            description="Are you sure you want to delete this PM policy?"
+            onConfirm={() => handleDeletePolicy(record.id)}
+            okText="Yes"
+            cancelText="No"
+            okButtonProps={{ danger: true }}
+          >
+            <Tooltip title="Delete Policy">
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+              />
+            </Tooltip>
+          </Popconfirm>
+        </Space>
+      )
+    }
+  ];
   const [projectDetailsActiveKeys, setProjectDetailsActiveKeys] = useState<string[]>([])
   const [partnerTypes, setPartnerTypes] = useState<PartnerType[]>(() => normalizePartnerTypes([
     { id: '1', name: 'DSO', description: 'Distribution System Operator' },
@@ -1788,6 +2046,20 @@ const MasterDataPage: React.FC = () => {
       sorter: (a, b) => a.powerKw - b.powerKw
     },
     {
+      title: 'Output Voltage Range',
+      key: 'outputVoltageRange',
+      width: 170,
+      render: (_: unknown, record: ChargerCatalogItem) => {
+        if (record.outputVoltageMin !== undefined && record.outputVoltageMax !== undefined) {
+          return <Text style={{ fontWeight: 500 }}>{record.outputVoltageMin}V – {record.outputVoltageMax}V</Text>;
+        }
+        if (record.acOutputVoltage !== undefined && record.acOutputVoltage !== null) {
+          return <Text style={{ fontWeight: 500 }}>{record.acOutputVoltage}V</Text>;
+        }
+        return <Text type="secondary">-</Text>;
+      }
+    },
+    {
       title: 'Connectors',
       dataIndex: 'connectors',
       key: 'connectors',
@@ -2812,6 +3084,8 @@ const MasterDataPage: React.FC = () => {
   const getAddButtonText = () => {
     if (activeTab === 'chargers') return 'Add Charger'
     if (activeTab === 'templates') return 'Add Template'
+    if (activeTab === 'spares') return 'Add Spare Part'
+    if (activeTab === 'policy') return 'Create Policy'
     if (activeTab === 'milestone-templates') return 'Add Milestone Template'
     if (activeTab === 'rules') {
       if (rulesSubTab === 'milestone') return 'Add Milestone'
@@ -3361,9 +3635,15 @@ const MasterDataPage: React.FC = () => {
         acOutputCurrent: values.acOutputCurrent !== undefined && values.acOutputCurrent !== null
           ? Number(values.acOutputCurrent)
           : undefined,
-        acOutputVoltage: values.acOutputVoltage !== undefined && values.acOutputVoltage !== null
-          ? Number(values.acOutputVoltage)
+        outputVoltageMin: values.outputVoltageMin !== undefined && values.outputVoltageMin !== null
+          ? Number(values.outputVoltageMin)
           : undefined,
+        outputVoltageMax: values.outputVoltageMax !== undefined && values.outputVoltageMax !== null
+          ? Number(values.outputVoltageMax)
+          : undefined,
+        acOutputVoltage: values.outputVoltageMax !== undefined && values.outputVoltageMax !== null
+          ? Number(values.outputVoltageMax)
+          : (values.acOutputVoltage ? Number(values.acOutputVoltage) : undefined),
         acInputCurrent: values.acInputCurrent !== undefined && values.acInputCurrent !== null
           ? Number(values.acInputCurrent)
           : undefined,
@@ -3470,6 +3750,10 @@ const MasterDataPage: React.FC = () => {
       setEditingPartnerType(null)
       partnerTypeForm.resetFields()
       setIsAddPartnerTypeModalOpen(true)
+    } else if (activeTab === 'policy') {
+      setEditingPolicy(null)
+      policyForm.resetFields()
+      setIsPolicyEditorOpen(true)
     } else {
       setIsAddSpareModalOpen(true)
     }
@@ -3938,6 +4222,31 @@ const MasterDataPage: React.FC = () => {
                   size="small"
                   bordered={false}
                   showHeader={true}
+                />
+              )
+            },
+            {
+              key: 'policy',
+              label: 'Policy',
+              children: (
+                <Table
+                  columns={pmPolicyColumns}
+                  dataSource={filteredPmPolicies}
+                  rowKey="id"
+                  pagination={{
+                    total: filteredPmPolicies.length,
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
+                    showLessItems: true
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                  locale={{ emptyText: 'No PM policies found' }}
                 />
               )
             },
@@ -4576,8 +4885,22 @@ const MasterDataPage: React.FC = () => {
             )}
           </Form.List>
 
-          {/* Row 5: AC specs (4-col) */}
+          {/* Row 5: Specs (Output Voltage Range + Currents) */}
           <div className="charger-modal-grid charger-modal-grid--four">
+            <Form.Item
+              name="outputVoltageMin"
+              label="Min Output Voltage (V)"
+              rules={[{ required: true, message: 'Required' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Min (e.g. 150)" style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item
+              name="outputVoltageMax"
+              label="Max Output Voltage (V)"
+              rules={[{ required: true, message: 'Required' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Max (e.g. 1000)" style={{ width: '100%' }} />
+            </Form.Item>
             <Form.Item
               name="acOutputCurrent"
               label="AC Output Current"
@@ -4586,25 +4909,11 @@ const MasterDataPage: React.FC = () => {
               <InputNumber min={0} controls={false} placeholder="Enter AC Output Current" style={{ width: '100%' }} />
             </Form.Item>
             <Form.Item
-              name="acOutputVoltage"
-              label="AC Output Voltage"
-              rules={[{ required: true, message: 'Required' }]}
-            >
-              <InputNumber min={0} controls={false} placeholder="Enter AC Output Voltage" style={{ width: '100%' }} />
-            </Form.Item>
-            <Form.Item
               name="acInputCurrent"
               label="AC Input Current"
               rules={[{ required: true, message: 'Required' }]}
             >
               <InputNumber min={0} controls={false} placeholder="Enter AC Input Current" style={{ width: '100%' }} />
-            </Form.Item>
-            <Form.Item
-              name="acInputVoltage"
-              label="AC Input Voltage"
-              rules={[{ required: true, message: 'Required' }]}
-            >
-              <InputNumber min={0} controls={false} placeholder="Enter AC Input Voltage" style={{ width: '100%' }} />
             </Form.Item>
           </div>
 
@@ -6315,6 +6624,153 @@ const MasterDataPage: React.FC = () => {
           >
             <TextArea rows={4} placeholder="Enter description" />
           </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Create / Edit Policy Modal */}
+      <Modal
+        className="pm-policy-editor-modal"
+        title={editingPolicy ? 'Edit PM Policy' : 'Create New PM Policy'}
+        open={isPolicyEditorOpen}
+        onCancel={() => {
+          setIsPolicyEditorOpen(false);
+          setEditingPolicy(null);
+        }}
+        onOk={handlePolicyFormSubmit}
+        okText={editingPolicy ? 'Update Policy' : 'Create Policy'}
+        okButtonProps={{
+          style: { backgroundColor: '#E23151', borderColor: '#E23151' }
+        }}
+        width={640}
+        centered
+        destroyOnClose
+      >
+        <Form
+          form={policyForm}
+          className="pm-policy-editor-form"
+          layout="vertical"
+          style={{ marginTop: 0 }}
+          requiredMark={false}
+        >
+          <Form.Item
+            label={<span>Policy Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
+            name="name"
+            rules={[{ required: true, message: 'Please enter policy name' }]}
+          >
+            <Input placeholder="e.g. Bi-Annual DC Fast Charger Maintenance" />
+          </Form.Item>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                label={<span>Maintenance Frequency <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="frequency"
+                rules={[{ required: true, message: 'Please select frequency' }]}
+              >
+                <Select placeholder="Select frequency">
+                  {FREQUENCY_OPTIONS.map(freq => (
+                    <Option key={freq} value={freq}>{freq}</Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label={<span>Assigned Work Template <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="templateId"
+                rules={[{ required: true, message: 'Please select work template' }]}
+              >
+                <Select placeholder="Select template">
+                  {templatesData.map(t => (
+                    <Option key={t.templateId} value={t.templateId}>{t.templateTitle}</Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item
+            label={<span>Target Type <span style={{ color: '#ff4d4f' }}>*</span></span>}
+            name="targetType"
+            rules={[{ required: true, message: 'Please select target type' }]}
+          >
+            <Radio.Group buttonStyle="solid">
+              <Radio.Button value="Station">Station</Radio.Button>
+              <Radio.Button value="Asset">Asset</Radio.Button>
+            </Radio.Group>
+          </Form.Item>
+
+          {policyTargetTypeWatch === 'Asset' && (
+            <div className="pm-policy-asset-card">
+              <Form.Item
+                label={<span>Asset Sub-Type <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="assetType"
+                rules={[{ required: true, message: 'Please select asset sub-type' }]}
+              >
+                <Radio.Group buttonStyle="solid">
+                  <Radio.Button value="Chargers">Chargers</Radio.Button>
+                  <Radio.Button value="Spares">Spares</Radio.Button>
+                </Radio.Group>
+              </Form.Item>
+
+              {policyAssetTypeWatch === 'Chargers' && (
+                <Row gutter={16}>
+                  <Col span={12}>
+                    <Form.Item
+                      label={<span>Charger Category <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                      name="chargerCategory"
+                      rules={[{ required: true, message: 'Select category' }]}
+                    >
+                      <Radio.Group>
+                        <Radio value="All">All</Radio>
+                        <Radio value="AC">AC</Radio>
+                        <Radio value="DC">DC</Radio>
+                      </Radio.Group>
+                    </Form.Item>
+                  </Col>
+                  <Col span={12}>
+                    <Form.Item
+                      label={<span>OEMs / Brands <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                      name="oems"
+                      rules={[{ required: true, message: 'Select OEMs' }]}
+                    >
+                      <Select
+                        mode="multiple"
+                        placeholder="Select OEMs"
+                        maxTagCount="responsive"
+                      >
+                        {OEM_OPTIONS.map((oem) => (
+                          <Option key={oem} value={oem}>
+                            {oem}
+                          </Option>
+                        ))}
+                      </Select>
+                    </Form.Item>
+                  </Col>
+                </Row>
+              )}
+
+              {policyAssetTypeWatch === 'Spares' && (
+                <Form.Item
+                  label={<span>Spares Listed <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                  name="spareTypes"
+                  rules={[{ required: true, message: 'Select spare types' }]}
+                >
+                  <Select
+                    mode="multiple"
+                    placeholder="Select spare types"
+                    maxTagCount="responsive"
+                  >
+                    {SPARE_OPTIONS.map((spare) => (
+                      <Option key={spare} value={spare}>
+                        {spare}
+                      </Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              )}
+            </div>
+          )}
         </Form>
       </Modal>
     </div>
