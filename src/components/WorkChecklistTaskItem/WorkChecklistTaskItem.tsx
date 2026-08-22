@@ -19,7 +19,7 @@ import {
   THREE_PHASE_VOLTAGE_FIELDS
 } from '../../utils/checklistDataTypes'
 import { WorkChecklistItem } from '../../utils/templateChecklistGroups'
-import { conditionsMatch } from '../../utils/workTemplateModel'
+import { conditionsMatch, getYesNoOptionValues, isYesNoField } from '../../utils/workTemplateModel'
 
 const { TextArea } = Input
 const { Option } = Select
@@ -48,6 +48,8 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
     item.noItems?.length
   )
   const showCompletionCheckbox = dataType === 'none'
+  const yesNoField = isYesNoField(item)
+  const { yes: yesValue, no: noValue } = getYesNoOptionValues(item)
 
   if (item.visibility === 'never') return null
   if (item.visibility === 'when') {
@@ -71,6 +73,35 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
     />
   )
 
+  const renderYesNoControl = () => (
+    <div className="task-options-container" style={{ marginBottom: 8 }}>
+      <Radio.Group value={item.value} onChange={(e) => onValueChange(e.target.value)}>
+        <Space size={16}>
+          <Radio value={yesValue}>{yesValue}</Radio>
+          <Radio value={noValue}>{noValue}</Radio>
+        </Space>
+      </Radio.Group>
+      {item.value === yesValue && (item.yesItems || []).length > 0 && (
+        <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #86efac' }}>
+          {(item.yesItems || []).map((followUp) => (
+            <div key={followUp.id} style={{ marginBottom: 8 }}>
+              {renderChild(followUp)}
+            </div>
+          ))}
+        </div>
+      )}
+      {item.value === noValue && (item.noItems || []).length > 0 && (
+        <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #fca5a5' }}>
+          {(item.noItems || []).map((followUp) => (
+            <div key={followUp.id} style={{ marginBottom: 8 }}>
+              {renderChild(followUp)}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+
   if (hasChildren) {
     return (
       <div className="checklist-task-item" style={{ padding: '12px 0' }}>
@@ -78,37 +109,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
           {item.description || 'No description'}
           {item.required && <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>}
         </div>
-        {dataType === 'boolean' && (
-          <div className="task-options-container" style={{ marginBottom: 8 }}>
-            <Radio.Group
-              value={item.value}
-              onChange={(e) => onValueChange(e.target.value)}
-            >
-              <Space size={16}>
-                <Radio value="yes">Yes</Radio>
-                <Radio value="no">No</Radio>
-              </Space>
-            </Radio.Group>
-            {item.value === 'yes' && (item.yesItems || []).length > 0 && (
-              <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #86efac' }}>
-                {(item.yesItems || []).map((followUp) => (
-                  <div key={followUp.id} style={{ marginBottom: 8 }}>
-                    {renderChild(followUp)}
-                  </div>
-                ))}
-              </div>
-            )}
-            {item.value === 'no' && (item.noItems || []).length > 0 && (
-              <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #fca5a5' }}>
-                {(item.noItems || []).map((followUp) => (
-                  <div key={followUp.id} style={{ marginBottom: 8 }}>
-                    {renderChild(followUp)}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        {yesNoField && renderYesNoControl()}
         {(item.fields || []).map((field) => (
           <div key={field.id} style={{ marginLeft: 8, marginBottom: 8 }}>
             {renderChild(field)}
@@ -163,37 +164,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
         </Col>
       </Row>
 
-      {dataType === 'boolean' && (
-        <div className="task-options-container" style={{ marginTop: 8 }}>
-          <Radio.Group
-            value={item.value}
-            onChange={(e) => onValueChange(e.target.value)}
-          >
-            <Space size={16}>
-              <Radio value="yes">Yes</Radio>
-              <Radio value="no">No</Radio>
-            </Space>
-          </Radio.Group>
-          {item.value === 'yes' && (item.yesItems || []).length > 0 && (
-            <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #86efac' }}>
-              {(item.yesItems || []).map((followUp) => (
-                <div key={followUp.id} style={{ marginBottom: 8 }}>
-                  {renderChild(followUp)}
-                </div>
-              ))}
-            </div>
-          )}
-          {item.value === 'no' && (item.noItems || []).length > 0 && (
-            <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #fca5a5' }}>
-              {(item.noItems || []).map((followUp) => (
-                <div key={followUp.id} style={{ marginBottom: 8 }}>
-                  {renderChild(followUp)}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      {yesNoField && renderYesNoControl()}
 
       {dataType === 'textarea' && (
         <div className="task-options-container" style={{ marginTop: 8 }}>
@@ -228,7 +199,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
         </div>
       )}
 
-      {dataType === 'radio' && item.options && (
+      {dataType === 'radio' && !yesNoField && item.options && (
         <div className="task-options-container">
           <Radio.Group
             value={item.value}

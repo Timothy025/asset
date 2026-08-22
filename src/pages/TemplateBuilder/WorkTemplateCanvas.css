@@ -4,19 +4,23 @@
   align-items: flex-start;
   margin-top: 0;
   width: 100%;
+  overflow: visible;
 }
 
 .work-template-palette {
-  width: 280px;
+  width: 300px;
   flex-shrink: 0;
+  align-self: flex-start;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   padding: 16px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   position: sticky;
-  top: 0;
-  max-height: calc(100vh - 120px);
+  top: 80px; /* sit below the fixed app header while scrolling */
+  z-index: 20;
+  max-height: calc(100vh - 104px);
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
@@ -489,10 +493,6 @@
 .work-when-delete:disabled {
   opacity: 0.35;
   cursor: not-allowed;
-}
-
-.work-template-palette {
-  width: 300px;
 }
 
 .work-field-preview {

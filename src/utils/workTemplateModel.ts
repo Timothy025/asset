@@ -175,13 +175,12 @@ export const WORK_PALETTE_LAYOUT: Array<{ type: WorkPaletteType; label: string }
 ]
 
 export const WORK_PALETTE_FIELDS: Array<{ type: WorkPaletteType; label: string }> = [
-  { type: 'boolean', label: 'Yes / No' },
   { type: 'text', label: 'Short text' },
   { type: 'textarea', label: 'Long text' },
   { type: 'number', label: 'Number' },
   { type: 'date', label: 'Date' },
   { type: 'image', label: 'Photo' },
-  { type: 'radio', label: 'Pass / Fail' },
+  { type: 'radio', label: 'Radio' },
   { type: 'dropdown', label: 'Dropdown' },
   { type: 'checkbox', label: 'Checkbox' },
   { type: 'three_phase_voltage', label: '3-phase voltage' }
@@ -194,10 +193,30 @@ const FIELD_LABELS: Record<string, string> = {
   number: 'Number',
   date: 'Date',
   image: 'Photo',
-  radio: 'Pass / Fail',
+  radio: 'Radio',
   dropdown: 'Dropdown',
   checkbox: 'Checkbox',
   three_phase_voltage: '3-phase voltage'
+}
+
+/** Yes/No is stored as radio with Yes/No options (not a separate boolean input type). */
+export const isYesNoField = (item: {
+  dataType?: string
+  options?: string[]
+}): boolean => {
+  if (item.dataType === 'boolean') return true
+  if (item.dataType !== 'radio') return false
+  const normalized = (item.options || []).map((option) => option.trim().toLowerCase())
+  return normalized.includes('yes') && normalized.includes('no')
+}
+
+export const getYesNoOptionValues = (item: {
+  options?: string[]
+}): { yes: string; no: string } => {
+  const options = item.options || []
+  const yes = options.find((option) => option.trim().toLowerCase() === 'yes') || 'Yes'
+  const no = options.find((option) => option.trim().toLowerCase() === 'no') || 'No'
+  return { yes, no }
 }
 
 export const newWorkItemId = (prefix = 'item') =>
@@ -247,17 +266,20 @@ export const createFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
   }
 
   if (type === 'radio') {
-    item.options = ['Pass', 'Fail']
+    item.options = ['Option 1', 'Option 2']
+    item.choiceStyle = 'radio'
+    item.selectionType = 'single'
   }
   if (type === 'dropdown' || type === 'checkbox') {
     item.options = ['Option 1', 'Option 2']
   }
+  // Legacy palette type — create editable radio (not fixed Yes/No)
   if (type === 'boolean') {
-    item.yesItems = []
-    item.noItems = []
+    item.dataType = 'radio'
+    item.description = 'Radio'
+    item.options = ['Option 1', 'Option 2']
     item.choiceStyle = 'radio'
     item.selectionType = 'single'
-    item.options = ['Yes', 'No']
   }
 
   return item
@@ -274,22 +296,36 @@ export const cloneWithNewIds = (item: WorkTemplateItem): WorkTemplateItem => ({
   noItems: item.noItems?.map((child) => ({ ...cloneWithNewIds(child), description: child.description }))
 })
 
-const migrateField = (field: WorkTemplateItem): WorkTemplateItem => ({
-  ...field,
-  itemKind: field.itemKind || 'field',
-  yesItems: field.dataType === 'boolean' || field.yesItems
-    ? (field.yesItems || []).map(migrateField)
-    : field.yesItems,
-  noItems: field.dataType === 'boolean' || field.noItems
-    ? (field.noItems || []).map(migrateField)
-    : field.noItems,
-  fields: field.fields?.map(migrateField),
-  subTasks: field.subTasks?.map((subTask) => ({
-    ...subTask,
-    itemKind: 'subtask' as const,
-    fields: (subTask.fields || []).map(migrateField)
-  }))
-})
+const migrateField = (field: WorkTemplateItem): WorkTemplateItem => {
+  const migrated: WorkTemplateItem = {
+    ...field,
+    itemKind: field.itemKind || 'field',
+    fields: field.fields?.map(migrateField),
+    subTasks: field.subTasks?.map((subTask) => ({
+      ...subTask,
+      itemKind: 'subtask' as const,
+      fields: (subTask.fields || []).map(migrateField)
+    }))
+  }
+
+  // Legacy boolean → radio Yes/No
+  if (field.dataType === 'boolean') {
+    migrated.dataType = 'radio'
+    migrated.options = field.options?.length ? field.options : ['Yes', 'No']
+    migrated.choiceStyle = field.choiceStyle || 'radio'
+    migrated.selectionType = field.selectionType || 'single'
+    migrated.yesItems = (field.yesItems || []).map(migrateField)
+    migrated.noItems = (field.noItems || []).map(migrateField)
+    return migrated
+  }
+
+  if (isYesNoField(migrated) || field.yesItems || field.noItems) {
+    migrated.yesItems = (field.yesItems || []).map(migrateField)
+    migrated.noItems = (field.noItems || []).map(migrateField)
+  }
+
+  return migrated
+}
 
 export const migrateWorkTasks = (tasks: WorkTemplateItem[] = []): WorkTemplateItem[] =>
   tasks.map((task) => {
@@ -302,18 +338,33 @@ export const migrateWorkTasks = (tasks: WorkTemplateItem[] = []): WorkTemplateIt
       }
     }
     if (task.itemKind === 'task' || task.fields || task.subTasks || task.children) {
-      return {
+      const migratedTask: WorkTemplateItem = {
         ...task,
         itemKind: 'task',
         dataType: task.dataType || 'none',
         fields: (task.fields || []).map(migrateField),
-        subTasks: (task.subTasks || []).map((subTask) => ({
-          ...subTask,
-          itemKind: 'subtask' as const,
-          fields: (subTask.fields || []).map(migrateField)
-        })),
+        subTasks: (task.subTasks || []).map((subTask) => {
+          const migratedSub = migrateField({ ...subTask, itemKind: 'subtask' })
+          return {
+            ...migratedSub,
+            itemKind: 'subtask' as const,
+            fields: (subTask.fields || []).map(migrateField)
+          }
+        }),
         children: task.children ? migrateWorkTasks(task.children) : task.children
       }
+      if (task.dataType === 'boolean') {
+        migratedTask.dataType = 'radio'
+        migratedTask.options = task.options?.length ? task.options : ['Yes', 'No']
+        migratedTask.choiceStyle = task.choiceStyle || 'radio'
+        migratedTask.selectionType = task.selectionType || 'single'
+        migratedTask.yesItems = (task.yesItems || []).map(migrateField)
+        migratedTask.noItems = (task.noItems || []).map(migrateField)
+      } else if (isYesNoField(migratedTask) || task.yesItems || task.noItems) {
+        migratedTask.yesItems = (task.yesItems || []).map(migrateField)
+        migratedTask.noItems = (task.noItems || []).map(migrateField)
+      }
+      return migratedTask
     }
 
     const hasOwnField = Boolean(task.dataType && task.dataType !== 'none')
@@ -346,11 +397,13 @@ export const updateItemById = (
           updates.dataType === 'checkbox') &&
         (!next.options || next.options.length === 0)
       ) {
-        next.options = updates.dataType === 'radio' ? ['Pass', 'Fail'] : ['Option 1', 'Option 2']
+        next.options = ['Option 1', 'Option 2']
       }
       if (updates.dataType === 'boolean') {
-        next.yesItems = next.yesItems || []
-        next.noItems = next.noItems || []
+        next.dataType = 'radio'
+        next.options = next.options?.length ? next.options : ['Option 1', 'Option 2']
+        next.choiceStyle = next.choiceStyle || 'radio'
+        next.selectionType = next.selectionType || 'single'
       }
       return next
     }
@@ -390,8 +443,8 @@ export const findBranchParent = (
   }
 
   for (const task of tasks) {
-    // Item itself may be a boolean field (e.g. nested in a branch list)
-    if (task.dataType === 'boolean') {
+    // Item itself may be a Yes/No (radio) field
+    if (isYesNoField(task) || task.dataType === 'boolean') {
       const yesIndex = (task.yesItems || []).findIndex((item) => item.id === itemId)
       if (yesIndex !== -1) return { fieldId: task.id, branch: 'yes', index: yesIndex + 1 }
       const noIndex = (task.noItems || []).findIndex((item) => item.id === itemId)

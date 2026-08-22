@@ -66,6 +66,7 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+  overflow: visible;
 }
 
 /* Work task headings stay inline (text until clicked), not boxed inputs */
