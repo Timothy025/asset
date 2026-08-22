@@ -4,6 +4,19 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: `49b9e31`
+- **Date**: Sat Aug 22 07:53:10 2026 +0530
+- **Message**: `feat: replace Yes/No with editable Radio, sticky settings panel, drop sub-task DnD`
+- **Files Modified**:
+  - `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+  - `src/pages/TemplateBuilder/TemplateBuilderPage.css`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+  - `src/utils/workTemplateModel.ts`
+- **Summary**: Removed Yes/No from the Add field palette in favor of Radio with addable options; renamed palette section Input → Data type; made the right settings/palette panel sticky while scrolling; removed Insert sub-task DnD drop targets.
+
+---
+
 ### Commit: `78f0c34`
 - **Date**: Fri Aug 21 15:48:38 2026 +0530
 - **Message**: `docs: log today's commits README in COMMIT_CHANGES.md`
