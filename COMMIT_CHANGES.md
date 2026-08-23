@@ -4,6 +4,15 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: `0961376`
+- **Date**: Sun Aug 23 16:37:01 2026 +0530
+- **Message**: `docs: update COMMIT_CHANGES.md for PM policy and master data commit`
+- **Files Modified**:
+  - `COMMIT_CHANGES.md`
+- **Summary**: Logged commit `17b0a82` in COMMIT_CHANGES.md.
+
+---
+
 ### Commit: `17b0a82`
 - **Date**: Sun Aug 23 16:36:54 2026 +0530
 - **Message**: `feat: PM frequency months input, charger AC input voltage, drop unassigned work age`
