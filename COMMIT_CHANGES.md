@@ -4,6 +4,18 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: `17b0a82`
+- **Date**: Sun Aug 23 16:36:54 2026 +0530
+- **Message**: `feat: PM frequency months input, charger AC input voltage, drop unassigned work age`
+- **Files Modified**:
+  - `src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx`
+  - `src/pages/MasterData/MasterDataPage.css`
+  - `src/pages/MasterData/MasterDataPage.tsx`
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- **Summary**: PM Policy maintenance frequency uses numeric months input with legacy label parsing; OEMs/Brands optional on policies; charger master data modal adds AC Input Voltage (V) field with 5-column specs grid; Preventive Maintenance table removes Unassigned Work Age column.
+
+---
+
 ### Commit: `49b9e31`
 - **Date**: Sat Aug 22 07:53:10 2026 +0530
 - **Message**: `feat: replace Yes/No with editable Radio, sticky settings panel, drop sub-task DnD`
