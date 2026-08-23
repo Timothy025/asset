@@ -1071,6 +1071,10 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.charger-modal-grid--five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .charger-modal-grid--meta {
   grid-template-columns: minmax(0, 1fr) 220px;
   align-items: end;
@@ -1181,7 +1185,8 @@
 /* ── Responsive ── */
 
 @media (max-width: 1200px) {
-  .charger-modal-grid--four {
+  .charger-modal-grid--four,
+  .charger-modal-grid--five {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1195,6 +1200,7 @@
   .charger-modal-grid--three,
   .charger-modal-grid--sla,
   .charger-modal-grid--four,
+  .charger-modal-grid--five,
   .charger-modal-grid--meta,
   .charger-modal-grid--connector,
   .charger-modal-plan-header,

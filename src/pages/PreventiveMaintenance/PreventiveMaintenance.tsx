@@ -225,9 +225,6 @@ const getStatusAgeDays = (task: MaintenanceTask, field: string): number => {
     return Number((task as any)[field]) || 0;
   }
   const hash = (task.id || '').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  if (field === 'unassignedWorkAge') {
-    return task.status === 'Unassigned' ? (hash % 10) + 1 : (hash % 4) + 1;
-  }
   if (field === 'assignedWorkAge') {
     return task.status === 'Assigned' ? (hash % 8) + 1 : task.status === 'Unassigned' ? 0 : (hash % 3) + 1;
   }
@@ -259,7 +256,6 @@ const DEFAULT_VISIBLE_COLUMN_KEYS = [
   'workType',
   'workAgeGroup',
   'workAge',
-  'unassignedWorkAge',
   'assignedWorkAge',
   'workingWorkAge',
   'underReviewApprover1WorkAge',
@@ -290,7 +286,6 @@ const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     label: 'Work Age Breakdown',
     children: [
       { key: 'workAge', label: 'Total Work Age' },
-      { key: 'unassignedWorkAge', label: 'Unassigned Work Age' },
       { key: 'assignedWorkAge', label: 'Assigned Work Age' },
       { key: 'workingWorkAge', label: 'Working Work Age' },
       { key: 'underReviewApprover1WorkAge', label: 'Under Review Approver 1 Work Age' },
@@ -1656,53 +1651,6 @@ const PreventiveMaintenance: React.FC = () => {
         render: (_val: string, record: MaintenanceTask) => {
           const days = getStatusAgeDays(record, 'workAge');
           return `${days} ${days === 1 ? 'day' : 'days'}`;
-        }
-      },
-      {
-        title: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Unassigned Work Age
-            <Tooltip title="Number of days work remained in Unassigned status">
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: '14px',
-                  height: '14px',
-                  borderRadius: '50%',
-                  border: '1px solid #d9d9d9',
-                  backgroundColor: '#f5f5f5',
-                  fontSize: '9px',
-                  color: '#666666',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                  lineHeight: '14px',
-                  flexShrink: 0
-                }}
-              >
-                i
-              </span>
-            </Tooltip>
-          </div>
-        ),
-        key: 'unassignedWorkAge',
-        width: 160,
-        filterDropdown: (props: any) => (
-          <NumberFilterDropdown {...props} title="Unassigned Work Age" />
-        ),
-        onFilter: (value: any, record: MaintenanceTask) => {
-          if (!value || (value.min === '' && value.max === '')) return true;
-          const days = getStatusAgeDays(record, 'unassignedWorkAge');
-          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
-          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
-          return days >= min && days <= max;
-        },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
-          getStatusAgeDays(a, 'unassignedWorkAge') - getStatusAgeDays(b, 'unassignedWorkAge'),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (_: any, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'unassignedWorkAge');
-          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
         }
       },
       {

@@ -35,7 +35,7 @@ import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faCopy, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import useLocalStorage from '../../hooks/useLocalStorage';
-import { INITIAL_PM_POLICIES, PMPolicy } from '../../components/PMPolicyManagementModal/PMPolicyManagementModal';
+import { INITIAL_PM_POLICIES, PMPolicy, formatPmFrequencyMonths, parsePmFrequencyMonths } from '../../components/PMPolicyManagementModal/PMPolicyManagementModal';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
@@ -712,14 +712,6 @@ const MasterDataPage: React.FC = () => {
     'Tellus'
   ];
 
-  const FREQUENCY_OPTIONS = [
-    'Monthly',
-    'Every 2 Months',
-    'Quarterly',
-    'Bi-Annually',
-    'Annually'
-  ];
-
   const filteredPmPolicies = useMemo(() => {
     if (!searchValue) return pmPolicies;
     const term = searchValue.toLowerCase();
@@ -735,12 +727,12 @@ const MasterDataPage: React.FC = () => {
     setEditingPolicy(policy);
     policyForm.setFieldsValue({
       name: policy.name,
-      frequency: policy.frequency,
+      frequency: parsePmFrequencyMonths(policy.frequency as number | string),
       templateId: policy.templateId,
       targetType: policy.targetType,
       assetType: policy.assetType || 'Chargers',
       chargerCategory: policy.chargerCategory || 'All',
-      oems: policy.oems || ['All OEMs'],
+      oems: policy.oems,
       spareTypes: policy.spareTypes || ['All Spares']
     });
     setIsPolicyEditorOpen(true);
@@ -763,13 +755,13 @@ const MasterDataPage: React.FC = () => {
             return {
               ...p,
               name: values.name,
-              frequency: values.frequency,
+              frequency: Number(values.frequency),
               templateId: values.templateId,
               templateTitle,
               targetType: values.targetType,
               assetType: values.targetType === 'Asset' ? values.assetType : undefined,
               chargerCategory: values.assetType === 'Chargers' ? values.chargerCategory : undefined,
-              oems: values.assetType === 'Chargers' ? values.oems : undefined,
+              oems: values.assetType === 'Chargers' && values.oems?.length ? values.oems : undefined,
               spareTypes: values.assetType === 'Spares' ? values.spareTypes : undefined
             };
           }
@@ -780,13 +772,13 @@ const MasterDataPage: React.FC = () => {
         const newPolicy: PMPolicy = {
           id: `POL-00${pmPolicies.length + 1}`,
           name: values.name,
-          frequency: values.frequency,
+          frequency: Number(values.frequency),
           templateId: values.templateId,
           templateTitle,
           targetType: values.targetType,
           assetType: values.targetType === 'Asset' ? values.assetType : undefined,
           chargerCategory: values.assetType === 'Chargers' ? values.chargerCategory : undefined,
-          oems: values.assetType === 'Chargers' ? values.oems : undefined,
+          oems: values.assetType === 'Chargers' && values.oems?.length ? values.oems : undefined,
           spareTypes: values.assetType === 'Spares' ? values.spareTypes : undefined,
           createdAt: dayjs().format('YYYY-MM-DD')
         };
@@ -863,8 +855,10 @@ const MasterDataPage: React.FC = () => {
       key: 'frequency',
       dataIndex: 'frequency',
       width: 140,
-      render: (text: string) => (
-        <Tag color="blue" style={{ borderRadius: 4, fontWeight: 500 }}>{text}</Tag>
+      render: (value: number | string) => (
+        <Tag color="blue" style={{ borderRadius: 4, fontWeight: 500 }}>
+          {formatPmFrequencyMonths(value)}
+        </Tag>
       )
     },
     {
@@ -4886,7 +4880,7 @@ const MasterDataPage: React.FC = () => {
           </Form.List>
 
           {/* Row 5: Specs (Output Voltage Range + Currents) */}
-          <div className="charger-modal-grid charger-modal-grid--four">
+          <div className="charger-modal-grid charger-modal-grid--five">
             <Form.Item
               name="outputVoltageMin"
               label="Min Output Voltage (V)"
@@ -4914,6 +4908,13 @@ const MasterDataPage: React.FC = () => {
               rules={[{ required: true, message: 'Required' }]}
             >
               <InputNumber min={0} controls={false} placeholder="Enter AC Input Current" style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item
+              name="acInputVoltage"
+              label="AC Input Voltage (V)"
+              rules={[{ required: true, message: 'Required' }]}
+            >
+              <InputNumber min={0} controls={false} placeholder="Enter (e.g. 380)" style={{ width: '100%' }} />
             </Form.Item>
           </div>
 
@@ -6665,13 +6666,18 @@ const MasterDataPage: React.FC = () => {
               <Form.Item
                 label={<span>Maintenance Frequency <span style={{ color: '#ff4d4f' }}>*</span></span>}
                 name="frequency"
-                rules={[{ required: true, message: 'Please select frequency' }]}
+                rules={[
+                  { required: true, message: 'Please enter frequency in months' },
+                  { type: 'number', min: 1, message: 'Must be at least 1 month' }
+                ]}
               >
-                <Select placeholder="Select frequency">
-                  {FREQUENCY_OPTIONS.map(freq => (
-                    <Option key={freq} value={freq}>{freq}</Option>
-                  ))}
-                </Select>
+                <InputNumber
+                  min={1}
+                  controls={false}
+                  placeholder="e.g. 3"
+                  addonAfter="months"
+                  style={{ width: '100%' }}
+                />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -6730,9 +6736,8 @@ const MasterDataPage: React.FC = () => {
                   </Col>
                   <Col span={12}>
                     <Form.Item
-                      label={<span>OEMs / Brands <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                      label="OEMs / Brands"
                       name="oems"
-                      rules={[{ required: true, message: 'Select OEMs' }]}
                     >
                       <Select
                         mode="multiple"

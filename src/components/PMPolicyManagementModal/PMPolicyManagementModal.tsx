@@ -3,6 +3,7 @@ import {
   Modal,
   Form,
   Input,
+  InputNumber,
   Select,
   Radio,
   Button,
@@ -34,7 +35,8 @@ const { Option } = Select;
 export interface PMPolicy {
   id: string;
   name: string;
-  frequency: string;
+  /** Maintenance interval in months */
+  frequency: number;
   templateId: string;
   templateTitle: string;
   targetType: 'Station' | 'Asset';
@@ -45,11 +47,45 @@ export interface PMPolicy {
   createdAt: string;
 }
 
+/** Format frequency months for display (supports legacy string values from localStorage). */
+export const formatPmFrequencyMonths = (frequency: number | string | undefined): string => {
+  if (typeof frequency === 'number' && Number.isFinite(frequency)) {
+    return `${frequency} ${frequency === 1 ? 'month' : 'months'}`
+  }
+  if (typeof frequency === 'string' && frequency.trim()) {
+    const parsed = Number(frequency)
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return `${parsed} ${parsed === 1 ? 'month' : 'months'}`
+    }
+    return frequency
+  }
+  return '-'
+}
+
+/** Normalize stored frequency (number or legacy label) to months for form inputs. */
+export const parsePmFrequencyMonths = (frequency: number | string | undefined): number | undefined => {
+  if (typeof frequency === 'number' && Number.isFinite(frequency) && frequency > 0) return frequency
+  if (typeof frequency !== 'string') return undefined
+  const trimmed = frequency.trim()
+  const asNumber = Number(trimmed)
+  if (Number.isFinite(asNumber) && asNumber > 0) return asNumber
+  const legacy: Record<string, number> = {
+    Monthly: 1,
+    'Every 2 Months': 2,
+    Quarterly: 3,
+    'Bi-Annually': 6,
+    'Bi-Annual': 6,
+    Annually: 12,
+    Annual: 12
+  }
+  return legacy[trimmed]
+}
+
 export const INITIAL_PM_POLICIES: PMPolicy[] = [
   {
     id: 'POL-001',
     name: 'Quarterly AC Station General PM',
-    frequency: 'Quarterly',
+    frequency: 3,
     templateId: 'work-template-1',
     templateTitle: 'Standard AC Charger PM Checklist',
     targetType: 'Station',
@@ -58,7 +94,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
   {
     id: 'POL-002',
     name: 'Bi-Annual DC Fast Charger OEM Maintenance',
-    frequency: 'Bi-Annually',
+    frequency: 6,
     templateId: 'work-template-2',
     templateTitle: 'DC Fast Charger PM Routine',
     targetType: 'Asset',
@@ -70,7 +106,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
   {
     id: 'POL-003',
     name: 'Monthly Spare Parts & Cable Inspection',
-    frequency: 'Monthly',
+    frequency: 1,
     templateId: 'work-template-3',
     templateTitle: 'Transformer & Switchgear Check',
     targetType: 'Asset',
@@ -105,14 +141,6 @@ const OEM_OPTIONS = [
   'Tellus'
 ];
 
-const FREQUENCY_OPTIONS = [
-  'Monthly',
-  'Every 2 Months',
-  'Quarterly',
-  'Bi-Annually',
-  'Annually'
-];
-
 interface PMPolicyManagementModalProps {
   visible: boolean;
   onClose: () => void;
@@ -141,7 +169,7 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
     return policies.filter(
       (p) =>
         p.name.toLowerCase().includes(lower) ||
-        p.frequency.toLowerCase().includes(lower) ||
+        formatPmFrequencyMonths(p.frequency).toLowerCase().includes(lower) ||
         p.templateTitle.toLowerCase().includes(lower) ||
         p.targetType.toLowerCase().includes(lower) ||
         (p.assetType && p.assetType.toLowerCase().includes(lower))
@@ -156,9 +184,9 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
       targetType: 'Station',
       assetType: 'Chargers',
       chargerCategory: 'All',
-      oems: ['All OEMs'],
+      oems: undefined,
       spareTypes: ['All Spares'],
-      frequency: 'Quarterly',
+      frequency: 3,
       templateId: WORK_MOCK_TEMPLATES[0]?.templateId || 'work-template-1'
     });
     setIsEditorOpen(true);
@@ -170,12 +198,12 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
     form.resetFields();
     form.setFieldsValue({
       name: policy.name,
-      frequency: policy.frequency,
+      frequency: parsePmFrequencyMonths(policy.frequency) ?? policy.frequency,
       templateId: policy.templateId,
       targetType: policy.targetType,
       assetType: policy.assetType || 'Chargers',
       chargerCategory: policy.chargerCategory || 'All',
-      oems: policy.oems || ['All OEMs'],
+      oems: policy.oems,
       spareTypes: policy.spareTypes || ['All Spares']
     });
     setIsEditorOpen(true);
@@ -206,7 +234,7 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
                 ? {
                     ...p,
                     name: values.name,
-                    frequency: values.frequency,
+                    frequency: Number(values.frequency),
                     templateId: values.templateId,
                     templateTitle,
                     targetType: values.targetType,
@@ -220,7 +248,7 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
                         ? values.chargerCategory
                         : undefined,
                     oems:
-                      values.targetType === 'Asset' && values.assetType === 'Chargers'
+                      values.targetType === 'Asset' && values.assetType === 'Chargers' && values.oems?.length
                         ? values.oems
                         : undefined
                   }
@@ -233,7 +261,7 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
           const newPolicy: PMPolicy = {
             id: `POL-${String(Date.now()).slice(-4)}`,
             name: values.name,
-            frequency: values.frequency,
+            frequency: Number(values.frequency),
             templateId: values.templateId,
             templateTitle,
             targetType: values.targetType,
@@ -247,7 +275,7 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
                 ? values.chargerCategory
                 : undefined,
             oems:
-              values.targetType === 'Asset' && values.assetType === 'Chargers'
+              values.targetType === 'Asset' && values.assetType === 'Chargers' && values.oems?.length
                 ? values.oems
                 : undefined,
             createdAt: new Date().toISOString().split('T')[0]
@@ -279,9 +307,9 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
       dataIndex: 'frequency',
       key: 'frequency',
       width: 120,
-      render: (freq: string) => (
+      render: (freq: number | string) => (
         <Tag color="blue" style={{ borderRadius: 4, fontWeight: 500 }}>
-          {freq}
+          {formatPmFrequencyMonths(freq)}
         </Tag>
       )
     },
@@ -479,17 +507,20 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                label={<span>Frequency <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                label={<span>Maintenance Frequency <span style={{ color: '#ff4d4f' }}>*</span></span>}
                 name="frequency"
-                rules={[{ required: true, message: 'Please select frequency' }]}
+                rules={[
+                  { required: true, message: 'Please enter frequency in months' },
+                  { type: 'number', min: 1, message: 'Must be at least 1 month' }
+                ]}
               >
-                <Select placeholder="Select frequency">
-                  {FREQUENCY_OPTIONS.map((freq) => (
-                    <Option key={freq} value={freq}>
-                      {freq}
-                    </Option>
-                  ))}
-                </Select>
+                <InputNumber
+                  min={1}
+                  controls={false}
+                  placeholder="e.g. 3"
+                  addonAfter="months"
+                  style={{ width: '100%' }}
+                />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -550,9 +581,8 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
                   </Col>
                   <Col span={12}>
                     <Form.Item
-                      label={<span>OEMs / Brands <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                      label="OEMs / Brands"
                       name="oems"
-                      rules={[{ required: true, message: 'Select OEMs' }]}
                     >
                       <Select
                         mode="multiple"
