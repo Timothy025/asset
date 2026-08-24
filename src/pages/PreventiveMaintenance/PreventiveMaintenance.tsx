@@ -2430,11 +2430,7 @@ const PreventiveMaintenance: React.FC = () => {
   );
 
   const handleChecklistSave = (checklist: Checklist) => {
-    console.log('Checklist saved:', checklist);
-    message.success('Maintenance checklist updated successfully!');
-    setIsChecklistModalVisible(false);
-    setSelectedTask(null);
-    setSelectedChecklist(null);
+    setSelectedChecklist(checklist);
   };
 
   const handleChecklistModalClose = () => {
@@ -2453,10 +2449,7 @@ const PreventiveMaintenance: React.FC = () => {
     message.success('PM request rejected');
   };
 
-  const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
-    console.log('Task updated:', taskId, updates);
-    // Here you would typically update the maintenance task in your backend
-    message.success('Task updated successfully!');
+  const handleTaskUpdate = (_taskId: string, _updates: Partial<Task>) => {
   };
 
 

@@ -731,7 +731,6 @@ const MasterDataPage: React.FC = () => {
   const [isPolicyEditorOpen, setIsPolicyEditorOpen] = useState(false);
   const [editingPolicy, setEditingPolicy] = useState<PMPolicy | null>(null);
   const [policyForm] = Form.useForm();
-  const policyApprover1Watch = Form.useWatch('approver1', policyForm);
   const policyConditionsWatch = Form.useWatch('conditions', policyForm);
   const [policyCollision, setPolicyCollision] = useState<PMPolicy | null>(null);
   const [policyCollisionChoice, setPolicyCollisionChoice] = useState<'combine' | 'rank-this' | 'rank-existing'>('combine');
@@ -744,6 +743,7 @@ const MasterDataPage: React.FC = () => {
       p.name.toLowerCase().includes(term) ||
       (p.approver1 || '').toLowerCase().includes(term) ||
       (p.approver2 || '').toLowerCase().includes(term) ||
+      (p.assignee || '').toLowerCase().includes(term) ||
       (p.hierarchyLabel || '').toLowerCase().includes(term) ||
       (p.appliesTo || []).some(type => type.toLowerCase().includes(term))
     );
@@ -770,6 +770,7 @@ const MasterDataPage: React.FC = () => {
       appliesTo: values.appliesTo,
       approver1: values.approver1,
       approver2: values.approver2 || undefined,
+      assignee: values.assignee,
       hierarchyKey: hierarchyKeys[0] || '',
       hierarchyKeys,
       hierarchyLabel: hierarchyKeys.map((key) => getHierarchyMeta(key).label).join(', '),
@@ -809,6 +810,7 @@ const MasterDataPage: React.FC = () => {
       appliesTo: policy.appliesTo?.length ? policy.appliesTo : ['Preventive Maintenance'],
       approver1: policy.approver1,
       approver2: policy.approver2,
+      assignee: policy.assignee,
       hierarchyKeys: getPolicyHierarchyKeys(policy),
       conditions: policy.conditions?.length ? policy.conditions : []
     });
@@ -964,6 +966,16 @@ const MasterDataPage: React.FC = () => {
       render: (_: any, record: PMPolicy) => (
         <Text style={{ fontSize: '13px', color: '#374151' }}>
           {record.approver1 || '—'} / {record.approver2 || '—'}
+        </Text>
+      )
+    },
+    {
+      title: 'Assignee',
+      key: 'assignee',
+      width: 150,
+      render: (_: any, record: PMPolicy) => (
+        <Text style={{ fontSize: '13px', color: '#374151' }}>
+          {record.assignee || '—'}
         </Text>
       )
     },
@@ -7210,19 +7222,9 @@ const MasterDataPage: React.FC = () => {
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                label={
-                  <span>
-                    Approver 1 <span style={{ color: '#ff4d4f' }}>*</span>
-                    <Tag color="blue" style={{ marginLeft: 8, borderRadius: 10, fontSize: 11 }}>Default assignee</Tag>
-                  </span>
-                }
+                label={<span>Approver 1 <span style={{ color: '#ff4d4f' }}>*</span></span>}
                 name="approver1"
                 rules={[{ required: true, message: 'Please select Approver 1' }]}
-                extra={
-                  policyApprover1Watch
-                    ? `${policyApprover1Watch} is the default assignee for work matching this policy.`
-                    : 'Approver 1 is also used as the default assignee.'
-                }
               >
                 <Select
                   showSearch
@@ -7239,6 +7241,23 @@ const MasterDataPage: React.FC = () => {
               >
                 <Select
                   allowClear
+                  showSearch
+                  placeholder="Search user or team…"
+                  optionFilterProp="label"
+                  options={POLICY_APPROVER_OPTIONS.map(name => ({ label: name, value: name }))}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                label={<span>Assignee <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="assignee"
+                rules={[{ required: true, message: 'Please select an assignee' }]}
+              >
+                <Select
                   showSearch
                   placeholder="Search user or team…"
                   optionFilterProp="label"

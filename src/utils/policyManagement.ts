@@ -35,6 +35,7 @@ export interface PMPolicy {
   appliesTo: PolicyWorkType[]
   approver1: string
   approver2?: string
+  assignee: string
   hierarchyKey: string
   hierarchyKeys: string[]
   hierarchyLabel: string
@@ -56,7 +57,7 @@ export interface PMPolicy {
   oems?: string[]
 }
 
-export const POLICY_STORAGE_KEY = 'approver-policies-v1'
+export const POLICY_STORAGE_KEY = 'approver-policies-v2'
 export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list'
 
 export interface MaintenancePolicy {
@@ -577,6 +578,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Global default',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'R. Kumar',
+    assignee: 'Contractor Team A',
     hierarchyKey: 'country_India',
     hierarchyKeys: ['country_India'],
     hierarchyLabel: 'India',
@@ -593,6 +595,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'S. Iyer',
     approver2: 'A. Raj',
+    assignee: 'Contractor Team A',
     hierarchyKey: 'region_South',
     hierarchyKeys: ['region_South'],
     hierarchyLabel: 'South',
@@ -607,6 +610,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Tamil Nadu default',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'M. Devi',
+    assignee: 'Rohit Kumar',
     hierarchyKey: 'state_Tamil_Nadu',
     hierarchyKeys: ['state_Tamil_Nadu'],
     hierarchyLabel: 'Tamil Nadu',
@@ -621,6 +625,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Exicom — Tamil Nadu AMC',
     appliesTo: ['Preventive Maintenance'],
     approver1: 'Exicom_TamilNadu',
+    assignee: 'DC_Team',
     hierarchyKey: 'state_Tamil_Nadu',
     hierarchyKeys: ['state_Tamil_Nadu'],
     hierarchyLabel: 'Tamil Nadu',

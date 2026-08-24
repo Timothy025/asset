@@ -251,6 +251,27 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     );
   }, [effectiveChecklist?.items]);
 
+  const taskNumbers = useMemo(() => {
+    const items = effectiveChecklist?.items || [];
+    const { targetIds } = getOptionRevealState(items, () => undefined);
+    const numbers = new Map<string, string>();
+    let count = 0;
+    items.forEach((item) => {
+      if (item.itemKind === 'section') return;
+      if (targetIds.has(item.id)) return;
+      count += 1;
+      numbers.set(item.id, String(count));
+    });
+    if (count === 0) {
+      items.forEach((item) => {
+        if (item.itemKind === 'section') return;
+        count += 1;
+        numbers.set(item.id, String(count));
+      });
+    }
+    return numbers;
+  }, [effectiveChecklist?.items]);
+
   const handleChecklistItemValueChange = (itemId: string, value: unknown) => {
     if (!effectiveChecklist) return;
     const updatedItems = effectiveChecklist.items.map((item) =>
@@ -1353,8 +1374,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         <div
           key={item.id}
           id={`checklist-item-${item.id}`}
-          className="checklist-work-task"
-          style={{ padding: '16px 0 4px' }}
+          className={`checklist-work-task checklist-work-task--section${allowTemplateEdit ? '' : ' checklist-work-task--no-check'}`}
         >
           <Text strong style={{ fontSize: 14, color: '#1e293b' }}>{label}</Text>
         </div>
@@ -1365,6 +1385,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     const multiEntryOptions = getMultiEntryOptions(item);
     const showTaskCheckbox = allowTemplateEdit && !isNACard && !item.isReadOnly;
     const keepTaskBodyOpen = !allowTemplateEdit;
+    const taskNumber = taskNumbers.get(item.id);
+    const headingLabel = taskNumber ? `${taskNumber}. ${label || 'Untitled task'}` : (label || 'Untitled task');
 
     return (
       <div
@@ -1401,7 +1423,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     cursor: readOnly || !allowTemplateEdit ? 'default' : 'pointer'
                   }}
                 >
-                  {label || 'Untitled task'}
+                  {headingLabel}
                 </Text>
               ) : (
                 <Input
@@ -1414,6 +1436,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   autoFocus
                   size="small"
                   placeholder="Task heading"
+                  prefix={taskNumber ? `${taskNumber}.` : undefined}
                   style={{
                     fontWeight: 600,
                     fontSize: '13px',
@@ -1426,11 +1449,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             </div>
 
             <div className="checklist-work-task-header-actions">
-              {readOnly ? (
-                <Tag color="blue" style={{ fontSize: '10px', lineHeight: '18px', margin: 0 }}>
-                  {type.toUpperCase()}
-                </Tag>
-              ) : (
+              {allowTemplateEdit && !readOnly && (
                 <Select
                   value={item.choiceStyle === 'radio' ? 'radio' : type}
                   size="small"
@@ -2801,7 +2820,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       : allItems.filter(item => item.notApplicable);
 
                     return (
-                      <>
+                      <div className={allowTemplateEdit ? undefined : 'checklist-work-list'}>
                         {applicableItems.map(item => renderChecklistItem(item))}
                         {nonApplicableItems.length > 0 && applicableItems.length > 0 && (
                           <Divider
@@ -2820,14 +2839,14 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           </Divider>
                         )}
                         {nonApplicableItems.map(item => renderChecklistItem(item))}
-                      </>
+                      </div>
                     );
                   })()}
                 </div>
               </div>
 
               {/* Add Task Button Container - Fixed at bottom of items */}
-              {!isCompletedState && (
+              {!isCompletedState && allowTemplateEdit && (
                 <div style={{ marginTop: '16px', flexShrink: 0, borderTop: '1px solid #e8e8e8', paddingTop: '16px' }}>
                   <Button
                     type="dashed"

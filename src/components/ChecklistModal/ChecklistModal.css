@@ -320,6 +320,37 @@
   grid-template-columns: 1fr;
 }
 
+.checklist-work-list {
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  background-color: #ffffff;
+  padding: 4px 16px 8px;
+}
+
+.checklist-work-list .checklist-work-task {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  border-radius: 0;
+  margin-bottom: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.checklist-work-list .checklist-work-task:last-child {
+  border-bottom: none;
+}
+
+.checklist-work-list .checklist-work-task--section {
+  padding: 18px 0 6px;
+  border-bottom: none;
+  background: transparent;
+}
+
+.checklist-work-list .checklist-work-task--section + .checklist-work-task {
+  padding-top: 8px;
+}
+
 .checklist-work-task--done {
   background-color: #f6ffed;
 }
@@ -346,11 +377,25 @@
 .checklist-work-task-title {
   min-width: 0;
   flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.checklist-work-task-number {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  min-width: 22px;
+  flex-shrink: 0;
+  line-height: 20px;
 }
 
 .checklist-work-task-heading {
   font-size: 13px !important;
   display: block;
+  flex: 1;
+  min-width: 0;
 }
 
 .checklist-work-task-header-actions {
