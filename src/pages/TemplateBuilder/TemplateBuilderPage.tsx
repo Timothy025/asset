@@ -73,6 +73,7 @@ import './TemplateBuilderPage.css'
 import SortableChecklistItem from './SortableChecklistItem'
 import WorkTemplateCanvas, { getRootStructureMode } from './WorkTemplateCanvas'
 import { createFromPalette, migrateWorkTasks } from '../../utils/workTemplateModel'
+import { buildMockTemplateData, WORK_MOCK_TEMPLATES } from '../../data/mockTemplateData'
 import {
   getDataTypeOptions as sharedGetDataTypeOptions,
   getDataTypeLabel as sharedGetDataTypeLabel,
@@ -275,6 +276,23 @@ interface TemplateData {
   kpiTargets?: KPITargetItem[]
   milestones?: MilestoneItem[]
   tasks?: ChecklistItem[]
+}
+
+const resolveWorkTemplateTasks = (templateData?: TemplateData): ChecklistItem[] | undefined => {
+  if (!templateData) return undefined
+  const mock = WORK_MOCK_TEMPLATES.find(
+    (item) => item.templateId === templateData.templateId || item.templateTitle === templateData.templateTitle
+  )
+  if (mock) {
+    const built = buildMockTemplateData(mock) as TemplateData
+    if (built.tasks && built.tasks.length > 0) {
+      return migrateWorkTasks(built.tasks) as ChecklistItem[]
+    }
+  }
+  if (templateData.tasks && templateData.tasks.length > 0) {
+    return migrateWorkTasks(templateData.tasks) as ChecklistItem[]
+  }
+  return undefined
 }
 
 type KpiDefinitionRowType = 'start' | 'end'
@@ -539,7 +557,9 @@ const TemplateBuilderPage: React.FC = () => {
         { id: 'task-6', description: 'Overall PM Status', dataType: 'multiple_choice', required: true, options: ['Safety Checked', 'Cleaned', 'Calibrated'] }
       ]
     }
-    return templateData.templateType === 'Work' ? migrateWorkTasks(initialTasks) as ChecklistItem[] : initialTasks
+    return templateData.templateType === 'Work'
+      ? (resolveWorkTemplateTasks(location.state?.templateData) || migrateWorkTasks(initialTasks) as ChecklistItem[])
+      : initialTasks
   })
 
   const [isEditingTitle, setIsEditingTitle] = useState(false)
@@ -588,6 +608,21 @@ const TemplateBuilderPage: React.FC = () => {
       ? location.state.isEditMode
       : !location.state?.templateData
   )
+
+  useEffect(() => {
+    const incoming = location.state?.templateData as TemplateData | undefined
+    if (!incoming) return
+    setTemplateData(incoming)
+    setTempTitle(incoming.templateTitle)
+    const resolved = incoming.templateType === 'Work' ? resolveWorkTemplateTasks(incoming) : incoming.tasks
+    if (resolved && resolved.length > 0) {
+      setFlatTasks(resolved)
+    }
+    if (location.state?.isEditMode !== undefined) {
+      setIsEditMode(location.state.isEditMode)
+    }
+  }, [location.key, location.state?.templateData?.templateId, location.state?.openedAt])
+
   const [isWorkPreviewMode, setIsWorkPreviewMode] = useState(false)
   const [isTaskSelectMode, setIsTaskSelectMode] = useState(false)
   const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])

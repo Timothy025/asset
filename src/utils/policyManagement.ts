@@ -57,6 +57,56 @@ export interface PMPolicy {
 }
 
 export const POLICY_STORAGE_KEY = 'approver-policies-v1'
+export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list'
+
+export interface MaintenancePolicy {
+  id: string
+  name: string
+  frequency: number
+  templateId: string
+  templateTitle: string
+  targetType: 'Station' | 'Asset'
+  assetType?: 'Chargers' | 'Spares'
+  spareTypes?: string[]
+  chargerCategory?: 'AC' | 'DC' | 'All'
+  oems?: string[]
+  createdAt: string
+}
+
+export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
+  {
+    id: 'POL-001',
+    name: 'Quarterly AC Station General PM',
+    frequency: 3,
+    templateId: 'work-template-1',
+    templateTitle: 'Standard AC Charger PM Checklist',
+    targetType: 'Station',
+    createdAt: '2026-01-15'
+  },
+  {
+    id: 'POL-002',
+    name: 'Bi-Annual DC Fast Charger OEM Maintenance',
+    frequency: 6,
+    templateId: 'work-template-2',
+    templateTitle: 'DC Fast Charger PM Routine',
+    targetType: 'Asset',
+    assetType: 'Chargers',
+    chargerCategory: 'DC',
+    oems: ['ABB', 'Delta', 'Tritium'],
+    createdAt: '2026-02-01'
+  },
+  {
+    id: 'POL-003',
+    name: 'Monthly Spare Parts & Cable Inspection',
+    frequency: 1,
+    templateId: 'work-template-3',
+    templateTitle: 'Transformer & Switchgear Check',
+    targetType: 'Asset',
+    assetType: 'Spares',
+    spareTypes: ['Cable Assemblies', 'Power Modules', 'Connectors & Guns'],
+    createdAt: '2026-02-10'
+  }
+]
 
 export const POLICY_WORK_TYPE_OPTIONS: { label: string; value: PolicyWorkType }[] = [
   { label: 'Preventive Maintenance', value: 'Preventive Maintenance' },

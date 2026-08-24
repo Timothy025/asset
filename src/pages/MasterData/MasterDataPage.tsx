@@ -34,16 +34,20 @@ import { buildMockTemplateData } from '../../data/mockTemplateData';
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faCopy } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faCopy, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import useLocalStorage from '../../hooks/useLocalStorage';
 import {
   INITIAL_PM_POLICIES,
+  INITIAL_MAINTENANCE_POLICIES,
   PMPolicy,
+  MaintenancePolicy,
   POLICY_STORAGE_KEY,
+  MAINTENANCE_POLICY_STORAGE_KEY,
+  formatPmFrequencyMonths,
+  parsePmFrequencyMonths,
   POLICY_WORK_TYPE_OPTIONS,
   POLICY_APPROVER_OPTIONS,
   POLICY_NARROW_FIELDS,
-  POLICY_NARROW_OPERATORS,
   POLICY_HIERARCHY_TREE,
   formatHierarchyNodeLabel,
   normalizeConditions,
@@ -77,6 +81,31 @@ import './MasterDataPage.css'
 const { TextArea } = Input
 const { Text } = Typography
 const { Option } = Select
+
+const PM_SPARE_OPTIONS = [
+  'All Spares',
+  'Cable Assemblies',
+  'Power Modules',
+  'Connectors & Guns',
+  'Controllers & PCBA',
+  'Air & Dust Filters',
+  'Surge Protection Devices (SPD)',
+  'Circuit Breakers & Contactors',
+  'Cooling Fans & Liquid Heat Exchangers',
+  'Metering & Sensors'
+]
+
+const PM_OEM_OPTIONS = [
+  'All OEMs',
+  'ABB',
+  'Delta',
+  'Tritium',
+  'Schneider Electric',
+  'Kempower',
+  'Alpitronic',
+  'Phihong',
+  'Tellus'
+]
 
 // MilestoneTemplateMilestone interface (matching Project Detail structure)
 export interface MilestoneTemplateMilestone {
@@ -694,6 +723,7 @@ const MasterDataPage: React.FC = () => {
   const [searchValue, setSearchValue] = useState<string>('')
   const [activeTab, setActiveTab] = useState<string>('chargers')
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
+  const [policySubTab, setPolicySubTab] = useState<string>('preventive-maintenance')
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
   
   // Policy State & Handlers
@@ -990,6 +1020,223 @@ const MasterDataPage: React.FC = () => {
       )
     }
   ];
+
+  const [maintenancePolicies, setMaintenancePolicies] = useLocalStorage<MaintenancePolicy[]>(
+    MAINTENANCE_POLICY_STORAGE_KEY,
+    INITIAL_MAINTENANCE_POLICIES
+  );
+  const [isMaintenanceEditorOpen, setIsMaintenanceEditorOpen] = useState(false);
+  const [editingMaintenancePolicy, setEditingMaintenancePolicy] = useState<MaintenancePolicy | null>(null);
+  const [maintenanceForm] = Form.useForm();
+  const maintenanceTargetTypeWatch = Form.useWatch('targetType', maintenanceForm);
+  const maintenanceAssetTypeWatch = Form.useWatch('assetType', maintenanceForm);
+
+  const filteredMaintenancePolicies = useMemo(() => {
+    if (!searchValue) return maintenancePolicies;
+    const term = searchValue.toLowerCase();
+    return maintenancePolicies.filter(p =>
+      p.name.toLowerCase().includes(term) ||
+      (p.templateTitle || '').toLowerCase().includes(term) ||
+      (p.targetType || '').toLowerCase().includes(term) ||
+      (p.assetType && p.assetType.toLowerCase().includes(term))
+    );
+  }, [maintenancePolicies, searchValue]);
+
+  const closeMaintenanceEditor = () => {
+    setIsMaintenanceEditorOpen(false);
+    setEditingMaintenancePolicy(null);
+    maintenanceForm.resetFields();
+  };
+
+  const handleEditMaintenancePolicy = (policy: MaintenancePolicy) => {
+    setEditingMaintenancePolicy(policy);
+    maintenanceForm.setFieldsValue({
+      name: policy.name,
+      frequency: parsePmFrequencyMonths(policy.frequency as number | string),
+      templateId: policy.templateId,
+      targetType: policy.targetType,
+      assetType: policy.assetType || 'Chargers',
+      chargerCategory: policy.chargerCategory || 'All',
+      oems: policy.oems,
+      spareTypes: policy.spareTypes || ['All Spares']
+    });
+    setIsMaintenanceEditorOpen(true);
+  };
+
+  const handleDeleteMaintenancePolicy = (id: string) => {
+    setMaintenancePolicies(prev => prev.filter(p => p.id !== id));
+    message.success('PM Policy deleted successfully');
+  };
+
+  const handleMaintenanceFormSubmit = async () => {
+    try {
+      const values = await maintenanceForm.validateFields();
+      const selectedTemplate = templatesData.find(t => t.templateId === values.templateId);
+      const templateTitle = selectedTemplate ? selectedTemplate.templateTitle : 'Standard PM Checklist';
+
+      if (editingMaintenancePolicy) {
+        setMaintenancePolicies(prev => prev.map(p => {
+          if (p.id === editingMaintenancePolicy.id) {
+            return {
+              ...p,
+              name: values.name,
+              frequency: Number(values.frequency),
+              templateId: values.templateId,
+              templateTitle,
+              targetType: values.targetType,
+              assetType: values.targetType === 'Asset' ? values.assetType : undefined,
+              chargerCategory: values.assetType === 'Chargers' ? values.chargerCategory : undefined,
+              oems: values.assetType === 'Chargers' && values.oems?.length ? values.oems : undefined,
+              spareTypes: values.assetType === 'Spares' ? values.spareTypes : undefined
+            };
+          }
+          return p;
+        }));
+        message.success('PM Policy updated successfully');
+      } else {
+        const newPolicy: MaintenancePolicy = {
+          id: `POL-00${maintenancePolicies.length + 1}`,
+          name: values.name,
+          frequency: Number(values.frequency),
+          templateId: values.templateId,
+          templateTitle,
+          targetType: values.targetType,
+          assetType: values.targetType === 'Asset' ? values.assetType : undefined,
+          chargerCategory: values.assetType === 'Chargers' ? values.chargerCategory : undefined,
+          oems: values.assetType === 'Chargers' && values.oems?.length ? values.oems : undefined,
+          spareTypes: values.assetType === 'Spares' ? values.spareTypes : undefined,
+          createdAt: dayjs().format('YYYY-MM-DD')
+        };
+        setMaintenancePolicies(prev => [newPolicy, ...prev]);
+        message.success('New PM Policy created successfully');
+      }
+
+      closeMaintenanceEditor();
+    } catch (e) {
+      console.error('Validation error:', e);
+    }
+  };
+
+  const maintenancePolicyColumns: ColumnsType<MaintenancePolicy> = [
+    {
+      title: '#',
+      key: 'sno',
+      width: 60,
+      render: (_: any, __: any, index: number) => (
+        <Text style={{ fontSize: '12px', color: '#262626' }}>{index + 1}</Text>
+      )
+    },
+    {
+      title: 'Policy Name',
+      key: 'name',
+      dataIndex: 'name',
+      render: (text: string) => (
+        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+          {text}
+        </Text>
+      )
+    },
+    {
+      title: 'Type & Scope',
+      key: 'scope',
+      width: 240,
+      render: (_: any, record: MaintenancePolicy) => {
+        if (record.targetType === 'Station') {
+          return <Tag color="purple" style={{ borderRadius: 4, fontWeight: 500 }}>Station</Tag>;
+        }
+        if (record.assetType === 'Spares') {
+          const sparesStr = (record.spareTypes || ['All Spares']).join(', ');
+          return (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Tag color="cyan" style={{ borderRadius: 4, fontWeight: 500, margin: 0 }}>Asset: Spares</Tag>
+              <Tooltip title={<div><strong>Spare List:</strong><br />{sparesStr}</div>} placement="top">
+                <FontAwesomeIcon
+                  icon={faInfoCircle}
+                  style={{ color: '#13c2c2', cursor: 'pointer', fontSize: 14 }}
+                />
+              </Tooltip>
+            </div>
+          );
+        }
+        const categoryStr = record.chargerCategory || 'All';
+        const oemsStr = (record.oems || ['All OEMs']).join(', ');
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Tag color="orange" style={{ borderRadius: 4, fontWeight: 500, margin: 0 }}>Asset: Chargers ({categoryStr})</Tag>
+            <Tooltip title={<div><strong>OEMs List:</strong><br />{oemsStr}</div>} placement="top">
+              <FontAwesomeIcon
+                icon={faInfoCircle}
+                style={{ color: '#fa8c16', cursor: 'pointer', fontSize: 14 }}
+              />
+            </Tooltip>
+          </div>
+        );
+      }
+    },
+    {
+      title: 'Frequency',
+      key: 'frequency',
+      dataIndex: 'frequency',
+      width: 140,
+      render: (value: number | string) => (
+        <Tag color="blue" style={{ borderRadius: 4, fontWeight: 500 }}>
+          {formatPmFrequencyMonths(value)}
+        </Tag>
+      )
+    },
+    {
+      title: 'Work Template',
+      key: 'templateTitle',
+      dataIndex: 'templateTitle',
+      render: (text: string) => (
+        <Text style={{ fontSize: '13px', color: '#374151' }}>{text}</Text>
+      )
+    },
+    {
+      title: 'Created Date',
+      key: 'createdAt',
+      dataIndex: 'createdAt',
+      width: 120,
+      render: (text: string) => (
+        <Text style={{ fontSize: '12px', color: '#6b7280' }}>{text || '2026-01-15'}</Text>
+      )
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      fixed: 'right',
+      render: (_: any, record: MaintenancePolicy) => (
+        <Space size="small">
+          <Tooltip title="Edit Policy">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditMaintenancePolicy(record)}
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          <Popconfirm
+            title="Delete Policy"
+            description="Are you sure you want to delete this PM policy?"
+            onConfirm={() => handleDeleteMaintenancePolicy(record.id)}
+            okText="Yes"
+            cancelText="No"
+            okButtonProps={{ danger: true }}
+          >
+            <Tooltip title="Delete Policy">
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+              />
+            </Tooltip>
+          </Popconfirm>
+        </Space>
+      )
+    }
+  ];
+
   const [projectDetailsActiveKeys, setProjectDetailsActiveKeys] = useState<string[]>([])
   const [partnerTypes, setPartnerTypes] = useState<PartnerType[]>(() => normalizePartnerTypes([
     { id: '1', name: 'DSO', description: 'Distribution System Operator' },
@@ -2563,7 +2810,8 @@ const MasterDataPage: React.FC = () => {
                 navigate(getTemplateEditorRoute(record), {
                   state: {
                     templateData: buildMockTemplateData(record),
-                    isEditMode: true
+                    isEditMode: true,
+                    openedAt: Date.now()
                   }
                 })
               }}
@@ -2765,7 +3013,7 @@ const MasterDataPage: React.FC = () => {
     addTemplateForm.resetFields()
 
     navigate(getTemplateEditorRoute(newTemplate), {
-      state: { templateData: buildMockTemplateData(newTemplate), isEditMode: true }
+      state: { templateData: buildMockTemplateData(newTemplate), isEditMode: true, openedAt: Date.now() }
     })
   }
 
@@ -3822,16 +4070,22 @@ const MasterDataPage: React.FC = () => {
       partnerTypeForm.resetFields()
       setIsAddPartnerTypeModalOpen(true)
     } else if (activeTab === 'policy') {
-      setEditingPolicy(null)
-      setPolicyCollision(null)
-      setPendingPolicyValues(null)
-      policyForm.resetFields()
-      policyForm.setFieldsValue({
-        appliesTo: ['Preventive Maintenance'],
-        conditions: [],
-        hierarchyKeys: []
-      })
-      setIsPolicyEditorOpen(true)
+      if (policySubTab === 'preventive-maintenance') {
+        setEditingMaintenancePolicy(null)
+        maintenanceForm.resetFields()
+        setIsMaintenanceEditorOpen(true)
+      } else {
+        setEditingPolicy(null)
+        setPolicyCollision(null)
+        setPendingPolicyValues(null)
+        policyForm.resetFields()
+        policyForm.setFieldsValue({
+          appliesTo: ['Preventive Maintenance'],
+          conditions: [],
+          hierarchyKeys: []
+        })
+        setIsPolicyEditorOpen(true)
+      }
     } else {
       setIsAddSpareModalOpen(true)
     }
@@ -4270,7 +4524,8 @@ const MasterDataPage: React.FC = () => {
                         state: {
                           templateData: buildMockTemplateData(record),
                           // Open in preview mode first; user can click "Edit Template" to switch
-                          isEditMode: false
+                          isEditMode: false,
+                          openedAt: Date.now()
                         }
                       })
                     },
@@ -4307,25 +4562,65 @@ const MasterDataPage: React.FC = () => {
               key: 'policy',
               label: 'Policy',
               children: (
-                <Table
-                  columns={pmPolicyColumns}
-                  dataSource={filteredPmPolicies}
-                  rowKey="id"
-                  pagination={{
-                    total: filteredPmPolicies.length,
-                    pageSize: 15,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                    size: 'small',
-                    showLessItems: true
-                  }}
-                  scroll={{ x: 'max-content' }}
-                  size="small"
-                  bordered={false}
-                  showHeader={true}
-                  locale={{ emptyText: 'No policies found' }}
-                />
+                <div style={{ marginTop: '-16px' }}>
+                  <Tabs
+                    activeKey={policySubTab}
+                    onChange={setPolicySubTab}
+                    size="small"
+                    items={[
+                      {
+                        key: 'preventive-maintenance',
+                        label: 'Preventive Maintenance',
+                        children: (
+                          <Table
+                            columns={maintenancePolicyColumns}
+                            dataSource={filteredMaintenancePolicies}
+                            rowKey="id"
+                            pagination={{
+                              total: filteredMaintenancePolicies.length,
+                              pageSize: 15,
+                              showSizeChanger: true,
+                              showQuickJumper: true,
+                              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                              size: 'small',
+                              showLessItems: true
+                            }}
+                            scroll={{ x: 'max-content' }}
+                            size="small"
+                            bordered={false}
+                            showHeader={true}
+                            locale={{ emptyText: 'No PM policies found' }}
+                          />
+                        )
+                      },
+                      {
+                        key: 'approver-assignee',
+                        label: 'Approver and Assignee',
+                        children: (
+                          <Table
+                            columns={pmPolicyColumns}
+                            dataSource={filteredPmPolicies}
+                            rowKey="id"
+                            pagination={{
+                              total: filteredPmPolicies.length,
+                              pageSize: 15,
+                              showSizeChanger: true,
+                              showQuickJumper: true,
+                              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                              size: 'small',
+                              showLessItems: true
+                            }}
+                            scroll={{ x: 'max-content' }}
+                            size="small"
+                            bordered={false}
+                            showHeader={true}
+                            locale={{ emptyText: 'No policies found' }}
+                          />
+                        )
+                      }
+                    ]}
+                  />
+                </div>
               )
             },
 
@@ -6712,6 +7007,154 @@ const MasterDataPage: React.FC = () => {
         </Form>
       </Modal>
 
+      {/* Create / Edit Preventive Maintenance Policy Modal */}
+      <Modal
+        className="pm-policy-editor-modal"
+        title={editingMaintenancePolicy ? 'Edit PM Policy' : 'Create New PM Policy'}
+        open={isMaintenanceEditorOpen}
+        onCancel={closeMaintenanceEditor}
+        onOk={handleMaintenanceFormSubmit}
+        okText={editingMaintenancePolicy ? 'Update Policy' : 'Create Policy'}
+        okButtonProps={{
+          style: { backgroundColor: '#E23151', borderColor: '#E23151' }
+        }}
+        width={640}
+        centered
+        destroyOnClose
+      >
+        <Form
+          form={maintenanceForm}
+          className="pm-policy-editor-form"
+          layout="vertical"
+          style={{ marginTop: 0 }}
+          requiredMark={false}
+        >
+          <Form.Item
+            label={<span>Policy Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
+            name="name"
+            rules={[{ required: true, message: 'Please enter policy name' }]}
+          >
+            <Input placeholder="e.g. Bi-Annual DC Fast Charger Maintenance" />
+          </Form.Item>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                label={<span>Maintenance Frequency <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="frequency"
+                rules={[
+                  { required: true, message: 'Please enter frequency in months' },
+                  { type: 'number', min: 1, message: 'Must be at least 1 month' }
+                ]}
+              >
+                <InputNumber
+                  min={1}
+                  controls={false}
+                  placeholder="e.g. 3"
+                  addonAfter="months"
+                  style={{ width: '100%' }}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label={<span>Assigned Work Template <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="templateId"
+                rules={[{ required: true, message: 'Please select work template' }]}
+              >
+                <Select placeholder="Select template">
+                  {templatesData.map(t => (
+                    <Option key={t.templateId} value={t.templateId}>{t.templateTitle}</Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item
+            label={<span>Target Type <span style={{ color: '#ff4d4f' }}>*</span></span>}
+            name="targetType"
+            rules={[{ required: true, message: 'Please select target type' }]}
+          >
+            <Radio.Group buttonStyle="solid">
+              <Radio.Button value="Station">Station</Radio.Button>
+              <Radio.Button value="Asset">Asset</Radio.Button>
+            </Radio.Group>
+          </Form.Item>
+
+          {maintenanceTargetTypeWatch === 'Asset' && (
+            <div className="pm-policy-asset-card">
+              <Form.Item
+                label={<span>Asset Sub-Type <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="assetType"
+                rules={[{ required: true, message: 'Please select asset sub-type' }]}
+              >
+                <Radio.Group buttonStyle="solid">
+                  <Radio.Button value="Chargers">Chargers</Radio.Button>
+                  <Radio.Button value="Spares">Spares</Radio.Button>
+                </Radio.Group>
+              </Form.Item>
+
+              {maintenanceAssetTypeWatch === 'Chargers' && (
+                <Row gutter={16}>
+                  <Col span={12}>
+                    <Form.Item
+                      label={<span>Charger Category <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                      name="chargerCategory"
+                      rules={[{ required: true, message: 'Select category' }]}
+                    >
+                      <Radio.Group>
+                        <Radio value="All">All</Radio>
+                        <Radio value="AC">AC</Radio>
+                        <Radio value="DC">DC</Radio>
+                      </Radio.Group>
+                    </Form.Item>
+                  </Col>
+                  <Col span={12}>
+                    <Form.Item
+                      label="OEMs / Brands"
+                      name="oems"
+                    >
+                      <Select
+                        mode="multiple"
+                        placeholder="Select OEMs"
+                        maxTagCount="responsive"
+                      >
+                        {PM_OEM_OPTIONS.map((oem) => (
+                          <Option key={oem} value={oem}>
+                            {oem}
+                          </Option>
+                        ))}
+                      </Select>
+                    </Form.Item>
+                  </Col>
+                </Row>
+              )}
+
+              {maintenanceAssetTypeWatch === 'Spares' && (
+                <Form.Item
+                  label={<span>Spares Listed <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                  name="spareTypes"
+                  rules={[{ required: true, message: 'Select spare types' }]}
+                >
+                  <Select
+                    mode="multiple"
+                    placeholder="Select spare types"
+                    maxTagCount="responsive"
+                  >
+                    {PM_SPARE_OPTIONS.map((spare) => (
+                      <Option key={spare} value={spare}>
+                        {spare}
+                      </Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              )}
+            </div>
+          )}
+        </Form>
+      </Modal>
+
       {/* Create / Edit Policy Modal */}
       <Modal
         className="pm-policy-editor-modal"
@@ -6861,10 +7304,11 @@ const MasterDataPage: React.FC = () => {
                           <Form.Item
                             name={[field.name, 'operator']}
                             initialValue="is"
-                            style={{ marginBottom: 0, width: 80 }}
+                            hidden
                           >
-                            <Select options={POLICY_NARROW_OPERATORS} />
+                            <Input />
                           </Form.Item>
+                          <span className="policy-rule-operator">is</span>
                           <Form.Item
                             noStyle
                             shouldUpdate={(prev, next) =>

@@ -1237,6 +1237,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       case 'textarea':
         return 'textarea';
       case 'image':
+      case 'media':
         return 'image';
       case 'date':
         return 'date';
@@ -1362,14 +1363,16 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     const isCompleted = !item.isReadOnly && item.choiceStyle !== 'radio' && Boolean(value && value !== '');
     const isNACard = Boolean(notApplicable);
     const multiEntryOptions = getMultiEntryOptions(item);
+    const showTaskCheckbox = allowTemplateEdit && !isNACard && !item.isReadOnly;
+    const keepTaskBodyOpen = !allowTemplateEdit;
 
     return (
       <div
         key={item.id}
         id={`checklist-item-${item.id}`}
-        className={`checklist-work-task${isNACard ? ' checklist-work-task--na' : ''}${isCompleted ? ' checklist-work-task--done' : ''}`}
+        className={`checklist-work-task${isNACard ? ' checklist-work-task--na' : ''}${isCompleted && !keepTaskBodyOpen ? ' checklist-work-task--done' : ''}${showTaskCheckbox ? '' : ' checklist-work-task--no-check'}`}
       >
-        {!isNACard && !item.isReadOnly && (
+        {showTaskCheckbox && (
           <div className="checklist-work-task-check">
             <Checkbox
               checked={isCompleted}
@@ -1384,18 +1387,18 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         <div className="checklist-work-task-main">
           <div className="checklist-work-task-header">
             <div className="checklist-work-task-title">
-              {readOnly || editingLabelId !== item.id ? (
+              {readOnly || !allowTemplateEdit || editingLabelId !== item.id ? (
                 <Text
                   strong
                   onClick={() => {
-                    if (!readOnly) {
+                    if (!readOnly && allowTemplateEdit) {
                       setEditingLabelId(item.id);
                     }
                   }}
                   className="checklist-work-task-heading"
                   style={{
                     color: isNACard ? '#8c8c8c' : '#262626',
-                    cursor: readOnly ? 'default' : 'pointer'
+                    cursor: readOnly || !allowTemplateEdit ? 'default' : 'pointer'
                   }}
                 >
                   {label || 'Untitled task'}
@@ -1490,7 +1493,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             </Text>
           )}
 
-          {!isNACard && !isCompleted && !readOnly && (
+          {!isNACard && (!isCompleted || keepTaskBodyOpen) && !readOnly && (
             <div className="checklist-work-task-body">
                 {isMultiEntryType(type) && (
                   <Space direction="vertical" style={{ width: '100%' }} size={6}>
@@ -1811,7 +1814,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             </div>
           )}
 
-          {!isNACard && isCompleted && (value || item.emailChoice || item.emailScheduleType) && (
+          {!isNACard && isCompleted && !keepTaskBodyOpen && (value || item.emailChoice || item.emailScheduleType) && (
             <div className="checklist-work-task-body">
               <div style={{ fontSize: '13px', color: '#52c41a', lineHeight: 1.5 }}>
                 {type === 'date' && value ? dayjs(value).format('D MMM YYYY') :

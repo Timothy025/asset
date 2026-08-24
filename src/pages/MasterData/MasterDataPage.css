@@ -1324,3 +1324,11 @@
   padding-top: 8px;
   flex-shrink: 0;
 }
+
+.policy-rule-operator {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  padding-top: 6px;
+  flex-shrink: 0;
+}

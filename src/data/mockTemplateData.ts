@@ -426,7 +426,7 @@ export const buildMockTemplateData = (template: MockTemplate) => {
           { id: 'task-21', description: 'Perform oil filtration on a call basis in coordination with the DISCOM.', dataType: 'textarea', required: true },
           { id: 'task-22', description: 'Perform the BDV test on a call basis in coordination with the DISCOM.', dataType: 'textarea', required: true }
         ];
-      } else if (template.templateTitle === 'Preventive Maintenance for EV Infra') {
+      } else if (template.templateTitle === 'Preventive Maintenance for EV Infra' || template.templateId === 'TMP010') {
         defaultTasks = SOW_OM_WORK_TASKS as any[];
       } else {
         defaultTasks = [

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>R-One — Policy Management Wireframe (Approver / Assignee)</title>
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --line:#8a8a8a;
+    --line-light:#c9c9c9;
+    --bg:#ffffff;
+    --panel:#f4f4f4;
+    --accent:#2b2b2b;
+    --warn-bg:#fff3d6;
+    --warn-line:#c98a1f;
+    --block-bg:#fbe2e0;
+    --block-line:#b3392f;
+    --ok-bg:#e4efe1;
+    --ok-line:#4c7a3f;
+    --note:#6b6b6b;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    background:#eeeeee;
+    margin:0;
+    padding:32px 16px 80px;
+  }
+  .doc{
+    max-width:980px;
+    margin:0 auto;
+  }
+  header.doc-head{
+    margin-bottom:28px;
+  }
+  header.doc-head h1{
+    font-size:22px;
+    margin:0 0 4px;
+    letter-spacing:0.2px;
+  }
+  header.doc-head p{
+    margin:0;
+    color:var(--note);
+    font-size:13px;
+  }
+  .legend{
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    margin-top:14px;
+    font-size:12px;
+    color:var(--note);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border:1.5px solid var(--line);display:inline-block;}
+  .swatch.warn{background:var(--warn-bg);border-color:var(--warn-line);}
+  .swatch.block{background:var(--block-bg);border-color:var(--block-line);}
+  .swatch.ok{background:var(--ok-bg);border-color:var(--ok-line);}
+
+  .screen{
+    background:var(--bg);
+    border:1.5px solid var(--ink);
+    margin-bottom:36px;
+    position:relative;
+  }
+  .screen-label{
+    position:absolute;
+    top:-13px;
+    left:16px;
+    background:#eeeeee;
+    padding:0 8px;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:0.4px;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+  .screen-body{padding:26px 24px 20px;}
+  .titlebar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1.5px solid var(--line-light);
+    padding-bottom:12px;
+    margin-bottom:18px;
+  }
+  .titlebar h2{font-size:16px;margin:0;}
+  .btn{
+    border:1.5px solid var(--ink);
+    padding:7px 14px;
+    font-size:12px;
+    background:var(--bg);
+    display:inline-block;
+    font-weight:600;
+  }
+  .btn.primary{background:var(--ink);color:#fff;}
+  .btn.ghost{border-style:dashed;color:var(--note);}
+
+  /* ---- Screen 1: Policy List ---- */
+  table.policy-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  table.policy-table th{
+    text-align:left;
+    border-bottom:1.5px solid var(--ink);
+    padding:8px 10px;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+    color:var(--note);
+  }
+  table.policy-table td{
+    border-bottom:1px solid var(--line-light);
+    padding:10px 10px;
+    vertical-align:top;
+  }
+  .chip{
+    display:inline-block;
+    border:1px solid var(--line);
+    padding:2px 8px;
+    font-size:11px;
+    margin:0 4px 4px 0;
+    background:var(--panel);
+  }
+  .chip.anchor{border-color:var(--ink);font-weight:600;}
+  .pill{
+    font-size:10px;
+    padding:2px 7px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    text-transform:uppercase;
+    letter-spacing:.3px;
+  }
+  .pill.active{background:var(--ok-bg);border-color:var(--ok-line);}
+  .pill.default{background:var(--panel);}
+
+  /* ---- Screen 2: Create policy form ---- */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field.full{grid-column:1/-1;}
+  .field label{font-size:12px;font-weight:700;}
+  .field .req{color:var(--block-line);}
+  .input{
+    border:1.5px solid var(--line);
+    padding:9px 10px;
+    font-size:13px;
+    background:#fff;
+    color:var(--note);
+  }
+  .section-divider{
+    grid-column:1/-1;
+    border-top:1.5px dashed var(--line-light);
+    margin:6px 0 2px;
+    padding-top:14px;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    color:var(--note);
+    font-weight:700;
+  }
+  .anchor-row{
+    grid-column:1/-1;
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .anchor-select{
+    border:1.5px solid var(--ink);
+    padding:9px 12px;
+    font-size:13px;
+    background:var(--panel);
+    font-weight:600;
+  }
+  .arrow{color:var(--note);font-size:13px;}
+  .rule-block{
+    grid-column:1/-1;
+    border:1.5px solid var(--line-light);
+    padding:14px;
+    background:var(--panel);
+  }
+  .rule-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+    font-size:13px;
+  }
+  .rule-row .and{
+    font-size:11px;
+    font-weight:700;
+    width:34px;
+    color:var(--note);
+  }
+  .rule-row select, .rule-row .input{
+    border:1.5px solid var(--line);
+    background:#fff;
+    padding:7px 9px;
+    font-size:13px;
+  }
+  .rule-row .remove{
+    color:var(--block-line);
+    font-size:16px;
+    cursor:default;
+    margin-left:auto;
+  }
+  .add-condition{
+    font-size:12px;
+    color:var(--accent);
+    border:1px dashed var(--line);
+    display:inline-block;
+    padding:6px 10px;
+    background:#fff;
+  }
+
+  /* ---- Screen 3: collision warning (subset = silent, true collision = block) ---- */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .mini-card{
+    border:1.5px solid var(--line);
+    padding:14px;
+    font-size:12px;
+  }
+  .mini-card h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.3px;}
+  .mini-card .row{margin-bottom:5px;color:var(--note);}
+  .mini-card .row b{color:var(--ink);}
+  .result-banner{
+    margin-top:16px;
+    padding:12px 14px;
+    font-size:12.5px;
+    border:1.5px solid;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+  .result-banner.ok{background:var(--ok-bg);border-color:var(--ok-line);}
+  .result-banner.block{background:var(--block-bg);border-color:var(--block-line);}
+  .result-banner .icon{font-weight:800;font-size:14px;}
+  .modal{
+    margin-top:18px;
+    border:1.5px solid var(--ink);
+    background:#fff;
+  }
+  .modal-head{
+    background:var(--block-bg);
+    border-bottom:1.5px solid var(--block-line);
+    padding:10px 14px;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--block-line);
+  }
+  .modal-body{padding:14px;font-size:13px;}
+  .modal-actions{
+    display:flex;
+    gap:10px;
+    padding:12px 14px;
+    border-top:1px solid var(--line-light);
+  }
+
+  /* ---- Screen 4: trace view ---- */
+  .trace-steps{border-left:2px solid var(--line);margin-left:8px;padding-left:20px;}
+  .trace-step{position:relative;padding-bottom:20px;font-size:13px;}
+  .trace-step:last-child{padding-bottom:0;}
+  .trace-step::before{
+    content:"";
+    position:absolute;
+    left:-26px;
+    top:2px;
+    width:10px;
+    height:10px;
+    border:2px solid var(--line);
+    background:#fff;
+    border-radius:50%;
+  }
+  .trace-step.hit::before{border-color:var(--ok-line);background:var(--ok-bg);}
+  .trace-step .k{font-weight:700;font-size:11px;text-transform:uppercase;color:var(--note);letter-spacing:.3px;}
+  .trace-step .v{margin-top:2px;}
+  .trace-step .badge{
+    display:inline-block;
+    margin-top:6px;
+    font-size:10.5px;
+    padding:2px 8px;
+    border:1px solid var(--ok-line);
+    background:var(--ok-bg);
+    text-transform:uppercase;
+  }
+
+  /* ---- annotation callouts ---- */
+  .annotations{
+    border-top:1.5px solid var(--ink);
+    background:var(--panel);
+    padding:16px 24px 20px;
+  }
+  .annotations h3{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    margin:0 0 10px;
+    color:var(--accent);
+  }
+  .annotations ol{
+    margin:0;
+    padding-left:18px;
+    font-size:12.5px;
+    color:#333;
+  }
+  .annotations li{margin-bottom:7px;line-height:1.45;}
+  .annotations b{color:var(--ink);}
+
+  .flow-note{
+    font-size:12px;
+    color:var(--note);
+    margin:0 0 18px;
+    padding:10px 14px;
+    border-left:3px solid var(--ink);
+    background:var(--panel);
+  }
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <header class="doc-head">
+    <h1>Policy Management — Wireframe Set (Approver / Assignee Policies)</h1>
+    <p>Low-fidelity structural wireframe for BA + design handoff. Not visual design — layout, fields, and logic only. Ref: hierarchy-anchored policy with attribute narrowing, subset = silent override, true collision = blocked at save.</p>
+    <div class="legend">
+      <span><span class="swatch ok"></span> Resolves automatically — no admin interruption</span>
+      <span><span class="swatch warn"></span> System-computed, shown for context</span>
+      <span><span class="swatch block"></span> Blocks save — needs admin decision</span>
+    </div>
+  </header>
+
+  <!-- SCREEN 1 -->
+  <div class="screen">
+    <span class="screen-label">Screen 1 — Policy List</span>
+    <div class="screen-body">
+      <div class="titlebar">
+        <h2>Approver &amp; Assignee Policies</h2>
+        <span class="btn primary">+ New policy</span>
+      </div>
+      <table class="policy-table">
+        <thead>
+          <tr><th>Policy name</th><th>Applies to (hierarchy anchor)</th><th>Narrowed by</th><th>Approver 1 / 2</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Global default</td>
+            <td><span class="chip anchor">All assets (root)</span></td>
+            <td><span class="chip">—</span></td>
+            <td>R. Kumar / —</td>
+            <td><span class="pill default">Fallback</span></td>
+            <td>Edit</td>
+          </tr>
+          <tr>
+            <td>South default</td>
+            <td><span class="chip anchor">Region: South</span></td>
+            <td><span class="chip">—</span></td>
+            <td>S. Iyer / A. Raj</td>
+            <td><span class="pill active">Active</span></td>
+            <td>Edit</td>
+          </tr>
+          <tr>
+            <td>Tamil Nadu default</td>
+            <td><span class="chip anchor">State: Tamil Nadu</span></td>
+            <td><span class="chip">—</span></td>
+            <td>M. Devi / —</td>
+            <td><span class="pill active">Active</span></td>
+            <td>Edit</td>
+          </tr>
+          <tr>
+            <td>Exicom — Tamil Nadu AMC</td>
+            <td><span class="chip anchor">State: Tamil Nadu</span></td>
+            <td><span class="chip">OEM = Exicom</span></td>
+            <td>Exicom_TamilNadu / —</td>
+            <td><span class="pill active">Active</span></td>
+            <td>Edit</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:11.5px;color:var(--note);margin-top:14px;">
+        Rows are read as: <i>"applies to [hierarchy anchor], narrowed to [conditions], routes to [approver]."</i>
+        No manual ordering column — precedence isn't set by row order.
+      </p>
+    </div>
+    <div class="annotations">
+      <h3>Notes for BA / Designer</h3>
+      <ol>
+        <li><b>No drag-to-reorder.</b> Unlike Gmail-style filters, list order is not precedence. Precedence is computed at resolution time from hierarchy depth + narrowing — don't design a reorder affordance.</li>
+        <li><b>"Global default" is a mandatory, non-deletable seed row</b> created automatically when the module is first configured. It's the safety net so no asset ever resolves to "no approver." Can be edited, cannot be deleted.</li>
+        <li>"Narrowed by" column stays empty for pure hierarchy defaults — only shows chips when an attribute condition (OEM / charger type / model) is layered on top of the anchor.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- SCREEN 2 -->
+  <div class="screen">
+    <span class="screen-label">Screen 2 — Create / Edit Policy</span>
+    <div class="screen-body">
+      <div class="titlebar">
+        <h2>New Approver Policy</h2>
+        <span class="btn ghost">Cancel</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Policy name <span class="req">*</span></label>
+          <div class="input">Exicom — Tamil Nadu AMC</div>
+        </div>
+        <div class="field">
+          <label>Applies to <span class="req">*</span></label>
+          <div class="input">Preventive Maintenance work</div>
+        </div>
+
+        <div class="field">
+          <label>Approver 1 <span class="req">*</span></label>
+          <div class="input">Search user or team…</div>
+        </div>
+        <div class="field">
+          <label>Approver 2 (optional — stage 2)</label>
+          <div class="input">Search user or team…</div>
+        </div>
+
+        <div class="section-divider">Step 1 — Where does this policy apply</div>
+        <div class="anchor-row">
+          <div class="anchor-select">Region: South</div>
+          <span class="arrow">→</span>
+          <div class="anchor-select">State: Tamil Nadu</div>
+          <span class="arrow">→</span>
+          <div class="anchor-select" style="color:var(--note);font-weight:400;border-style:dashed;">City: any</div>
+        </div>
+        <p style="grid-column:1/-1;font-size:11.5px;color:var(--note);margin:2px 0 0;">
+          Pick the narrowest point in the hierarchy this policy should cover. Everything below it inherits automatically — new cities added under Tamil Nadu don't need a new policy.
+        </p>
+
+        <div class="section-divider">Step 2 — Narrow it further (optional)</div>
+        <div class="rule-block">
+          <div class="rule-row">
+            <span class="and">When</span>
+            <select><option>OEM</option></select>
+            <select><option>is</option></select>
+            <div class="input" style="flex:1;">Exicom</div>
+            <span class="remove">✕</span>
+          </div>
+          <div class="add-condition">+ Add AND condition (Charger type, Model…)</div>
+          <p style="font-size:11px;color:var(--note);margin:10px 0 0;">
+            Conditions are combined with AND only. To match multiple values of the same field (e.g. Exicom or Delta), select both inside one condition.
+          </p>
+        </div>
+      </div>
+
+      <div style="margin-top:22px;display:flex;gap:10px;">
+        <span class="btn primary">Save policy</span>
+        <span class="btn ghost">Save as draft</span>
+      </div>
+    </div>
+    <div class="annotations">
+      <h3>Notes for BA / Designer</h3>
+      <ol>
+        <li><b>Step 1 (hierarchy anchor) is mandatory</b> — a policy cannot be saved without an anchor; there is no "no hierarchy" option in v1.</li>
+        <li><b>Step 2 (attribute conditions) is optional and repeatable</b>, but only reuses the email-rule-style AND chain — no OR between different fields, no nested groups.</li>
+        <li>On <b>Save</b>, run the collision check described in Screen 3 before committing. If it returns a block, do not save — show the modal instead.</li>
+        <li>This same two-step shape (anchor + optional narrowing) should be reused for the Default Assignee policy and PM Frequency policy — same authoring pattern, different action fields at the top.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- SCREEN 3 -->
+  <div class="screen">
+    <span class="screen-label">Screen 3 — Save-Time Collision Check (two outcomes)</span>
+    <div class="screen-body">
+      <div class="titlebar"><h2>What happens on Save</h2></div>
+
+      <p class="flow-note">Rule: if the new policy's conditions are a <b>subset</b> of an existing policy's conditions at the same or an ancestor node → save silently, more specific one wins automatically. If <b>neither</b> policy's conditions contain the other's, and both could match the same asset → block save.</p>
+
+      <div class="two-col">
+        <div>
+          <div class="mini-card">
+            <h4>Case A — narrowing (allowed)</h4>
+            <div class="row">Existing: <b>Tamil Nadu</b> → M. Devi</div>
+            <div class="row">New: <b>Tamil Nadu + OEM = Exicom</b> → Exicom_TN</div>
+            <div class="row">Every Exicom charger in TN also matches the existing policy — the new one is strictly narrower.</div>
+          </div>
+          <div class="result-banner ok">
+            <span class="icon">✓</span>
+            <div><b>Saved automatically.</b> No prompt shown. Exicom-in-TN chargers now route to Exicom_TN; every other TN charger still routes to M. Devi, unaffected.</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="mini-card">
+            <h4>Case B — true collision (blocked)</h4>
+            <div class="row">Existing: <b>Tamil Nadu + OEM = Exicom</b> → Exicom_TN</div>
+            <div class="row">New: <b>Tamil Nadu + Charger Type = DC</b> → DC_Team</div>
+            <div class="row">An Exicom DC charger in TN matches both — neither condition set contains the other.</div>
+          </div>
+          <div class="result-banner block">
+            <span class="icon">!</span>
+            <div><b>Save blocked.</b> Modal opens below — admin must resolve before this policy can be created.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal">
+        <div class="modal-head">⚠ This policy conflicts with an existing one</div>
+        <div class="modal-body">
+          "DC Team — Tamil Nadu" overlaps with "Exicom — Tamil Nadu AMC" for chargers that are <b>both Exicom and DC</b>. There's no automatic way to decide which should apply.
+          <br><br>
+          Choose how to resolve:
+          <br><br>
+          <div class="chip anchor" style="display:block;margin-bottom:8px;padding:8px 10px;">○ Create a combined rule for Exicom + DC in Tamil Nadu, with its own approver</div>
+          <div class="chip anchor" style="display:block;padding:8px 10px;">○ Rank manually — this pair only: Exicom wins over DC (or reverse)</div>
+        </div>
+        <div class="modal-actions">
+          <span class="btn primary">Resolve &amp; save</span>
+          <span class="btn ghost">Cancel</span>
+        </div>
+      </div>
+    </div>
+    <div class="annotations">
+      <h3>Notes for BA / Designer</h3>
+      <ol>
+        <li>The <b>subset check runs silently on every save</b> — most saves will hit Case A or no overlap at all, and show no dialog whatsoever. The modal is the exception, not the norm — design it to feel like a rare interrupt, not a routine step.</li>
+        <li>The two resolution options in the modal only ever apply to <b>the two colliding policies</b> — this is not a global config screen, keep it scoped to the pair in front of the admin.</li>
+        <li>"Combine" pre-fills a new policy with both conditions already added (Screen 2), just needs an approver. "Rank manually" is a lightweight local override stored against this specific pair, not a system-wide setting.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- SCREEN 4 -->
+  <div class="screen">
+    <span class="screen-label">Screen 4 — "Why this asset got this policy" (Trace View)</span>
+    <div class="screen-body">
+      <div class="titlebar">
+        <h2>Charger TN-COI-0142 — Approver Trace</h2>
+        <span class="btn ghost">Close</span>
+      </div>
+
+      <div class="trace-steps">
+        <div class="trace-step">
+          <div class="k">Asset</div>
+          <div class="v">TN-COI-0142 · OEM: Exicom · Type: AC · Region: South → State: Tamil Nadu → City: Coimbatore</div>
+        </div>
+        <div class="trace-step">
+          <div class="k">Checked</div>
+          <div class="v">City: Coimbatore — no policy bound here</div>
+        </div>
+        <div class="trace-step hit">
+          <div class="k">Checked</div>
+          <div class="v">State: Tamil Nadu — 2 candidate policies found: "Tamil Nadu default" and "Exicom — Tamil Nadu AMC"</div>
+          <div class="badge">Exicom — Tamil Nadu AMC wins (more specific: matches OEM = Exicom)</div>
+        </div>
+        <div class="trace-step">
+          <div class="k">Not reached</div>
+          <div class="v" style="color:var(--note);">Region: South, Global default — walk stopped once a match was found at State level</div>
+        </div>
+        <div class="trace-step hit">
+          <div class="k">Result</div>
+          <div class="v"><b>Approver 1: Exicom_TamilNadu</b> — via policy "Exicom — Tamil Nadu AMC"</div>
+        </div>
+      </div>
+    </div>
+    <div class="annotations">
+      <h3>Notes for BA / Designer</h3>
+      <ol>
+        <li>This view answers support/debug questions directly — should be reachable from the asset record itself (e.g. "Why this approver?" link next to the assigned approver field), not just from the policy list.</li>
+        <li>Shows the full upward walk (City → State → Region → Global), greying out nodes that were passed without a match, so an admin can see exactly where and why resolution stopped.</li>
+        <li>Ship this alongside v1, not as a later add-on — it's what prevents unresolved collisions from turning into recurring support tickets.</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -47,6 +47,7 @@ const mapTemplateDataType = (dataType?: string): ChecklistItem['type'] => {
     case 'textarea':
       return 'textarea';
     case 'image':
+    case 'media':
       return 'image';
     case 'date':
       return 'date';

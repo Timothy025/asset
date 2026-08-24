@@ -316,6 +316,10 @@
   grid-template-columns: 1fr;
 }
 
+.checklist-work-task--no-check {
+  grid-template-columns: 1fr;
+}
+
 .checklist-work-task--done {
   background-color: #f6ffed;
 }
