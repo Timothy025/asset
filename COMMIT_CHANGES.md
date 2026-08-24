@@ -4,6 +4,28 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 374cbf5
+**Date:** 2026-08-24 16:01:18 +0530
+**Message:** Split Master Data Policy into PM and approver tabs.
+
+**Files Modified:**
+- `policy-management-wireframe.html`
+- `src/components/ChecklistModal/ChecklistModal.css`
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `src/components/WorkDetailsModal/WorkDetailsModal.tsx`
+- `src/data/mockTemplateData.ts`
+- `src/data/sowOmWorkTemplate.ts`
+- `src/pages/MasterData/MasterDataPage.css`
+- `src/pages/MasterData/MasterDataPage.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/pages/TemplateBuilder/TemplateBuilderPage.tsx`
+- `src/utils/policyManagement.ts`
+
+**Summary:**
+Split Master Data Policy into Preventive Maintenance and Approver and Assignee sub-tabs, restoring the original PM frequency/template editor beside hierarchy-based approver policies. Also kept EV Infra Yes-path media tasks visible in checklists and templates. Production `tsc && vite build` succeeded.
+
+---
+
 ## Commit: 7d9392f
 **Date:** 2026-08-24 15:27:21 +0530
 **Message:** Add EV Infra PM checklist to work and preventive-maintenance mock data
