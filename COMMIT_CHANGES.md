@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 11a88b8
+**Date:** 2026-08-24 16:10:14 +0530
+**Message:** Add a dedicated assignee after Approver 2 on Approver and Assignee policies.
+
+**Files Modified:**
+- `src/components/ChecklistModal/ChecklistModal.css`
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx`
+- `src/pages/MasterData/MasterDataPage.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/utils/policyManagement.ts`
+
+**Summary:**
+Added a required Assignee selector after Approver 2 on Approver and Assignee policies, with table, search, and seed data support. Also numbered checklist tasks in the execution view and kept PM checklist edits from closing the modal. Production `tsc && vite build` succeeded.
+
+---
+
 ## Commit: 374cbf5
 **Date:** 2026-08-24 16:01:18 +0530
 **Message:** Split Master Data Policy into PM and approver tabs.
