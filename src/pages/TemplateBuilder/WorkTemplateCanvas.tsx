@@ -1092,7 +1092,6 @@ const WorkPreviewList: React.FC<{ tasks: WorkTemplateItem[] }> = ({ tasks }) => 
         if (item.itemKind === 'section') {
           return (
             <div key={item.id} className="work-section-card work-section-card--preview">
-              <div className="work-section-label">Checklist</div>
               <div className="work-task-title" style={{ fontSize: 16, marginBottom: 8 }}>{item.description}</div>
               {(item.children || []).map((child) => (
                 <PreviewTaskBlock key={child.id} item={child} numbers={numbers} />
@@ -1335,7 +1334,6 @@ const SortableSectionCard: React.FC<{
         setSelectedId(item.id)
       }}
     >
-      <div className="work-section-label">Checklist</div>
       <div className="work-task-header">
         {isEditMode && (
           <div className="work-task-grip" {...attributes} {...listeners}>

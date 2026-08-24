@@ -4,6 +4,19 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 279b57b
+**Date:** 2026-08-24
+**Message:** Wire SOW O&M checklist data into Preventive Maintenance for EV Infra template
+
+**Files Modified:**
+- `src/data/mockTemplateData.ts`
+- `src/data/sowOmWorkTemplate.ts`
+
+**Summary:**
+Replaced the old flat 92-task list for "Preventive Maintenance for EV Infra" in `mockTemplateData.ts` with `SOW_OM_WORK_TASKS` — the full 15-section checklist structure (83 visual-check rows with conditional Remarks and Photo tasks). Updated `noOfChecklistGroups` from 1 to 15 to match.
+
+---
+
 ## Commit: 2cc0b7d
 **Date:** 2026-08-24
 **Message:** Remove right-side Field Settings panel from WorkTemplateCanvas
