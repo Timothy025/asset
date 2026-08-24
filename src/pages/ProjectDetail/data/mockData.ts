@@ -16,6 +16,11 @@ export interface ChecklistItem {
   emailScheduleType?: 'project-end' | 'checklist-end' | 'stage-end' | 'custom-date-time';
   /** When true, item is shown in the "Not applicable" section at the bottom */
   notApplicable?: boolean;
+  optionLinkedTaskIds?: string[];
+  defaultValue?: string;
+  isReadOnly?: boolean;
+  choiceStyle?: 'radio' | 'dropdown';
+  itemKind?: string;
 }
 
 export interface Checklist {

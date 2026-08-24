@@ -30,6 +30,7 @@ interface WorkChecklistTaskItemProps {
   onValueChange: (value: unknown) => void
   onItemPatch?: (itemId: string, patch: Partial<WorkChecklistItem>) => void
   resolveAnswer?: (fieldId: string) => unknown
+  optionReveal?: { targetIds: Set<string>; revealedIds: Set<string> }
 }
 
 const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
@@ -37,7 +38,8 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
   onCheckedChange,
   onValueChange,
   onItemPatch,
-  resolveAnswer
+  resolveAnswer,
+  optionReveal
 }) => {
   const dataType = item.dataType || 'none'
   const showCompletionCheckbox = dataType === 'none'
@@ -47,6 +49,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
   const lockedText = String(item.value ?? item.defaultValue ?? '')
 
   if (item.visibility === 'never') return null
+  if (optionReveal?.targetIds.has(item.id) && !optionReveal.revealedIds.has(item.id)) return null
   if (item.visibility === 'when') {
     const visible = conditionsMatch(
       item.showWhenConditions,
@@ -83,6 +86,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
               onValueChange={(value) => onItemPatch?.(child.id, { value })}
               onItemPatch={onItemPatch}
               resolveAnswer={resolveAnswer}
+              optionReveal={optionReveal}
             />
           </div>
         ))}

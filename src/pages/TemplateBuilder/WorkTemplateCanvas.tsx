@@ -5,7 +5,6 @@ import {
   Col,
   Input,
   Row,
-  Segmented,
   Select,
   Space,
   Tag,
@@ -34,13 +33,7 @@ import {
   faObjectGroup,
   faPlus,
   faMinus,
-  faTrash,
-  faEye,
-  faEllipsisV,
-  faArrowLeft,
-  faArrowRight,
-  faClone,
-  faGear
+  faTrash
 } from '@fortawesome/free-solid-svg-icons'
 import {
   DndContext,
@@ -65,18 +58,18 @@ import {
   WORK_PALETTE_LAYOUT,
   WorkPaletteType,
   WorkTemplateItem,
-  FieldCondition,
   cloneWithNewIds,
-  createEmptyCondition,
   createFlatTaskFromPalette,
   createFromPalette,
   findItemById,
-  getLogicConditions,
+  getOptionRevealState,
   insertTaskAt,
   insertTaskInSection,
+  isOptionLinkType,
   isYesNoField,
   migrateWorkTasks,
   moveTaskToIndex,
+  padOptionLinks,
   removeItemById,
   updateItemById
 } from '../../utils/workTemplateModel'
@@ -99,8 +92,8 @@ const PALETTE_ICONS: Record<WorkPaletteType, typeof faListUl> = {
   date: faCalendar,
   media: faCamera,
   radio: faCircleCheck,
+  multiple_choice: faCheckSquare,
   dropdown: faCaretDown,
-  checkbox: faCheckSquare,
   three_phase_voltage: faBolt
 }
 
@@ -116,18 +109,25 @@ const PALETTE_LABELS: Record<WorkPaletteType, string> = {
   date: 'Date',
   media: 'Media',
   radio: 'Radio',
+  multiple_choice: 'Multiple Choice',
   dropdown: 'Dropdown',
-  checkbox: 'Checkbox',
   three_phase_voltage: '3-phase voltage'
 }
 
-/** Work templates: no email or separate Yes/No type — use Radio with addable options */
+/** Work templates: no email, Yes/No, or checkbox — Multiple Choice covers multi-select */
 const WORK_DATA_TYPE_OPTIONS = [
   { value: 'none', label: 'None' },
   ...getDataTypeOptions().filter(
-    (opt) => opt.value !== 'email' && opt.value !== 'boolean' && opt.value !== 'none'
+    (opt) =>
+      opt.value !== 'email' &&
+      opt.value !== 'boolean' &&
+      opt.value !== 'none' &&
+      opt.value !== 'checkbox'
   )
 ]
+
+const canHaveReadOnlyContent = (dataType?: string) =>
+  dataType === 'text' || dataType === 'textarea' || dataType === 'media'
 
 const applyDataTypeChange = (
   onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void,
@@ -156,6 +156,9 @@ const applyDataTypeChange = (
     updates.options = undefined
     updates.isMultiple = undefined
   }
+  if (!isOptionLinkType(dataType) && isOptionLinkType(item.dataType)) {
+    updates.optionLinkedTaskIds = undefined
+  }
   // Legacy boolean → editable radio
   if (dataType === 'boolean') {
     updates.dataType = 'radio'
@@ -166,6 +169,20 @@ const applyDataTypeChange = (
   if (dataType === 'radio') {
     updates.choiceStyle = 'radio'
     updates.selectionType = 'single'
+  }
+  if (dataType === 'checkbox') {
+    updates.dataType = 'multiple_choice'
+    updates.selectionType = 'multiple'
+    updates.isMultiple = true
+    if (!item.options?.length) updates.options = ['Option 1', 'Option 2']
+  }
+  if (dataType === 'multiple_choice') {
+    updates.selectionType = 'multiple'
+    updates.isMultiple = true
+  }
+  if (!canHaveReadOnlyContent(updates.dataType || dataType) && item.isReadOnly) {
+    updates.isReadOnly = false
+    updates.readOnlyMode = 'never'
   }
   onUpdate(item.id, updates)
 }
@@ -328,391 +345,6 @@ const useBuilderUi = () => {
 }
 
 
-const LOGIC_MODE_OPTIONS = [
-  { label: 'Always', value: 'always' },
-  { label: 'When', value: 'when' },
-  { label: 'Never', value: 'never' }
-] as const
-
-const canHaveReadOnlyContent = (dataType?: string) =>
-  dataType === 'text' || dataType === 'textarea' || dataType === 'image' || dataType === 'media'
-
-const ShowThisFieldSettings: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
-  const { rootTasks, onUpdate } = useBuilderUi()
-  const otherFields = collectAllFields(rootTasks).filter((field) => field.id !== item.id)
-  const visibility = item.visibility === 'roles' ? 'always' : item.visibility || 'always'
-
-  const renderWhenControls = (mode: string, kind: 'show') => {
-    if (mode !== 'when') return null
-
-    const listKey = 'showWhenConditions'
-    const conditions = getLogicConditions(item, kind)
-
-    const persistConditions = (next: FieldCondition[]) => {
-      const first = next[0]
-      const updates: Partial<WorkTemplateItem> = {
-        [listKey]: next,
-        showWhenFieldId: first?.fieldId,
-        showWhenEquals: first?.value
-      }
-      onUpdate(item.id, updates)
-    }
-
-    const updateCondition = (conditionId: string, patch: Partial<FieldCondition>) => {
-      persistConditions(
-        conditions.map((condition) =>
-          condition.id === conditionId ? { ...condition, ...patch } : condition
-        )
-      )
-    }
-
-    const getAnswerControl = (source?: WorkTemplateItem) => {
-      if (!source) {
-        return {
-          mode: 'select' as const,
-          options: [] as Array<{ value: string; label: string }>,
-          placeholder: 'Select a field first'
-        }
-      }
-
-      const dataType = source.dataType || 'none'
-
-      if (['radio', 'dropdown', 'checkbox', 'multiple_choice'].includes(dataType)) {
-        const configured = (source.options || []).map((option) => option.trim()).filter(Boolean)
-        const answers = configured.length > 0 ? configured : ['Option 1', 'Option 2']
-        return {
-          mode: 'select' as const,
-          options: answers.map((option) => ({ value: option, label: option })),
-          placeholder: 'Select answer'
-        }
-      }
-
-      if (dataType === 'none') {
-        return {
-          mode: 'select' as const,
-          options: [
-            { value: 'checked', label: 'Completed' },
-            { value: 'unchecked', label: 'Not completed' }
-          ],
-          placeholder: 'Select answer'
-        }
-      }
-
-      const placeholders: Record<string, string> = {
-        text: 'Enter text answer',
-        textarea: 'Enter text answer',
-        number: 'Enter number',
-        date: 'Enter date (YYYY-MM-DD)',
-        email: 'Enter email',
-        image: 'Has photo / empty',
-        media: 'Has media / empty',
-        three_phase_voltage: 'Enter voltage value'
-      }
-
-      return {
-        mode: 'input' as const,
-        options: [],
-        placeholder: placeholders[dataType] || 'Enter answer value'
-      }
-    }
-
-    return (
-      <div className="work-when-conditions">
-        {conditions.map((condition) => {
-          const source = otherFields.find((field) => field.id === condition.fieldId)
-          const answerControl = getAnswerControl(source)
-
-          return (
-            <div key={condition.id} className="work-when-condition-row">
-              <Select
-                size="small"
-                className="work-when-field"
-                style={{ width: '100%' }}
-                placeholder="Field"
-                value={condition.fieldId}
-                options={otherFields.map((field) => ({
-                  value: field.id,
-                  label: `${field.description || 'Untitled'} (${getDataTypeLabel(field.dataType)})`
-                }))}
-                onChange={(value) => updateCondition(condition.id, { fieldId: value, value: undefined })}
-              />
-              <Select
-                size="small"
-                className="work-when-operator"
-                style={{ width: '100%' }}
-                value={condition.operator || 'is'}
-                options={[
-                  { value: 'is', label: 'is' },
-                  { value: 'is_not', label: 'is not' }
-                ]}
-                onChange={(value) =>
-                  updateCondition(condition.id, { operator: value as FieldCondition['operator'] })
-                }
-              />
-              {answerControl.mode === 'select' ? (
-                <Select
-                  size="small"
-                  className="work-when-value"
-                  style={{ width: '100%' }}
-                  placeholder={answerControl.placeholder}
-                  value={condition.value}
-                  options={answerControl.options}
-                  disabled={!condition.fieldId}
-                  onChange={(value) => updateCondition(condition.id, { value })}
-                />
-              ) : (
-                <Input
-                  size="small"
-                  className="work-when-value"
-                  style={{ width: '100%' }}
-                  placeholder={answerControl.placeholder}
-                  value={condition.value || ''}
-                  disabled={!condition.fieldId}
-                  onChange={(e) => updateCondition(condition.id, { value: e.target.value })}
-                />
-              )}
-              <div className="work-when-actions">
-                <button
-                  type="button"
-                  className="work-when-add-and"
-                  title="Add AND condition"
-                  onClick={() => persistConditions([...conditions, createEmptyCondition()])}
-                >
-                  <FontAwesomeIcon icon={faPlus} />
-                  <span>AND</span>
-                </button>
-                <button
-                  type="button"
-                  className="work-when-delete"
-                  title="Remove condition"
-                  disabled={conditions.length <= 1}
-                  onClick={() => {
-                    if (conditions.length <= 1) return
-                    persistConditions(conditions.filter((row) => row.id !== condition.id))
-                  }}
-                >
-                  <FontAwesomeIcon icon={faTrash} />
-                </button>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    )
-  }
-
-  return (
-    <div className="work-task-show-settings" onClick={(e) => e.stopPropagation()}>
-      <div className="work-field-settings-label">Show This Field</div>
-      <Segmented
-        block
-        size="small"
-        value={visibility}
-        options={[...LOGIC_MODE_OPTIONS]}
-        onChange={(value) =>
-          onUpdate(item.id, {
-            visibility: value as WorkTemplateItem['visibility'],
-            ...(value === 'when' && !item.showWhenConditions?.length
-              ? { showWhenConditions: [createEmptyCondition()] }
-              : {})
-          })
-        }
-      />
-      {renderWhenControls(visibility, 'show')}
-      {canHaveReadOnlyContent(item.dataType) && (
-        <Checkbox
-          style={{ marginTop: 12 }}
-          checked={Boolean(item.isReadOnly)}
-          onChange={(e) =>
-            onUpdate(item.id, {
-              isReadOnly: e.target.checked,
-              readOnlyMode: e.target.checked ? 'always' : 'never'
-            })
-          }
-        >
-          Read only
-        </Checkbox>
-      )}
-    </div>
-  )
-}
-
-const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
-  const { onUpdate, onDuplicate } = useBuilderUi()
-
-  const isChoiceLike = ['radio', 'dropdown', 'checkbox', 'multiple_choice'].includes(item.dataType)
-
-  const kindLabel =
-    item.itemKind === 'section'
-      ? 'Checklist'
-      : item.itemKind === 'task'
-        ? 'Task'
-        : item.itemKind === 'subtask'
-          ? 'Sub-task'
-          : isChoiceLike
-            ? 'Choice'
-            : getDataTypeLabel(item.dataType)
-
-  const selectionType = item.selectionType || (item.dataType === 'checkbox' || item.dataType === 'multiple_choice' ? 'multiple' : 'single')
-  const choiceStyle =
-    item.choiceStyle ||
-    (item.dataType === 'dropdown' ? 'dropdown' : 'radio')
-  const choiceLayout = item.choiceLayout || 'side_by_side'
-  const choiceOptions = item.options?.length ? item.options : ['']
-
-  const applyChoiceStyle = (style: 'dropdown' | 'radio' | 'cards') => {
-    const updates: Partial<WorkTemplateItem> = { choiceStyle: style }
-    if (style === 'dropdown') updates.dataType = 'dropdown'
-    else if (selectionType === 'multiple') updates.dataType = 'checkbox'
-    else updates.dataType = 'radio'
-    onUpdate(item.id, updates)
-  }
-
-  const applySelectionType = (type: 'single' | 'multiple') => {
-    const updates: Partial<WorkTemplateItem> = { selectionType: type, isMultiple: type === 'multiple' }
-    if (type === 'multiple') {
-      updates.dataType = 'checkbox'
-      if (choiceStyle === 'dropdown') updates.choiceStyle = 'radio'
-    } else {
-      updates.dataType = choiceStyle === 'dropdown' ? 'dropdown' : 'radio'
-    }
-    onUpdate(item.id, updates)
-  }
-
-  return (
-    <div className="work-field-settings">
-      <div className="work-field-settings-title">Field Settings - {kindLabel}</div>
-
-      {(item.itemKind === 'field' || item.itemKind === 'task' || item.itemKind === 'subtask') && (
-        <div className="work-field-settings-group">
-          <div className="work-field-settings-label">Data Type</div>
-          <DataTypeSelect
-            value={item.dataType}
-            width="100%"
-            onChange={(dataType) => applyDataTypeChange(onUpdate, item, dataType)}
-          />
-        </div>
-      )}
-
-      {isChoiceLike && (
-        <>
-          <div className="work-field-settings-group">
-            <div className="work-field-settings-label">Selection Type</div>
-            <Segmented
-              block
-              size="small"
-              value={selectionType}
-              options={[
-                { label: 'Single', value: 'single' },
-                { label: 'Multiple', value: 'multiple' }
-              ]}
-              onChange={(value) => applySelectionType(value as 'single' | 'multiple')}
-            />
-          </div>
-
-          <div className="work-field-settings-group">
-            <div className="work-field-settings-label">Style</div>
-            <Segmented
-              block
-              size="small"
-              value={choiceStyle}
-              options={[
-                { label: 'Drop Down', value: 'dropdown' },
-                { label: 'Radio Buttons', value: 'radio' },
-                { label: 'Cards', value: 'cards' }
-              ]}
-              onChange={(value) => applyChoiceStyle(value as 'dropdown' | 'radio' | 'cards')}
-            />
-          </div>
-
-          <div className="work-field-settings-group">
-            <div className="work-field-settings-label">Layout</div>
-            <Select
-              size="small"
-              style={{ width: '100%' }}
-              value={choiceLayout}
-              options={[
-                { value: 'side_by_side', label: 'Side by Side' },
-                { value: 'one_column', label: 'One Column' },
-                { value: 'two_column', label: 'Two Columns' }
-              ]}
-              onChange={(value) => onUpdate(item.id, { choiceLayout: value })}
-            />
-          </div>
-
-          <div className="work-field-settings-group">
-            <div className="work-field-settings-label">Choices</div>
-            <Space direction="vertical" style={{ width: '100%' }} size={6}>
-              {choiceOptions.map((option, optionIndex) => (
-                <div key={`${item.id}-choice-${optionIndex}`} className="work-field-settings-choice-edit">
-                  <FontAwesomeIcon icon={faGripVertical} className="work-field-settings-choice-grip" />
-                  {selectionType === 'multiple' || choiceStyle === 'dropdown' ? (
-                    <Checkbox disabled />
-                  ) : (
-                    <Radio disabled />
-                  )}
-                  <Input
-                    size="small"
-                    value={option}
-                    onChange={(e) => {
-                      const next = [...choiceOptions]
-                      next[optionIndex] = e.target.value
-                      onUpdate(item.id, { options: next })
-                    }}
-                  />
-                  {choiceOptions.length > 1 && (
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() =>
-                        onUpdate(item.id, {
-                          options: choiceOptions.filter((_, idx) => idx !== optionIndex)
-                        })
-                      }
-                    />
-                  )}
-                </div>
-              ))}
-              <Button
-                type="link"
-                size="small"
-                style={{ padding: 0, color: colors.primary.main }}
-                icon={<FontAwesomeIcon icon={faPlus} />}
-                onClick={() =>
-                  onUpdate(item.id, {
-                    options: [...choiceOptions, `Choice ${choiceOptions.length + 1}`]
-                  })
-                }
-              >
-                Add Choice
-              </Button>
-              <Checkbox
-                checked={Boolean(item.allowFillIn)}
-                onChange={(e) => onUpdate(item.id, { allowFillIn: e.target.checked })}
-              >
-                Allow Fill In
-              </Checkbox>
-            </Space>
-          </div>
-        </>
-      )}
-
-      <div className="work-field-settings-actions">
-        <Button
-          size="small"
-          block
-          icon={<FontAwesomeIcon icon={faCopy} />}
-          onClick={() => onDuplicate(item)}
-        >
-          Duplicate
-        </Button>
-      </div>
-    </div>
-  )
-}
-
-
 
 /** Clickable "+ Add task" button at the bottom of a task/section/branch */
 const InlineAddButton: React.FC<{
@@ -762,7 +394,8 @@ const InlineAddButton: React.FC<{
           }}
           onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = '#f1f5f9' }}
           onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'transparent' }}
-          onClick={() => {
+          onClick={(e) => {
+            e.stopPropagation()
             onAdd(opt.type)
             setOpen(false)
           }}
@@ -775,7 +408,16 @@ const InlineAddButton: React.FC<{
   )
 
   return (
-    <Popover open={open} onOpenChange={setOpen} content={content} trigger="click" placement="bottomLeft">
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      content={content}
+      trigger="click"
+      placement="bottomLeft"
+      destroyTooltipOnHide
+      getPopupContainer={() => document.body}
+      overlayStyle={{ zIndex: 1200 }}
+    >
       <button
         type="button"
         className="work-inline-add-btn"
@@ -817,10 +459,22 @@ const STRUCTURE_MODE_MESSAGES = {
 const collectTasks = (items: WorkTemplateItem[]): WorkTemplateItem[] =>
   items.flatMap((item) => (item.itemKind === 'section' ? collectTasks(item.children || []) : [item]))
 
-const collectAllFields = (items: WorkTemplateItem[]): WorkTemplateItem[] =>
-  collectTasks(items).filter((item) => item.dataType && item.dataType !== 'none')
+const numberedTaskSelectOptions = (
+  tasks: WorkTemplateItem[],
+  numbers: Map<string, string>,
+  excludeId: string
+) =>
+  collectTasks(tasks)
+    .filter((task) => task.id !== excludeId)
+    .map((task) => ({
+      value: task.id,
+      label: numbers.get(task.id)
+        ? `${numbers.get(task.id)}. ${task.description || 'Untitled task'}`
+        : task.description || 'Untitled task'
+    }))
 
 const buildTaskNumbers = (items: WorkTemplateItem[]): Map<string, string> => {
+  const { targetIds } = getOptionRevealState(items, () => undefined)
   const numbers = new Map<string, string>()
   let taskCount = 0
   const walk = (list: WorkTemplateItem[]) => {
@@ -829,6 +483,7 @@ const buildTaskNumbers = (items: WorkTemplateItem[]): Map<string, string> => {
         walk(item.children || [])
         return
       }
+      if (targetIds.has(item.id)) return
       taskCount += 1
       numbers.set(item.id, String(taskCount))
     })
@@ -969,9 +624,20 @@ const FormDropArea: React.FC<{
   )
 }
 
-const PreviewTaskRow: React.FC<{ item: WorkTemplateItem; title?: string; number?: string }> = ({ item, title, number }) => {
+const PreviewTaskRow: React.FC<{
+  item: WorkTemplateItem
+  title?: string
+  number?: string
+  answer?: unknown
+  onAnswer?: (value: unknown) => void
+}> = ({ item, title, number, answer, onAnswer }) => {
   const description = title || item.description
   const dataType = item.dataType || 'none'
+  const choiceOptions = item.options?.length
+    ? item.options
+    : dataType === 'boolean'
+      ? ['Yes', 'No']
+      : ['Option 1', 'Option 2']
 
   return (
     <div className="work-preview-task">
@@ -995,36 +661,32 @@ const PreviewTaskRow: React.FC<{ item: WorkTemplateItem; title?: string; number?
         </Col>
       </Row>
       {dataType !== 'none' && (
-        <div className="task-options-container" style={{ marginTop: 8 }}>
+        <div className="task-options-container" style={{ marginTop: 8 }} onClick={(e) => e.stopPropagation()}>
           {(dataType === 'radio' || dataType === 'boolean') && (
-            <Radio.Group>
+            <Radio.Group
+              value={typeof answer === 'string' ? answer : undefined}
+              onChange={(e) => onAnswer?.(e.target.value)}
+            >
               <Space size={16} wrap>
-                {(item.options?.length
-                  ? item.options
-                  : dataType === 'boolean'
-                    ? ['Yes', 'No']
-                    : ['Option 1', 'Option 2']
-                ).map((option) => (
+                {choiceOptions.map((option) => (
                   <Radio key={option} value={option} style={{ fontSize: 13 }}>{option}</Radio>
                 ))}
               </Space>
             </Radio.Group>
           )}
           {(dataType === 'checkbox' || dataType === 'multiple_choice') && (
-            <div>
-              {(item.options || []).map((option) => (
-                <div key={option} style={{ fontSize: 12, color: '#333', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{
-                    width: 12,
-                    height: 12,
-                    border: '1px solid #d9d9d9',
-                    borderRadius: 2,
-                    background: '#fff'
-                  }} />
-                  <span>{option || 'Empty option'}</span>
-                </div>
-              ))}
-            </div>
+            <Checkbox.Group
+              value={Array.isArray(answer) ? answer : []}
+              onChange={(values) => onAnswer?.(values)}
+            >
+              <Space direction="vertical" size={6}>
+                {(item.options || []).map((option) => (
+                  <Checkbox key={option} value={option} style={{ fontSize: 13 }}>
+                    {option || 'Empty option'}
+                  </Checkbox>
+                ))}
+              </Space>
+            </Checkbox.Group>
           )}
           {dataType === 'dropdown' && (
             <Input placeholder="Select an option" size="small" disabled />
@@ -1079,12 +741,45 @@ const PreviewTaskRow: React.FC<{ item: WorkTemplateItem; title?: string; number?
   )
 }
 
-const PreviewTaskBlock: React.FC<{ item: WorkTemplateItem; numbers: Map<string, string> }> = ({ item, numbers }) => (
-  <PreviewTaskRow item={item} number={numbers.get(item.id)} />
+const PreviewTaskBlock: React.FC<{
+  item: WorkTemplateItem
+  numbers: Map<string, string>
+  answer?: unknown
+  onAnswer?: (value: unknown) => void
+}> = ({ item, numbers, answer, onAnswer }) => (
+  <PreviewTaskRow
+    item={item}
+    number={numbers.get(item.id)}
+    answer={answer}
+    onAnswer={onAnswer}
+  />
 )
 
 const WorkPreviewList: React.FC<{ tasks: WorkTemplateItem[] }> = ({ tasks }) => {
   const numbers = buildTaskNumbers(tasks)
+  const [answers, setAnswers] = useState<Record<string, unknown>>({})
+  const optionReveal = useMemo(
+    () => getOptionRevealState(tasks, (id) => answers[id]),
+    [tasks, answers]
+  )
+
+  const setAnswer = (id: string, value: unknown) => {
+    setAnswers((prev) => ({ ...prev, [id]: value }))
+  }
+
+  const renderTask = (item: WorkTemplateItem) => {
+    if (optionReveal.targetIds.has(item.id) && !optionReveal.revealedIds.has(item.id)) return null
+    return (
+      <PreviewTaskBlock
+        key={item.id}
+        item={item}
+        numbers={numbers}
+        answer={answers[item.id]}
+        onAnswer={(value) => setAnswer(item.id, value)}
+      />
+    )
+  }
+
   if (tasks.length === 0) {
     return <div className="work-template-empty">No tasks configured for this template yet.</div>
   }
@@ -1096,13 +791,11 @@ const WorkPreviewList: React.FC<{ tasks: WorkTemplateItem[] }> = ({ tasks }) => 
           return (
             <div key={item.id} className="work-section-card work-section-card--preview">
               <div className="work-task-title" style={{ fontSize: 16, marginBottom: 8 }}>{item.description}</div>
-              {(item.children || []).map((child) => (
-                <PreviewTaskBlock key={child.id} item={child} numbers={numbers} />
-              ))}
+              {(item.children || []).map((child) => renderTask(child))}
             </div>
           )
         }
-        return <PreviewTaskBlock key={item.id} item={item} numbers={numbers} />
+        return renderTask(item)
       })}
     </div>
   )
@@ -1189,23 +882,20 @@ const SortableTaskCard: React.FC<{
         ) : null}
         {isEditMode && !selectionMode && (
           <Space size={4}>
-            {selected && (
-              <Popover
-                trigger="click"
-                placement="bottomRight"
-                overlayClassName="work-task-settings-popover"
-                content={<ShowThisFieldSettings item={item} />}
+            {canHaveReadOnlyContent(item.dataType) && (
+              <Checkbox
+                className="work-task-readonly-check"
+                checked={Boolean(item.isReadOnly)}
+                onClick={(e) => e.stopPropagation()}
+                onChange={(e) =>
+                  onUpdate(item.id, {
+                    isReadOnly: e.target.checked,
+                    readOnlyMode: e.target.checked ? 'always' : 'never'
+                  })
+                }
               >
-                <Button
-                  type="text"
-                  size="small"
-                  className="work-task-settings-btn"
-                  icon={<FontAwesomeIcon icon={faGear} />}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  Settings
-                </Button>
-              </Popover>
+                Read only
+              </Checkbox>
             )}
             <Tooltip title="Duplicate">
               <Button type="text" size="small" icon={<FontAwesomeIcon icon={faCopy} />} onClick={() => onDuplicate(item)} />
@@ -1216,48 +906,81 @@ const SortableTaskCard: React.FC<{
       </div>
       {['radio', 'dropdown', 'checkbox', 'multiple_choice', 'boolean'].includes(item.dataType) &&
         isEditMode && !selectionMode && (
-        <div style={{ marginTop: 8, marginLeft: 26 }}>
+        <div style={{ marginTop: 8, marginLeft: 26 }} onClick={(e) => e.stopPropagation()}>
           <Space direction="vertical" style={{ width: '100%' }} size={4}>
-            {(item.options || ['']).map((option, optionIndex) => (
-              <div key={`${item.id}-opt-${optionIndex}`} style={{ display: 'flex', gap: 8 }}>
-                <Input
-                  size="small"
-                  value={option}
-                  onChange={(e) => {
-                    const next = [...(item.options || [])]
-                    next[optionIndex] = e.target.value
-                    onUpdate(item.id, { options: next })
-                  }}
-                />
-                {(item.options || []).length > 1 && (
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faTrash} />}
-                    onClick={() => onUpdate(item.id, { options: (item.options || []).filter((_, idx) => idx !== optionIndex) })}
+            {(item.options || ['']).map((option, optionIndex) => {
+              const linkedTaskId = padOptionLinks(item.options, item.optionLinkedTaskIds)[optionIndex]
+              return (
+                <div key={`${item.id}-opt-${optionIndex}`} className="work-choice-option-row">
+                  <input
+                    type={item.dataType === 'multiple_choice' || item.dataType === 'checkbox' ? 'checkbox' : 'radio'}
+                    disabled
+                    className="work-choice-option-indicator"
                   />
-                )}
-              </div>
-            ))}
+                  <Input
+                    size="small"
+                    value={option}
+                    placeholder="Option text"
+                    onChange={(e) => {
+                      const next = [...(item.options || [])]
+                      next[optionIndex] = e.target.value
+                      onUpdate(item.id, { options: next })
+                    }}
+                  />
+                  {isOptionLinkType(item.dataType) && (
+                    <Select
+                      size="small"
+                      allowClear
+                      showSearch
+                      optionFilterProp="label"
+                      placeholder="Link to task"
+                      className="work-option-link-select"
+                      value={linkedTaskId || undefined}
+                      options={numberedTaskSelectOptions(tasks, numbers, item.id)}
+                      onChange={(taskId) => {
+                        const next = padOptionLinks(item.options, item.optionLinkedTaskIds)
+                        next[optionIndex] = taskId || ''
+                        onUpdate(item.id, { optionLinkedTaskIds: next })
+                      }}
+                      getPopupContainer={() => document.body}
+                    />
+                  )}
+                  {(item.options || []).length > 1 && (
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faTrash} />}
+                      onClick={() => {
+                        const nextOptions = (item.options || []).filter((_, idx) => idx !== optionIndex)
+                        const nextLinks = (item.optionLinkedTaskIds || []).filter((_, idx) => idx !== optionIndex)
+                        onUpdate(item.id, {
+                          options: nextOptions,
+                          optionLinkedTaskIds: isOptionLinkType(item.dataType)
+                            ? padOptionLinks(nextOptions, nextLinks)
+                            : item.optionLinkedTaskIds
+                        })
+                      }}
+                    />
+                  )}
+                </div>
+              )
+            })}
             <Button
               type="text"
               size="small"
-              onClick={() => onUpdate(item.id, { options: [...(item.options || []), `Option ${(item.options || []).length + 1}`] })}
+              onClick={() => {
+                const nextOptions = [...(item.options || []), `Option ${(item.options || []).length + 1}`]
+                onUpdate(item.id, {
+                  options: nextOptions,
+                  optionLinkedTaskIds: isOptionLinkType(item.dataType)
+                    ? padOptionLinks(nextOptions, item.optionLinkedTaskIds)
+                    : item.optionLinkedTaskIds
+                })
+              }}
             >
               + Add option
             </Button>
           </Space>
-        </div>
-      )}
-      {(item.dataType === 'radio' || item.dataType === 'boolean') && (
-        <div className="work-field-control-preview" style={{ marginLeft: 26 }} onClick={(e) => e.stopPropagation()}>
-          <Radio.Group disabled>
-            <Space size={16} wrap>
-              {(item.options?.length ? item.options : ['Option 1', 'Option 2']).map((option) => (
-                <Radio key={option} value={option}>{option}</Radio>
-              ))}
-            </Space>
-          </Radio.Group>
         </div>
       )}
       {isEditMode && !selectionMode && isMultiResponseType(item.dataType) && (
@@ -1399,16 +1122,17 @@ const SortableSectionCard: React.FC<{
         )}
       </SortableContext>
       {isEditMode && (
-        <button
-          type="button"
-          className="work-inline-add-btn"
-          onClick={(e) => {
-            e.stopPropagation()
-            onUpdate(item.id, { children: [...(item.children || []), createFlatTaskFromPalette('none')] })
-          }}
-        >
-          Add Task
-        </button>
+        <div onClick={(e) => e.stopPropagation()}>
+          <InlineAddButton
+            label="Add task"
+            allowedTypes={WORK_PALETTE_FIELDS.map((field) => field.type)}
+            onAdd={(type) => {
+              onUpdate(item.id, {
+                children: [...(item.children || []), createFlatTaskFromPalette(type)]
+              })
+            }}
+          />
+        </div>
       )}
     </div>
   )
@@ -1822,6 +1546,7 @@ const toChecklistItem = (item: WorkTemplateItem): WorkChecklistItem => ({
   dataType: item.dataType,
   required: item.required,
   options: item.options,
+  optionLinkedTaskIds: item.optionLinkedTaskIds,
   linkedTaskId: item.linkedTaskId,
   visibility: item.visibility,
   showWhenFieldId: item.showWhenFieldId,
@@ -1879,6 +1604,11 @@ export const WorkTemplatePreview: React.FC<{ tasks: WorkTemplateItem[] }> = ({ t
     return map
   }, [items])
 
+  const optionReveal = useMemo(
+    () => getOptionRevealState(items, (id) => answerById.get(id)),
+    [items, answerById]
+  )
+
   const patchItem = (itemId: string, patch: Partial<WorkChecklistItem>) => {
     setItems((prev) => patchChecklistTree(prev, itemId, patch))
   }
@@ -1897,6 +1627,7 @@ export const WorkTemplatePreview: React.FC<{ tasks: WorkTemplateItem[] }> = ({ t
           onValueChange={(value) => patchItem(item.id, { value })}
           onItemPatch={patchItem}
           resolveAnswer={(fieldId) => answerById.get(fieldId)}
+          optionReveal={optionReveal}
         />
       ))}
     </div>

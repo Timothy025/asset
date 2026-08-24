@@ -111,6 +111,7 @@ export interface ChecklistItem {
     | 'boolean'
   required?: boolean
   options?: string[]
+  optionLinkedTaskIds?: string[]
   /** Email data type: which email (template key or label) */
   emailChoice?: string
   /** Email data type: when to send – project end, checklist end, stage end, or custom date/time */

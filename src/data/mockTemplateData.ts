@@ -19,6 +19,10 @@ export interface TemplateTaskItem {
   dataType: string
   required: boolean
   options?: string[]
+  optionLinkedTaskIds?: string[]
+  defaultValue?: string
+  isReadOnly?: boolean
+  itemKind?: string
 }
 
 export const WORK_MOCK_TEMPLATES: MockTemplate[] = [
@@ -27,7 +31,7 @@ export const WORK_MOCK_TEMPLATES: MockTemplate[] = [
     templateId: 'TMP010',
     templateTitle: 'Preventive Maintenance for EV Infra',
     templateType: 'Work',
-    noOfChecklistGroups: 15,
+    noOfChecklistGroups: 10,
     status: 'Active',
     createdDate: '2024-03-01',
     lastModified: '2024-03-01',

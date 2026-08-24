@@ -129,6 +129,20 @@ interface ScheduledPmWork {
 
 const scheduledPmWorksData: ScheduledPmWork[] = [
   {
+    id: 'PM-1000',
+    serialNumber: 'TWBCE-HU1-4622-131',
+    workTitle: 'Preventive Maintenance for EV Infra',
+    stationName: 'Pune Central Station',
+    location: 'Shivajinagar',
+    cpId: 'CPID-KN-01',
+    priority: 1,
+    maintenanceDue: dayjs().add(3, 'day').format('YYYY-MM-DD'),
+    assignee: 'Tim',
+    charger: 'ABB Terra 54',
+    status: 'Assigned',
+    workScope: 'Station'
+  },
+  {
     id: 'PM-1001',
     serialNumber: 'SN-CP001-A',
     workTitle: 'EV Charger Diagnostics and Repair',
@@ -295,6 +309,34 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
 ];
 
 const serviceWorksData: ServiceWork[] = [
+  {
+    key: '0',
+    id: '0',
+    workId: 'SW000',
+    title: 'Preventive Maintenance for EV Infra',
+    description: 'Monthly PM for EV Infra — visual checks with Yes/No radios and conditional remarks.',
+    template: 'Preventive Maintenance for EV Infra',
+    stage: 'assigned',
+    priority: 'high',
+    status: 'in-progress',
+    owner: 'Tim',
+    members: ['Tim', 'Neha'],
+    scheduledDate: dayjs().add(3, 'day').format('YYYY-MM-DD'),
+    createdDate: dayjs().format('YYYY-MM-DD'),
+    location: 'Pune Central Station - Shivajinagar',
+    progress: 0,
+    estimatedHours: 6,
+    actualHours: 0,
+    completed: false,
+    createdAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+    updatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+    state: 'Maharashtra',
+    lead: 'John Smith',
+    createdBy: 'Admin User',
+    assignedBy: 'Andrea Meuschke',
+    assignee: 'Tim',
+    dueDate: dayjs().add(3, 'day').format('YYYY-MM-DD')
+  },
   {
     key: '1',
     id: '1',

@@ -34,6 +34,8 @@ export interface WorkTemplateItem {
   dataType: WorkDataType
   required?: boolean
   options?: string[]
+  /** Parallel to `options`: each choice can reveal another numbered task when selected. */
+  optionLinkedTaskIds?: string[]
   emailChoice?: string
   emailScheduleType?: string
   isMultiple?: boolean
@@ -78,6 +80,69 @@ export const createEmptyCondition = (): FieldCondition => ({
   id: newConditionId(),
   operator: 'is'
 })
+
+export const isOptionChoiceType = (dataType?: string) =>
+  dataType === 'radio' || dataType === 'checkbox' || dataType === 'multiple_choice'
+
+/** Radio / multiple choice can optionally reveal another numbered task per option. */
+export const isOptionLinkType = (dataType?: string) =>
+  dataType === 'radio' || dataType === 'multiple_choice'
+
+const walkWorkItems = (
+  items: Array<{ children?: unknown[]; fields?: unknown[]; subTasks?: unknown[] }>,
+  visit: (item: any) => void
+) => {
+  items.forEach((item) => {
+    visit(item)
+    walkWorkItems((item.children || []) as any[], visit)
+    walkWorkItems((item.fields || []) as any[], visit)
+    walkWorkItems((item.subTasks || []) as any[], visit)
+  })
+}
+
+export const optionIsSelected = (answer: unknown, option: string) => {
+  if (Array.isArray(answer)) return answer.map(String).includes(option)
+  return String(answer ?? '') === option
+}
+
+export const padOptionLinks = (options: string[] = [], links: string[] = []) =>
+  options.map((_, index) => links[index] || '')
+
+export const getOptionRevealState = (
+  items: Array<{
+    id: string
+    options?: string[]
+    optionLinkedTaskIds?: string[]
+    children?: any[]
+    fields?: any[]
+    subTasks?: any[]
+  }>,
+  getAnswer: (id: string) => unknown
+) => {
+  const links: Array<{ sourceId: string; option?: string; targetId: string }> = []
+  walkWorkItems(items, (item) => {
+    const options = item.options || []
+    ;(item.optionLinkedTaskIds || []).forEach((taskId: string, index: number) => {
+      if (!taskId) return
+      links.push({ sourceId: item.id, option: options[index], targetId: taskId })
+    })
+  })
+  const targetIds = new Set(links.map((link) => link.targetId))
+  const revealedIds = new Set<string>()
+  let changed = true
+  while (changed) {
+    changed = false
+    links.forEach(({ sourceId, option, targetId }) => {
+      const sourceVisible = !targetIds.has(sourceId) || revealedIds.has(sourceId)
+      if (!sourceVisible || !option || revealedIds.has(targetId)) return
+      if (optionIsSelected(getAnswer(sourceId), option)) {
+        revealedIds.add(targetId)
+        changed = true
+      }
+    })
+  }
+  return { targetIds, revealedIds }
+}
 
 /** Normalize legacy single-condition fields into a conditions array. */
 export const getLogicConditions = (
@@ -168,8 +233,8 @@ export type WorkPaletteType =
   | 'date'
   | 'media'
   | 'radio'
+  | 'multiple_choice'
   | 'dropdown'
-  | 'checkbox'
   | 'three_phase_voltage'
 
 export const WORK_PALETTE_LAYOUT: Array<{ type: WorkPaletteType; label: string }> = [
@@ -184,8 +249,8 @@ export const WORK_PALETTE_FIELDS: Array<{ type: WorkPaletteType; label: string }
   { type: 'date', label: 'Date' },
   { type: 'media', label: 'Media' },
   { type: 'radio', label: 'Radio' },
+  { type: 'multiple_choice', label: 'Multiple Choice' },
   { type: 'dropdown', label: 'Dropdown' },
-  { type: 'checkbox', label: 'Checkbox' },
   { type: 'three_phase_voltage', label: '3-phase voltage' }
 ]
 
@@ -199,8 +264,8 @@ const FIELD_LABELS: Record<string, string> = {
   image: 'Photo',
   media: 'Media',
   radio: 'Radio',
+  multiple_choice: 'Multiple Choice',
   dropdown: 'Dropdown',
-  checkbox: 'Checkbox',
   three_phase_voltage: '3-phase voltage'
 }
 
@@ -277,7 +342,12 @@ export const createFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
     item.choiceStyle = 'radio'
     item.selectionType = 'single'
   }
-  if (type === 'dropdown' || type === 'checkbox') {
+  if (type === 'multiple_choice') {
+    item.options = ['Option 1', 'Option 2']
+    item.selectionType = 'multiple'
+    item.isMultiple = true
+  }
+  if (type === 'dropdown') {
     item.options = ['Option 1', 'Option 2']
   }
   if (type === 'text' || type === 'number' || type === 'date') {
@@ -357,6 +427,9 @@ const migrateFlatLegacyTask = (task: WorkTemplateItem): WorkTemplateItem => {
     dataType = 'radio'
     options = options?.length ? options : ['Yes', 'No']
   }
+  if (dataType === 'checkbox') {
+    dataType = 'multiple_choice'
+  }
 
   const migrated: WorkTemplateItem = {
     id: task.id,
@@ -364,6 +437,7 @@ const migrateFlatLegacyTask = (task: WorkTemplateItem): WorkTemplateItem => {
     dataType,
     required: task.required,
     options,
+    optionLinkedTaskIds: task.optionLinkedTaskIds,
     itemKind: 'task',
     linkedTaskId: task.linkedTaskId,
     fields: [],
@@ -411,6 +485,7 @@ const hoistLegacyWrappedField = (task: WorkTemplateItem): WorkTemplateItem | nul
     ...task,
     dataType: only.dataType,
     options: only.options?.length ? only.options : task.options,
+    optionLinkedTaskIds: only.optionLinkedTaskIds || task.optionLinkedTaskIds,
     yesItems: only.yesItems || task.yesItems,
     noItems: only.noItems || task.noItems,
     choiceStyle: only.choiceStyle || task.choiceStyle,
@@ -453,6 +528,7 @@ export const migrateWorkTasks = (tasks: WorkTemplateItem[] = []): WorkTemplateIt
               : field.description,
             dataType: field.dataType,
             options: field.options?.length ? field.options : task.options,
+            optionLinkedTaskIds: field.optionLinkedTaskIds || task.optionLinkedTaskIds,
             choiceStyle: field.choiceStyle || task.choiceStyle,
             selectionType: field.selectionType || task.selectionType,
             isMultiple: field.isMultiple ?? task.isMultiple
@@ -469,6 +545,7 @@ export const migrateWorkTasks = (tasks: WorkTemplateItem[] = []): WorkTemplateIt
               dataType: field.dataType,
               required: field.required,
               options: field.options,
+              optionLinkedTaskIds: field.optionLinkedTaskIds,
               choiceStyle: field.choiceStyle,
               selectionType: field.selectionType,
               isMultiple: field.isMultiple,
@@ -510,12 +587,22 @@ export const updateItemById = (
         (!next.options || next.options.length === 0)
       ) {
         next.options = ['Option 1', 'Option 2']
+        next.optionLinkedTaskIds = padOptionLinks(next.options, next.optionLinkedTaskIds)
+      }
+      if (updates.dataType && !isOptionLinkType(updates.dataType) && isOptionLinkType(item.dataType)) {
+        next.optionLinkedTaskIds = undefined
       }
       if (updates.dataType === 'boolean') {
         next.dataType = 'radio'
         next.options = next.options?.length ? next.options : ['Option 1', 'Option 2']
         next.choiceStyle = next.choiceStyle || 'radio'
         next.selectionType = next.selectionType || 'single'
+      }
+      if (updates.dataType === 'checkbox') {
+        next.dataType = 'multiple_choice'
+        next.options = next.options?.length ? next.options : ['Option 1', 'Option 2']
+        next.selectionType = 'multiple'
+        next.isMultiple = true
       }
       return next
     }
@@ -527,7 +614,8 @@ export const removeItemById = (items: WorkTemplateItem[], id: string): WorkTempl
     .filter((item) => item.id !== id)
     .map((item) => ({
       ...mapNested(item, (nested) => removeItemById(nested, id)),
-      linkedTaskId: item.linkedTaskId === id ? undefined : item.linkedTaskId
+      linkedTaskId: item.linkedTaskId === id ? undefined : item.linkedTaskId,
+      optionLinkedTaskIds: item.optionLinkedTaskIds?.map((linkedId) => (linkedId === id ? '' : linkedId))
     }))
 
 export type BranchParent = {
@@ -702,7 +790,8 @@ export const flattenWorkTasksForRuntime = (tasks: WorkTemplateItem[] = []): Work
         id: task.id,
         description: task.description,
         dataType: 'none',
-        required: task.required
+        required: task.required,
+        itemKind: 'section'
       })
       output.push(...flattenWorkTasksForRuntime(task.children || []))
       return

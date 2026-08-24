@@ -52,6 +52,7 @@ const mapTemplateDataType = (dataType?: string): ChecklistItem['type'] => {
       return 'date';
     case 'select':
     case 'dropdown':
+    case 'radio':
       return 'select';
     case 'document':
       return 'document';
@@ -124,7 +125,13 @@ const buildWorkChecklist = (work: ServiceWork, templateId?: string): Checklist =
       label: task.description,
       required: task.required,
       options: task.options,
-      placeholder: task.description
+      placeholder: task.description,
+      optionLinkedTaskIds: task.optionLinkedTaskIds,
+      defaultValue: task.defaultValue,
+      isReadOnly: task.isReadOnly,
+      value: task.isReadOnly ? task.defaultValue : undefined,
+      choiceStyle: task.dataType === 'radio' ? 'radio' : undefined,
+      itemKind: task.itemKind
     }))
   };
 };

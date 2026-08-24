@@ -28,93 +28,29 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { WORK_MOCK_TEMPLATES } from '../../data/mockTemplateData';
 import useLocalStorage from '../../hooks/useLocalStorage';
+import type { PMPolicy } from '../../utils/policyManagement';
+import {
+  INITIAL_PM_POLICIES,
+  formatPmFrequencyMonths,
+  parsePmFrequencyMonths,
+  POLICY_STORAGE_KEY
+} from '../../utils/policyManagement';
 import './PMPolicyManagementModal.css';
 
 const { Option } = Select;
 
-export interface PMPolicy {
-  id: string;
-  name: string;
-  /** Maintenance interval in months */
-  frequency: number;
-  templateId: string;
-  templateTitle: string;
-  targetType: 'Station' | 'Asset';
-  assetType?: 'Chargers' | 'Spares';
-  spareTypes?: string[];
-  chargerCategory?: 'AC' | 'DC' | 'All';
-  oems?: string[];
-  createdAt: string;
-}
-
-/** Format frequency months for display (supports legacy string values from localStorage). */
-export const formatPmFrequencyMonths = (frequency: number | string | undefined): string => {
-  if (typeof frequency === 'number' && Number.isFinite(frequency)) {
-    return `${frequency} ${frequency === 1 ? 'month' : 'months'}`
-  }
-  if (typeof frequency === 'string' && frequency.trim()) {
-    const parsed = Number(frequency)
-    if (Number.isFinite(parsed) && parsed > 0) {
-      return `${parsed} ${parsed === 1 ? 'month' : 'months'}`
-    }
-    return frequency
-  }
-  return '-'
-}
-
-/** Normalize stored frequency (number or legacy label) to months for form inputs. */
-export const parsePmFrequencyMonths = (frequency: number | string | undefined): number | undefined => {
-  if (typeof frequency === 'number' && Number.isFinite(frequency) && frequency > 0) return frequency
-  if (typeof frequency !== 'string') return undefined
-  const trimmed = frequency.trim()
-  const asNumber = Number(trimmed)
-  if (Number.isFinite(asNumber) && asNumber > 0) return asNumber
-  const legacy: Record<string, number> = {
-    Monthly: 1,
-    'Every 2 Months': 2,
-    Quarterly: 3,
-    'Bi-Annually': 6,
-    'Bi-Annual': 6,
-    Annually: 12,
-    Annual: 12
-  }
-  return legacy[trimmed]
-}
-
-export const INITIAL_PM_POLICIES: PMPolicy[] = [
-  {
-    id: 'POL-001',
-    name: 'Quarterly AC Station General PM',
-    frequency: 3,
-    templateId: 'work-template-1',
-    templateTitle: 'Standard AC Charger PM Checklist',
-    targetType: 'Station',
-    createdAt: '2026-01-15'
-  },
-  {
-    id: 'POL-002',
-    name: 'Bi-Annual DC Fast Charger OEM Maintenance',
-    frequency: 6,
-    templateId: 'work-template-2',
-    templateTitle: 'DC Fast Charger PM Routine',
-    targetType: 'Asset',
-    assetType: 'Chargers',
-    chargerCategory: 'DC',
-    oems: ['ABB', 'Delta', 'Tritium'],
-    createdAt: '2026-02-01'
-  },
-  {
-    id: 'POL-003',
-    name: 'Monthly Spare Parts & Cable Inspection',
-    frequency: 1,
-    templateId: 'work-template-3',
-    templateTitle: 'Transformer & Switchgear Check',
-    targetType: 'Asset',
-    assetType: 'Spares',
-    spareTypes: ['Cable Assemblies', 'Power Modules', 'Connectors & Guns'],
-    createdAt: '2026-02-10'
-  }
-];
+export type {
+  PMPolicy,
+  PolicyWorkType,
+  PolicyNarrowCondition,
+  PolicyHierarchyNode
+} from '../../utils/policyManagement';
+export {
+  INITIAL_PM_POLICIES,
+  formatPmFrequencyMonths,
+  parsePmFrequencyMonths,
+  POLICY_STORAGE_KEY
+};
 
 const SPARE_OPTIONS = [
   'All Spares',
@@ -170,8 +106,8 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
       (p) =>
         p.name.toLowerCase().includes(lower) ||
         formatPmFrequencyMonths(p.frequency).toLowerCase().includes(lower) ||
-        p.templateTitle.toLowerCase().includes(lower) ||
-        p.targetType.toLowerCase().includes(lower) ||
+        p.templateTitle?.toLowerCase().includes(lower) ||
+        p.targetType?.toLowerCase().includes(lower) ||
         (p.assetType && p.assetType.toLowerCase().includes(lower))
     );
   }, [policies, searchText]);
@@ -261,6 +197,15 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
           const newPolicy: PMPolicy = {
             id: `POL-${String(Date.now()).slice(-4)}`,
             name: values.name,
+            appliesTo: ['Preventive Maintenance'],
+            approver1: 'R. Kumar',
+            hierarchyKey: 'country_India',
+            hierarchyKeys: ['country_India'],
+            hierarchyLabel: 'India',
+            hierarchyLevel: 'country',
+            hierarchyPath: 'India',
+            conditions: [],
+            status: 'active',
             frequency: Number(values.frequency),
             templateId: values.templateId,
             templateTitle,

@@ -216,25 +216,14 @@
   opacity: 0.5;
 }
 
-.work-task-settings-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.work-task-readonly-check {
   font-size: 12px;
-  font-weight: 600;
   color: #475569;
+  white-space: nowrap;
 }
 
-.work-task-show-settings {
-  width: 280px;
-}
-
-.work-task-show-settings .work-field-settings-label {
-  margin-bottom: 8px;
-}
-
-.work-task-settings-popover .ant-popover-inner {
-  padding: 12px;
+.work-task-readonly-check .ant-checkbox + span {
+  padding-inline-end: 0;
 }
 
 .work-task-grip {
@@ -263,6 +252,30 @@
   line-height: 22px;
   display: inline-flex;
   align-items: center;
+}
+
+.work-choice-option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.work-choice-option-row .ant-input {
+  flex: 1;
+  min-width: 120px;
+}
+
+.work-option-link-select {
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.work-choice-option-indicator {
+  margin: 0;
+  flex-shrink: 0;
+  opacity: 0.55;
+  cursor: default;
 }
 
 .work-task-header {

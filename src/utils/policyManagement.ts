@@ -1,0 +1,617 @@
+export type PolicyWorkType = 'Preventive Maintenance' | 'Reactive Maintenance'
+export type PolicyNarrowField = 'oem' | 'chargerType' | 'model'
+export type PolicyHierarchyLevel =
+  | 'root'
+  | 'country'
+  | 'region'
+  | 'state'
+  | 'city'
+  | 'station'
+  | 'chargePoint'
+export type PolicyStatus = 'active' | 'fallback'
+
+export interface PolicyNarrowCondition {
+  field: PolicyNarrowField
+  operator: 'is'
+  values: string[]
+}
+
+export interface PolicyPairRank {
+  otherPolicyId: string
+  winnerPolicyId: string
+}
+
+export interface PolicyHierarchyNode {
+  title: string
+  key: string
+  value: string
+  level: PolicyHierarchyLevel
+  children?: PolicyHierarchyNode[]
+}
+
+export interface PMPolicy {
+  id: string
+  name: string
+  appliesTo: PolicyWorkType[]
+  approver1: string
+  approver2?: string
+  hierarchyKey: string
+  hierarchyKeys: string[]
+  hierarchyLabel: string
+  hierarchyLevel: PolicyHierarchyLevel
+  hierarchyPath: string
+  conditions: PolicyNarrowCondition[]
+  status: PolicyStatus
+  isDefault?: boolean
+  pairRanks?: PolicyPairRank[]
+  createdAt: string
+  /** Legacy PM-frequency fields kept so older stored rows still type-check. */
+  frequency?: number
+  templateId?: string
+  templateTitle?: string
+  targetType?: 'Station' | 'Asset'
+  assetType?: 'Chargers' | 'Spares'
+  spareTypes?: string[]
+  chargerCategory?: 'AC' | 'DC' | 'All'
+  oems?: string[]
+}
+
+export const POLICY_STORAGE_KEY = 'approver-policies-v1'
+
+export const POLICY_WORK_TYPE_OPTIONS: { label: string; value: PolicyWorkType }[] = [
+  { label: 'Preventive Maintenance', value: 'Preventive Maintenance' },
+  { label: 'Reactive Maintenance', value: 'Reactive Maintenance' }
+]
+
+export const POLICY_APPROVER_OPTIONS = [
+  'R. Kumar',
+  'S. Iyer',
+  'A. Raj',
+  'M. Devi',
+  'Exicom_TamilNadu',
+  'DC_Team',
+  'Andrea Meuschke',
+  'Sarah Johnson',
+  'Mike Chen',
+  'Alex Rodriguez',
+  'Emily Davis',
+  'David Kim',
+  'Rohit Kumar',
+  'Contractor Team A',
+  'Contractor Team B'
+]
+
+export const POLICY_NARROW_FIELDS: { label: string; value: PolicyNarrowField }[] = [
+  { label: 'OEM', value: 'oem' },
+  { label: 'Charger type', value: 'chargerType' },
+  { label: 'Model', value: 'model' }
+]
+
+export const POLICY_NARROW_OPERATORS = [{ label: 'is', value: 'is' as const }]
+
+export const POLICY_HIERARCHY_TREE: PolicyHierarchyNode[] = [
+      {
+        title: 'India',
+        key: 'country_India',
+        value: 'India',
+        level: 'country',
+        children: [
+          {
+            title: 'South',
+            key: 'region_South',
+            value: 'South',
+            level: 'region',
+            children: [
+              {
+                title: 'Tamil Nadu',
+                key: 'state_Tamil_Nadu',
+                value: 'Tamil Nadu',
+                level: 'state',
+                children: [
+                  {
+                    title: 'Coimbatore',
+                    key: 'city_Coimbatore',
+                    value: 'Coimbatore',
+                    level: 'city',
+                    children: [
+                      {
+                        title: 'PSG College of Technology',
+                        key: 'station_PSG',
+                        value: 'PSG College of Technology',
+                        level: 'station',
+                        children: [
+                          { title: 'CP001', key: 'cp_CP001', value: 'CP001', level: 'chargePoint' },
+                          { title: 'CP002', key: 'cp_CP002', value: 'CP002', level: 'chargePoint' }
+                        ]
+                      },
+                      {
+                        title: 'Coimbatore Airport',
+                        key: 'station_CBE_Airport',
+                        value: 'Coimbatore Airport',
+                        level: 'station',
+                        children: [
+                          { title: 'CP003', key: 'cp_CP003', value: 'CP003', level: 'chargePoint' }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    title: 'Chennai',
+                    key: 'city_Chennai',
+                    value: 'Chennai',
+                    level: 'city',
+                    children: [
+                      {
+                        title: 'KMCH',
+                        key: 'station_KMCH',
+                        value: 'KMCH',
+                        level: 'station',
+                        children: [
+                          { title: 'CS001', key: 'cp_CS001', value: 'CS001', level: 'chargePoint' }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                title: 'Kerala',
+                key: 'state_Kerala',
+                value: 'Kerala',
+                level: 'state',
+                children: [
+                  {
+                    title: 'Kollam',
+                    key: 'city_Kollam',
+                    value: 'Kollam',
+                    level: 'city',
+                    children: [
+                      {
+                        title: 'Kollam | Service Co-Op',
+                        key: 'station_Kollam',
+                        value: 'Kollam | Service Co-Op',
+                        level: 'station',
+                        children: [
+                          { title: 'CP007', key: 'cp_CP007', value: 'CP007', level: 'chargePoint' }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                title: 'Karnataka',
+                key: 'state_Karnataka',
+                value: 'Karnataka',
+                level: 'state',
+                children: [
+                  {
+                    title: 'Bangalore',
+                    key: 'city_Bangalore',
+                    value: 'Bangalore',
+                    level: 'city',
+                    children: [
+                      {
+                        title: 'Bangalore Tech Park',
+                        key: 'station_BTP',
+                        value: 'Bangalore Tech Park',
+                        level: 'station',
+                        children: [
+                          { title: 'CP008', key: 'cp_CP008', value: 'CP008', level: 'chargePoint' }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: 'West',
+            key: 'region_West',
+            value: 'West',
+            level: 'region',
+            children: [
+              {
+                title: 'Goa',
+                key: 'state_Goa',
+                value: 'Goa',
+                level: 'state',
+                children: [
+                  {
+                    title: 'North Goa',
+                    key: 'city_North_Goa',
+                    value: 'North Goa',
+                    level: 'city',
+                    children: [
+                      {
+                        title: 'Goa | Azora by Ayatana',
+                        key: 'station_Goa_Azora',
+                        value: 'Goa | Azora by Ayatana',
+                        level: 'station',
+                        children: [
+                          { title: 'CS002', key: 'cp_CS002', value: 'CS002', level: 'chargePoint' }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                title: 'Maharashtra',
+                key: 'state_Maharashtra',
+                value: 'Maharashtra',
+                level: 'state',
+                children: [
+                  {
+                    title: 'Mumbai',
+                    key: 'city_Mumbai',
+                    value: 'Mumbai',
+                    level: 'city',
+                    children: [
+                      {
+                        title: 'Mumbai Central Hub',
+                        key: 'station_Mumbai',
+                        value: 'Mumbai Central Hub',
+                        level: 'station'
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+]
+
+const HIERARCHY_LEVEL_LABEL: Record<PolicyHierarchyLevel, string> = {
+  root: 'All assets',
+  country: 'Country',
+  region: 'Region',
+  state: 'State',
+  city: 'City',
+  station: 'Station',
+  chargePoint: 'Charge Point'
+}
+
+export const formatHierarchyLevelLabel = (level: PolicyHierarchyLevel): string => HIERARCHY_LEVEL_LABEL[level]
+
+export function flattenHierarchyTree(
+  nodes: PolicyHierarchyNode[] = POLICY_HIERARCHY_TREE,
+  ancestors: PolicyHierarchyNode[] = []
+): Array<{ node: PolicyHierarchyNode; ancestors: PolicyHierarchyNode[] }> {
+  return nodes.flatMap((node) => {
+    const current = { node, ancestors }
+    return [current, ...flattenHierarchyTree(node.children || [], [...ancestors, node])]
+  })
+}
+
+const FLAT_HIERARCHY = flattenHierarchyTree()
+
+export function findHierarchyNode(key?: string): PolicyHierarchyNode | undefined {
+  if (!key) return undefined
+  return FLAT_HIERARCHY.find((entry) => entry.node.key === key)?.node
+}
+
+export function getHierarchyMeta(key?: string): {
+  node?: PolicyHierarchyNode
+  label: string
+  level: PolicyHierarchyLevel
+  path: string
+} {
+  const resolvedKey = key === 'root' ? 'country_India' : key
+  const entry = FLAT_HIERARCHY.find((item) => item.node.key === resolvedKey)
+  if (!entry) {
+    return { label: '', level: 'country', path: '' }
+  }
+  const chain = [...entry.ancestors, entry.node]
+  return {
+    node: entry.node,
+    label: entry.node.title,
+    level: entry.node.level,
+    path: chain.map((node) => node.title).join(' → ')
+  }
+}
+
+export function getPolicyHierarchyKeys(
+  policy: Pick<PMPolicy, 'hierarchyKey'> & { hierarchyKeys?: string[] }
+): string[] {
+  const raw = Array.isArray(policy.hierarchyKeys) && policy.hierarchyKeys.length
+    ? policy.hierarchyKeys
+    : (policy.hierarchyKey ? [policy.hierarchyKey] : [])
+  return Array.from(new Set(
+    raw
+      .map((key) => (key === 'root' ? 'country_India' : key))
+      .filter((key): key is string => Boolean(key))
+  ))
+}
+
+export function formatHierarchyNodeLabel(key: string): string {
+  const meta = getHierarchyMeta(key)
+  if (!meta.label) return key
+  return `${formatHierarchyLevelLabel(meta.level)}: ${meta.label}`
+}
+
+export function getAncestorKeys(key?: string): string[] {
+  const entry = FLAT_HIERARCHY.find((item) => item.node.key === key)
+  if (!entry) return []
+  return entry.ancestors.map((node) => node.key)
+}
+
+export function getDescendantKeys(key?: string): string[] {
+  const node = findHierarchyNode(key)
+  if (!node) return []
+  return flattenHierarchyTree(node.children || []).map((entry) => entry.node.key)
+}
+
+export function hierarchiesOverlap(aKey: string, bKey: string): boolean {
+  if (!aKey || !bKey) return false
+  if (aKey === bKey) return true
+  return getAncestorKeys(aKey).includes(bKey) || getAncestorKeys(bKey).includes(aKey)
+}
+
+export function formatHierarchyAnchor(policy: Pick<PMPolicy, 'hierarchyLevel' | 'hierarchyLabel' | 'hierarchyKey'> & { hierarchyKeys?: string[] }): string {
+  const keys = getPolicyHierarchyKeys(policy)
+  if (!keys.length) {
+    if (!policy.hierarchyLabel) return '—'
+    return `${formatHierarchyLevelLabel(policy.hierarchyLevel)}: ${policy.hierarchyLabel}`
+  }
+  return keys.map(formatHierarchyNodeLabel).join(', ')
+}
+
+export function formatNarrowFieldLabel(field: PolicyNarrowField): string {
+  return POLICY_NARROW_FIELDS.find((item) => item.value === field)?.label || field
+}
+
+export function formatConditionChip(condition: PolicyNarrowCondition): string {
+  return `${formatNarrowFieldLabel(condition.field)} = ${condition.values.join(', ')}`
+}
+
+export function normalizeConditions(conditions?: PolicyNarrowCondition[]): PolicyNarrowCondition[] {
+  if (!Array.isArray(conditions)) return []
+  return conditions
+    .filter((condition) => condition?.field && Array.isArray(condition.values) && condition.values.length > 0)
+    .map((condition) => ({
+      field: condition.field,
+      operator: 'is' as const,
+      values: Array.from(new Set(condition.values.map((value) => String(value).trim()).filter(Boolean)))
+    }))
+}
+
+function conditionsByField(conditions: PolicyNarrowCondition[]): Map<PolicyNarrowField, string[]> {
+  const map = new Map<PolicyNarrowField, string[]>()
+  normalizeConditions(conditions).forEach((condition) => {
+    map.set(condition.field, condition.values)
+  })
+  return map
+}
+
+/** True when every asset matching `narrower` also matches `broader`. */
+export function isConditionSubset(
+  narrower: PolicyNarrowCondition[],
+  broader: PolicyNarrowCondition[]
+): boolean {
+  const broaderMap = conditionsByField(broader)
+  const narrowerMap = conditionsByField(narrower)
+
+  for (const [field, broaderValues] of broaderMap.entries()) {
+    const narrowerValues = narrowerMap.get(field)
+    if (!narrowerValues) return false
+    if (!narrowerValues.every((value) => broaderValues.includes(value))) return false
+  }
+  return true
+}
+
+export function conditionsCanBothMatch(
+  a: PolicyNarrowCondition[],
+  b: PolicyNarrowCondition[]
+): boolean {
+  const aMap = conditionsByField(a)
+  const bMap = conditionsByField(b)
+
+  for (const [field, aValues] of aMap.entries()) {
+    const bValues = bMap.get(field)
+    if (!bValues) continue
+    if (!aValues.some((value) => bValues.includes(value))) return false
+  }
+  return true
+}
+
+export function workTypesOverlap(a: PolicyWorkType[] = [], b: PolicyWorkType[] = []): boolean {
+  return a.some((type) => b.includes(type))
+}
+
+export function pairAlreadyRanked(
+  policy: PMPolicy,
+  otherId: string
+): boolean {
+  return (policy.pairRanks || []).some((rank) => rank.otherPolicyId === otherId)
+}
+
+export function findPolicyCollision(
+  candidate: Pick<PMPolicy, 'id' | 'appliesTo' | 'hierarchyKey' | 'conditions'> & { hierarchyKeys?: string[]; pairRanks?: PolicyPairRank[] },
+  policies: PMPolicy[]
+): PMPolicy | null {
+  const candidateConditions = normalizeConditions(candidate.conditions)
+  const candidateKeys = getPolicyHierarchyKeys(candidate)
+
+  for (const existing of policies) {
+    if (existing.id === candidate.id) continue
+    if (!workTypesOverlap(candidate.appliesTo, existing.appliesTo)) continue
+    const existingKeys = getPolicyHierarchyKeys(existing)
+    if (!candidateKeys.some((aKey) => existingKeys.some((bKey) => hierarchiesOverlap(aKey, bKey)))) continue
+    if (pairAlreadyRanked(existing, candidate.id) || pairAlreadyRanked({ pairRanks: candidate.pairRanks } as PMPolicy, existing.id)) {
+      continue
+    }
+    if (!conditionsCanBothMatch(candidateConditions, existing.conditions)) continue
+    if (
+      isConditionSubset(candidateConditions, existing.conditions) ||
+      isConditionSubset(existing.conditions, candidateConditions)
+    ) {
+      continue
+    }
+    return existing
+  }
+  return null
+}
+
+export function mergePolicyConditions(
+  a: PolicyNarrowCondition[],
+  b: PolicyNarrowCondition[]
+): PolicyNarrowCondition[] {
+  const aMap = conditionsByField(a)
+  const bMap = conditionsByField(b)
+  const fields = Array.from(new Set([...aMap.keys(), ...bMap.keys()]))
+
+  return fields.map((field) => {
+    const aValues = aMap.get(field)
+    const bValues = bMap.get(field)
+    const values = aValues && bValues
+      ? aValues.filter((value) => bValues.includes(value))
+      : (aValues || bValues || [])
+    return { field, operator: 'is' as const, values }
+  }).filter((condition) => condition.values.length > 0)
+}
+
+export function getNarrowFieldValues(
+  field: PolicyNarrowField | undefined,
+  catalog: Array<{ oem?: string; model?: string; type?: string }>
+): { label: string; value: string }[] {
+  if (field === 'chargerType') {
+    return [
+      { label: 'AC', value: 'AC' },
+      { label: 'DC', value: 'DC' }
+    ]
+  }
+
+  const unique = (values: Array<string | undefined>) =>
+    Array.from(new Set(values.map((value) => String(value || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b))
+
+  if (field === 'oem') {
+    return unique(catalog.map((item) => item.oem)).map((value) => ({ label: value, value }))
+  }
+  if (field === 'model') {
+    return unique(catalog.map((item) => item.model)).map((value) => ({ label: value, value }))
+  }
+  return []
+}
+
+export function filterHierarchyTree(
+  nodes: PolicyHierarchyNode[],
+  term: string
+): PolicyHierarchyNode[] {
+  const query = term.trim().toLowerCase()
+  if (!query) return nodes
+
+  const walk = (list: PolicyHierarchyNode[]): PolicyHierarchyNode[] => {
+    const result: PolicyHierarchyNode[] = []
+    list.forEach((node) => {
+      const selfMatch = node.title.toLowerCase().includes(query)
+      const childMatches = node.children ? walk(node.children) : []
+      if (selfMatch) {
+        result.push(node)
+      } else if (childMatches.length > 0) {
+        result.push({ ...node, children: childMatches })
+      }
+    })
+    return result
+  }
+
+  return walk(nodes)
+}
+
+export const INITIAL_PM_POLICIES: PMPolicy[] = [
+  {
+    id: 'POL-001',
+    name: 'Global default',
+    appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
+    approver1: 'R. Kumar',
+    hierarchyKey: 'country_India',
+    hierarchyKeys: ['country_India'],
+    hierarchyLabel: 'India',
+    hierarchyLevel: 'country',
+    hierarchyPath: 'India',
+    conditions: [],
+    status: 'fallback',
+    isDefault: true,
+    createdAt: '2026-01-15'
+  },
+  {
+    id: 'POL-002',
+    name: 'South default',
+    appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
+    approver1: 'S. Iyer',
+    approver2: 'A. Raj',
+    hierarchyKey: 'region_South',
+    hierarchyKeys: ['region_South'],
+    hierarchyLabel: 'South',
+    hierarchyLevel: 'region',
+    hierarchyPath: 'India → South',
+    conditions: [],
+    status: 'active',
+    createdAt: '2026-01-20'
+  },
+  {
+    id: 'POL-003',
+    name: 'Tamil Nadu default',
+    appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
+    approver1: 'M. Devi',
+    hierarchyKey: 'state_Tamil_Nadu',
+    hierarchyKeys: ['state_Tamil_Nadu'],
+    hierarchyLabel: 'Tamil Nadu',
+    hierarchyLevel: 'state',
+    hierarchyPath: 'India → South → Tamil Nadu',
+    conditions: [],
+    status: 'active',
+    createdAt: '2026-02-01'
+  },
+  {
+    id: 'POL-004',
+    name: 'Exicom — Tamil Nadu AMC',
+    appliesTo: ['Preventive Maintenance'],
+    approver1: 'Exicom_TamilNadu',
+    hierarchyKey: 'state_Tamil_Nadu',
+    hierarchyKeys: ['state_Tamil_Nadu'],
+    hierarchyLabel: 'Tamil Nadu',
+    hierarchyLevel: 'state',
+    hierarchyPath: 'India → South → Tamil Nadu',
+    conditions: [{ field: 'oem', operator: 'is', values: ['Exicom'] }],
+    status: 'active',
+    createdAt: '2026-02-10'
+  }
+]
+
+/** Format frequency months for display (supports legacy string values from localStorage). */
+export const formatPmFrequencyMonths = (frequency: number | string | undefined): string => {
+  if (typeof frequency === 'number' && Number.isFinite(frequency)) {
+    return `${frequency} ${frequency === 1 ? 'month' : 'months'}`
+  }
+  if (typeof frequency === 'string' && frequency.trim()) {
+    const parsed = Number(frequency)
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return `${parsed} ${parsed === 1 ? 'month' : 'months'}`
+    }
+    return frequency
+  }
+  return '-'
+}
+
+/** Normalize stored frequency (number or legacy label) to months for form inputs. */
+export const parsePmFrequencyMonths = (frequency: number | string | undefined): number | undefined => {
+  if (typeof frequency === 'number' && Number.isFinite(frequency) && frequency > 0) return frequency
+  if (typeof frequency !== 'string') return undefined
+  const trimmed = frequency.trim()
+  const asNumber = Number(trimmed)
+  if (Number.isFinite(asNumber) && asNumber > 0) return asNumber
+  const legacy: Record<string, number> = {
+    Monthly: 1,
+    'Every 2 Months': 2,
+    Quarterly: 3,
+    'Bi-Annually': 6,
+    'Bi-Annual': 6,
+    Annually: 12,
+    Annual: 12
+  }
+  return legacy[trimmed]
+}

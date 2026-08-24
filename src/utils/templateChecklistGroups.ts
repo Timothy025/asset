@@ -7,6 +7,7 @@ export interface WorkChecklistItem {
   answer?: unknown
   value?: unknown
   options?: string[]
+  optionLinkedTaskIds?: string[]
   required?: boolean
   completed?: boolean
   checked?: boolean
@@ -117,6 +118,7 @@ const normalizeWorkChecklistItem = (item: {
   dataType?: string
   required?: boolean
   options?: string[]
+  optionLinkedTaskIds?: string[]
   completed?: boolean
   checked?: boolean
   value?: unknown
@@ -137,6 +139,7 @@ const normalizeWorkChecklistItem = (item: {
   dataType: item.dataType || 'boolean',
   required: item.required,
   options: item.options,
+  optionLinkedTaskIds: item.optionLinkedTaskIds,
   completed: item.completed,
   checked: item.checked ?? item.completed ?? false,
   defaultValue: item.defaultValue,
@@ -177,6 +180,7 @@ export const templateDataToChecklistGroups = (templateData: {
     dataType?: string
     required?: boolean
     options?: string[]
+    optionLinkedTaskIds?: string[]
     itemKind?: string
     fields?: WorkChecklistItem[]
     subTasks?: WorkChecklistItem[]

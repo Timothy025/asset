@@ -33,6 +33,7 @@ import ChecklistModal from '../../components/ChecklistModal';
 import IssueWorkModal from '../../components/IssueWorkModal';
 import { Task } from '../ProjectDetail/ProjectDetail';
 import { Checklist } from '../ProjectDetail/data/mockData';
+import { getTemplateTasks, WORK_MOCK_TEMPLATES } from '../../data/mockTemplateData';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import useLocalStorage from '../../hooks/useLocalStorage';
 import './PreventiveMaintenance.css';
@@ -495,7 +496,7 @@ const PreventiveMaintenance: React.FC = () => {
 
   // Mock data for maintenance tasks with date-shifting and persistence
   const [maintenanceTasks, setMaintenanceTasks] = useState<MaintenanceTask[]>(() => {
-    const saved = localStorage.getItem('pm_tasks_state_v4');
+    const saved = localStorage.getItem('pm_tasks_state_v6');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -520,13 +521,41 @@ const PreventiveMaintenance: React.FC = () => {
 
     const today = dayjs();
     const taskOffsets: Record<string, number> = {
-      '1': 10, '2': 25, '3': 45, '4': 60, '5': 80, '6': 95, '7': 120, '8': 150,
+      '0': 3, '1': 10, '2': 25, '3': 45, '4': 60, '5': 80, '6': 95, '7': 120, '8': 150,
       '9': -10, '10': -20, '11': 110, '12': 130, '13': 14, '14': 35, '15': 70,
       '16': 140, '17': 160, '18': -5, '19': 50, '20': 85, '21': 105, '22': 115,
       '23': 125, '24': 135, '25': -12
     };
 
     const rawMockData: Omit<MaintenanceTask, 'workType'>[] = [
+    {
+      key: '0',
+      id: 'WID:1646',
+      serialNumber: 'TWBCE-HU1-4622-131',
+      workTitle: 'Preventive Maintenance for EV Infra',
+      stationName: 'Pune Central Station',
+      cpId: 'CPID-KN-01',
+      commissionedOn: '2024-09-01',
+      maintenanceDue: '2024-12-01',
+      lastService: '2024-09-01',
+      workAge: 'Today',
+      overdueBy: 'N/A',
+      sla: 'N/A',
+      status: 'Assigned',
+      priority: 1,
+      location: 'Shivajinagar',
+      make: 'ABB',
+      model: 'Terra 54',
+      charger: 'ABB Terra 54',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company',
+      state: 'Maharashtra',
+      lead: 'John Smith',
+      createdBy: 'Admin User',
+      assignedBy: 'Andrea Meuschke',
+      assignees: ['Tim', 'Neha'],
+    },
     {
       key: '1',
       id: 'WID:1647',
@@ -1285,7 +1314,7 @@ const PreventiveMaintenance: React.FC = () => {
     }
     ];
 
-    const stationWorkKeys = new Set(['1', '5', '11', '17', '2a', '2b']);
+    const stationWorkKeys = new Set(['0', '1', '5', '11', '17', '2a', '2b']);
     const requestTimeOffsets: Record<string, number> = {
       '2': 45,
       '2a': 120,
@@ -1323,7 +1352,7 @@ const PreventiveMaintenance: React.FC = () => {
       };
     });
 
-    localStorage.setItem('pm_tasks_state_v4', JSON.stringify(shifted));
+    localStorage.setItem('pm_tasks_state_v6', JSON.stringify(shifted));
     return shifted;
   });
 
@@ -1440,7 +1469,7 @@ const PreventiveMaintenance: React.FC = () => {
         }
         return task;
       });
-      localStorage.setItem('pm_tasks_state_v4', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v6', JSON.stringify(updated));
       return updated;
     });
 
@@ -1475,7 +1504,7 @@ const PreventiveMaintenance: React.FC = () => {
             }
             return task;
           });
-          localStorage.setItem('pm_tasks_state_v4', JSON.stringify(updated));
+          localStorage.setItem('pm_tasks_state_v6', JSON.stringify(updated));
           return updated;
         });
 
@@ -2418,7 +2447,7 @@ const PreventiveMaintenance: React.FC = () => {
   const handleRejectTask = (id: string) => {
     setMaintenanceTasks(prev => {
       const updated = prev.filter(t => t.id !== id);
-      localStorage.setItem('pm_tasks_state_v4', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v6', JSON.stringify(updated));
       return updated;
     });
     message.success('PM request rejected');
@@ -2456,55 +2485,100 @@ const PreventiveMaintenance: React.FC = () => {
         tags: [maintenanceTask.status, maintenanceTask.location]
       };
 
-      // Create a sample checklist for maintenance tasks
+      const evInfraTemplate = WORK_MOCK_TEMPLATES.find((item) => item.templateTitle === 'Preventive Maintenance for EV Infra');
+      const useEvInfraChecklist = Boolean(
+        evInfraTemplate && maintenanceTask.workTitle === 'Preventive Maintenance for EV Infra'
+      );
+      const mapTemplateDataType = (dataType?: string): Checklist['items'][number]['type'] => {
+        switch ((dataType || '').toLowerCase()) {
+          case 'number':
+            return 'number';
+          case 'textarea':
+            return 'textarea';
+          case 'image':
+            return 'image';
+          case 'date':
+            return 'date';
+          case 'select':
+          case 'dropdown':
+          case 'radio':
+            return 'select';
+          case 'document':
+            return 'document';
+          case 'video':
+            return 'video';
+          case 'email':
+            return 'email';
+          default:
+            return 'string';
+        }
+      };
+
+      const dummyChecklistItems: Checklist['items'] = [
+        {
+          id: '1',
+          type: 'string',
+          label: 'Inspect charging station hardware',
+          required: true
+        },
+        {
+          id: '2',
+          type: 'string',
+          label: 'Check electrical connections',
+          required: true
+        },
+        {
+          id: '3',
+          type: 'string',
+          label: 'Test charging functionality',
+          required: true
+        },
+        {
+          id: '4',
+          type: 'string',
+          label: 'Update firmware if needed',
+          required: false
+        },
+        {
+          id: '5',
+          type: 'string',
+          label: 'Clean station components',
+          required: false
+        },
+        {
+          id: '6',
+          type: 'string',
+          label: 'Document maintenance activities',
+          required: true
+        }
+      ];
+
       const checklist: Checklist = {
         taskId: maintenanceTask.id,
-        items: [
-          {
-            id: '1',
-            type: 'string',
-            label: 'Inspect charging station hardware',
-            required: true
-          },
-          {
-            id: '2',
-            type: 'string',
-            label: 'Check electrical connections',
-            required: true
-          },
-          {
-            id: '3',
-            type: 'string',
-            label: 'Test charging functionality',
-            required: true
-          },
-          {
-            id: '4',
-            type: 'string',
-            label: 'Update firmware if needed',
-            required: false
-          },
-          {
-            id: '5',
-            type: 'string',
-            label: 'Clean station components',
-            required: false
-          },
-          {
-            id: '6',
-            type: 'string',
-            label: 'Document maintenance activities',
-            required: true
-          }
-        ]
+        items: useEvInfraChecklist && evInfraTemplate
+          ? getTemplateTasks(evInfraTemplate).map((templateTask) => ({
+              id: templateTask.id,
+              type: mapTemplateDataType(templateTask.dataType),
+              label: templateTask.description,
+              required: templateTask.required,
+              options: templateTask.options,
+              placeholder: templateTask.description,
+              optionLinkedTaskIds: templateTask.optionLinkedTaskIds,
+              defaultValue: templateTask.defaultValue,
+              isReadOnly: templateTask.isReadOnly,
+              value: templateTask.isReadOnly ? templateTask.defaultValue : undefined,
+              choiceStyle: templateTask.dataType === 'radio' ? 'radio' : undefined,
+              itemKind: templateTask.itemKind
+            }))
+          : dummyChecklistItems
       };
 
       const workMeta = {
         workId: maintenanceTask.id,
-        createdBy: 'Admin User',
-        requestedBy: 'Admin User',
-        assignedBy: 'Manager Ravi',
-        lead: (maintenanceTask.assignees && maintenanceTask.assignees.length > 0) ? maintenanceTask.assignees[0] : 'John Smith',
+        createdBy: maintenanceTask.createdBy || 'Admin User',
+        requestedBy: maintenanceTask.requestedBy || maintenanceTask.createdBy || 'Admin User',
+        assignedBy: maintenanceTask.assignedBy || 'Manager Ravi',
+        lead: (maintenanceTask.assignees && maintenanceTask.assignees.length > 0) ? maintenanceTask.assignees[0] : maintenanceTask.lead || 'John Smith',
         secondaryApprover: maintenanceTask.secondaryApprover || 'Alex Turner',
         primaryApprover: maintenanceTask.primaryApprover || 'Sarah Johnson',
         status: maintenanceTask.status || 'Assigned',
@@ -2524,8 +2598,8 @@ const PreventiveMaintenance: React.FC = () => {
         })(),
         slaDetails: 'N/A',
         location: maintenanceTask.location || maintenanceTask.stationName,
-        templateId: 'work-tpl-1',
-        templateTitle: 'Preventive Maintenance for EV Infra'
+        templateId: useEvInfraChecklist && evInfraTemplate ? evInfraTemplate.templateId : 'work-tpl-1',
+        templateTitle: useEvInfraChecklist && evInfraTemplate ? evInfraTemplate.templateTitle : 'Preventive Maintenance for EV Infra'
       };
 
       setSelectedTask(task);

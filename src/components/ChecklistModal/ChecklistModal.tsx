@@ -13,6 +13,7 @@ import {
   Tag,
   message,
   Checkbox,
+  Radio,
   Avatar,
   Dropdown,
   Tooltip,
@@ -36,6 +37,7 @@ import {
   DEFAULT_WORK_TEMPLATE,
   getTemplateTasks
 } from '../../data/mockTemplateData';
+import { getOptionRevealState } from '../../utils/workTemplateModel';
 import dayjs from 'dayjs';
 import './ChecklistModal.css';
 
@@ -239,6 +241,25 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const updateChecklist = (updatedChecklist: Checklist) => {
     setLocalChecklist(updatedChecklist);
     onSave(updatedChecklist);
+  };
+
+  const optionReveal = useMemo(() => {
+    const items = effectiveChecklist?.items || [];
+    return getOptionRevealState(
+      items,
+      (id) => items.find((item) => item.id === id)?.value
+    );
+  }, [effectiveChecklist?.items]);
+
+  const handleChecklistItemValueChange = (itemId: string, value: unknown) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map((item) =>
+      item.id === itemId ? { ...item, value } : item
+    );
+    updateChecklist({ ...effectiveChecklist, items: updatedItems });
+    if (onTaskUpdate && task) {
+      onTaskUpdate(task.id, { [itemId]: value } as Partial<Task>);
+    }
   };
 
   // Add CSS for rounded checkboxes with green color (only for WorklistModal)
@@ -1140,15 +1161,20 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     return item.options && item.options.length > 0 ? item.options : [''];
   };
 
-  const handleChecklistItemTypeChange = (itemId: string, newType: ChecklistItem['type']) => {
+  const handleChecklistItemTypeChange = (itemId: string, newType: ChecklistItem['type'] | 'radio') => {
     if (!effectiveChecklist) return;
     const updatedItems = effectiveChecklist.items.map(item => {
       if (item.id !== itemId) return item;
-      const updated = { ...item, type: newType };
+      const nextType: ChecklistItem['type'] = newType === 'radio' ? 'select' : newType;
+      const updated: ChecklistItem = {
+        ...item,
+        type: nextType,
+        choiceStyle: newType === 'radio' ? 'radio' : undefined
+      };
       const wasMultiEntryType = isMultiEntryType(item.type);
-      if (newType === 'select' && !updated.options?.length) {
-        updated.options = ['Option 1', 'Option 2', 'Option 3'];
-      } else if (isMultiEntryType(newType) && (!wasMultiEntryType || !updated.options?.length)) {
+      if (nextType === 'select' && !updated.options?.length) {
+        updated.options = newType === 'radio' ? ['Yes', 'No'] : ['Option 1', 'Option 2', 'Option 3'];
+      } else if (isMultiEntryType(nextType) && (!wasMultiEntryType || !updated.options?.length)) {
         updated.options = [''];
       }
       return updated;
@@ -1321,7 +1347,19 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   const renderChecklistItem = (item: ChecklistItem) => {
     const { type, label, value, options, placeholder, description, notApplicable } = item;
-    const isCompleted = Boolean(value && value !== '');
+    if (item.itemKind === 'section') {
+      return (
+        <div
+          key={item.id}
+          id={`checklist-item-${item.id}`}
+          className="checklist-work-task"
+          style={{ padding: '16px 0 4px' }}
+        >
+          <Text strong style={{ fontSize: 14, color: '#1e293b' }}>{label}</Text>
+        </div>
+      );
+    }
+    const isCompleted = !item.isReadOnly && item.choiceStyle !== 'radio' && Boolean(value && value !== '');
     const isNACard = Boolean(notApplicable);
     const multiEntryOptions = getMultiEntryOptions(item);
 
@@ -1331,17 +1369,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         id={`checklist-item-${item.id}`}
         className={`checklist-work-task${isNACard ? ' checklist-work-task--na' : ''}${isCompleted ? ' checklist-work-task--done' : ''}`}
       >
-        {!isNACard && (
+        {!isNACard && !item.isReadOnly && (
           <div className="checklist-work-task-check">
             <Checkbox
               checked={isCompleted}
               disabled={readOnly}
               onChange={(e) => {
-                if (onTaskUpdate && task) {
-                  onTaskUpdate(task.id, {
-                    [item.id]: e.target.checked ? 'Completed' : ''
-                  });
-                }
+                handleChecklistItemValueChange(item.id, e.target.checked ? 'Completed' : '');
               }}
             />
           </div>
@@ -1395,9 +1429,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 </Tag>
               ) : (
                 <Select
-                  value={type}
+                  value={item.choiceStyle === 'radio' ? 'radio' : type}
                   size="small"
-                  onChange={(value) => handleChecklistItemTypeChange(item.id, value as ChecklistItem['type'])}
+                  onChange={(value) => handleChecklistItemTypeChange(item.id, value as ChecklistItem['type'] | 'radio')}
                   style={{ minWidth: 110, fontSize: '12px' }}
                   getPopupContainer={(node) => node.parentElement ?? document.body}
                   dropdownStyle={{ zIndex: 10002 }}
@@ -1407,6 +1441,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     { value: 'textarea', label: 'Long Text' },
                     { value: 'date', label: 'Date' },
                     { value: 'select', label: 'Dropdown' },
+                    { value: 'radio', label: 'Radio' },
                     { value: 'image', label: 'Image' },
                     { value: 'video', label: 'Video' },
                     { value: 'document', label: 'Document' },
@@ -1558,24 +1593,34 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     rows={2}
                     size="small"
                     style={{ fontSize: '12px' }}
-                    onChange={(e) => {
-                      if (onTaskUpdate && task) {
-                        onTaskUpdate(task.id, { [item.id]: e.target.value });
-                      }
-                    }}
+                    value={item.isReadOnly ? (item.value ?? item.defaultValue ?? '') : undefined}
+                    readOnly={item.isReadOnly}
+                    disabled={item.isReadOnly}
+                    onChange={(e) => handleChecklistItemValueChange(item.id, e.target.value)}
                   />
                 )}
 
-                {type === 'select' && (
+                {type === 'select' && item.choiceStyle === 'radio' && (
+                  <Radio.Group
+                    value={item.value}
+                    disabled={readOnly}
+                    onChange={(e) => handleChecklistItemValueChange(item.id, e.target.value)}
+                  >
+                    <Space size={16} wrap>
+                      {options?.map(option => (
+                        <Radio key={option} value={option}>{option}</Radio>
+                      ))}
+                    </Space>
+                  </Radio.Group>
+                )}
+
+                {type === 'select' && item.choiceStyle !== 'radio' && (
                   <Select
                     placeholder={placeholder || 'Select option'}
                     size="small"
                     style={{ fontSize: '12px', width: '100%' }}
-                    onChange={(value) => {
-                      if (onTaskUpdate && task) {
-                        onTaskUpdate(task.id, { [item.id]: value });
-                      }
-                    }}
+                    value={item.value}
+                    onChange={(selectValue) => handleChecklistItemValueChange(item.id, selectValue)}
                   >
                     {options?.map(option => (
                       <Option key={option} value={option}>{option}</Option>
@@ -2744,7 +2789,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               }}>
                 <div style={{ height: 'auto', paddingTop: '4px' }}>
                   {(() => {
-                    const allItems = getCompletedChecklist()?.items || [];
+                    const allItems = (getCompletedChecklist()?.items || []).filter((item) =>
+                      !(optionReveal.targetIds.has(item.id) && !optionReveal.revealedIds.has(item.id))
+                    );
                     const applicableItems = allItems.filter(item => !item.notApplicable);
                     const nonApplicableItems = hideNotApplicable
                       ? []
