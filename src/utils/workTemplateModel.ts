@@ -50,6 +50,7 @@ export interface WorkTemplateItem {
   allowFillIn?: boolean
   defaultValue?: string
   helpText?: string
+  isReadOnly?: boolean
   visibility?: CognitoLogicMode
   showWhenFieldId?: string
   showWhenEquals?: string
@@ -159,6 +160,7 @@ export type WorkPaletteType =
   | 'task'
   | 'subtask'
   | 'boolean'
+  | 'none'
   | 'text'
   | 'textarea'
   | 'number'
@@ -170,11 +172,11 @@ export type WorkPaletteType =
   | 'three_phase_voltage'
 
 export const WORK_PALETTE_LAYOUT: Array<{ type: WorkPaletteType; label: string }> = [
-  { type: 'section', label: 'Section' },
-  { type: 'task', label: 'Task' }
+  { type: 'section', label: 'Checklist' }
 ]
 
 export const WORK_PALETTE_FIELDS: Array<{ type: WorkPaletteType; label: string }> = [
+  { type: 'none', label: 'None' },
   { type: 'text', label: 'Short text' },
   { type: 'textarea', label: 'Long text' },
   { type: 'number', label: 'Number' },
@@ -188,6 +190,7 @@ export const WORK_PALETTE_FIELDS: Array<{ type: WorkPaletteType; label: string }
 
 const FIELD_LABELS: Record<string, string> = {
   boolean: 'Yes / No',
+  none: 'None',
   text: 'Short text',
   textarea: 'Long text',
   number: 'Number',
@@ -226,7 +229,7 @@ export const createFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
   if (type === 'section') {
     return {
       id: newWorkItemId('section'),
-      description: 'New Section',
+      description: 'New Checklist',
       dataType: 'none',
       required: false,
       itemKind: 'section',
@@ -258,11 +261,13 @@ export const createFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
   }
 
   const item: WorkTemplateItem = {
-    id: newWorkItemId('field'),
+    id: newWorkItemId('task'),
     description: FIELD_LABELS[type] || 'Field',
-    dataType: type,
+    dataType: type as WorkDataType,
     required: false,
-    itemKind: 'field'
+    itemKind: 'task',
+    fields: [],
+    subTasks: []
   }
 
   if (type === 'radio') {
@@ -272,6 +277,10 @@ export const createFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
   }
   if (type === 'dropdown' || type === 'checkbox') {
     item.options = ['Option 1', 'Option 2']
+  }
+  if (type === 'text' || type === 'number' || type === 'date') {
+    item.options = ['']
+    item.isMultiple = false
   }
   // Legacy palette type — create editable radio (not fixed Yes/No)
   if (type === 'boolean') {
@@ -283,6 +292,15 @@ export const createFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
   }
 
   return item
+}
+
+/** Create a root-level task with the data type on the task itself (no nested fields). */
+export const createFlatTaskFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
+  if (type === 'section') return createFromPalette('section')
+  if (type === 'task' || type === 'none' || type === 'subtask') {
+    return createFromPalette(type === 'none' || type === 'subtask' ? 'task' : type)
+  }
+  return createFromPalette(type)
 }
 
 export const cloneWithNewIds = (item: WorkTemplateItem): WorkTemplateItem => ({
@@ -327,59 +345,145 @@ const migrateField = (field: WorkTemplateItem): WorkTemplateItem => {
   return migrated
 }
 
+/** Normalize a flat legacy checklist item so its data type stays on the task (visible in the builder). */
+const migrateFlatLegacyTask = (task: WorkTemplateItem): WorkTemplateItem => {
+  let dataType: WorkDataType = task.dataType || 'none'
+  let options = task.options
+
+  // Legacy boolean → editable radio Yes/No (keep explicit `none` as None)
+  if (dataType === 'boolean') {
+    dataType = 'radio'
+    options = options?.length ? options : ['Yes', 'No']
+  }
+
+  const migrated: WorkTemplateItem = {
+    id: task.id,
+    description: task.description,
+    dataType,
+    required: task.required,
+    options,
+    itemKind: 'task',
+    linkedTaskId: task.linkedTaskId,
+    fields: [],
+    subTasks: [],
+    helpText: task.helpText,
+    defaultValue: task.defaultValue,
+    isReadOnly: task.isReadOnly,
+    visibility: task.visibility,
+    requireMode: task.requireMode,
+    readOnlyMode: task.isReadOnly ? 'always' : task.readOnlyMode
+  }
+
+  if (dataType === 'radio') {
+    migrated.choiceStyle = task.choiceStyle || 'radio'
+    migrated.selectionType = task.selectionType || 'single'
+  }
+
+  return migrated
+}
+
+/**
+ * Older migrator moved a flat item's dataType onto a nested `*_field` child and left the
+ * task as `none`. Hoist that single artifact field back onto the task so master-data
+ * templates show the real type again.
+ */
+const hoistLegacyWrappedField = (task: WorkTemplateItem): WorkTemplateItem | null => {
+  const fields = task.fields || []
+  if ((task.dataType && task.dataType !== 'none') || fields.length !== 1) return null
+  if ((task.subTasks || []).length > 0) return null
+
+  const only = fields[0]
+  const isLegacyWrap =
+    only.itemKind === 'field' &&
+    only.id === `${task.id}_field` &&
+    Boolean(only.dataType && only.dataType !== 'none')
+  if (!isLegacyWrap) return null
+
+  return migrateFlatLegacyTask({
+    ...task,
+    dataType: only.dataType,
+    options: only.options?.length ? only.options : task.options,
+    yesItems: only.yesItems || task.yesItems,
+    noItems: only.noItems || task.noItems,
+    choiceStyle: only.choiceStyle || task.choiceStyle,
+    selectionType: only.selectionType || task.selectionType,
+    fields: undefined,
+    subTasks: undefined
+  })
+}
+
 export const migrateWorkTasks = (tasks: WorkTemplateItem[] = []): WorkTemplateItem[] =>
-  tasks.map((task) => {
+  tasks.flatMap((task) => {
     if (task.itemKind === 'section') {
-      return {
+      return [{
         ...task,
-        itemKind: 'section',
-        dataType: 'none',
+        itemKind: 'section' as const,
+        dataType: 'none' as const,
         children: migrateWorkTasks(task.children || [])
-      }
-    }
-    if (task.itemKind === 'task' || task.fields || task.subTasks || task.children) {
-      const migratedTask: WorkTemplateItem = {
-        ...task,
-        itemKind: 'task',
-        dataType: task.dataType || 'none',
-        fields: (task.fields || []).map(migrateField),
-        subTasks: (task.subTasks || []).map((subTask) => {
-          const migratedSub = migrateField({ ...subTask, itemKind: 'subtask' })
-          return {
-            ...migratedSub,
-            itemKind: 'subtask' as const,
-            fields: (subTask.fields || []).map(migrateField)
-          }
-        }),
-        children: task.children ? migrateWorkTasks(task.children) : task.children
-      }
-      if (task.dataType === 'boolean') {
-        migratedTask.dataType = 'radio'
-        migratedTask.options = task.options?.length ? task.options : ['Yes', 'No']
-        migratedTask.choiceStyle = task.choiceStyle || 'radio'
-        migratedTask.selectionType = task.selectionType || 'single'
-        migratedTask.yesItems = (task.yesItems || []).map(migrateField)
-        migratedTask.noItems = (task.noItems || []).map(migrateField)
-      } else if (isYesNoField(migratedTask) || task.yesItems || task.noItems) {
-        migratedTask.yesItems = (task.yesItems || []).map(migrateField)
-        migratedTask.noItems = (task.noItems || []).map(migrateField)
-      }
-      return migratedTask
+      }]
     }
 
-    const hasOwnField = Boolean(task.dataType && task.dataType !== 'none')
-    return {
-      id: task.id,
-      description: task.description,
-      dataType: 'none',
-      required: task.required,
-      itemKind: 'task',
-      linkedTaskId: task.linkedTaskId,
-      fields: hasOwnField
-        ? [migrateField({ ...task, id: `${task.id}_field`, itemKind: 'field' })]
-        : [],
-      subTasks: []
+    const hoisted = hoistLegacyWrappedField(task)
+    if (hoisted) return [hoisted]
+
+    // Flatten nested fields into sibling tasks (no nesting)
+    const nestedFields = task.fields || []
+    const nestedSubs = task.subTasks || []
+    if (nestedFields.length > 0 || nestedSubs.length > 0) {
+      const parentHasOwnType = Boolean(task.dataType && task.dataType !== 'none')
+      const flattened: WorkTemplateItem[] = []
+
+      if (parentHasOwnType || nestedFields.length === 0) {
+        flattened.push(migrateFlatLegacyTask({ ...task, fields: undefined, subTasks: undefined }))
+      } else if (nestedFields.length === 1 && nestedSubs.length === 0) {
+        const field = nestedFields[0]
+        flattened.push(
+          migrateFlatLegacyTask({
+            ...task,
+            description: task.description && task.description !== 'New Task'
+              ? task.description
+              : field.description,
+            dataType: field.dataType,
+            options: field.options?.length ? field.options : task.options,
+            choiceStyle: field.choiceStyle || task.choiceStyle,
+            selectionType: field.selectionType || task.selectionType,
+            isMultiple: field.isMultiple ?? task.isMultiple
+          })
+        )
+        return flattened
+      } else {
+        // Parent was an empty shell — promote each nested field to its own task
+        nestedFields.forEach((field) => {
+          flattened.push(
+            migrateFlatLegacyTask({
+              id: field.id,
+              description: field.description,
+              dataType: field.dataType,
+              required: field.required,
+              options: field.options,
+              choiceStyle: field.choiceStyle,
+              selectionType: field.selectionType,
+              isMultiple: field.isMultiple,
+              linkedTaskId: task.linkedTaskId
+            })
+          )
+        })
+      }
+
+      nestedSubs.forEach((sub) => {
+        flattened.push(
+          ...migrateWorkTasks([{
+            ...sub,
+            itemKind: 'task',
+            fields: sub.fields,
+            subTasks: undefined
+          }])
+        )
+      })
+      return flattened
     }
+
+    return [migrateFlatLegacyTask(task)]
   })
 
 export const updateItemById = (
@@ -583,17 +687,6 @@ export const insertTaskInSection = (
   })
 
 export const flattenWorkTasksForRuntime = (tasks: WorkTemplateItem[] = []): WorkTemplateItem[] => {
-  const flattenField = (field: WorkTemplateItem): WorkTemplateItem[] => {
-    const output: WorkTemplateItem[] = [
-      {
-        ...field,
-        yesItems: field.yesItems,
-        noItems: field.noItems
-      }
-    ]
-    return output
-  }
-
   const output: WorkTemplateItem[] = []
   tasks.forEach((task) => {
     if (task.itemKind === 'section') {
@@ -604,21 +697,6 @@ export const flattenWorkTasksForRuntime = (tasks: WorkTemplateItem[] = []): Work
         required: task.required
       })
       output.push(...flattenWorkTasksForRuntime(task.children || []))
-      return
-    }
-    const hasChildren = Boolean(task.fields?.length || task.subTasks?.length)
-    if (hasChildren) {
-      output.push({
-        id: task.id,
-        description: task.description,
-        dataType: 'none',
-        required: task.required,
-        linkedTaskId: task.linkedTaskId
-      })
-      ;(task.fields || []).forEach((field) => output.push(...flattenField(field)))
-      if (task.subTasks?.length) {
-        output.push(...flattenWorkTasksForRuntime(task.subTasks))
-      }
       return
     }
     output.push(task)

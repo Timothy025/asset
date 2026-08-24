@@ -40,16 +40,11 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
   resolveAnswer
 }) => {
   const dataType = item.dataType || 'none'
-  const hasChildren = Boolean(
-    item.fields?.length ||
-    item.subTasks?.length ||
-    item.children?.length ||
-    item.yesItems?.length ||
-    item.noItems?.length
-  )
   const showCompletionCheckbox = dataType === 'none'
   const yesNoField = isYesNoField(item)
   const { yes: yesValue, no: noValue } = getYesNoOptionValues(item)
+  const isReadOnly = Boolean(item.isReadOnly || item.readOnlyMode === 'always')
+  const lockedText = String(item.value ?? item.defaultValue ?? '')
 
   if (item.visibility === 'never') return null
   if (item.visibility === 'when') {
@@ -62,17 +57,6 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
     if (!visible) return null
   }
 
-  const renderChild = (child: WorkChecklistItem) => (
-    <WorkChecklistTaskItem
-      key={child.id}
-      item={child}
-      onCheckedChange={(checked) => onItemPatch?.(child.id, { checked })}
-      onValueChange={(value) => onItemPatch?.(child.id, { value })}
-      onItemPatch={onItemPatch}
-      resolveAnswer={resolveAnswer}
-    />
-  )
-
   const renderYesNoControl = () => (
     <div className="task-options-container" style={{ marginBottom: 8 }}>
       <Radio.Group value={item.value} onChange={(e) => onValueChange(e.target.value)}>
@@ -81,48 +65,25 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
           <Radio value={noValue}>{noValue}</Radio>
         </Space>
       </Radio.Group>
-      {item.value === yesValue && (item.yesItems || []).length > 0 && (
-        <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #86efac' }}>
-          {(item.yesItems || []).map((followUp) => (
-            <div key={followUp.id} style={{ marginBottom: 8 }}>
-              {renderChild(followUp)}
-            </div>
-          ))}
-        </div>
-      )}
-      {item.value === noValue && (item.noItems || []).length > 0 && (
-        <div style={{ marginTop: 10, marginLeft: 8, paddingLeft: 10, borderLeft: '2px solid #fca5a5' }}>
-          {(item.noItems || []).map((followUp) => (
-            <div key={followUp.id} style={{ marginBottom: 8 }}>
-              {renderChild(followUp)}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   )
 
-  if (hasChildren) {
+  if (item.children?.length) {
     return (
       <div className="checklist-task-item" style={{ padding: '12px 0' }}>
         <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', marginBottom: 8 }}>
           {item.description || 'No description'}
           {item.required && <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>}
         </div>
-        {yesNoField && renderYesNoControl()}
-        {(item.fields || []).map((field) => (
-          <div key={field.id} style={{ marginLeft: 8, marginBottom: 8 }}>
-            {renderChild(field)}
-          </div>
-        ))}
-        {(item.subTasks || []).map((subTask) => (
-          <div key={subTask.id} style={{ marginLeft: 16, marginTop: 8, padding: 8, background: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 8 }}>
-            {renderChild(subTask)}
-          </div>
-        ))}
-        {(item.children || []).map((child) => (
+        {item.children.map((child) => (
           <div key={child.id} style={{ marginLeft: 8, marginTop: 8 }}>
-            {renderChild(child)}
+            <WorkChecklistTaskItem
+              item={child}
+              onCheckedChange={(checked) => onItemPatch?.(child.id, { checked })}
+              onValueChange={(value) => onItemPatch?.(child.id, { value })}
+              onItemPatch={onItemPatch}
+              resolveAnswer={resolveAnswer}
+            />
           </div>
         ))}
       </div>
@@ -171,31 +132,76 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
           <TextArea
             rows={3}
             placeholder="Enter your remarks..."
-            value={item.value as string | undefined}
+            value={isReadOnly ? lockedText : (item.value as string | undefined)}
+            readOnly={isReadOnly}
+            disabled={isReadOnly}
             onChange={(e) => onValueChange(e.target.value)}
           />
         </div>
       )}
 
-      {(dataType === 'text' || dataType === 'number') && (
+      {(dataType === 'text' || dataType === 'number' || dataType === 'date') && (
         <div className="task-options-container">
-          <Input
-            type={dataType === 'number' ? 'number' : 'text'}
-            placeholder="Response"
-            size="small"
-            value={item.value as string | number | undefined}
-            onChange={(e) => onValueChange(e.target.value)}
-          />
-        </div>
-      )}
-
-      {dataType === 'date' && (
-        <div className="task-options-container">
-          <DatePicker
-            style={{ width: '100%' }}
-            size="small"
-            onChange={(_date, dateString) => onValueChange(dateString)}
-          />
+          <Space direction="vertical" style={{ width: '100%' }} size={6}>
+            {(item.options?.length ? item.options : ['']).map((option, optionIndex) => (
+              <div
+                key={`${item.id}-resp-${optionIndex}`}
+                style={{ display: 'flex', alignItems: 'center', gap: 8 }}
+              >
+                <div style={{ flex: 3 }}>
+                  {dataType === 'date' ? (
+                    <DatePicker
+                      style={{ width: '100%' }}
+                      size="small"
+                      placeholder="Response"
+                      onChange={(_date, dateString) => {
+                        if ((item.options?.length || 0) <= 1) {
+                          onValueChange(dateString)
+                          return
+                        }
+                        const current = Array.isArray(item.value) ? [...item.value] : []
+                        current[optionIndex] = dateString
+                        onValueChange(current)
+                      }}
+                    />
+                  ) : (
+                    <Input
+                      type={dataType === 'number' ? 'number' : 'text'}
+                      placeholder="Response"
+                      size="small"
+                      readOnly={isReadOnly}
+                      disabled={isReadOnly}
+                      value={
+                        isReadOnly
+                          ? (lockedText.split('\n')[optionIndex] || lockedText)
+                          : (item.options?.length || 0) > 1
+                            ? (Array.isArray(item.value) ? item.value[optionIndex] : undefined)
+                            : (item.value as string | number | undefined)
+                      }
+                      onChange={(e) => {
+                        if ((item.options?.length || 0) <= 1) {
+                          onValueChange(e.target.value)
+                          return
+                        }
+                        const current = Array.isArray(item.value) ? [...item.value] : []
+                        current[optionIndex] = e.target.value
+                        onValueChange(current)
+                      }}
+                    />
+                  )}
+                </div>
+                {(item.options?.length || 0) > 1 && (
+                  <Input
+                    value={option}
+                    size="small"
+                    readOnly
+                    placeholder={`Remarks ${optionIndex + 1}`}
+                    style={{ flex: 1 }}
+                  />
+                )}
+              </div>
+            ))}
+          </Space>
         </div>
       )}
 
@@ -280,11 +286,15 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
 
       {dataType === 'image' && (
         <div className="task-options-container">
-          <Upload>
-            <Button type="dashed" size="small" style={{ width: '100%' }} icon={<UploadOutlined />}>
-              + Upload Image
-            </Button>
-          </Upload>
+          {isReadOnly && lockedText ? (
+            <img src={lockedText} alt="" style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover' }} />
+          ) : (
+            <Upload disabled={isReadOnly}>
+              <Button type="dashed" size="small" style={{ width: '100%' }} icon={<UploadOutlined />} disabled={isReadOnly}>
+                + Upload Image
+              </Button>
+            </Upload>
+          )}
         </div>
       )}
     </div>

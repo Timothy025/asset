@@ -18,6 +18,7 @@ export interface WorkChecklistItem {
   noItems?: WorkChecklistItem[]
   helpText?: string
   defaultValue?: string
+  isReadOnly?: boolean
   visibility?: 'always' | 'when' | 'roles' | 'never'
   showWhenFieldId?: string
   showWhenEquals?: string
@@ -123,6 +124,9 @@ const normalizeWorkChecklistItem = (item: {
   subTasks?: WorkChecklistItem[]
   children?: WorkChecklistItem[]
   linkedTaskId?: string
+  defaultValue?: string
+  isReadOnly?: boolean
+  readOnlyMode?: 'always' | 'when' | 'roles' | 'never'
 }): WorkChecklistItem => ({
   id: item.id,
   description: item.description,
@@ -131,7 +135,10 @@ const normalizeWorkChecklistItem = (item: {
   options: item.options,
   completed: item.completed,
   checked: item.checked ?? item.completed ?? false,
-  value: item.value,
+  defaultValue: item.defaultValue,
+  isReadOnly: item.isReadOnly,
+  readOnlyMode: item.isReadOnly ? 'always' : item.readOnlyMode,
+  value: item.value ?? (item.isReadOnly ? item.defaultValue : undefined),
   fields: item.fields?.map(normalizeWorkChecklistItem),
   subTasks: item.subTasks?.map(normalizeWorkChecklistItem),
   children: item.children?.map(normalizeWorkChecklistItem),
@@ -165,6 +172,8 @@ export const templateDataToChecklistGroups = (templateData: {
     fields?: WorkChecklistItem[]
     subTasks?: WorkChecklistItem[]
     linkedTaskId?: string
+    defaultValue?: string
+    isReadOnly?: boolean
   }>
 }): WorkChecklistGroup[] => {
   if (Array.isArray(templateData.stages) && templateData.stages.length > 0) {

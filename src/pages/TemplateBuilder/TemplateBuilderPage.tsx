@@ -39,7 +39,9 @@ import {
   faBan,
   faCopy,
   faGripVertical,
-  faEye
+  faEye,
+  faCheckSquare,
+  faListCheck
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -69,8 +71,8 @@ import { Gantt } from 'iris-gantt'
 import 'iris-gantt/gantt.css'
 import './TemplateBuilderPage.css'
 import SortableChecklistItem from './SortableChecklistItem'
-import WorkTemplateCanvas from './WorkTemplateCanvas'
-import { migrateWorkTasks } from '../../utils/workTemplateModel'
+import WorkTemplateCanvas, { getRootStructureMode } from './WorkTemplateCanvas'
+import { createFromPalette, migrateWorkTasks } from '../../utils/workTemplateModel'
 import {
   getDataTypeOptions as sharedGetDataTypeOptions,
   getDataTypeLabel as sharedGetDataTypeLabel,
@@ -111,6 +113,7 @@ export interface ChecklistItem {
   choiceLayout?: 'side_by_side' | 'one_column' | 'two_column'
   allowFillIn?: boolean
   defaultValue?: string
+  isReadOnly?: boolean
   helpText?: string
   visibility?: 'always' | 'when' | 'roles' | 'never'
   showWhenFieldId?: string
@@ -570,6 +573,76 @@ const TemplateBuilderPage: React.FC = () => {
       : !location.state?.templateData
   )
   const [isWorkPreviewMode, setIsWorkPreviewMode] = useState(false)
+  const [isTaskSelectMode, setIsTaskSelectMode] = useState(false)
+  const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
+
+  const workStructureMode = useMemo(() => getRootStructureMode(flatTasks), [flatTasks])
+  const isFlatTaskMode = workStructureMode === 'flat'
+
+  const exitTaskSelectMode = useCallback(() => {
+    setIsTaskSelectMode(false)
+    setSelectedTaskIds([])
+  }, [])
+
+  const handleToggleTaskSelect = useCallback((id: string) => {
+    setSelectedTaskIds((prev) =>
+      prev.includes(id) ? prev.filter((taskId) => taskId !== id) : [...prev, id]
+    )
+  }, [])
+
+  const handleDeleteSelectedTasks = useCallback(() => {
+    if (selectedTaskIds.length === 0) return
+    Modal.confirm({
+      title: 'Delete selected tasks?',
+      content: `Remove ${selectedTaskIds.length} selected task${selectedTaskIds.length === 1 ? '' : 's'}? This cannot be undone.`,
+      okText: 'Delete',
+      okButtonProps: { danger: true },
+      onOk: () => {
+        const selectedSet = new Set(selectedTaskIds)
+        setFlatTasks((prev) => prev.filter((task) => !selectedSet.has(task.id)))
+        setSelectedTaskIds([])
+        setIsTaskSelectMode(false)
+      }
+    })
+  }, [selectedTaskIds])
+
+  const handleCreateChecklistFromSelection = useCallback(() => {
+    if (selectedTaskIds.length === 0) return
+
+    const selectedSet = new Set(selectedTaskIds)
+    const unselectedFlat = flatTasks.filter(
+      (task) => task.itemKind !== 'section' && !selectedSet.has(task.id)
+    )
+    if (unselectedFlat.length > 0) {
+      message.warning('Select all standalone tasks to create a checklist, or delete the remaining tasks first.')
+      return
+    }
+
+    const selectedTasks = flatTasks.filter((task) => selectedSet.has(task.id))
+    const checklist = createFromPalette('section')
+    checklist.children = selectedTasks
+
+    const next: ChecklistItem[] = []
+    let inserted = false
+    for (const task of flatTasks) {
+      if (selectedSet.has(task.id)) {
+        if (!inserted) {
+          next.push(checklist as ChecklistItem)
+          inserted = true
+        }
+      } else {
+        next.push(task)
+      }
+    }
+
+    setFlatTasks(next)
+    exitTaskSelectMode()
+    message.success('Checklist created from selected tasks')
+  }, [flatTasks, selectedTaskIds, exitTaskSelectMode])
+
+  useEffect(() => {
+    if (!isFlatTaskMode && isTaskSelectMode) exitTaskSelectMode()
+  }, [isFlatTaskMode, isTaskSelectMode, exitTaskSelectMode])
   // Track checklists with duration validation errors
   const [checklistsWithDurationError, setChecklistsWithDurationError] = useState<Set<string>>(new Set())
   const [viewScale, setViewScale] = useState<'day' | 'week' | 'month'>('day')
@@ -3581,6 +3654,37 @@ const TemplateBuilderPage: React.FC = () => {
             </div>
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+            {isTaskOnlyTemplate && isEditMode && !isWorkPreviewMode && isFlatTaskMode && (
+              isTaskSelectMode ? (
+                <>
+                  {selectedTaskIds.length > 0 && (
+                    <>
+                      <Button
+                        danger
+                        icon={<FontAwesomeIcon icon={faTrash} />}
+                        onClick={handleDeleteSelectedTasks}
+                      >
+                        Delete
+                      </Button>
+                      <Button
+                        icon={<FontAwesomeIcon icon={faListCheck} />}
+                        onClick={handleCreateChecklistFromSelection}
+                      >
+                        Create Checklist
+                      </Button>
+                    </>
+                  )}
+                  <Button onClick={exitTaskSelectMode}>Cancel</Button>
+                </>
+              ) : (
+                <Button
+                  icon={<FontAwesomeIcon icon={faCheckSquare} />}
+                  onClick={() => setIsTaskSelectMode(true)}
+                >
+                  Select
+                </Button>
+              )
+            )}
             {isTaskOnlyTemplate && isEditMode && (
               isWorkPreviewMode ? (
                 <Button
@@ -3592,7 +3696,10 @@ const TemplateBuilderPage: React.FC = () => {
               ) : (
                 <Button
                   icon={<FontAwesomeIcon icon={faEye} />}
-                  onClick={() => setIsWorkPreviewMode(true)}
+                  onClick={() => {
+                    exitTaskSelectMode()
+                    setIsWorkPreviewMode(true)
+                  }}
                 >
                   Preview
                 </Button>
@@ -3634,6 +3741,9 @@ const TemplateBuilderPage: React.FC = () => {
               tasks={flatTasks}
               isEditMode={isEditMode && !isWorkPreviewMode}
               onChange={(next) => setFlatTasks(next as ChecklistItem[])}
+              selectionMode={isTaskSelectMode}
+              selectedIds={selectedTaskIds}
+              onToggleSelect={handleToggleTaskSelect}
             />
           </div>
         ) : (

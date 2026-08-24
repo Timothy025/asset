@@ -13,6 +13,7 @@ import {
   Typography,
   Radio,
   Popover,
+  Upload,
   message
 } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -29,7 +30,6 @@ import {
   faGripVertical,
   faHashtag,
   faLayerGroup,
-  faLink,
   faListUl,
   faObjectGroup,
   faPlus,
@@ -39,7 +39,8 @@ import {
   faEllipsisV,
   faArrowLeft,
   faArrowRight,
-  faClone
+  faClone,
+  faGear
 } from '@fortawesome/free-solid-svg-icons'
 import {
   DndContext,
@@ -65,17 +66,12 @@ import {
   WorkPaletteType,
   WorkTemplateItem,
   FieldCondition,
-  BooleanBranch,
   cloneWithNewIds,
   createEmptyCondition,
+  createFlatTaskFromPalette,
   createFromPalette,
-  findBranchParent,
-  findFieldParent,
   findItemById,
   getLogicConditions,
-  insertBranchItem,
-  insertFieldInContainer,
-  insertSubTaskInTask,
   insertTaskAt,
   insertTaskInSection,
   isYesNoField,
@@ -89,12 +85,14 @@ import WorkChecklistTaskItem from '../../components/WorkChecklistTaskItem/WorkCh
 import './WorkTemplateCanvas.css'
 
 const { Text } = Typography
+const { TextArea } = Input
 
 const PALETTE_ICONS: Record<WorkPaletteType, typeof faListUl> = {
   section: faObjectGroup,
   task: faListUl,
   subtask: faLayerGroup,
   boolean: faCircleCheck,
+  none: faMinus,
   text: faFont,
   textarea: faAlignLeft,
   number: faHashtag,
@@ -107,10 +105,11 @@ const PALETTE_ICONS: Record<WorkPaletteType, typeof faListUl> = {
 }
 
 const PALETTE_LABELS: Record<WorkPaletteType, string> = {
-  section: 'Section',
+  section: 'Checklist',
   task: 'Task',
   subtask: 'Sub-task',
   boolean: 'Radio',
+  none: 'None',
   text: 'Short text',
   textarea: 'Long text',
   number: 'Number',
@@ -123,9 +122,12 @@ const PALETTE_LABELS: Record<WorkPaletteType, string> = {
 }
 
 /** Work templates: no email or separate Yes/No type — use Radio with addable options */
-const WORK_DATA_TYPE_OPTIONS = getDataTypeOptions().filter(
-  (opt) => opt.value !== 'email' && opt.value !== 'boolean'
-)
+const WORK_DATA_TYPE_OPTIONS = [
+  { value: 'none', label: 'None' },
+  ...getDataTypeOptions().filter(
+    (opt) => opt.value !== 'email' && opt.value !== 'boolean' && opt.value !== 'none'
+  )
+]
 
 const applyDataTypeChange = (
   onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void,
@@ -134,11 +136,25 @@ const applyDataTypeChange = (
 ) => {
   const updates: Partial<WorkTemplateItem> = { dataType }
   const choiceTypes = ['multiple_choice', 'radio', 'dropdown', 'checkbox']
+  const multiResponseTypes = ['text', 'number', 'date']
   if (choiceTypes.includes(dataType) && (!item.options || item.options.length === 0)) {
     updates.options = ['Option 1', 'Option 2']
+    updates.isMultiple = undefined
   }
-  if (!choiceTypes.includes(dataType) && choiceTypes.includes(item.dataType)) {
+  if (multiResponseTypes.includes(dataType)) {
+    // Response + remarks rows (options store remark labels)
+    if (choiceTypes.includes(item.dataType) || !item.options?.length) {
+      updates.options = ['']
+    }
+    updates.isMultiple = (updates.options || item.options || []).length > 1
+  }
+  if (
+    !choiceTypes.includes(dataType) &&
+    !multiResponseTypes.includes(dataType) &&
+    (choiceTypes.includes(item.dataType) || multiResponseTypes.includes(item.dataType))
+  ) {
     updates.options = undefined
+    updates.isMultiple = undefined
   }
   // Legacy boolean → editable radio
   if (dataType === 'boolean') {
@@ -152,6 +168,124 @@ const applyDataTypeChange = (
     updates.selectionType = 'single'
   }
   onUpdate(item.id, updates)
+}
+
+const MAX_MULTI_RESPONSES = 4
+const isMultiResponseType = (dataType?: string) =>
+  dataType === 'text' || dataType === 'number' || dataType === 'date'
+
+/** Text/Number/Date: Response input(s) with optional remark labels (+ Add Another, max 4). */
+const MultiResponseEntriesEditor: React.FC<{
+  item: WorkTemplateItem
+  isEditMode: boolean
+  onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void
+  style?: React.CSSProperties
+}> = ({ item, isEditMode, onUpdate, style }) => {
+  const isTextType = item.dataType === 'text'
+  const readOnlyLocked = Boolean(item.isReadOnly && isTextType)
+  const values = item.defaultValue
+    ? item.defaultValue.split('\n')
+    : []
+  if (!isMultiResponseType(item.dataType)) return null
+
+  const entries = item.options?.length ? item.options : ['']
+
+  if (!isEditMode) {
+    return (
+      <div style={style}>
+        <Space direction="vertical" style={{ width: '100%' }} size={4}>
+          {entries.map((_, index) => (
+            <div key={`${item.id}-preview-${index}`} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <Input
+                placeholder="Response"
+                size="small"
+                disabled={!readOnlyLocked}
+                readOnly={readOnlyLocked}
+                value={readOnlyLocked ? values[index] || item.defaultValue : undefined}
+                type={item.dataType === 'number' ? 'number' : 'text'}
+                style={{ flex: 3 }}
+              />
+              {entries.length > 1 && (
+                <Text type="secondary" style={{ flex: 1, fontSize: 12 }}>
+                  {entries[index] || `Remarks ${index + 1}`}
+                </Text>
+              )}
+            </div>
+          ))}
+        </Space>
+      </div>
+    )
+  }
+
+  const updateValueAt = (index: number, value: string) => {
+    const next = entries.map((_, i) => values[i] || '')
+    next[index] = value
+    onUpdate(item.id, { defaultValue: next.join('\n') })
+  }
+
+  return (
+    <div style={style} onClick={(e) => e.stopPropagation()}>
+      <Space direction="vertical" style={{ width: '100%' }} size={4}>
+        {entries.map((option, optionIndex) => (
+          <div key={`${item.id}-resp-${optionIndex}`} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <div style={{ flex: 3 }}>
+              <Input
+                placeholder={readOnlyLocked ? 'Enter template text' : 'Response'}
+                size="small"
+                disabled={!readOnlyLocked && isEditMode}
+                readOnly={!readOnlyLocked}
+                value={readOnlyLocked ? values[optionIndex] || '' : undefined}
+                onChange={(e) => updateValueAt(optionIndex, e.target.value)}
+                type={item.dataType === 'number' ? 'number' : 'text'}
+              />
+            </div>
+            {entries.length > 1 && (
+              <Input
+                value={option}
+                onChange={(e) => {
+                  const next = [...entries]
+                  next[optionIndex] = e.target.value
+                  onUpdate(item.id, { options: next, isMultiple: true })
+                }}
+                placeholder={`Remarks ${optionIndex + 1}`}
+                size="small"
+                style={{ flex: 1 }}
+              />
+            )}
+            {entries.length > 1 && (
+              <Button
+                type="text"
+                danger
+                size="small"
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                onClick={() => {
+                  const next = entries.filter((_, i) => i !== optionIndex)
+                  onUpdate(item.id, {
+                    options: next.length > 0 ? next : [''],
+                    isMultiple: next.length > 1
+                  })
+                }}
+              />
+            )}
+          </div>
+        ))}
+        {entries.length < MAX_MULTI_RESPONSES && (
+          <Button
+            type="text"
+            size="small"
+            onClick={() =>
+              onUpdate(item.id, {
+                options: [...entries, ''],
+                isMultiple: true
+              })
+            }
+          >
+            + Add Another
+          </Button>
+        )}
+      </Space>
+    </div>
+  )
 }
 
 const DataTypeSelect: React.FC<{
@@ -193,23 +327,6 @@ const useBuilderUi = () => {
   return ctx
 }
 
-const collectAllFields = (items: WorkTemplateItem[]): WorkTemplateItem[] => {
-  const out: WorkTemplateItem[] = []
-  const walk = (list: WorkTemplateItem[]) => {
-    list.forEach((item) => {
-      if (item.itemKind === 'field' || (item.dataType && item.dataType !== 'none' && item.itemKind !== 'section')) {
-        out.push(item)
-      }
-      walk(item.fields || [])
-      walk(item.subTasks || [])
-      walk(item.children || [])
-      walk(item.yesItems || [])
-      walk(item.noItems || [])
-    })
-  }
-  walk(items)
-  return out
-}
 
 const LOGIC_MODE_OPTIONS = [
   { label: 'Always', value: 'always' },
@@ -217,76 +334,26 @@ const LOGIC_MODE_OPTIONS = [
   { label: 'Never', value: 'never' }
 ] as const
 
-const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
-  const { rootTasks, onUpdate, onDelete, onDuplicate, setSelectedId } = useBuilderUi()
+const canHaveReadOnlyContent = (dataType?: string) =>
+  dataType === 'text' || dataType === 'textarea' || dataType === 'image'
+
+const ShowThisFieldSettings: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
+  const { rootTasks, onUpdate } = useBuilderUi()
   const otherFields = collectAllFields(rootTasks).filter((field) => field.id !== item.id)
-
-  const isChoiceLike = ['radio', 'dropdown', 'checkbox', 'multiple_choice'].includes(item.dataType)
-
-  const kindLabel =
-    item.itemKind === 'section'
-      ? 'Section'
-      : item.itemKind === 'task'
-        ? 'Task'
-        : item.itemKind === 'subtask'
-          ? 'Sub-task'
-          : isChoiceLike
-            ? 'Choice'
-            : getDataTypeLabel(item.dataType)
-
-  const selectionType = item.selectionType || (item.dataType === 'checkbox' || item.dataType === 'multiple_choice' ? 'multiple' : 'single')
-  const choiceStyle =
-    item.choiceStyle ||
-    (item.dataType === 'dropdown' ? 'dropdown' : 'radio')
-  const choiceLayout = item.choiceLayout || 'side_by_side'
   const visibility = item.visibility === 'roles' ? 'always' : item.visibility || 'always'
-  const requireMode =
-    item.requireMode === 'roles' ? (item.required ? 'always' : 'never') : item.requireMode || (item.required ? 'always' : 'never')
-  const readOnlyMode = item.readOnlyMode === 'roles' ? 'never' : item.readOnlyMode || 'never'
-  const choiceOptions = item.options?.length ? item.options : ['']
 
-  const applyChoiceStyle = (style: 'dropdown' | 'radio' | 'cards') => {
-    const updates: Partial<WorkTemplateItem> = { choiceStyle: style }
-    if (style === 'dropdown') updates.dataType = 'dropdown'
-    else if (selectionType === 'multiple') updates.dataType = 'checkbox'
-    else updates.dataType = 'radio'
-    onUpdate(item.id, updates)
-  }
-
-  const applySelectionType = (type: 'single' | 'multiple') => {
-    const updates: Partial<WorkTemplateItem> = { selectionType: type, isMultiple: type === 'multiple' }
-    if (type === 'multiple') {
-      updates.dataType = 'checkbox'
-      if (choiceStyle === 'dropdown') updates.choiceStyle = 'radio'
-    } else {
-      updates.dataType = choiceStyle === 'dropdown' ? 'dropdown' : 'radio'
-    }
-    onUpdate(item.id, updates)
-  }
-
-  const renderWhenControls = (mode: string, kind: 'show' | 'require' | 'readOnly') => {
+  const renderWhenControls = (mode: string, kind: 'show') => {
     if (mode !== 'when') return null
 
-    const listKey =
-      kind === 'show'
-        ? 'showWhenConditions'
-        : kind === 'require'
-          ? 'requireWhenConditions'
-          : 'readOnlyWhenConditions'
+    const listKey = 'showWhenConditions'
     const conditions = getLogicConditions(item, kind)
 
     const persistConditions = (next: FieldCondition[]) => {
       const first = next[0]
-      const updates: Partial<WorkTemplateItem> = { [listKey]: next }
-      if (kind === 'show') {
-        updates.showWhenFieldId = first?.fieldId
-        updates.showWhenEquals = first?.value
-      } else if (kind === 'require') {
-        updates.requireWhenFieldId = first?.fieldId
-        updates.requireWhenEquals = first?.value
-      } else {
-        updates.readOnlyWhenFieldId = first?.fieldId
-        updates.readOnlyWhenEquals = first?.value
+      const updates: Partial<WorkTemplateItem> = {
+        [listKey]: next,
+        showWhenFieldId: first?.fieldId,
+        showWhenEquals: first?.value
       }
       onUpdate(item.id, updates)
     }
@@ -434,10 +501,88 @@ const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
   }
 
   return (
+    <div className="work-task-show-settings" onClick={(e) => e.stopPropagation()}>
+      <div className="work-field-settings-label">Show This Field</div>
+      <Segmented
+        block
+        size="small"
+        value={visibility}
+        options={[...LOGIC_MODE_OPTIONS]}
+        onChange={(value) =>
+          onUpdate(item.id, {
+            visibility: value as WorkTemplateItem['visibility'],
+            ...(value === 'when' && !item.showWhenConditions?.length
+              ? { showWhenConditions: [createEmptyCondition()] }
+              : {})
+          })
+        }
+      />
+      {renderWhenControls(visibility, 'show')}
+      {canHaveReadOnlyContent(item.dataType) && (
+        <Checkbox
+          style={{ marginTop: 12 }}
+          checked={Boolean(item.isReadOnly)}
+          onChange={(e) =>
+            onUpdate(item.id, {
+              isReadOnly: e.target.checked,
+              readOnlyMode: e.target.checked ? 'always' : 'never'
+            })
+          }
+        >
+          Read only
+        </Checkbox>
+      )}
+    </div>
+  )
+}
+
+const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
+  const { onUpdate, onDuplicate } = useBuilderUi()
+
+  const isChoiceLike = ['radio', 'dropdown', 'checkbox', 'multiple_choice'].includes(item.dataType)
+
+  const kindLabel =
+    item.itemKind === 'section'
+      ? 'Checklist'
+      : item.itemKind === 'task'
+        ? 'Task'
+        : item.itemKind === 'subtask'
+          ? 'Sub-task'
+          : isChoiceLike
+            ? 'Choice'
+            : getDataTypeLabel(item.dataType)
+
+  const selectionType = item.selectionType || (item.dataType === 'checkbox' || item.dataType === 'multiple_choice' ? 'multiple' : 'single')
+  const choiceStyle =
+    item.choiceStyle ||
+    (item.dataType === 'dropdown' ? 'dropdown' : 'radio')
+  const choiceLayout = item.choiceLayout || 'side_by_side'
+  const choiceOptions = item.options?.length ? item.options : ['']
+
+  const applyChoiceStyle = (style: 'dropdown' | 'radio' | 'cards') => {
+    const updates: Partial<WorkTemplateItem> = { choiceStyle: style }
+    if (style === 'dropdown') updates.dataType = 'dropdown'
+    else if (selectionType === 'multiple') updates.dataType = 'checkbox'
+    else updates.dataType = 'radio'
+    onUpdate(item.id, updates)
+  }
+
+  const applySelectionType = (type: 'single' | 'multiple') => {
+    const updates: Partial<WorkTemplateItem> = { selectionType: type, isMultiple: type === 'multiple' }
+    if (type === 'multiple') {
+      updates.dataType = 'checkbox'
+      if (choiceStyle === 'dropdown') updates.choiceStyle = 'radio'
+    } else {
+      updates.dataType = choiceStyle === 'dropdown' ? 'dropdown' : 'radio'
+    }
+    onUpdate(item.id, updates)
+  }
+
+  return (
     <div className="work-field-settings">
       <div className="work-field-settings-title">Field Settings - {kindLabel}</div>
 
-      {(item.itemKind === 'field' || item.itemKind === 'task' || item.itemKind === 'subtask') && !isChoiceLike && (
+      {(item.itemKind === 'field' || item.itemKind === 'task' || item.itemKind === 'subtask') && (
         <div className="work-field-settings-group">
           <div className="work-field-settings-label">Data Type</div>
           <DataTypeSelect
@@ -552,110 +697,55 @@ const FieldSettingsPanel: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
         </>
       )}
 
-      <div className="work-field-settings-group">
-        <div className="work-field-settings-label">Show This Field</div>
-        <Segmented
-          block
-          size="small"
-          value={visibility}
-          options={[...LOGIC_MODE_OPTIONS]}
-          onChange={(value) =>
-            onUpdate(item.id, {
-              visibility: value as WorkTemplateItem['visibility'],
-              ...(value === 'when' && !item.showWhenConditions?.length
-                ? { showWhenConditions: [createEmptyCondition()] }
-                : {})
-            })
-          }
-        />
-        {renderWhenControls(visibility, 'show')}
-      </div>
-
-      <div className="work-field-settings-group">
-        <div className="work-field-settings-label">Require This Field</div>
-        <Segmented
-          block
-          size="small"
-          value={requireMode}
-          options={[...LOGIC_MODE_OPTIONS]}
-          onChange={(value) =>
-            onUpdate(item.id, {
-              requireMode: value as WorkTemplateItem['requireMode'],
-              required: value === 'always',
-              ...(value === 'when' && !item.requireWhenConditions?.length
-                ? { requireWhenConditions: [createEmptyCondition()] }
-                : {})
-            })
-          }
-        />
-        {renderWhenControls(requireMode, 'require')}
-      </div>
-
-      <div className="work-field-settings-group">
-        <div className="work-field-settings-label">Field Read-Only</div>
-        <Segmented
-          block
-          size="small"
-          value={readOnlyMode}
-          options={[...LOGIC_MODE_OPTIONS]}
-          onChange={(value) =>
-            onUpdate(item.id, {
-              readOnlyMode: value as WorkTemplateItem['readOnlyMode'],
-              ...(value === 'when' && !item.readOnlyWhenConditions?.length
-                ? { readOnlyWhenConditions: [createEmptyCondition()] }
-                : {})
-            })
-          }
-        />
-        {renderWhenControls(readOnlyMode, 'readOnly')}
-      </div>
-
-      <div className="work-field-settings-group">
-        <Checkbox
-          checked={Boolean(item.protectField)}
-          onChange={(e) => onUpdate(item.id, { protectField: e.target.checked })}
-        >
-          Protect field?
-        </Checkbox>
-      </div>
-
-      <Space style={{ marginTop: 4 }}>
-        <Button size="small" icon={<FontAwesomeIcon icon={faCopy} />} onClick={() => onDuplicate(item)}>
-          Duplicate
-        </Button>
+      <div className="work-field-settings-actions">
         <Button
           size="small"
-          danger
-          icon={<FontAwesomeIcon icon={faTrash} />}
-          onClick={() => {
-            onDelete(item.id)
-            setSelectedId(null)
-          }}
+          block
+          icon={<FontAwesomeIcon icon={faCopy} />}
+          onClick={() => onDuplicate(item)}
         >
-          Delete
+          Duplicate
         </Button>
-      </Space>
+      </div>
     </div>
   )
 }
 
 
 
-/** Clickable "+ Add field" button at the bottom of a task/section/branch */
+/** Clickable "+ Add task" button at the bottom of a task/section/branch */
 const InlineAddButton: React.FC<{
   onAdd: (type: WorkPaletteType) => void
   label?: string
-}> = ({ onAdd, label = '+ Add field' }) => {
+  allowedTypes?: WorkPaletteType[]
+}> = ({ onAdd, label = '+ Add task', allowedTypes }) => {
   const [open, setOpen] = useState(false)
 
   const paletteOptions: Array<{ type: WorkPaletteType; label: string }> = [
     ...WORK_PALETTE_LAYOUT,
     ...WORK_PALETTE_FIELDS
-  ]
+  ].filter((opt) => !allowedTypes || allowedTypes.includes(opt.type))
+
+  if (paletteOptions.length === 0) return null
+
+  if (paletteOptions.length === 1 && paletteOptions[0].type === 'section') {
+    return (
+      <button
+        type="button"
+        className="work-inline-add-btn"
+        onClick={(e) => {
+          e.stopPropagation()
+          onAdd('section')
+        }}
+      >
+        {label}
+      </button>
+    )
+  }
 
   const content = (
     <div style={{ width: 200 }}>
-      <div style={{ fontSize: 11, fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Add field</div>
+      <div style={{ fontSize: 11, fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Add task</div>
       {paletteOptions.map((opt) => (
         <div
           key={opt.type}
@@ -703,10 +793,31 @@ const collisionDetection: CollisionDetection = (args) => {
 }
 
 const isFieldPaletteType = (type?: WorkPaletteType) =>
-  Boolean(type && type !== 'task' && type !== 'subtask' && type !== 'section')
+  Boolean(type && type !== 'task' && type !== 'subtask' && type !== 'section' && type !== 'none')
+
+/** Root structure is exclusive: checklist-based OR flat tasks — never both. */
+export type RootStructureMode = 'empty' | 'checklist' | 'flat'
+
+export const getRootStructureMode = (items: WorkTemplateItem[]): RootStructureMode => {
+  const hasChecklist = items.some((item) => item.itemKind === 'section')
+  const hasFlatTask = items.some((item) => item.itemKind !== 'section')
+  if (hasChecklist) return 'checklist'
+  if (hasFlatTask) return 'flat'
+  return 'empty'
+}
+
+const STRUCTURE_MODE_MESSAGES = {
+  checklistBlocksTask:
+    'This template uses checklists. Add another checklist, then add tasks inside it.',
+  flatBlocksChecklist:
+    'This template uses standalone tasks. Remove those tasks first if you want to use checklists.'
+} as const
 
 const collectTasks = (items: WorkTemplateItem[]): WorkTemplateItem[] =>
   items.flatMap((item) => (item.itemKind === 'section' ? collectTasks(item.children || []) : [item]))
+
+const collectAllFields = (items: WorkTemplateItem[]): WorkTemplateItem[] =>
+  collectTasks(items).filter((item) => item.dataType && item.dataType !== 'none')
 
 const buildTaskNumbers = (items: WorkTemplateItem[]): Map<string, string> => {
   const numbers = new Map<string, string>()
@@ -719,9 +830,6 @@ const buildTaskNumbers = (items: WorkTemplateItem[]): Map<string, string> => {
       }
       taskCount += 1
       numbers.set(item.id, String(taskCount))
-      ;(item.subTasks || []).forEach((subTask, index) => {
-        numbers.set(subTask.id, `${taskCount}.${index + 1}`)
-      })
     })
   }
   walk(items)
@@ -735,6 +843,9 @@ interface WorkTemplateCanvasProps {
   tasks: WorkTemplateItem[]
   isEditMode: boolean
   onChange: (tasks: WorkTemplateItem[]) => void
+  selectionMode?: boolean
+  selectedIds?: string[]
+  onToggleSelect?: (id: string) => void
 }
 
 const HeadingEditInput: React.FC<{
@@ -783,10 +894,11 @@ const HeadingEditInput: React.FC<{
   )
 }
 
-const PaletteItem: React.FC<{ type: WorkPaletteType; label: string; disabled?: boolean }> = ({
+const PaletteItem: React.FC<{ type: WorkPaletteType; label: string; disabled?: boolean; disabledReason?: string }> = ({
   type,
   label,
-  disabled
+  disabled,
+  disabledReason
 }) => {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `palette:${type}`,
@@ -794,18 +906,24 @@ const PaletteItem: React.FC<{ type: WorkPaletteType; label: string; disabled?: b
     disabled
   })
 
-  return (
+  const button = (
     <button
       type="button"
       ref={setNodeRef}
-      className={`work-template-palette-item${isDragging ? ' is-dragging' : ''}`}
-      {...attributes}
-      {...listeners}
+      className={`work-template-palette-item${isDragging ? ' is-dragging' : ''}${disabled ? ' is-disabled' : ''}`}
+      disabled={disabled}
+      style={disabled ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
+      {...(disabled ? {} : { ...attributes, ...listeners })}
     >
       <FontAwesomeIcon icon={PALETTE_ICONS[type]} className="palette-icon" />
       <span>{label}</span>
     </button>
   )
+
+  if (disabled && disabledReason) {
+    return <Tooltip title={disabledReason}>{button}</Tooltip>
+  }
+  return button
 }
 
 const InsertSlot: React.FC<{
@@ -832,256 +950,16 @@ const InsertSlot: React.FC<{
   )
 }
 
-type BranchAddKind = 'task' | 'section' | 'datatype'
-
-const BRANCH_ADD_OPTIONS: Array<{ value: BranchAddKind; label: string }> = [
-  { value: 'task', label: 'Task' },
-  { value: 'section', label: 'Section' },
-  { value: 'datatype', label: 'Datatype' }
-]
-
-const NEW_TASK_VALUE = '__new_task__'
-const NEW_SECTION_VALUE = '__new_section__'
-
-const collectSections = (items: WorkTemplateItem[]): WorkTemplateItem[] =>
-  items.flatMap((item) =>
-    item.itemKind === 'section'
-      ? [item, ...collectSections(item.children || [])]
-      : []
-  )
-
-const cloneForBranch = (source: WorkTemplateItem): WorkTemplateItem => {
-  const cloned = cloneWithNewIds(source)
-  cloned.description = source.description || cloned.description.replace(/\s*\(Copy\)$/, '')
-  return cloned
-}
-
-const BooleanBranchPanel: React.FC<{
-  fieldId: string
-  branch: BooleanBranch
-  items: WorkTemplateItem[]
-  rootTasks: WorkTemplateItem[]
-  isEditMode: boolean
-  isDraggingAnything: boolean
-  onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void
-  onDelete: (id: string) => void
-  onAddItem: (item: WorkTemplateItem) => void
-}> = ({
-  fieldId,
-  branch,
-  items,
-  rootTasks,
-  isEditMode,
-  isDraggingAnything,
-  onUpdate,
-  onDelete,
-  onAddItem
-}) => {
-  const [addKind, setAddKind] = useState<BranchAddKind | undefined>(undefined)
-  const [pickedId, setPickedId] = useState<string | undefined>(undefined)
-
-  const label = branch === 'yes' ? 'If Yes → show (Optional)' : 'If No → show (Optional)'
-
-  const existingTasks = useMemo(
-    () =>
-      collectTasks(rootTasks)
-        .filter((task) => task.id !== fieldId)
-        .map((task) => ({ value: task.id, label: task.description || 'Untitled task' })),
-    [rootTasks, fieldId]
-  )
-
-  const existingSections = useMemo(
-    () =>
-      collectSections(rootTasks)
-        .filter((section) => section.id !== fieldId)
-        .map((section) => ({ value: section.id, label: section.description || 'Untitled section' })),
-    [rootTasks, fieldId]
-  )
-
-  const taskPickOptions = useMemo(
-    () => [{ value: NEW_TASK_VALUE, label: 'New task' }, ...existingTasks],
-    [existingTasks]
-  )
-
-  const sectionPickOptions = useMemo(
-    () =>
-      existingSections.length === 0
-        ? [{ value: NEW_SECTION_VALUE, label: 'New section' }]
-        : [{ value: NEW_SECTION_VALUE, label: 'New section' }, ...existingSections],
-    [existingSections]
-  )
-
-  const resetPickers = () => {
-    setAddKind(undefined)
-    setPickedId(undefined)
-  }
-
-  const addTaskChoice = (value: string) => {
-    if (value === NEW_TASK_VALUE) {
-      onAddItem(createFromPalette('task'))
-    } else {
-      const source = findItemById(rootTasks, value)
-      if (source) onAddItem(cloneForBranch(source))
-    }
-    resetPickers()
-  }
-
-  const addSectionChoice = (value: string) => {
-    if (value === NEW_SECTION_VALUE || existingSections.length === 0) {
-      onAddItem(createFromPalette('section'))
-    } else {
-      const source = findItemById(rootTasks, value)
-      if (source) onAddItem(cloneForBranch(source))
-    }
-    resetPickers()
-  }
-
-  const handleKindChange = (value: BranchAddKind | undefined) => {
-    setPickedId(undefined)
-    if (!value) {
-      setAddKind(undefined)
-      return
-    }
-    if (value === 'datatype') {
-      setAddKind('datatype')
-      return
-    }
-    if (value === 'section' && existingSections.length === 0) {
-      onAddItem(createFromPalette('section'))
-      resetPickers()
-      return
-    }
-    if (value === 'task' && existingTasks.length === 0) {
-      onAddItem(createFromPalette('task'))
-      resetPickers()
-      return
-    }
-    setAddKind(value)
-  }
-
-  return (
-    <div className={`work-boolean-branch work-boolean-branch--${branch}`}>
-      <div className="work-boolean-branch-label">{label}</div>
-      {isEditMode && (
-        <div className="work-boolean-branch-controls">
-          <Select
-            size="small"
-            placeholder="Add Task, Section, or Datatype"
-            style={{ width: '100%' }}
-            value={addKind}
-            allowClear
-            options={BRANCH_ADD_OPTIONS}
-            onChange={(value) => handleKindChange(value as BranchAddKind | undefined)}
-          />
-          {addKind === 'task' && (
-            <Select
-              size="small"
-              placeholder="Choose existing task or new task"
-              style={{ width: '100%', marginTop: 6 }}
-              value={pickedId}
-              options={taskPickOptions}
-              onChange={(value) => {
-                setPickedId(value)
-                addTaskChoice(value)
-              }}
-            />
-          )}
-          {addKind === 'section' && (
-            <Select
-              size="small"
-              placeholder="Choose existing section or new section"
-              style={{ width: '100%', marginTop: 6 }}
-              value={pickedId}
-              options={sectionPickOptions}
-              onChange={(value) => {
-                setPickedId(value)
-                addSectionChoice(value)
-              }}
-            />
-          )}
-        </div>
-      )}
-      <SortableContext items={items.map((child) => `field:${child.id}`)} strategy={verticalListSortingStrategy}>
-        {items.map((child) => (
-          <SortableFieldRow
-            key={child.id}
-            item={child}
-            rootTasks={rootTasks}
-            isEditMode={isEditMode}
-            isDraggingAnything={isDraggingAnything}
-            onUpdate={onUpdate}
-            onDelete={onDelete}
-          />
-        ))}
-        {isEditMode && addKind === 'datatype' && (
-          <InsertSlot
-            id={`insert-branch:${fieldId}:${branch}:${items.length}`}
-            data={{ kind: 'insert-branch', fieldId, branch, index: items.length, accept: 'datatype' }}
-            compact={false}
-            isDragging={isDraggingAnything}
-            label="Drop a datatype here"
-          />
-        )}
-      </SortableContext>
-      {isEditMode && addKind === 'datatype' && (
-        <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 4 }}>
-          Drag Radio, Text, Photo, or other field types from the right
-        </Text>
-      )}
-      {!isEditMode && items.length === 0 && (
-        <Text type="secondary" style={{ fontSize: 12 }}>No follow-up</Text>
-      )}
-    </div>
-  )
-}
-
-const FieldPreview: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
-  if (item.dataType === 'radio' || item.dataType === 'boolean') {
-    const options =
-      item.options?.length
-        ? item.options
-        : item.dataType === 'boolean'
-          ? ['Yes', 'No']
-          : ['Option 1', 'Option 2']
-    return (
-      <Radio.Group disabled>
-        <Space size={16} wrap>
-          {options.map((option) => (
-            <Radio key={option} value={option}>{option}</Radio>
-          ))}
-        </Space>
-      </Radio.Group>
-    )
-  }
-  if (item.dataType === 'dropdown' || item.dataType === 'checkbox' || item.dataType === 'multiple_choice') {
-    return (
-      <div>
-        {(item.options || []).map((option) => (
-          <div key={option} style={{ fontSize: 12, color: '#595959', marginBottom: 4 }}>{option}</div>
-        ))}
-      </div>
-    )
-  }
-  if (item.dataType === 'textarea') {
-    return <div className="work-field-preview" style={{ background: '#F5F5F5', borderRadius: 4, padding: '8px 12px', fontSize: 12, color: '#bfbfbf' }}>Long answer</div>
-  }
-  if (item.dataType === 'image') {
-    return <Text type="secondary" style={{ fontSize: 12 }}>Photo upload</Text>
-  }
-  if (item.dataType === 'three_phase_voltage') {
-    return <Text type="secondary" style={{ fontSize: 12 }}>L-N, L-E, L-L, N-E</Text>
-  }
-  return <Text type="secondary" style={{ fontSize: 12 }}>{getDataTypeLabel(item.dataType)}</Text>
-}
-
-const FormDropArea: React.FC<{ taskCount: number; framed?: boolean; children: React.ReactNode }> = ({
-  taskCount,
-  framed,
-  children
-}) => {
+const FormDropArea: React.FC<{
+  taskCount: number
+  framed?: boolean
+  disabled?: boolean
+  children: React.ReactNode
+}> = ({ taskCount, framed, disabled, children }) => {
   const { setNodeRef } = useDroppable({
     id: 'work-form-drop',
-    data: { kind: 'insert-task', index: taskCount }
+    data: { kind: 'insert-task', index: taskCount },
+    disabled
   })
   return (
     <div ref={setNodeRef} className={`work-template-form ${framed ? 'is-framed' : 'is-plain'}`}>
@@ -1151,26 +1029,43 @@ const PreviewTaskRow: React.FC<{ item: WorkTemplateItem; title?: string; number?
             <Input placeholder="Select an option" size="small" disabled />
           )}
           {dataType === 'textarea' && (
-            <div style={{
-              width: '100%',
-              backgroundColor: '#F5F5F5',
-              borderRadius: 4,
-              padding: '8px 12px',
-              fontSize: 12,
-              color: '#bfbfbf',
-              minHeight: 60
-            }}>
-              User will type a longer answer here
-            </div>
+            item.isReadOnly ? (
+              <div style={{
+                width: '100%',
+                backgroundColor: '#fff',
+                border: '1px solid #d9d9d9',
+                borderRadius: 4,
+                padding: '8px 12px',
+                fontSize: 13,
+                color: '#334155',
+                minHeight: 60,
+                whiteSpace: 'pre-wrap'
+              }}>
+                {item.defaultValue || 'Read-only text from template'}
+              </div>
+            ) : (
+              <div style={{
+                width: '100%',
+                backgroundColor: '#F5F5F5',
+                borderRadius: 4,
+                padding: '8px 12px',
+                fontSize: 12,
+                color: '#bfbfbf',
+                minHeight: 60
+              }}>
+                User will type a longer answer here
+              </div>
+            )
           )}
-          {(dataType === 'text' || dataType === 'number') && (
-            <Input placeholder="Response" size="small" disabled />
-          )}
-          {dataType === 'date' && (
-            <Input placeholder="Response" size="small" disabled />
+          {(dataType === 'text' || dataType === 'number' || dataType === 'date') && (
+            <MultiResponseEntriesEditor item={item} isEditMode={false} onUpdate={() => undefined} />
           )}
           {dataType === 'image' && (
-            <Button type="dashed" size="small" disabled>+ Upload Image</Button>
+            item.isReadOnly && item.defaultValue ? (
+              <img src={item.defaultValue} alt="" style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover' }} />
+            ) : (
+              <Button type="dashed" size="small" disabled>+ Upload Image</Button>
+            )
           )}
           {dataType === 'three_phase_voltage' && (
             <Text type="secondary" style={{ fontSize: 12 }}>L-N, L-E, L-L, N-E</Text>
@@ -1181,40 +1076,9 @@ const PreviewTaskRow: React.FC<{ item: WorkTemplateItem; title?: string; number?
   )
 }
 
-const PreviewTaskBlock: React.FC<{ item: WorkTemplateItem; numbers: Map<string, string> }> = ({ item, numbers }) => {
-  const fields = item.fields || []
-  const subTasks = item.subTasks || []
-  const showAsSingleRow = fields.length <= 1 && subTasks.length === 0
-  const number = numbers.get(item.id)
-
-  if (showAsSingleRow) {
-    const field = fields[0]
-    return (
-      <PreviewTaskRow
-        item={field ? { ...field, required: field.required ?? item.required } : item}
-        title={item.description}
-        number={number}
-      />
-    )
-  }
-
-  return (
-    <div>
-      <div style={{ fontSize: 13, fontWeight: 600, color: '#333', padding: '4px 0 8px', display: 'flex', gap: 8 }}>
-        <TaskNumber value={number} />
-        <span>{item.description}</span>
-      </div>
-      {fields.map((field) => (
-        <PreviewTaskRow key={field.id} item={field} />
-      ))}
-      {subTasks.map((subTask) => (
-        <div key={subTask.id} style={{ marginLeft: 16 }}>
-          <PreviewTaskBlock item={subTask} numbers={numbers} />
-        </div>
-      ))}
-    </div>
-  )
-}
+const PreviewTaskBlock: React.FC<{ item: WorkTemplateItem; numbers: Map<string, string> }> = ({ item, numbers }) => (
+  <PreviewTaskRow item={item} number={numbers.get(item.id)} />
+)
 
 const WorkPreviewList: React.FC<{ tasks: WorkTemplateItem[] }> = ({ tasks }) => {
   const numbers = buildTaskNumbers(tasks)
@@ -1228,7 +1092,7 @@ const WorkPreviewList: React.FC<{ tasks: WorkTemplateItem[] }> = ({ tasks }) => 
         if (item.itemKind === 'section') {
           return (
             <div key={item.id} className="work-section-card work-section-card--preview">
-              <div className="work-section-label">Section</div>
+              <div className="work-section-label">Checklist</div>
               <div className="work-task-title" style={{ fontSize: 16, marginBottom: 8 }}>{item.description}</div>
               {(item.children || []).map((child) => (
                 <PreviewTaskBlock key={child.id} item={child} numbers={numbers} />
@@ -1242,354 +1106,6 @@ const WorkPreviewList: React.FC<{ tasks: WorkTemplateItem[] }> = ({ tasks }) => 
   )
 }
 
-const SortableFieldRow: React.FC<{
-  item: WorkTemplateItem
-  rootTasks: WorkTemplateItem[]
-  isEditMode: boolean
-  isDraggingAnything?: boolean
-  onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void
-  onDelete: (id: string) => void
-}> = ({ item, rootTasks, isEditMode, isDraggingAnything = false, onUpdate, onDelete }) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: `field:${item.id}`,
-    data: { kind: 'field', itemId: item.id },
-    disabled: !isEditMode
-  })
-  const { selectedId, setSelectedId } = useBuilderUi()
-  const selected = selectedId === item.id
-
-  const yesItems = item.yesItems || []
-  const noItems = item.noItems || []
-  const showYesNoBranches = Boolean(yesItems.length || noItems.length || isYesNoField(item))
-
-  const addToBranch = (branch: BooleanBranch, created: WorkTemplateItem) => {
-    const key = branch === 'yes' ? 'yesItems' : 'noItems'
-    onUpdate(item.id, { [key]: [...(item[key] || []), created] })
-  }
-
-  return (
-    <div
-      ref={setNodeRef}
-      className={`work-field-row${isDragging ? ' is-dragging' : ''}${selected ? ' is-selected' : ''}`}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      onClick={(e) => {
-        if (!isEditMode) return
-        e.stopPropagation()
-        setSelectedId(item.id)
-      }}
-    >
-      <div className="work-field-row-main">
-        {isEditMode && (
-          <div
-            className="work-task-grip"
-            {...attributes}
-            {...listeners}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: 12 }} />
-          </div>
-        )}
-        <div className="work-field-row-body">
-          <HeadingEditInput
-            value={item.description}
-            placeholder="Field label"
-            editMode={isEditMode}
-            onCommit={(description) => onUpdate(item.id, { description })}
-          />
-          {item.required ? <span style={{ color: colors.primary.main }}>*</span> : null}
-          <Tag color={getDataTypeColor(item.dataType)} style={{ margin: 0, border: 'none', fontSize: 11 }}>
-            {getDataTypeLabel(item.dataType === 'boolean' ? 'radio' : item.dataType)}
-          </Tag>
-        </div>
-      </div>
-      {isEditMode && (
-        <div className="work-field-control-preview" onClick={(e) => e.stopPropagation()}>
-          {(item.dataType === 'radio' || item.dataType === 'boolean') && (
-            <Radio.Group disabled>
-              <Space size={16} wrap>
-                {(item.options?.length ? item.options : ['Option 1', 'Option 2']).map((option) => (
-                  <Radio key={option} value={option}>{option}</Radio>
-                ))}
-              </Space>
-            </Radio.Group>
-          )}
-          {(item.dataType === 'checkbox' || item.dataType === 'multiple_choice') && (
-            <Space direction="vertical" size={4}>
-              {(item.options || []).map((option) => (
-                <div key={option} style={{ fontSize: 13 }}>
-                  ☐ {option}
-                </div>
-              ))}
-            </Space>
-          )}
-          {item.dataType === 'dropdown' && (
-            <Select size="small" disabled placeholder="Select an option" style={{ width: '100%', maxWidth: 280 }} />
-          )}
-          {(item.dataType === 'text' || item.dataType === 'number') && (
-            <Input size="small" disabled placeholder="Response" style={{ maxWidth: 280 }} />
-          )}
-          {item.dataType === 'textarea' && (
-            <Input.TextArea rows={2} disabled placeholder="Long answer" style={{ maxWidth: 420 }} />
-          )}
-          {item.dataType === 'date' && (
-            <Input size="small" disabled placeholder="Date" style={{ maxWidth: 180 }} />
-          )}
-          {item.dataType === 'image' && (
-            <Button size="small" disabled type="dashed">+ Upload Image</Button>
-          )}
-        </div>
-      )}
-      {isEditMode && ['radio', 'boolean', 'dropdown', 'checkbox', 'multiple_choice'].includes(item.dataType) && (
-        <div style={{ marginTop: 8, marginLeft: 26 }} onClick={(e) => e.stopPropagation()}>
-          <Space direction="vertical" style={{ width: '100%' }} size={4}>
-            {(item.options || ['']).map((option, optionIndex) => (
-              <div key={`${item.id}-opt-${optionIndex}`} style={{ display: 'flex', gap: 8 }}>
-                <Input
-                  size="small"
-                  value={option}
-                  onChange={(e) => {
-                    const next = [...(item.options || [])]
-                    next[optionIndex] = e.target.value
-                    onUpdate(item.id, { options: next })
-                  }}
-                />
-                {(item.options || []).length > 1 && (
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faTrash} />}
-                    onClick={() =>
-                      onUpdate(item.id, {
-                        options: (item.options || []).filter((_, idx) => idx !== optionIndex)
-                      })
-                    }
-                  />
-                )}
-              </div>
-            ))}
-            <Button
-              type="text"
-              size="small"
-              onClick={() =>
-                onUpdate(item.id, {
-                  options: [...(item.options || []), `Option ${(item.options || []).length + 1}`]
-                })
-              }
-            >
-              + Add option
-            </Button>
-          </Space>
-        </div>
-      )}
-      {showYesNoBranches && (
-        <div className="work-boolean-branches">
-          <BooleanBranchPanel
-            fieldId={item.id}
-            branch="yes"
-            items={yesItems}
-            rootTasks={rootTasks}
-            isEditMode={isEditMode}
-            isDraggingAnything={isDraggingAnything}
-            onUpdate={onUpdate}
-            onDelete={onDelete}
-            onAddItem={(created) => addToBranch('yes', created)}
-          />
-          <BooleanBranchPanel
-            fieldId={item.id}
-            branch="no"
-            items={noItems}
-            rootTasks={rootTasks}
-            isEditMode={isEditMode}
-            isDraggingAnything={isDraggingAnything}
-            onUpdate={onUpdate}
-            onDelete={onDelete}
-            onAddItem={(created) => addToBranch('no', created)}
-          />
-        </div>
-      )}
-      {!isEditMode && (
-        <div className="work-field-preview">
-          <FieldPreview item={item} />
-        </div>
-      )}
-    </div>
-  )
-}
-
-const SortableSubTaskCard: React.FC<{
-  item: WorkTemplateItem
-  number?: string
-  rootTasks: WorkTemplateItem[]
-  isEditMode: boolean
-  isDraggingAnything: boolean
-  onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void
-  onDelete: (id: string) => void
-  onDuplicate: (item: WorkTemplateItem) => void
-}> = ({ item, number, rootTasks, isEditMode, isDraggingAnything, onUpdate, onDelete, onDuplicate }) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: `subtask:${item.id}`,
-    data: { kind: 'subtask', itemId: item.id, taskId: item.id },
-    disabled: !isEditMode
-  })
-  const fields = item.fields || []
-  const { selectedId, setSelectedId } = useBuilderUi()
-  const selected = selectedId === item.id
-
-  return (
-    <div
-      ref={setNodeRef}
-      className={`work-subtask-card${isDragging ? ' is-dragging' : ''}${selected ? ' is-selected' : ''}`}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      onClick={(e) => {
-        if (!isEditMode) return
-        e.stopPropagation()
-        setSelectedId(item.id)
-      }}
-    >
-      <div className="work-task-header">
-        {isEditMode && (
-          <div className="work-task-grip" {...attributes} {...listeners}>
-            <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: 12 }} />
-          </div>
-        )}
-        <TaskNumber value={number} />
-        <HeadingEditInput
-          value={item.description}
-          placeholder="Sub-task name"
-          editMode={isEditMode}
-          fontWeight={600}
-          onCommit={(description) => onUpdate(item.id, { description })}
-        />
-        {isEditMode ? (
-          <DataTypeSelect
-            value={item.dataType}
-            onChange={(dataType) => applyDataTypeChange(onUpdate, item, dataType)}
-          />
-        ) : item.dataType && item.dataType !== 'none' ? (
-          <Tag color={getDataTypeColor(item.dataType)} style={{ margin: 0, border: 'none', fontSize: 11 }}>
-            {getDataTypeLabel(item.dataType)}
-          </Tag>
-        ) : null}
-        {isEditMode && (
-          <Space size={4}>
-            <Tooltip title="Duplicate">
-              <Button type="text" size="small" icon={<FontAwesomeIcon icon={faCopy} />} onClick={() => onDuplicate(item)} />
-            </Tooltip>
-            <Button type="text" size="small" icon={<FontAwesomeIcon icon={faTrash} />} onClick={() => onDelete(item.id)} style={{ color: colors.primary.main }} />
-          </Space>
-        )}
-      </div>
-      {['radio', 'dropdown', 'checkbox', 'multiple_choice', 'boolean'].includes(item.dataType) &&
-        isEditMode && (
-        <div style={{ marginTop: 8, marginLeft: 26 }}>
-          <Space direction="vertical" style={{ width: '100%' }} size={4}>
-            {(item.options || ['']).map((option, optionIndex) => (
-              <div key={`${item.id}-opt-${optionIndex}`} style={{ display: 'flex', gap: 8 }}>
-                <Input
-                  size="small"
-                  value={option}
-                  onChange={(e) => {
-                    const next = [...(item.options || [])]
-                    next[optionIndex] = e.target.value
-                    onUpdate(item.id, { options: next })
-                  }}
-                />
-                {(item.options || []).length > 1 && (
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faTrash} />}
-                    onClick={() => onUpdate(item.id, { options: (item.options || []).filter((_, idx) => idx !== optionIndex) })}
-                  />
-                )}
-              </div>
-            ))}
-            <Button
-              type="text"
-              size="small"
-              onClick={() => onUpdate(item.id, { options: [...(item.options || []), `Option ${(item.options || []).length + 1}`] })}
-            >
-              + Add option
-            </Button>
-          </Space>
-        </div>
-      )}
-      {(item.dataType === 'radio' || item.dataType === 'boolean') && (
-        <div className="work-field-control-preview" style={{ marginLeft: 26 }} onClick={(e) => e.stopPropagation()}>
-          <Radio.Group disabled>
-            <Space size={16} wrap>
-              {(item.options?.length ? item.options : ['Option 1', 'Option 2']).map((option) => (
-                <Radio key={option} value={option}>{option}</Radio>
-              ))}
-            </Space>
-          </Radio.Group>
-        </div>
-      )}
-      {(isYesNoField(item) || item.yesItems?.length || item.noItems?.length) && (
-        <div className="work-boolean-branches" style={{ marginLeft: 26 }}>
-          <BooleanBranchPanel
-            fieldId={item.id}
-            branch="yes"
-            items={item.yesItems || []}
-            rootTasks={rootTasks}
-            isEditMode={isEditMode}
-            isDraggingAnything={isDraggingAnything}
-            onUpdate={onUpdate}
-            onDelete={onDelete}
-            onAddItem={(created) =>
-              onUpdate(item.id, { yesItems: [...(item.yesItems || []), created] })
-            }
-          />
-          <BooleanBranchPanel
-            fieldId={item.id}
-            branch="no"
-            items={item.noItems || []}
-            rootTasks={rootTasks}
-            isEditMode={isEditMode}
-            isDraggingAnything={isDraggingAnything}
-            onUpdate={onUpdate}
-            onDelete={onDelete}
-            onAddItem={(created) =>
-              onUpdate(item.id, { noItems: [...(item.noItems || []), created] })
-            }
-          />
-        </div>
-      )}
-      <SortableContext items={fields.map((field) => `field:${field.id}`)} strategy={verticalListSortingStrategy}>
-        {isEditMode && (
-          <InsertSlot
-            id={`insert-field:${item.id}:0`}
-            data={{ kind: 'insert-field', containerId: item.id, index: 0 }}
-            compact={fields.length > 0}
-            isDragging={isDraggingAnything}
-            label="Drop Radio, Photo, or Number here"
-          />
-        )}
-        {fields.map((field, index) => (
-          <React.Fragment key={field.id}>
-            <SortableFieldRow
-              item={field}
-              rootTasks={rootTasks}
-              isEditMode={isEditMode}
-              isDraggingAnything={isDraggingAnything}
-              onUpdate={onUpdate}
-              onDelete={onDelete}
-            />
-            {isEditMode && (
-              <InsertSlot
-                id={`insert-field:${item.id}:${index + 1}`}
-                data={{ kind: 'insert-field', containerId: item.id, index: index + 1 }}
-                compact
-                isDragging={isDraggingAnything}
-              />
-            )}
-          </React.Fragment>
-        ))}
-      </SortableContext>
-    </div>
-  )
-}
-
 const SortableTaskCard: React.FC<{
   item: WorkTemplateItem
   numbers: Map<string, string>
@@ -1599,33 +1115,54 @@ const SortableTaskCard: React.FC<{
   onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void
   onDelete: (id: string) => void
   onDuplicate: (item: WorkTemplateItem) => void
-}> = ({ item, numbers, tasks, isEditMode, isDraggingAnything, onUpdate, onDelete, onDuplicate }) => {
+  selectionMode?: boolean
+  isSelected?: boolean
+  onToggleSelect?: (id: string) => void
+}> = ({
+  item,
+  numbers,
+  tasks,
+  isEditMode,
+  isDraggingAnything,
+  onUpdate,
+  onDelete,
+  onDuplicate,
+  selectionMode,
+  isSelected,
+  onToggleSelect
+}) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `task:${item.id}`,
     data: { kind: 'task', itemId: item.id },
-    disabled: !isEditMode
+    disabled: !isEditMode || selectionMode
   })
-  const fields = item.fields || []
-  const subTasks = item.subTasks || []
-  const linkOptions = collectTasks(tasks)
-    .filter((task) => task.id !== item.id)
-    .map((task) => ({ value: task.id, label: task.description || 'Untitled task' }))
   const { selectedId, setSelectedId } = useBuilderUi()
   const selected = selectedId === item.id
 
   return (
     <div
       ref={setNodeRef}
-      className={`work-task-card${isDragging ? ' is-dragging' : ''}${selected ? ' is-selected' : ''}`}
+      className={`work-task-card${isDragging ? ' is-dragging' : ''}${selected && !selectionMode ? ' is-selected' : ''}${selectionMode && isSelected ? ' is-bulk-selected' : ''}${selectionMode ? ' is-selection-mode' : ''}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       onClick={(e) => {
         if (!isEditMode) return
         e.stopPropagation()
+        if (selectionMode) {
+          onToggleSelect?.(item.id)
+          return
+        }
         setSelectedId(item.id)
       }}
     >
       <div className="work-task-header">
-        {isEditMode && (
+        {selectionMode && (
+          <Checkbox
+            checked={isSelected}
+            onClick={(e) => e.stopPropagation()}
+            onChange={() => onToggleSelect?.(item.id)}
+          />
+        )}
+        {isEditMode && !selectionMode && (
           <div className="work-task-grip" {...attributes} {...listeners}>
             <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: 13 }} />
           </div>
@@ -1634,11 +1171,11 @@ const SortableTaskCard: React.FC<{
         <HeadingEditInput
           value={item.description}
           placeholder="Task name"
-          editMode={isEditMode}
+          editMode={isEditMode && !selectionMode}
           fontWeight={600}
           onCommit={(description) => onUpdate(item.id, { description })}
         />
-        {isEditMode ? (
+        {isEditMode && !selectionMode ? (
           <DataTypeSelect
             value={item.dataType}
             onChange={(dataType) => applyDataTypeChange(onUpdate, item, dataType)}
@@ -1648,8 +1185,26 @@ const SortableTaskCard: React.FC<{
             {getDataTypeLabel(item.dataType)}
           </Tag>
         ) : null}
-        {isEditMode && (
+        {isEditMode && !selectionMode && (
           <Space size={4}>
+            {selected && (
+              <Popover
+                trigger="click"
+                placement="bottomRight"
+                overlayClassName="work-task-settings-popover"
+                content={<ShowThisFieldSettings item={item} />}
+              >
+                <Button
+                  type="text"
+                  size="small"
+                  className="work-task-settings-btn"
+                  icon={<FontAwesomeIcon icon={faGear} />}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Settings
+                </Button>
+              </Popover>
+            )}
             <Tooltip title="Duplicate">
               <Button type="text" size="small" icon={<FontAwesomeIcon icon={faCopy} />} onClick={() => onDuplicate(item)} />
             </Tooltip>
@@ -1658,7 +1213,7 @@ const SortableTaskCard: React.FC<{
         )}
       </div>
       {['radio', 'dropdown', 'checkbox', 'multiple_choice', 'boolean'].includes(item.dataType) &&
-        isEditMode && (
+        isEditMode && !selectionMode && (
         <div style={{ marginTop: 8, marginLeft: 26 }}>
           <Space direction="vertical" style={{ width: '100%' }} size={4}>
             {(item.options || ['']).map((option, optionIndex) => (
@@ -1703,103 +1258,47 @@ const SortableTaskCard: React.FC<{
           </Radio.Group>
         </div>
       )}
-      {(isYesNoField(item) || item.yesItems?.length || item.noItems?.length) && (
-        <div className="work-boolean-branches" style={{ marginLeft: 26 }}>
-          <BooleanBranchPanel
-            fieldId={item.id}
-            branch="yes"
-            items={item.yesItems || []}
-            rootTasks={tasks}
-            isEditMode={isEditMode}
-            isDraggingAnything={isDraggingAnything}
-            onUpdate={onUpdate}
-            onDelete={onDelete}
-            onAddItem={(created) =>
-              onUpdate(item.id, { yesItems: [...(item.yesItems || []), created] })
-            }
-          />
-          <BooleanBranchPanel
-            fieldId={item.id}
-            branch="no"
-            items={item.noItems || []}
-            rootTasks={tasks}
-            isEditMode={isEditMode}
-            isDraggingAnything={isDraggingAnything}
-            onUpdate={onUpdate}
-            onDelete={onDelete}
-            onAddItem={(created) =>
-              onUpdate(item.id, { noItems: [...(item.noItems || []), created] })
-            }
+      {isEditMode && !selectionMode && isMultiResponseType(item.dataType) && (
+        <MultiResponseEntriesEditor
+          item={item}
+          isEditMode={isEditMode}
+          onUpdate={onUpdate}
+          style={{ marginTop: 8, marginLeft: 26 }}
+        />
+      )}
+      {isEditMode && !selectionMode && item.dataType === 'textarea' && (
+        <div style={{ marginTop: 8, marginLeft: 26 }} onClick={(e) => e.stopPropagation()}>
+          <TextArea
+            rows={3}
+            placeholder={item.isReadOnly ? 'Enter template text' : 'User will type a longer answer here'}
+            value={item.isReadOnly ? item.defaultValue : undefined}
+            disabled={!item.isReadOnly}
+            onChange={(e) => onUpdate(item.id, { defaultValue: e.target.value })}
           />
         </div>
       )}
-
-      <div className="work-nested-block">
-        <SortableContext items={fields.map((field) => `field:${field.id}`)} strategy={verticalListSortingStrategy}>
-          {/* Hidden insert slot for DnD — compact so zero height */}
-          {isEditMode && (
-            <InsertSlot
-              id={`insert-field:${item.id}:0`}
-              data={{ kind: 'insert-field', containerId: item.id, index: 0 }}
-              compact
-              isDragging={isDraggingAnything}
-              label="Drop Radio, Photo, or Number here"
-            />
+      {isEditMode && !selectionMode && item.dataType === 'image' && (
+        <div style={{ marginTop: 8, marginLeft: 26 }} onClick={(e) => e.stopPropagation()}>
+          {item.isReadOnly ? (
+            <Upload
+              accept="image/*"
+              showUploadList={false}
+              beforeUpload={(file) => {
+                const reader = new FileReader()
+                reader.onload = () => onUpdate(item.id, { defaultValue: String(reader.result || '') })
+                reader.readAsDataURL(file)
+                return false
+              }}
+            >
+              {item.defaultValue ? (
+                <img src={item.defaultValue} alt="" style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover', display: 'block' }} />
+              ) : (
+                <Button type="dashed" size="small">+ Attach image to template</Button>
+              )}
+            </Upload>
+          ) : (
+            <Button type="dashed" size="small" disabled>+ Upload Image</Button>
           )}
-          {fields.length > 0 && (
-            <div className="work-fields-grid">
-              {fields.map((field) => (
-                <SortableFieldRow
-                  key={field.id}
-                  item={field}
-                  rootTasks={tasks}
-                  isEditMode={isEditMode}
-                  isDraggingAnything={isDraggingAnything}
-                  onUpdate={onUpdate}
-                  onDelete={onDelete}
-                />
-              ))}
-            </div>
-          )}
-          {isEditMode && fields.map((field, index) => (
-            <InsertSlot
-              key={`ins-${field.id}`}
-              id={`insert-field:${item.id}:${index + 1}`}
-              data={{ kind: 'insert-field', containerId: item.id, index: index + 1 }}
-              compact
-              isDragging={isDraggingAnything}
-            />
-          ))}
-        </SortableContext>
-        {isEditMode && (
-          <InlineAddButton
-            label="+ Add field"
-            onAdd={(type) => {
-              if (type === 'section' || type === 'task' || type === 'subtask') return
-              const created = createFromPalette(type)
-              onUpdate(item.id, { fields: [...(item.fields || []), created] })
-            }}
-          />
-        )}
-      </div>
-
-      {subTasks.length > 0 && (
-        <div className="work-nested-block">
-          <SortableContext items={subTasks.map((subTask) => `subtask:${subTask.id}`)} strategy={verticalListSortingStrategy}>
-            {subTasks.map((subTask) => (
-              <SortableSubTaskCard
-                key={subTask.id}
-                item={subTask}
-                number={numbers.get(subTask.id)}
-                rootTasks={tasks}
-                isEditMode={isEditMode}
-                isDraggingAnything={isDraggingAnything}
-                onUpdate={onUpdate}
-                onDelete={onDelete}
-                onDuplicate={onDuplicate}
-              />
-            ))}
-          </SortableContext>
         </div>
       )}
     </div>
@@ -1836,7 +1335,7 @@ const SortableSectionCard: React.FC<{
         setSelectedId(item.id)
       }}
     >
-      <div className="work-section-label">Section</div>
+      <div className="work-section-label">Checklist</div>
       <div className="work-task-header">
         {isEditMode && (
           <div className="work-task-grip" {...attributes} {...listeners}>
@@ -1845,7 +1344,7 @@ const SortableSectionCard: React.FC<{
         )}
         <HeadingEditInput
           value={item.description}
-          placeholder="Section name"
+          placeholder="Checklist name"
           editMode={isEditMode}
           fontSize="16px"
           fontWeight={600}
@@ -1861,17 +1360,17 @@ const SortableSectionCard: React.FC<{
         )}
       </div>
       <SortableContext items={children.map((child) => `task:${child.id}`)} strategy={verticalListSortingStrategy}>
-        {isEditMode && (
-          <InsertSlot
-            id={`insert-section-task:${item.id}:0`}
-            data={{ kind: 'insert-section-task', sectionId: item.id, index: 0 }}
-            compact={children.length > 0}
-            isDragging={isDraggingAnything}
-            label="Drop a Task here"
-          />
-        )}
         {children.map((child, index) => (
           <React.Fragment key={child.id}>
+            {isEditMode && (
+              <InsertSlot
+                id={`insert-section-task:${item.id}:${index}`}
+                data={{ kind: 'insert-section-task', sectionId: item.id, index }}
+                compact
+                isDragging={isDraggingAnything}
+                label="Drop a Task here"
+              />
+            )}
             <SortableTaskCard
               item={child}
               numbers={numbers}
@@ -1882,26 +1381,29 @@ const SortableSectionCard: React.FC<{
               onDelete={onDelete}
               onDuplicate={onDuplicate}
             />
-            {isEditMode && (
-              <InsertSlot
-                id={`insert-section-task:${item.id}:${index + 1}`}
-                data={{ kind: 'insert-section-task', sectionId: item.id, index: index + 1 }}
-                compact
-                isDragging={isDraggingAnything}
-                label="Drop a Task here"
-              />
-            )}
           </React.Fragment>
         ))}
+        {isEditMode && children.length > 0 && (
+          <InsertSlot
+            id={`insert-section-task:${item.id}:${children.length}`}
+            data={{ kind: 'insert-section-task', sectionId: item.id, index: children.length }}
+            compact
+            isDragging={isDraggingAnything}
+            label="Drop a Task here"
+          />
+        )}
       </SortableContext>
       {isEditMode && (
-        <InlineAddButton
-          label="+ Add task to section"
-          onAdd={(type) => {
-            const created = createFromPalette(type === 'section' ? 'task' : type)
-            onUpdate(item.id, { children: [...(item.children || []), created] })
+        <button
+          type="button"
+          className="work-inline-add-btn"
+          onClick={(e) => {
+            e.stopPropagation()
+            onUpdate(item.id, { children: [...(item.children || []), createFlatTaskFromPalette('none')] })
           }}
-        />
+        >
+          Add Task
+        </button>
       )}
     </div>
   )
@@ -1910,7 +1412,10 @@ const SortableSectionCard: React.FC<{
 const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
   tasks: incomingTasks,
   isEditMode,
-  onChange
+  onChange,
+  selectionMode = false,
+  selectedIds = [],
+  onToggleSelect
 }) => {
   const [activeType, setActiveType] = useState<WorkPaletteType | null>(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -1921,9 +1426,30 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
   // Older templates were stored as a flat list of items. migrateWorkTasks is
   // idempotent, so already-nested templates pass through unchanged.
   const tasks = useMemo(() => migrateWorkTasks(incomingTasks), [incomingTasks])
+  const structureMode = useMemo(() => getRootStructureMode(tasks), [tasks])
   const taskIds = useMemo(() => tasks.map((task) => `task:${task.id}`), [tasks])
   const numbers = useMemo(() => buildTaskNumbers(tasks), [tasks])
   const selectedItem = selectedId ? findItemById(tasks, selectedId) : undefined
+
+  React.useEffect(() => {
+    // Persist flattened structure so nested field shells don't keep reappearing
+    const flattened = migrateWorkTasks(incomingTasks)
+    const changed =
+      flattened.length !== incomingTasks.length ||
+      flattened.some((task, index) => {
+        const prev = incomingTasks[index]
+        return (
+          !prev ||
+          task.id !== prev.id ||
+          task.dataType !== prev.dataType ||
+          (prev.fields?.length || 0) > 0 ||
+          (prev.subTasks?.length || 0) > 0
+        )
+      })
+    if (changed) onChange(flattened)
+    // Only re-run when incoming task tree identity/content shifts
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [incomingTasks])
 
   React.useEffect(() => {
     if (selectedId && selectedItem) setRightPanel('settings')
@@ -1932,6 +1458,10 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
   React.useEffect(() => {
     if (selectedId && !findItemById(tasks, selectedId)) setSelectedId(null)
   }, [tasks, selectedId])
+
+  React.useEffect(() => {
+    if (selectionMode) setSelectedId(null)
+  }, [selectionMode])
 
   const handleUpdate = (id: string, updates: Partial<WorkTemplateItem>) => {
     onChange(updateItemById(tasks, id, updates))
@@ -1943,28 +1473,6 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
 
   const handleDuplicate = (item: WorkTemplateItem) => {
     const clone = cloneWithNewIds(item)
-    const branchParent = findBranchParent(tasks, item.id)
-    if (branchParent) {
-      onChange(
-        insertBranchItem(tasks, branchParent.fieldId, branchParent.branch, branchParent.index, clone)
-      )
-      return
-    }
-    const fieldParent = findFieldParent(tasks, item.id)
-    if (fieldParent) {
-      onChange(insertFieldInContainer(tasks, fieldParent.containerId, fieldParent.index, clone))
-      return
-    }
-    if (item.itemKind === 'subtask') {
-      const parentTask = tasks
-        .flatMap((task) => [task, ...(task.children || [])])
-        .find((task) => (task.subTasks || []).some((subTask) => subTask.id === item.id))
-      if (parentTask) {
-        const index = (parentTask.subTasks || []).findIndex((subTask) => subTask.id === item.id) + 1
-        onChange(insertSubTaskInTask(tasks, parentTask.id, index, clone))
-        return
-      }
-    }
     const parentSection = tasks.find((task) => (task.children || []).some((child) => child.id === item.id))
     if (parentSection && item.itemKind !== 'section') {
       const index = (parentSection.children || []).findIndex((child) => child.id === item.id) + 1
@@ -1999,7 +1507,15 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
   }
 
   const handleAddAfter = (afterId: string, type: WorkPaletteType) => {
-    const created = createFromPalette(type)
+    if (type === 'section' && structureMode === 'flat') {
+      message.warning(STRUCTURE_MODE_MESSAGES.flatBlocksChecklist)
+      return
+    }
+    if (type !== 'section' && structureMode === 'checklist' && tasks.some((t) => t.id === afterId)) {
+      message.warning(STRUCTURE_MODE_MESSAGES.checklistBlocksTask)
+      return
+    }
+    const created = createFlatTaskFromPalette(type)
     const index = tasks.findIndex((task) => task.id === afterId)
     if (index !== -1) {
       onChange(insertTaskAt(tasks, index + 1, created))
@@ -2056,9 +1572,14 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
     const fromPalette = Boolean(activeData.fromPalette)
 
     if (fromPalette && paletteType) {
-      const created = createFromPalette(paletteType)
+      if (paletteType === 'subtask') return
 
       if (paletteType === 'section') {
+        const created = createFromPalette('section')
+        if (structureMode === 'flat') {
+          message.warning(STRUCTURE_MODE_MESSAGES.flatBlocksChecklist)
+          return
+        }
         if (overData.kind === 'insert-task') {
           onChange(insertTaskAt(tasks, Number(overData.index) || 0, created))
           return
@@ -2070,89 +1591,44 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
         return
       }
 
-      if (paletteType === 'task') {
-        if (overData.kind === 'insert-section-task') {
-          onChange(insertTaskInSection(tasks, String(overData.sectionId), Number(overData.index) || 0, created))
-          return
-        }
-        if (overData.kind === 'section') {
-          const section = findItemById(tasks, String(overData.itemId))
-          onChange(insertTaskInSection(tasks, String(overData.itemId), section?.children?.length || 0, created))
-          return
-        }
-        if (overData.kind === 'insert-task') {
-          onChange(insertTaskAt(tasks, Number(overData.index) || 0, created))
-          return
-        }
-        if (overData.kind === 'task') {
-          const index = tasks.findIndex((task) => task.id === overData.itemId)
-          if (index !== -1) {
-            onChange(insertTaskAt(tasks, index + 1, created))
-            return
-          }
+      const created = createFlatTaskFromPalette(paletteType)
+
+      if (overData.kind === 'insert-section-task' || overData.kind === 'section') {
+        const sectionId = overData.kind === 'section' ? String(overData.itemId) : String(overData.sectionId)
+        const section = findItemById(tasks, sectionId)
+        const index = overData.kind === 'insert-section-task' ? Number(overData.index) || 0 : section?.children?.length || 0
+        onChange(insertTaskInSection(tasks, sectionId, index, created))
+        return
+      }
+
+      if (structureMode === 'checklist' && (overData.kind === 'insert-task' || overData.kind === 'task')) {
+        if (overData.kind === 'task' && !tasks.some((t) => t.id === overData.itemId)) {
           const parentSection = tasks.find((task) => (task.children || []).some((child) => child.id === overData.itemId))
           if (parentSection) {
             const childIndex = (parentSection.children || []).findIndex((child) => child.id === overData.itemId)
             onChange(insertTaskInSection(tasks, parentSection.id, childIndex + 1, created))
-          }
-        }
-        return
-      }
-
-      if (paletteType === 'subtask') {
-        // Sub-task drops are disabled — use Task / fields instead
-        return
-      }
-
-      if (isFieldPaletteType(paletteType)) {
-        if (overData.kind === 'insert-branch') {
-          onChange(
-            insertBranchItem(
-              tasks,
-              String(overData.fieldId),
-              overData.branch as BooleanBranch,
-              Number(overData.index) || 0,
-              created
-            )
-          )
-          return
-        }
-        if (overData.kind === 'insert-field') {
-          onChange(insertFieldInContainer(tasks, String(overData.containerId), Number(overData.index) || 0, created))
-          return
-        }
-        if (overData.kind === 'field') {
-          const branchParent = findBranchParent(tasks, String(overData.itemId))
-          if (branchParent) {
-            onChange(
-              insertBranchItem(tasks, branchParent.fieldId, branchParent.branch, branchParent.index, created)
-            )
             return
           }
-          const parent = findFieldParent(tasks, String(overData.itemId))
-          if (parent) {
-            onChange(insertFieldInContainer(tasks, parent.containerId, parent.index, created))
-          }
+        }
+        message.warning(STRUCTURE_MODE_MESSAGES.checklistBlocksTask)
+        return
+      }
+
+      if (overData.kind === 'insert-task') {
+        onChange(insertTaskAt(tasks, Number(overData.index) || 0, created))
+        return
+      }
+
+      if (overData.kind === 'task') {
+        const index = tasks.findIndex((task) => task.id === overData.itemId)
+        if (index !== -1) {
+          onChange(insertTaskAt(tasks, index + 1, created))
           return
         }
-        if (overData.kind === 'task' || overData.kind === 'subtask') {
-          const container = findItemById(tasks, String(overData.itemId))
-          onChange(insertFieldInContainer(tasks, String(overData.itemId), container?.fields?.length || 0, created))
-          return
-        }
-        if (overData.kind === 'insert-task') {
-          const wrapper = createFromPalette('task')
-          wrapper.fields = [created]
-          onChange(insertTaskAt(tasks, Number(overData.index) || 0, wrapper))
-          return
-        }
-        if (overData.kind === 'insert-section-task' || overData.kind === 'section') {
-          const wrapper = createFromPalette('task')
-          wrapper.fields = [created]
-          const sectionId = overData.kind === 'section' ? String(overData.itemId) : String(overData.sectionId)
-          const section = findItemById(tasks, sectionId)
-          const index = overData.kind === 'insert-section-task' ? Number(overData.index) || 0 : section?.children?.length || 0
-          onChange(insertTaskInSection(tasks, sectionId, index, wrapper))
+        const parentSection = tasks.find((task) => (task.children || []).some((child) => child.id === overData.itemId))
+        if (parentSection) {
+          const childIndex = (parentSection.children || []).findIndex((child) => child.id === overData.itemId)
+          onChange(insertTaskInSection(tasks, parentSection.id, childIndex + 1, created))
         }
       }
       return
@@ -2162,6 +1638,10 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
       const moved = findItemById(tasks, String(activeData.itemId))
       if (!moved || moved.itemKind === 'section') {
         if (moved?.itemKind === 'section' && (overData.kind === 'insert-task' || overData.kind === 'section' || overData.kind === 'task')) {
+          if (structureMode === 'flat') {
+            message.warning(STRUCTURE_MODE_MESSAGES.flatBlocksChecklist)
+            return
+          }
           const toIndex = overData.kind === 'insert-task'
             ? Number(overData.index) || 0
             : tasks.findIndex((task) => task.id === overData.itemId)
@@ -2175,6 +1655,11 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
         const section = findItemById(without, sectionId)
         const index = overData.kind === 'insert-section-task' ? Number(overData.index) || 0 : section?.children?.length || 0
         onChange(insertTaskInSection(without, sectionId, index, moved))
+        return
+      }
+      // Moving a task to form root while in checklist mode is not allowed
+      if (structureMode === 'checklist' && (overData.kind === 'insert-task' || tasks.some((t) => t.id === overData.itemId))) {
+        message.warning(STRUCTURE_MODE_MESSAGES.checklistBlocksTask)
         return
       }
       const toIndex = overData.kind === 'insert-task'
@@ -2195,58 +1680,17 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
     }
 
     if (activeData.kind === 'section' && (overData.kind === 'insert-task' || overData.kind === 'section' || overData.kind === 'task')) {
+      if (structureMode === 'flat') {
+        message.warning(STRUCTURE_MODE_MESSAGES.flatBlocksChecklist)
+        return
+      }
       const toIndex = overData.kind === 'insert-task'
         ? Number(overData.index) || 0
         : tasks.findIndex((task) => task.id === overData.itemId)
       onChange(moveTaskToIndex(tasks, String(activeData.itemId), toIndex < 0 ? tasks.length : toIndex))
       return
     }
-
-    if (activeData.kind === 'field') {
-      const moved = findItemById(tasks, String(activeData.itemId))
-      if (!moved) return
-      const without = removeItemById(tasks, moved.id)
-      if (overData.kind === 'insert-branch') {
-        onChange(
-          insertBranchItem(
-            without,
-            String(overData.fieldId),
-            overData.branch as BooleanBranch,
-            Number(overData.index) || 0,
-            moved
-          )
-        )
-        return
-      }
-      if (overData.kind === 'insert-field') {
-        onChange(insertFieldInContainer(without, String(overData.containerId), Number(overData.index) || 0, moved))
-        return
-      }
-      if (overData.kind === 'field') {
-        const branchParent = findBranchParent(without, String(overData.itemId))
-        if (branchParent) {
-          onChange(
-            insertBranchItem(without, branchParent.fieldId, branchParent.branch, branchParent.index, moved)
-          )
-          return
-        }
-        const parent = findFieldParent(without, String(overData.itemId))
-        if (parent) {
-          onChange(insertFieldInContainer(without, parent.containerId, parent.index, moved))
-        }
-        return
-      }
-      if (overData.kind === 'task' || overData.kind === 'subtask') {
-        const container = findItemById(without, String(overData.itemId))
-        onChange(insertFieldInContainer(without, String(overData.itemId), container?.fields?.length || 0, moved))
-      }
-      return
-    }
-
-    // Sub-task reorder / insert drops disabled
-    if (activeData.kind === 'subtask') return
   }
-
   if (!isEditMode) {
     return (
       <div className="work-template-canvas">
@@ -2256,6 +1700,11 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
       </div>
     )
   }
+
+  const blockRootDatatypeInserts =
+    structureMode === 'checklist' && isDragging && activeType !== null && activeType !== 'section'
+  const rootInsertDragActive =
+    structureMode === 'checklist' ? isDragging && activeType === 'section' : isDragging
 
   return (
     <BuilderUiContext.Provider value={builderUiValue}>
@@ -2270,15 +1719,15 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
         }}
       >
         <div className="work-template-canvas" onClick={() => setSelectedId(null)}>
-          <FormDropArea taskCount={tasks.length} framed={false}>
+          <FormDropArea taskCount={tasks.length} framed={false} disabled={blockRootDatatypeInserts}>
             <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
-              {isEditMode && (
+              {isEditMode && !selectionMode && !blockRootDatatypeInserts && tasks.length > 0 && (
                 <InsertSlot
                   id="insert-task:0"
                   data={{ kind: 'insert-task', index: 0 }}
-                  compact={tasks.length > 0}
-                  isDragging={isDragging}
-                  label={tasks.length === 0 ? 'Drag Section or Task from the right, then drop Radio, Photo, or Number inside a task.' : 'Insert here'}
+                  compact
+                  isDragging={rootInsertDragActive}
+                  label={structureMode === 'checklist' ? 'Drop checklist here' : 'Insert here'}
                 />
               )}
               {tasks.length === 0 && !isEditMode && (
@@ -2307,9 +1756,12 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
                       onUpdate={handleUpdate}
                       onDelete={handleDelete}
                       onDuplicate={handleDuplicate}
+                      selectionMode={selectionMode}
+                      isSelected={selectedIds.includes(task.id)}
+                      onToggleSelect={onToggleSelect}
                     />
                   )}
-                  {isEditMode && (
+                  {isEditMode && !selectionMode && structureMode !== 'checklist' && (
                     <InsertSlot
                       id={`insert-task:${index + 1}`}
                       data={{ kind: 'insert-task', index: index + 1 }}
@@ -2320,18 +1772,36 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
                 </React.Fragment>
               ))}
             </SortableContext>
-            {isEditMode && (
+            {isEditMode && !selectionMode && (
               <InlineAddButton
-                label="+ Add field to form"
+                label={structureMode === 'checklist' ? 'Add Checklist' : 'Add task'}
+                allowedTypes={
+                  structureMode === 'checklist'
+                    ? ['section']
+                    : structureMode === 'flat'
+                      ? WORK_PALETTE_FIELDS.map((f) => f.type)
+                      : undefined
+                }
                 onAdd={(type) => {
-                  const created = createFromPalette(type)
-                  onChange(insertTaskAt(tasks, tasks.length, created))
+                  if (type === 'section') {
+                    if (structureMode === 'flat') {
+                      message.warning(STRUCTURE_MODE_MESSAGES.flatBlocksChecklist)
+                      return
+                    }
+                    onChange(insertTaskAt(tasks, tasks.length, createFromPalette('section')))
+                    return
+                  }
+                  if (structureMode === 'checklist') {
+                    message.warning(STRUCTURE_MODE_MESSAGES.checklistBlocksTask)
+                    return
+                  }
+                  onChange(insertTaskAt(tasks, tasks.length, createFlatTaskFromPalette(type)))
                 }}
               />
             )}
           </FormDropArea>
 
-          {isEditMode && (
+          {isEditMode && !selectionMode && (
             <aside className="work-template-palette" onClick={(e) => e.stopPropagation()}>
               <Segmented
                 block
@@ -2339,7 +1809,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
                 value={rightPanel}
                 style={{ marginBottom: 12 }}
                 options={[
-                  { label: 'Add field', value: 'add' },
+                  { label: 'Add task', value: 'add' },
                   { label: 'Settings', value: 'settings' }
                 ]}
                 onChange={(value) => setRightPanel(value as 'add' | 'settings')}
@@ -2349,17 +1819,35 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
                   <FieldSettingsPanel item={selectedItem} />
                 ) : (
                   <Text type="secondary" style={{ fontSize: 12 }}>
-                    Click any field, task, or section on the canvas to open its Field Settings here.
+                    Click any field, task, or checklist on the canvas to open its Field Settings here.
                   </Text>
                 )
               ) : (
                 <>
-                  <div className="work-template-palette-title">Add field</div>
+                  <div className="work-template-palette-title">Add task</div>
+                  {structureMode !== 'empty' && (
+                    <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 10 }}>
+                      {structureMode === 'checklist'
+                        ? 'Checklist mode: add tasks inside checklists only.'
+                        : 'Task mode: checklist is unavailable for this template.'}
+                    </Text>
+                  )}
                   <div className="work-template-palette-section">Layout</div>
                   <div className="work-palette-grid">
-                    {WORK_PALETTE_LAYOUT.map((item) => (
-                      <PaletteItem key={item.type} type={item.type} label={item.label} />
-                    ))}
+                    {WORK_PALETTE_LAYOUT.map((item) => {
+                      const checklistDisabled = item.type === 'section' && structureMode === 'flat'
+                      return (
+                        <PaletteItem
+                          key={item.type}
+                          type={item.type}
+                          label={item.label}
+                          disabled={checklistDisabled}
+                          disabledReason={
+                            checklistDisabled ? STRUCTURE_MODE_MESSAGES.flatBlocksChecklist : undefined
+                          }
+                        />
+                      )
+                    })}
                   </div>
                   <div className="work-template-palette-section">Data type</div>
                   <div className="work-palette-grid">
@@ -2405,6 +1893,10 @@ const toChecklistItem = (item: WorkTemplateItem): WorkChecklistItem => ({
   showWhenFieldId: item.showWhenFieldId,
   showWhenEquals: item.showWhenEquals,
   showWhenConditions: item.showWhenConditions,
+  defaultValue: item.defaultValue,
+  isReadOnly: item.isReadOnly,
+  readOnlyMode: item.isReadOnly ? 'always' : item.readOnlyMode,
+  value: item.isReadOnly ? item.defaultValue : undefined,
   fields: item.fields?.map(toChecklistItem),
   subTasks: item.subTasks?.map(toChecklistItem),
   children: item.children?.map(toChecklistItem),
