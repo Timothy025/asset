@@ -4,6 +4,7 @@ export type WorkDataType =
   | 'text'
   | 'multiple_choice'
   | 'image'
+  | 'media'
   | 'number'
   | 'date'
   | 'checkbox'
@@ -165,7 +166,7 @@ export type WorkPaletteType =
   | 'textarea'
   | 'number'
   | 'date'
-  | 'image'
+  | 'media'
   | 'radio'
   | 'dropdown'
   | 'checkbox'
@@ -181,7 +182,7 @@ export const WORK_PALETTE_FIELDS: Array<{ type: WorkPaletteType; label: string }
   { type: 'textarea', label: 'Long text' },
   { type: 'number', label: 'Number' },
   { type: 'date', label: 'Date' },
-  { type: 'image', label: 'Photo' },
+  { type: 'media', label: 'Media' },
   { type: 'radio', label: 'Radio' },
   { type: 'dropdown', label: 'Dropdown' },
   { type: 'checkbox', label: 'Checkbox' },
@@ -196,6 +197,7 @@ const FIELD_LABELS: Record<string, string> = {
   number: 'Number',
   date: 'Date',
   image: 'Photo',
+  media: 'Media',
   radio: 'Radio',
   dropdown: 'Dropdown',
   checkbox: 'Checkbox',

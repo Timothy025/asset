@@ -93,7 +93,22 @@ export type EmailScheduleType = 'project-end' | 'checklist-end' | 'stage-end' | 
 export interface ChecklistItem {
   id: string
   description: string
-  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown' | 'none' | 'three_phase_voltage' | 'email' | 'rating' | 'boolean'
+  dataType:
+    | 'text'
+    | 'multiple_choice'
+    | 'image'
+    | 'media'
+    | 'number'
+    | 'date'
+    | 'checkbox'
+    | 'radio'
+    | 'textarea'
+    | 'dropdown'
+    | 'none'
+    | 'three_phase_voltage'
+    | 'email'
+    | 'rating'
+    | 'boolean'
   required?: boolean
   options?: string[]
   /** Email data type: which email (template key or label) */
@@ -510,7 +525,7 @@ const TemplateBuilderPage: React.FC = () => {
         { id: 'task-3', description: 'Firmware & software version check', dataType: 'text', required: true },
         { id: 'task-4', description: 'Emergency stop push-button test', dataType: 'radio', required: true, options: ['Pass', 'Fail'] },
         { id: 'task-5', description: 'Servicing Completion Date', dataType: 'date', required: true },
-        { id: 'task-6', description: 'Upload component photos / site proof', dataType: 'image', required: false },
+        { id: 'task-6', description: 'Upload component photos / site proof', dataType: 'media', required: false },
         { id: 'task-7', description: 'Select Service Rating', dataType: 'dropdown', required: false, options: ['Excellent', 'Good', 'Average', 'Poor'] }
       ]
     } else {
@@ -519,7 +534,7 @@ const TemplateBuilderPage: React.FC = () => {
         { id: 'task-2', description: 'Clean air filters & ventilation fans', dataType: 'radio', required: true, options: ['Done', 'Not Needed', 'Replaced'] },
         { id: 'task-3', description: 'Torque check for all electrical connectors', dataType: 'number', required: false },
         { id: 'task-4', description: 'Routine Maintenance Remarks', dataType: 'textarea', required: false },
-        { id: 'task-5', description: 'Maintenance Evidence Photos', dataType: 'image', required: false },
+        { id: 'task-5', description: 'Maintenance Evidence Photos', dataType: 'media', required: false },
         { id: 'task-6', description: 'Overall PM Status', dataType: 'multiple_choice', required: true, options: ['Safety Checked', 'Cleaned', 'Calibrated'] }
       ]
     }
@@ -2002,11 +2017,11 @@ const TemplateBuilderPage: React.FC = () => {
           </div>
         )}
 
-        {/* Preview-only image upload button for image data type */}
-        {item.dataType === 'image' && (
+        {/* Preview-only media upload button */}
+        {(item.dataType === 'image' || item.dataType === 'media') && (
           <div className="task-options-container">
             <Button type="dashed" size="small" style={{ width: '100%' }} disabled>
-              + Upload Image
+              + Upload {item.dataType === 'media' ? 'Media' : 'Image'}
             </Button>
           </div>
         )}

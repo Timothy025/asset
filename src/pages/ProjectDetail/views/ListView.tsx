@@ -903,10 +903,11 @@ const ListView: React.FC<ListViewProps> = ({
               )}
 
               {/* Media Uploads */}
-              {(task.dataType === 'image' || task.dataType === 'video' || task.dataType === 'document') && (
+              {(task.dataType === 'image' || task.dataType === 'media' || task.dataType === 'video' || task.dataType === 'document') && (
                 <div className="task-options-container" style={{ padding: '8px', border: '1px dashed #d9d9d9', borderRadius: '4px', textAlign: 'center', backgroundColor: '#fafafa' }}>
                   <Text type="secondary" style={{ fontSize: '12px' }}>
                     {task.dataType === 'image' && 'User will upload an image'}
+                    {task.dataType === 'media' && 'User will upload media'}
                     {task.dataType === 'video' && 'User will upload a video'}
                     {task.dataType === 'document' && 'User will upload a document'}
                   </Text>

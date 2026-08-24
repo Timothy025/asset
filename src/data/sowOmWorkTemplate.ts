@@ -47,14 +47,14 @@ const remarksWhenYes = (id: string, visualCheckId: string, helpText?: string): W
 
 const mediaWhenYes = (id: string, visualCheckId: string): WorkTemplateItem => ({
   id,
-  description: 'Photo',
-  dataType: 'image',
+  description: 'Media',
+  dataType: 'media',
   required: false,
   itemKind: 'task',
   visibility: 'when',
   showWhenFieldId: visualCheckId,
   showWhenEquals: 'Yes',
-  showWhenConditions: showWhenYes(visualCheckId, 'photo')
+  showWhenConditions: showWhenYes(visualCheckId, 'media')
 })
 
 export const SOW_OM_WORK_TASKS: WorkTemplateItem[] = [

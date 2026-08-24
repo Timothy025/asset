@@ -97,7 +97,7 @@ const PALETTE_ICONS: Record<WorkPaletteType, typeof faListUl> = {
   textarea: faAlignLeft,
   number: faHashtag,
   date: faCalendar,
-  image: faCamera,
+  media: faCamera,
   radio: faCircleCheck,
   dropdown: faCaretDown,
   checkbox: faCheckSquare,
@@ -114,7 +114,7 @@ const PALETTE_LABELS: Record<WorkPaletteType, string> = {
   textarea: 'Long text',
   number: 'Number',
   date: 'Date',
-  image: 'Photo',
+  media: 'Media',
   radio: 'Radio',
   dropdown: 'Dropdown',
   checkbox: 'Checkbox',
@@ -335,7 +335,7 @@ const LOGIC_MODE_OPTIONS = [
 ] as const
 
 const canHaveReadOnlyContent = (dataType?: string) =>
-  dataType === 'text' || dataType === 'textarea' || dataType === 'image'
+  dataType === 'text' || dataType === 'textarea' || dataType === 'image' || dataType === 'media'
 
 const ShowThisFieldSettings: React.FC<{ item: WorkTemplateItem }> = ({ item }) => {
   const { rootTasks, onUpdate } = useBuilderUi()
@@ -405,6 +405,7 @@ const ShowThisFieldSettings: React.FC<{ item: WorkTemplateItem }> = ({ item }) =
         date: 'Enter date (YYYY-MM-DD)',
         email: 'Enter email',
         image: 'Has photo / empty',
+        media: 'Has media / empty',
         three_phase_voltage: 'Enter voltage value'
       }
 
@@ -1060,11 +1061,13 @@ const PreviewTaskRow: React.FC<{ item: WorkTemplateItem; title?: string; number?
           {(dataType === 'text' || dataType === 'number' || dataType === 'date') && (
             <MultiResponseEntriesEditor item={item} isEditMode={false} onUpdate={() => undefined} />
           )}
-          {dataType === 'image' && (
+          {(dataType === 'image' || dataType === 'media') && (
             item.isReadOnly && item.defaultValue ? (
               <img src={item.defaultValue} alt="" style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover' }} />
             ) : (
-              <Button type="dashed" size="small" disabled>+ Upload Image</Button>
+              <Button type="dashed" size="small" disabled>
+                + Upload {dataType === 'media' ? 'Media' : 'Image'}
+              </Button>
             )
           )}
           {dataType === 'three_phase_voltage' && (
@@ -1276,7 +1279,7 @@ const SortableTaskCard: React.FC<{
           />
         </div>
       )}
-      {isEditMode && !selectionMode && item.dataType === 'image' && (
+      {isEditMode && !selectionMode && (item.dataType === 'image' || item.dataType === 'media') && (
         <div style={{ marginTop: 8, marginLeft: 26 }} onClick={(e) => e.stopPropagation()}>
           {item.isReadOnly ? (
             <Upload
@@ -1292,11 +1295,15 @@ const SortableTaskCard: React.FC<{
               {item.defaultValue ? (
                 <img src={item.defaultValue} alt="" style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover', display: 'block' }} />
               ) : (
-                <Button type="dashed" size="small">+ Attach image to template</Button>
+                <Button type="dashed" size="small">
+                  + Attach {item.dataType === 'media' ? 'media' : 'image'} to template
+                </Button>
               )}
             </Upload>
           ) : (
-            <Button type="dashed" size="small" disabled>+ Upload Image</Button>
+            <Button type="dashed" size="small" disabled>
+              + Upload {item.dataType === 'media' ? 'media' : 'image'}
+            </Button>
           )}
         </div>
       )}

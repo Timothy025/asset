@@ -208,7 +208,7 @@ export interface Task {
   assignee?: string;
   priority: 'low' | 'medium' | 'high' | 'urgent';
   tags?: string[];
-  dataType?: 'text' | 'textarea' | 'number' | 'date' | 'multiple_choice' | 'dropdown' | 'radio' | 'checkbox' | 'image' | 'video' | 'document' | 'email' | 'phone' | 'url' | 'currency' | 'percentage';
+  dataType?: 'text' | 'textarea' | 'number' | 'date' | 'multiple_choice' | 'dropdown' | 'radio' | 'checkbox' | 'image' | 'media' | 'video' | 'document' | 'email' | 'phone' | 'url' | 'currency' | 'percentage';
   value?: any;
   options?: string[];
   estimatedHours?: number;

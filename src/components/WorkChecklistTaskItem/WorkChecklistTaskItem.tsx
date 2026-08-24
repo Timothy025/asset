@@ -284,14 +284,14 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
         </div>
       )}
 
-      {dataType === 'image' && (
+      {(dataType === 'image' || dataType === 'media') && (
         <div className="task-options-container">
           {isReadOnly && lockedText ? (
             <img src={lockedText} alt="" style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover' }} />
           ) : (
             <Upload disabled={isReadOnly}>
               <Button type="dashed" size="small" style={{ width: '100%' }} icon={<UploadOutlined />} disabled={isReadOnly}>
-                + Upload Image
+                + Upload {dataType === 'media' ? 'Media' : 'Image'}
               </Button>
             </Upload>
           )}

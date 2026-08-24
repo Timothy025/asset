@@ -5,6 +5,7 @@ export const getDataTypeOptions = () => [
   { value: 'date', label: 'Date' },
   { value: 'textarea', label: 'Long Text' },
   { value: 'image', label: 'Image' },
+  { value: 'media', label: 'Media' },
   { value: 'multiple_choice', label: 'Multiple Choice' },
   { value: 'radio', label: 'Radio' },
   { value: 'checkbox', label: 'Checkbox' },
@@ -33,6 +34,7 @@ export const getDataTypeColor = (dataType?: string): string => {
     boolean: 'default',
     three_phase_voltage: 'geekblue',
     image: 'green',
+    media: 'green',
     number: 'orange',
     date: 'magenta',
   }
