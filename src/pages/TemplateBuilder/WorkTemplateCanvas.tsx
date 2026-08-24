@@ -1420,7 +1420,6 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
   const [activeType, setActiveType] = useState<WorkPaletteType | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [rightPanel, setRightPanel] = useState<'add' | 'settings'>('add')
   const [clipboard, setClipboard] = useState<WorkTemplateItem | null>(null)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
   // Older templates were stored as a flat list of items. migrateWorkTasks is
@@ -1451,9 +1450,6 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incomingTasks])
 
-  React.useEffect(() => {
-    if (selectedId && selectedItem) setRightPanel('settings')
-  }, [selectedId, selectedItem])
 
   React.useEffect(() => {
     if (selectedId && !findItemById(tasks, selectedId)) setSelectedId(null)
@@ -1535,10 +1531,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
   const builderUiValue = useMemo<BuilderUiContextValue>(
     () => ({
       selectedId,
-      setSelectedId: (id) => {
-        setSelectedId(id)
-        if (id) setRightPanel('settings')
-      },
+      setSelectedId,
       rootTasks: tasks,
       onUpdate: handleUpdate,
       onDelete: handleDelete,
@@ -1801,70 +1794,6 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
             )}
           </FormDropArea>
 
-          {isEditMode && !selectionMode && (
-            <aside className="work-template-palette" onClick={(e) => e.stopPropagation()}>
-              <Segmented
-                block
-                size="small"
-                value={rightPanel}
-                style={{ marginBottom: 12 }}
-                options={[
-                  { label: 'Add task', value: 'add' },
-                  { label: 'Settings', value: 'settings' }
-                ]}
-                onChange={(value) => setRightPanel(value as 'add' | 'settings')}
-              />
-              {rightPanel === 'settings' ? (
-                selectedItem ? (
-                  <FieldSettingsPanel item={selectedItem} />
-                ) : (
-                  <Text type="secondary" style={{ fontSize: 12 }}>
-                    Click any field, task, or checklist on the canvas to open its Field Settings here.
-                  </Text>
-                )
-              ) : (
-                <>
-                  <div className="work-template-palette-title">Add task</div>
-                  {structureMode !== 'empty' && (
-                    <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 10 }}>
-                      {structureMode === 'checklist'
-                        ? 'Checklist mode: add tasks inside checklists only.'
-                        : 'Task mode: checklist is unavailable for this template.'}
-                    </Text>
-                  )}
-                  <div className="work-template-palette-section">Layout</div>
-                  <div className="work-palette-grid">
-                    {WORK_PALETTE_LAYOUT.map((item) => {
-                      const checklistDisabled = item.type === 'section' && structureMode === 'flat'
-                      return (
-                        <PaletteItem
-                          key={item.type}
-                          type={item.type}
-                          label={item.label}
-                          disabled={checklistDisabled}
-                          disabledReason={
-                            checklistDisabled ? STRUCTURE_MODE_MESSAGES.flatBlocksChecklist : undefined
-                          }
-                        />
-                      )
-                    })}
-                  </div>
-                  <div className="work-template-palette-section">Data type</div>
-                  <div className="work-palette-grid">
-                    {WORK_PALETTE_FIELDS.map((item) => (
-                      <PaletteItem key={item.type} type={item.type} label={item.label} />
-                    ))}
-                  </div>
-                  {clipboard && (
-                    <div style={{ marginTop: 12, padding: '8px', background: '#f0fdf4', borderRadius: 6, border: '1px solid #86efac' }}>
-                      <div style={{ fontSize: 11, fontWeight: 600, color: '#16a34a', marginBottom: 4 }}>Clipboard</div>
-                      <div style={{ fontSize: 12, color: '#334155' }}>{clipboard.description || 'Copied item'}</div>
-                    </div>
-                  )}
-                </>
-              )}
-            </aside>
-          )}
         </div>
 
         <DragOverlay>
