@@ -4,6 +4,18 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 16db62a
+**Date:** 2026-08-24
+**Message:** Remove 'Checklist' label from section cards in preview and edit mode
+
+**Files Modified:**
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+
+**Summary:**
+Removed the small redundant "Checklist" badge (`work-section-label` div) that appeared above every section heading in both the preview canvas and the editable section card. The section title alone is sufficient.
+
+---
+
 ## Commit: 279b57b
 **Date:** 2026-08-24
 **Message:** Wire SOW O&M checklist data into Preventive Maintenance for EV Infra template
