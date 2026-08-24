@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 9f9e0d6
+**Date:** 2026-08-24
+**Message:** Change SOW O&M photo fields from dataType image to media
+
+**Files Modified:**
+- `src/data/sowOmWorkTemplate.ts`
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+- `src/utils/workTemplateModel.ts`
+- `src/utils/checklistDataTypes.ts`
+- `src/pages/TemplateBuilder/TemplateBuilderPage.tsx`
+- `src/pages/ProjectDetail/ProjectDetail.tsx`
+- `src/pages/ProjectDetail/views/ListView.tsx`
+
+**Summary:**
+Updated generated SOW O&M checklist template photo fields to use `dataType: 'media'` instead of `dataType: 'image'`.
+Added `media` support in the web builder/presentation layer (palette, read-only preview, upload controls, and checklist data-type options/colors) and treated media uploads like images in project detail list rendering.
+
+---
+
 ## Commit: 16db62a
 **Date:** 2026-08-24
 **Message:** Remove 'Checklist' label from section cards in preview and edit mode
