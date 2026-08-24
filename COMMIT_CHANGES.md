@@ -4,6 +4,21 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+### Commit: `df6423b`
+- **Date**: Mon Aug 24 12:44:24 2026 +0530
+- **Message**: `feat: add read-only template fields and full-width Duplicate in Field Settings`
+- **Files Modified**:
+  - `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+  - `src/data/mockTemplateData.ts`
+  - `src/pages/TemplateBuilder/TemplateBuilderPage.tsx`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+  - `src/utils/templateChecklistGroups.ts`
+  - `src/utils/workTemplateModel.ts`
+- **Summary**: Work Template Builder can mark short text, long text, and media as read-only template content; Field Settings removes Delete and uses a full-width Duplicate action. Checklist runtime honors `isReadOnly` / `readOnlyMode`.
+
+---
+
 ### Commit: `0961376`
 - **Date**: Sun Aug 23 16:37:01 2026 +0530
 - **Message**: `docs: update COMMIT_CHANGES.md for PM policy and master data commit`
