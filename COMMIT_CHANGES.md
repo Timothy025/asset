@@ -4,6 +4,34 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 7d9392f
+**Date:** 2026-08-24 15:27:21 +0530
+**Message:** Add EV Infra PM checklist to work and preventive-maintenance mock data
+
+**Files Modified:**
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx`
+- `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+- `src/components/WorkDetailsModal/WorkDetailsModal.tsx`
+- `src/data/mockTemplateData.ts`
+- `src/data/sowOmWorkTemplate.ts`
+- `src/pages/MasterData/MasterDataPage.css`
+- `src/pages/MasterData/MasterDataPage.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/pages/ProjectDetail/data/mockData.ts`
+- `src/pages/TemplateBuilder/TemplateBuilderPage.tsx`
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- `src/pages/WorkManagement/WorkManagementPage.tsx`
+- `src/utils/policyManagement.ts`
+- `src/utils/templateChecklistGroups.ts`
+- `src/utils/workTemplateModel.ts`
+
+**Summary:**
+Added Preventive Maintenance for EV Infra as the first mock work in Preventive Maintenance and Work Management, and open it with Yes/No radios plus Yes-linked remarks from the Monthly PM template. Also aligned work-template runtime, checklist reveal, and policy-management Master Data changes. Production `tsc && vite build` succeeded.
+
+---
+
 ## Commit: 9f9e0d6
 **Date:** 2026-08-24
 **Message:** Change SOW O&M photo fields from dataType image to media
