@@ -4,6 +4,19 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 2cc0b7d
+**Date:** 2026-08-24
+**Message:** Remove right-side Field Settings panel from WorkTemplateCanvas
+
+**Files Modified:**
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+
+**Summary:**
+Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplateCanvas`. The canvas now fills the full available width. Cleaned up the `rightPanel` useState and all `setRightPanel` call sites that were wired to the removed panel. TypeScript compiles clean with no errors.
+
+---
+
 ### Commit: `df6423b`
 - **Date**: Mon Aug 24 12:44:24 2026 +0530
 - **Message**: `feat: add read-only template fields and full-width Duplicate in Field Settings`

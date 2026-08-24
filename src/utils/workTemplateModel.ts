@@ -370,7 +370,13 @@ const migrateFlatLegacyTask = (task: WorkTemplateItem): WorkTemplateItem => {
     defaultValue: task.defaultValue,
     isReadOnly: task.isReadOnly,
     visibility: task.visibility,
+    showWhenFieldId: task.showWhenFieldId,
+    showWhenEquals: task.showWhenEquals,
+    showWhenConditions: task.showWhenConditions,
     requireMode: task.requireMode,
+    requireWhenFieldId: task.requireWhenFieldId,
+    requireWhenEquals: task.requireWhenEquals,
+    requireWhenConditions: task.requireWhenConditions,
     readOnlyMode: task.isReadOnly ? 'always' : task.readOnlyMode
   }
 

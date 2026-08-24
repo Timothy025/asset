@@ -127,6 +127,10 @@ const normalizeWorkChecklistItem = (item: {
   defaultValue?: string
   isReadOnly?: boolean
   readOnlyMode?: 'always' | 'when' | 'roles' | 'never'
+  visibility?: 'always' | 'when' | 'roles' | 'never'
+  showWhenFieldId?: string
+  showWhenEquals?: string
+  showWhenConditions?: WorkChecklistItem['showWhenConditions']
 }): WorkChecklistItem => ({
   id: item.id,
   description: item.description,
@@ -138,6 +142,10 @@ const normalizeWorkChecklistItem = (item: {
   defaultValue: item.defaultValue,
   isReadOnly: item.isReadOnly,
   readOnlyMode: item.isReadOnly ? 'always' : item.readOnlyMode,
+  visibility: item.visibility,
+  showWhenFieldId: item.showWhenFieldId,
+  showWhenEquals: item.showWhenEquals,
+  showWhenConditions: item.showWhenConditions,
   value: item.value ?? (item.isReadOnly ? item.defaultValue : undefined),
   fields: item.fields?.map(normalizeWorkChecklistItem),
   subTasks: item.subTasks?.map(normalizeWorkChecklistItem),
@@ -169,11 +177,22 @@ export const templateDataToChecklistGroups = (templateData: {
     dataType?: string
     required?: boolean
     options?: string[]
+    itemKind?: string
     fields?: WorkChecklistItem[]
     subTasks?: WorkChecklistItem[]
+    children?: Array<WorkChecklistItem & {
+      visibility?: 'always' | 'when' | 'roles' | 'never'
+      showWhenFieldId?: string
+      showWhenEquals?: string
+      showWhenConditions?: WorkChecklistItem['showWhenConditions']
+    }>
     linkedTaskId?: string
     defaultValue?: string
     isReadOnly?: boolean
+    visibility?: 'always' | 'when' | 'roles' | 'never'
+    showWhenFieldId?: string
+    showWhenEquals?: string
+    showWhenConditions?: WorkChecklistItem['showWhenConditions']
   }>
 }): WorkChecklistGroup[] => {
   if (Array.isArray(templateData.stages) && templateData.stages.length > 0) {
@@ -188,6 +207,17 @@ export const templateDataToChecklistGroups = (templateData: {
   }
 
   if (Array.isArray(templateData.tasks) && templateData.tasks.length > 0) {
+    // If the task list uses itemKind: 'section' to group items, convert each section to a group
+    const hasSections = templateData.tasks.some((t) => t.itemKind === 'section')
+    if (hasSections) {
+      return templateData.tasks
+        .filter((t) => t.itemKind === 'section')
+        .map((sec) => ({
+          id: sec.id,
+          title: sec.description,
+          items: (sec.children || []).map(normalizeWorkChecklistItem)
+        }))
+    }
     return [{
       id: `${templateData.templateTitle}-group`,
       title: templateData.templateTitle,
