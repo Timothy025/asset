@@ -27,7 +27,7 @@ import {
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward, faBell, faCheck, faTimes, faColumns, faCaretRight, faSliders, faLayerGroup } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward, faBell, faCheck, faTimes, faColumns, faCaretRight, faSliders } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import ChecklistModal from '../../components/ChecklistModal';
 import IssueWorkModal from '../../components/IssueWorkModal';
@@ -77,17 +77,6 @@ interface MaintenanceTask {
 }
 
 const DEFAULT_PAGE_SIZE = 15;
-const PM_ACTION_BUTTON_WIDTH = 120;
-const PM_ACTION_BUTTON_STYLE: React.CSSProperties = {
-  width: PM_ACTION_BUTTON_WIDTH,
-  minWidth: PM_ACTION_BUTTON_WIDTH,
-  fontSize: '12px',
-  height: '24px',
-  padding: '0 8px',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center'
-};
 
 const CustomTreeFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters, treeData, placeholder }: any) => {
   const [searchText, setSearchText] = useState('');
@@ -496,7 +485,7 @@ const PreventiveMaintenance: React.FC = () => {
 
   // Mock data for maintenance tasks with date-shifting and persistence
   const [maintenanceTasks, setMaintenanceTasks] = useState<MaintenanceTask[]>(() => {
-    const saved = localStorage.getItem('pm_tasks_state_v6');
+    const saved = localStorage.getItem('pm_tasks_state_v8');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -1352,7 +1341,7 @@ const PreventiveMaintenance: React.FC = () => {
       };
     });
 
-    localStorage.setItem('pm_tasks_state_v6', JSON.stringify(shifted));
+    localStorage.setItem('pm_tasks_state_v8', JSON.stringify(shifted));
     return shifted;
   });
 
@@ -1469,7 +1458,7 @@ const PreventiveMaintenance: React.FC = () => {
         }
         return task;
       });
-      localStorage.setItem('pm_tasks_state_v6', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v8', JSON.stringify(updated));
       return updated;
     });
 
@@ -1504,7 +1493,7 @@ const PreventiveMaintenance: React.FC = () => {
             }
             return task;
           });
-          localStorage.setItem('pm_tasks_state_v6', JSON.stringify(updated));
+          localStorage.setItem('pm_tasks_state_v8', JSON.stringify(updated));
           return updated;
         });
 
@@ -2316,7 +2305,7 @@ const PreventiveMaintenance: React.FC = () => {
     filteredBaseColumns.push({
       title: 'Action',
       key: 'action',
-      width: 230,
+      width: 148,
       fixed: 'right' as const,
       render: (_: any, record: MaintenanceTask) => {
         const hasEarlierUnissued = maintenanceTasks.some(t => 
@@ -2328,63 +2317,39 @@ const PreventiveMaintenance: React.FC = () => {
         );
 
         return (
-          <Space size="small">
+          <Space size={8} className="pm-action-cell">
             {record.status === 'Requested' && !record.skipped ? (
-              <>
-                <Button
-                  type="primary"
-                  size="small"
-                  className="pm-action-btn pm-action-btn--accept-field-request"
-                  style={{
-                    height: '28px',
-                    width: '150px',
-                    minWidth: '150px',
-                    padding: '0 10px',
-                    backgroundColor: '#1677ff',
-                    borderColor: '#1677ff',
-                    color: '#fff',
-                    fontWeight: 600,
-                    fontSize: '12px',
-                    borderRadius: '4px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                  onClick={() => handleIssueWorkClick(record)}
-                >
-                  Accept Field Request
-                </Button>
-                <Button
-                  danger
-                  size="small"
-                  className="pm-action-btn pm-action-btn--cancel"
-                  style={{
-                    height: '30px',
-                    width: '30px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: '4px'
-                  }}
-                  icon={<FontAwesomeIcon icon={faTimes} />}
-                  onClick={() => handleRejectTask(record.id)}
-                />
-              </>
+              <div className="pm-action-pair">
+                <Tooltip title="Approve">
+                  <Button
+                    type="primary"
+                    size="small"
+                    className="pm-action-btn pm-action-btn--approve"
+                    aria-label="Approve"
+                    icon={<FontAwesomeIcon icon={faCheck} />}
+                    onClick={() => handleIssueWorkClick(record)}
+                  />
+                </Tooltip>
+                <Tooltip title="Reject">
+                  <Button
+                    danger
+                    size="small"
+                    className="pm-action-btn pm-action-btn--reject"
+                    aria-label="Reject"
+                    icon={<FontAwesomeIcon icon={faTimes} />}
+                    onClick={() => handleRejectTask(record.id)}
+                  />
+                </Tooltip>
+              </div>
             ) : record.status === 'Unassigned' && !record.skipped ? (
-              <Tooltip title={hasEarlierUnissued ? "Previous sequence work must be issued first" : undefined}>
+              <Tooltip title={hasEarlierUnissued ? 'Previous sequence work must be issued first' : undefined}>
                 <span>
                   <Button
                     type="primary"
                     danger
                     size="small"
-                    className="pm-action-btn"
+                    className="pm-action-btn pm-action-btn--issue"
                     disabled={hasEarlierUnissued}
-                    style={{
-                      ...PM_ACTION_BUTTON_STYLE,
-                      backgroundColor: hasEarlierUnissued ? '#f5f5f5' : '#E23151',
-                      borderColor: hasEarlierUnissued ? '#d9d9d9' : '#E23151',
-                      color: hasEarlierUnissued ? 'rgba(0, 0, 0, 0.25)' : '#fff'
-                    }}
                     onClick={() => handleIssueWorkClick(record)}
                   >
                     + Issue work
@@ -2392,25 +2357,15 @@ const PreventiveMaintenance: React.FC = () => {
                 </span>
               </Tooltip>
             ) : record.skipped ? (
-              <Tag
-                color="orange"
-                className="pm-action-tag"
-                style={{
-                  margin: 0,
-                  width: PM_ACTION_BUTTON_WIDTH,
-                  minWidth: PM_ACTION_BUTTON_WIDTH,
-                  textAlign: 'center'
-                }}
-              >
+              <Tag color="orange" className="pm-action-tag">
                 Skipped
               </Tag>
             ) : (
               <Button
                 type="default"
                 size="small"
-                className="pm-action-btn"
+                className="pm-action-btn pm-action-btn--view"
                 icon={<FontAwesomeIcon icon={faEye} />}
-                style={PM_ACTION_BUTTON_STYLE}
                 onClick={() => handleViewWork(record.id)}
               >
                 View Work
@@ -2443,7 +2398,7 @@ const PreventiveMaintenance: React.FC = () => {
   const handleRejectTask = (id: string) => {
     setMaintenanceTasks(prev => {
       const updated = prev.filter(t => t.id !== id);
-      localStorage.setItem('pm_tasks_state_v6', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v8', JSON.stringify(updated));
       return updated;
     });
     message.success('PM request rejected');
@@ -2503,6 +2458,8 @@ const PreventiveMaintenance: React.FC = () => {
             return 'video';
           case 'email':
             return 'email';
+          case 'none':
+            return 'none';
           default:
             return 'string';
         }
@@ -2557,6 +2514,7 @@ const PreventiveMaintenance: React.FC = () => {
               required: templateTask.required,
               options: templateTask.options,
               placeholder: templateTask.description,
+              dataType: templateTask.dataType,
               optionLinkedTaskIds: templateTask.optionLinkedTaskIds,
               defaultValue: templateTask.defaultValue,
               isReadOnly: templateTask.isReadOnly,
@@ -3644,7 +3602,7 @@ const PreventiveMaintenance: React.FC = () => {
               )}
             </div>
 
-            <Button
+            {/* <Button
               type={isGroupedByStationDate ? 'primary' : 'default'}
               icon={<FontAwesomeIcon icon={faLayerGroup} />}
               onClick={() => setIsGroupedByStationDate(!isGroupedByStationDate)}
@@ -3655,7 +3613,7 @@ const PreventiveMaintenance: React.FC = () => {
               }
             >
               {isGroupedByStationDate ? 'Grouped View (±15 Days)' : 'Group by Station & Date (±15 Days)'}
-            </Button>
+            </Button> */}
           </div>
 
         </div>
@@ -3894,7 +3852,7 @@ const PreventiveMaintenance: React.FC = () => {
         onSave={handleChecklistSave}
         onTaskUpdate={handleTaskUpdate}
         workMeta={selectedWorkMeta}
-        modalWidth={1400}
+        modalWidth="92vw"
         reducedMargins
         hideSaveButton={false}
         hideFC={true}

@@ -71,7 +71,8 @@ import {
   moveTaskToIndex,
   padOptionLinks,
   removeItemById,
-  updateItemById
+  updateItemById,
+  buildTaskNumbers
 } from '../../utils/workTemplateModel'
 import { WorkChecklistItem } from '../../utils/templateChecklistGroups'
 import WorkChecklistTaskItem from '../../components/WorkChecklistTaskItem/WorkChecklistTaskItem'
@@ -473,25 +474,6 @@ const numberedTaskSelectOptions = (
         : task.description || 'Untitled task'
     }))
 
-const buildTaskNumbers = (items: WorkTemplateItem[]): Map<string, string> => {
-  const { targetIds } = getOptionRevealState(items, () => undefined)
-  const numbers = new Map<string, string>()
-  let taskCount = 0
-  const walk = (list: WorkTemplateItem[]) => {
-    list.forEach((item) => {
-      if (item.itemKind === 'section') {
-        walk(item.children || [])
-        return
-      }
-      if (targetIds.has(item.id)) return
-      taskCount += 1
-      numbers.set(item.id, String(taskCount))
-    })
-  }
-  walk(items)
-  return numbers
-}
-
 const TaskNumber: React.FC<{ value?: string }> = ({ value }) =>
   value ? <span className="work-task-number">{value}.</span> : null
 
@@ -502,6 +484,67 @@ interface WorkTemplateCanvasProps {
   selectionMode?: boolean
   selectedIds?: string[]
   onToggleSelect?: (id: string) => void
+}
+
+const ExpandAllControl: React.FC<{ visible: boolean; allExpanded: boolean; onToggle: () => void }> = ({
+  visible,
+  allExpanded,
+  onToggle
+}) => {
+  if (!visible) return null
+  return (
+    <div className="work-section-expand-bar">
+      <button type="button" className="work-section-expand-all" onClick={onToggle}>
+        {allExpanded ? 'Collapse All' : 'Expand All'}
+      </button>
+    </div>
+  )
+}
+
+const useSectionExpand = (tasks: WorkTemplateItem[]) => {
+  const sectionIds = useMemo(
+    () => tasks.filter((task) => task.itemKind === 'section').map((task) => task.id),
+    [tasks]
+  )
+  const sectionIdKey = sectionIds.join('|')
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set())
+
+  React.useEffect(() => {
+    const valid = new Set(sectionIdKey ? sectionIdKey.split('|') : [])
+    setExpandedIds((prev) => {
+      const next = new Set<string>()
+      prev.forEach((id) => {
+        if (valid.has(id)) next.add(id)
+      })
+      return next.size === prev.size ? prev : next
+    })
+  }, [sectionIdKey])
+
+  const allExpanded = sectionIds.length > 0 && sectionIds.every((id) => expandedIds.has(id))
+
+  const toggleSection = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const toggleAll = () => {
+    setExpandedIds(allExpanded ? new Set() : new Set(sectionIds))
+  }
+
+  const expandSection = (id: string) => {
+    setExpandedIds((prev) => {
+      if (prev.has(id)) return prev
+      const next = new Set(prev)
+      next.add(id)
+      return next
+    })
+  }
+
+  return { sectionIds, expandedIds, allExpanded, toggleSection, toggleAll, expandSection }
 }
 
 const HeadingEditInput: React.FC<{
@@ -536,16 +579,22 @@ const HeadingEditInput: React.FC<{
   }
 
   return (
-    <Input
+    <Input.TextArea
       className="work-heading-input"
       defaultValue={value}
       placeholder={placeholder}
       variant="borderless"
       autoFocus
-      style={{ flex: 1, fontSize, fontWeight }}
+      autoSize={{ minRows: 1, maxRows: 6 }}
+      style={{ flex: 1, fontSize, fontWeight, padding: 0 }}
       onFocus={(e) => e.target.select()}
       onBlur={(e) => finish(e.target.value)}
-      onPressEnter={(e) => finish(e.currentTarget.value)}
+      onPressEnter={(e) => {
+        if (!e.shiftKey) {
+          e.preventDefault()
+          finish(e.currentTarget.value)
+        }
+      }}
     />
   )
 }
@@ -645,7 +694,7 @@ const PreviewTaskRow: React.FC<{
         <Col flex="1">
           <div style={{ fontSize: 13, fontWeight: 600, color: '#333', padding: '4px 0', display: 'flex', gap: 8 }}>
             <TaskNumber value={number} />
-            <span>
+            <span style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
               {description || 'No description'}
               {item.required ? <span style={{ color: colors.primary.main, marginLeft: 4 }}>*</span> : null}
             </span>
@@ -693,29 +742,11 @@ const PreviewTaskRow: React.FC<{
           )}
           {dataType === 'textarea' && (
             item.isReadOnly ? (
-              <div style={{
-                width: '100%',
-                backgroundColor: '#fff',
-                border: '1px solid #d9d9d9',
-                borderRadius: 4,
-                padding: '8px 12px',
-                fontSize: 13,
-                color: '#334155',
-                minHeight: 60,
-                whiteSpace: 'pre-wrap'
-              }}>
+              <div className="work-long-text-field">
                 {item.defaultValue || 'Read-only text from template'}
               </div>
             ) : (
-              <div style={{
-                width: '100%',
-                backgroundColor: '#F5F5F5',
-                borderRadius: 4,
-                padding: '8px 12px',
-                fontSize: 12,
-                color: '#bfbfbf',
-                minHeight: 60
-              }}>
+              <div className="work-long-text-field is-placeholder">
                 User will type a longer answer here
               </div>
             )
@@ -758,6 +789,7 @@ const PreviewTaskBlock: React.FC<{
 const WorkPreviewList: React.FC<{ tasks: WorkTemplateItem[] }> = ({ tasks }) => {
   const numbers = buildTaskNumbers(tasks)
   const [answers, setAnswers] = useState<Record<string, unknown>>({})
+  const { sectionIds, expandedIds, allExpanded, toggleSection, toggleAll } = useSectionExpand(tasks)
   const optionReveal = useMemo(
     () => getOptionRevealState(tasks, (id) => answers[id]),
     [tasks, answers]
@@ -786,12 +818,34 @@ const WorkPreviewList: React.FC<{ tasks: WorkTemplateItem[] }> = ({ tasks }) => 
 
   return (
     <div>
+      <ExpandAllControl
+        visible={sectionIds.length > 0}
+        allExpanded={allExpanded}
+        onToggle={toggleAll}
+      />
       {tasks.map((item) => {
         if (item.itemKind === 'section') {
+          const isExpanded = expandedIds.has(item.id)
+          const childCount = item.children?.length || 0
           return (
-            <div key={item.id} className="work-section-card work-section-card--preview">
-              <div className="work-task-title" style={{ fontSize: 16, marginBottom: 8 }}>{item.description}</div>
-              {(item.children || []).map((child) => renderTask(child))}
+            <div
+              key={item.id}
+              className={`work-section-card work-section-card--preview${isExpanded ? '' : ' is-collapsed'}`}
+            >
+              <div
+                className="work-section-header"
+                onClick={() => toggleSection(item.id)}
+              >
+                <div className="work-task-title" style={{ fontSize: 16, flex: 1 }}>{item.description}</div>
+                <span className="work-section-count">
+                  ({childCount} {childCount === 1 ? 'task' : 'tasks'})
+                </span>
+                <FontAwesomeIcon
+                  icon={faCaretDown}
+                  className={`work-section-caret${isExpanded ? ' is-expanded' : ''}`}
+                />
+              </div>
+              {isExpanded ? (item.children || []).map((child) => renderTask(child)) : null}
             </div>
           )
         }
@@ -875,16 +929,29 @@ const SortableTaskCard: React.FC<{
             value={item.dataType}
             onChange={(dataType) => applyDataTypeChange(onUpdate, item, dataType)}
           />
-        ) : item.dataType && item.dataType !== 'none' ? (
-          <Tag color={getDataTypeColor(item.dataType)} style={{ margin: 0, border: 'none', fontSize: 11 }}>
-            {getDataTypeLabel(item.dataType)}
+        ) : (
+          <Tag color={getDataTypeColor(item.dataType || 'none')} style={{ margin: 0, border: 'none', fontSize: 11 }}>
+            {getDataTypeLabel(item.dataType || 'none')}
           </Tag>
-        ) : null}
+        )}
         {isEditMode && !selectionMode && (
           <Space size={4}>
+            <Checkbox
+              className="work-task-flag-check"
+              checked={Boolean(item.required)}
+              onClick={(e) => e.stopPropagation()}
+              onChange={(e) =>
+                onUpdate(item.id, {
+                  required: e.target.checked,
+                  requireMode: e.target.checked ? 'always' : 'never'
+                })
+              }
+            >
+              Required
+            </Checkbox>
             {canHaveReadOnlyContent(item.dataType) && (
               <Checkbox
-                className="work-task-readonly-check"
+                className="work-task-flag-check"
                 checked={Boolean(item.isReadOnly)}
                 onClick={(e) => e.stopPropagation()}
                 onChange={(e) =>
@@ -992,9 +1059,15 @@ const SortableTaskCard: React.FC<{
         />
       )}
       {isEditMode && !selectionMode && item.dataType === 'textarea' && (
-        <div style={{ marginTop: 8, marginLeft: 26 }} onClick={(e) => e.stopPropagation()}>
+        <div
+          className={`work-long-text-field work-task-indented-field${item.isReadOnly ? '' : ' is-placeholder'}`}
+          style={{ marginTop: 8 }}
+          onClick={(e) => e.stopPropagation()}
+        >
           <TextArea
-            rows={3}
+            className="work-long-text-input"
+            autoSize={{ minRows: 1, maxRows: 8 }}
+            style={{ width: '100%' }}
             placeholder={item.isReadOnly ? 'Enter template text' : 'User will type a longer answer here'}
             value={item.isReadOnly ? item.defaultValue : undefined}
             disabled={!item.isReadOnly}
@@ -1040,10 +1113,12 @@ const SortableSectionCard: React.FC<{
   rootTasks: WorkTemplateItem[]
   isEditMode: boolean
   isDraggingAnything: boolean
+  isExpanded: boolean
+  onToggleExpand: () => void
   onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void
   onDelete: (id: string) => void
   onDuplicate: (item: WorkTemplateItem) => void
-}> = ({ item, numbers, rootTasks, isEditMode, isDraggingAnything, onUpdate, onDelete, onDuplicate }) => {
+}> = ({ item, numbers, rootTasks, isEditMode, isDraggingAnything, isExpanded, onToggleExpand, onUpdate, onDelete, onDuplicate }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `task:${item.id}`,
     data: { kind: 'section', itemId: item.id },
@@ -1056,7 +1131,7 @@ const SortableSectionCard: React.FC<{
   return (
     <div
       ref={setNodeRef}
-      className={`work-section-card${isDragging ? ' is-dragging' : ''}${selected ? ' is-selected' : ''}`}
+      className={`work-section-card${isDragging ? ' is-dragging' : ''}${selected ? ' is-selected' : ''}${isExpanded ? '' : ' is-collapsed'}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       onClick={(e) => {
         if (!isEditMode) return
@@ -1064,75 +1139,99 @@ const SortableSectionCard: React.FC<{
         setSelectedId(item.id)
       }}
     >
-      <div className="work-task-header">
+      <div
+        className="work-section-header"
+        onClick={(e) => {
+          e.stopPropagation()
+          onToggleExpand()
+        }}
+      >
         {isEditMode && (
-          <div className="work-task-grip" {...attributes} {...listeners}>
+          <div
+            className="work-task-grip"
+            {...attributes}
+            {...listeners}
+            onClick={(e) => e.stopPropagation()}
+          >
             <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: 13 }} />
           </div>
         )}
-        <HeadingEditInput
-          value={item.description}
-          placeholder="Checklist name"
-          editMode={isEditMode}
-          fontSize="16px"
-          fontWeight={600}
-          onCommit={(description) => onUpdate(item.id, { description })}
-        />
+        <div style={{ flex: 1, minWidth: 0 }} onClick={(e) => e.stopPropagation()}>
+          <HeadingEditInput
+            value={item.description}
+            placeholder="Checklist name"
+            editMode={isEditMode}
+            fontSize="16px"
+            fontWeight={600}
+            onCommit={(description) => onUpdate(item.id, { description })}
+          />
+        </div>
+        <span className="work-section-count">
+          ({children.length} {children.length === 1 ? 'task' : 'tasks'})
+        </span>
         {isEditMode && (
-          <Space size={4}>
+          <Space size={4} onClick={(e) => e.stopPropagation()}>
             <Tooltip title="Duplicate">
               <Button type="text" size="small" icon={<FontAwesomeIcon icon={faCopy} />} onClick={() => onDuplicate(item)} />
             </Tooltip>
             <Button type="text" size="small" icon={<FontAwesomeIcon icon={faTrash} />} onClick={() => onDelete(item.id)} style={{ color: colors.primary.main }} />
           </Space>
         )}
+        <FontAwesomeIcon
+          icon={faCaretDown}
+          className={`work-section-caret${isExpanded ? ' is-expanded' : ''}`}
+        />
       </div>
-      <SortableContext items={children.map((child) => `task:${child.id}`)} strategy={verticalListSortingStrategy}>
-        {children.map((child, index) => (
-          <React.Fragment key={child.id}>
-            {isEditMode && (
+      {isExpanded && (
+        <>
+          <SortableContext items={children.map((child) => `task:${child.id}`)} strategy={verticalListSortingStrategy}>
+            {children.map((child, index) => (
+              <React.Fragment key={child.id}>
+                {isEditMode && (
+                  <InsertSlot
+                    id={`insert-section-task:${item.id}:${index}`}
+                    data={{ kind: 'insert-section-task', sectionId: item.id, index }}
+                    compact
+                    isDragging={isDraggingAnything}
+                    label="Drop a Task here"
+                  />
+                )}
+                <SortableTaskCard
+                  item={child}
+                  numbers={numbers}
+                  tasks={rootTasks}
+                  isEditMode={isEditMode}
+                  isDraggingAnything={isDraggingAnything}
+                  onUpdate={onUpdate}
+                  onDelete={onDelete}
+                  onDuplicate={onDuplicate}
+                />
+              </React.Fragment>
+            ))}
+            {isEditMode && children.length > 0 && (
               <InsertSlot
-                id={`insert-section-task:${item.id}:${index}`}
-                data={{ kind: 'insert-section-task', sectionId: item.id, index }}
+                id={`insert-section-task:${item.id}:${children.length}`}
+                data={{ kind: 'insert-section-task', sectionId: item.id, index: children.length }}
                 compact
                 isDragging={isDraggingAnything}
                 label="Drop a Task here"
               />
             )}
-            <SortableTaskCard
-              item={child}
-              numbers={numbers}
-              tasks={rootTasks}
-              isEditMode={isEditMode}
-              isDraggingAnything={isDraggingAnything}
-              onUpdate={onUpdate}
-              onDelete={onDelete}
-              onDuplicate={onDuplicate}
-            />
-          </React.Fragment>
-        ))}
-        {isEditMode && children.length > 0 && (
-          <InsertSlot
-            id={`insert-section-task:${item.id}:${children.length}`}
-            data={{ kind: 'insert-section-task', sectionId: item.id, index: children.length }}
-            compact
-            isDragging={isDraggingAnything}
-            label="Drop a Task here"
-          />
-        )}
-      </SortableContext>
-      {isEditMode && (
-        <div onClick={(e) => e.stopPropagation()}>
-          <InlineAddButton
-            label="Add task"
-            allowedTypes={WORK_PALETTE_FIELDS.map((field) => field.type)}
-            onAdd={(type) => {
-              onUpdate(item.id, {
-                children: [...(item.children || []), createFlatTaskFromPalette(type)]
-              })
-            }}
-          />
-        </div>
+          </SortableContext>
+          {isEditMode && (
+            <div onClick={(e) => e.stopPropagation()}>
+              <InlineAddButton
+                label="Add task"
+                allowedTypes={WORK_PALETTE_FIELDS.map((field) => field.type)}
+                onAdd={(type) => {
+                  onUpdate(item.id, {
+                    children: [...(item.children || []), createFlatTaskFromPalette(type)]
+                  })
+                }}
+              />
+            </div>
+          )}
+        </>
       )}
     </div>
   )
@@ -1157,6 +1256,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
   const structureMode = useMemo(() => getRootStructureMode(tasks), [tasks])
   const taskIds = useMemo(() => tasks.map((task) => `task:${task.id}`), [tasks])
   const numbers = useMemo(() => buildTaskNumbers(tasks), [tasks])
+  const { sectionIds, expandedIds, allExpanded, toggleSection, toggleAll, expandSection } = useSectionExpand(tasks)
   const selectedItem = selectedId ? findItemById(tasks, selectedId) : undefined
 
   React.useEffect(() => {
@@ -1202,6 +1302,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
     if (parentSection && item.itemKind !== 'section') {
       const index = (parentSection.children || []).findIndex((child) => child.id === item.id) + 1
       onChange(insertTaskInSection(tasks, parentSection.id, index, clone))
+      expandSection(parentSection.id)
       return
     }
     const index = tasks.findIndex((task) => task.id === item.id)
@@ -1320,6 +1421,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
         const section = findItemById(tasks, sectionId)
         const index = overData.kind === 'insert-section-task' ? Number(overData.index) || 0 : section?.children?.length || 0
         onChange(insertTaskInSection(tasks, sectionId, index, created))
+        expandSection(sectionId)
         return
       }
 
@@ -1329,6 +1431,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
           if (parentSection) {
             const childIndex = (parentSection.children || []).findIndex((child) => child.id === overData.itemId)
             onChange(insertTaskInSection(tasks, parentSection.id, childIndex + 1, created))
+            expandSection(parentSection.id)
             return
           }
         }
@@ -1351,6 +1454,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
         if (parentSection) {
           const childIndex = (parentSection.children || []).findIndex((child) => child.id === overData.itemId)
           onChange(insertTaskInSection(tasks, parentSection.id, childIndex + 1, created))
+          expandSection(parentSection.id)
         }
       }
       return
@@ -1377,6 +1481,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
         const section = findItemById(without, sectionId)
         const index = overData.kind === 'insert-section-task' ? Number(overData.index) || 0 : section?.children?.length || 0
         onChange(insertTaskInSection(without, sectionId, index, moved))
+        expandSection(sectionId)
         return
       }
       // Moving a task to form root while in checklist mode is not allowed
@@ -1393,6 +1498,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
           const without = removeItemById(tasks, moved.id)
           const childIndex = (parentSection.children || []).findIndex((child) => child.id === overData.itemId)
           onChange(insertTaskInSection(without, parentSection.id, childIndex + 1, moved))
+          expandSection(parentSection.id)
           return
         }
       }
@@ -1441,7 +1547,13 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
         }}
       >
         <div className="work-template-canvas" onClick={() => setSelectedId(null)}>
-          <FormDropArea taskCount={tasks.length} framed={false} disabled={blockRootDatatypeInserts}>
+          <div className="work-template-form-column">
+            <ExpandAllControl
+              visible={sectionIds.length > 0}
+              allExpanded={allExpanded}
+              onToggle={toggleAll}
+            />
+            <FormDropArea taskCount={tasks.length} framed={false} disabled={blockRootDatatypeInserts}>
             <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
               {isEditMode && !selectionMode && !blockRootDatatypeInserts && tasks.length > 0 && (
                 <InsertSlot
@@ -1464,6 +1576,8 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
                       rootTasks={tasks}
                       isEditMode={isEditMode}
                       isDraggingAnything={isDragging}
+                      isExpanded={expandedIds.has(task.id)}
+                      onToggleExpand={() => toggleSection(task.id)}
                       onUpdate={handleUpdate}
                       onDelete={handleDelete}
                       onDuplicate={handleDuplicate}
@@ -1522,6 +1636,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
               />
             )}
           </FormDropArea>
+          </div>
 
         </div>
 

@@ -12,6 +12,8 @@ import './AddChargingStationPage.css'
 
 import { primaryButtonStyle, colors } from '../../styles/theme'
 import { t } from '../../utils/i18n';
+import HierarchyLevelsField from '../../components/HierarchyLevelsField/HierarchyLevelsField'
+import { normalizeHierarchyCascaderValue } from '../../utils/policyManagement'
 
 // Fix for default markers in react-leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl
@@ -86,6 +88,7 @@ const mapCountryName = (country: string): string => {
     } else {
       formData.commissionedDate = undefined
     }
+    formData.hierarchyLevels = normalizeHierarchyCascaderValue(formData.hierarchyLevels)
     return formData
   })() : undefined
   
@@ -459,13 +462,12 @@ const mapCountryName = (country: string): string => {
             <Form.Item
               label="Hierarchy Levels"
               name="hierarchyLevels"
-              rules={[{ required: true, message: 'Please select assigned group' }]}
+              rules={[{ required: true, type: 'array', min: 1, message: 'Please select assigned group' }]}
+              getValueProps={(value) => ({
+                value: normalizeHierarchyCascaderValue(value)
+              })}
             >
-              <Select placeholder="Select Assigned Group">
-                <Select.Option value="group1">Group 1</Select.Option>
-                <Select.Option value="group2">Group 2</Select.Option>
-                <Select.Option value="group3">Group 3</Select.Option>
-              </Select>
+              <HierarchyLevelsField />
             </Form.Item>
 
             {/* Coordinates Section */}

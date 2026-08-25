@@ -31,7 +31,7 @@ export const WORK_MOCK_TEMPLATES: MockTemplate[] = [
     templateId: 'TMP010',
     templateTitle: 'Preventive Maintenance for EV Infra',
     templateType: 'Work',
-    noOfChecklistGroups: 10,
+    noOfChecklistGroups: 47,
     status: 'Active',
     createdDate: '2024-03-01',
     lastModified: '2024-03-01',

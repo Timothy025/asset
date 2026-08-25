@@ -1,0 +1,19 @@
+.hierarchy-levels-field.ant-select-focused .ant-select-selector {
+  border-color: #E23151 !important;
+  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.12) !important;
+}
+
+.hierarchy-levels-field .ant-select-arrow {
+  color: #9ca3af;
+}
+
+.hierarchy-levels-cascader-dropdown .ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled),
+.hierarchy-levels-cascader-dropdown .ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled):hover {
+  background-color: #FFE6E9;
+  font-weight: 500;
+}
+
+.hierarchy-levels-cascader-dropdown .ant-cascader-menu {
+  min-width: 160px;
+  height: 240px;
+}

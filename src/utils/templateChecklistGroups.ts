@@ -54,7 +54,7 @@ const MASTER_TEMPLATES: MockTemplate[] = [
     templateId: 'TMP010',
     templateTitle: 'Preventive Maintenance for EV Infra',
     templateType: 'Work',
-    noOfChecklistGroups: 1,
+    noOfChecklistGroups: 47,
     status: 'Active',
     createdDate: '2024-03-01',
     lastModified: '2024-03-01',

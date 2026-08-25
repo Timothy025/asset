@@ -2,8 +2,9 @@ import { ProjectDetailData, Task } from '../ProjectDetail';
 
 export interface ChecklistItem {
   id: string;
-  type: 'string' | 'number' | 'image' | 'video' | 'document' | 'date' | 'select' | 'textarea' | 'email';
+  type: 'string' | 'number' | 'image' | 'video' | 'document' | 'date' | 'select' | 'textarea' | 'email' | 'none';
   label: string;
+  dataType?: string;
   value?: string | number | Date | any;
   required?: boolean;
   options?: string[];

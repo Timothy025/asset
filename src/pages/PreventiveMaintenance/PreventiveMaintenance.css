@@ -173,35 +173,97 @@
   background: #ffffff !important;
 }
 
-/* Action column button sizing */
-.preventive-maintenance .pm-maintenance-table .pm-action-btn {
-  width: 120px;
-  min-width: 120px;
-  height: 24px;
-  padding: 0 8px;
-  font-size: 12px;
+/* Action column: every control uses the Issue work button footprint */
+.preventive-maintenance .pm-maintenance-table .pm-action-cell {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
 }
 
-.preventive-maintenance .pm-maintenance-table .pm-action-btn--accept-field-request {
-  width: 150px !important;
-  min-width: 150px !important;
-  height: 28px !important;
-  padding: 0 10px !important;
-  background-color: #1677ff !important;
-  border-color: #1677ff !important;
-  color: #ffffff !important;
-  font-weight: 600 !important;
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn,
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn.ant-btn-icon-only,
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn.ant-btn-sm.ant-btn-icon-only {
+  width: 120px !important;
+  min-width: 120px !important;
+  max-width: 120px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  border-radius: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  flex: 0 0 120px !important;
+}
+
+.preventive-maintenance .pm-maintenance-table .pm-action-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: 120px;
+  min-width: 120px;
+  max-width: 120px;
+}
+
+.preventive-maintenance .pm-maintenance-table .pm-action-pair .ant-tooltip-disabled-compatible-wrapper,
+.preventive-maintenance .pm-maintenance-table .pm-action-pair .ant-btn {
+  flex: 1 1 0 !important;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table .pm-action-pair .ant-btn.pm-action-btn,
+.preventive-maintenance .pm-maintenance-table .ant-table .pm-action-pair .ant-btn.pm-action-btn.ant-btn-icon-only,
+.preventive-maintenance .pm-maintenance-table .ant-table .pm-action-pair .ant-btn.pm-action-btn.ant-btn-sm.ant-btn-icon-only {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: 1 1 0 !important;
+  padding: 0 !important;
   font-size: 12px !important;
 }
 
-.preventive-maintenance .pm-maintenance-table .pm-action-btn--cancel {
-  width: 30px !important;
-  min-width: 30px !important;
-  height: 30px !important;
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn--approve,
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn--reject {
   padding: 0 !important;
+  font-size: 13px !important;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn--approve {
+  background-color: #52c41a !important;
+  border-color: #52c41a !important;
+  color: #ffffff !important;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn--approve:hover,
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn--approve:focus {
+  background-color: #73d13d !important;
+  border-color: #73d13d !important;
+  color: #ffffff !important;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn--issue {
+  background-color: #E23151 !important;
+  border-color: #E23151 !important;
+  color: #ffffff !important;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn--issue:hover,
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn--issue:focus {
+  background-color: #c41d3a !important;
+  border-color: #c41d3a !important;
+  color: #ffffff !important;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table .ant-btn.pm-action-btn--issue:disabled {
+  background-color: #f5f5f5 !important;
+  border-color: #d9d9d9 !important;
+  color: rgba(0, 0, 0, 0.25) !important;
 }
 
 .preventive-maintenance .pm-maintenance-table .pm-action-tag {
@@ -212,6 +274,7 @@
   align-items: center !important;
   justify-content: center !important;
   margin: 0 !important;
+  padding: 0 8px !important;
 }
 
 .preventive-maintenance .pm-maintenance-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-left,

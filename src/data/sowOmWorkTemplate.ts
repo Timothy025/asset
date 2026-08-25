@@ -1,19 +1,32 @@
 import { WorkTemplateItem } from '../utils/workTemplateModel'
 
-/** Work template from SOW O&M v5 — Monthly PM for EV Infra. */
+/** Work template from Monthly PM Checklists — Preventive Maintenance for EV Infra. */
 export const SOW_OM_TEMPLATE_META = {
   key: '9',
   templateId: 'TMP010',
   templateTitle: 'Preventive Maintenance for EV Infra',
   templateType: 'Work' as const,
-  noOfChecklistGroups: 10,
+  noOfChecklistGroups: 47,
   status: 'Active' as const,
   createdDate: '2026-08-24',
-  lastModified: '2026-08-24',
+  lastModified: '2026-08-25',
   createdBy: 'Sarah Johnson'
 }
 
-const yesNoRadio = (id: string, description: string, remarksId?: string): WorkTemplateItem => ({
+const instructionLabel = (content: string) => {
+  const trimmed = content.trim()
+  return /^instruction:/i.test(trimmed) ? trimmed : `Instruction: ${trimmed}`
+}
+
+const instructionTask = (id: string, content: string): WorkTemplateItem => ({
+  id,
+  description: instructionLabel(content),
+  dataType: 'none',
+  required: false,
+  itemKind: 'task'
+})
+
+const yesNoRadio = (id: string, description: string, linkedId?: string): WorkTemplateItem => ({
   id,
   description,
   dataType: 'radio',
@@ -22,205 +35,102 @@ const yesNoRadio = (id: string, description: string, remarksId?: string): WorkTe
   selectionType: 'single',
   required: true,
   itemKind: 'task',
-  ...(remarksId ? { optionLinkedTaskIds: [remarksId, ''] } : {})
+  ...(linkedId ? { optionLinkedTaskIds: [linkedId, ''] } : {})
 })
 
-const remarksForYes = (id: string, content: string, photoRequired = false): WorkTemplateItem =>
-  photoRequired
-    ? {
-        id,
-        description: content,
-        dataType: 'media',
-        required: true,
-        itemKind: 'task'
-      }
-    : {
-        id,
-        description: 'Remarks',
-        dataType: 'textarea',
-        required: false,
-        itemKind: 'task',
-        defaultValue: content,
-        isReadOnly: true
-      }
+const evidenceTask = (id: string, description: string): WorkTemplateItem => ({
+  id,
+  description,
+  dataType: 'media',
+  required: true,
+  itemKind: 'task'
+})
+
+const pmChecklist = (
+  sno: string,
+  title: string,
+  instruction: string,
+  observation: string,
+  action?: string,
+  evidence?: string
+): WorkTemplateItem => {
+  const instructionId = `sow_om_t_${sno}_instruction`
+  const observationId = `sow_om_t_${sno}_obs`
+  const actionId = `sow_om_t_${sno}_action`
+  const evidenceId = `sow_om_t_${sno}_evidence`
+  const children: WorkTemplateItem[] = [instructionTask(instructionId, instruction)]
+  const hasAction = Boolean(action)
+  const hasEvidence = Boolean(evidence)
+  if (hasAction) {
+    children.push(yesNoRadio(observationId, observation, actionId))
+    children.push(yesNoRadio(actionId, action as string, hasEvidence ? evidenceId : undefined))
+  } else {
+    children.push(yesNoRadio(observationId, observation, hasEvidence ? evidenceId : undefined))
+  }
+  if (hasEvidence) {
+    children.push(evidenceTask(evidenceId, evidence as string))
+  }
+  return {
+    id: `sow_om_sec_${sno}`,
+    description: title,
+    dataType: 'none',
+    required: false,
+    itemKind: 'section',
+    children
+  }
+}
 
 export const SOW_OM_WORK_TASKS: WorkTemplateItem[] = [
-  {
-    id: "sow_om_sec_1",
-    description: "Electrical: LT/Main DB Panel (Public Charging)",
-    dataType: 'none',
-    required: false,
-    itemKind: 'section',
-    children: [
-      yesNoRadio("sow_om_t_1_vc", "Check cables in the cable alley for cuts or discoloration.", "sow_om_t_1_remarks"),
-      remarksForYes("sow_om_t_1_remarks", "If cuts or discoloration is found, replace it.", true),
-      yesNoRadio("sow_om_t_2_vc", "Ensure all dummy holes in the cable alley are properly sealed.", "sow_om_t_2_remarks"),
-      remarksForYes("sow_om_t_2_remarks", "seal if open", true),
-      yesNoRadio("sow_om_t_3_vc", "Verify surge protection device functionality and look for warning indicators.", "sow_om_t_3_remarks"),
-      remarksForYes("sow_om_t_3_remarks", "check with warning indicators", true),
-      yesNoRadio("sow_om_t_4_vc", "Confirm the absence of loose or temporary connections.", "sow_om_t_4_remarks"),
-      remarksForYes("sow_om_t_4_remarks", "check for burns"),
-      yesNoRadio("sow_om_t_5_vc", "Ensure phase indication lamps are operational."),
-      yesNoRadio("sow_om_t_6_vc", "Verify the multi-functional meter displays accurate readings.", "sow_om_t_6_remarks"),
-      remarksForYes("sow_om_t_6_remarks", "verify with multimeter"),
-      yesNoRadio("sow_om_t_7_vc", "Confirm correct installation of insulating shrouds.", "sow_om_t_7_remarks"),
-      remarksForYes("sow_om_t_7_remarks", "install if missing"),
-      yesNoRadio("sow_om_t_8_vc", "Check for signs of rodent presence near the panel."),
-      yesNoRadio("sow_om_t_9_vc", "Ensure the internal area is free of dust and debris.", "sow_om_t_9_remarks"),
-      remarksForYes("sow_om_t_9_remarks", "To be cleaned using blower when required", true),
-      yesNoRadio("sow_om_t_10_vc", "Inspect surroundings for signs of water accumulation.", "sow_om_t_10_remarks"),
-      remarksForYes("sow_om_t_10_remarks", "check for water marks, click picture; issue to be resolved from source", true),
-      yesNoRadio("sow_om_t_11_vc", "Verify IS15652 compliance and ensure the insulation mat is undamaged.", "sow_om_t_11_remarks"),
-      remarksForYes("sow_om_t_11_remarks", "Replace if damaged or stolen", true),
-      yesNoRadio("sow_om_t_13_vc", "Ensure cable glands are securely fitted, correctly sized, and free of gaps.", "sow_om_t_13_remarks"),
-      remarksForYes("sow_om_t_13_remarks", "tighten if loose; replace if damaged"),
-      yesNoRadio("sow_om_t_14_vc", "Confirm the single line diagram (SLD) is displayed inside the panel door. (Single line diagram)", "sow_om_t_14_remarks"),
-      remarksForYes("sow_om_t_14_remarks", "if no, paste the diagram"),
-      yesNoRadio("sow_om_t_15_vc", "Inspect terminal blocks and cable terminations for overheating or damage."),
-      yesNoRadio("sow_om_t_16_vc", "Ensure the power distribution board (PDB) is clean internally and externally. (Power distribution board)", "sow_om_t_16_remarks"),
-      remarksForYes("sow_om_t_16_remarks", "Clean using blower", true),
-      yesNoRadio("sow_om_t_17_vc", "Measure neutral-to-earth voltage and verify earth integrity.", "sow_om_t_17_remarks"),
-      remarksForYes("sow_om_t_17_remarks", "Check using voltmeter or multimeter, write reading"),
-      yesNoRadio("sow_om_t_18_vc", "Record power factor, current, voltage, KW, KWH, and demand from the MFM (Multifunction meter)", "sow_om_t_18_remarks"),
-      remarksForYes("sow_om_t_18_remarks", "Record reading"),
-      yesNoRadio("sow_om_t_19_vc", "No MCCB is in bypassed condition", "sow_om_t_19_remarks"),
-      remarksForYes("sow_om_t_19_remarks", "Check with switching off MCCB"),
-      yesNoRadio("sow_om_t_20_vc", "ELR is functioning proper way ( Yes/No)", "sow_om_t_20_remarks"),
-      remarksForYes("sow_om_t_20_remarks", "Check with test button"),
-      yesNoRadio("sow_om_t_21_vc", "Door is in closed condition and locked", "sow_om_t_21_remarks"),
-      remarksForYes("sow_om_t_21_remarks", "no gaps, damage to be checked; report if found."),
-    ]
-  },
-  {
-    id: "sow_om_sec_2",
-    description: "Electrical: Illumination Lights in Charger Locations",
-    dataType: 'none',
-    required: false,
-    itemKind: 'section',
-    children: [
-      yesNoRadio("sow_om_t_22_vc", "All Lights are glowing (no insects trapped inside)", "sow_om_t_22_remarks"),
-      remarksForYes("sow_om_t_22_remarks", "Check by turning lights on; clean and remove insects", true),
-      yesNoRadio("sow_om_t_23_vc", "Light fixtures are firmly fixed & not hanging", "sow_om_t_23_remarks"),
-      remarksForYes("sow_om_t_23_remarks", "No light should be hanging or have loose fixture", true),
-    ]
-  },
-  {
-    id: "sow_om_sec_3",
-    description: "Electrical: Earth Pits & Earth Grid",
-    dataType: 'none',
-    required: false,
-    itemKind: 'section',
-    children: [
-      yesNoRadio("sow_om_t_24_vc", "Earth pits are marked & are visible", "sow_om_t_24_remarks"),
-      remarksForYes("sow_om_t_24_remarks", "Clean the pit cover if marking is not visible; mark using paint/marker if required", true),
-    ]
-  },
-  {
-    id: "sow_om_sec_4",
-    description: "Electrical: CCTV Camera",
-    dataType: 'none',
-    required: false,
-    itemKind: 'section',
-    children: [
-      yesNoRadio("sow_om_t_25_vc", "All CCTV cameras are functional as per the monitor and record non working cameras", "sow_om_t_25_remarks"),
-      remarksForYes("sow_om_t_25_remarks", "Check for any obstruction of view, dirt on lens etc (check for on light if available)"),
-    ]
-  },
-  {
-    id: "sow_om_sec_5",
-    description: "Charger Cabinet: EV Chargers (AC & DC) (Only Look, Listen & Feel Checks)-  Record charger id wherever required",
-    dataType: 'none',
-    required: false,
-    itemKind: 'section',
-    children: [
-      yesNoRadio("sow_om_t_26_vc", "Abnormal noise during operation noticed."),
-      yesNoRadio("sow_om_t_27_vc", "All lights in the charger vicinity are glowing", "sow_om_t_27_remarks"),
-      remarksForYes("sow_om_t_27_remarks", "clean if required", true),
-      yesNoRadio("sow_om_t_28_vc", "Damage observed on Supporting accessories (Guns, connector etc)", "sow_om_t_28_remarks"),
-      remarksForYes("sow_om_t_28_remarks", "if yes; inform Ops team", true),
-      yesNoRadio("sow_om_t_29_vc", "Doors are locked & working and no damage observed", "sow_om_t_29_remarks"),
-      remarksForYes("sow_om_t_29_remarks", "Also check error log for door open. Door locked sensor should not be bypassed"),
-      yesNoRadio("sow_om_t_30_vc", "Foundation bolts are tight", "sow_om_t_30_remarks"),
-      remarksForYes("sow_om_t_30_remarks", "All bolts as per charger diagram should be tight; tighten if loose"),
-      yesNoRadio("sow_om_t_31_vc", "Emergency Push Button is working", "sow_om_t_31_remarks"),
-      remarksForYes("sow_om_t_31_remarks", "Check and then release the button"),
-    ]
-  },
-  {
-    id: "sow_om_sec_6",
-    description: "Housekeeping at  Charger Surrounding, Parking",
-    dataType: 'none',
-    required: false,
-    itemKind: 'section',
-    children: [
-      yesNoRadio("sow_om_t_32_vc", "All area is free of scrap/Flammable/unwanted materials"),
-      yesNoRadio("sow_om_t_33_vc", "Signs of Paan Stains/ Cigarette / trash"),
-      yesNoRadio("sow_om_t_34_vc", "Water leakage and Stagnation observed in any area"),
-      yesNoRadio("sow_om_t_35_vc", "Entire area is neat & clean", "sow_om_t_35_remarks"),
-      remarksForYes("sow_om_t_35_remarks", "Charger, wet cleaning of parking bay, canopy, pedestal, gun, cable, pdb, lights", true),
-      yesNoRadio("sow_om_t_36_vc", "Bird nest visible anywhere in the premises and traces of bird stay", "sow_om_t_36_remarks"),
-      remarksForYes("sow_om_t_36_remarks", "Remove if found", true),
-    ]
-  },
-  {
-    id: "sow_om_sec_7",
-    description: "Health Safety & Environment-General Issues - Safety Equipments/ Environments",
-    dataType: 'none',
-    required: false,
-    itemKind: 'section',
-    children: [
-      yesNoRadio("sow_om_t_37_vc", "All fire extinguishers are at the designated place as per SOP", "sow_om_t_37_remarks"),
-      remarksForYes("sow_om_t_37_remarks", "Clean the pipe", true),
-      yesNoRadio("sow_om_t_38_vc", "Fire extinguisher are in charged condition and ready for use with Validity /Test certificates", "sow_om_t_38_remarks"),
-      remarksForYes("sow_om_t_38_remarks", "check validy date is visible; re-write if fading", true),
-    ]
-  },
-  {
-    id: "sow_om_sec_8",
-    description: "Civil Structures & Facilities - Charger Location",
-    dataType: 'none',
-    required: false,
-    itemKind: 'section',
-    children: [
-      yesNoRadio("sow_om_t_39_vc", "Parking Slot free from pothole and damage", "sow_om_t_39_remarks"),
-      remarksForYes("sow_om_t_39_remarks", "if found, inform and take picture", true),
-      yesNoRadio("sow_om_t_40_vc", "Canopy Provided is firmly fixed on the column, no loose bolts", "sow_om_t_40_remarks"),
-      remarksForYes("sow_om_t_40_remarks", "Gentle push on the Canopy structure"),
-      yesNoRadio("sow_om_t_41_vc", "Bollard foundation is in good condition and is firmly fixed", "sow_om_t_41_remarks"),
-      remarksForYes("sow_om_t_41_remarks", "check bolting and tighten if loose", true),
-      yesNoRadio("sow_om_t_42_vc", "Charger is firmly bolted and does not wobble", "sow_om_t_42_remarks"),
-      remarksForYes("sow_om_t_42_remarks", "Gentle push on the charger"),
-      yesNoRadio("sow_om_t_43_vc", "Wheel Stopper is firmly fixed and not damaged", "sow_om_t_43_remarks"),
-      remarksForYes("sow_om_t_43_remarks", "check bolting and tighten if loose", true),
-    ]
-  },
-  {
-    id: "sow_om_sec_9",
-    description: "Mechanical (Structures/Facilities) - Charger Location & Panel Area",
-    dataType: 'none',
-    required: false,
-    itemKind: 'section',
-    children: [
-      yesNoRadio("sow_om_t_44_vc", "Canopy Structure is rust free", "sow_om_t_44_remarks"),
-      remarksForYes("sow_om_t_44_remarks", "Check all bolts and infra", true),
-      yesNoRadio("sow_om_t_45_vc", "PDB Structure is rust free", "sow_om_t_45_remarks"),
-      remarksForYes("sow_om_t_45_remarks", "Check PDB and stand", true),
-    ]
-  },
-  {
-    id: "sow_om_sec_10",
-    description: "Signage",
-    dataType: 'none',
-    required: false,
-    itemKind: 'section',
-    children: [
-      yesNoRadio("sow_om_t_46_vc", "Signages are intact,not damaged & fixed properly"),
-      yesNoRadio("sow_om_t_47_vc", "No Fading of colour on Signages observed"),
-      yesNoRadio("sow_om_t_48_vc", "Charger Usage , DOs & DONTs, Customer Care number is available"),
-    ]
-  }
+  pmChecklist("1", "Cable Inspection", "Inspect the cables in the cable alley for cuts or discoloration.", "Was the visual check completed?", "Were cuts or discoloration found?", "Upload 3 photos of the cables after replacement."),
+  pmChecklist("2", "Dummy Hole Sealing", "Ensure that all dummy holes in the cable alley are properly sealed.", "Was the visual check completed?", "Were any dummy holes found open?", "Upload 3 photos of the dummy holes after sealing."),
+  pmChecklist("3", "SPD Functionality Verification", "Verify the surge protection device functionality and check for warning indicators.", "Was the visual check completed?", "Were any warning indicators observed?", "Upload 3 photos of the SPD and its warning indicator status."),
+  pmChecklist("4", "Connection Inspection", "Confirm that there are no loose or temporary connections.", "Was the visual check completed?", "Were any burns found?"),
+  pmChecklist("5", "Phase Lamp Verification", "Ensure that the phase indication lamps are operational.", "Was the visual check completed?"),
+  pmChecklist("6", "MFM Reading Verification", "Verify that the multi-functional meter displays accurate readings.", "Was the visual check completed?", "Were the readings verified with a multimeter?"),
+  pmChecklist("7", "Insulating Shroud Inspection", "Confirm that the insulating shrouds are correctly installed.", "Was the visual check completed?", "Were any insulating shrouds found missing?"),
+  pmChecklist("8", "Rodent Inspection", "Check for signs of rodent presence near the panel.", "Was the visual check completed?"),
+  pmChecklist("9", "Panel Cleaning", "Ensure that the internal area is free of dust and debris.", "Was the visual check completed?", "Was cleaning required using a blower?", "Upload 3 photos of the panel after cleaning."),
+  pmChecklist("10", "Water Accumulation Inspection", "Inspect the surroundings for signs of water accumulation.", "Was the visual check completed?", "Were any water marks found?", "Upload 3 photos of the water accumulation or water marks found."),
+  pmChecklist("11", "Insulation Mat Inspection", "Verify IS15652 compliance and ensure that the insulation mat is undamaged.", "Was the visual check completed?", "Was the insulation mat found damaged or missing?", "Upload 3 photos of the insulation mat after replacement."),
+  pmChecklist("13", "Cable Gland Inspection", "Ensure that the cable glands are securely fitted, correctly sized, and free of gaps.", "Was the visual check completed?", "Were any cable glands found loose or damaged?"),
+  pmChecklist("14", "SLD Display Verification", "Confirm that the single line diagram (SLD) is displayed inside the panel door.", "Was the visual check completed?", "Was the single line diagram missing?"),
+  pmChecklist("15", "Cable Termination Inspection", "Inspect the terminal blocks and cable terminations for overheating or damage.", "Was the visual check completed?"),
+  pmChecklist("16", "PDB Cleaning", "Ensure that the power distribution board (PDB) is clean internally and externally.", "Was the visual check completed?", "Was cleaning required using a blower?", "Upload 3 photos of the PDB after cleaning."),
+  pmChecklist("17", "Neutral-Earth Voltage Measurement", "Measure the neutral-to-earth voltage and verify earth integrity.", "Was the visual check completed?", "Was the neutral-to-earth voltage checked using a voltmeter or multimeter, and was the reading recorded?"),
+  pmChecklist("18", "MFM Parameter Recording", "Record the power factor, current, voltage, KW, KWH, and demand from the MFM.", "Was the visual check completed?", "Was the MFM reading recorded?"),
+  pmChecklist("19", "MCCB Bypass Verification", "Ensure that no MCCB is in a bypassed condition.", "Was the visual check completed?", "Was the MCCB checked by switching it off?"),
+  pmChecklist("20", "ELR Function Test", "Verify that the ELR is functioning properly.", "Was the visual check completed?", "Was the ELR checked using the test button?"),
+  pmChecklist("21", "Panel Door Inspection", "Ensure that the door is closed and locked.", "Was the visual check completed?", "Were any gaps or damage found?"),
+  pmChecklist("22", "Light Function Verification", "Verify that all lights are glowing and that no insects are trapped inside.", "Was the visual check completed?", "Were the lights checked by turning them on, and were any insects found?", "Upload 3 photos of the lights after cleaning and removal of insects."),
+  pmChecklist("23", "Light Fixture Inspection", "Ensure that the light fixtures are firmly fixed and not hanging.", "Was the visual check completed?", "Was any light fixture found loose or hanging?", "Upload 3 photos of the light fixtures after fixing."),
+  pmChecklist("24", "Earth Pit Marking Inspection", "Ensure that the earth pits are marked and visible.", "Was the visual check completed?", "Was the earth-pit marking not visible?", "Upload 3 photos of the earth pit markings after cleaning or marking."),
+  pmChecklist("25", "CCTV Inspection", "Verify that all CCTV cameras are functional as per the monitor and record any non-working cameras.", "Was the visual check completed?", "Was any obstruction, dirt, or other issue found?"),
+  pmChecklist("26", "Abnormal Noise Inspection", "Check for any abnormal noise during operation.", "Was the visual check completed?"),
+  pmChecklist("27", "Charger-Vicinity Light Inspection", "Verify that all lights in the charger vicinity are glowing.", "Was the visual check completed?", "Was cleaning required?", "Upload 3 photos of the charger-vicinity lights after cleaning."),
+  pmChecklist("28", "Charging Accessory Inspection", "Check the supporting accessories, including guns and connectors, for damage.", "Was the visual check completed?", "Was any damage found on the supporting accessories?", "Upload 3 photos of the damaged supporting accessories."),
+  pmChecklist("29", "Door Function Verification", "Ensure that the doors are locked and working and that no damage is observed.", "Was the visual check completed?", "Was any door-open issue found in the error log, or was the door-lock sensor bypassed?"),
+  pmChecklist("30", "Foundation Bolt Inspection", "Ensure that the foundation bolts are tight.", "Was the visual check completed?", "Were any foundation bolts found loose?"),
+  pmChecklist("31", "Emergency Push Button Test", "Verify that the emergency push button is working.", "Was the visual check completed?", "Was the emergency push button checked and released?"),
+  pmChecklist("32", "Area Housekeeping", "Ensure that the area is free of scrap, flammable, and unwanted materials.", "Was the visual check completed?", undefined, "Upload 3 photos of the area after housekeeping."),
+  pmChecklist("33", "Paan, Cigarette and Trash Removal", "Check for signs of paan stains, cigarette waste, and trash.", "Was the visual check completed?", undefined, "Upload 3 photos of the area after removal of paan stains, cigarette waste, and trash."),
+  pmChecklist("34", "Water Leakage Inspection", "Check for water leakage and stagnation in any area.", "Was the visual check completed?", undefined, "Upload 3 photos of the water leakage or stagnation found."),
+  pmChecklist("35", "Overall Area Cleaning", "Ensure that the entire area is neat and clean.", "Was the visual check completed?", "Was cleaning required for the charger, parking bay, canopy, pedestal, gun, cable, PDB, or lights?", "Upload 3 photos of the area after cleaning."),
+  pmChecklist("36", "Bird Nest Removal", "Check for bird nests or traces of bird activity anywhere in the premises.", "Was the visual check completed?", "Was any bird nest found?", "Upload 3 photos of the bird nest or affected area after removal."),
+  pmChecklist("37", "Fire Extinguisher Location Verification", "Ensure that all fire extinguishers are at the designated place as per the SOP.", "Was the visual check completed?", "Was the fire-extinguisher pipe found to require cleaning?", "Upload 3 photos of the fire extinguisher at its designated location."),
+  pmChecklist("38", "Fire Extinguisher Validity Verification", "Verify that the fire extinguishers are charged, ready for use, and have valid test certificates.", "Was the visual check completed?", "Was the validity date found unclear or faded?", "Upload 3 photos of the fire extinguisher showing its validity or test marking."),
+  pmChecklist("39", "Parking Slot Inspection", "Ensure that the parking slot is free from potholes and damage.", "Was the visual check completed?", "Was any pothole or damage found?", "Upload 3 photos of the damaged parking slot."),
+  pmChecklist("40", "Canopy Fixing Inspection", "Ensure that the canopy is firmly fixed to the column and that there are no loose bolts.", "Was the visual check completed?", "Was any movement found when the canopy structure was gently pushed?"),
+  pmChecklist("41", "Bollard Foundation Inspection", "Ensure that the bollard foundation is in good condition and firmly fixed.", "Was the visual check completed?", "Were any bolts found loose?", "Upload 3 photos of the bollard after tightening or repair."),
+  pmChecklist("42", "Charger Fixing Inspection", "Ensure that the charger is firmly bolted and does not wobble.", "Was the visual check completed?", "Was any movement found when the charger was gently pushed?"),
+  pmChecklist("43", "Wheel Stopper Inspection", "Ensure that the wheel stopper is firmly fixed and not damaged.", "Was the visual check completed?", "Were any wheel-stopper bolts found loose?", "Upload 3 photos of the wheel stopper after tightening or replacement."),
+  pmChecklist("44", "Canopy Rust Inspection", "Ensure that the canopy structure is rust free.", "Was the visual check completed?", "Were any issues found with the canopy structure or bolts?", "Upload 3 photos of the canopy after rust treatment."),
+  pmChecklist("45", "PDB Rust Inspection", "Ensure that the PDB structure is rust free.", "Was the visual check completed?", "Were any issues found with the PDB or stand?", "Upload 3 photos of the PDB after rust treatment."),
+  pmChecklist("46", "Signage Inspection", "Ensure that the signages are intact, not damaged, and properly fixed.", "Was the visual check completed?", undefined, "Upload 3 photos of the signages after cleaning."),
+  pmChecklist("47", "Signage Fading Inspection", "Check that there is no fading of colour on the signages.", "Was the visual check completed?", undefined, "Upload 3 photos of the signages after replacement."),
+  pmChecklist("48", "Charger Information Signage Verification", "Ensure that the charger usage instructions, DOs and DON'Ts, and customer care number are available.", "Was the visual check completed?", "Was cleaning or replacement required?", "Upload 3 photos of the charger information signage after cleaning or replacement."),
 ]
 
-export const SOW_OM_CHECKLIST_COUNT = 10
+export const SOW_OM_CHECKLIST_COUNT = 47
 export const SOW_OM_ROW_COUNT = 47
-export const SOW_OM_TASK_COUNT = 84
+export const SOW_OM_TASK_COUNT = 159
+

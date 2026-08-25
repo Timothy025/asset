@@ -35,7 +35,8 @@ export interface PMPolicy {
   appliesTo: PolicyWorkType[]
   approver1: string
   approver2?: string
-  assignee: string
+  leadAssignee?: string
+  assignee: string | string[]
   hierarchyKey: string
   hierarchyKeys: string[]
   hierarchyLabel: string
@@ -58,7 +59,7 @@ export interface PMPolicy {
 }
 
 export const POLICY_STORAGE_KEY = 'approver-policies-v2'
-export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list'
+export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v2'
 
 export interface MaintenancePolicy {
   id: string
@@ -66,12 +67,19 @@ export interface MaintenancePolicy {
   frequency: number
   templateId: string
   templateTitle: string
-  targetType: 'Station' | 'Asset'
+  hierarchyKey?: string
+  hierarchyKeys?: string[]
+  hierarchyLabel?: string
+  hierarchyLevel?: PolicyHierarchyLevel
+  hierarchyPath?: string
+  conditions?: PolicyNarrowCondition[]
+  createdAt: string
+  /** Legacy PM-scope fields kept so older stored rows still type-check. */
+  targetType?: 'Station' | 'Asset'
   assetType?: 'Chargers' | 'Spares'
   spareTypes?: string[]
   chargerCategory?: 'AC' | 'DC' | 'All'
   oems?: string[]
-  createdAt: string
 }
 
 export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
@@ -81,7 +89,12 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     frequency: 3,
     templateId: 'work-template-1',
     templateTitle: 'Standard AC Charger PM Checklist',
-    targetType: 'Station',
+    hierarchyKey: 'country_India',
+    hierarchyKeys: ['country_India'],
+    hierarchyLabel: 'India',
+    hierarchyLevel: 'country',
+    hierarchyPath: 'India',
+    conditions: [],
     createdAt: '2026-01-15'
   },
   {
@@ -90,10 +103,15 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     frequency: 6,
     templateId: 'work-template-2',
     templateTitle: 'DC Fast Charger PM Routine',
-    targetType: 'Asset',
-    assetType: 'Chargers',
-    chargerCategory: 'DC',
-    oems: ['ABB', 'Delta', 'Tritium'],
+    hierarchyKey: 'region_South',
+    hierarchyKeys: ['region_South'],
+    hierarchyLabel: 'South',
+    hierarchyLevel: 'region',
+    hierarchyPath: 'India → South',
+    conditions: [
+      { field: 'chargerType', operator: 'is', values: ['DC'] },
+      { field: 'oem', operator: 'is', values: ['ABB', 'Delta', 'Tritium'] }
+    ],
     createdAt: '2026-02-01'
   },
   {
@@ -102,9 +120,12 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     frequency: 1,
     templateId: 'work-template-3',
     templateTitle: 'Transformer & Switchgear Check',
-    targetType: 'Asset',
-    assetType: 'Spares',
-    spareTypes: ['Cable Assemblies', 'Power Modules', 'Connectors & Guns'],
+    hierarchyKey: 'state_Tamil_Nadu',
+    hierarchyKeys: ['state_Tamil_Nadu'],
+    hierarchyLabel: 'Tamil Nadu',
+    hierarchyLevel: 'state',
+    hierarchyPath: 'India → South → Tamil Nadu',
+    conditions: [],
     createdAt: '2026-02-10'
   }
 ]
@@ -365,6 +386,50 @@ export function getHierarchyMeta(key?: string): {
   }
 }
 
+export function buildHierarchyFields(hierarchyKeysInput: unknown): {
+  hierarchyKey: string
+  hierarchyKeys: string[]
+  hierarchyLabel: string
+  hierarchyLevel: PolicyHierarchyLevel
+  hierarchyPath: string
+} {
+  const asArray = Array.isArray(hierarchyKeysInput)
+    ? hierarchyKeysInput.filter((key): key is string => typeof key === 'string' && Boolean(key))
+    : (typeof hierarchyKeysInput === 'string' && hierarchyKeysInput ? [hierarchyKeysInput] : [])
+  const compacted = compactHierarchyKeys(asArray)
+  const hierarchyKeys = getPolicyHierarchyKeys({
+    hierarchyKey: compacted[0] || '',
+    hierarchyKeys: compacted
+  })
+  const primary = getHierarchyMeta(hierarchyKeys[0])
+  return {
+    hierarchyKey: hierarchyKeys[0] || '',
+    hierarchyKeys,
+    hierarchyLabel: hierarchyKeys.map((key) => getHierarchyMeta(key).label).join(', '),
+    hierarchyLevel: primary.level,
+    hierarchyPath: hierarchyKeys.map((key) => getHierarchyMeta(key).path).join(' | ')
+  }
+}
+
+export function compactHierarchyKeys(
+  keys: string[],
+  nodes: PolicyHierarchyNode[] = POLICY_HIERARCHY_TREE
+): string[] {
+  const selected = new Set(keys)
+  const result: string[] = []
+  const walk = (list: PolicyHierarchyNode[]) => {
+    list.forEach((node) => {
+      if (selected.has(node.key)) {
+        result.push(node.key)
+        return
+      }
+      if (node.children?.length) walk(node.children)
+    })
+  }
+  walk(nodes)
+  return result
+}
+
 export function getPolicyHierarchyKeys(
   policy: Pick<PMPolicy, 'hierarchyKey'> & { hierarchyKeys?: string[] }
 ): string[] {
@@ -376,6 +441,16 @@ export function getPolicyHierarchyKeys(
       .map((key) => (key === 'root' ? 'country_India' : key))
       .filter((key): key is string => Boolean(key))
   ))
+}
+
+export function getPolicyAssignees(assignee?: string | string[] | null): string[] {
+  if (Array.isArray(assignee)) {
+    return assignee.map((name) => String(name).trim()).filter(Boolean)
+  }
+  if (typeof assignee === 'string' && assignee.trim()) {
+    return assignee.split(',').map((name) => name.trim()).filter(Boolean)
+  }
+  return []
 }
 
 export function formatHierarchyNodeLabel(key: string): string {
@@ -390,10 +465,75 @@ export function getAncestorKeys(key?: string): string[] {
   return entry.ancestors.map((node) => node.key)
 }
 
+export type HierarchyCascaderOption = {
+  label: string
+  value: string
+  children?: HierarchyCascaderOption[]
+}
+
+export function toHierarchyCascaderOptions(
+  nodes: PolicyHierarchyNode[] = POLICY_HIERARCHY_TREE
+): HierarchyCascaderOption[] {
+  return nodes.map((node) => ({
+    label: node.title,
+    value: node.key,
+    children: node.children?.length ? toHierarchyCascaderOptions(node.children) : undefined
+  }))
+}
+
+export const HIERARCHY_CASCADER_OPTIONS = toHierarchyCascaderOptions()
+
+export function getHierarchyCascaderPath(key?: string): string[] | undefined {
+  if (!key) return undefined
+  if (!findHierarchyNode(key)) return undefined
+  return [...getAncestorKeys(key), key]
+}
+
+export function parseHierarchyDisplayPath(path?: string): string[] | undefined {
+  if (!path) return undefined
+  const fromKey = getHierarchyCascaderPath(path)
+  if (fromKey) return fromKey
+
+  const parts = path.split(/\s*(?:>|\/|→)\s*/).map((part) => part.trim()).filter(Boolean)
+  if (!parts.length) return undefined
+
+  const keys: string[] = []
+  let nodes = POLICY_HIERARCHY_TREE
+  for (const part of parts) {
+    const match = nodes.find((node) => node.title === part || node.value === part)
+    if (!match) return keys.length ? keys : undefined
+    keys.push(match.key)
+    nodes = match.children || []
+  }
+  return keys
+}
+
+export function normalizeHierarchyCascaderValue(
+  value?: string | string[] | null
+): string[] | undefined {
+  if (value == null || value === '') return undefined
+  if (typeof value === 'string') return parseHierarchyDisplayPath(value)
+  const keys = value.filter((key): key is string => typeof key === 'string' && Boolean(key))
+  if (!keys.length) return undefined
+  if (keys.length === 1) return getHierarchyCascaderPath(keys[0]) || keys
+  return keys.every((key) => findHierarchyNode(key)) ? keys : undefined
+}
+
 export function getDescendantKeys(key?: string): string[] {
   const node = findHierarchyNode(key)
   if (!node) return []
   return flattenHierarchyTree(node.children || []).map((entry) => entry.node.key)
+}
+
+export function expandHierarchyKeys(keys: string[]): string[] {
+  const expanded = new Set<string>()
+  keys.forEach((key) => {
+    if (!key) return
+    const resolved = key === 'root' ? 'country_India' : key
+    expanded.add(resolved)
+    getDescendantKeys(resolved).forEach((descendant) => expanded.add(descendant))
+  })
+  return Array.from(expanded)
 }
 
 export function hierarchiesOverlap(aKey: string, bKey: string): boolean {

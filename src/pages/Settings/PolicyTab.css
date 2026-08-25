@@ -1,0 +1,88 @@
+.settings-policy-tab {
+  padding-bottom: 24px;
+}
+
+.settings-policy-subtabs {
+  margin-top: -8px;
+}
+
+.pm-policy-asset-card {
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.pm-policy-editor-modal .ant-modal-header {
+  border-bottom: none !important;
+  padding: 16px 24px 4px 24px;
+  margin-bottom: 0;
+  background-color: #ffffff;
+}
+
+.pm-policy-editor-modal .ant-modal-body {
+  padding: 4px 24px 20px 24px !important;
+  max-height: 72vh;
+  overflow-y: auto;
+}
+
+.pm-policy-editor-form .ant-form-item {
+  margin-bottom: 14px;
+}
+
+.pm-policy-editor-form .ant-form-item-label > label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.policy-editor-section {
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+.pm-policy-editor-modal .policy-editor-section-title {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #374151;
+  border-top: 1px dashed #e5e7eb;
+  padding-top: 14px;
+  margin-bottom: 6px;
+}
+
+.policy-rule-block {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #f9fafb;
+  padding: 12px;
+}
+
+.policy-rule-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.policy-rule-and {
+  font-size: 11px;
+  font-weight: 700;
+  width: 40px;
+  color: #6b7280;
+  padding-top: 8px;
+  flex-shrink: 0;
+}
+
+.policy-rule-operator {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  padding-top: 6px;
+  flex-shrink: 0;
+}
+

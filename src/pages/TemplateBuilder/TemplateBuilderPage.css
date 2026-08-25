@@ -71,9 +71,11 @@
 
 /* Work task headings stay inline (text until clicked), not boxed inputs */
 .template-builder-page .work-heading-input.ant-input,
-.template-builder-page .work-heading-input.ant-input:focus {
+.template-builder-page .work-heading-input.ant-input:focus,
+.template-builder-page textarea.work-heading-input.ant-input,
+.template-builder-page textarea.work-heading-input.ant-input:focus {
   height: auto !important;
-  min-height: 0 !important;
+  min-height: 22px !important;
   border: none !important;
   border-width: 0 !important;
   box-shadow: none !important;
@@ -82,6 +84,8 @@
   line-height: 22px !important;
   font-size: inherit;
   font-weight: inherit;
+  resize: none !important;
+  white-space: pre-wrap !important;
 }
 
 .template-builder-page .checklist-items {

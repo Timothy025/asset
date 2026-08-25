@@ -61,6 +61,8 @@ const mapTemplateDataType = (dataType?: string): ChecklistItem['type'] => {
       return 'video';
     case 'email':
       return 'email';
+    case 'none':
+      return 'none';
     default:
       return 'string';
   }
@@ -127,6 +129,7 @@ const buildWorkChecklist = (work: ServiceWork, templateId?: string): Checklist =
       required: task.required,
       options: task.options,
       placeholder: task.description,
+      dataType: task.dataType,
       optionLinkedTaskIds: task.optionLinkedTaskIds,
       defaultValue: task.defaultValue,
       isReadOnly: task.isReadOnly,

@@ -144,6 +144,65 @@ export const getOptionRevealState = (
   return { targetIds, revealedIds }
 }
 
+/**
+ * Sequential numbers for real questions.
+ * Checklist templates restart at 1 inside every section (including option-linked follow-ups).
+ * Flat templates keep a single sequence and skip option-linked follow-ups.
+ */
+export const buildTaskNumbers = (
+  items: Array<{
+    id: string
+    itemKind?: string
+    children?: any[]
+    options?: string[]
+    optionLinkedTaskIds?: string[]
+    fields?: any[]
+    subTasks?: any[]
+  }> = []
+): Map<string, string> => {
+  const { targetIds } = getOptionRevealState(items, () => undefined)
+  const numbers = new Map<string, string>()
+  const hasSections = items.some((item) => item.itemKind === 'section')
+
+  const numberSectionChildren = (children: typeof items) => {
+    let taskCount = 0
+    children.forEach((item) => {
+      if (item.itemKind === 'section') {
+        numberSectionChildren((item.children || []) as typeof items)
+        return
+      }
+      taskCount += 1
+      numbers.set(item.id, String(taskCount))
+    })
+  }
+
+  if (!hasSections) {
+    let taskCount = 0
+    items.forEach((item) => {
+      if (targetIds.has(item.id)) return
+      taskCount += 1
+      numbers.set(item.id, String(taskCount))
+    })
+    return numbers
+  }
+
+  let flattenedSectionCount = 0
+  items.forEach((item) => {
+    if (item.itemKind === 'section') {
+      const children = (item.children || []) as typeof items
+      if (children.length > 0) {
+        numberSectionChildren(children)
+      } else {
+        flattenedSectionCount = 0
+      }
+      return
+    }
+    flattenedSectionCount += 1
+    numbers.set(item.id, String(flattenedSectionCount))
+  })
+  return numbers
+}
+
 /** Normalize legacy single-condition fields into a conditions array. */
 export const getLogicConditions = (
   item: WorkTemplateItem,

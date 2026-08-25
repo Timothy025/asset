@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Breadcrumb,
@@ -20,9 +20,13 @@ import {
 } from 'antd'
 
 import { HomeOutlined, CheckOutlined } from '@ant-design/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import type { UploadProps } from 'antd'
 import { colors } from '../../styles/theme'
 import { notificationCatalog, notificationModules } from '../../data/notificationCatalog'
+import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput'
+import PolicyTab, { PolicyTabHandle } from './PolicyTab'
 import './SettingsPage.css'
 
 const { Panel } = Collapse
@@ -206,6 +210,8 @@ const SettingsPage: React.FC = () => {
   }
 
   const [activeTab, setActiveTab] = useState('general')
+  const [policySearch, setPolicySearch] = useState('')
+  const policyTabRef = useRef<PolicyTabHandle>(null)
 
   const [customFields, setCustomFields] = useState<any[]>([]);
   useEffect(() => {
@@ -246,22 +252,56 @@ const SettingsPage: React.FC = () => {
           style={{ color: '#666666' }}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h1>Settings</h1>
-          <Space>
-            <Button onClick={handleCancel}>
-              Cancel
-            </Button>
-            <Button
-              type="primary"
-              onClick={handleSave}
-              style={{
-                backgroundColor: colors.primary.main,
-                borderColor: colors.primary.main
-              }}
-            >
-              Save Settings
-            </Button>
-          </Space>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <h1>Settings</h1>
+          </div>
+          {activeTab === 'policy' && (
+            <div style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              flex: 1,
+              margin: '0 24px'
+            }}>
+              <CommonSearchInput
+                placeholder="Search policies..."
+                value={policySearch}
+                onChange={setPolicySearch}
+                maxWidth={400}
+              />
+            </div>
+          )}
+          {activeTab === 'policy' ? (
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <Button
+                type="primary"
+                icon={<FontAwesomeIcon icon={faPlus} />}
+                onClick={() => policyTabRef.current?.createPolicy()}
+                style={{
+                  backgroundColor: colors.primary.main,
+                  borderColor: colors.primary.main
+                }}
+              >
+                Create Policy
+              </Button>
+            </div>
+          ) : (
+            <Space>
+              <Button onClick={handleCancel}>
+                Cancel
+              </Button>
+              <Button
+                type="primary"
+                onClick={handleSave}
+                style={{
+                  backgroundColor: colors.primary.main,
+                  borderColor: colors.primary.main
+                }}
+              >
+                Save Settings
+              </Button>
+            </Space>
+          )}
         </div>
       </div>
 
@@ -592,6 +632,9 @@ const SettingsPage: React.FC = () => {
               </Collapse>
 
             </div>
+          </TabPane>
+          <TabPane tab="Policy" key="policy">
+            <PolicyTab ref={policyTabRef} searchValue={policySearch} />
           </TabPane>
         </Tabs>
       </div>

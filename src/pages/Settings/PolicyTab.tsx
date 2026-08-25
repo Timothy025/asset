@@ -1,0 +1,1045 @@
+import React, { useEffect, useImperativeHandle, useMemo, useState, forwardRef } from 'react'
+import {
+  Button,
+  Col,
+  Form,
+  Input,
+  InputNumber,
+  message,
+  Modal,
+  Popconfirm,
+  Radio,
+  Row,
+  Select,
+  Space,
+  Table,
+  Tabs,
+  Tag,
+  Tooltip,
+  Typography
+} from 'antd'
+import type { ColumnsType } from 'antd/es/table'
+import type { FormInstance } from 'antd/es/form'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCopy, faEdit, faPlus, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
+import dayjs from 'dayjs'
+import useLocalStorage from '../../hooks/useLocalStorage'
+import HierarchyLevelsField from '../../components/HierarchyLevelsField/HierarchyLevelsField'
+import { WORK_MOCK_TEMPLATES } from '../../data/mockTemplateData'
+import {
+  buildHierarchyFields,
+  compactHierarchyKeys,
+  findPolicyCollision,
+  formatHierarchyNodeLabel,
+  formatPmFrequencyMonths,
+  getNarrowFieldValues,
+  getPolicyAssignees,
+  getPolicyHierarchyKeys,
+  INITIAL_MAINTENANCE_POLICIES,
+  INITIAL_PM_POLICIES,
+  MAINTENANCE_POLICY_STORAGE_KEY,
+  MaintenancePolicy,
+  mergePolicyConditions,
+  normalizeConditions,
+  parsePmFrequencyMonths,
+  PMPolicy,
+  POLICY_APPROVER_OPTIONS,
+  POLICY_NARROW_FIELDS,
+  POLICY_STORAGE_KEY,
+  POLICY_WORK_TYPE_OPTIONS
+} from '../../utils/policyManagement'
+import './PolicyTab.css'
+
+const { Text } = Typography
+const { Option } = Select
+
+const CHARGER_CATALOG_STORAGE_KEY = 'masterDataChargerCatalog'
+
+const POLICY_TEMPLATE_OPTIONS = [
+  ...WORK_MOCK_TEMPLATES.map((template) => ({
+    templateId: template.templateId,
+    templateTitle: template.templateTitle
+  })),
+  { templateId: 'TMP002', templateTitle: 'New Station Multi Station' },
+  { templateId: 'TMP007', templateTitle: 'Executive Project – Standard Installation' },
+  { templateId: 'TMP008', templateTitle: 'Permitting & Approvals Checklist' },
+  { templateId: 'work-template-1', templateTitle: 'Standard AC Charger PM Checklist' },
+  { templateId: 'work-template-2', templateTitle: 'DC Fast Charger PM Routine' },
+  { templateId: 'work-template-3', templateTitle: 'Transformer & Switchgear Check' }
+]
+
+const PolicyHierarchyField: React.FC<{
+  value?: string[]
+  onChange?: (value: string[]) => void
+}> = ({ value, onChange }) => (
+  <HierarchyLevelsField
+    value={value}
+    onChange={(path) => {
+      const selectedKey = path[path.length - 1]
+      onChange?.(selectedKey ? compactHierarchyKeys([selectedKey]) : [])
+    }}
+  />
+)
+
+const PolicyScopeFields: React.FC<{
+  form: FormInstance
+  conditionsWatch: Array<{ field?: string }> | undefined
+  chargerCatalog: Array<{ oem?: string; model?: string; type?: string }>
+}> = ({ form, conditionsWatch, chargerCatalog }) => (
+  <>
+    <div className="policy-editor-section">
+      <Form.Item
+        label={<span>Hierarchy Levels <span style={{ color: '#ff4d4f' }}>*</span></span>}
+        name="hierarchyKeys"
+        rules={[{ required: true, type: 'array', min: 1, message: 'Please select assigned group' }]}
+      >
+        <PolicyHierarchyField />
+      </Form.Item>
+    </div>
+
+    <div className="policy-editor-section">
+      <div className="policy-editor-section-title">Narrow it further (optional)</div>
+      <div className="policy-rule-block">
+        <Form.List name="conditions">
+          {(fields, { add, remove }) => {
+            const usedFields = (conditionsWatch || [])
+              .map((condition) => condition?.field)
+              .filter(Boolean)
+
+            return (
+              <>
+                {fields.map((field, index) => (
+                  <div className="policy-rule-row" key={field.key}>
+                    <span className="policy-rule-and">{index === 0 ? 'When' : 'AND'}</span>
+                    <Form.Item
+                      name={[field.name, 'field']}
+                      rules={[{ required: true, message: 'Select field' }]}
+                      style={{ marginBottom: 0, width: 150 }}
+                    >
+                      <Select
+                        placeholder="Field"
+                        options={POLICY_NARROW_FIELDS.map((option) => ({
+                          ...option,
+                          disabled: usedFields.includes(option.value)
+                            && form.getFieldValue(['conditions', field.name, 'field']) !== option.value
+                        }))}
+                        onChange={() => {
+                          form.setFieldValue(['conditions', field.name, 'values'], [])
+                        }}
+                      />
+                    </Form.Item>
+                    <Form.Item
+                      name={[field.name, 'operator']}
+                      initialValue="is"
+                      hidden
+                    >
+                      <Input />
+                    </Form.Item>
+                    <span className="policy-rule-operator">is</span>
+                    <Form.Item
+                      noStyle
+                      shouldUpdate={(prev, next) =>
+                        prev?.conditions?.[field.name]?.field !== next?.conditions?.[field.name]?.field
+                      }
+                    >
+                      {() => {
+                        const selectedField = form.getFieldValue(['conditions', field.name, 'field'])
+                        return (
+                          <Form.Item
+                            name={[field.name, 'values']}
+                            rules={[{ required: true, type: 'array', min: 1, message: 'Select value' }]}
+                            style={{ marginBottom: 0, flex: 1 }}
+                          >
+                            <Select
+                              mode="multiple"
+                              placeholder="Select values"
+                              maxTagCount="responsive"
+                              options={getNarrowFieldValues(selectedField, chargerCatalog)}
+                            />
+                          </Form.Item>
+                        )
+                      }}
+                    </Form.Item>
+                    <Button
+                      type="text"
+                      danger
+                      icon={<FontAwesomeIcon icon={faXmark} />}
+                      onClick={() => remove(field.name)}
+                    />
+                  </div>
+                ))}
+                <Button
+                  type="dashed"
+                  onClick={() => add({ operator: 'is', values: [] })}
+                  icon={<FontAwesomeIcon icon={faPlus} />}
+                  disabled={usedFields.length >= POLICY_NARROW_FIELDS.length}
+                >
+                  Add AND condition
+                </Button>
+              </>
+            )
+          }}
+        </Form.List>
+      </div>
+    </div>
+  </>
+)
+
+export interface PolicyTabHandle {
+  createPolicy: () => void
+}
+
+interface PolicyTabProps {
+  searchValue: string
+}
+
+const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab({ searchValue }, ref) {
+  const [policySubTab, setPolicySubTab] = useState('preventive-maintenance')
+  const [chargerCatalog, setChargerCatalog] = useState<Array<{ oem?: string; model?: string; type?: string }>>([])
+
+  const [pmPolicies, setPmPolicies] = useLocalStorage<PMPolicy[]>(POLICY_STORAGE_KEY, INITIAL_PM_POLICIES)
+  const [isPolicyEditorOpen, setIsPolicyEditorOpen] = useState(false)
+  const [editingPolicy, setEditingPolicy] = useState<PMPolicy | null>(null)
+  const [policyForm] = Form.useForm()
+  const policyConditionsWatch = Form.useWatch('conditions', policyForm)
+  const [policyCollision, setPolicyCollision] = useState<PMPolicy | null>(null)
+  const [policyCollisionChoice, setPolicyCollisionChoice] = useState<'combine' | 'rank-this' | 'rank-existing'>('combine')
+  const [pendingPolicyValues, setPendingPolicyValues] = useState<any>(null)
+
+  const [maintenancePolicies, setMaintenancePolicies] = useLocalStorage<MaintenancePolicy[]>(
+    MAINTENANCE_POLICY_STORAGE_KEY,
+    INITIAL_MAINTENANCE_POLICIES
+  )
+  const [isMaintenanceEditorOpen, setIsMaintenanceEditorOpen] = useState(false)
+  const [editingMaintenancePolicy, setEditingMaintenancePolicy] = useState<MaintenancePolicy | null>(null)
+  const [maintenanceForm] = Form.useForm()
+  const maintenanceConditionsWatch = Form.useWatch('conditions', maintenanceForm)
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(CHARGER_CATALOG_STORAGE_KEY)
+      if (stored) {
+        setChargerCatalog(JSON.parse(stored))
+      }
+    } catch {
+      setChargerCatalog([])
+    }
+  }, [])
+
+  const filteredPmPolicies = useMemo(() => {
+    if (!searchValue) return pmPolicies
+    const term = searchValue.toLowerCase()
+    return pmPolicies.filter((policy) =>
+      policy.name.toLowerCase().includes(term) ||
+      (policy.approver1 || '').toLowerCase().includes(term) ||
+      (policy.approver2 || '').toLowerCase().includes(term) ||
+      (policy.leadAssignee || '').toLowerCase().includes(term) ||
+      getPolicyAssignees(policy.assignee).some((name) => name.toLowerCase().includes(term)) ||
+      (policy.hierarchyLabel || '').toLowerCase().includes(term) ||
+      (policy.appliesTo || []).some((type) => type.toLowerCase().includes(term))
+    )
+  }, [pmPolicies, searchValue])
+
+  const filteredMaintenancePolicies = useMemo(() => {
+    if (!searchValue) return maintenancePolicies
+    const term = searchValue.toLowerCase()
+    return maintenancePolicies.filter((policy) =>
+      policy.name.toLowerCase().includes(term) ||
+      (policy.templateTitle || '').toLowerCase().includes(term) ||
+      (policy.hierarchyLabel || '').toLowerCase().includes(term) ||
+      (policy.conditions || []).some((condition) =>
+        condition.field.toLowerCase().includes(term) ||
+        condition.values.some((value) => value.toLowerCase().includes(term))
+      )
+    )
+  }, [maintenancePolicies, searchValue])
+
+  const closePolicyEditor = () => {
+    setIsPolicyEditorOpen(false)
+    setEditingPolicy(null)
+    setPolicyCollision(null)
+    setPendingPolicyValues(null)
+    setPolicyCollisionChoice('combine')
+    policyForm.resetFields()
+  }
+
+  const closeMaintenanceEditor = () => {
+    setIsMaintenanceEditorOpen(false)
+    setEditingMaintenancePolicy(null)
+    maintenanceForm.resetFields()
+  }
+
+  const buildPolicyFromForm = (values: any, existing?: PMPolicy | null): PMPolicy => {
+    const hierarchy = buildHierarchyFields(values.hierarchyKeys)
+    return {
+      id: existing?.id || `POL-${String(Date.now()).slice(-6)}`,
+      name: String(values.name || '').trim(),
+      appliesTo: values.appliesTo,
+      approver1: values.approver1,
+      approver2: values.approver2 || undefined,
+      leadAssignee: values.leadAssignee || undefined,
+      assignee: getPolicyAssignees(values.assignee),
+      ...hierarchy,
+      conditions: normalizeConditions(values.conditions),
+      status: existing?.isDefault ? 'fallback' : (existing?.status || 'active'),
+      isDefault: existing?.isDefault,
+      pairRanks: existing?.pairRanks,
+      createdAt: existing?.createdAt || dayjs().format('YYYY-MM-DD')
+    }
+  }
+
+  const persistPolicy = (nextPolicy: PMPolicy, nextListUpdater?: (list: PMPolicy[]) => PMPolicy[]) => {
+    if (nextListUpdater) {
+      setPmPolicies(nextListUpdater)
+    } else if (editingPolicy) {
+      setPmPolicies((prev) => prev.map((policy) => (policy.id === editingPolicy.id ? nextPolicy : policy)))
+      message.success('Policy updated successfully')
+    } else {
+      setPmPolicies((prev) => {
+        const defaults = prev.filter((policy) => policy.isDefault)
+        const rest = prev.filter((policy) => !policy.isDefault)
+        return [...defaults, nextPolicy, ...rest]
+      })
+      message.success('Policy created successfully')
+    }
+    closePolicyEditor()
+  }
+
+  const handleEditPolicy = (policy: PMPolicy) => {
+    setEditingPolicy(policy)
+    setPolicyCollision(null)
+    setPendingPolicyValues(null)
+    policyForm.setFieldsValue({
+      name: policy.name,
+      appliesTo: policy.appliesTo?.length ? policy.appliesTo : ['Preventive Maintenance'],
+      approver1: policy.approver1,
+      approver2: policy.approver2,
+      leadAssignee: policy.leadAssignee,
+      assignee: getPolicyAssignees(policy.assignee),
+      hierarchyKeys: getPolicyHierarchyKeys(policy),
+      conditions: policy.conditions?.length ? policy.conditions : []
+    })
+    setIsPolicyEditorOpen(true)
+  }
+
+  const handleDeletePolicy = (policy: PMPolicy) => {
+    if (policy.isDefault) {
+      message.error('The global default policy cannot be deleted')
+      return
+    }
+    setPmPolicies((prev) => prev.filter((item) => item.id !== policy.id))
+    message.success('Policy deleted successfully')
+  }
+
+  const handleDuplicatePolicy = (policy: PMPolicy) => {
+    const hierarchyKeys = getPolicyHierarchyKeys(policy)
+    const duplicate: PMPolicy = {
+      ...policy,
+      id: `POL-${String(Date.now()).slice(-6)}`,
+      name: `${policy.name} (Copy)`,
+      hierarchyKeys,
+      hierarchyKey: hierarchyKeys[0] || policy.hierarchyKey,
+      isDefault: false,
+      status: 'active',
+      pairRanks: undefined,
+      createdAt: dayjs().format('YYYY-MM-DD')
+    }
+    setPmPolicies((prev) => {
+      const defaults = prev.filter((item) => item.isDefault)
+      const rest = prev.filter((item) => !item.isDefault)
+      return [...defaults, duplicate, ...rest]
+    })
+    message.success(`Policy "${policy.name}" duplicated successfully`)
+  }
+
+  const handlePolicyFormSubmit = async () => {
+    try {
+      const values = await policyForm.validateFields()
+      const nextPolicy = buildPolicyFromForm(values, editingPolicy)
+      const collision = findPolicyCollision(nextPolicy, pmPolicies)
+      if (collision) {
+        setPendingPolicyValues(values)
+        setPolicyCollision(collision)
+        setPolicyCollisionChoice('combine')
+        return
+      }
+      persistPolicy(nextPolicy)
+    } catch (error) {
+      console.error('Validation error:', error)
+    }
+  }
+
+  const handleResolvePolicyCollision = () => {
+    if (!pendingPolicyValues || !policyCollision) return
+    const nextPolicy = buildPolicyFromForm(pendingPolicyValues, editingPolicy)
+
+    if (policyCollisionChoice === 'combine') {
+      policyForm.setFieldsValue({
+        conditions: mergePolicyConditions(nextPolicy.conditions, policyCollision.conditions)
+      })
+      setPolicyCollision(null)
+      setPendingPolicyValues(null)
+      message.info('Conditions combined. Review the narrowing rules, then save.')
+      return
+    }
+
+    const winnerId = policyCollisionChoice === 'rank-this' ? nextPolicy.id : policyCollision.id
+    const rankedPolicy: PMPolicy = {
+      ...nextPolicy,
+      pairRanks: [
+        ...(nextPolicy.pairRanks || []).filter((rank) => rank.otherPolicyId !== policyCollision.id),
+        { otherPolicyId: policyCollision.id, winnerPolicyId: winnerId }
+      ]
+    }
+
+    persistPolicy(rankedPolicy, (prev) => {
+      const withExistingRank = prev.map((policy) => {
+        if (policy.id !== policyCollision.id) return policy
+        return {
+          ...policy,
+          pairRanks: [
+            ...(policy.pairRanks || []).filter((rank) => rank.otherPolicyId !== rankedPolicy.id),
+            { otherPolicyId: rankedPolicy.id, winnerPolicyId: winnerId }
+          ]
+        }
+      })
+
+      if (editingPolicy) {
+        return withExistingRank.map((policy) => (policy.id === editingPolicy.id ? rankedPolicy : policy))
+      }
+
+      const defaults = withExistingRank.filter((policy) => policy.isDefault)
+      const rest = withExistingRank.filter((policy) => !policy.isDefault)
+      return [...defaults, rankedPolicy, ...rest]
+    })
+    message.success(editingPolicy ? 'Policy updated successfully' : 'Policy created successfully')
+  }
+
+  const handleEditMaintenancePolicy = (policy: MaintenancePolicy) => {
+    setEditingMaintenancePolicy(policy)
+    maintenanceForm.setFieldsValue({
+      name: policy.name,
+      frequency: parsePmFrequencyMonths(policy.frequency as number | string),
+      templateId: policy.templateId,
+      hierarchyKeys: getPolicyHierarchyKeys({
+        hierarchyKey: policy.hierarchyKey || '',
+        hierarchyKeys: policy.hierarchyKeys
+      }),
+      conditions: policy.conditions?.length ? policy.conditions : []
+    })
+    setIsMaintenanceEditorOpen(true)
+  }
+
+  const handleDeleteMaintenancePolicy = (id: string) => {
+    setMaintenancePolicies((prev) => prev.filter((policy) => policy.id !== id))
+    message.success('PM Policy deleted successfully')
+  }
+
+  const handleMaintenanceFormSubmit = async () => {
+    try {
+      const values = await maintenanceForm.validateFields()
+      const selectedTemplate = POLICY_TEMPLATE_OPTIONS.find((template) => template.templateId === values.templateId)
+      const templateTitle = selectedTemplate ? selectedTemplate.templateTitle : 'Standard PM Checklist'
+      const hierarchy = buildHierarchyFields(values.hierarchyKeys)
+      const conditions = normalizeConditions(values.conditions)
+
+      if (editingMaintenancePolicy) {
+        setMaintenancePolicies((prev) => prev.map((policy) => {
+          if (policy.id === editingMaintenancePolicy.id) {
+            return {
+              ...policy,
+              name: values.name,
+              frequency: Number(values.frequency),
+              templateId: values.templateId,
+              templateTitle,
+              ...hierarchy,
+              conditions,
+              targetType: undefined,
+              assetType: undefined,
+              chargerCategory: undefined,
+              oems: undefined,
+              spareTypes: undefined
+            }
+          }
+          return policy
+        }))
+        message.success('PM Policy updated successfully')
+      } else {
+        const newPolicy: MaintenancePolicy = {
+          id: `POL-00${maintenancePolicies.length + 1}`,
+          name: values.name,
+          frequency: Number(values.frequency),
+          templateId: values.templateId,
+          templateTitle,
+          ...hierarchy,
+          conditions,
+          createdAt: dayjs().format('YYYY-MM-DD')
+        }
+        setMaintenancePolicies((prev) => [newPolicy, ...prev])
+        message.success('New PM Policy created successfully')
+      }
+
+      closeMaintenanceEditor()
+    } catch (error) {
+      console.error('Validation error:', error)
+    }
+  }
+
+  const handleCreatePolicy = () => {
+    if (policySubTab === 'preventive-maintenance') {
+      setEditingMaintenancePolicy(null)
+      maintenanceForm.resetFields()
+      maintenanceForm.setFieldsValue({
+        conditions: [],
+        hierarchyKeys: []
+      })
+      setIsMaintenanceEditorOpen(true)
+      return
+    }
+
+    setEditingPolicy(null)
+    setPolicyCollision(null)
+    setPendingPolicyValues(null)
+    policyForm.resetFields()
+    policyForm.setFieldsValue({
+      appliesTo: ['Preventive Maintenance'],
+      conditions: [],
+      hierarchyKeys: []
+    })
+    setIsPolicyEditorOpen(true)
+  }
+
+  useImperativeHandle(ref, () => ({
+    createPolicy: handleCreatePolicy
+  }), [policySubTab])
+
+  const pmPolicyColumns: ColumnsType<PMPolicy> = [
+    {
+      title: '#',
+      key: 'sno',
+      width: 50,
+      render: (_: unknown, __: PMPolicy, index: number) => (
+        <Text style={{ fontSize: '12px', color: '#262626' }}>{index + 1}</Text>
+      )
+    },
+    {
+      title: 'Policy Name',
+      key: 'name',
+      dataIndex: 'name',
+      render: (text: string) => (
+        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{text}</Text>
+      )
+    },
+    {
+      title: 'Applies to',
+      key: 'appliesTo',
+      width: 210,
+      render: (_: unknown, record: PMPolicy) => (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+          {(record.appliesTo || []).map((type) => (
+            <Tag key={type} style={{ margin: 0, borderRadius: 4 }}>{type}</Tag>
+          ))}
+        </div>
+      )
+    },
+    {
+      title: 'Hierarchy',
+      key: 'hierarchy',
+      width: 220,
+      render: (_: unknown, record: PMPolicy) => {
+        const keys = getPolicyHierarchyKeys(record)
+        if (!keys.length) return <Text type="secondary">—</Text>
+        return (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+            {keys.map((key) => (
+              <Tag key={key} style={{ margin: 0, borderRadius: 4, fontWeight: 500 }}>
+                {formatHierarchyNodeLabel(key)}
+              </Tag>
+            ))}
+          </div>
+        )
+      }
+    },
+    {
+      title: 'Approver 1 / 2',
+      key: 'approvers',
+      width: 180,
+      render: (_: unknown, record: PMPolicy) => (
+        <Text style={{ fontSize: '13px', color: '#374151' }}>
+          {record.approver1 || '—'} / {record.approver2 || '—'}
+        </Text>
+      )
+    },
+    {
+      title: 'Lead Assignee',
+      key: 'leadAssignee',
+      width: 150,
+      render: (_: unknown, record: PMPolicy) => (
+        <Text style={{ fontSize: '13px', color: '#374151' }}>
+          {record.leadAssignee || '—'}
+        </Text>
+      )
+    },
+    {
+      title: 'Assignee',
+      key: 'assignee',
+      width: 180,
+      render: (_: unknown, record: PMPolicy) => {
+        const assignees = getPolicyAssignees(record.assignee)
+        if (!assignees.length) return <Text type="secondary">—</Text>
+        return (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+            {assignees.map((name) => (
+              <Tag key={name} style={{ margin: 0, borderRadius: 4 }}>
+                {name}
+              </Tag>
+            ))}
+          </div>
+        )
+      }
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 130,
+      fixed: 'right',
+      render: (_: unknown, record: PMPolicy) => (
+        <Space size="small">
+          <Tooltip title="Edit Policy">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditPolicy(record)}
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          <Tooltip title="Duplicate Policy">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faCopy} />}
+              onClick={() => handleDuplicatePolicy(record)}
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          {record.isDefault ? (
+            <Tooltip title="The global default policy cannot be deleted">
+              <Button type="text" disabled icon={<FontAwesomeIcon icon={faTrash} />} />
+            </Tooltip>
+          ) : (
+            <Popconfirm
+              title="Delete Policy"
+              description="Are you sure you want to delete this policy?"
+              onConfirm={() => handleDeletePolicy(record)}
+              okText="Yes"
+              cancelText="No"
+              okButtonProps={{ danger: true }}
+            >
+              <Tooltip title="Delete Policy">
+                <Button type="text" danger icon={<FontAwesomeIcon icon={faTrash} />} />
+              </Tooltip>
+            </Popconfirm>
+          )}
+        </Space>
+      )
+    }
+  ]
+
+  const maintenancePolicyColumns: ColumnsType<MaintenancePolicy> = [
+    {
+      title: '#',
+      key: 'sno',
+      width: 60,
+      render: (_: unknown, __: MaintenancePolicy, index: number) => (
+        <Text style={{ fontSize: '12px', color: '#262626' }}>{index + 1}</Text>
+      )
+    },
+    {
+      title: 'Policy Name',
+      key: 'name',
+      dataIndex: 'name',
+      render: (text: string) => (
+        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{text}</Text>
+      )
+    },
+    {
+      title: 'Hierarchy',
+      key: 'hierarchy',
+      width: 240,
+      render: (_: unknown, record: MaintenancePolicy) => {
+        const keys = getPolicyHierarchyKeys({
+          hierarchyKey: record.hierarchyKey || '',
+          hierarchyKeys: record.hierarchyKeys
+        })
+        if (!keys.length) return <Text type="secondary">—</Text>
+        return (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+            {keys.map((key) => (
+              <Tag key={key} style={{ margin: 0, borderRadius: 4, fontWeight: 500 }}>
+                {formatHierarchyNodeLabel(key)}
+              </Tag>
+            ))}
+          </div>
+        )
+      }
+    },
+    {
+      title: 'Frequency',
+      key: 'frequency',
+      dataIndex: 'frequency',
+      width: 140,
+      render: (value: number | string) => (
+        <Tag color="blue" style={{ borderRadius: 4, fontWeight: 500 }}>
+          {formatPmFrequencyMonths(value)}
+        </Tag>
+      )
+    },
+    {
+      title: 'Work Template',
+      key: 'templateTitle',
+      dataIndex: 'templateTitle',
+      render: (text: string) => (
+        <Text style={{ fontSize: '13px', color: '#374151' }}>{text}</Text>
+      )
+    },
+    {
+      title: 'Created Date',
+      key: 'createdAt',
+      dataIndex: 'createdAt',
+      width: 120,
+      render: (text: string) => (
+        <Text style={{ fontSize: '12px', color: '#6b7280' }}>{text || '2026-01-15'}</Text>
+      )
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      fixed: 'right',
+      render: (_: unknown, record: MaintenancePolicy) => (
+        <Space size="small">
+          <Tooltip title="Edit Policy">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditMaintenancePolicy(record)}
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          <Popconfirm
+            title="Delete Policy"
+            description="Are you sure you want to delete this PM policy?"
+            onConfirm={() => handleDeleteMaintenancePolicy(record.id)}
+            okText="Yes"
+            cancelText="No"
+            okButtonProps={{ danger: true }}
+          >
+            <Tooltip title="Delete Policy">
+              <Button type="text" danger icon={<FontAwesomeIcon icon={faTrash} />} />
+            </Tooltip>
+          </Popconfirm>
+        </Space>
+      )
+    }
+  ]
+
+  return (
+    <div className="settings-policy-tab">
+      <Tabs
+        className="settings-policy-subtabs"
+        activeKey={policySubTab}
+        onChange={setPolicySubTab}
+        size="small"
+        items={[
+          {
+            key: 'preventive-maintenance',
+            label: 'Preventive Maintenance',
+            children: (
+              <Table
+                columns={maintenancePolicyColumns}
+                dataSource={filteredMaintenancePolicies}
+                rowKey="id"
+                pagination={{
+                  total: filteredMaintenancePolicies.length,
+                  pageSize: 15,
+                  showSizeChanger: true,
+                  showQuickJumper: true,
+                  showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                  size: 'small',
+                  showLessItems: true
+                }}
+                scroll={{ x: 'max-content' }}
+                size="small"
+                bordered={false}
+                showHeader
+                locale={{ emptyText: 'No PM policies found' }}
+              />
+            )
+          },
+          {
+            key: 'approver-assignee',
+            label: 'Approver and Assignee',
+            children: (
+              <Table
+                columns={pmPolicyColumns}
+                dataSource={filteredPmPolicies}
+                rowKey="id"
+                pagination={{
+                  total: filteredPmPolicies.length,
+                  pageSize: 15,
+                  showSizeChanger: true,
+                  showQuickJumper: true,
+                  showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                  size: 'small',
+                  showLessItems: true
+                }}
+                scroll={{ x: 'max-content' }}
+                size="small"
+                bordered={false}
+                showHeader
+                locale={{ emptyText: 'No policies found' }}
+              />
+            )
+          }
+        ]}
+      />
+
+      <Modal
+        className="pm-policy-editor-modal"
+        title={editingMaintenancePolicy ? 'Edit PM Policy' : 'Create New PM Policy'}
+        open={isMaintenanceEditorOpen}
+        onCancel={closeMaintenanceEditor}
+        onOk={handleMaintenanceFormSubmit}
+        okText={editingMaintenancePolicy ? 'Update Policy' : 'Create Policy'}
+        okButtonProps={{
+          style: { backgroundColor: '#E23151', borderColor: '#E23151' }
+        }}
+        width={760}
+        centered
+        destroyOnClose
+      >
+        <Form
+          form={maintenanceForm}
+          className="pm-policy-editor-form"
+          layout="vertical"
+          style={{ marginTop: 0 }}
+          requiredMark={false}
+          initialValues={{
+            conditions: [],
+            hierarchyKeys: []
+          }}
+        >
+          <Form.Item
+            label={<span>Policy Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
+            name="name"
+            rules={[{ required: true, message: 'Please enter policy name' }]}
+          >
+            <Input placeholder="e.g. Bi-Annual DC Fast Charger Maintenance" />
+          </Form.Item>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                label={<span>Maintenance Frequency <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="frequency"
+                rules={[
+                  { required: true, message: 'Please enter frequency in months' },
+                  { type: 'number', min: 1, message: 'Must be at least 1 month' }
+                ]}
+              >
+                <InputNumber
+                  min={1}
+                  controls={false}
+                  placeholder="e.g. 3"
+                  addonAfter="months"
+                  style={{ width: '100%' }}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label={<span>Assigned Work Template <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="templateId"
+                rules={[{ required: true, message: 'Please select work template' }]}
+              >
+                <Select placeholder="Select template">
+                  {POLICY_TEMPLATE_OPTIONS.map((template) => (
+                    <Option key={template.templateId} value={template.templateId}>{template.templateTitle}</Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <PolicyScopeFields
+            form={maintenanceForm}
+            conditionsWatch={maintenanceConditionsWatch}
+            chargerCatalog={chargerCatalog}
+          />
+        </Form>
+      </Modal>
+
+      <Modal
+        className="pm-policy-editor-modal"
+        title={editingPolicy ? 'Edit Policy' : 'Create Policy'}
+        open={isPolicyEditorOpen}
+        onCancel={closePolicyEditor}
+        onOk={handlePolicyFormSubmit}
+        okText={editingPolicy ? 'Update Policy' : 'Save Policy'}
+        okButtonProps={{
+          style: { backgroundColor: '#E23151', borderColor: '#E23151' }
+        }}
+        width={760}
+        centered
+        destroyOnClose
+      >
+        <Form
+          form={policyForm}
+          className="pm-policy-editor-form"
+          layout="vertical"
+          style={{ marginTop: 0 }}
+          requiredMark={false}
+          initialValues={{
+            appliesTo: ['Preventive Maintenance'],
+            conditions: [],
+            assignee: []
+          }}
+        >
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                label={<span>Policy Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="name"
+                rules={[{ required: true, message: 'Please enter policy name' }]}
+              >
+                <Input placeholder="e.g. Exicom — Tamil Nadu AMC" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label={<span>Applies to <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="appliesTo"
+                rules={[{ required: true, type: 'array', min: 1, message: 'Select at least one work type' }]}
+              >
+                <Select
+                  mode="multiple"
+                  placeholder="Select work types"
+                  maxTagCount="responsive"
+                  options={POLICY_WORK_TYPE_OPTIONS}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                label={<span>Approver 1 <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="approver1"
+                rules={[{ required: true, message: 'Please select Approver 1' }]}
+              >
+                <Select
+                  showSearch
+                  placeholder="Search user or team…"
+                  optionFilterProp="label"
+                  options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="Approver 2 (optional)" name="approver2">
+                <Select
+                  allowClear
+                  showSearch
+                  placeholder="Search user or team…"
+                  optionFilterProp="label"
+                  options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item label="Lead Assignee" name="leadAssignee">
+                <Select
+                  allowClear
+                  showSearch
+                  placeholder="Search user or team…"
+                  optionFilterProp="label"
+                  options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label={<span>Assignee <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="assignee"
+                rules={[{ required: true, type: 'array', min: 1, message: 'Please select an assignee' }]}
+              >
+                <Select
+                  mode="multiple"
+                  showSearch
+                  allowClear
+                  placeholder="Search user or team…"
+                  optionFilterProp="label"
+                  options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <PolicyScopeFields
+            form={policyForm}
+            conditionsWatch={policyConditionsWatch}
+            chargerCatalog={chargerCatalog}
+          />
+        </Form>
+      </Modal>
+
+      <Modal
+        title="This policy conflicts with an existing one"
+        open={!!policyCollision}
+        onCancel={() => {
+          setPolicyCollision(null)
+          setPendingPolicyValues(null)
+          setPolicyCollisionChoice('combine')
+        }}
+        onOk={handleResolvePolicyCollision}
+        okText="Resolve & save"
+        okButtonProps={{
+          style: { backgroundColor: '#E23151', borderColor: '#E23151' }
+        }}
+        cancelText="Cancel"
+        width={560}
+        centered
+      >
+        {policyCollision && (
+          <div>
+            <Text style={{ display: 'block', marginBottom: 12 }}>
+              This policy overlaps with <Text strong>“{policyCollision.name}”</Text> for some assets.
+              There is no automatic way to decide which should apply.
+            </Text>
+            <Text strong style={{ display: 'block', marginBottom: 8 }}>Choose how to resolve:</Text>
+            <Radio.Group
+              value={policyCollisionChoice}
+              onChange={(e) => setPolicyCollisionChoice(e.target.value)}
+              style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+            >
+              <Radio value="combine">
+                Create a combined rule with both sets of conditions, then review before saving
+              </Radio>
+              <Radio value="rank-this">
+                Rank manually — this policy wins over “{policyCollision.name}”
+              </Radio>
+              <Radio value="rank-existing">
+                Rank manually — “{policyCollision.name}” wins over this policy
+              </Radio>
+            </Radio.Group>
+          </div>
+        )}
+      </Modal>
+    </div>
+  )
+})
+
+export default PolicyTab
