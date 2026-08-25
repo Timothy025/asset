@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 7c71ae7
+**Date:** 2026-08-25 16:40:45 +0530
+**Message:** Update PM policy history and geo-fence warning UI.
+
+**Files Modified:**
+- `src/components/ChecklistModal/ChecklistModal.css`
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `src/components/HierarchyLevelsField/HierarchyLevelsField.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/pages/Settings/PolicyTab.tsx`
+- `src/utils/policyManagement.ts`
+
+**Summary:**
+Added PM frequency edit history with a blue indicator and example row, simplified the Preventive Maintenance geo-fence warning to a 100 m radius, aligned the retry button with the application primary color, and included the pending checklist, hierarchy, and PM policy updates. Production `tsc && vite build` succeeded.
+
+---
+
 ## Commit: d625a1b
 **Date:** 2026-08-25 15:00:16 +0530
 **Message:** Rebuild EV Infra PM checklists and move policy into Settings.
