@@ -4,6 +4,40 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: d625a1b
+**Date:** 2026-08-25 15:00:16 +0530
+**Message:** Rebuild EV Infra PM checklists and move policy into Settings.
+
+**Files Modified:**
+- `src/components/ChecklistModal/ChecklistModal.css`
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `src/components/HierarchyLevelsField/HierarchyLevelsField.css`
+- `src/components/HierarchyLevelsField/HierarchyLevelsField.tsx`
+- `src/components/HierarchyLevelsField/index.ts`
+- `src/components/WorkDetailsModal/WorkDetailsModal.tsx`
+- `src/data/mockTemplateData.ts`
+- `src/data/sowOmWorkTemplate.ts`
+- `src/pages/ChargingStations/AddChargingStationPage.tsx`
+- `src/pages/MasterData/MasterDataPage.css`
+- `src/pages/MasterData/MasterDataPage.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.css`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/pages/ProjectDetail/data/mockData.ts`
+- `src/pages/Settings/PolicyTab.css`
+- `src/pages/Settings/PolicyTab.tsx`
+- `src/pages/Settings/SettingsPage.tsx`
+- `src/pages/TemplateBuilder/TemplateBuilderPage.css`
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- `src/utils/policyManagement.ts`
+- `src/utils/templateChecklistGroups.ts`
+- `src/utils/workTemplateModel.ts`
+
+**Summary:**
+Rebuilt Preventive Maintenance for EV Infra (TMP010) as 47 Monthly PM checklists with heading-only Instruction tasks, contained Long Text fields, and un-nested fill-mode follow-ups. Moved policy configuration to Settings with hierarchy targeting. Production `tsc && vite build` succeeded.
+
+---
+
 ## Commit: 11a88b8
 **Date:** 2026-08-24 16:10:14 +0530
 **Message:** Add a dedicated assignee after Approver 2 on Approver and Assignee policies.
