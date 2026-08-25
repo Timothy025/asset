@@ -24,7 +24,7 @@ import {
   Timeline
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {   faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan , faEllipsisVertical, faEdit , faCircleXmark, faShareNodes, faCheck, faSearch } from '@fortawesome/free-solid-svg-icons';
+import {   faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan , faEllipsisVertical, faEdit , faCircleXmark, faShareNodes, faCheck, faSearch, faLocationDot } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -117,6 +117,10 @@ interface ChecklistModalProps {
     templateId?: string;
     templateTitle?: string;
   } | null;
+  geoFence?: {
+    enabled?: boolean;
+    allowedRadius?: string;
+  };
   modalWidth?: number | string;
   readOnly?: boolean;
   isCompletedState?: boolean;
@@ -222,6 +226,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   allowTemplateEdit = true,
   hideNotApplicable = false,
   workMeta = null,
+  geoFence,
   modalWidth,
   readOnly = false,
   isCompletedState = false,
@@ -435,10 +440,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [isFCHistoryModalVisible, setIsFCHistoryModalVisible] = useState(false);
   const [isCalendarVisible, setIsCalendarVisible] = useState(false);
   const [tempFCDate, setTempFCDate] = useState('');
+  const [isGeoFenceWarningVisible, setIsGeoFenceWarningVisible] = useState(false);
 
   useEffect(() => {
     if (!visible) {
       setIsEditingTemplate(false);
+      setIsGeoFenceWarningVisible(false);
       return;
     }
     setLocalDateRange(buildTaskDateRange(task));
@@ -615,6 +622,24 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   // Since we only have comments, always return all comments
   const currentComments = sortedComments;
 
+  const handlePostComment = () => {
+    const content = commentText.trim();
+    if (!content || !task) return;
+
+    const newComment = {
+      id: `new-${Date.now()}`,
+      user: 'TIM JERRY',
+      avatar: 'T',
+      content,
+      timestamp: new Date().toISOString()
+    };
+    const updatedComments = [newComment, ...comments];
+    setComments(updatedComments);
+    onTaskUpdate?.(task.id, { comments: updatedComments });
+    setCommentText('');
+    message.success('Comment added');
+  };
+
   const handleEditComment = (commentId: string, text: string) => {
     setEditingCommentId(commentId);
     setEditingCommentText(text);
@@ -685,6 +710,17 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       message.success(`Task moved to review by ${currentUserName}`);
       onClose();
     }
+  };
+
+  const handleWorkStatusChange = (status: string) => {
+    if (geoFence?.enabled && (status === 'Working' || status === 'Under Review')) {
+      setIsGeoFenceWarningVisible(true);
+      return;
+    }
+
+    setWorkStatus(status);
+    onWorkStatusChange?.(status);
+    message.success(`Status updated to ${status}`);
   };
 
   const handleDateChange = (field: 'start' | 'end' | 'range', date: dayjs.Dayjs | null, range?: [dayjs.Dayjs | null, dayjs.Dayjs | null]) => {
@@ -2057,11 +2093,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   <Select
                     className="work-status-select"
                     value={workStatus}
-                    onChange={(value) => {
-                      setWorkStatus(value);
-                      onWorkStatusChange?.(value);
-                      message.success(`Status updated to ${value}`);
-                    }}
+                    onChange={handleWorkStatusChange}
                     placeholder="Select status"
                     disabled={readOnly}
                     style={{ width: 130 }}
@@ -2899,375 +2931,140 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               )}
             </div>
 
-            {/* Right Panel - Activities and Timeline */}
-            <div style={{ width: '400px', flexShrink: 0, display: 'flex', flexDirection: 'column', borderLeft: '1px solid #f0f0f0', paddingLeft: '20px', minHeight: 0 }}>
-              {/* Activities and Timeline Panel - ActivityModal Style */}
-              <div style={{
-                backgroundColor: '#ffffff',
-                borderRadius: '8px',
-                border: '1px solid #e1e5e9',
-                overflow: 'hidden',
-                height: '100%',
-                display: 'flex',
-                flexDirection: 'column'
-              }}>
-                {/* Tabs Header */}
-                <div style={{
-                  backgroundColor: '#ffffff',
-                  borderBottom: '1px solid #e1e5e9',
-                  padding: '0 16px'
-                }}>
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    borderBottom: '1px solid #e1e5e9'
-                  }}>
-                    <div style={{ display: 'flex', gap: '24px' }}>
-                      <Button
-                        type="text"
-                        size="small"
-                        onClick={() => setActiveTab('all')}
-                        style={{
-                          fontSize: '13px',
-                          fontWeight: 500,
-                          color: activeTab === 'all' ? '#172b4d' : '#6b778c',
-                          padding: '8px 0',
-                          borderBottom: activeTab === 'all' ? '2px solid #E23151' : 'none',
-                          borderRadius: '0'
-                        }}
-                      >
-                        All ({currentComments.length})
-                      </Button>
-                      <Button
-                        type="text"
-                        size="small"
-                        onClick={() => setActiveTab('comments')}
-                        style={{
-                          fontSize: '13px',
-                          fontWeight: 500,
-                          color: activeTab === 'comments' ? '#172b4d' : '#6b778c',
-                          padding: '8px 0',
-                          borderBottom: activeTab === 'comments' ? '2px solid #E23151' : 'none',
-                          borderRadius: '0'
-                        }}
-                      >
-                        Comments ({currentComments.length})
-                      </Button>
-                      <Button
-                        type="text"
-                        size="small"
-                        onClick={() => setActiveTab('timeline')}
-                        style={{
-                          fontSize: '13px',
-                          fontWeight: 500,
-                          color: activeTab === 'timeline' ? '#172b4d' : '#6b778c',
-                          padding: '8px 0',
-                          borderBottom: activeTab === 'timeline' ? '2px solid #E23151' : 'none',
-                          borderRadius: '0'
-                        }}
-                      >
-                        Activity ({currentComments.length})
-                      </Button>
-                    </div>
-
-                    <Dropdown
-                      menu={{
-                        items: [
-                          { key: 'newest', label: 'Newest first' },
-                          { key: 'oldest', label: 'Oldest first' }
-                        ]
-                      }}
-                      trigger={['click']}
-                    >
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<FontAwesomeIcon icon={faCaretDown} />}
-                        style={{ color: '#6b778c' }}
-                      >
-                        Sort
-                      </Button>
-                    </Dropdown>
-                  </div>
+            <aside className="checklist-work-activity-panel">
+              <div className="checklist-work-activity-header">
+                <div className="checklist-work-activity-title">
+                  <span>Activity</span>
                 </div>
+                <Dropdown
+                  menu={{
+                    items: [
+                      { key: 'newest', label: 'Newest first' },
+                      { key: 'oldest', label: 'Oldest first' }
+                    ]
+                  }}
+                  trigger={['click']}
+                >
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faCaretDown} />}
+                    className="checklist-work-activity-sort"
+                  >
+                    Sort
+                  </Button>
+                </Dropdown>
+              </div>
 
-                {/* Content Area */}
-                <div style={{
-                  flex: 1,
-                  overflowY: 'auto',
-                  padding: '16px'
-                }}>
-                  {activeTab === 'comments' && (
-                    <>
-                      {currentComments.length === 0 ? (
-                        <div style={{
-                          textAlign: 'center',
-                          padding: '30px 20px',
-                          color: '#6b778c',
-                          backgroundColor: '#f4f5f7',
-                          borderRadius: '6px',
-                          margin: '6px 0'
-                        }}>
-                          <FontAwesomeIcon icon={faComment} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
-                          <div style={{ fontSize: '14px', color: '#6b778c' }}>
-                            No comments found
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
-                            Comments will appear here
-                          </div>
-                        </div>
-                      ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column' }}>
-                          {currentComments.map((comment: any) => (
-                            <div
-                              key={comment.id}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'flex-start',
-                                gap: '12px',
-                                padding: '12px 0',
-                                borderBottom: '1px solid #e1e5e9',
-                                color: '#172b4d'
-                              }}
-                            >
-                              <Avatar
-                                size={32}
-                                style={{
-                                  backgroundColor: '#27ae60',
-                                  color: '#ffffff',
-                                  flexShrink: 0,
-                                  fontWeight: 600
-                                }}
-                              >
-                                {comment.avatar}
-                              </Avatar>
+              <div className="checklist-work-activity-tabs" role="tablist" aria-label="Work activity">
+                {[
+                  { key: 'all', label: 'All', count: currentComments.length },
+                  { key: 'comments', label: 'Comments', count: currentComments.length },
+                  { key: 'timeline', label: 'Activity', count: currentComments.length }
+                ].map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab.key}
+                    className={`checklist-work-activity-tab${activeTab === tab.key ? ' is-active' : ''}`}
+                    onClick={() => setActiveTab(tab.key)}
+                  >
+                    {tab.label}
+                    <span className="checklist-work-activity-tab-count">{tab.count}</span>
+                  </button>
+                ))}
+              </div>
 
-                              <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <Text strong style={{
-                                      fontSize: '14px',
-                                      color: '#172b4d',
-                                      textTransform: 'uppercase'
-                                    }}>
-                                      {comment.user}
-                                    </Text>
-                                    <Text style={{
-                                      fontSize: '13px',
-                                      color: '#6b778c',
-                                      textTransform: 'lowercase'
-                                    }}>
-                                      added a comment
-                                    </Text>
-                                  </div>
-                                  <Text style={{
-                                    fontSize: '12px',
-                                    color: '#6b778c'
-                                  }}>
-                                    {formatTimestamp(comment.timestamp)}
-                                  </Text>
-                                </div>
-
-                                <Text style={{
-                                  fontSize: '14px',
-                                  color: '#172b4d',
-                                  lineHeight: '1.4',
-                                  marginBottom: '8px'
-                                }}>
-                                  {comment.content}
-                                </Text>
-                              </div>
+              <div className="checklist-work-activity-content">
+                {activeTab === 'timeline' ? (
+                  <div className="checklist-work-activity-empty">
+                    <span className="checklist-work-activity-empty-icon">
+                      <FontAwesomeIcon icon={faHistory} />
+                    </span>
+                    <Text className="checklist-work-activity-empty-title">No activity yet</Text>
+                    <Text className="checklist-work-activity-empty-description">
+                      Timeline updates will appear here
+                    </Text>
+                  </div>
+                ) : currentComments.length === 0 ? (
+                  <div className="checklist-work-activity-empty">
+                    <span className="checklist-work-activity-empty-icon">
+                      <FontAwesomeIcon icon={faComment} />
+                    </span>
+                    <Text className="checklist-work-activity-empty-title">No comments yet</Text>
+                    <Text className="checklist-work-activity-empty-description">
+                      Be the first to add an update
+                    </Text>
+                  </div>
+                ) : (
+                  <div className="checklist-work-comments-list">
+                    {currentComments.map((comment: any) => (
+                      <article className="checklist-work-comment" key={comment.id}>
+                        <Avatar className="checklist-work-comment-avatar" size={32}>
+                          {comment.avatar || comment.user?.slice(0, 1)}
+                        </Avatar>
+                        <div className="checklist-work-comment-body">
+                          <div className="checklist-work-comment-header">
+                            <div className="checklist-work-comment-author">
+                              <Text className="checklist-work-comment-name">{comment.user}</Text>
+                              <span className="checklist-work-comment-action">commented</span>
                             </div>
-                          ))}
-                        </div>
-                      )}
-                    </>
-                  )}
-
-                  {activeTab === 'all' && (
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      {currentComments.map((comment: any) => (
-                        <div
-                          key={comment.id}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: '12px',
-                            padding: '12px 0',
-                            borderBottom: '1px solid #e1e5e9',
-                            color: '#172b4d'
-                          }}
-                        >
-                          <Avatar
-                            size={32}
-                            style={{
-                              backgroundColor: '#27ae60',
-                              color: '#ffffff',
-                              flexShrink: 0,
-                              fontWeight: 600
-                            }}
-                          >
-                            {comment.avatar}
-                          </Avatar>
-
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <Text strong style={{
-                                  fontSize: '14px',
-                                  color: '#172b4d',
-                                  textTransform: 'uppercase'
-                                }}>
-                                  {comment.user}
-                                </Text>
-                                <Text style={{
-                                  fontSize: '13px',
-                                  color: '#6b778c',
-                                  textTransform: 'lowercase'
-                                }}>
-                                  added a comment
-                                </Text>
-                              </div>
-                              <Text style={{
-                                fontSize: '12px',
-                                color: '#6b778c'
-                              }}>
-                                {formatTimestamp(comment.timestamp)}
-                              </Text>
-                            </div>
-
-                            <Text style={{
-                              fontSize: '14px',
-                              color: '#172b4d',
-                              lineHeight: '1.4',
-                              marginBottom: '8px'
-                            }}>
-                              {comment.content}
+                            <Text className="checklist-work-comment-time">
+                              {formatTimestamp(comment.timestamp)}
                             </Text>
                           </div>
+                          <p className="checklist-work-comment-text">
+                            {comment.content || comment.text}
+                          </p>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
 
-                  {activeTab === 'timeline' && (
-                    <div style={{
-                      textAlign: 'center',
-                      padding: '30px 20px',
-                      color: '#6b778c',
-                      backgroundColor: '#f4f5f7',
-                      borderRadius: '6px',
-                      margin: '6px 0'
-                    }}>
-                      <FontAwesomeIcon icon={faHistory} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
-                      <div style={{ fontSize: '14px', color: '#6b778c' }}>
-                        No timeline activities found
-                      </div>
-                      <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
-                        Timeline updates will appear here
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Comment Input Section - Clean Style */}
-                <div style={{
-                  backgroundColor: '#f8f9fa',
-                  borderTop: '1px solid #e1e5e9',
-                  padding: '16px',
-                  flexShrink: 0
-                }}>
-                  <div style={{ display: 'flex', gap: '12px' }}>
-                    <Avatar
-                      size={32}
-                      style={{ backgroundColor: '#0052cc', flexShrink: 0 }}
-                    >
-                      TIM
-                    </Avatar>
-
-                    <div style={{ flex: 1, position: 'relative' }}>
-                      <TextArea
-                        value={commentText}
-                        onChange={(e) => setCommentText(e.target.value)}
-                        placeholder="Add a comment..."
-                        autoSize={{ minRows: 2, maxRows: 4 }}
-                        style={{
-                          border: '1px solid #d1d5db',
-                          borderRadius: '8px',
-                          fontSize: '14px',
-                          resize: 'none',
-                          backgroundColor: '#ffffff',
-                          color: '#172b4d',
-                          padding: '12px',
-                          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)'
-                        }}
+              <form
+                className="checklist-work-comment-composer"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  handlePostComment();
+                }}
+              >
+                <Avatar className="checklist-work-comment-composer-avatar" size={32}>TJ</Avatar>
+                <div className="checklist-work-comment-composer-main">
+                  <TextArea
+                    value={commentText}
+                    onChange={(event) => setCommentText(event.target.value)}
+                    placeholder="Add a comment..."
+                    autoSize={{ minRows: 2, maxRows: 4 }}
+                    className="checklist-work-comment-input"
+                  />
+                  <div className="checklist-work-comment-composer-actions">
+                    <span className="checklist-work-comment-hint">Use @ to mention someone</span>
+                    <div className="checklist-work-comment-buttons">
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faPaperclip} />}
+                        className="checklist-work-comment-attachment"
+                        aria-label="Attach a file"
+                        onClick={() => console.log('Attachment button clicked')}
                       />
-
-                      <div style={{
-                        position: 'absolute',
-                        top: '12px',
-                        right: '12px',
-                        display: 'flex',
-                        gap: '8px',
-                        alignItems: 'center'
-                      }}>
-                        <Button
-                          type="text"
-                          size="small"
-                          icon={<FontAwesomeIcon icon={faPaperclip} />}
-                          style={{
-                            width: '24px',
-                            height: '24px',
-                            padding: '0',
-                            border: 'none',
-                            backgroundColor: 'transparent',
-                            color: '#6b778c',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                          }}
-                          onClick={() => {
-                            console.log('Attachment button clicked')
-                          }}
-                        />
-                        {commentText.trim() && (
-                          <Button
-                            type="primary"
-                            size="small"
-                            onClick={() => {
-                              if (task && commentText.trim()) {
-                                const newComment = {
-                                  id: `new-${Date.now()}`,
-                                  user: 'TIM JERRY',
-                                  avatar: 'T',
-                                  content: commentText.trim(),
-                                  timestamp: new Date().toISOString()
-                                };
-                                const updatedComments = [newComment, ...comments];
-                                setComments(updatedComments);
-                                onTaskUpdate?.(task.id, { comments: updatedComments });
-                                setCommentText('');
-                                message.success('Comment added');
-                              }
-                            }}
-                            style={{
-                              fontSize: '11px',
-                              height: '24px',
-                              padding: '0 8px',
-                              backgroundColor: '#E23151',
-                              borderColor: '#E23151'
-                            }}
-                          >
-                            Save
-                          </Button>
-                        )}
-                      </div>
+                      <Button
+                        type="primary"
+                        size="small"
+                        htmlType="submit"
+                        disabled={!commentText.trim()}
+                        className="checklist-work-comment-submit"
+                      >
+                        Post comment
+                      </Button>
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
+              </form>
+            </aside>
           </div>
         </div>
       </Modal >
@@ -3447,6 +3244,65 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             </div>
           );
         })()}
+      </Modal>
+
+      {/* Geo-fence warning shown before moving field work into an active status */}
+      <Modal
+        open={isGeoFenceWarningVisible}
+        onCancel={() => {
+          setIsGeoFenceWarningVisible(false);
+        }}
+        title={null}
+        footer={[
+          <Button
+            key="cancel"
+            onClick={() => {
+              setIsGeoFenceWarningVisible(false);
+            }}
+          >
+            Cancel
+          </Button>,
+          <Button
+            key="retry"
+            type="primary"
+            style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+            onClick={() => {
+              setIsGeoFenceWarningVisible(false);
+              message.info('Location verification will be checked again when you retry the status change.');
+            }}
+          >
+            Try again
+          </Button>
+        ]}
+        width={520}
+        centered
+        zIndex={2200}
+        maskClosable={false}
+        className="geo-fence-warning-modal"
+      >
+        <div className="geo-fence-warning">
+          <div className="geo-fence-warning-header">
+            <div className="geo-fence-warning-icon" aria-hidden="true">
+              <FontAwesomeIcon icon={faLocationDot} />
+            </div>
+            <div>
+              <Title level={5} className="geo-fence-warning-title">
+                Location verification required
+              </Title>
+              <Text className="geo-fence-warning-message">
+                You are not at or near the location coordinates of this work.
+              </Text>
+            </div>
+          </div>
+
+          <div className="geo-fence-help">
+            <FontAwesomeIcon icon={faCircleInfo} />
+            <Text>
+              Move within {geoFence?.allowedRadius || '100 m'} of the work location and try again.
+              The status has not been changed.
+            </Text>
+          </div>
+        </div>
       </Modal>
 
       {/* Checklist FC Modal */}

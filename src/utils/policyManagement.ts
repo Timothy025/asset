@@ -33,10 +33,10 @@ export interface PMPolicy {
   id: string
   name: string
   appliesTo: PolicyWorkType[]
-  approver1: string
+  approver1?: string
   approver2?: string
   leadAssignee?: string
-  assignee: string | string[]
+  assignee?: string | string[]
   hierarchyKey: string
   hierarchyKeys: string[]
   hierarchyLabel: string
@@ -67,6 +67,11 @@ export interface MaintenancePolicy {
   frequency: number
   templateId: string
   templateTitle: string
+  workType?: 'Station' | 'Charger'
+  frequencyEditHistory?: Array<{
+    previousFrequency: number | string
+    updatedAt: string
+  }>
   hierarchyKey?: string
   hierarchyKeys?: string[]
   hierarchyLabel?: string
@@ -127,6 +132,26 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     hierarchyPath: 'India → South → Tamil Nadu',
     conditions: [],
     createdAt: '2026-02-10'
+  },
+  {
+    id: 'POL-004',
+    name: 'Updated Frequency Example PM',
+    frequency: 6,
+    templateId: 'work-template-1',
+    templateTitle: 'Standard AC Charger PM Checklist',
+    hierarchyKey: 'city_Coimbatore',
+    hierarchyKeys: ['city_Coimbatore'],
+    hierarchyLabel: 'Coimbatore',
+    hierarchyLevel: 'city',
+    hierarchyPath: 'India → South → Tamil Nadu → Coimbatore',
+    conditions: [],
+    frequencyEditHistory: [
+      {
+        previousFrequency: 3,
+        updatedAt: '2026-08-20 10:30:00'
+      }
+    ],
+    createdAt: '2026-08-20'
   }
 ]
 

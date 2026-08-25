@@ -1793,6 +1793,7 @@ const PreventiveMaintenance: React.FC = () => {
         ),
         key: 'underReviewApprover1WorkAge',
         width: 210,
+        defaultFilteredValue: [{ min: '4', max: '' }],
         filterDropdown: (props: any) => (
           <NumberFilterDropdown {...props} title="Under Review (Approver 1) Age" />
         ),
@@ -1840,6 +1841,7 @@ const PreventiveMaintenance: React.FC = () => {
         ),
         key: 'underReviewApprover2WorkAge',
         width: 210,
+        defaultFilteredValue: [{ min: '4', max: '' }],
         filterDropdown: (props: any) => (
           <NumberFilterDropdown {...props} title="Under Review (Approver 2) Age" />
         ),
@@ -3852,6 +3854,10 @@ const PreventiveMaintenance: React.FC = () => {
         onSave={handleChecklistSave}
         onTaskUpdate={handleTaskUpdate}
         workMeta={selectedWorkMeta}
+        geoFence={{
+          enabled: true,
+          allowedRadius: '100 m'
+        }}
         modalWidth="92vw"
         reducedMargins
         hideSaveButton={false}
