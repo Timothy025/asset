@@ -24,7 +24,7 @@ import {
   Timeline
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {   faImage, faVideo, faFile, faPaperclip, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan , faEllipsisVertical, faEdit , faCircleXmark, faShareNodes, faCheck, faSearch, faLocationDot } from '@fortawesome/free-solid-svg-icons';
+import {   faImage, faVideo, faFile, faPaperclip, faPaperPlane, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan , faEllipsisVertical, faEdit , faCircleXmark, faShareNodes, faCheck, faSearch, faLocationDot } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -3033,16 +3033,15 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               >
                 <Avatar className="checklist-work-comment-composer-avatar" size={32}>TJ</Avatar>
                 <div className="checklist-work-comment-composer-main">
-                  <TextArea
-                    value={commentText}
-                    onChange={(event) => setCommentText(event.target.value)}
-                    placeholder="Add a comment..."
-                    autoSize={{ minRows: 2, maxRows: 4 }}
-                    className="checklist-work-comment-input"
-                  />
-                  <div className="checklist-work-comment-composer-actions">
-                    <span className="checklist-work-comment-hint">Use @ to mention someone</span>
-                    <div className="checklist-work-comment-buttons">
+                  <div className="checklist-work-comment-input-wrap">
+                    <TextArea
+                      value={commentText}
+                      onChange={(event) => setCommentText(event.target.value)}
+                      placeholder="Add a comment..."
+                      autoSize={{ minRows: 2, maxRows: 4 }}
+                      className="checklist-work-comment-input"
+                    />
+                    <div className="checklist-work-comment-inline-actions">
                       <Button
                         type="text"
                         size="small"
@@ -3057,8 +3056,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         htmlType="submit"
                         disabled={!commentText.trim()}
                         className="checklist-work-comment-submit"
+                        icon={<FontAwesomeIcon icon={faPaperPlane} />}
+                        aria-label="Send comment"
                       >
-                        Post comment
                       </Button>
                     </div>
                   </div>
