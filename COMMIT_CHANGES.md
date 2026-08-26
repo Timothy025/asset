@@ -4,6 +4,18 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 260478d
+**Date:** 2026-08-26 10:25:40 +0530
+**Message:** Update COMMIT_CHANGES.md with final commit hash.
+
+**Files Modified:**
+- `COMMIT_CHANGES.md`
+
+**Summary:**
+Corrected the recorded short hash for the PM bulk-issue commit after amend.
+
+---
+
 ## Commit: e69eebf
 **Date:** 2026-08-26 10:25:19 +0530
 **Message:** Add PM bulk issue selection and policy Make overflow tags.
