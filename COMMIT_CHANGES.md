@@ -4,6 +4,21 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: PENDING
+**Date:** 2026-08-26
+**Message:** Tighten PM View Work modal layout and Details panel.
+
+**Files Modified:**
+- `src/components/ChecklistModal/ChecklistModal.css`
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `COMMIT_CHANGES.md`
+
+**Summary:**
+Made Details a 2-column grid from Charge Station onward (no field dividers), removed the document checklist card padding/border, and reduced View Work modal width to 70vw. Production `tsc && vite build` succeeded.
+
+---
+
 ## Commit: d815faf
 **Date:** 2026-08-26 15:38:59 +0530
 **Message:** Expand PM work templates and create/issue flows with media remarks UX.

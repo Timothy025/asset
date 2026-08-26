@@ -4121,7 +4121,7 @@ const PreventiveMaintenance: React.FC = () => {
           enabled: true,
           allowedRadius: '100 m'
         }}
-        modalWidth="92vw"
+        modalWidth="70vw"
         reducedMargins
         hideSaveButton={false}
         hideFC={true}

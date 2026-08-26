@@ -3142,7 +3142,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   <div className={`checklist-work-meta checklist-work-meta--panel${workMeta ? '' : ' checklist-work-meta--simple'}`}>
                 {workMeta ? (
                   <>
-                    <div className="checklist-work-meta-item">
+                    <div className="checklist-work-meta-item checklist-work-meta-item--full">
                       <span className="checklist-work-meta-label">Description</span>
                       <span className="checklist-work-meta-value checklist-work-meta-value--wrap">
                         {task.description || 'No description available'}
@@ -3378,7 +3378,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       </span>
                     </div>
 
-                    <div className="checklist-work-meta-item checklist-work-meta-item--template">
+                    <div className="checklist-work-meta-item checklist-work-meta-item--template checklist-work-meta-item--full">
                       <span className="checklist-work-meta-label">Template</span>
                       {isEditingTemplate && !readOnly && !isCompletedState ? (
                         <div className="checklist-work-meta-template-edit">
