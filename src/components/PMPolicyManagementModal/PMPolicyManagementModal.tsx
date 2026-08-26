@@ -434,6 +434,12 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
         width={640}
         centered
         destroyOnHidden
+        styles={{
+          content: { padding: 24 },
+          header: { padding: 0, marginBottom: 16, borderBottom: 'none' },
+          body: { padding: 0 },
+          footer: { padding: 0, marginTop: 24, borderTop: 'none' }
+        }}
       >
         <Form
           form={form}

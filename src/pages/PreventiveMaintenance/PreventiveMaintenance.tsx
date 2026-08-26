@@ -34,6 +34,7 @@ import IssueWorkModal from '../../components/IssueWorkModal';
 import { Task } from '../ProjectDetail/ProjectDetail';
 import { Checklist } from '../ProjectDetail/data/mockData';
 import { getTemplateTasks, WORK_MOCK_TEMPLATES } from '../../data/mockTemplateData';
+import { exampleAttachmentValues, exampleDocumentName, examplePhotoDataUri, isDocumentEvidenceItem, THREE_PHOTO_REMARKS } from '../../utils/mediaRemarks';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import useLocalStorage from '../../hooks/useLocalStorage';
 import './PreventiveMaintenance.css';
@@ -2500,9 +2501,19 @@ const PreventiveMaintenance: React.FC = () => {
         },
         {
           id: '6',
-          type: 'string',
-          label: 'Document maintenance activities',
-          required: true
+          type: 'image',
+          label: 'Upload 3 photos of the station after maintenance',
+          required: true,
+          options: [...THREE_PHOTO_REMARKS],
+          value: THREE_PHOTO_REMARKS.map((remark, index) => examplePhotoDataUri(remark, index))
+        },
+        {
+          id: '7',
+          type: 'document',
+          label: 'Attach the maintenance report and spare list',
+          required: false,
+          options: ['Maintenance report', 'Spare parts list'],
+          value: ['Maintenance report', 'Spare parts list'].map((label) => exampleDocumentName(label))
         }
       ];
 
@@ -2511,7 +2522,9 @@ const PreventiveMaintenance: React.FC = () => {
         items: useEvInfraChecklist && evInfraTemplate
           ? getTemplateTasks(evInfraTemplate).map((templateTask) => ({
               id: templateTask.id,
-              type: mapTemplateDataType(templateTask.dataType),
+              type: isDocumentEvidenceItem(templateTask)
+                ? 'document'
+                : mapTemplateDataType(templateTask.dataType),
               label: templateTask.description,
               required: templateTask.required,
               options: templateTask.options,
@@ -2520,7 +2533,7 @@ const PreventiveMaintenance: React.FC = () => {
               optionLinkedTaskIds: templateTask.optionLinkedTaskIds,
               defaultValue: templateTask.defaultValue,
               isReadOnly: templateTask.isReadOnly,
-              value: templateTask.isReadOnly ? templateTask.defaultValue : undefined,
+              value: exampleAttachmentValues(templateTask) ?? (templateTask.isReadOnly ? templateTask.defaultValue : undefined),
               choiceStyle: templateTask.dataType === 'radio' ? 'radio' : undefined,
               itemKind: templateTask.itemKind
             }))

@@ -20,7 +20,7 @@ import {
     faGripVertical,
     faFlag,
     faTrash,
-    faCopy
+    faClone
 } from '@fortawesome/free-solid-svg-icons';
 import {
     useSortable,
@@ -639,7 +639,7 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                 <Tooltip title="Duplicate">
                                     <Button
                                         type="text"
-                                        icon={<FontAwesomeIcon icon={faCopy} />}
+                                        icon={<FontAwesomeIcon icon={faClone} />}
                                         onClick={() => onDuplicateSubStage(stageId, subStage)}
                                         size="small"
                                         style={{ color: '#000000' }}

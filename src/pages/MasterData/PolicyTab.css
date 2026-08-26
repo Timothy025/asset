@@ -1,0 +1,210 @@
+.master-data-policy-tab {
+  padding-bottom: 0;
+}
+
+.master-data-policy-subtabs {
+  margin-top: 0;
+}
+
+.pm-policy-asset-card {
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.pm-policy-editor-modal .ant-modal-content {
+  padding: 24px !important;
+}
+
+.pm-policy-editor-modal .ant-modal-header {
+  border-bottom: none !important;
+  padding: 0 !important;
+  margin-bottom: 12px !important;
+  background-color: #ffffff;
+}
+
+.pm-policy-editor-modal .ant-modal-close {
+  top: 24px;
+  inset-inline-end: 24px;
+}
+
+.pm-policy-editor-modal .ant-modal-body {
+  padding: 0 !important;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+
+.pm-policy-editor-modal .ant-modal-footer {
+  border-top: none;
+  padding: 0 !important;
+  margin-top: 16px !important;
+  background-color: #ffffff;
+}
+
+.pm-policy-editor-form .ant-form-item {
+  margin-bottom: 10px;
+}
+
+.pm-policy-editor-form .ant-form-item-label {
+  padding-bottom: 2px !important;
+}
+
+.pm-policy-editor-form .ant-form-item-label > label {
+  height: auto;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.pm-policy-editor-form .ant-input-number-group-wrapper,
+.pm-policy-editor-form .ant-input-number-wrapper,
+.pm-policy-editor-form .ant-input-number-group {
+  width: 100% !important;
+  height: 32px !important;
+}
+
+.pm-policy-editor-form .ant-input-number-group .ant-input-number {
+  height: 32px !important;
+  min-height: 32px !important;
+  border-radius: 6px 0 0 6px !important;
+  border: 1px solid #d9d9d9 !important;
+  background: #fff !important;
+}
+
+.pm-policy-editor-form .ant-input-number .ant-input-number-input {
+  height: 30px !important;
+  font-size: 12px !important;
+  line-height: 30px !important;
+  padding: 0 8px !important;
+}
+
+.pm-policy-editor-form .ant-input-number-group-addon {
+  height: 32px !important;
+  min-height: 32px !important;
+  line-height: 30px !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+  border-radius: 0 6px 6px 0 !important;
+  border: 1px solid #d9d9d9 !important;
+  border-left: 0 !important;
+  background: #fafafa !important;
+}
+
+.pm-policy-editor-form .ant-input-number-focused,
+.pm-policy-editor-form .ant-input-number-outlined.ant-input-number-focused {
+  border-width: 1px !important;
+}
+
+.policy-editor-section {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.pm-policy-editor-form .policy-editor-section:last-child {
+  margin-bottom: 0;
+}
+
+.pm-policy-editor-form .policy-editor-section:last-child .ant-form-item {
+  margin-bottom: 0;
+}
+
+.pm-policy-editor-modal .policy-editor-section-title {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #374151;
+  border-top: 1px dashed #e5e7eb;
+  padding-top: 10px;
+  margin-bottom: 4px;
+}
+
+.policy-rule-block {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #f9fafb;
+  padding: 8px;
+}
+
+.policy-rule-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.policy-rule-and {
+  font-size: 11px;
+  font-weight: 700;
+  width: 40px;
+  color: #6b7280;
+  padding-top: 8px;
+  flex-shrink: 0;
+}
+
+.policy-rule-operator {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  padding-top: 6px;
+  flex-shrink: 0;
+}
+
+.master-data-page .master-data-policy-tab .policy-nested-table .ant-table {
+  table-layout: fixed !important;
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+}
+
+.master-data-page .master-data-policy-tab .policy-nested-table .ant-table-thead {
+  background-color: #fafafa !important;
+}
+
+.master-data-page .master-data-policy-tab .policy-nested-table .ant-table-thead > tr > th {
+  height: 40px !important;
+  padding: 8px 12px !important;
+  line-height: 20px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #000 !important;
+  background-color: #fafafa !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.master-data-page .master-data-policy-tab .policy-nested-table .ant-table-thead > tr > th.policy-applies-to-parent {
+  text-align: center !important;
+}
+
+.master-data-page .master-data-policy-tab .policy-nested-table .ant-table-thead > tr:last-child > th {
+  padding-bottom: 1px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.master-data-page .master-data-policy-tab .policy-nested-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+  height: 36px !important;
+  padding: 4px 12px !important;
+  vertical-align: middle;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+.master-data-page .master-data-policy-tab .policy-nested-table .ant-table-measure-row,
+.master-data-page .master-data-policy-tab .policy-nested-table .ant-table-measure-row > td {
+  display: none !important;
+  height: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  line-height: 0 !important;
+}
+

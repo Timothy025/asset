@@ -38,6 +38,8 @@ import {
   getTemplateTasks
 } from '../../data/mockTemplateData';
 import { getOptionRevealState, buildTaskNumbers } from '../../utils/workTemplateModel';
+import { exampleAttachmentValues, isDocumentEvidenceItem } from '../../utils/mediaRemarks';
+import { maxMultiInputSlots, showsPerSlotRemarks } from '../../utils/checklistDataTypes';
 import dayjs from 'dayjs';
 import './ChecklistModal.css';
 
@@ -77,6 +79,17 @@ const checklistItemHasAnswer = (item: ChecklistItem) =>
 
 const isNoneTask = (item: ChecklistItem) =>
   item.type === 'none' || (item.dataType || '').toLowerCase() === 'none';
+
+const isReadOnlyParagraphItem = (item: ChecklistItem) =>
+  Boolean(
+    item.isReadOnly &&
+    (
+      item.type === 'string' ||
+      item.type === 'textarea' ||
+      item.dataType === 'text' ||
+      item.dataType === 'textarea'
+    )
+  );
 
 
 interface ChecklistModalProps {
@@ -140,6 +153,142 @@ const WORK_STATUS_OPTIONS = [
   'Under Review',
   'Completed'
 ] as const;
+
+const WORK_STATUS_SEQUENCE = [
+  'Requested',
+  'Unassigned',
+  'Assigned',
+  'Working',
+  'Under Review',
+  'Completed'
+] as const;
+
+type WorkActivityType = 'created' | 'requested' | 'assigned' | 'status' | 'comment';
+
+type WorkActivityItem = {
+  id: string;
+  type: WorkActivityType;
+  user: string;
+  avatar?: string;
+  action: string;
+  description?: string;
+  timestamp: string;
+  status?: string;
+  commentText?: string;
+};
+
+const initialsFor = (name?: string) => (name || '?').trim().charAt(0).toUpperCase() || '?';
+
+const hasReachedStatus = (current: string | undefined, target: string) => {
+  const currentIndex = WORK_STATUS_SEQUENCE.indexOf((current || '') as (typeof WORK_STATUS_SEQUENCE)[number]);
+  const targetIndex = WORK_STATUS_SEQUENCE.indexOf(target as (typeof WORK_STATUS_SEQUENCE)[number]);
+  if (currentIndex === -1 || targetIndex === -1) return false;
+  return currentIndex >= targetIndex;
+};
+
+const buildSeededWorkActivities = ({
+  taskId,
+  title,
+  createdAt,
+  createdBy,
+  requestedBy,
+  assignedBy,
+  assigneeName,
+  status
+}: {
+  taskId: string;
+  title?: string;
+  createdAt?: string;
+  createdBy?: string;
+  requestedBy?: string;
+  assignedBy?: string;
+  assigneeName?: string;
+  status?: string;
+}): WorkActivityItem[] => {
+  const start = dayjs(createdAt);
+  const created = start.isValid() ? start : dayjs().subtract(7, 'day');
+  const now = dayjs();
+  const spanHours = Math.max(now.diff(created, 'hour'), 8);
+  const atFraction = (fraction: number) => created.add(spanHours * fraction, 'hour').toISOString();
+  const actor = createdBy || 'Admin';
+  const currentStatus = status || 'Assigned';
+  const assignee = assigneeName && assigneeName !== 'Unassigned' ? assigneeName : '';
+  const events: WorkActivityItem[] = [
+    {
+      id: `created-${taskId}`,
+      type: 'created',
+      user: actor,
+      avatar: initialsFor(actor),
+      action: 'created this work',
+      description: title,
+      timestamp: created.toISOString()
+    }
+  ];
+
+  if (requestedBy && (currentStatus === 'Requested' || hasReachedStatus(currentStatus, 'Unassigned'))) {
+    events.push({
+      id: `requested-${taskId}`,
+      type: 'requested',
+      user: requestedBy,
+      avatar: initialsFor(requestedBy),
+      action: 'requested this work',
+      timestamp: atFraction(0.04)
+    });
+  }
+
+  if (hasReachedStatus(currentStatus, 'Assigned')) {
+    const assigner = assignedBy || actor;
+    events.push({
+      id: `assigned-${taskId}`,
+      type: 'assigned',
+      user: assigner,
+      avatar: initialsFor(assigner),
+      action: assignee ? `assigned this work to ${assignee}` : 'assigned this work',
+      timestamp: atFraction(0.12)
+    });
+  }
+
+  if (hasReachedStatus(currentStatus, 'Working')) {
+    const worker = assignee || assignedBy || actor;
+    events.push({
+      id: `status-Working-${taskId}`,
+      type: 'status',
+      user: worker,
+      avatar: initialsFor(worker),
+      action: 'started working on this work',
+      timestamp: atFraction(0.38),
+      status: 'Working'
+    });
+  }
+
+  if (hasReachedStatus(currentStatus, 'Under Review')) {
+    const reviewer = assignee || assignedBy || actor;
+    events.push({
+      id: `status-Under Review-${taskId}`,
+      type: 'status',
+      user: reviewer,
+      avatar: initialsFor(reviewer),
+      action: 'moved this work to Under Review',
+      timestamp: atFraction(0.68),
+      status: 'Under Review'
+    });
+  }
+
+  if (hasReachedStatus(currentStatus, 'Completed')) {
+    const completer = assignedBy || actor;
+    events.push({
+      id: `status-Completed-${taskId}`,
+      type: 'status',
+      user: completer,
+      avatar: initialsFor(completer),
+      action: 'completed this work',
+      timestamp: atFraction(0.92),
+      status: 'Completed'
+    });
+  }
+
+  return events;
+};
 
 const PeopleOverflowChips: React.FC<{
   people: string[];
@@ -420,11 +569,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     workMeta?.templateTitle || DEFAULT_WORK_TEMPLATE.templateTitle
   );
   const [isEditingTemplate, setIsEditingTemplate] = useState(false);
-  const [expandedSectionIds, setExpandedSectionIds] = useState<Set<string>>(() => new Set());
+  const [collapsedSectionIds, setCollapsedSectionIds] = useState<Set<string>>(() => new Set());
   const [pendingTemplateId, setPendingTemplateId] = useState<string>(
     workMeta?.templateId || DEFAULT_WORK_TEMPLATE.templateId
   );
-  const [activeTab, setActiveTab] = useState('comments');
+  const [activeTab, setActiveTab] = useState('details');
+  const [activitySort, setActivitySort] = useState<'newest' | 'oldest'>('newest');
+  const [sessionActivities, setSessionActivities] = useState<WorkActivityItem[]>([]);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isWorkDetailsModalVisible, setIsWorkDetailsModalVisible] = useState(false);
   const [editingDateField, setEditingDateField] = useState<'start' | 'end' | 'range' | null>(null);
@@ -448,6 +599,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       setIsGeoFenceWarningVisible(false);
       return;
     }
+    setActiveTab('details');
     setLocalDateRange(buildTaskDateRange(task));
     
     // Auto-populate approver if in review and empty
@@ -503,22 +655,19 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   }, [visible, workMeta?.templateId, workMeta?.templateTitle]);
 
   useEffect(() => {
-    if (!visible) {
-      setExpandedSectionIds(new Set());
-      return;
-    }
-    if (!allowTemplateEdit) {
-      const firstSection = (checklist?.items || []).find((item) => item.itemKind === 'section');
-      setExpandedSectionIds(firstSection?.id ? new Set([firstSection.id]) : new Set());
-      return;
-    }
-    setExpandedSectionIds(new Set());
-    // Only reset when the work/modal opens — not when answers change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Sections start expanded in every work-template view. Reset when the modal
+    // opens or the work changes — not when answers change.
+    setCollapsedSectionIds(new Set());
   }, [visible, task?.id, allowTemplateEdit]);
 
+  useEffect(() => {
+    if (!visible) return;
+    setSessionActivities([]);
+    setActivitySort('newest');
+  }, [visible, task?.id]);
+
   const toggleChecklistSection = (sectionId: string) => {
-    setExpandedSectionIds((prev) => {
+    setCollapsedSectionIds((prev) => {
       const next = new Set(prev);
       if (next.has(sectionId)) {
         next.delete(sectionId);
@@ -530,7 +679,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   };
 
   const toggleAllChecklistSections = (sectionIds: string[], expand: boolean) => {
-    setExpandedSectionIds(expand ? new Set(sectionIds) : new Set());
+    setCollapsedSectionIds(expand ? new Set() : new Set(sectionIds));
   };
 
   // Log task changes for debugging
@@ -621,6 +770,46 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   // Since we only have comments, always return all comments
   const currentComments = sortedComments;
+
+  const seededActivities = useMemo(() => {
+    if (!task) return [];
+    const assigneeName = leads[0] || assignees[0] || task.assignee;
+    return buildSeededWorkActivities({
+      taskId: task.id,
+      title: task.title,
+      createdAt: task.createdAt || task.startDate,
+      createdBy: workMeta?.createdBy,
+      requestedBy: workMeta?.requestedBy,
+      assignedBy: workMeta?.assignedBy,
+      assigneeName,
+      status: workMeta?.status
+    });
+  }, [task, workMeta, leads, assignees]);
+
+  const sortActivityItems = (items: WorkActivityItem[]) => {
+    const sorted = [...items].sort(
+      (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+    );
+    return activitySort === 'oldest' ? sorted.reverse() : sorted;
+  };
+
+  const workActivities = useMemo(
+    () => sortActivityItems([...seededActivities, ...sessionActivities]),
+    [seededActivities, sessionActivities, activitySort]
+  );
+
+  const allActivities = useMemo(() => {
+    const commentItems: WorkActivityItem[] = comments.map((comment) => ({
+      id: `comment-${comment.id}`,
+      type: 'comment' as const,
+      user: comment.user,
+      avatar: comment.avatar || initialsFor(comment.user),
+      action: 'commented',
+      timestamp: comment.timestamp,
+      commentText: comment.content || comment.text
+    }));
+    return sortActivityItems([...seededActivities, ...sessionActivities, ...commentItems]);
+  }, [comments, seededActivities, sessionActivities, activitySort]);
 
   const handlePostComment = () => {
     const content = commentText.trim();
@@ -718,8 +907,24 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       return;
     }
 
+    const previousStatus = workStatus;
     setWorkStatus(status);
     onWorkStatusChange?.(status);
+    setSessionActivities((prev) => [
+      {
+        id: `session-status-${Date.now()}`,
+        type: 'status',
+        user: currentUserName,
+        avatar: initialsFor(currentUserName),
+        action: `changed status to ${status}`,
+        description: previousStatus && previousStatus !== status
+          ? `Moved from ${previousStatus} to ${status}`
+          : undefined,
+        timestamp: new Date().toISOString(),
+        status
+      },
+      ...prev
+    ]);
     message.success(`Status updated to ${status}`);
   };
 
@@ -1247,7 +1452,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   };
 
   const isMultiEntryType = (type: ChecklistItem['type']) => (
-    type === 'string' || type === 'number' || type === 'date'
+    type === 'string' || type === 'number' || type === 'date' || type === 'image' || type === 'document'
   );
 
   const getMultiEntryOptions = (item: ChecklistItem): string[] => {
@@ -1367,7 +1572,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       taskId,
       items: templateTasks.map((templateTask) => ({
         id: templateTask.id,
-        type: mapTemplateDataTypeToChecklist(templateTask.dataType),
+        type: isDocumentEvidenceItem(templateTask)
+          ? 'document'
+          : mapTemplateDataTypeToChecklist(templateTask.dataType),
         label: templateTask.description,
         required: templateTask.required,
         options: templateTask.options,
@@ -1376,6 +1583,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         optionLinkedTaskIds: templateTask.optionLinkedTaskIds,
         defaultValue: templateTask.defaultValue,
         isReadOnly: templateTask.isReadOnly,
+        value: exampleAttachmentValues(templateTask) ?? (templateTask.isReadOnly ? templateTask.defaultValue : undefined),
         choiceStyle: templateTask.dataType === 'radio' ? 'radio' : undefined,
         itemKind: templateTask.itemKind
       }))
@@ -1434,11 +1642,15 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       case 'date':
         return new Date().toISOString();
       case 'image':
-        return 'site-photo-completed.jpg';
+        return item.options && item.options.length > 1
+          ? item.options.map((_, index) => `site-photo-${index + 1}.jpg`)
+          : 'site-photo-completed.jpg';
+      case 'document':
+        return item.options && item.options.length > 1
+          ? item.options.map((option) => `${(option || 'attachment').toLowerCase().replace(/\s+/g, '-')}.pdf`)
+          : 'compliance-report.pdf';
       case 'video':
         return 'installation-video.mp4';
-      case 'document':
-        return 'compliance-report.pdf';
       case 'textarea':
         return 'All requirements have been met and verified according to project specifications.';
       case 'number':
@@ -1621,6 +1833,14 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
           {!instructionNone && !isNACard && (!isCompleted || keepTaskBodyOpen) && !readOnly && !(isCompactFill && isYesNoRadio) && (
             <div className="checklist-work-task-body">
+                {isReadOnlyParagraphItem(item) ? (
+                  String(item.value ?? item.defaultValue ?? '').trim() ? (
+                    <p className="work-readonly-paragraph">
+                      {String(item.value ?? item.defaultValue ?? '')}
+                    </p>
+                  ) : null
+                ) : (
+                <>
                 {isMultiEntryType(type) && (
                   <Space direction="vertical" style={{ width: '100%' }} size={6}>
                     {multiEntryOptions.map((option, optionIndex) => (
@@ -1661,6 +1881,52 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                             />
                           )}
 
+                          {type === 'image' && (() => {
+                            const slotValues = Array.isArray(item.value) ? item.value : (item.value != null && item.value !== '' ? [item.value] : [])
+                            const slotValue = slotValues[optionIndex]
+                            const src = typeof slotValue === 'string' ? slotValue : ''
+                            const isThumb = src.startsWith('data:image') || /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(src)
+                            if (src && isThumb) {
+                              return <img src={src} alt={option || `Photo ${optionIndex + 1}`} className="checklist-attachment-thumb" />
+                            }
+                            if (src) {
+                              return (
+                                <span className="checklist-attachment-file">
+                                  <FontAwesomeIcon icon={faImage} />
+                                  {src}
+                                </span>
+                              )
+                            }
+                            return (
+                              <Upload accept="image/*,video/*,.pdf,.doc,.docx" showUploadList={false} beforeUpload={() => false}>
+                                <Button size="small" icon={<FontAwesomeIcon icon={faImage} />} style={{ fontSize: '12px' }}>
+                                  Upload
+                                </Button>
+                              </Upload>
+                            )
+                          })()}
+
+                          {type === 'document' && (() => {
+                            const slotValues = Array.isArray(item.value) ? item.value : (item.value != null && item.value !== '' ? [item.value] : [])
+                            const slotValue = slotValues[optionIndex]
+                            const src = typeof slotValue === 'string' ? slotValue : ''
+                            if (src) {
+                              return (
+                                <span className="checklist-attachment-file">
+                                  <FontAwesomeIcon icon={faFile} />
+                                  {src}
+                                </span>
+                              )
+                            }
+                            return (
+                              <Upload accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" showUploadList={false} beforeUpload={() => false}>
+                                <Button size="small" icon={<FontAwesomeIcon icon={faFile} />} style={{ fontSize: '12px' }}>
+                                  Upload
+                                </Button>
+                              </Upload>
+                            )
+                          })()}
+
                           {type === 'date' && (
                             <DatePicker
                               placeholder={placeholder || 'Response'}
@@ -1676,17 +1942,23 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           )}
                         </div>
 
-                        {multiEntryOptions.length > 1 && (
-                          <Input
-                            value={option}
-                            onChange={(e) => handleChecklistItemOptionChange(item.id, optionIndex, e.target.value)}
-                            placeholder={`Remarks ${optionIndex + 1}`}
-                            size="small"
-                            style={{ flex: 1, fontSize: '12px', textAlign: 'left' }}
-                          />
+                        {showsPerSlotRemarks(item.dataType || type, multiEntryOptions.length) && (
+                          isCompactFill ? (
+                            <Text type="secondary" style={{ flex: 1, fontSize: 12 }}>
+                              {option || (multiEntryOptions.length === 1 ? 'Remarks' : `Remarks ${optionIndex + 1}`)}
+                            </Text>
+                          ) : (
+                            <Input
+                              value={option}
+                              onChange={(e) => handleChecklistItemOptionChange(item.id, optionIndex, e.target.value)}
+                              placeholder={multiEntryOptions.length === 1 ? 'Remarks' : `Remarks ${optionIndex + 1}`}
+                              size="small"
+                              style={{ flex: 1, fontSize: '12px', textAlign: 'left' }}
+                            />
+                          )
                         )}
 
-                        {multiEntryOptions.length > 1 && (
+                        {!isCompactFill && multiEntryOptions.length > 1 && (
                           <Button
                             type="text"
                             danger
@@ -1698,7 +1970,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       </div>
                     ))}
 
-                    {multiEntryOptions.length < 4 && (
+                    {!isCompactFill && multiEntryOptions.length < maxMultiInputSlots(item.dataType || type) && (
                       <Button
                         type="text"
                         size="small"
@@ -1717,22 +1989,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 )}
 
                 {type === 'textarea' && (
-                  isCompactFill && item.isReadOnly ? (
-                    <div className="checklist-work-instruction-text">
-                      {item.value ?? item.defaultValue ?? ''}
-                    </div>
-                  ) : (
                     <TextArea
                       placeholder={placeholder || 'Enter text'}
                       rows={2}
                       size="small"
                       style={{ fontSize: '12px' }}
-                      value={item.isReadOnly ? (item.value ?? item.defaultValue ?? '') : undefined}
-                      readOnly={item.isReadOnly}
-                      disabled={item.isReadOnly}
                       onChange={(e) => handleChecklistItemValueChange(item.id, e.target.value)}
                     />
-                  )
                 )}
 
                 {type === 'select' && item.choiceStyle === 'radio' && !isCompactFill && yesNoControl}
@@ -1751,18 +2014,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   </Select>
                 )}
 
-                {type === 'image' && (
-                  <Upload
-                    accept="image/*"
-                    showUploadList={false}
-                    beforeUpload={() => false}
-                  >
-                    <Button size="small" icon={<FontAwesomeIcon icon={faImage} />} style={{ fontSize: '12px' }}>
-                      Upload
-                    </Button>
-                  </Upload>
-                )}
-
                 {type === 'video' && (
                   <Upload
                     accept="video/*"
@@ -1770,18 +2021,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     beforeUpload={() => false}
                   >
                     <Button size="small" icon={<FontAwesomeIcon icon={faVideo} />} style={{ fontSize: '12px' }}>
-                      Upload
-                    </Button>
-                  </Upload>
-                )}
-
-                {type === 'document' && (
-                  <Upload
-                    accept=".pdf,.doc,.docx"
-                    showUploadList={false}
-                    beforeUpload={() => false}
-                  >
-                    <Button size="small" icon={<FontAwesomeIcon icon={faFile} />} style={{ fontSize: '12px' }}>
                       Upload
                     </Button>
                   </Upload>
@@ -1931,6 +2170,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     </Col>
                   </Row>
                 )}
+                </>
+                )}
             </div>
           )}
 
@@ -1956,6 +2197,68 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           )}
         </div>
       </div>
+    );
+  };
+
+  const timelineDotModifier = (item: WorkActivityItem) => {
+    if (item.status) return item.status.toLowerCase().replace(/\s+/g, '-');
+    return item.type;
+  };
+
+  const renderWorkTimeline = (items: WorkActivityItem[]) => {
+    if (items.length === 0) {
+      return (
+        <div className="checklist-work-activity-empty">
+          <span className="checklist-work-activity-empty-icon">
+            <FontAwesomeIcon icon={faHistory} />
+          </span>
+          <Text className="checklist-work-activity-empty-title">No activity yet</Text>
+          <Text className="checklist-work-activity-empty-description">
+            Work updates will appear here as a timeline
+          </Text>
+        </div>
+      );
+    }
+
+    return (
+      <ol className="checklist-work-timeline">
+        {items.map((item) => (
+          <li key={item.id} className="checklist-work-timeline-item">
+            <div className="checklist-work-timeline-rail" aria-hidden="true">
+              <span className={`checklist-work-timeline-dot checklist-work-timeline-dot--${timelineDotModifier(item)}`} />
+            </div>
+            <article className="checklist-work-timeline-card">
+              <div className="checklist-work-timeline-header">
+                <Avatar size={28} className="checklist-work-comment-avatar">
+                  {item.avatar || initialsFor(item.user)}
+                </Avatar>
+                <div className="checklist-work-timeline-heading">
+                  <div className="checklist-work-timeline-title">
+                    <Text className="checklist-work-comment-name">{item.user}</Text>
+                    <span className="checklist-work-comment-action">{item.action}</span>
+                  </div>
+                  <Text className="checklist-work-comment-time">
+                    {formatTimestamp(item.timestamp)}
+                    <span className="checklist-work-timeline-date">
+                      {` · ${dayjs(item.timestamp).format('D MMM YYYY')}`}
+                    </span>
+                  </Text>
+                </div>
+                {item.status && (
+                  <Tag className={`checklist-work-timeline-status checklist-work-timeline-status--${item.status.toLowerCase().replace(/\s+/g, '-')}`}>
+                    {item.status}
+                  </Tag>
+                )}
+              </div>
+              {(item.commentText || item.description) && (
+                <p className="checklist-work-timeline-description">
+                  {item.commentText || item.description}
+                </p>
+              )}
+            </article>
+          </li>
+        ))}
+      </ol>
     );
   };
 
@@ -2330,9 +2633,258 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           }}
         >
 
-          <div className={`checklist-work-meta${workMeta ? '' : ' checklist-work-meta--simple'}`}>
+          <div className="worklist-modal-body">
+            {/* Left Panel - Checklist */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
+              {/* Checklist Section */}
+              <div style={{
+                flex: 1,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                paddingRight: '4px',
+                marginRight: '-4px' // Compensation for padding to keep alignment
+              }}>
+                <div style={{ height: 'auto', paddingTop: '4px' }}>
+                  {(() => {
+                    const allItems = (getCompletedChecklist()?.items || []).filter((item) =>
+                      !(optionReveal.targetIds.has(item.id) && !optionReveal.revealedIds.has(item.id))
+                    );
+                    const applicableItems = allItems.filter(item => !item.notApplicable);
+                    const nonApplicableItems = hideNotApplicable
+                      ? []
+                      : allItems.filter(item => item.notApplicable);
+                    const isNumberedTask = (item: ChecklistItem) => item.itemKind !== 'section';
+
+                    if (allowTemplateEdit) {
+                      let nextTaskNumber = 0;
+                      const numberFor = (item: ChecklistItem) => {
+                        if (!isNumberedTask(item)) return undefined;
+                        nextTaskNumber += 1;
+                        return String(nextTaskNumber);
+                      };
+                      return (
+                        <div>
+                          {applicableItems.map((item) => renderChecklistItem(item, numberFor(item)))}
+                          {nonApplicableItems.length > 0 && applicableItems.length > 0 && (
+                            <Divider
+                              orientation="left"
+                              style={{
+                                margin: '24px 0 12px 0',
+                                borderTopColor: '#e8e8e8',
+                                fontSize: '12px',
+                                color: '#8c8c8c',
+                                fontWeight: 400,
+                                textTransform: 'uppercase',
+                                letterSpacing: '0.05em'
+                              }}
+                            >
+                              Not Applicable Tasks
+                            </Divider>
+                          )}
+                          {nonApplicableItems.map((item) => renderChecklistItem(item, numberFor(item)))}
+                        </div>
+                      );
+                    }
+
+                    const sectionGroups = groupChecklistItemsBySection(applicableItems);
+                    const naSectionId = '__na__';
+                    const collapsibleIds = [
+                      ...sectionGroups.map((group) => group.section?.id).filter((id): id is string => Boolean(id)),
+                      ...(nonApplicableItems.length > 0 ? [naSectionId] : [])
+                    ];
+                    const allSectionsExpanded =
+                      collapsibleIds.length > 0 && collapsibleIds.every((id) => !collapsedSectionIds.has(id));
+
+                    return (
+                      <div className="checklist-work-sections">
+                        {collapsibleIds.length > 0 && (
+                          <div className="checklist-work-expand-bar">
+                            <button
+                              type="button"
+                              className="checklist-work-expand-all"
+                              onClick={() => toggleAllChecklistSections(collapsibleIds, !allSectionsExpanded)}
+                            >
+                              {allSectionsExpanded ? 'Collapse All' : 'Expand All'}
+                            </button>
+                          </div>
+                        )}
+                        {sectionGroups.map((group, groupIndex) => {
+                          const numberedItems = group.items.filter(isNumberedTask);
+                          const sectionId = group.section?.id;
+                          const isExpanded = !sectionId || !collapsedSectionIds.has(sectionId);
+                          let sectionTaskNumber = 0;
+                          const taskCount = numberedItems.length;
+                          return (
+                            <section
+                              key={sectionId || `checklist-group-${groupIndex}`}
+                              className={`checklist-work-section${isExpanded ? '' : ' is-collapsed'}`}
+                            >
+                              {group.section && (
+                                <button
+                                  type="button"
+                                  className="checklist-work-section-header"
+                                  onClick={() => toggleChecklistSection(group.section!.id)}
+                                  aria-expanded={isExpanded}
+                                >
+                                  <span className="checklist-work-section-title">{group.section.label}</span>
+                                  <span className="checklist-work-section-count">
+                                    ({taskCount} {taskCount === 1 ? 'task' : 'tasks'})
+                                  </span>
+                                  <FontAwesomeIcon
+                                    icon={faCaretDown}
+                                    className={`checklist-work-section-caret${isExpanded ? ' is-expanded' : ''}`}
+                                  />
+                                </button>
+                              )}
+                              {isExpanded && (
+                                <div className="checklist-work-section-body">
+                                  {group.items.map((item) => {
+                                    let displayNumber: string | undefined;
+                                    if (isNumberedTask(item)) {
+                                      sectionTaskNumber += 1;
+                                      displayNumber = String(sectionTaskNumber);
+                                    }
+                                    return renderChecklistItem(item, displayNumber);
+                                  })}
+                                </div>
+                              )}
+                            </section>
+                          );
+                        })}
+                        {nonApplicableItems.length > 0 && (
+                          <section
+                            className={`checklist-work-section checklist-work-section--na${!collapsedSectionIds.has(naSectionId) ? '' : ' is-collapsed'}`}
+                          >
+                            <button
+                              type="button"
+                              className="checklist-work-section-header"
+                              onClick={() => toggleChecklistSection(naSectionId)}
+                              aria-expanded={!collapsedSectionIds.has(naSectionId)}
+                            >
+                              <span className="checklist-work-section-title">Not Applicable Tasks</span>
+                              <span className="checklist-work-section-count">
+                                ({nonApplicableItems.length} {nonApplicableItems.length === 1 ? 'task' : 'tasks'})
+                              </span>
+                              <FontAwesomeIcon
+                                icon={faCaretDown}
+                                className={`checklist-work-section-caret${!collapsedSectionIds.has(naSectionId) ? ' is-expanded' : ''}`}
+                              />
+                            </button>
+                            {!collapsedSectionIds.has(naSectionId) && (
+                              <div className="checklist-work-section-body">
+                                {nonApplicableItems.map((item) => renderChecklistItem(item))}
+                              </div>
+                            )}
+                          </section>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
+              </div>
+
+              {/* Add Task Button Container - Fixed at bottom of items */}
+              {!isCompletedState && allowTemplateEdit && (
+                <div style={{ marginTop: '16px', flexShrink: 0, borderTop: '1px solid #e8e8e8', paddingTop: '16px' }}>
+                  <Button
+                    type="dashed"
+                    onClick={handleAddNewItem}
+                    icon={<FontAwesomeIcon icon={faPlus} />}
+                    style={{ width: '100%', fontSize: '13px', padding: '10px 16px', borderStyle: 'dashed', borderColor: '#d9d9d9' }}
+                  >
+                    Add Task
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            <aside className="checklist-work-activity-panel">
+              <div className="checklist-work-activity-header">
+                <div className="checklist-work-activity-title">
+                  <span>{activeTab === 'details' ? 'Details' : 'Activity'}</span>
+                </div>
+                {activeTab !== 'details' && (
+                  <Dropdown
+                    menu={{
+                      items: [
+                        { key: 'newest', label: 'Newest first' },
+                        { key: 'oldest', label: 'Oldest first' }
+                      ],
+                      selectedKeys: [activitySort],
+                      onClick: ({ key }) => setActivitySort(key as 'newest' | 'oldest')
+                    }}
+                    trigger={['click']}
+                  >
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faCaretDown} />}
+                      className="checklist-work-activity-sort"
+                    >
+                      {activitySort === 'oldest' ? 'Oldest first' : 'Newest first'}
+                    </Button>
+                  </Dropdown>
+                )}
+              </div>
+
+              <div className="checklist-work-activity-tabs" role="tablist" aria-label="Work details and activity">
+                {[
+                  { key: 'details', label: 'Details', count: undefined as number | undefined },
+                  { key: 'all', label: 'All', count: allActivities.length },
+                  { key: 'comments', label: 'Comments', count: currentComments.length },
+                  { key: 'timeline', label: 'Activity', count: workActivities.length }
+                ].map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab.key}
+                    className={`checklist-work-activity-tab${activeTab === tab.key ? ' is-active' : ''}`}
+                    onClick={() => setActiveTab(tab.key)}
+                  >
+                    {tab.label}
+                    {tab.count !== undefined && (
+                      <span className="checklist-work-activity-tab-count">{tab.count}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+
+              <div className={`checklist-work-activity-content${activeTab === 'details' ? ' checklist-work-activity-content--details' : ''}`}>
+                {activeTab === 'details' ? (
+                  <div className={`checklist-work-meta checklist-work-meta--panel${workMeta ? '' : ' checklist-work-meta--simple'}`}>
                 {workMeta ? (
                   <>
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Description</span>
+                      <span className="checklist-work-meta-value checklist-work-meta-value--wrap">
+                        {task.description || 'No description available'}
+                      </span>
+                    </div>
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Charge Station Name</span>
+                      <span className="checklist-work-meta-value checklist-work-meta-value--wrap">
+                        {workMeta.stationName || workMeta.location || '—'}
+                      </span>
+                    </div>
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Charge Point</span>
+                      <span className="checklist-work-meta-value">
+                        {workMeta.chargePoint || '—'}
+                      </span>
+                    </div>
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Station Contact</span>
+                      <span className={`checklist-work-meta-value${workMeta.stationContact ? '' : ' checklist-work-meta-value--muted'}`}>
+                        {workMeta.stationContact || 'Not Available'}
+                      </span>
+                    </div>
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">SLA</span>
+                      <span className="checklist-work-meta-value">
+                        {workMeta.slaDetails || workMeta.sla || '—'}
+                      </span>
+                    </div>
                     <div className="checklist-work-meta-item">
                       <span className="checklist-work-meta-label">Created by</span>
                       <span className="checklist-work-meta-value checklist-work-meta-value--link">
@@ -2765,228 +3317,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   </>
                 )}
               </div>
-
-          <div className="worklist-modal-body">
-            {/* Left Panel - Checklist */}
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
-              {/* Checklist Section */}
-              <div style={{
-                flex: 1,
-                overflowY: 'auto',
-                overflowX: 'hidden',
-                paddingRight: '4px',
-                marginRight: '-4px' // Compensation for padding to keep alignment
-              }}>
-                <div style={{ height: 'auto', paddingTop: '4px' }}>
-                  {(() => {
-                    const allItems = (getCompletedChecklist()?.items || []).filter((item) =>
-                      !(optionReveal.targetIds.has(item.id) && !optionReveal.revealedIds.has(item.id))
-                    );
-                    const applicableItems = allItems.filter(item => !item.notApplicable);
-                    const nonApplicableItems = hideNotApplicable
-                      ? []
-                      : allItems.filter(item => item.notApplicable);
-                    const isNumberedTask = (item: ChecklistItem) => item.itemKind !== 'section';
-
-                    if (allowTemplateEdit) {
-                      let nextTaskNumber = 0;
-                      const numberFor = (item: ChecklistItem) => {
-                        if (!isNumberedTask(item)) return undefined;
-                        nextTaskNumber += 1;
-                        return String(nextTaskNumber);
-                      };
-                      return (
-                        <div>
-                          {applicableItems.map((item) => renderChecklistItem(item, numberFor(item)))}
-                          {nonApplicableItems.length > 0 && applicableItems.length > 0 && (
-                            <Divider
-                              orientation="left"
-                              style={{
-                                margin: '24px 0 12px 0',
-                                borderTopColor: '#e8e8e8',
-                                fontSize: '12px',
-                                color: '#8c8c8c',
-                                fontWeight: 400,
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.05em'
-                              }}
-                            >
-                              Not Applicable Tasks
-                            </Divider>
-                          )}
-                          {nonApplicableItems.map((item) => renderChecklistItem(item, numberFor(item)))}
-                        </div>
-                      );
-                    }
-
-                    const sectionGroups = groupChecklistItemsBySection(applicableItems);
-                    const naSectionId = '__na__';
-                    const collapsibleIds = [
-                      ...sectionGroups.map((group) => group.section?.id).filter((id): id is string => Boolean(id)),
-                      ...(nonApplicableItems.length > 0 ? [naSectionId] : [])
-                    ];
-                    const allSectionsExpanded =
-                      collapsibleIds.length > 0 && collapsibleIds.every((id) => expandedSectionIds.has(id));
-
-                    return (
-                      <div className="checklist-work-sections">
-                        {collapsibleIds.length > 0 && (
-                          <div className="checklist-work-expand-bar">
-                            <button
-                              type="button"
-                              className="checklist-work-expand-all"
-                              onClick={() => toggleAllChecklistSections(collapsibleIds, !allSectionsExpanded)}
-                            >
-                              {allSectionsExpanded ? 'Collapse All' : 'Expand All'}
-                            </button>
-                          </div>
-                        )}
-                        {sectionGroups.map((group, groupIndex) => {
-                          const numberedItems = group.items.filter(isNumberedTask);
-                          const sectionId = group.section?.id;
-                          const isExpanded = !sectionId || expandedSectionIds.has(sectionId);
-                          let sectionTaskNumber = 0;
-                          const taskCount = numberedItems.length;
-                          return (
-                            <section
-                              key={sectionId || `checklist-group-${groupIndex}`}
-                              className={`checklist-work-section${isExpanded ? '' : ' is-collapsed'}`}
-                            >
-                              {group.section && (
-                                <button
-                                  type="button"
-                                  className="checklist-work-section-header"
-                                  onClick={() => toggleChecklistSection(group.section!.id)}
-                                  aria-expanded={isExpanded}
-                                >
-                                  <span className="checklist-work-section-title">{group.section.label}</span>
-                                  <span className="checklist-work-section-count">
-                                    ({taskCount} {taskCount === 1 ? 'task' : 'tasks'})
-                                  </span>
-                                  <FontAwesomeIcon
-                                    icon={faCaretDown}
-                                    className={`checklist-work-section-caret${isExpanded ? ' is-expanded' : ''}`}
-                                  />
-                                </button>
-                              )}
-                              {isExpanded && (
-                                <div className="checklist-work-section-body">
-                                  {group.items.map((item) => {
-                                    let displayNumber: string | undefined;
-                                    if (isNumberedTask(item)) {
-                                      sectionTaskNumber += 1;
-                                      displayNumber = String(sectionTaskNumber);
-                                    }
-                                    return renderChecklistItem(item, displayNumber);
-                                  })}
-                                </div>
-                              )}
-                            </section>
-                          );
-                        })}
-                        {nonApplicableItems.length > 0 && (
-                          <section
-                            className={`checklist-work-section checklist-work-section--na${expandedSectionIds.has(naSectionId) ? '' : ' is-collapsed'}`}
-                          >
-                            <button
-                              type="button"
-                              className="checklist-work-section-header"
-                              onClick={() => toggleChecklistSection(naSectionId)}
-                              aria-expanded={expandedSectionIds.has(naSectionId)}
-                            >
-                              <span className="checklist-work-section-title">Not Applicable Tasks</span>
-                              <span className="checklist-work-section-count">
-                                ({nonApplicableItems.length} {nonApplicableItems.length === 1 ? 'task' : 'tasks'})
-                              </span>
-                              <FontAwesomeIcon
-                                icon={faCaretDown}
-                                className={`checklist-work-section-caret${expandedSectionIds.has(naSectionId) ? ' is-expanded' : ''}`}
-                              />
-                            </button>
-                            {expandedSectionIds.has(naSectionId) && (
-                              <div className="checklist-work-section-body">
-                                {nonApplicableItems.map((item) => renderChecklistItem(item))}
-                              </div>
-                            )}
-                          </section>
-                        )}
-                      </div>
-                    );
-                  })()}
-                </div>
-              </div>
-
-              {/* Add Task Button Container - Fixed at bottom of items */}
-              {!isCompletedState && allowTemplateEdit && (
-                <div style={{ marginTop: '16px', flexShrink: 0, borderTop: '1px solid #e8e8e8', paddingTop: '16px' }}>
-                  <Button
-                    type="dashed"
-                    onClick={handleAddNewItem}
-                    icon={<FontAwesomeIcon icon={faPlus} />}
-                    style={{ width: '100%', fontSize: '13px', padding: '10px 16px', borderStyle: 'dashed', borderColor: '#d9d9d9' }}
-                  >
-                    Add Task
-                  </Button>
-                </div>
-              )}
-            </div>
-
-            <aside className="checklist-work-activity-panel">
-              <div className="checklist-work-activity-header">
-                <div className="checklist-work-activity-title">
-                  <span>Activity</span>
-                </div>
-                <Dropdown
-                  menu={{
-                    items: [
-                      { key: 'newest', label: 'Newest first' },
-                      { key: 'oldest', label: 'Oldest first' }
-                    ]
-                  }}
-                  trigger={['click']}
-                >
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faCaretDown} />}
-                    className="checklist-work-activity-sort"
-                  >
-                    Sort
-                  </Button>
-                </Dropdown>
-              </div>
-
-              <div className="checklist-work-activity-tabs" role="tablist" aria-label="Work activity">
-                {[
-                  { key: 'all', label: 'All', count: currentComments.length },
-                  { key: 'comments', label: 'Comments', count: currentComments.length },
-                  { key: 'timeline', label: 'Activity', count: currentComments.length }
-                ].map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === tab.key}
-                    className={`checklist-work-activity-tab${activeTab === tab.key ? ' is-active' : ''}`}
-                    onClick={() => setActiveTab(tab.key)}
-                  >
-                    {tab.label}
-                    <span className="checklist-work-activity-tab-count">{tab.count}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="checklist-work-activity-content">
-                {activeTab === 'timeline' ? (
-                  <div className="checklist-work-activity-empty">
-                    <span className="checklist-work-activity-empty-icon">
-                      <FontAwesomeIcon icon={faHistory} />
-                    </span>
-                    <Text className="checklist-work-activity-empty-title">No activity yet</Text>
-                    <Text className="checklist-work-activity-empty-description">
-                      Timeline updates will appear here
-                    </Text>
-                  </div>
+                ) : activeTab === 'timeline' ? (
+                  renderWorkTimeline(workActivities)
+                ) : activeTab === 'all' ? (
+                  renderWorkTimeline(allActivities)
                 ) : currentComments.length === 0 ? (
                   <div className="checklist-work-activity-empty">
                     <span className="checklist-work-activity-empty-icon">
@@ -3024,6 +3358,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 )}
               </div>
 
+              {activeTab !== 'details' && activeTab !== 'timeline' && (
               <form
                 className="checklist-work-comment-composer"
                 onSubmit={(event) => {
@@ -3064,6 +3399,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   </div>
                 </div>
               </form>
+              )}
             </aside>
           </div>
         </div>

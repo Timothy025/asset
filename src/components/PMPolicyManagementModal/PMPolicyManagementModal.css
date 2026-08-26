@@ -5,13 +5,14 @@
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  padding: 24px !important;
 }
 
 .pm-policy-modal .ant-modal-header,
 .pm-policy-editor-modal .ant-modal-header {
   border-bottom: none !important;
-  padding: 16px 24px 4px 24px;
-  margin-bottom: 0;
+  padding: 0 !important;
+  margin-bottom: 16px !important;
   background-color: #ffffff;
 }
 
@@ -26,27 +27,33 @@
 
 .pm-policy-modal .ant-modal-close,
 .pm-policy-editor-modal .ant-modal-close {
-  top: 16px;
-  right: 16px;
+  top: 24px;
+  inset-inline-end: 24px;
 }
 
 .pm-policy-modal .ant-modal-body,
 .pm-policy-editor-modal .ant-modal-body {
-  padding: 4px 24px 20px 24px !important;
+  padding: 0 !important;
 }
 
 .pm-policy-editor-modal .ant-modal-footer {
-  border-top: 1px solid #f0f0f0;
-  padding: 12px 24px;
+  border-top: none;
+  padding: 0 !important;
+  margin-top: 24px !important;
   background-color: #ffffff;
 }
 
 /* Form Item Styling */
 .pm-policy-editor-form .ant-form-item {
-  margin-bottom: 14px;
+  margin-bottom: 10px;
+}
+
+.pm-policy-editor-form .ant-form-item-label {
+  padding-bottom: 2px !important;
 }
 
 .pm-policy-editor-form .ant-form-item-label > label {
+  height: auto;
   font-size: 13px;
   font-weight: 500;
   color: #374151;

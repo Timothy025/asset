@@ -1,5 +1,5 @@
 export type PolicyWorkType = 'Preventive Maintenance' | 'Reactive Maintenance'
-export type PolicyNarrowField = 'oem' | 'chargerType' | 'model'
+export type PolicyNarrowField = 'oem' | 'chargerType'
 export type PolicyHierarchyLevel =
   | 'root'
   | 'country'
@@ -68,10 +68,6 @@ export interface MaintenancePolicy {
   templateId: string
   templateTitle: string
   workType?: 'Station' | 'Charger'
-  frequencyEditHistory?: Array<{
-    previousFrequency: number | string
-    updatedAt: string
-  }>
   hierarchyKey?: string
   hierarchyKeys?: string[]
   hierarchyLabel?: string
@@ -94,6 +90,7 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     frequency: 3,
     templateId: 'work-template-1',
     templateTitle: 'Standard AC Charger PM Checklist',
+    workType: 'Station',
     hierarchyKey: 'country_India',
     hierarchyKeys: ['country_India'],
     hierarchyLabel: 'India',
@@ -108,6 +105,7 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     frequency: 6,
     templateId: 'work-template-2',
     templateTitle: 'DC Fast Charger PM Routine',
+    workType: 'Charger',
     hierarchyKey: 'region_South',
     hierarchyKeys: ['region_South'],
     hierarchyLabel: 'South',
@@ -125,6 +123,7 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     frequency: 1,
     templateId: 'work-template-3',
     templateTitle: 'Transformer & Switchgear Check',
+    workType: 'Station',
     hierarchyKey: 'state_Tamil_Nadu',
     hierarchyKeys: ['state_Tamil_Nadu'],
     hierarchyLabel: 'Tamil Nadu',
@@ -139,18 +138,13 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     frequency: 6,
     templateId: 'work-template-1',
     templateTitle: 'Standard AC Charger PM Checklist',
+    workType: 'Station',
     hierarchyKey: 'city_Coimbatore',
     hierarchyKeys: ['city_Coimbatore'],
     hierarchyLabel: 'Coimbatore',
     hierarchyLevel: 'city',
     hierarchyPath: 'India → South → Tamil Nadu → Coimbatore',
     conditions: [],
-    frequencyEditHistory: [
-      {
-        previousFrequency: 3,
-        updatedAt: '2026-08-20 10:30:00'
-      }
-    ],
     createdAt: '2026-08-20'
   }
 ]
@@ -179,9 +173,8 @@ export const POLICY_APPROVER_OPTIONS = [
 ]
 
 export const POLICY_NARROW_FIELDS: { label: string; value: PolicyNarrowField }[] = [
-  { label: 'OEM', value: 'oem' },
   { label: 'Charger type', value: 'chargerType' },
-  { label: 'Model', value: 'model' }
+  { label: 'Make', value: 'oem' }
 ]
 
 export const POLICY_NARROW_OPERATORS = [{ label: 'is', value: 'is' as const }]
@@ -478,10 +471,43 @@ export function getPolicyAssignees(assignee?: string | string[] | null): string[
   return []
 }
 
+export function getPolicyNarrowValues(
+  policy: Pick<PMPolicy, 'oems' | 'chargerCategory'> & { conditions?: PolicyNarrowCondition[] },
+  field: PolicyNarrowField
+): string[] {
+  const fromConditions = (policy.conditions || [])
+    .find((condition) => condition.field === field)
+    ?.values
+    ?.map((value) => String(value).trim())
+    .filter(Boolean) ?? []
+
+  if (fromConditions.length) return fromConditions
+
+  if (field === 'oem' && policy.oems?.length) {
+    return policy.oems.filter((oem) => Boolean(oem) && oem !== 'All OEMs')
+  }
+
+  if (field === 'chargerType' && policy.chargerCategory && policy.chargerCategory !== 'All') {
+    return [policy.chargerCategory]
+  }
+
+  return []
+}
+
 export function formatHierarchyNodeLabel(key: string): string {
   const meta = getHierarchyMeta(key)
   if (!meta.label) return key
   return `${formatHierarchyLevelLabel(meta.level)}: ${meta.label}`
+}
+
+export function formatHierarchyBreadcrumb(key?: string): string {
+  const resolvedKey = key === 'root' ? 'country_India' : key
+  if (!resolvedKey) return ''
+  const entry = FLAT_HIERARCHY.find((item) => item.node.key === resolvedKey)
+  if (!entry) {
+    return getHierarchyMeta(resolvedKey).path.replace(/\s*→\s*/g, '>')
+  }
+  return [...entry.ancestors, entry.node].map((node) => node.title).join('>')
 }
 
 export function getAncestorKeys(key?: string): string[] {
@@ -586,13 +612,19 @@ export function formatConditionChip(condition: PolicyNarrowCondition): string {
 
 export function normalizeConditions(conditions?: PolicyNarrowCondition[]): PolicyNarrowCondition[] {
   if (!Array.isArray(conditions)) return []
+  const allowedFields = new Set<PolicyNarrowField>(POLICY_NARROW_FIELDS.map((item) => item.value))
   return conditions
-    .filter((condition) => condition?.field && Array.isArray(condition.values) && condition.values.length > 0)
+    .filter((condition): condition is PolicyNarrowCondition =>
+      allowedFields.has(condition?.field as PolicyNarrowField)
+      && Array.isArray(condition.values)
+      && condition.values.length > 0
+    )
     .map((condition) => ({
       field: condition.field,
       operator: 'is' as const,
       values: Array.from(new Set(condition.values.map((value) => String(value).trim()).filter(Boolean)))
     }))
+    .filter((condition) => condition.values.length > 0)
 }
 
 function conditionsByField(conditions: PolicyNarrowCondition[]): Map<PolicyNarrowField, string[]> {
@@ -706,9 +738,6 @@ export function getNarrowFieldValues(
 
   if (field === 'oem') {
     return unique(catalog.map((item) => item.oem)).map((value) => ({ label: value, value }))
-  }
-  if (field === 'model') {
-    return unique(catalog.map((item) => item.model)).map((value) => ({ label: value, value }))
   }
   return []
 }

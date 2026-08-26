@@ -74,7 +74,6 @@
 .template-builder-page .work-heading-input.ant-input:focus,
 .template-builder-page textarea.work-heading-input.ant-input,
 .template-builder-page textarea.work-heading-input.ant-input:focus {
-  height: auto !important;
   min-height: 22px !important;
   border: none !important;
   border-width: 0 !important;
@@ -82,10 +81,12 @@
   background: transparent !important;
   padding: 0 !important;
   line-height: 22px !important;
+  font-family: inherit;
   font-size: inherit;
   font-weight: inherit;
   resize: none !important;
-  white-space: pre-wrap !important;
+  white-space: normal !important;
+  overflow: hidden !important;
 }
 
 .template-builder-page .checklist-items {

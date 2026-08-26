@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Breadcrumb,
@@ -30,10 +30,11 @@ import {
 } from 'antd'
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { buildMockTemplateData } from '../../data/mockTemplateData';
+import PolicyTab, { PolicyTabHandle } from './PolicyTab'
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faCopy } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faClone } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
@@ -674,6 +675,7 @@ const MasterDataPage: React.FC = () => {
   }
   const [searchValue, setSearchValue] = useState<string>('')
   const [activeTab, setActiveTab] = useState<string>('chargers')
+  const policyTabRef = useRef<PolicyTabHandle>(null)
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
 
@@ -2260,7 +2262,7 @@ const MasterDataPage: React.FC = () => {
           <Tooltip title="Duplicate">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faCopy} style={{ color: '#000000' }} />}
+              icon={<FontAwesomeIcon icon={faClone} style={{ color: '#000000' }} />}
               size="small"
               onClick={(e) => {
                 e.stopPropagation()
@@ -2852,6 +2854,7 @@ const MasterDataPage: React.FC = () => {
     if (activeTab === 'custom-fields') return 'Add Field'
     if (activeTab === 'partner-type') return 'Add Partner Type'
     if (activeTab === 'email-templates') return 'Create Email Template'
+    if (activeTab === 'policy') return 'Create Policy'
     return 'Add Spare Part'
   }
 
@@ -3508,6 +3511,8 @@ const MasterDataPage: React.FC = () => {
       setEditingPartnerType(null)
       partnerTypeForm.resetFields()
       setIsAddPartnerTypeModalOpen(true)
+    } else if (activeTab === 'policy') {
+      policyTabRef.current?.createPolicy()
     } else {
       setIsAddSpareModalOpen(true)
     }
@@ -3864,7 +3869,7 @@ const MasterDataPage: React.FC = () => {
             margin: '0 24px'
           }}>
             <CommonSearchInput
-              placeholder="Search master data..."
+              placeholder={activeTab === 'policy' ? 'Search policies...' : 'Search master data...'}
               value={searchValue}
               onChange={setSearchValue}
               maxWidth={400}
@@ -3877,8 +3882,8 @@ const MasterDataPage: React.FC = () => {
                 icon={<FontAwesomeIcon icon={faPlus} />}
                 onClick={handleAddClick}
                 style={{
-                  backgroundColor: (activeTab === 'rules' || activeTab === 'partner-type') ? '#E23151' : colors.primary.main,
-                  borderColor: (activeTab === 'rules' || activeTab === 'partner-type') ? '#E23151' : colors.primary.main
+                  backgroundColor: (activeTab === 'rules' || activeTab === 'partner-type' || activeTab === 'policy') ? '#E23151' : colors.primary.main,
+                  borderColor: (activeTab === 'rules' || activeTab === 'partner-type' || activeTab === 'policy') ? '#E23151' : colors.primary.main
                 }}
               >
                 {getAddButtonText()}
@@ -3954,6 +3959,15 @@ const MasterDataPage: React.FC = () => {
                     style: { cursor: 'pointer' }
                   })}
                 />
+              )
+            },
+            {
+              key: 'policy',
+              label: 'Policy',
+              children: (
+                <div style={{ marginTop: '-16px' }}>
+                  <PolicyTab ref={policyTabRef} searchValue={searchValue} />
+                </div>
               )
             },
             {

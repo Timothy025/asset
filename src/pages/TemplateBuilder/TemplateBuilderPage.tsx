@@ -37,7 +37,7 @@ import {
   faRotateLeft,
   faCircleCheck,
   faBan,
-  faCopy,
+  faClone,
   faGripVertical,
   faEye,
   faCheckSquare,
@@ -77,7 +77,9 @@ import { buildMockTemplateData, WORK_MOCK_TEMPLATES } from '../../data/mockTempl
 import {
   getDataTypeOptions as sharedGetDataTypeOptions,
   getDataTypeLabel as sharedGetDataTypeLabel,
-  getDataTypeColor as sharedGetDataTypeColor
+  getDataTypeColor as sharedGetDataTypeColor,
+  maxMultiInputSlots,
+  showsPerSlotRemarks
 } from '../../utils/checklistDataTypes'
 
 dayjs.extend(isoWeek)
@@ -1313,10 +1315,6 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
-  const handleDuplicateFullTemplate = () => {
-    message.success(`Template "${templateData.templateTitle}" duplicated successfully`)
-  }
-
   const handleSaveTemplate = () => {
     if (isTaskOnlyTemplate) {
       const finalTemplateData: TemplateData = {
@@ -1603,7 +1601,7 @@ const TemplateBuilderPage: React.FC = () => {
                 <Tooltip title="Duplicate">
                   <Button
                     type="text"
-                    icon={<FontAwesomeIcon icon={faCopy} />}
+                    icon={<FontAwesomeIcon icon={faClone} />}
                     onClick={() => onDuplicate()}
                     size="small"
                     style={{
@@ -1706,7 +1704,7 @@ const TemplateBuilderPage: React.FC = () => {
           </div>
         )}
 
-        {(item.dataType === 'text' || item.dataType === 'number' || item.dataType === 'date') && (
+        {(item.dataType === 'text' || item.dataType === 'number' || item.dataType === 'date' || item.dataType === 'media' || item.dataType === 'image') && (
           <div className="task-options-container">
             {editMode ? (
               <Space direction="vertical" style={{ width: '100%' }} size={4}>
@@ -1722,8 +1720,13 @@ const TemplateBuilderPage: React.FC = () => {
                       {item.dataType === 'date' && (
                         <DatePicker placeholder="Response" size="small" disabled style={{ width: '100%', fontSize: '11px' }} />
                       )}
+                      {(item.dataType === 'media' || item.dataType === 'image') && (
+                        <Button type="dashed" size="small" disabled>
+                          + Upload {item.dataType === 'media' ? 'Media' : 'Image'}
+                        </Button>
+                      )}
                     </div>
-                    {(item.options || []).length > 1 && (
+                    {showsPerSlotRemarks(item.dataType, (item.options || ['']).length) && (
                       <Input
                         value={option}
                         onChange={(e) => {
@@ -1731,7 +1734,7 @@ const TemplateBuilderPage: React.FC = () => {
                           newOptions[optionIndex] = e.target.value
                           onUpdate({ options: newOptions })
                         }}
-                        placeholder={`Remarks ${optionIndex + 1}`}
+                        placeholder={(item.options || ['']).length === 1 && (item.dataType === 'media' || item.dataType === 'image') ? 'Remarks' : `Remarks ${optionIndex + 1}`}
                         size="small"
                         bordered={false}
                         style={{ flex: 1, fontSize: '12px', fontWeight: 500, textAlign: 'left' }}
@@ -1751,7 +1754,7 @@ const TemplateBuilderPage: React.FC = () => {
                     )}
                   </div>
                 ))}
-                {(item.options || []).length < 4 && (
+                {(item.options || []).length < maxMultiInputSlots(item.dataType) && (
                   <div style={{ marginTop: 4 }}>
                     <Button
                       type="text"
@@ -2053,14 +2056,6 @@ const TemplateBuilderPage: React.FC = () => {
           </div>
         )}
 
-        {/* Preview-only media upload button */}
-        {(item.dataType === 'image' || item.dataType === 'media') && (
-          <div className="task-options-container">
-            <Button type="dashed" size="small" style={{ width: '100%' }} disabled>
-              + Upload {item.dataType === 'media' ? 'Media' : 'Image'}
-            </Button>
-          </div>
-        )}
       </div>
     )
   }
@@ -3691,14 +3686,6 @@ const TemplateBuilderPage: React.FC = () => {
                   <Tag color={getTemplateTypeColor(templateData.templateType)}>
                     {templateData.templateType}
                   </Tag>
-                  <Tooltip title="Duplicate Template">
-                    <Button
-                      type="text"
-                      icon={<FontAwesomeIcon icon={faCopy} />}
-                      onClick={handleDuplicateFullTemplate}
-                      style={{ color: '#000000', padding: '4px 8px', height: 'auto' }}
-                    />
-                  </Tooltip>
                   {isEditMode && <Text type="secondary">(Click title to edit)</Text>}
                 </div>
               )}

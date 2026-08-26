@@ -7,7 +7,6 @@ import {
   InputNumber,
   message,
   Modal,
-  Popover,
   Popconfirm,
   Radio,
   Row,
@@ -22,7 +21,7 @@ import {
 import type { ColumnsType } from 'antd/es/table'
 import type { FormInstance } from 'antd/es/form'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCopy, faEdit, faPlus, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faClone, faEdit, faPlus, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs'
 import useLocalStorage from '../../hooks/useLocalStorage'
 import HierarchyLevelsField from '../../components/HierarchyLevelsField/HierarchyLevelsField'
@@ -31,11 +30,13 @@ import {
   buildHierarchyFields,
   compactHierarchyKeys,
   findPolicyCollision,
+  formatHierarchyBreadcrumb,
   formatHierarchyNodeLabel,
   formatPmFrequencyMonths,
   getNarrowFieldValues,
   getPolicyAssignees,
   getPolicyHierarchyKeys,
+  getPolicyNarrowValues,
   INITIAL_MAINTENANCE_POLICIES,
   INITIAL_PM_POLICIES,
   MAINTENANCE_POLICY_STORAGE_KEY,
@@ -56,6 +57,19 @@ const { Option } = Select
 
 const CHARGER_CATALOG_STORAGE_KEY = 'masterDataChargerCatalog'
 
+const renderPolicyTags = (values: string[], options?: { fontWeight?: number }) => {
+  if (!values.length) return <Text type="secondary">—</Text>
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+      {values.map((value) => (
+        <Tag key={value} style={{ margin: 0, borderRadius: 4, fontWeight: options?.fontWeight }}>
+          {value}
+        </Tag>
+      ))}
+    </div>
+  )
+}
+
 const POLICY_TEMPLATE_OPTIONS = [
   ...WORK_MOCK_TEMPLATES.map((template) => ({
     templateId: template.templateId,
@@ -68,26 +82,6 @@ const POLICY_TEMPLATE_OPTIONS = [
   { templateId: 'work-template-2', templateTitle: 'DC Fast Charger PM Routine' },
   { templateId: 'work-template-3', templateTitle: 'Transformer & Switchgear Check' }
 ]
-
-const renderFrequencyHistoryPopover = (
-  history: Array<{ previousFrequency: number | string; updatedAt: string }>
-) => (
-  <div style={{ maxWidth: 240, padding: 4 }}>
-    <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8, color: '#262626' }}>
-      Previous Frequencies
-    </div>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {history.map((item, index) => (
-        <div key={`${item.updatedAt}-${index}`} style={{ fontSize: 13, color: '#666' }}>
-          <div>{formatPmFrequencyMonths(item.previousFrequency)}</div>
-          <div style={{ fontSize: 11, color: '#8c8c8c' }}>
-            Updated {dayjs(item.updatedAt).format('D MMM YYYY, h:mm A')}
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-)
 
 const PolicyHierarchyField: React.FC<{
   value?: string[]
@@ -109,7 +103,7 @@ const PolicyScopeFields: React.FC<{
   chargerCatalog: Array<{ oem?: string; model?: string; type?: string }>
   workType?: MaintenancePolicy['workType']
 }> = ({ form, conditionsWatch, chargerCatalog, workType }) => {
-  const isChargerPolicy = workType === 'Charger'
+  const showNarrowFurther = workType !== 'Station'
 
   return (
     <>
@@ -123,15 +117,11 @@ const PolicyScopeFields: React.FC<{
       </Form.Item>
     </div>
 
+    {showNarrowFurther && (
     <div className="policy-editor-section">
       <div className="policy-editor-section-title">
-        Narrow it further {isChargerPolicy ? '(required for charger)' : '(optional)'}
+        Narrow it further
       </div>
-      {isChargerPolicy && !conditionsWatch?.length && (
-        <div style={{ color: '#8c8c8c', fontSize: 12, marginBottom: 8 }}>
-          Include at least one condition to target a specific charger.
-        </div>
-      )}
       <div className="policy-rule-block">
         <Form.List name="conditions">
           {(fields, { add, remove }) => {
@@ -215,6 +205,7 @@ const PolicyScopeFields: React.FC<{
         </Form.List>
       </div>
     </div>
+    )}
   </>
   )
 }
@@ -271,7 +262,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       (policy.leadAssignee || '').toLowerCase().includes(term) ||
       getPolicyAssignees(policy.assignee).some((name) => name.toLowerCase().includes(term)) ||
       (policy.hierarchyLabel || '').toLowerCase().includes(term) ||
-      (policy.appliesTo || []).some((type) => type.toLowerCase().includes(term))
+      (policy.appliesTo || []).some((type) => type.toLowerCase().includes(term)) ||
+      getPolicyNarrowValues(policy, 'chargerType').some((value) => value.toLowerCase().includes(term)) ||
+      getPolicyNarrowValues(policy, 'oem').some((value) => value.toLowerCase().includes(term))
     )
   }, [pmPolicies, searchValue])
 
@@ -282,6 +275,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       policy.name.toLowerCase().includes(term) ||
       (policy.templateTitle || '').toLowerCase().includes(term) ||
       (policy.hierarchyLabel || '').toLowerCase().includes(term) ||
+      (policy.workType || '').toLowerCase().includes(term) ||
+      getPolicyNarrowValues(policy, 'chargerType').some((value) => value.toLowerCase().includes(term)) ||
+      getPolicyNarrowValues(policy, 'oem').some((value) => value.toLowerCase().includes(term)) ||
       (policy.conditions || []).some((condition) =>
         condition.field.toLowerCase().includes(term) ||
         condition.values.some((value) => value.toLowerCase().includes(term))
@@ -352,7 +348,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       leadAssignee: policy.leadAssignee,
       assignee: getPolicyAssignees(policy.assignee),
       hierarchyKeys: getPolicyHierarchyKeys(policy),
-      conditions: policy.conditions?.length ? policy.conditions : []
+      conditions: normalizeConditions(policy.conditions)
     })
     setIsPolicyEditorOpen(true)
   }
@@ -377,6 +373,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       isDefault: false,
       status: 'active',
       pairRanks: undefined,
+      conditions: normalizeConditions(policy.conditions),
       createdAt: dayjs().format('YYYY-MM-DD')
     }
     setPmPolicies((prev) => {
@@ -461,7 +458,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         hierarchyKey: policy.hierarchyKey || '',
         hierarchyKeys: policy.hierarchyKeys
       }),
-      conditions: policy.conditions?.length ? policy.conditions : []
+      conditions: normalizeConditions(policy.conditions)
     })
     setIsMaintenanceEditorOpen(true)
   }
@@ -476,7 +473,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       ...policy,
       id: `POL-${String(Date.now()).slice(-6)}`,
       name: `${policy.name} (Copy)`,
-      frequencyEditHistory: undefined,
+      conditions: normalizeConditions(policy.conditions),
       createdAt: dayjs().format('YYYY-MM-DD')
     }
     setMaintenancePolicies((prev) => [duplicate, ...prev])
@@ -489,33 +486,17 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       const selectedTemplate = POLICY_TEMPLATE_OPTIONS.find((template) => template.templateId === values.templateId)
       const templateTitle = selectedTemplate ? selectedTemplate.templateTitle : 'Standard PM Checklist'
       const hierarchy = buildHierarchyFields(values.hierarchyKeys)
-      const conditions = normalizeConditions(values.conditions)
-
-      if (values.workType === 'Charger' && conditions.length === 0) {
-        message.error('Please include at least one "Narrow it further" condition for a charger policy')
-        return
-      }
+      const conditions = values.workType === 'Station'
+        ? []
+        : normalizeConditions(values.conditions)
 
       if (editingMaintenancePolicy) {
         setMaintenancePolicies((prev) => prev.map((policy) => {
           if (policy.id === editingMaintenancePolicy.id) {
-            const nextFrequency = Number(values.frequency)
-            const currentFrequency = parsePmFrequencyMonths(policy.frequency as number | string)
-            const frequencyEditHistory = currentFrequency !== undefined && currentFrequency !== nextFrequency
-              ? [
-                ...(policy.frequencyEditHistory || []),
-                {
-                  previousFrequency: policy.frequency,
-                  updatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss')
-                }
-              ]
-              : policy.frequencyEditHistory
-
             return {
               ...policy,
               name: values.name,
-              frequency: nextFrequency,
-              frequencyEditHistory,
+              frequency: Number(values.frequency),
               templateId: values.templateId,
               templateTitle,
               workType: values.workType || 'Station',
@@ -601,33 +582,61 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     },
     {
       title: 'Applies to',
-      key: 'appliesTo',
-      width: 210,
-      render: (_: unknown, record: PMPolicy) => (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-          {(record.appliesTo || []).map((type) => (
-            <Tag key={type} style={{ margin: 0, borderRadius: 4 }}>{type}</Tag>
-          ))}
-        </div>
-      )
-    },
-    {
-      title: 'Hierarchy',
-      key: 'hierarchy',
-      width: 220,
-      render: (_: unknown, record: PMPolicy) => {
-        const keys = getPolicyHierarchyKeys(record)
-        if (!keys.length) return <Text type="secondary">—</Text>
-        return (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-            {keys.map((key) => (
-              <Tag key={key} style={{ margin: 0, borderRadius: 4, fontWeight: 500 }}>
-                {formatHierarchyNodeLabel(key)}
-              </Tag>
-            ))}
-          </div>
-        )
-      }
+      key: 'appliesToGroup',
+      align: 'center',
+      className: 'policy-applies-to-parent',
+      width: 670,
+      onHeaderCell: () => ({
+        style: {
+          textAlign: 'center' as const,
+          width: 670,
+          minWidth: 670
+        }
+      }),
+      children: [
+        {
+          title: 'Work Type',
+          key: 'appliesTo',
+          width: 200,
+          className: 'policy-applies-to-child',
+          render: (_: unknown, record: PMPolicy) => renderPolicyTags(record.appliesTo || [])
+        },
+        {
+          title: 'Hierarchy',
+          key: 'hierarchy',
+          width: 200,
+          className: 'policy-applies-to-child',
+          render: (_: unknown, record: PMPolicy) => {
+            const paths = getPolicyHierarchyKeys(record)
+              .map((key) => formatHierarchyBreadcrumb(key))
+              .filter(Boolean)
+            if (!paths.length) return <Text type="secondary">—</Text>
+            return (
+              <div>
+                {paths.map((path) => (
+                  <Text key={path} style={{ display: 'block', fontSize: '13px', color: '#374151' }}>
+                    {path}
+                  </Text>
+                ))}
+              </div>
+            )
+          }
+        },
+        {
+          title: 'Charger type',
+          key: 'chargerType',
+          width: 130,
+          className: 'policy-applies-to-child',
+          render: (_: unknown, record: PMPolicy) => renderPolicyTags(getPolicyNarrowValues(record, 'chargerType'))
+        },
+        {
+          title: 'Make',
+          key: 'make',
+          width: 140,
+          className: 'policy-applies-to-child',
+          render: (_: unknown, record: PMPolicy) => renderPolicyTags(getPolicyNarrowValues(record, 'oem'))
+        }
+      ]
     },
     {
       title: 'Approver 1 / 2',
@@ -685,7 +694,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           <Tooltip title="Duplicate Policy">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faCopy} />}
+              icon={<FontAwesomeIcon icon={faClone} />}
               onClick={() => handleDuplicatePolicy(record)}
               style={{ color: '#000000' }}
             />
@@ -731,60 +740,82 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       )
     },
     {
-      title: 'Hierarchy',
-      key: 'hierarchy',
-      width: 240,
-      render: (_: unknown, record: MaintenancePolicy) => {
-        const keys = getPolicyHierarchyKeys({
-          hierarchyKey: record.hierarchyKey || '',
-          hierarchyKeys: record.hierarchyKeys
-        })
-        if (!keys.length) return <Text type="secondary">—</Text>
-        return (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-            {keys.map((key) => (
-              <Tag key={key} style={{ margin: 0, borderRadius: 4, fontWeight: 500 }}>
-                {formatHierarchyNodeLabel(key)}
-              </Tag>
-            ))}
-          </div>
-        )
-      }
+      title: 'Applies to',
+      key: 'appliesToGroup',
+      align: 'center',
+      className: 'policy-applies-to-parent',
+      width: 670,
+      onHeaderCell: () => ({
+        style: {
+          textAlign: 'center' as const,
+          width: 670,
+          minWidth: 670
+        }
+      }),
+      children: [
+        {
+          title: 'Work Type',
+          key: 'workType',
+          width: 130,
+          className: 'policy-applies-to-child',
+          render: (_: unknown, record: MaintenancePolicy) => {
+            const workType = record.workType
+              || ((record.conditions || []).length ? 'Charger' : 'Station')
+            return renderPolicyTags([workType])
+          }
+        },
+        {
+          title: 'Hierarchy',
+          key: 'hierarchy',
+          width: 200,
+          className: 'policy-applies-to-child',
+          render: (_: unknown, record: MaintenancePolicy) => {
+            const paths = getPolicyHierarchyKeys({
+              hierarchyKey: record.hierarchyKey || '',
+              hierarchyKeys: record.hierarchyKeys
+            })
+              .map((key) => formatHierarchyBreadcrumb(key))
+              .filter(Boolean)
+            if (!paths.length) return <Text type="secondary">—</Text>
+            return (
+              <div>
+                {paths.map((path) => (
+                  <Text key={path} style={{ display: 'block', fontSize: '13px', color: '#374151' }}>
+                    {path}
+                  </Text>
+                ))}
+              </div>
+            )
+          }
+        },
+        {
+          title: 'Charger type',
+          key: 'chargerType',
+          width: 130,
+          className: 'policy-applies-to-child',
+          render: (_: unknown, record: MaintenancePolicy) =>
+            renderPolicyTags(getPolicyNarrowValues(record, 'chargerType'))
+        },
+        {
+          title: 'Make',
+          key: 'make',
+          width: 140,
+          className: 'policy-applies-to-child',
+          render: (_: unknown, record: MaintenancePolicy) =>
+            renderPolicyTags(getPolicyNarrowValues(record, 'oem'))
+        }
+      ]
     },
     {
       title: 'Frequency',
       key: 'frequency',
       dataIndex: 'frequency',
       width: 140,
-      render: (value: number | string, record: MaintenancePolicy) => {
-        const history = record.frequencyEditHistory || []
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <Tag color="blue" style={{ borderRadius: 4, fontWeight: 500 }}>
-              {formatPmFrequencyMonths(value)}
-            </Tag>
-            {history.length > 0 && (
-              <Popover
-                content={renderFrequencyHistoryPopover(history)}
-                trigger={['click', 'hover']}
-                placement="top"
-              >
-                <div
-                  aria-label="Frequency updated"
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: '50%',
-                    backgroundColor: '#1677ff',
-                    cursor: 'pointer',
-                    display: 'inline-block'
-                  }}
-                />
-              </Popover>
-            )}
-          </div>
-        )
-      }
+      render: (value: number | string) => (
+        <Tag color="blue" style={{ borderRadius: 4, fontWeight: 500 }}>
+          {formatPmFrequencyMonths(value)}
+        </Tag>
+      )
     },
     {
       title: 'Work Template',
@@ -821,7 +852,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           <Tooltip title="Duplicate Policy">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faCopy} />}
+              icon={<FontAwesomeIcon icon={faClone} />}
               onClick={() => handleDuplicateMaintenancePolicy(record)}
               style={{ color: '#000000' }}
             />
@@ -844,9 +875,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   ]
 
   return (
-    <div className="settings-policy-tab">
+    <div className="master-data-policy-tab">
       <Tabs
-        className="settings-policy-subtabs"
+        className="master-data-policy-subtabs"
         activeKey={policySubTab}
         onChange={setPolicySubTab}
         size="small"
@@ -856,6 +887,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             label: 'Preventive Maintenance',
             children: (
               <Table
+                className="policy-nested-table"
                 columns={maintenancePolicyColumns}
                 dataSource={filteredMaintenancePolicies}
                 rowKey="id"
@@ -881,6 +913,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             label: 'Approver and Assignee',
             children: (
               <Table
+                className="policy-nested-table"
                 columns={pmPolicyColumns}
                 dataSource={filteredPmPolicies}
                 rowKey="id"
@@ -917,6 +950,12 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         width={760}
         centered
         destroyOnClose
+        styles={{
+          content: { padding: 24 },
+          header: { padding: 0, marginBottom: 16, borderBottom: 'none' },
+          body: { padding: 0 },
+          footer: { padding: 0, marginTop: 24, borderTop: 'none' }
+        }}
       >
         <Form
           form={maintenanceForm}
@@ -977,7 +1016,13 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             name="workType"
             rules={[{ required: true, message: 'Please select a work type' }]}
           >
-            <Radio.Group>
+            <Radio.Group
+              onChange={(event) => {
+                if (event.target.value === 'Station') {
+                  maintenanceForm.setFieldsValue({ conditions: [] })
+                }
+              }}
+            >
               <Radio value="Station">Station</Radio>
               <Radio value="Charger">Charger</Radio>
             </Radio.Group>
@@ -987,7 +1032,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             form={maintenanceForm}
             conditionsWatch={maintenanceConditionsWatch}
             chargerCatalog={chargerCatalog}
-            workType={maintenanceWorkTypeWatch}
+            workType={maintenanceWorkTypeWatch ?? editingMaintenancePolicy?.workType ?? 'Station'}
           />
         </Form>
       </Modal>
@@ -1005,6 +1050,12 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         width={760}
         centered
         destroyOnClose
+        styles={{
+          content: { padding: 24 },
+          header: { padding: 0, marginBottom: 16, borderBottom: 'none' },
+          body: { padding: 0 },
+          footer: { padding: 0, marginTop: 24, borderTop: 'none' }
+        }}
       >
         <Form
           form={policyForm}
@@ -1047,7 +1098,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                label="Approver 1 (optional)"
+                label="Approver 1"
                 name="approver1"
               >
                 <Select
@@ -1059,7 +1110,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item label="Approver 2 (optional)" name="approver2">
+              <Form.Item label="Approver 2" name="approver2">
                 <Select
                   allowClear
                   showSearch
@@ -1085,7 +1136,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             </Col>
             <Col span={12}>
               <Form.Item
-                label="Assignee (optional)"
+                label="Assignee"
                 name="assignee"
               >
                 <Select

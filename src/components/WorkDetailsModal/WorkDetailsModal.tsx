@@ -5,6 +5,7 @@ import { Task } from '../../pages/ProjectDetail/ProjectDetail';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import type { ServiceWork } from '../../pages/WorkManagement/WorkManagementPage';
 import { DEFAULT_WORK_TEMPLATE, getTemplateTasks, WORK_MOCK_TEMPLATES } from '../../data/mockTemplateData';
+import { exampleAttachmentValues, isDocumentEvidenceItem } from '../../utils/mediaRemarks';
 
 type WorkStage = 'unassigned' | 'assigned' | 'working' | 'in-review' | 'completed';
 
@@ -124,7 +125,7 @@ const buildWorkChecklist = (work: ServiceWork, templateId?: string): Checklist =
     taskId: work.workId || work.id,
     items: templateTasks.map((task) => ({
       id: task.id,
-      type: mapTemplateDataType(task.dataType),
+      type: isDocumentEvidenceItem(task) ? 'document' : mapTemplateDataType(task.dataType),
       label: task.description,
       required: task.required,
       options: task.options,
@@ -133,7 +134,7 @@ const buildWorkChecklist = (work: ServiceWork, templateId?: string): Checklist =
       optionLinkedTaskIds: task.optionLinkedTaskIds,
       defaultValue: task.defaultValue,
       isReadOnly: task.isReadOnly,
-      value: task.isReadOnly ? task.defaultValue : undefined,
+      value: exampleAttachmentValues(task) ?? (task.isReadOnly ? task.defaultValue : undefined),
       choiceStyle: task.dataType === 'radio' ? 'radio' : undefined,
       itemKind: task.itemKind
     }))

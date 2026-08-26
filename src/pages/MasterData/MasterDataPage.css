@@ -810,13 +810,13 @@
 
   .pm-policy-editor-modal .ant-modal-header {
     border-bottom: none !important;
-    padding: 16px 24px 4px 24px;
-    margin-bottom: 0;
+    padding: 0 !important;
+    margin-bottom: 16px !important;
     background-color: #ffffff;
   }
 
   .pm-policy-editor-modal .ant-modal-body {
-    padding: 4px 24px 20px 24px !important;
+    padding: 0 !important;
   }
 
   .page-header h1 {
@@ -1247,31 +1247,59 @@
   cursor: grabbing;
 }
 
+.pm-policy-editor-modal .ant-modal-content {
+  padding: 24px !important;
+}
+
 .pm-policy-editor-modal .ant-modal-header {
   border-bottom: none !important;
-  padding: 16px 24px 4px 24px;
-  margin-bottom: 0;
+  padding: 0 !important;
+  margin-bottom: 12px !important;
+}
+
+.pm-policy-editor-modal .ant-modal-close {
+  top: 24px;
+  inset-inline-end: 24px;
 }
 
 .pm-policy-editor-modal .ant-modal-body {
-  padding: 4px 24px 20px 24px !important;
-  max-height: 72vh;
+  padding: 0 !important;
+  max-height: calc(100vh - 200px);
   overflow-y: auto;
 }
 
+.pm-policy-editor-modal .ant-modal-footer {
+  border-top: none;
+  padding: 0 !important;
+  margin-top: 16px !important;
+}
+
 .pm-policy-editor-form .ant-form-item {
-  margin-bottom: 14px;
+  margin-bottom: 10px;
+}
+
+.pm-policy-editor-form .ant-form-item-label {
+  padding-bottom: 2px !important;
 }
 
 .pm-policy-editor-form .ant-form-item-label > label {
+  height: auto;
   font-size: 13px;
   font-weight: 500;
   color: #374151;
 }
 
 .policy-editor-section {
-  margin-top: 4px;
-  margin-bottom: 8px;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.pm-policy-editor-form .policy-editor-section:last-child {
+  margin-bottom: 0;
+}
+
+.pm-policy-editor-form .policy-editor-section:last-child .ant-form-item {
+  margin-bottom: 0;
 }
 
 .policy-editor-section-title {
@@ -1283,8 +1311,8 @@
   text-transform: none;
   color: #374151;
   border-top: 1px dashed #e5e7eb;
-  padding-top: 14px;
-  margin-bottom: 6px;
+  padding-top: 10px;
+  margin-bottom: 4px;
 }
 
 .policy-hierarchy-tree {
@@ -1308,7 +1336,7 @@
   border: 1px solid #e5e7eb;
   border-radius: 6px;
   background: #f9fafb;
-  padding: 12px;
+  padding: 8px;
 }
 
 .policy-rule-row {

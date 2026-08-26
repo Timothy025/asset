@@ -41,7 +41,7 @@ import {
 } from 'antd';
 import { colors } from '../../styles/theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperclip, faHome, faPlus, faEye, faTrash, faEllipsisVertical, faInfoCircle, faSearch, faDownload, faAnglesUp, faAngleUp, faEquals, faAngleDown, faAnglesDown, faRightLeft, faGripVertical, faCopy } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faHome, faPlus, faEye, faTrash, faEllipsisVertical, faInfoCircle, faSearch, faDownload, faAnglesUp, faAngleUp, faEquals, faAngleDown, faAnglesDown, faRightLeft, faGripVertical, faClone } from '@fortawesome/free-solid-svg-icons';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import IssueWorkModal from '../../components/IssueWorkModal';
 import PriorityDisplay from '../../components/PriorityDisplay';
@@ -53,7 +53,7 @@ import {
   DEFAULT_WORK_TEMPLATE,
   getTemplateTasks
 } from '../../data/mockTemplateData';
-import { getDataTypeOptions, CHOICE_DATA_TYPES, MULTI_INPUT_DATA_TYPES, usesTaskOptions } from '../../utils/checklistDataTypes';
+import { getDataTypeOptions, CHOICE_DATA_TYPES, MULTI_INPUT_DATA_TYPES, usesTaskOptions, maxMultiInputSlots, showsPerSlotRemarks } from '../../utils/checklistDataTypes';
 import {
   DndContext,
   closestCenter,
@@ -1321,7 +1321,7 @@ const SortableCreateWorkTaskItem: React.FC<{
                   <Tooltip title="Duplicate">
                     <Button
                       type="text"
-                      icon={<FontAwesomeIcon icon={faCopy} />}
+                      icon={<FontAwesomeIcon icon={faClone} />}
                       onClick={() => onDuplicate(task)}
                       size="small"
                       style={{
@@ -1411,8 +1411,13 @@ const SortableCreateWorkTaskItem: React.FC<{
                         {task.dataType === 'date' && (
                           <DatePicker placeholder="Response" size="small" disabled style={{ width: '100%', fontSize: '11px' }} />
                         )}
+                        {(task.dataType === 'media' || task.dataType === 'image') && (
+                          <Button type="dashed" size="small" disabled>
+                            + Upload {task.dataType === 'media' ? 'Media' : 'Image'}
+                          </Button>
+                        )}
                       </div>
-                      {(task.options || []).length > 1 && (
+                      {showsPerSlotRemarks(task.dataType, (task.options || ['']).length) && (
                         <Input
                           value={option}
                           onChange={(e) => {
@@ -1420,7 +1425,7 @@ const SortableCreateWorkTaskItem: React.FC<{
                             newOptions[optionIndex] = e.target.value;
                             onUpdate(task.id, { options: newOptions });
                           }}
-                          placeholder={`Remarks ${optionIndex + 1}`}
+                          placeholder={(task.options || ['']).length === 1 && (task.dataType === 'media' || task.dataType === 'image') ? 'Remarks' : `Remarks ${optionIndex + 1}`}
                           size="small"
                           bordered={false}
                           style={{ flex: 1, fontSize: '12px', fontWeight: 500, textAlign: 'left' }}
@@ -1440,7 +1445,7 @@ const SortableCreateWorkTaskItem: React.FC<{
                       )}
                     </div>
                   ))}
-                  {(task.options || []).length < 4 && (
+                  {(task.options || []).length < maxMultiInputSlots(task.dataType) && (
                     <div style={{ marginTop: 4 }}>
                       <Button
                         type="text"

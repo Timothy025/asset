@@ -409,7 +409,7 @@ export const createFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
   if (type === 'dropdown') {
     item.options = ['Option 1', 'Option 2']
   }
-  if (type === 'text' || type === 'number' || type === 'date') {
+  if (type === 'text' || type === 'number' || type === 'date' || type === 'media') {
     item.options = ['']
     item.isMultiple = false
   }

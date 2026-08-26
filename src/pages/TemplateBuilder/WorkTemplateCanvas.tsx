@@ -24,7 +24,7 @@ import {
   faCaretDown,
   faCheckSquare,
   faCircleCheck,
-  faCopy,
+  faClone,
   faFont,
   faGripVertical,
   faHashtag,
@@ -52,7 +52,14 @@ import {
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { colors } from '../../styles/theme'
-import { getDataTypeColor, getDataTypeLabel, getDataTypeOptions } from '../../utils/checklistDataTypes'
+import {
+  getDataTypeColor,
+  getDataTypeLabel,
+  getDataTypeOptions,
+  isMediaAttachmentType,
+  maxMultiInputSlots,
+  showsPerSlotRemarks
+} from '../../utils/checklistDataTypes'
 import {
   WORK_PALETTE_FIELDS,
   WORK_PALETTE_LAYOUT,
@@ -130,6 +137,15 @@ const WORK_DATA_TYPE_OPTIONS = [
 const canHaveReadOnlyContent = (dataType?: string) =>
   dataType === 'text' || dataType === 'textarea' || dataType === 'media'
 
+const isParagraphTextField = (item: Pick<WorkTemplateItem, 'dataType' | 'isReadOnly'>) =>
+  Boolean(item.isReadOnly && (item.dataType === 'text' || item.dataType === 'textarea'))
+
+const ReadOnlyParagraph: React.FC<{ text?: string }> = ({ text }) => {
+  const value = String(text ?? '')
+  if (!value.trim()) return null
+  return <p className="work-readonly-paragraph">{value}</p>
+}
+
 const applyDataTypeChange = (
   onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void,
   item: WorkTemplateItem,
@@ -137,7 +153,7 @@ const applyDataTypeChange = (
 ) => {
   const updates: Partial<WorkTemplateItem> = { dataType }
   const choiceTypes = ['multiple_choice', 'radio', 'dropdown', 'checkbox']
-  const multiResponseTypes = ['text', 'number', 'date']
+  const multiResponseTypes = ['text', 'number', 'date', 'media', 'image']
   if (choiceTypes.includes(dataType) && (!item.options || item.options.length === 0)) {
     updates.options = ['Option 1', 'Option 2']
     updates.isMultiple = undefined
@@ -188,11 +204,10 @@ const applyDataTypeChange = (
   onUpdate(item.id, updates)
 }
 
-const MAX_MULTI_RESPONSES = 4
 const isMultiResponseType = (dataType?: string) =>
-  dataType === 'text' || dataType === 'number' || dataType === 'date'
+  dataType === 'text' || dataType === 'number' || dataType === 'date' || isMediaAttachmentType(dataType)
 
-/** Text/Number/Date: Response input(s) with optional remark labels (+ Add Another, max 4). */
+/** Text/Number/Date/Media: response or upload slot(s) with optional remark labels (+ Add Another). */
 const MultiResponseEntriesEditor: React.FC<{
   item: WorkTemplateItem
   isEditMode: boolean
@@ -200,30 +215,122 @@ const MultiResponseEntriesEditor: React.FC<{
   style?: React.CSSProperties
 }> = ({ item, isEditMode, onUpdate, style }) => {
   const isTextType = item.dataType === 'text'
-  const readOnlyLocked = Boolean(item.isReadOnly && isTextType)
+  const isMediaType = isMediaAttachmentType(item.dataType)
+  const readOnlyLocked = Boolean(item.isReadOnly && (isTextType || isMediaType))
   const values = item.defaultValue
     ? item.defaultValue.split('\n')
     : []
   if (!isMultiResponseType(item.dataType)) return null
 
   const entries = item.options?.length ? item.options : ['']
+  const maxSlots = maxMultiInputSlots(item.dataType)
+  const showRemarks = showsPerSlotRemarks(item.dataType, entries.length)
+  const uploadLabel = item.dataType === 'image' ? 'image' : 'media'
+  const uploadAccept = item.dataType === 'image' ? 'image/*' : 'image/*,video/*,.pdf,.doc,.docx'
+
+  const slotPreview = (index: number) =>
+    values[index] || (entries.length === 1 ? item.defaultValue : '') || ''
+
+  const updateValueAt = (index: number, value: string) => {
+    const next = entries.map((_, i) => values[i] || '')
+    next[index] = value
+    onUpdate(item.id, { defaultValue: next.join('\n') })
+  }
+
+  const renderMediaControl = (index: number, interactive: boolean) => {
+    const src = slotPreview(index)
+    const isImage = typeof src === 'string' && (src.startsWith('data:image') || /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(src))
+    if (interactive) {
+      return (
+        <Upload
+          accept={uploadAccept}
+          showUploadList={false}
+          beforeUpload={(file) => {
+            const reader = new FileReader()
+            reader.onload = () => updateValueAt(index, String(reader.result || ''))
+            reader.readAsDataURL(file)
+            return false
+          }}
+        >
+          {isImage ? (
+            <img
+              src={src}
+              alt=""
+              style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover', display: 'block' }}
+            />
+          ) : (
+            <Button type="dashed" size="small">
+              + {readOnlyLocked ? `Attach ${uploadLabel} to template` : `Upload ${uploadLabel}`}
+            </Button>
+          )}
+        </Upload>
+      )
+    }
+    return (
+      <Button type="dashed" size="small" disabled>
+        + Upload {uploadLabel}
+      </Button>
+    )
+  }
 
   if (!isEditMode) {
+    if (readOnlyLocked) {
+      return (
+        <div style={style}>
+          <Space direction="vertical" style={{ width: '100%' }} size={4}>
+            {entries.map((_, index) => {
+              const text = slotPreview(index)
+              if (isMediaType) {
+                const src = String(text || '')
+                if (!src.trim() && entries.length === 1) return null
+                return (
+                  <div key={`${item.id}-preview-${index}`} className="work-choice-option-row">
+                    {src.trim() && (src.startsWith('data:image') || /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(src)) ? (
+                      <img src={src} alt="" style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover' }} />
+                    ) : (
+                      renderMediaControl(index, false)
+                    )}
+                    {showRemarks && (
+                      <Text type="secondary" style={{ flex: 1, fontSize: 12 }}>
+                        {entries[index] || `Remarks ${index + 1}`}
+                      </Text>
+                    )}
+                  </div>
+                )
+              }
+              if (!String(text).trim()) return null
+              return (
+                <div key={`${item.id}-preview-${index}`}>
+                  {entries.length > 1 && (
+                    <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
+                      {entries[index] || `Remarks ${index + 1}`}
+                    </Text>
+                  )}
+                  <ReadOnlyParagraph text={text} />
+                </div>
+              )
+            })}
+          </Space>
+        </div>
+      )
+    }
     return (
       <div style={style}>
         <Space direction="vertical" style={{ width: '100%' }} size={4}>
           {entries.map((_, index) => (
-            <div key={`${item.id}-preview-${index}`} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <Input
-                placeholder="Response"
-                size="small"
-                disabled={!readOnlyLocked}
-                readOnly={readOnlyLocked}
-                value={readOnlyLocked ? values[index] || item.defaultValue : undefined}
-                type={item.dataType === 'number' ? 'number' : 'text'}
-                style={{ flex: 3 }}
-              />
-              {entries.length > 1 && (
+            <div key={`${item.id}-preview-${index}`} className="work-choice-option-row">
+              {isMediaType ? (
+                renderMediaControl(index, false)
+              ) : (
+                <Input
+                  placeholder="Response"
+                  size="small"
+                  disabled
+                  type={item.dataType === 'number' ? 'number' : 'text'}
+                  style={{ flex: 3 }}
+                />
+              )}
+              {showRemarks && (
                 <Text type="secondary" style={{ flex: 1, fontSize: 12 }}>
                   {entries[index] || `Remarks ${index + 1}`}
                 </Text>
@@ -235,37 +342,35 @@ const MultiResponseEntriesEditor: React.FC<{
     )
   }
 
-  const updateValueAt = (index: number, value: string) => {
-    const next = entries.map((_, i) => values[i] || '')
-    next[index] = value
-    onUpdate(item.id, { defaultValue: next.join('\n') })
-  }
-
   return (
     <div style={style} onClick={(e) => e.stopPropagation()}>
       <Space direction="vertical" style={{ width: '100%' }} size={4}>
         {entries.map((option, optionIndex) => (
-          <div key={`${item.id}-resp-${optionIndex}`} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <div style={{ flex: 3 }}>
-              <Input
-                placeholder={readOnlyLocked ? 'Enter template text' : 'Response'}
-                size="small"
-                disabled={!readOnlyLocked && isEditMode}
-                readOnly={!readOnlyLocked}
-                value={readOnlyLocked ? values[optionIndex] || '' : undefined}
-                onChange={(e) => updateValueAt(optionIndex, e.target.value)}
-                type={item.dataType === 'number' ? 'number' : 'text'}
-              />
+          <div key={`${item.id}-resp-${optionIndex}`} className="work-choice-option-row">
+            <div style={{ flex: 3, minWidth: 0 }}>
+              {isMediaType ? (
+                renderMediaControl(optionIndex, readOnlyLocked)
+              ) : (
+                <Input
+                  placeholder={readOnlyLocked ? 'Enter template text' : 'Response'}
+                  size="small"
+                  disabled={!readOnlyLocked && isEditMode}
+                  readOnly={!readOnlyLocked}
+                  value={readOnlyLocked ? values[optionIndex] || '' : undefined}
+                  onChange={(e) => updateValueAt(optionIndex, e.target.value)}
+                  type={item.dataType === 'number' ? 'number' : 'text'}
+                />
+              )}
             </div>
-            {entries.length > 1 && (
+            {showRemarks && (
               <Input
                 value={option}
                 onChange={(e) => {
                   const next = [...entries]
                   next[optionIndex] = e.target.value
-                  onUpdate(item.id, { options: next, isMultiple: true })
+                  onUpdate(item.id, { options: next, isMultiple: entries.length > 1 || Boolean(e.target.value) })
                 }}
-                placeholder={`Remarks ${optionIndex + 1}`}
+                placeholder={entries.length === 1 && isMediaType ? 'Remarks' : `Remarks ${optionIndex + 1}`}
                 size="small"
                 style={{ flex: 1 }}
               />
@@ -287,7 +392,7 @@ const MultiResponseEntriesEditor: React.FC<{
             )}
           </div>
         ))}
-        {entries.length < MAX_MULTI_RESPONSES && (
+        {entries.length < maxSlots && (
           <Button
             type="text"
             size="small"
@@ -506,24 +611,20 @@ const useSectionExpand = (tasks: WorkTemplateItem[]) => {
     () => tasks.filter((task) => task.itemKind === 'section').map((task) => task.id),
     [tasks]
   )
-  const sectionIdKey = sectionIds.join('|')
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set())
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set())
 
-  React.useEffect(() => {
-    const valid = new Set(sectionIdKey ? sectionIdKey.split('|') : [])
-    setExpandedIds((prev) => {
-      const next = new Set<string>()
-      prev.forEach((id) => {
-        if (valid.has(id)) next.add(id)
-      })
-      return next.size === prev.size ? prev : next
+  const expandedIds = useMemo(() => {
+    const next = new Set<string>()
+    sectionIds.forEach((id) => {
+      if (!collapsedIds.has(id)) next.add(id)
     })
-  }, [sectionIdKey])
+    return next
+  }, [sectionIds, collapsedIds])
 
-  const allExpanded = sectionIds.length > 0 && sectionIds.every((id) => expandedIds.has(id))
+  const allExpanded = sectionIds.length > 0 && sectionIds.every((id) => !collapsedIds.has(id))
 
   const toggleSection = (id: string) => {
-    setExpandedIds((prev) => {
+    setCollapsedIds((prev) => {
       const next = new Set(prev)
       if (next.has(id)) next.delete(id)
       else next.add(id)
@@ -532,14 +633,14 @@ const useSectionExpand = (tasks: WorkTemplateItem[]) => {
   }
 
   const toggleAll = () => {
-    setExpandedIds(allExpanded ? new Set() : new Set(sectionIds))
+    setCollapsedIds(allExpanded ? new Set(sectionIds) : new Set())
   }
 
   const expandSection = (id: string) => {
-    setExpandedIds((prev) => {
-      if (prev.has(id)) return prev
+    setCollapsedIds((prev) => {
+      if (!prev.has(id)) return prev
       const next = new Set(prev)
-      next.add(id)
+      next.delete(id)
       return next
     })
   }
@@ -553,49 +654,84 @@ const HeadingEditInput: React.FC<{
   editMode: boolean
   fontSize?: string
   fontWeight?: number
+  className?: string
   onCommit: (value: string) => void
-}> = ({ value, placeholder, editMode, fontSize = '13px', fontWeight = 500, onCommit }) => {
+}> = ({ value, placeholder, editMode, fontSize = '13px', fontWeight = 500, className, onCommit }) => {
   const [isEditing, setIsEditing] = useState(false)
+  const editorRef = useRef<HTMLSpanElement>(null)
+  const skipCommitRef = useRef(false)
+  const valueRef = useRef(value)
+  valueRef.current = value
 
   React.useEffect(() => {
     if (!editMode) setIsEditing(false)
   }, [editMode])
 
   const finish = (next: string) => {
-    if (next !== value) onCommit(next)
+    const normalized = next.replace(/\u00a0/g, ' ').trim()
+    if (normalized !== valueRef.current) onCommit(normalized)
     setIsEditing(false)
   }
 
-  if (!editMode || !isEditing) {
-    return (
-      <div
-        className={`work-task-title${editMode ? ' is-editable' : ''}`}
-        style={{ flex: 1, fontSize, fontWeight }}
-        onClick={() => editMode && setIsEditing(true)}
-      >
-        {value || <span className="work-task-title-placeholder">{placeholder}</span>}
-      </div>
-    )
-  }
+  React.useLayoutEffect(() => {
+    const el = editorRef.current
+    if (!isEditing || !el) return
+    el.textContent = valueRef.current
+    el.focus({ preventScroll: true })
+    const selection = window.getSelection()
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    selection?.removeAllRanges()
+    selection?.addRange(range)
+  }, [isEditing])
+
+  const displayValue = value.replace(/\u00a0/g, ' ').trim()
 
   return (
-    <Input.TextArea
-      className="work-heading-input"
-      defaultValue={value}
-      placeholder={placeholder}
-      variant="borderless"
-      autoFocus
-      autoSize={{ minRows: 1, maxRows: 6 }}
-      style={{ flex: 1, fontSize, fontWeight, padding: 0 }}
-      onFocus={(e) => e.target.select()}
-      onBlur={(e) => finish(e.target.value)}
-      onPressEnter={(e) => {
-        if (!e.shiftKey) {
-          e.preventDefault()
-          finish(e.currentTarget.value)
-        }
+    <div
+      className={`work-task-title${editMode ? ' is-editable' : ''}${isEditing ? ' is-editing' : ''}${className ? ` ${className}` : ''}`}
+      style={{ fontSize, fontWeight }}
+      onClick={() => {
+        if (!editMode || isEditing) return
+        setIsEditing(true)
       }}
-    />
+    >
+      {editMode && isEditing ? (
+        <span
+          ref={editorRef}
+          className="work-inline-edit"
+          role="textbox"
+          aria-multiline="true"
+          aria-label={placeholder}
+          contentEditable
+          suppressContentEditableWarning
+          spellCheck={false}
+          onMouseDown={(e) => e.stopPropagation()}
+          onBlur={() => {
+            if (skipCommitRef.current) {
+              skipCommitRef.current = false
+              setIsEditing(false)
+              return
+            }
+            finish(editorRef.current?.innerText ?? '')
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault()
+              skipCommitRef.current = true
+              finish(e.currentTarget.innerText)
+            } else if (e.key === 'Escape') {
+              e.preventDefault()
+              skipCommitRef.current = true
+              e.currentTarget.textContent = valueRef.current
+              setIsEditing(false)
+            }
+          }}
+        />
+      ) : (
+        displayValue || <span className="work-task-title-placeholder">{placeholder}</span>
+      )}
+    </div>
   )
 }
 
@@ -688,6 +824,40 @@ const PreviewTaskRow: React.FC<{
       ? ['Yes', 'No']
       : ['Option 1', 'Option 2']
 
+  const isParagraphPreview = dataType === 'none' || dataType === 'text' || dataType === 'textarea'
+  if (isParagraphPreview) {
+    const bodyText = isParagraphTextField(item) ? item.defaultValue : undefined
+    const showBody = Boolean(bodyText && bodyText.trim() && bodyText.trim() !== (description || '').trim())
+    return (
+      <div className="work-preview-task">
+        <Row gutter={[6, 6]} align="middle">
+          <Col flex="1">
+            <div style={{ fontSize: 13, fontWeight: 600, color: '#333', padding: '4px 0', display: 'flex', gap: 8 }}>
+              <TaskNumber value={number} />
+              <span style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
+                {description || 'No description'}
+                {item.required ? <span style={{ color: colors.primary.main, marginLeft: 4 }}>*</span> : null}
+              </span>
+            </div>
+          </Col>
+          <Col style={{ width: 160 }}>
+            <Tag
+              color={isParagraphTextField(item) ? getDataTypeColor('none') : getDataTypeColor(dataType)}
+              style={{ fontSize: 11, fontWeight: 500, padding: '2px 8px', borderRadius: 4, border: 'none', margin: 0 }}
+            >
+              {isParagraphTextField(item) ? 'Paragraph' : (getDataTypeLabel(dataType) || '-')}
+            </Tag>
+          </Col>
+        </Row>
+        {showBody ? (
+          <div className="task-options-container" style={{ marginTop: 8 }}>
+            <ReadOnlyParagraph text={bodyText} />
+          </div>
+        ) : null}
+      </div>
+    )
+  }
+
   return (
     <div className="work-preview-task">
       <Row gutter={[6, 6]} align="middle">
@@ -702,15 +872,14 @@ const PreviewTaskRow: React.FC<{
         </Col>
         <Col style={{ width: 160 }}>
           <Tag
-            color={getDataTypeColor(dataType)}
+            color={isParagraphTextField(item) ? getDataTypeColor('none') : getDataTypeColor(dataType)}
             style={{ fontSize: 11, fontWeight: 500, padding: '2px 8px', borderRadius: 4, border: 'none', margin: 0 }}
           >
-            {getDataTypeLabel(dataType) || '-'}
+            {isParagraphTextField(item) ? 'Paragraph' : (getDataTypeLabel(dataType) || '-')}
           </Tag>
         </Col>
       </Row>
-      {dataType !== 'none' && (
-        <div className="task-options-container" style={{ marginTop: 8 }} onClick={(e) => e.stopPropagation()}>
+      <div className="task-options-container" style={{ marginTop: 8 }} onClick={(e) => e.stopPropagation()}>
           {(dataType === 'radio' || dataType === 'boolean') && (
             <Radio.Group
               value={typeof answer === 'string' ? answer : undefined}
@@ -740,34 +909,13 @@ const PreviewTaskRow: React.FC<{
           {dataType === 'dropdown' && (
             <Input placeholder="Select an option" size="small" disabled />
           )}
-          {dataType === 'textarea' && (
-            item.isReadOnly ? (
-              <div className="work-long-text-field">
-                {item.defaultValue || 'Read-only text from template'}
-              </div>
-            ) : (
-              <div className="work-long-text-field is-placeholder">
-                User will type a longer answer here
-              </div>
-            )
-          )}
-          {(dataType === 'text' || dataType === 'number' || dataType === 'date') && (
+          {(dataType === 'number' || dataType === 'date' || isMediaAttachmentType(dataType)) && (
             <MultiResponseEntriesEditor item={item} isEditMode={false} onUpdate={() => undefined} />
-          )}
-          {(dataType === 'image' || dataType === 'media') && (
-            item.isReadOnly && item.defaultValue ? (
-              <img src={item.defaultValue} alt="" style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover' }} />
-            ) : (
-              <Button type="dashed" size="small" disabled>
-                + Upload {dataType === 'media' ? 'Media' : 'Image'}
-              </Button>
-            )
           )}
           {dataType === 'three_phase_voltage' && (
             <Text type="secondary" style={{ fontSize: 12 }}>L-N, L-E, L-L, N-E</Text>
           )}
         </div>
-      )}
     </div>
   )
 }
@@ -965,7 +1113,7 @@ const SortableTaskCard: React.FC<{
               </Checkbox>
             )}
             <Tooltip title="Duplicate">
-              <Button type="text" size="small" icon={<FontAwesomeIcon icon={faCopy} />} onClick={() => onDuplicate(item)} />
+              <Button type="text" size="small" icon={<FontAwesomeIcon icon={faClone} />} onClick={() => onDuplicate(item)} />
             </Tooltip>
             <Button type="text" size="small" icon={<FontAwesomeIcon icon={faTrash} />} onClick={() => onDelete(item.id)} style={{ color: colors.primary.main }} />
           </Space>
@@ -984,13 +1132,16 @@ const SortableTaskCard: React.FC<{
                     disabled
                     className="work-choice-option-indicator"
                   />
-                  <Input
-                    size="small"
+                  <HeadingEditInput
                     value={option}
                     placeholder="Option text"
-                    onChange={(e) => {
+                    editMode
+                    fontSize="13px"
+                    fontWeight={500}
+                    className="work-choice-option-label"
+                    onCommit={(text) => {
                       const next = [...(item.options || [])]
-                      next[optionIndex] = e.target.value
+                      next[optionIndex] = text
                       onUpdate(item.id, { options: next })
                     }}
                   />
@@ -1075,34 +1226,6 @@ const SortableTaskCard: React.FC<{
           />
         </div>
       )}
-      {isEditMode && !selectionMode && (item.dataType === 'image' || item.dataType === 'media') && (
-        <div style={{ marginTop: 8, marginLeft: 26 }} onClick={(e) => e.stopPropagation()}>
-          {item.isReadOnly ? (
-            <Upload
-              accept="image/*"
-              showUploadList={false}
-              beforeUpload={(file) => {
-                const reader = new FileReader()
-                reader.onload = () => onUpdate(item.id, { defaultValue: String(reader.result || '') })
-                reader.readAsDataURL(file)
-                return false
-              }}
-            >
-              {item.defaultValue ? (
-                <img src={item.defaultValue} alt="" style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover', display: 'block' }} />
-              ) : (
-                <Button type="dashed" size="small">
-                  + Attach {item.dataType === 'media' ? 'media' : 'image'} to template
-                </Button>
-              )}
-            </Upload>
-          ) : (
-            <Button type="dashed" size="small" disabled>
-              + Upload {item.dataType === 'media' ? 'media' : 'image'}
-            </Button>
-          )}
-        </div>
-      )}
     </div>
   )
 }
@@ -1172,7 +1295,7 @@ const SortableSectionCard: React.FC<{
         {isEditMode && (
           <Space size={4} onClick={(e) => e.stopPropagation()}>
             <Tooltip title="Duplicate">
-              <Button type="text" size="small" icon={<FontAwesomeIcon icon={faCopy} />} onClick={() => onDuplicate(item)} />
+              <Button type="text" size="small" icon={<FontAwesomeIcon icon={faClone} />} onClick={() => onDuplicate(item)} />
             </Tooltip>
             <Button type="text" size="small" icon={<FontAwesomeIcon icon={faTrash} />} onClick={() => onDelete(item.id)} style={{ color: colors.primary.main }} />
           </Space>

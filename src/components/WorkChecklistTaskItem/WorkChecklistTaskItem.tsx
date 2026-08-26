@@ -47,6 +47,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
   const { yes: yesValue, no: noValue } = getYesNoOptionValues(item)
   const isReadOnly = Boolean(item.isReadOnly || item.readOnlyMode === 'always')
   const lockedText = String(item.value ?? item.defaultValue ?? '')
+  const isParagraphText = isReadOnly && (dataType === 'text' || dataType === 'textarea')
 
   if (item.visibility === 'never') return null
   if (optionReveal?.targetIds.has(item.id) && !optionReveal.revealedIds.has(item.id)) return null
@@ -114,7 +115,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
         </Col>
         <Col style={{ width: '160px' }}>
           <Tag
-            color={getDataTypeColor(dataType)}
+            color={isParagraphText ? getDataTypeColor('none') : getDataTypeColor(dataType)}
             style={{
               fontSize: '11px',
               fontWeight: 500,
@@ -124,7 +125,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
               margin: 0
             }}
           >
-            {getDataTypeLabel(dataType)}
+            {isParagraphText ? 'Paragraph' : getDataTypeLabel(dataType)}
           </Tag>
         </Col>
       </Row>
@@ -132,20 +133,46 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
       {yesNoField && renderYesNoControl()}
 
       {dataType === 'textarea' && (
-        <div className="task-options-container" style={{ marginTop: 8 }}>
-          <TextArea
-            rows={3}
-            placeholder="Enter your remarks..."
-            value={isReadOnly ? lockedText : (item.value as string | undefined)}
-            readOnly={isReadOnly}
-            disabled={isReadOnly}
-            onChange={(e) => onValueChange(e.target.value)}
-          />
-        </div>
+        isParagraphText ? (
+          lockedText.trim() ? (
+            <p className="work-readonly-paragraph" style={{ marginTop: 8 }}>
+              {lockedText}
+            </p>
+          ) : null
+        ) : (
+          <div className="task-options-container" style={{ marginTop: 8 }}>
+            <TextArea
+              rows={3}
+              placeholder="Enter your remarks..."
+              value={item.value as string | undefined}
+              onChange={(e) => onValueChange(e.target.value)}
+            />
+          </div>
+        )
       )}
 
-      {(dataType === 'text' || dataType === 'number' || dataType === 'date') && (
-        <div className="task-options-container">
+      {(dataType === 'text' || dataType === 'number' || dataType === 'date' || dataType === 'image' || dataType === 'media') && (
+        isParagraphText ? (
+          <div className="task-options-container" style={{ marginTop: 8 }}>
+            <Space direction="vertical" style={{ width: '100%' }} size={4}>
+              {(item.options?.length ? item.options : ['']).map((option, optionIndex) => {
+                const text =
+                  lockedText.split('\n')[optionIndex] ||
+                  (item.options?.length && item.options.length > 1 ? '' : lockedText)
+                if (!String(text).trim()) return null
+                return (
+                  <div key={`${item.id}-para-${optionIndex}`}>
+                    {(item.options?.length || 0) > 1 && (
+                      <div style={{ fontSize: 12, color: '#8c8c8c' }}>{option || `Remarks ${optionIndex + 1}`}</div>
+                    )}
+                    <p className="work-readonly-paragraph">{text}</p>
+                  </div>
+                )
+              })}
+            </Space>
+          </div>
+        ) : (
+          <div className="task-options-container">
           <Space direction="vertical" style={{ width: '100%' }} size={6}>
             {(item.options?.length ? item.options : ['']).map((option, optionIndex) => (
               <div
@@ -153,7 +180,21 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
                 style={{ display: 'flex', alignItems: 'center', gap: 8 }}
               >
                 <div style={{ flex: 3 }}>
-                  {dataType === 'date' ? (
+                  {dataType === 'image' || dataType === 'media' ? (
+                    isReadOnly && lockedText.split('\n')[optionIndex] ? (
+                      <img
+                        src={lockedText.split('\n')[optionIndex] || lockedText}
+                        alt=""
+                        style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover' }}
+                      />
+                    ) : (
+                      <Upload disabled={isReadOnly}>
+                        <Button type="dashed" size="small" icon={<UploadOutlined />} disabled={isReadOnly}>
+                          + Upload {dataType === 'media' ? 'Media' : 'Image'}
+                        </Button>
+                      </Upload>
+                    )
+                  ) : dataType === 'date' ? (
                     <DatePicker
                       style={{ width: '100%' }}
                       size="small"
@@ -194,19 +235,20 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
                     />
                   )}
                 </div>
-                {(item.options?.length || 0) > 1 && (
+                {(item.options?.length || 0) > 1 || dataType === 'image' || dataType === 'media' ? (
                   <Input
                     value={option}
                     size="small"
                     readOnly
-                    placeholder={`Remarks ${optionIndex + 1}`}
+                    placeholder={(item.options?.length || 0) <= 1 ? 'Remarks' : `Remarks ${optionIndex + 1}`}
                     style={{ flex: 1 }}
                   />
-                )}
+                ) : null}
               </div>
             ))}
           </Space>
-        </div>
+          </div>
+        )
       )}
 
       {dataType === 'radio' && !yesNoField && item.options && (
@@ -285,20 +327,6 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
               </div>
             ))}
           </div>
-        </div>
-      )}
-
-      {(dataType === 'image' || dataType === 'media') && (
-        <div className="task-options-container">
-          {isReadOnly && lockedText ? (
-            <img src={lockedText} alt="" style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover' }} />
-          ) : (
-            <Upload disabled={isReadOnly}>
-              <Button type="dashed" size="small" style={{ width: '100%' }} icon={<UploadOutlined />} disabled={isReadOnly}>
-                + Upload {dataType === 'media' ? 'Media' : 'Image'}
-              </Button>
-            </Upload>
-          )}
         </div>
       )}
     </div>

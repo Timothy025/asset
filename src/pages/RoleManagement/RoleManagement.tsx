@@ -34,8 +34,7 @@ import {
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import useLocalStorage from '../../hooks/useLocalStorage';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faUser, faGear, faEllipsisVertical, faUsers, faLock, faUnlock, faEye, faCopy, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
-import { CopyOutlined } from '@ant-design/icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faUser, faGear, faEllipsisVertical, faUsers, faLock, faUnlock, faEye, faClone, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import './RoleManagement.css';
 
 const { Title, Text } = Typography;
@@ -654,7 +653,7 @@ const RoleManagement: React.FC = () => {
           <Tooltip title="Duplicate Role">
             <Button
               type="text"
-              icon={<CopyOutlined />}
+              icon={<FontAwesomeIcon icon={faClone} />}
               onClick={() => message.info('Duplicate functionality coming soon')}
             />
           </Tooltip>

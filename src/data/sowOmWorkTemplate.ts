@@ -1,4 +1,5 @@
 import { WorkTemplateItem } from '../utils/workTemplateModel'
+import { THREE_PHOTO_REMARKS } from '../utils/mediaRemarks'
 
 /** Work template from Monthly PM Checklists — Preventive Maintenance for EV Infra. */
 export const SOW_OM_TEMPLATE_META = {
@@ -38,13 +39,36 @@ const yesNoRadio = (id: string, description: string, linkedId?: string): WorkTem
   ...(linkedId ? { optionLinkedTaskIds: [linkedId, ''] } : {})
 })
 
-const evidenceTask = (id: string, description: string): WorkTemplateItem => ({
-  id,
-  description,
-  dataType: 'media',
-  required: true,
-  itemKind: 'task'
-})
+const evidenceTask = (
+  id: string,
+  description: string,
+  kind: 'photos' | 'documents' = 'photos'
+): WorkTemplateItem => {
+  if (kind === 'documents') {
+    const documentRemarks = /SLD|diagram/i.test(description)
+      ? ['SLD document', 'As-installed copy']
+      : ['Test certificate', 'Validity marking']
+    return {
+      id,
+      description,
+      dataType: 'media',
+      required: true,
+      itemKind: 'task',
+      options: documentRemarks,
+      isMultiple: true
+    }
+  }
+  const threePhotos = /3 photos/i.test(description)
+  return {
+    id,
+    description,
+    dataType: 'media',
+    required: true,
+    itemKind: 'task',
+    options: threePhotos ? [...THREE_PHOTO_REMARKS] : [''],
+    isMultiple: threePhotos
+  }
+}
 
 const pmChecklist = (
   sno: string,
@@ -52,7 +76,8 @@ const pmChecklist = (
   instruction: string,
   observation: string,
   action?: string,
-  evidence?: string
+  evidence?: string,
+  evidenceKind: 'photos' | 'documents' = 'photos'
 ): WorkTemplateItem => {
   const instructionId = `sow_om_t_${sno}_instruction`
   const observationId = `sow_om_t_${sno}_obs`
@@ -68,7 +93,7 @@ const pmChecklist = (
     children.push(yesNoRadio(observationId, observation, hasEvidence ? evidenceId : undefined))
   }
   if (hasEvidence) {
-    children.push(evidenceTask(evidenceId, evidence as string))
+    children.push(evidenceTask(evidenceId, evidence as string, evidenceKind))
   }
   return {
     id: `sow_om_sec_${sno}`,
@@ -93,7 +118,7 @@ export const SOW_OM_WORK_TASKS: WorkTemplateItem[] = [
   pmChecklist("10", "Water Accumulation Inspection", "Inspect the surroundings for signs of water accumulation.", "Was the visual check completed?", "Were any water marks found?", "Upload 3 photos of the water accumulation or water marks found."),
   pmChecklist("11", "Insulation Mat Inspection", "Verify IS15652 compliance and ensure that the insulation mat is undamaged.", "Was the visual check completed?", "Was the insulation mat found damaged or missing?", "Upload 3 photos of the insulation mat after replacement."),
   pmChecklist("13", "Cable Gland Inspection", "Ensure that the cable glands are securely fitted, correctly sized, and free of gaps.", "Was the visual check completed?", "Were any cable glands found loose or damaged?"),
-  pmChecklist("14", "SLD Display Verification", "Confirm that the single line diagram (SLD) is displayed inside the panel door.", "Was the visual check completed?", "Was the single line diagram missing?"),
+  pmChecklist("14", "SLD Display Verification", "Confirm that the single line diagram (SLD) is displayed inside the panel door.", "Was the visual check completed?", "Was the single line diagram missing?", "Attach the single line diagram (SLD) document.", "documents"),
   pmChecklist("15", "Cable Termination Inspection", "Inspect the terminal blocks and cable terminations for overheating or damage.", "Was the visual check completed?"),
   pmChecklist("16", "PDB Cleaning", "Ensure that the power distribution board (PDB) is clean internally and externally.", "Was the visual check completed?", "Was cleaning required using a blower?", "Upload 3 photos of the PDB after cleaning."),
   pmChecklist("17", "Neutral-Earth Voltage Measurement", "Measure the neutral-to-earth voltage and verify earth integrity.", "Was the visual check completed?", "Was the neutral-to-earth voltage checked using a voltmeter or multimeter, and was the reading recorded?"),
@@ -117,7 +142,7 @@ export const SOW_OM_WORK_TASKS: WorkTemplateItem[] = [
   pmChecklist("35", "Overall Area Cleaning", "Ensure that the entire area is neat and clean.", "Was the visual check completed?", "Was cleaning required for the charger, parking bay, canopy, pedestal, gun, cable, PDB, or lights?", "Upload 3 photos of the area after cleaning."),
   pmChecklist("36", "Bird Nest Removal", "Check for bird nests or traces of bird activity anywhere in the premises.", "Was the visual check completed?", "Was any bird nest found?", "Upload 3 photos of the bird nest or affected area after removal."),
   pmChecklist("37", "Fire Extinguisher Location Verification", "Ensure that all fire extinguishers are at the designated place as per the SOP.", "Was the visual check completed?", "Was the fire-extinguisher pipe found to require cleaning?", "Upload 3 photos of the fire extinguisher at its designated location."),
-  pmChecklist("38", "Fire Extinguisher Validity Verification", "Verify that the fire extinguishers are charged, ready for use, and have valid test certificates.", "Was the visual check completed?", "Was the validity date found unclear or faded?", "Upload 3 photos of the fire extinguisher showing its validity or test marking."),
+  pmChecklist("38", "Fire Extinguisher Validity Verification", "Verify that the fire extinguishers are charged, ready for use, and have valid test certificates.", "Was the visual check completed?", "Was the validity date found unclear or faded?", "Attach the fire extinguisher test certificate and validity marking.", "documents"),
   pmChecklist("39", "Parking Slot Inspection", "Ensure that the parking slot is free from potholes and damage.", "Was the visual check completed?", "Was any pothole or damage found?", "Upload 3 photos of the damaged parking slot."),
   pmChecklist("40", "Canopy Fixing Inspection", "Ensure that the canopy is firmly fixed to the column and that there are no loose bolts.", "Was the visual check completed?", "Was any movement found when the canopy structure was gently pushed?"),
   pmChecklist("41", "Bollard Foundation Inspection", "Ensure that the bollard foundation is in good condition and firmly fixed.", "Was the visual check completed?", "Were any bolts found loose?", "Upload 3 photos of the bollard after tightening or repair."),
@@ -132,5 +157,5 @@ export const SOW_OM_WORK_TASKS: WorkTemplateItem[] = [
 
 export const SOW_OM_CHECKLIST_COUNT = 47
 export const SOW_OM_ROW_COUNT = 47
-export const SOW_OM_TASK_COUNT = 159
+export const SOW_OM_TASK_COUNT = 160
 
