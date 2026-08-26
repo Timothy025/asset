@@ -37,6 +37,12 @@ import { getTemplateTasks, WORK_MOCK_TEMPLATES } from '../../data/mockTemplateDa
 import { exampleAttachmentValues, exampleDocumentName, examplePhotoDataUri, isDocumentEvidenceItem, THREE_PHOTO_REMARKS } from '../../utils/mediaRemarks';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import useLocalStorage from '../../hooks/useLocalStorage';
+import {
+  INITIAL_MAINTENANCE_POLICIES,
+  isMaintenanceTaskInPolicy,
+  MAINTENANCE_POLICY_STORAGE_KEY,
+  type MaintenancePolicy
+} from '../../utils/policyManagement';
 import './PreventiveMaintenance.css';
 
 const { RangePicker } = DatePicker;
@@ -324,6 +330,12 @@ const PreventiveMaintenance: React.FC = () => {
   const [selectedWorkMeta, setSelectedWorkMeta] = useState<any>(null);
   const [selectedIssueTask, setSelectedIssueTask] = useState<MaintenanceTask | null>(null);
   const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [bulkIssueTaskIds, setBulkIssueTaskIds] = useState<string[] | null>(null);
+  const [maintenancePolicies] = useLocalStorage<MaintenancePolicy[]>(
+    MAINTENANCE_POLICY_STORAGE_KEY,
+    INITIAL_MAINTENANCE_POLICIES
+  );
   const [maintenanceDueFilter, setMaintenanceDueFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [commissionedOnFilter, setCommissionedOnFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [lastMaintenanceFilter, setLastMaintenanceFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
@@ -1431,38 +1443,87 @@ const PreventiveMaintenance: React.FC = () => {
   };
 
 
+  const isTaskInPolicy = useCallback((task: MaintenanceTask) => {
+    return isMaintenanceTaskInPolicy(
+      {
+        workType: task.workType,
+        state: task.state,
+        make: task.make,
+        chargerType: task.chargerType
+      },
+      maintenancePolicies
+    );
+  }, [maintenancePolicies]);
+
+  const isTaskSelectable = useCallback((task: MaintenanceTask) => {
+    if (task.skipped) return false;
+    if (task.status !== 'Unassigned') return false;
+    return isTaskInPolicy(task);
+  }, [isTaskInPolicy]);
+
   const handleIssueWorkClick = (record: MaintenanceTask) => {
+    setBulkIssueTaskIds(null);
     setSelectedIssueTask(record);
     setIsIssueWorkModalVisible(true);
   };
 
-  const handleIssueWorkConfirm = (formData: any) => {
-    const taskId = formData.originalData.id;
-    const selectedDate = typeof formData.startDate === 'string'
-      ? formData.startDate
-      : formData.startDate.format('YYYY-MM-DD');
+  const handleBulkIssueWork = () => {
+    const selectedTasks = filteredMaintenanceTasks.filter(
+      (task) => selectedRowKeys.includes(task.key) && isTaskSelectable(task)
+    );
+    if (!selectedTasks.length) {
+      message.warning('Select at least one in-policy unassigned work to issue');
+      return;
+    }
+    setBulkIssueTaskIds(selectedTasks.map((task) => task.id));
+    setSelectedIssueTask(selectedTasks[0]);
+    setIsIssueWorkModalVisible(true);
+  };
 
-    setMaintenanceTasks(prev => {
-      const updated = prev.map(task => {
-        if (task.id === taskId) {
-          return {
-            ...task,
-            status: 'Assigned' as const,
-            scheduledStart: selectedDate,
-            maintenanceDue: selectedDate,
-            overdueBy: 'N/A',
-            lead: formData.teamLead || task.lead,
-            assignees: formData.teamMembers || task.assignees,
-            secondaryApprover: formData.secondaryApprover,
-            primaryApprover: formData.primaryApprover
-          };
-        }
-        return task;
+  const handleIssueWorkConfirm = (formData: any) => {
+    const dateRange = formData?.dateRange;
+    const startValue = Array.isArray(dateRange) ? dateRange[0] : formData?.startDate;
+    if (!startValue) {
+      message.error('Please select a start date');
+      return;
+    }
+    const selectedDate = typeof startValue === 'string'
+      ? startValue
+      : startValue.format('YYYY-MM-DD');
+
+    const idsToUpdate = bulkIssueTaskIds?.length
+      ? bulkIssueTaskIds
+      : [formData?.originalData?.id || selectedIssueTask?.id].filter(Boolean) as string[];
+
+    if (!idsToUpdate.length) {
+      message.error('No work selected to issue');
+      return;
+    }
+
+    setMaintenanceTasks((prev) => {
+      const updated = prev.map((task) => {
+        if (!idsToUpdate.includes(task.id)) return task;
+        return {
+          ...task,
+          status: 'Assigned' as const,
+          scheduledStart: selectedDate,
+          maintenanceDue: selectedDate,
+          overdueBy: 'N/A',
+          lead: formData.teamLead || task.lead,
+          assignees: formData.teamMembers || task.assignees,
+          secondaryApprover: formData.secondaryApprover,
+          primaryApprover: formData.primaryApprover
+        };
       });
       localStorage.setItem('pm_tasks_state_v8', JSON.stringify(updated));
       return updated;
     });
 
+    if (idsToUpdate.length > 1) {
+      message.success(`${idsToUpdate.length} works issued successfully`);
+    }
+    setSelectedRowKeys([]);
+    setBulkIssueTaskIds(null);
     setIsIssueWorkModalVisible(false);
     setSelectedIssueTask(null);
   };
@@ -2844,6 +2905,27 @@ const PreventiveMaintenance: React.FC = () => {
     return filtered;
   }, [maintenanceTasks, filterType, globalSearch, maintenanceDueFilter, commissionedOnFilter, lastMaintenanceFilter, lastServiceDateFilter, tableFilters]);
 
+  const rowSelection = useMemo(() => ({
+    selectedRowKeys,
+    onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
+    getCheckboxProps: (record: MaintenanceTask) => {
+      const inPolicy = isTaskInPolicy(record);
+      const canIssue = record.status === 'Unassigned' && !record.skipped;
+      const disabled = !inPolicy || !canIssue;
+      let title: string | undefined;
+      if (!inPolicy) title = 'Not covered by a PM policy';
+      else if (!canIssue) title = 'Only unassigned works can be issued';
+      return {
+        disabled,
+        name: record.id,
+        title
+      };
+    },
+    columnWidth: 48,
+    fixed: true as const
+  }), [selectedRowKeys, isTaskSelectable, isTaskInPolicy]);
+
+
   // Compute PM Work Groups clustered by same station and dates within ±15 days
   const pmWorkGroups = useMemo(() => {
     if (!isGroupedByStationDate) return [];
@@ -3631,6 +3713,20 @@ const PreventiveMaintenance: React.FC = () => {
             </Button> */}
           </div>
 
+          {selectedRowKeys.length > 0 && (
+            <Button
+              type="primary"
+              onClick={handleBulkIssueWork}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                fontWeight: 600,
+                flexShrink: 0
+              }}
+            >
+              Issue Work ({selectedRowKeys.length})
+            </Button>
+          )}
         </div>
 
         {/* Table */}
@@ -3680,6 +3776,7 @@ const PreventiveMaintenance: React.FC = () => {
                       className="pm-maintenance-table"
                       columns={columns}
                       dataSource={group.tasks}
+                      rowSelection={rowSelection}
                       pagination={false}
                       rowKey="key"
                       size="small"
@@ -3694,6 +3791,7 @@ const PreventiveMaintenance: React.FC = () => {
               className="pm-maintenance-table"
               columns={columns}
               dataSource={filteredMaintenanceTasks}
+              rowSelection={rowSelection}
               rowKey="key"
               pagination={{
                 pageSize: 20,
@@ -3840,12 +3938,9 @@ const PreventiveMaintenance: React.FC = () => {
         onClose={() => {
           setIsIssueWorkModalVisible(false);
           setSelectedIssueTask(null);
+          setBulkIssueTaskIds(null);
         }}
-        onOk={(data) => {
-          console.log('Work issued with data:', data);
-          // Here you would typically dispatch an action or make an API call
-          // to update the status of the task to "Assigned"
-        }}
+        onOk={handleIssueWorkConfirm}
         initialData={selectedIssueTask ? {
           id: selectedIssueTask.id,
           serialNumber: selectedIssueTask.serialNumber,

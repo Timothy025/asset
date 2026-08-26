@@ -1132,3 +1132,14 @@
   padding: 0 !important;
   font-size: 11px !important;
 }
+
+/* Row selection column */
+.preventive-maintenance .pm-maintenance-table .ant-table-selection-column {
+  width: 48px !important;
+  min-width: 48px !important;
+  text-align: center !important;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-checkbox-wrapper-disabled {
+  cursor: not-allowed;
+}

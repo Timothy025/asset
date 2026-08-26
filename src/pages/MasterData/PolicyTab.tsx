@@ -57,16 +57,88 @@ const { Option } = Select
 
 const CHARGER_CATALOG_STORAGE_KEY = 'masterDataChargerCatalog'
 
-const renderPolicyTags = (values: string[], options?: { fontWeight?: number }) => {
+const renderPolicyTags = (
+  values: string[],
+  options?: { fontWeight?: number; maxVisible?: number }
+) => {
   if (!values.length) return <Text type="secondary">—</Text>
+
+  const maxVisible = options?.maxVisible
+  const displayValues = maxVisible != null ? values.slice(0, Math.max(maxVisible, 0)) : values
+  const remainingValues = maxVisible != null ? values.slice(Math.max(maxVisible, 0)) : []
+  const isSingleRow = maxVisible != null
+
+  // Single-row overflow (Make): match Installation assignees tags + +N hover tooltip
+  if (isSingleRow) {
+    return (
+      <span className="policy-tags-single-row">
+        {displayValues.map((value, index) => (
+          <Tag
+            key={value}
+            style={{
+              margin: 0,
+              fontSize: 13,
+              padding: '2px 6px',
+              height: 20,
+              lineHeight: '16px',
+              backgroundColor: index === 0 ? '#1890ff' : '#e6f7ff',
+              color: index === 0 ? '#ffffff' : '#1890ff',
+              border: index === 0 ? '1px solid #1890ff' : '1px solid #91d5ff',
+              flexShrink: 0,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              maxWidth: index === 0 ? 90 : 80,
+              fontWeight: options?.fontWeight
+            }}
+          >
+            {value}
+          </Tag>
+        ))}
+        {remainingValues.length > 0 && (
+          <Tooltip
+            title={
+              <div>
+                {remainingValues.map((value) => (
+                  <div key={value} style={{ fontSize: 12, marginBottom: 2, color: '#fff' }}>
+                    {value}
+                  </div>
+                ))}
+              </div>
+            }
+            placement="top"
+          >
+            <Tag
+              style={{
+                margin: 0,
+                fontSize: 13,
+                padding: '2px 6px',
+                height: 20,
+                lineHeight: '16px',
+                cursor: 'pointer',
+                backgroundColor: '#f0f0f0',
+                color: '#666666',
+                border: '1px solid #d9d9d9',
+                flexShrink: 0,
+                whiteSpace: 'nowrap'
+              }}
+            >
+              +{remainingValues.length}
+            </Tag>
+          </Tooltip>
+        )}
+      </span>
+    )
+  }
+
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-      {values.map((value) => (
+    <span className="policy-tags-wrap" style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+      {displayValues.map((value) => (
         <Tag key={value} style={{ margin: 0, borderRadius: 4, fontWeight: options?.fontWeight }}>
           {value}
         </Tag>
       ))}
-    </div>
+    </span>
   )
 }
 
@@ -634,7 +706,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'make',
           width: 140,
           className: 'policy-applies-to-child',
-          render: (_: unknown, record: PMPolicy) => renderPolicyTags(getPolicyNarrowValues(record, 'oem'))
+          render: (_: unknown, record: PMPolicy) =>
+            renderPolicyTags(getPolicyNarrowValues(record, 'oem'), { maxVisible: 1 })
         }
       ]
     },
@@ -802,7 +875,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           width: 140,
           className: 'policy-applies-to-child',
           render: (_: unknown, record: MaintenancePolicy) =>
-            renderPolicyTags(getPolicyNarrowValues(record, 'oem'))
+            renderPolicyTags(getPolicyNarrowValues(record, 'oem'), { maxVisible: 1 })
         }
       ]
     },

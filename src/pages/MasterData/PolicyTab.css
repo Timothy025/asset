@@ -208,3 +208,12 @@
   line-height: 0 !important;
 }
 
+.master-data-page .master-data-policy-tab .policy-tags-single-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  max-width: 100%;
+}
+

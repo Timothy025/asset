@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: ee94543
+**Date:** 2026-08-26 10:25:19 +0530
+**Message:** Add PM bulk issue selection and policy Make overflow tags.
+
+**Files Modified:**
+- `src/pages/MasterData/PolicyTab.css`
+- `src/pages/MasterData/PolicyTab.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.css`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/utils/policyManagement.ts`
+- `COMMIT_CHANGES.md`
+
+**Summary:**
+Added first-column select-all on the Preventive Maintenance table so only in-policy unassigned works can be selected (others disabled), with bulk Issue Work for the selection. Added maintenance-policy matching helpers. Approver/PM policy Make columns now show a single tag plus +N overflow tooltip. Production `tsc && vite build` succeeded.
+
+---
+
 ## Commit: 0ab929c
 **Date:** 2026-08-26 08:21:15 +0530
 **Message:** Stabilize template editing and add media remarks for PM work.

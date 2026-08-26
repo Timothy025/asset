@@ -593,6 +593,98 @@ export function hierarchiesOverlap(aKey: string, bKey: string): boolean {
   return getAncestorKeys(aKey).includes(bKey) || getAncestorKeys(bKey).includes(aKey)
 }
 
+/** Fields needed to check whether a PM work row is covered by a maintenance policy. */
+export type MaintenanceTaskPolicyMatchInput = {
+  workType?: 'Station' | 'Asset' | 'Charger'
+  state?: string
+  make?: string
+  chargerType?: string
+}
+
+/** Map a task state name to a hierarchy key (falls back to country for unknown Indian states). */
+export function resolveTaskHierarchyKey(task: MaintenanceTaskPolicyMatchInput): string | undefined {
+  const stateName = (task.state || '').trim()
+  if (!stateName) return undefined
+
+  const stateEntry = FLAT_HIERARCHY.find(
+    (entry) =>
+      entry.node.level === 'state'
+      && entry.node.title.toLowerCase() === stateName.toLowerCase()
+  )
+  if (stateEntry) return stateEntry.node.key
+
+  // Unknown state still sits under India so country-level policies can cover it.
+  return 'country_India'
+}
+
+/**
+ * True when the policy's work type + hierarchy + narrow conditions cover the task.
+ * Policy hierarchy must be the task location or an ancestor of it (broader policy wins).
+ */
+export function doesMaintenancePolicyCoverTask(
+  policy: MaintenancePolicy,
+  task: MaintenanceTaskPolicyMatchInput
+): boolean {
+  const policyWorkType = policy.workType || policy.targetType || 'Station'
+  const taskWorkType =
+    task.workType === 'Asset' || task.workType === 'Charger' ? 'Charger' : 'Station'
+
+  if (policyWorkType === 'Station' && taskWorkType !== 'Station') return false
+  if (policyWorkType === 'Charger' && taskWorkType !== 'Charger') return false
+  if (policyWorkType === 'Asset' && taskWorkType !== 'Charger') return false
+
+  const taskKey = resolveTaskHierarchyKey(task)
+  if (!taskKey) return false
+
+  const policyKeys = getPolicyHierarchyKeys({
+    hierarchyKey: policy.hierarchyKey || '',
+    hierarchyKeys: policy.hierarchyKeys
+  })
+  if (!policyKeys.length) return false
+
+  const taskScope = new Set([taskKey, ...getAncestorKeys(taskKey)])
+  const hierarchyMatches = policyKeys.some((policyKey) => taskScope.has(policyKey))
+  if (!hierarchyMatches) return false
+
+  const conditions = [...(policy.conditions || [])]
+  if (!conditions.some((condition) => condition.field === 'oem') && policy.oems?.length) {
+    const oemValues = policy.oems.filter((oem) => oem && oem !== 'All' && oem !== 'All OEMs')
+    if (oemValues.length) {
+      conditions.push({ field: 'oem', operator: 'is', values: oemValues })
+    }
+  }
+  if (
+    !conditions.some((condition) => condition.field === 'chargerType')
+    && policy.chargerCategory
+    && policy.chargerCategory !== 'All'
+  ) {
+    conditions.push({
+      field: 'chargerType',
+      operator: 'is',
+      values: [policy.chargerCategory]
+    })
+  }
+
+  for (const condition of conditions) {
+    if (!condition.values?.length) continue
+    if (condition.field === 'oem') {
+      if (!condition.values.includes(task.make || '')) return false
+    }
+    if (condition.field === 'chargerType') {
+      if (!condition.values.includes(task.chargerType || '')) return false
+    }
+  }
+
+  return true
+}
+
+export function isMaintenanceTaskInPolicy(
+  task: MaintenanceTaskPolicyMatchInput,
+  policies: MaintenancePolicy[]
+): boolean {
+  return (policies || []).some((policy) => doesMaintenancePolicyCoverTask(policy, task))
+}
+
 export function formatHierarchyAnchor(policy: Pick<PMPolicy, 'hierarchyLevel' | 'hierarchyLabel' | 'hierarchyKey'> & { hierarchyKeys?: string[] }): string {
   const keys = getPolicyHierarchyKeys(policy)
   if (!keys.length) {
