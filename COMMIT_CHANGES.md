@@ -4,6 +4,21 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: a1321ff
+**Date:** 2026-08-26 16:13:22 +0530
+**Message:** Improve bulk Issue Selected Works modal for large selections.
+
+**Files Modified:**
+- `src/components/IssueWorkModal/IssueWorkModal.css`
+- `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/utils/policyManagement.ts`
+
+**Summary:**
+Redesigned the bulk Issue Selected Works modal with a collapsible searchable works table (remove rows, per-row template dropdown), wider layout, Secondary/Primary Approver fields, and real person names in assignment dropdowns. Bulk issue now persists per-item template selections. Production `tsc && vite build` succeeded.
+
+---
+
 ## Commit: 3bd6011
 **Date:** 2026-08-26 15:52:46 +0530
 **Message:** Tighten PM View Work modal layout and Details panel.
