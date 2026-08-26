@@ -27,14 +27,14 @@ import {
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward, faBell, faCheck, faTimes, faColumns, faCaretRight, faSliders } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward, faBell, faCheck, faTimes, faColumns, faCaretRight, faSliders, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import ChecklistModal from '../../components/ChecklistModal';
 import IssueWorkModal from '../../components/IssueWorkModal';
 import { Task } from '../ProjectDetail/ProjectDetail';
 import { Checklist } from '../ProjectDetail/data/mockData';
-import { getTemplateTasks, WORK_MOCK_TEMPLATES } from '../../data/mockTemplateData';
-import { exampleAttachmentValues, exampleDocumentName, examplePhotoDataUri, isDocumentEvidenceItem, THREE_PHOTO_REMARKS } from '../../utils/mediaRemarks';
+import { getTemplateTasks, WORK_MOCK_TEMPLATES, resolveWorkTemplateByRef } from '../../data/mockTemplateData';
+import { exampleAttachmentValues, exampleAttachmentRemarks, exampleDocumentName, isDocumentEvidenceItem } from '../../utils/mediaRemarks';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import useLocalStorage from '../../hooks/useLocalStorage';
 import {
@@ -81,6 +81,8 @@ interface MaintenanceTask {
   requestedAt?: string;
   secondaryApprover?: string;
   primaryApprover?: string;
+  templateId?: string;
+  templateTitle?: string;
 }
 
 const DEFAULT_PAGE_SIZE = 15;
@@ -285,8 +287,8 @@ const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
       { key: 'workAge', label: 'Total Work Age' },
       { key: 'assignedWorkAge', label: 'Assigned Work Age' },
       { key: 'workingWorkAge', label: 'Working Work Age' },
-      { key: 'underReviewApprover1WorkAge', label: 'Under Review Approver 1 Work Age' },
-      { key: 'underReviewApprover2WorkAge', label: 'Under Review Approver 2 Work Age' }
+      { key: 'underReviewApprover1WorkAge', label: 'Under Review (Sec) Work Age' },
+      { key: 'underReviewApprover2WorkAge', label: 'Under Review (Pri) Work Age' }
     ]
   },
   {
@@ -330,6 +332,7 @@ const PreventiveMaintenance: React.FC = () => {
   const [selectedWorkMeta, setSelectedWorkMeta] = useState<any>(null);
   const [selectedIssueTask, setSelectedIssueTask] = useState<MaintenanceTask | null>(null);
   const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
+  const [issueWorkMode, setIssueWorkMode] = useState<'issue' | 'create'>('issue');
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [bulkIssueTaskIds, setBulkIssueTaskIds] = useState<string[] | null>(null);
   const [maintenancePolicies] = useLocalStorage<MaintenancePolicy[]>(
@@ -374,22 +377,28 @@ const PreventiveMaintenance: React.FC = () => {
   );
 
   const effectiveVisibleColumnKeys = useMemo(() => {
-    const next = new Set(visibleColumnKeys);
+    const next = [...visibleColumnKeys]
+    const present = new Set(next)
 
     groupedColumnConfigOptions.forEach((option) => {
-      const childKeys = option.children?.map((child) => child.key) || [];
-      if (next.has(option.key) && !childKeys.some((key) => next.has(key))) {
-        childKeys.forEach((key) => next.add(key));
+      const childKeys = option.children?.map((child) => child.key) || []
+      if (present.has(option.key) && !childKeys.some((key) => present.has(key))) {
+        childKeys.forEach((key) => {
+          if (!present.has(key)) {
+            next.push(key)
+            present.add(key)
+          }
+        })
       }
-    });
+    })
 
-    return Array.from(next);
+    return next
   }, [groupedColumnConfigOptions, visibleColumnKeys]);
 
   useEffect(() => {
     const hasDifferentKeys =
       effectiveVisibleColumnKeys.length !== visibleColumnKeys.length ||
-      effectiveVisibleColumnKeys.some((key) => !visibleColumnKeys.includes(key));
+      effectiveVisibleColumnKeys.some((key, index) => visibleColumnKeys[index] !== key);
 
     if (hasDifferentKeys) {
       setVisibleColumnKeys(effectiveVisibleColumnKeys);
@@ -403,18 +412,19 @@ const PreventiveMaintenance: React.FC = () => {
 
   const handleColumnOptionToggle = useCallback((option: ColumnConfigOption, checked: boolean) => {
     setVisibleColumnKeys((prevKeys) => {
-      const nextKeys = new Set(prevKeys);
-      const childKeys = option.children?.map((child) => child.key) || [];
+      const childKeys = option.children?.map((child) => child.key) || []
+      const keysToToggle = [option.key, ...childKeys]
 
-      if (checked) {
-        nextKeys.add(option.key);
-        childKeys.forEach((key) => nextKeys.add(key));
-      } else {
-        nextKeys.delete(option.key);
-        childKeys.forEach((key) => nextKeys.delete(key));
+      if (!checked) {
+        return prevKeys.filter((key) => !keysToToggle.includes(key))
       }
 
-      return Array.from(nextKeys);
+      // Append newly checked keys in click order; leave already-selected keys in place
+      const next = [...prevKeys]
+      keysToToggle.forEach((key) => {
+        if (!next.includes(key)) next.push(key)
+      })
+      return next
     });
   }, [setVisibleColumnKeys]);
 
@@ -422,20 +432,21 @@ const PreventiveMaintenance: React.FC = () => {
     const siblingKeys = option.children?.map((child) => child.key) || [];
 
     setVisibleColumnKeys((prevKeys) => {
-      const nextKeys = new Set(prevKeys);
-
-      if (checked) {
-        nextKeys.add(option.key);
-        nextKeys.add(childKey);
-      } else {
-        nextKeys.delete(childKey);
-        const hasRemainingSelectedChildren = siblingKeys.some((key) => key !== childKey && nextKeys.has(key));
+      if (!checked) {
+        const next = prevKeys.filter((key) => key !== childKey)
+        const hasRemainingSelectedChildren = siblingKeys.some(
+          (key) => key !== childKey && next.includes(key)
+        )
         if (!hasRemainingSelectedChildren) {
-          nextKeys.delete(option.key);
+          return next.filter((key) => key !== option.key)
         }
+        return next
       }
 
-      return Array.from(nextKeys);
+      const next = [...prevKeys]
+      if (!next.includes(option.key)) next.push(option.key)
+      if (!next.includes(childKey)) next.push(childKey)
+      return next
     });
   }, [setVisibleColumnKeys]);
 
@@ -498,24 +509,29 @@ const PreventiveMaintenance: React.FC = () => {
 
   // Mock data for maintenance tasks with date-shifting and persistence
   const [maintenanceTasks, setMaintenanceTasks] = useState<MaintenanceTask[]>(() => {
-    const saved = localStorage.getItem('pm_tasks_state_v8');
+    const saved = localStorage.getItem('pm_tasks_state_v10');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         if (parsed.length > 0 && (!parsed[0].state || ['Open', 'Closed', 'On Hold', 'Cancelled'].includes(parsed[0].state))) {
           throw new Error("Old schema");
         }
-        return parsed.map((task: any) => ({
+        return parsed.map((task: any) => {
+          const resolved = resolveWorkTemplateByRef(task.templateId || task.templateTitle || task.workTitle)
+          const isPmTemplate = ['TMP010', 'TMP011', 'TMP012'].includes(resolved.templateId)
+          return {
           ...task,
           workType: task.workType === 'Station' || task.workType === 'Asset' ? task.workType : 'Asset',
           status: task.status === 'Overdue' ? 'Unassigned' : task.status,
+          templateId: task.templateId || (isPmTemplate ? resolved.templateId : task.templateId),
+          templateTitle: task.templateTitle || (isPmTemplate ? resolved.templateTitle : task.templateTitle),
           requestedBy: task.requestedBy
             || (task.status === 'Requested'
               ? (task.createdBy === 'System' ? 'Field Technician' : task.createdBy)
               : undefined),
           requestedAt: task.requestedAt
             || (task.status === 'Requested' ? dayjs().subtract(30, 'minute').toISOString() : undefined)
-        }));
+        }});
       } catch (e) {
         console.error(e);
       }
@@ -534,7 +550,7 @@ const PreventiveMaintenance: React.FC = () => {
       key: '0',
       id: 'WID:1646',
       serialNumber: 'TWBCE-HU1-4622-131',
-      workTitle: 'Preventive Maintenance for EV Infra',
+      workTitle: 'Monthly PM for EV Infra',
       stationName: 'Pune Central Station',
       cpId: 'CPID-KN-01',
       commissionedOn: '2024-09-01',
@@ -556,13 +572,15 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'John Smith',
       createdBy: 'Admin User',
       assignedBy: 'Andrea Meuschke',
-      assignees: ['Tim', 'Neha'],
+      assignees: ['Tim', 'Laura'],
+      templateId: 'TMP010',
+      templateTitle: 'Monthly PM for EV Infra',
     },
     {
       key: '1',
       id: 'WID:1647',
       serialNumber: 'TWBCE-HU1-4622-132',
-      workTitle: 'Preventive Maintenance',
+      workTitle: 'Monthly PM for EV Charger',
       stationName: 'Victory Tata Showroom',
       cpId: '1093',
       commissionedOn: '2024-09-02',
@@ -572,7 +590,7 @@ const PreventiveMaintenance: React.FC = () => {
       overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Unassigned',
-      priority: 3,
+      priority: 2,
       location: 'Erode',
       make: 'ABB',
       model: 'Terra 44',
@@ -583,14 +601,16 @@ const PreventiveMaintenance: React.FC = () => {
       state: 'Maharashtra',
       lead: 'John Smith',
       createdBy: 'Admin User',
-      assignedBy: 'Manager Ravi',
-      assignees: ['Rohit Kumar'],
+      assignedBy: 'Manager Craig',
+      assignees: ['James Carter'],
+      templateId: 'TMP011',
+      templateTitle: 'Monthly PM for EV Charger',
     },
     {
       key: '2',
       id: 'WID:1648',
       serialNumber: 'TWBCE-HU1-4622-133',
-      workTitle: 'Preventive Maintenance',
+      workTitle: 'Half yearly PM for HT Yard',
       stationName: 'McDonald\'s Vienna',
       cpId: '1094',
       commissionedOn: '2024-08-15',
@@ -611,8 +631,10 @@ const PreventiveMaintenance: React.FC = () => {
       state: 'Karnataka',
       lead: 'Sarah Johnson',
       createdBy: 'System',
-      assignedBy: 'Tamizh Vanan',
-      assignees: ['Tamizh Vanan'],
+      assignedBy: 'Marcus Hale',
+      assignees: ['Marcus Hale'],
+      templateId: 'TMP012',
+      templateTitle: 'Half yearly PM for HT Yard',
     },
     {
       key: '2a',
@@ -694,9 +716,9 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Company',
       state: 'Tamil Nadu',
       lead: 'Mike Wilson',
-      createdBy: 'Rohit Kumar',
-      assignedBy: 'Arvind Sharma',
-      assignees: ['Arvind Sharma'],
+      createdBy: 'James Carter',
+      assignedBy: 'Daniel Brooks',
+      assignees: ['Daniel Brooks'],
     },
     {
       key: '4',
@@ -722,7 +744,7 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Third Party',
       state: 'Delhi',
       lead: 'Lisa Brown',
-      createdBy: 'Tamizh Vanan',
+      createdBy: 'Marcus Hale',
       assignedBy: 'Admin User',
       assignees: ['Admin User'],
     },
@@ -750,8 +772,8 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Company',
       state: 'Gujarat',
       lead: 'David Chen',
-      createdBy: 'Arvind Sharma',
-      assignedBy: 'Rohit Kumar',
+      createdBy: 'Daniel Brooks',
+      assignedBy: 'James Carter',
       assignees: ['John Smith'],
     },
     {
@@ -779,7 +801,7 @@ const PreventiveMaintenance: React.FC = () => {
       state: 'Telangana',
       lead: 'Tom Anderson',
       createdBy: 'Admin User',
-      assignedBy: 'Tamizh Vanan',
+      assignedBy: 'Marcus Hale',
       assignees: ['Sarah Johnson'],
     },
     {
@@ -808,7 +830,7 @@ const PreventiveMaintenance: React.FC = () => {
       lead: 'John Smith',
       createdBy: 'System',
       assignedBy: 'System Auto',
-      assignees: ['Rohit Kumar'],
+      assignees: ['James Carter'],
     },
     {
       key: '8',
@@ -834,9 +856,9 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Third Party',
       state: 'Maharashtra',
       lead: 'Sarah Johnson',
-      createdBy: 'Rohit Kumar',
+      createdBy: 'James Carter',
       assignedBy: 'Admin User',
-      assignees: ['Tamizh Vanan'],
+      assignees: ['Marcus Hale'],
     },
     {
       key: '9',
@@ -862,9 +884,9 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Company',
       state: 'Karnataka',
       lead: 'Mike Wilson',
-      createdBy: 'Tamizh Vanan',
-      assignedBy: 'Rohit Kumar',
-      assignees: ['Arvind Sharma'],
+      createdBy: 'Marcus Hale',
+      assignedBy: 'James Carter',
+      assignees: ['Daniel Brooks'],
     },
     {
       key: '10',
@@ -890,8 +912,8 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Third Party',
       state: 'Tamil Nadu',
       lead: 'Lisa Brown',
-      createdBy: 'Arvind Sharma',
-      assignedBy: 'Supervisor Amit',
+      createdBy: 'Daniel Brooks',
+      assignedBy: 'Supervisor Grant',
       assignees: ['Admin User'],
     },
     {
@@ -919,7 +941,7 @@ const PreventiveMaintenance: React.FC = () => {
       state: 'Delhi',
       lead: 'David Chen',
       createdBy: 'Admin User',
-      assignedBy: 'Arvind Sharma',
+      assignedBy: 'Daniel Brooks',
       assignees: ['John Smith'],
     },
     {
@@ -974,9 +996,9 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Company',
       state: 'Telangana',
       lead: 'John Smith',
-      createdBy: 'Rohit Kumar',
-      assignedBy: 'Director Priya',
-      assignees: ['Rohit Kumar'],
+      createdBy: 'James Carter',
+      assignedBy: 'Director Claire',
+      assignees: ['James Carter'],
     },
     {
       key: '14',
@@ -1002,9 +1024,9 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Third Party',
       state: 'Uttar Pradesh',
       lead: 'Sarah Johnson',
-      createdBy: 'Tamizh Vanan',
-      assignedBy: 'Tamizh Vanan',
-      assignees: ['Tamizh Vanan'],
+      createdBy: 'Marcus Hale',
+      assignedBy: 'Marcus Hale',
+      assignees: ['Marcus Hale'],
     },
     {
       key: '15',
@@ -1030,9 +1052,9 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Company',
       state: 'Maharashtra',
       lead: 'Mike Wilson',
-      createdBy: 'Arvind Sharma',
-      assignedBy: 'Arvind Sharma',
-      assignees: ['Arvind Sharma'],
+      createdBy: 'Daniel Brooks',
+      assignedBy: 'Daniel Brooks',
+      assignees: ['Daniel Brooks'],
     },
     {
       key: '16',
@@ -1059,7 +1081,7 @@ const PreventiveMaintenance: React.FC = () => {
       state: 'Karnataka',
       lead: 'Lisa Brown',
       createdBy: 'Admin User',
-      assignedBy: 'Manager Ravi',
+      assignedBy: 'Manager Craig',
       assignees: ['Admin User'],
     },
     {
@@ -1087,7 +1109,7 @@ const PreventiveMaintenance: React.FC = () => {
       state: 'Tamil Nadu',
       lead: 'David Chen',
       createdBy: 'System',
-      assignedBy: 'Rohit Kumar',
+      assignedBy: 'James Carter',
       assignees: ['John Smith'],
     },
     {
@@ -1114,8 +1136,8 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Third Party',
       state: 'Delhi',
       lead: 'Tom Anderson',
-      createdBy: 'Rohit Kumar',
-      assignedBy: 'Tamizh Vanan',
+      createdBy: 'James Carter',
+      assignedBy: 'Marcus Hale',
       assignees: ['Sarah Johnson'],
     },
     {
@@ -1142,9 +1164,9 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Company',
       state: 'Gujarat',
       lead: 'John Smith',
-      createdBy: 'Tamizh Vanan',
+      createdBy: 'Marcus Hale',
       assignedBy: 'Admin User',
-      assignees: ['Rohit Kumar'],
+      assignees: ['James Carter'],
     },
     {
       key: '20',
@@ -1170,9 +1192,9 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Third Party',
       state: 'Telangana',
       lead: 'Sarah Johnson',
-      createdBy: 'Arvind Sharma',
+      createdBy: 'Daniel Brooks',
       assignedBy: 'Admin User',
-      assignees: ['Tamizh Vanan'],
+      assignees: ['Marcus Hale'],
     },
     {
       key: '21',
@@ -1199,8 +1221,8 @@ const PreventiveMaintenance: React.FC = () => {
       state: 'Uttar Pradesh',
       lead: 'Mike Wilson',
       createdBy: 'Admin User',
-      assignedBy: 'Rohit Kumar',
-      assignees: ['Arvind Sharma'],
+      assignedBy: 'James Carter',
+      assignees: ['Daniel Brooks'],
     },
     {
       key: '22',
@@ -1254,8 +1276,8 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Company',
       state: 'Karnataka',
       lead: 'David Chen',
-      createdBy: 'Rohit Kumar',
-      assignedBy: 'Arvind Sharma',
+      createdBy: 'James Carter',
+      assignedBy: 'Daniel Brooks',
       assignees: ['John Smith'],
     },
     {
@@ -1282,7 +1304,7 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Company',
       state: 'Tamil Nadu',
       lead: 'Tom Anderson',
-      createdBy: 'Tamizh Vanan',
+      createdBy: 'Marcus Hale',
       assignedBy: 'Admin User',
       assignees: ['Sarah Johnson'],
     },
@@ -1310,13 +1332,13 @@ const PreventiveMaintenance: React.FC = () => {
       soldBy: 'Company',
       state: 'Delhi',
       lead: 'John Smith',
-      createdBy: 'Arvind Sharma',
-      assignedBy: 'Supervisor Amit',
-      assignees: ['Rohit Kumar'],
+      createdBy: 'Daniel Brooks',
+      assignedBy: 'Supervisor Grant',
+      assignees: ['James Carter'],
     }
     ];
 
-    const stationWorkKeys = new Set(['0', '1', '5', '11', '17', '2a', '2b']);
+    const stationWorkKeys = new Set(['0', '2', '5', '11', '17', '2a', '2b']);
     const requestTimeOffsets: Record<string, number> = {
       '2': 45,
       '2a': 120,
@@ -1354,7 +1376,7 @@ const PreventiveMaintenance: React.FC = () => {
       };
     });
 
-    localStorage.setItem('pm_tasks_state_v8', JSON.stringify(shifted));
+    localStorage.setItem('pm_tasks_state_v10', JSON.stringify(shifted));
     return shifted;
   });
 
@@ -1464,6 +1486,14 @@ const PreventiveMaintenance: React.FC = () => {
   const handleIssueWorkClick = (record: MaintenanceTask) => {
     setBulkIssueTaskIds(null);
     setSelectedIssueTask(record);
+    setIssueWorkMode('issue');
+    setIsIssueWorkModalVisible(true);
+  };
+
+  const handleCreatePreventiveWork = () => {
+    setBulkIssueTaskIds(null);
+    setSelectedIssueTask(null);
+    setIssueWorkMode('create');
     setIsIssueWorkModalVisible(true);
   };
 
@@ -1476,7 +1506,8 @@ const PreventiveMaintenance: React.FC = () => {
       return;
     }
     setBulkIssueTaskIds(selectedTasks.map((task) => task.id));
-    setSelectedIssueTask(selectedTasks[0]);
+    setSelectedIssueTask(selectedTasks.length === 1 ? selectedTasks[0] : null);
+    setIssueWorkMode('issue');
     setIsIssueWorkModalVisible(true);
   };
 
@@ -1491,9 +1522,72 @@ const PreventiveMaintenance: React.FC = () => {
       ? startValue
       : startValue.format('YYYY-MM-DD');
 
-    const idsToUpdate = bulkIssueTaskIds?.length
-      ? bulkIssueTaskIds
-      : [formData?.originalData?.id || selectedIssueTask?.id].filter(Boolean) as string[];
+    if (formData?.isCreate) {
+      const priorityLabel = formData.priority as string;
+      const priority =
+        priorityLabel === 'Highest' ? 1
+          : priorityLabel === 'High' ? 2
+            : priorityLabel === 'Medium' ? 3
+              : 4;
+      const stationName = String(formData.chargingStation || '').split('|')[0].trim();
+      const cpId = String(formData.chargePoint || '').trim();
+      const nextNum = maintenanceTasks.reduce((max, task) => {
+        const match = String(task.id || '').match(/(\d+)/);
+        const num = match ? parseInt(match[1], 10) : 0;
+        return Math.max(max, num);
+      }, 1800) + 1;
+      const newTask: MaintenanceTask = {
+        key: `created-${Date.now()}`,
+        id: `WID:${nextNum}`,
+        serialNumber: `SN-${cpId || nextNum}`,
+        workTitle: formData.title || formData.templateTitle || 'Preventive Maintenance',
+        workType: cpId ? 'Asset' : 'Station',
+        stationName: stationName || 'Unknown Station',
+        cpId: cpId || '—',
+        commissionedOn: dayjs().format('YYYY-MM-DD'),
+        maintenanceDue: selectedDate,
+        lastService: 'N/A',
+        workAge: 'Today',
+        overdueBy: 'N/A',
+        scheduledStart: selectedDate,
+        sla: 'N/A',
+        status: 'Assigned',
+        state: '',
+        lead: formData.teamLead || '',
+        priority,
+        location: '',
+        make: '',
+        model: '',
+        assignees: formData.teamMembers || [],
+        createdBy: 'Admin User',
+        assignedBy: 'Admin User',
+        chargerType: 'DC',
+        chargerOwnership: 'Company',
+        soldBy: 'Company',
+        charger: '',
+        secondaryApprover: formData.secondaryApprover,
+        primaryApprover: formData.primaryApprover,
+        templateId: formData.template,
+        templateTitle: formData.templateTitle || formData.title
+      };
+
+      setMaintenanceTasks((prev) => {
+        const updated = [newTask, ...prev];
+        localStorage.setItem('pm_tasks_state_v10', JSON.stringify(updated));
+        return updated;
+      });
+      setIsIssueWorkModalVisible(false);
+      setSelectedIssueTask(null);
+      setBulkIssueTaskIds(null);
+      setIssueWorkMode('issue');
+      return;
+    }
+
+    const idsToUpdate = formData?.bulkItemIds?.length
+      ? formData.bulkItemIds
+      : bulkIssueTaskIds?.length
+        ? bulkIssueTaskIds
+        : [formData?.originalData?.id || selectedIssueTask?.id].filter(Boolean) as string[];
 
     if (!idsToUpdate.length) {
       message.error('No work selected to issue');
@@ -1512,10 +1606,13 @@ const PreventiveMaintenance: React.FC = () => {
           lead: formData.teamLead || task.lead,
           assignees: formData.teamMembers || task.assignees,
           secondaryApprover: formData.secondaryApprover,
-          primaryApprover: formData.primaryApprover
+          primaryApprover: formData.primaryApprover,
+          templateId: formData.template || task.templateId,
+          templateTitle: formData.templateTitle || task.templateTitle || task.workTitle,
+          workTitle: formData.title || task.workTitle
         };
       });
-      localStorage.setItem('pm_tasks_state_v8', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v10', JSON.stringify(updated));
       return updated;
     });
 
@@ -1526,6 +1623,7 @@ const PreventiveMaintenance: React.FC = () => {
     setBulkIssueTaskIds(null);
     setIsIssueWorkModalVisible(false);
     setSelectedIssueTask(null);
+    setIssueWorkMode('issue');
   };
 
   const handleSkipWorkpack = (record: MaintenanceTask) => {
@@ -1555,7 +1653,7 @@ const PreventiveMaintenance: React.FC = () => {
             }
             return task;
           });
-          localStorage.setItem('pm_tasks_state_v8', JSON.stringify(updated));
+          localStorage.setItem('pm_tasks_state_v10', JSON.stringify(updated));
           return updated;
         });
 
@@ -1830,7 +1928,7 @@ const PreventiveMaintenance: React.FC = () => {
       {
         title: (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Under Review (Approver 1) Work Age
+            Under Review (Sec) Work Age
             <Tooltip title="Number of days work remained under review with Secondary Approver">
               <span
                 style={{
@@ -1857,7 +1955,7 @@ const PreventiveMaintenance: React.FC = () => {
         width: 210,
         defaultFilteredValue: [{ min: '4', max: '' }],
         filterDropdown: (props: any) => (
-          <NumberFilterDropdown {...props} title="Under Review (Approver 1) Age" />
+          <NumberFilterDropdown {...props} title="Under Review (Sec) Age" />
         ),
         onFilter: (value: any, record: MaintenanceTask) => {
           if (!value || (value.min === '' && value.max === '')) return true;
@@ -1878,7 +1976,7 @@ const PreventiveMaintenance: React.FC = () => {
       {
         title: (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Under Review (Approver 2) Work Age
+            Under Review (Pri) Work Age
             <Tooltip title="Number of days work remained under review with Primary Approver">
               <span
                 style={{
@@ -1905,7 +2003,7 @@ const PreventiveMaintenance: React.FC = () => {
         width: 210,
         defaultFilteredValue: [{ min: '4', max: '' }],
         filterDropdown: (props: any) => (
-          <NumberFilterDropdown {...props} title="Under Review (Approver 2) Age" />
+          <NumberFilterDropdown {...props} title="Under Review (Pri) Age" />
         ),
         onFilter: (value: any, record: MaintenanceTask) => {
           if (!value || (value.min === '' && value.max === '')) return true;
@@ -2362,9 +2460,12 @@ const PreventiveMaintenance: React.FC = () => {
       },
     ];
 
-    const filteredBaseColumns = baseColumns.filter((col) =>
-      effectiveVisibleColumnKeys.includes(col.key)
+    const columnsByKey = new Map(
+      baseColumns.map((col) => [col.key as string, col])
     );
+    const filteredBaseColumns = effectiveVisibleColumnKeys
+      .map((key) => columnsByKey.get(key))
+      .filter((col): col is (typeof baseColumns)[number] => Boolean(col));
 
     filteredBaseColumns.push({
       title: 'Action',
@@ -2462,7 +2563,7 @@ const PreventiveMaintenance: React.FC = () => {
   const handleRejectTask = (id: string) => {
     setMaintenanceTasks(prev => {
       const updated = prev.filter(t => t.id !== id);
-      localStorage.setItem('pm_tasks_state_v8', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v10', JSON.stringify(updated));
       return updated;
     });
     message.success('PM request rejected');
@@ -2497,10 +2598,10 @@ const PreventiveMaintenance: React.FC = () => {
         tags: [maintenanceTask.status, maintenanceTask.location]
       };
 
-      const evInfraTemplate = WORK_MOCK_TEMPLATES.find((item) => item.templateTitle === 'Preventive Maintenance for EV Infra');
-      const useEvInfraChecklist = Boolean(
-        evInfraTemplate && maintenanceTask.workTitle === 'Preventive Maintenance for EV Infra'
+      const matchedTemplate = resolveWorkTemplateByRef(
+        maintenanceTask.templateId || maintenanceTask.templateTitle || maintenanceTask.workTitle
       );
+      const usePmWorkChecklist = ['TMP010', 'TMP011', 'TMP012'].includes(matchedTemplate.templateId);
       const mapTemplateDataType = (dataType?: string): Checklist['items'][number]['type'] => {
         switch ((dataType || '').toLowerCase()) {
           case 'number':
@@ -2563,10 +2664,10 @@ const PreventiveMaintenance: React.FC = () => {
         {
           id: '6',
           type: 'image',
-          label: 'Upload 3 photos of the station after maintenance',
+          label: 'Upload photos of the station after maintenance',
           required: true,
-          options: [...THREE_PHOTO_REMARKS],
-          value: THREE_PHOTO_REMARKS.map((remark, index) => examplePhotoDataUri(remark, index))
+          options: [''],
+          value: undefined
         },
         {
           id: '7',
@@ -2580,15 +2681,15 @@ const PreventiveMaintenance: React.FC = () => {
 
       const checklist: Checklist = {
         taskId: maintenanceTask.id,
-        items: useEvInfraChecklist && evInfraTemplate
-          ? getTemplateTasks(evInfraTemplate).map((templateTask) => ({
+        items: usePmWorkChecklist
+          ? getTemplateTasks(matchedTemplate).map((templateTask) => ({
               id: templateTask.id,
               type: isDocumentEvidenceItem(templateTask)
                 ? 'document'
                 : mapTemplateDataType(templateTask.dataType),
               label: templateTask.description,
               required: templateTask.required,
-              options: templateTask.options,
+              options: exampleAttachmentRemarks(templateTask) ?? templateTask.options,
               placeholder: templateTask.description,
               dataType: templateTask.dataType,
               optionLinkedTaskIds: templateTask.optionLinkedTaskIds,
@@ -2605,7 +2706,7 @@ const PreventiveMaintenance: React.FC = () => {
         workId: maintenanceTask.id,
         createdBy: maintenanceTask.createdBy || 'Admin User',
         requestedBy: maintenanceTask.requestedBy || maintenanceTask.createdBy || 'Admin User',
-        assignedBy: maintenanceTask.assignedBy || 'Manager Ravi',
+        assignedBy: maintenanceTask.assignedBy || 'Manager Craig',
         lead: (maintenanceTask.assignees && maintenanceTask.assignees.length > 0) ? maintenanceTask.assignees[0] : maintenanceTask.lead || 'John Smith',
         secondaryApprover: maintenanceTask.secondaryApprover || 'Alex Turner',
         primaryApprover: maintenanceTask.primaryApprover || 'Sarah Johnson',
@@ -2626,8 +2727,10 @@ const PreventiveMaintenance: React.FC = () => {
         })(),
         slaDetails: 'N/A',
         location: maintenanceTask.location || maintenanceTask.stationName,
-        templateId: useEvInfraChecklist && evInfraTemplate ? evInfraTemplate.templateId : 'work-tpl-1',
-        templateTitle: useEvInfraChecklist && evInfraTemplate ? evInfraTemplate.templateTitle : 'Preventive Maintenance for EV Infra'
+        templateId: usePmWorkChecklist ? matchedTemplate.templateId : (maintenanceTask.templateId || 'work-tpl-1'),
+        templateTitle: usePmWorkChecklist
+          ? matchedTemplate.templateTitle
+          : (maintenanceTask.templateTitle || maintenanceTask.workTitle)
       };
 
       setSelectedTask(task);
@@ -3072,7 +3175,15 @@ const PreventiveMaintenance: React.FC = () => {
           size="small"
           icon={<FontAwesomeIcon icon={faCheck} />}
           onClick={() => {
-            setSelectedIssueTask(record.tasks[0]);
+            const bundleTasks = record.tasks as MaintenanceTask[];
+            if (bundleTasks.length > 1) {
+              setBulkIssueTaskIds(bundleTasks.map((task) => task.id));
+              setSelectedIssueTask(null);
+            } else {
+              setBulkIssueTaskIds(null);
+              setSelectedIssueTask(bundleTasks[0] || null);
+            }
+            setIssueWorkMode('issue');
             setIsIssueWorkModalVisible(true);
           }}
           style={{ backgroundColor: '#E23151', borderColor: '#E23151', borderRadius: 4, fontWeight: 500 }}
@@ -3253,6 +3364,22 @@ const PreventiveMaintenance: React.FC = () => {
                 }}
               />
             </Dropdown>
+            <Button
+              type="primary"
+              size="large"
+              icon={<FontAwesomeIcon icon={faPlus} />}
+              onClick={handleCreatePreventiveWork}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                height: 40,
+                borderRadius: 4,
+                fontWeight: 600,
+                fontSize: 14
+              }}
+            >
+              Create Preventive Work
+            </Button>
             <Popover
               placement="bottomRight"
               overlayClassName="pm-request-popover"
@@ -3935,13 +4062,39 @@ const PreventiveMaintenance: React.FC = () => {
       {/* Issue Work Modal */}
       <IssueWorkModal
         visible={isIssueWorkModalVisible}
+        mode={issueWorkMode}
         onClose={() => {
           setIsIssueWorkModalVisible(false);
           setSelectedIssueTask(null);
           setBulkIssueTaskIds(null);
+          setIssueWorkMode('issue');
         }}
         onOk={handleIssueWorkConfirm}
-        initialData={selectedIssueTask ? {
+        bulkItems={
+          issueWorkMode === 'create'
+            ? undefined
+            : bulkIssueTaskIds?.length
+            ? maintenanceTasks
+                .filter((task) => bulkIssueTaskIds.includes(task.id))
+                .map((task) => ({
+                  id: task.id,
+                  serialNumber: task.serialNumber,
+                  workTitle: task.workTitle,
+                  stationName: task.stationName,
+                  location: task.location,
+                  cpId: task.cpId,
+                  charger: task.charger,
+                  priority: task.priority,
+                  maintenanceDue: task.maintenanceDue,
+                  templateId: task.templateId,
+                  templateTitle: task.templateTitle || task.workTitle
+                }))
+            : undefined
+        }
+        initialData={
+          issueWorkMode === 'create' || !selectedIssueTask
+            ? undefined
+            : {
           id: selectedIssueTask.id,
           serialNumber: selectedIssueTask.serialNumber,
           workTitle: selectedIssueTask.workTitle,
@@ -3949,8 +4102,10 @@ const PreventiveMaintenance: React.FC = () => {
           location: selectedIssueTask.location,
           cpId: selectedIssueTask.cpId,
           priority: selectedIssueTask.priority,
-          maintenanceDue: selectedIssueTask.maintenanceDue
-        } : undefined}
+          maintenanceDue: selectedIssueTask.maintenanceDue,
+          templateId: selectedIssueTask.templateId,
+          templateTitle: selectedIssueTask.templateTitle || selectedIssueTask.workTitle
+        }}
       />
 
       {/* Checklist Modal */}

@@ -22,7 +22,8 @@ import {
   Alert,
   Segmented,
   ConfigProvider,
-  Divider
+  Divider,
+  Dropdown
 } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -41,7 +42,9 @@ import {
   faGripVertical,
   faEye,
   faCheckSquare,
-  faListCheck
+  faListCheck,
+  faInfoCircle,
+  faEllipsisVertical
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -78,7 +81,10 @@ import {
   getDataTypeOptions as sharedGetDataTypeOptions,
   getDataTypeLabel as sharedGetDataTypeLabel,
   getDataTypeColor as sharedGetDataTypeColor,
+  isMediaAttachmentType,
+  isMediaUploadRestricted,
   maxMultiInputSlots,
+  MEDIA_SLOT_LIMIT_INFO,
   showsPerSlotRemarks
 } from '../../utils/checklistDataTypes'
 
@@ -120,7 +126,7 @@ export interface ChecklistItem {
   /** Email data type: when to send – project end, checklist end, stage end, or custom date/time */
   emailScheduleType?: EmailScheduleType
   isMultiple?: boolean
-  itemKind?: 'task' | 'field' | 'subtask' | 'section'
+  itemKind?: 'task' | 'field' | 'subtask' | 'section' | 'checklist'
   fields?: ChecklistItem[]
   subTasks?: ChecklistItem[]
   children?: ChecklistItem[]
@@ -1597,32 +1603,39 @@ const TemplateBuilderPage: React.FC = () => {
 
           {editMode && (
             <Col>
-              <Space size="small">
-                <Tooltip title="Duplicate">
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faClone} />}
-                    onClick={() => onDuplicate()}
-                    size="small"
-                    style={{
-                      color: '#000000',
-                      border: 'none',
-                      boxShadow: 'none'
-                    }}
-                  />
-                </Tooltip>
+              <Dropdown
+                menu={{
+                  items: [
+                    {
+                      key: 'duplicate',
+                      label: 'Duplicate',
+                      icon: <FontAwesomeIcon icon={faClone} />,
+                      onClick: () => onDuplicate()
+                    },
+                    {
+                      key: 'delete',
+                      label: 'Delete',
+                      icon: <FontAwesomeIcon icon={faTrash} />,
+                      danger: true,
+                      onClick: () => onDelete()
+                    }
+                  ]
+                }}
+                trigger={['click']}
+                placement="bottomRight"
+              >
                 <Button
                   type="text"
-                  icon={<FontAwesomeIcon icon={faTrash} />}
-                  onClick={() => onDelete()}
                   size="small"
+                  icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+                  aria-label="More actions"
                   style={{
-                    color: '#E23151',
+                    color: '#6b778c',
                     border: 'none',
                     boxShadow: 'none'
                   }}
                 />
-              </Space>
+              </Dropdown>
             </Col>
           )}
         </Row>
@@ -1669,7 +1682,7 @@ const TemplateBuilderPage: React.FC = () => {
                   }}
                   className="add-option-button"
                 >
-                  + Add Option
+                  + Add Item
                 </Button>
               </Space>
             ) : (
@@ -1754,19 +1767,52 @@ const TemplateBuilderPage: React.FC = () => {
                     )}
                   </div>
                 ))}
-                {(item.options || []).length < maxMultiInputSlots(item.dataType) && (
+                {(item.dataType !== 'media' && item.dataType !== 'image')
+                  && (item.options || []).length < maxMultiInputSlots(item.dataType) && (
                   <div style={{ marginTop: 4 }}>
                     <Button
                       type="text"
-                      block
                       onClick={() => {
                         const newOptions = [...(item.options || ['']), '']
                         onUpdate({ options: newOptions })
                       }}
-                      className="add-task-button"
+                      className="add-option-button"
                     >
                       + Add Another
                     </Button>
+                  </div>
+                )}
+                {isMediaAttachmentType(item.dataType) && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+                    {(item.options || []).length < maxMultiInputSlots(item.dataType) && (
+                      <Button
+                        type="text"
+                        onClick={() => {
+                          const newOptions = [...(item.options || ['']), '']
+                          onUpdate({ options: newOptions, isMultiple: true })
+                        }}
+                        className="add-option-button"
+                      >
+                        + Add Another
+                      </Button>
+                    )}
+                    <Tooltip title={MEDIA_SLOT_LIMIT_INFO}>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          fontSize: 11,
+                          color: isMediaUploadRestricted(item.dataType, item.options) ? '#E23151' : '#8c8c8c',
+                          cursor: 'help'
+                        }}
+                      >
+                        <FontAwesomeIcon icon={faInfoCircle} />
+                        {isMediaUploadRestricted(item.dataType, item.options)
+                          ? `Limited to ${(item.options || []).length} uploads`
+                          : 'Unlimited uploads unless you add slots'}
+                      </span>
+                    </Tooltip>
                   </div>
                 )}
               </Space>
@@ -1980,7 +2026,7 @@ const TemplateBuilderPage: React.FC = () => {
                   }}
                   className="add-option-button"
                 >
-                  + Add Option
+                  + Add Item
                 </Button>
               </Space>
             ) : (
@@ -2034,7 +2080,7 @@ const TemplateBuilderPage: React.FC = () => {
                   }}
                   className="add-option-button"
                 >
-                  + Add Option
+                  + Add Item
                 </Button>
               </Space>
             ) : (

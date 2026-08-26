@@ -91,11 +91,11 @@ const SuppliersPage: React.FC = () => {
             partnerType: 'Equipment',
             description: 'Premier supplier for EV charging hardware',
             contacts: [
-                { contactPersonName: 'Sanjay Kumar', countryCode: '+91', contactNumber: '9876543210', email: 'sanjay.kumar@in.abb.com' },
+                { contactPersonName: 'Steven Walsh', countryCode: '+91', contactNumber: '9876543210', email: 'steven.walsh@abb.com' },
                 { contactPersonName: 'Emma Thompson', countryCode: '+44', contactNumber: '20-7946-0958', email: 'emma.t@abb.com' },
                 { contactPersonName: 'David Williams', countryCode: '+44', contactNumber: '20-7946-0959', email: 'david.w@abb.com' }
             ],
-            email: 'sanjay.kumar@in.abb.com',
+            email: 'steven.walsh@abb.com',
             phone: '+91 98765 43210',
             mainAddress: 'Peenya Industrial Area',
             city: 'Bengaluru',
@@ -116,10 +116,10 @@ const SuppliersPage: React.FC = () => {
             partnerType: 'Equipment',
             description: 'Local manufacturer of AC chargers',
             contacts: [
-                { contactPersonName: 'Aditi Sharma', countryCode: '+91', contactNumber: '9988776655', email: 'aditi.s@brightblu.com' },
+                { contactPersonName: 'Natalie Quinn', countryCode: '+91', contactNumber: '9988776655', email: 'natalie.q@brightblu.com' },
                 { contactPersonName: 'Maria Silva', countryCode: '+55', contactNumber: '11-9876-5432', email: 'maria.s@brightblu.com' }
             ],
-            email: 'aditi.s@brightblu.com',
+            email: 'natalie.q@brightblu.com',
             phone: '+91 99887 776655',
             mainAddress: 'Andheri East',
             city: 'Mumbai',
@@ -140,12 +140,12 @@ const SuppliersPage: React.FC = () => {
             partnerType: 'Logistics',
             description: 'Installation and equipment transport partner',
             contacts: [
-                { contactPersonName: 'Rajesh Patel', countryCode: '+91', contactNumber: '9123456789', email: 'rajesh@rapidlogistics.in' },
+                { contactPersonName: 'Robert Hayes', countryCode: '+91', contactNumber: '9123456789', email: 'robert@rapidlogistics.com' },
                 { contactPersonName: 'Klaus Mueller', countryCode: '+49', contactNumber: '30-1234-5678', email: 'klaus.m@rapid.de' },
                 { contactPersonName: 'Hans Schmidt', countryCode: '+49', contactNumber: '30-1234-5679', email: 'hans.s@rapid.de' },
                 { contactPersonName: 'Greta Meyer', countryCode: '+49', contactNumber: '30-1234-5680', email: 'greta.m@rapid.de' }
             ],
-            email: 'rajesh@rapidlogistics.in',
+            email: 'robert@rapidlogistics.com',
             phone: '+91 91234 56789',
             mainAddress: 'Pimpri',
             city: 'Pune',

@@ -4,6 +4,7 @@ export interface WorkChecklistItem {
   id: string
   description: string
   dataType?: string
+  itemKind?: string
   answer?: unknown
   value?: unknown
   options?: string[]
@@ -52,23 +53,34 @@ const MASTER_TEMPLATES: MockTemplate[] = [
   {
     key: '9',
     templateId: 'TMP010',
-    templateTitle: 'Preventive Maintenance for EV Infra',
+    templateTitle: 'Monthly PM for EV Infra',
     templateType: 'Work',
-    noOfChecklistGroups: 47,
+    noOfChecklistGroups: 48,
     status: 'Active',
-    createdDate: '2024-03-01',
-    lastModified: '2024-03-01',
+    createdDate: '2026-08-26',
+    lastModified: '2026-08-26',
     createdBy: 'Sarah Johnson'
   },
   {
     key: '10',
     templateId: 'TMP011',
-    templateTitle: 'Preventive Maintenance for HT Yard',
+    templateTitle: 'Monthly PM for EV Charger',
     templateType: 'Work',
-    noOfChecklistGroups: 1,
+    noOfChecklistGroups: 14,
     status: 'Active',
-    createdDate: '2024-03-01',
-    lastModified: '2024-03-01',
+    createdDate: '2026-08-26',
+    lastModified: '2026-08-26',
+    createdBy: 'Sarah Johnson'
+  },
+  {
+    key: '11',
+    templateId: 'TMP012',
+    templateTitle: 'Half yearly PM for HT Yard',
+    templateType: 'Work',
+    noOfChecklistGroups: 22,
+    status: 'Active',
+    createdDate: '2026-08-26',
+    lastModified: '2026-08-26',
     createdBy: 'Sarah Johnson'
   },
   {
@@ -108,14 +120,18 @@ const MASTER_TEMPLATES: MockTemplate[] = [
 
 const TEMPLATE_ALIASES: Record<string, string> = {
   'Standard Service Template': 'Old Station Single Station',
-  'Preventive Maintenance Template': 'Preventive Maintenance for EV Infra',
-  'Routine Maintenance Template': 'Preventive Maintenance for EV Infra'
+  'Preventive Maintenance Template': 'Monthly PM for EV Infra',
+  'Routine Maintenance Template': 'Monthly PM for EV Infra',
+  'Preventive Maintenance for EV Infra': 'Monthly PM for EV Infra',
+  'Preventive Maintenance for HT Yard': 'Half yearly PM for HT Yard',
+  'Preventive Maintenance for EV Charger': 'Monthly PM for EV Charger'
 }
 
 const normalizeWorkChecklistItem = (item: {
   id: string
   description: string
   dataType?: string
+  itemKind?: string
   required?: boolean
   options?: string[]
   optionLinkedTaskIds?: string[]
@@ -136,7 +152,8 @@ const normalizeWorkChecklistItem = (item: {
 }): WorkChecklistItem => ({
   id: item.id,
   description: item.description,
-  dataType: item.dataType || 'boolean',
+  dataType: item.dataType || (item.itemKind === 'checklist' || item.itemKind === 'section' ? 'none' : 'boolean'),
+  itemKind: item.itemKind,
   required: item.required,
   options: item.options,
   optionLinkedTaskIds: item.optionLinkedTaskIds,

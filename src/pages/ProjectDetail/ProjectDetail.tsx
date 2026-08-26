@@ -1221,8 +1221,8 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
     processStartDate: '14/04/2023',
     contactPerson: 'Oliver Thompson',
     contactNumber: '+43 27299282777',
-    createdBy: 'Rohit on 12 Oct 2024',
-    assignedBy: 'Tamizh vanan on 14 Oct 2024',
+    createdBy: 'James on 12 Oct 2024',
+    assignedBy: 'Marcus Hale on 14 Oct 2024',
     assignedTo: ['Liam', 'Sofia', 'Zara', 'Ethan'],
     connectionOwnership: 'Company',
     voltageType: 'Low Voltage',
@@ -1263,13 +1263,13 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
     sparesContactPerson: '',
     sparesContactNumber: '',
     contractorName: 'Rapid Logistics',
-    contractorContact: 'Rajesh Patel',
+    contractorContact: 'Robert Hayes',
     contractorPhone: '+91 91234 56789',
-    contractorEmail: 'rajesh@rapidlogistics.in',
+    contractorEmail: 'robert@rapidlogistics.com',
     subContractorName: 'BrightBlu Charging',
-    subContractorContact: 'Aditi Sharma',
+    subContractorContact: 'Natalie Quinn',
     subContractorPhone: '+91 99887 776655',
-    subContractorEmail: 'aditi.s@brightblu.com',
+    subContractorEmail: 'natalie.q@brightblu.com',
     municipalityName: '',
     municipalityContact: '',
     // Additional partner fields matching the image
@@ -1371,23 +1371,23 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
     {
       name: 'Rapid Logistics',
       type: 'Contractor',
-      contactPerson: 'Rajesh Patel',
+      contactPerson: 'Robert Hayes',
       phone: '+91 91234 56789',
-      email: 'rajesh@rapidlogistics.in'
+      email: 'robert@rapidlogistics.com'
     },
     {
       name: 'EcoInstall Solutions',
       type: 'Contractor',
-      contactPerson: 'Sanjay Kumar',
+      contactPerson: 'Steven Walsh',
       phone: '+43 6649918274',
       email: 's.kumar@ecoinstall.at'
     },
     {
       name: 'BrightBlu Charging',
       type: 'Sub Contractor',
-      contactPerson: 'Aditi Sharma',
+      contactPerson: 'Natalie Quinn',
       phone: '+91 99887 776655',
-      email: 'aditi.s@brightblu.com'
+      email: 'natalie.q@brightblu.com'
     },
     {
       name: 'FastNet Electrical',
@@ -4235,11 +4235,11 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Created By</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Rohit on 12 Oct 2024</span>
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>James on 12 Oct 2024</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Assigned By</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Tamizh vanan on 14 Oct 2024</span>
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Marcus Hale on 14 Oct 2024</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '8px' }}>Assigned To</span>

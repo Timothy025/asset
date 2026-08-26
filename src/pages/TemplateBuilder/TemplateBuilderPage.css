@@ -435,7 +435,63 @@
   line-height: 1.3;
 }
 
+/* Shared “+ Add Another” / “+ Add image” — matches work template builder text-link style */
+.add-another-link.ant-btn,
+.add-another-link.ant-btn-text {
+  color: #1a1a1a !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 8px 0 4px !important;
+  margin-top: 4px;
+  font-weight: 500 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  line-height: 1.4;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  width: auto !important;
+  align-self: flex-start;
+}
+
+.add-another-link.ant-btn:hover,
+.add-another-link.ant-btn-text:hover,
+.add-another-link.ant-btn:focus {
+  color: #000 !important;
+  background: transparent !important;
+}
+
 .template-builder-page .add-task-button,
+.template-builder-page .add-another-link {
+  color: #1a1a1a !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-size: 13px;
+  height: auto;
+  min-height: 0;
+  padding: 8px 0 4px !important;
+  margin-top: 4px;
+  font-weight: 500;
+  background: transparent !important;
+  border-radius: 0;
+  line-height: 1.4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: auto;
+  transition: color 0.15s ease;
+}
+
+.template-builder-page .add-task-button:hover,
+.template-builder-page .add-another-link:hover {
+  color: #000 !important;
+  background: transparent !important;
+  transform: none;
+}
+
 .template-builder-page .delete-checklist-button {
   color: #E23151;
   border: none;
@@ -449,7 +505,6 @@
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.template-builder-page .add-task-button:hover,
 .template-builder-page .delete-checklist-button:hover {
   background: rgba(226, 49, 81, 0.12);
   transform: translateY(-1px);
@@ -542,25 +597,34 @@
   opacity: 0.5;
 }
 
-.template-builder-page .add-option-button {
-  color: #E23151;
-  padding: 4px 6px;
-  font-size: 11px;
-  border: none;
-  box-shadow: none;
+.template-builder-page .add-option-button,
+.add-option-button.ant-btn {
+  color: #E23151 !important;
+  padding: 4px 10px !important;
+  font-size: 11px !important;
+  border: none !important;
+  box-shadow: none !important;
   margin-top: 4px;
-  height: auto;
-  background: rgba(226, 49, 81, 0.06);
-  border-radius: 4px;
+  height: auto !important;
+  min-height: 28px;
+  background: rgba(226, 49, 81, 0.06) !important;
+  border-radius: 6px !important;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  width: 100%;
-  text-align: left;
-  font-weight: 500;
+  width: 100% !important;
+  text-align: center !important;
+  font-weight: 500 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.4;
 }
 
-.template-builder-page .add-option-button:hover {
-  background: rgba(226, 49, 81, 0.12);
-  transform: translateX(2px);
+.template-builder-page .add-option-button:hover,
+.add-option-button.ant-btn:hover,
+.add-option-button.ant-btn:focus {
+  color: #E23151 !important;
+  background: rgba(226, 49, 81, 0.12) !important;
+  transform: none;
 }
 
 /* TextArea styling */

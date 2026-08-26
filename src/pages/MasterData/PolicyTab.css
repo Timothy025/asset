@@ -217,3 +217,41 @@
   max-width: 100%;
 }
 
+/* Matches template-builder + Add Item / + Add Option (modals portal outside tab) */
+.master-data-policy-tab .add-option-button.ant-btn,
+.add-option-button.ant-btn {
+  color: #E23151 !important;
+  padding: 4px 10px !important;
+  font-size: 11px !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin-top: 4px;
+  height: auto !important;
+  min-height: 28px;
+  background: rgba(226, 49, 81, 0.06) !important;
+  border-radius: 6px !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 100% !important;
+  text-align: center !important;
+  font-weight: 500 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.4;
+}
+
+.master-data-policy-tab .add-option-button.ant-btn:hover,
+.add-option-button.ant-btn:hover,
+.add-option-button.ant-btn:focus {
+  color: #E23151 !important;
+  background: rgba(226, 49, 81, 0.12) !important;
+  transform: none;
+}
+
+.add-option-button.ant-btn:disabled,
+.add-option-button.ant-btn.ant-btn-disabled {
+  color: rgba(226, 49, 81, 0.35) !important;
+  background: rgba(226, 49, 81, 0.04) !important;
+  cursor: not-allowed;
+}
+

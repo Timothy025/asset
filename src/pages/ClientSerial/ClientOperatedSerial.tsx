@@ -70,8 +70,8 @@ const ClientOperatedSerial: React.FC = () => {
   }, [customFields]);
 
   const workOrders: WorkOrder[] = [
-    { id: 'w1', workOrderId: 'WO-10231', type: 'Preventive', date: '2024-07-10', technician: 'Anand M', description: 'Quarterly PM', status: 'Completed', cpid },
-    { id: 'w2', workOrderId: 'WO-10295', type: 'Maintenance', date: '2024-09-02', technician: 'Priya K', description: 'Replaced connector lock', status: 'Completed', cpid }
+    { id: 'w1', workOrderId: 'WO-10231', type: 'Preventive', date: '2024-07-10', technician: 'Adrian M', description: 'Quarterly PM', status: 'Completed', cpid },
+    { id: 'w2', workOrderId: 'WO-10295', type: 'Maintenance', date: '2024-09-02', technician: 'Nina K', description: 'Replaced connector lock', status: 'Completed', cpid }
   ];
 
   const staticLifecycleEvents: LifecycleEvent[] = [

@@ -4,6 +4,32 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: PENDING
+**Date:** 2026-08-26
+**Message:** Expand PM work templates and create/issue flows with media remarks UX.
+
+**Files Modified:**
+- `public/images/pm/*`
+- `src/components/ChecklistModal/ChecklistModal.css`
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `src/components/IssueWorkModal/IssueWorkModal.css`
+- `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- `src/data/evChargerPmWorkTemplate.ts`
+- `src/data/htYardPmWorkTemplate.ts`
+- `src/data/sowOmWorkTemplate.ts`
+- `src/data/mockTemplateData.ts`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- `src/utils/workTemplateModel.ts`
+- `src/utils/mediaRemarks.ts`
+- related Master Data, Work Management, and policy/checklist util files
+- `COMMIT_CHANGES.md`
+
+**Summary:**
+Added section → checklist → task hierarchy for EV Infra/Charger/HT Yard PM templates, Create Preventive Work empty-state modal, Issue Selected Works padding aligned to Create New PM Policy, PM demo media assets, and inline 2-line editable remarks under media. Production `tsc && vite build` succeeded.
+
+---
+
 ## Commit: 260478d
 **Date:** 2026-08-26 10:25:40 +0530
 **Message:** Update COMMIT_CHANGES.md with final commit hash.

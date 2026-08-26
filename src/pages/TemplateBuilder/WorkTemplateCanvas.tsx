@@ -3,6 +3,7 @@ import {
   Button,
   Checkbox,
   Col,
+  Dropdown,
   Input,
   Row,
   Select,
@@ -25,15 +26,18 @@ import {
   faCheckSquare,
   faCircleCheck,
   faClone,
+  faEllipsisVertical,
   faFont,
   faGripVertical,
   faHashtag,
   faLayerGroup,
+  faListCheck,
   faListUl,
   faObjectGroup,
   faPlus,
   faMinus,
-  faTrash
+  faTrash,
+  faCircleInfo
 } from '@fortawesome/free-solid-svg-icons'
 import {
   DndContext,
@@ -57,7 +61,9 @@ import {
   getDataTypeLabel,
   getDataTypeOptions,
   isMediaAttachmentType,
+  isMediaUploadRestricted,
   maxMultiInputSlots,
+  MEDIA_SLOT_LIMIT_INFO,
   showsPerSlotRemarks
 } from '../../utils/checklistDataTypes'
 import {
@@ -90,6 +96,7 @@ const { TextArea } = Input
 
 const PALETTE_ICONS: Record<WorkPaletteType, typeof faListUl> = {
   section: faObjectGroup,
+  checklist: faListCheck,
   task: faListUl,
   subtask: faLayerGroup,
   boolean: faCircleCheck,
@@ -106,7 +113,8 @@ const PALETTE_ICONS: Record<WorkPaletteType, typeof faListUl> = {
 }
 
 const PALETTE_LABELS: Record<WorkPaletteType, string> = {
-  section: 'Checklist',
+  section: 'Section',
+  checklist: 'Checklist',
   task: 'Task',
   subtask: 'Sub-task',
   boolean: 'Radio',
@@ -145,6 +153,48 @@ const ReadOnlyParagraph: React.FC<{ text?: string }> = ({ text }) => {
   if (!value.trim()) return null
   return <p className="work-readonly-paragraph">{value}</p>
 }
+
+const ItemActionsMenu: React.FC<{
+  onDuplicate: () => void
+  onDelete: () => void
+}> = ({ onDuplicate, onDelete }) => (
+  <Dropdown
+    menu={{
+      items: [
+        {
+          key: 'duplicate',
+          label: 'Duplicate',
+          icon: <FontAwesomeIcon icon={faClone} />,
+          onClick: ({ domEvent }) => {
+            domEvent.stopPropagation()
+            onDuplicate()
+          }
+        },
+        {
+          key: 'delete',
+          label: 'Delete',
+          icon: <FontAwesomeIcon icon={faTrash} />,
+          danger: true,
+          onClick: ({ domEvent }) => {
+            domEvent.stopPropagation()
+            onDelete()
+          }
+        }
+      ]
+    }}
+    trigger={['click']}
+    placement="bottomRight"
+  >
+    <Button
+      type="text"
+      size="small"
+      className="work-item-actions-trigger"
+      icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+      onClick={(e) => e.stopPropagation()}
+      aria-label="More actions"
+    />
+  </Dropdown>
+)
 
 const applyDataTypeChange = (
   onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void,
@@ -222,8 +272,10 @@ const MultiResponseEntriesEditor: React.FC<{
     : []
   if (!isMultiResponseType(item.dataType)) return null
 
-  const entries = item.options?.length ? item.options : ['']
+  const rawEntries = item.options?.length ? item.options : ['']
+  const entries = rawEntries
   const maxSlots = maxMultiInputSlots(item.dataType)
+  const mediaRestricted = isMediaUploadRestricted(item.dataType, entries)
   const showRemarks = showsPerSlotRemarks(item.dataType, entries.length)
   const uploadLabel = item.dataType === 'image' ? 'image' : 'media'
   const uploadAccept = item.dataType === 'image' ? 'image/*' : 'image/*,video/*,.pdf,.doc,.docx'
@@ -392,20 +444,42 @@ const MultiResponseEntriesEditor: React.FC<{
             )}
           </div>
         ))}
-        {entries.length < maxSlots && (
-          <Button
-            type="text"
-            size="small"
-            onClick={() =>
-              onUpdate(item.id, {
-                options: [...entries, ''],
-                isMultiple: true
-              })
-            }
-          >
-            + Add Another
-          </Button>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          {entries.length < maxSlots && (
+            <Button
+              type="text"
+              size="small"
+              className="add-option-button"
+              onClick={() =>
+                onUpdate(item.id, {
+                  options: [...entries, ''],
+                  isMultiple: true
+                })
+              }
+            >
+              + Add Another
+            </Button>
+          )}
+          {isMediaType && (
+            <Tooltip title={MEDIA_SLOT_LIMIT_INFO}>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  fontSize: 11,
+                  color: mediaRestricted ? '#E23151' : '#8c8c8c',
+                  cursor: 'help'
+                }}
+              >
+                <FontAwesomeIcon icon={faCircleInfo} />
+                {mediaRestricted
+                  ? `Limited to ${entries.length} uploads`
+                  : 'Unlimited uploads unless you add slots'}
+              </span>
+            </Tooltip>
+          )}
+        </div>
       </Space>
     </div>
   )
@@ -452,13 +526,15 @@ const useBuilderUi = () => {
 
 
 
-/** Clickable "+ Add task" button at the bottom of a task/section/branch */
+/** Clickable "+ Add task" / "+ Add Checklist" at the bottom of a task/section/branch */
 const InlineAddButton: React.FC<{
   onAdd: (type: WorkPaletteType) => void
   label?: string
   allowedTypes?: WorkPaletteType[]
 }> = ({ onAdd, label = '+ Add task', allowedTypes }) => {
   const [open, setOpen] = useState(false)
+  const isChecklistAdd = /checklist/i.test(label)
+  const buttonClassName = isChecklistAdd ? 'work-inline-add-btn' : 'work-add-task-link'
 
   const paletteOptions: Array<{ type: WorkPaletteType; label: string }> = [
     ...WORK_PALETTE_LAYOUT,
@@ -467,14 +543,15 @@ const InlineAddButton: React.FC<{
 
   if (paletteOptions.length === 0) return null
 
-  if (paletteOptions.length === 1 && paletteOptions[0].type === 'section') {
+  if (paletteOptions.length === 1 && (paletteOptions[0].type === 'section' || paletteOptions[0].type === 'checklist')) {
+    const onlyType = paletteOptions[0].type
     return (
       <button
         type="button"
-        className="work-inline-add-btn"
+        className={buttonClassName}
         onClick={(e) => {
           e.stopPropagation()
-          onAdd('section')
+          onAdd(onlyType)
         }}
       >
         {label}
@@ -526,7 +603,7 @@ const InlineAddButton: React.FC<{
     >
       <button
         type="button"
-        className="work-inline-add-btn"
+        className={buttonClassName}
         onClick={(e) => e.stopPropagation()}
       >
         {label}
@@ -542,28 +619,51 @@ const collisionDetection: CollisionDetection = (args) => {
 }
 
 const isFieldPaletteType = (type?: WorkPaletteType) =>
-  Boolean(type && type !== 'task' && type !== 'subtask' && type !== 'section' && type !== 'none')
+  Boolean(
+    type &&
+      type !== 'task' &&
+      type !== 'subtask' &&
+      type !== 'section' &&
+      type !== 'checklist' &&
+      type !== 'none'
+  )
 
-/** Root structure is exclusive: checklist-based OR flat tasks — never both. */
+/** Root structure is exclusive: section-based OR flat tasks — never both. */
 export type RootStructureMode = 'empty' | 'checklist' | 'flat'
 
 export const getRootStructureMode = (items: WorkTemplateItem[]): RootStructureMode => {
-  const hasChecklist = items.some((item) => item.itemKind === 'section')
+  const hasSection = items.some((item) => item.itemKind === 'section')
   const hasFlatTask = items.some((item) => item.itemKind !== 'section')
-  if (hasChecklist) return 'checklist'
+  if (hasSection) return 'checklist'
   if (hasFlatTask) return 'flat'
   return 'empty'
 }
 
 const STRUCTURE_MODE_MESSAGES = {
   checklistBlocksTask:
-    'This template uses checklists. Add another checklist, then add tasks inside it.',
+    'This template uses sections. Add another section, then add checklists and tasks inside.',
   flatBlocksChecklist:
-    'This template uses standalone tasks. Remove those tasks first if you want to use checklists.'
+    'This template uses standalone tasks. Remove those tasks first if you want to use sections.'
 } as const
 
 const collectTasks = (items: WorkTemplateItem[]): WorkTemplateItem[] =>
-  items.flatMap((item) => (item.itemKind === 'section' ? collectTasks(item.children || []) : [item]))
+  items.flatMap((item) =>
+    item.itemKind === 'section' || item.itemKind === 'checklist'
+      ? collectTasks(item.children || [])
+      : [item]
+  )
+
+const findParentContainer = (
+  items: WorkTemplateItem[],
+  childId: string
+): WorkTemplateItem | undefined => {
+  for (const item of items) {
+    if ((item.children || []).some((child) => child.id === childId)) return item
+    const nested = findParentContainer(item.children || [], childId)
+    if (nested) return nested
+  }
+  return undefined
+}
 
 const numberedTaskSelectOptions = (
   tasks: WorkTemplateItem[],
@@ -986,14 +1086,32 @@ const WorkPreviewList: React.FC<{ tasks: WorkTemplateItem[] }> = ({ tasks }) => 
               >
                 <div className="work-task-title" style={{ fontSize: 16, flex: 1 }}>{item.description}</div>
                 <span className="work-section-count">
-                  ({childCount} {childCount === 1 ? 'task' : 'tasks'})
+                  ({childCount} {childCount === 1 ? 'checklist' : 'checklists'})
                 </span>
                 <FontAwesomeIcon
                   icon={faCaretDown}
                   className={`work-section-caret${isExpanded ? ' is-expanded' : ''}`}
                 />
               </div>
-              {isExpanded ? (item.children || []).map((child) => renderTask(child)) : null}
+              {isExpanded
+                ? (item.children || []).map((child) => {
+                    if (child.itemKind === 'checklist') {
+                      return (
+                        <div key={child.id} className="work-checklist-card work-checklist-card--preview">
+                          <div className="work-checklist-header">
+                            <TaskNumber value={numbers.get(child.id)} />
+                            <div className="work-task-title" style={{ fontSize: 14, flex: 1 }}>{child.description}</div>
+                            <span className="work-section-count">
+                              ({child.children?.length || 0} {(child.children?.length || 0) === 1 ? 'task' : 'tasks'})
+                            </span>
+                          </div>
+                          {(child.children || []).map((task) => renderTask(task))}
+                        </div>
+                      )
+                    }
+                    return renderTask(child)
+                  })
+                : null}
             </div>
           )
         }
@@ -1112,10 +1230,10 @@ const SortableTaskCard: React.FC<{
                 Read only
               </Checkbox>
             )}
-            <Tooltip title="Duplicate">
-              <Button type="text" size="small" icon={<FontAwesomeIcon icon={faClone} />} onClick={() => onDuplicate(item)} />
-            </Tooltip>
-            <Button type="text" size="small" icon={<FontAwesomeIcon icon={faTrash} />} onClick={() => onDelete(item.id)} style={{ color: colors.primary.main }} />
+            <ItemActionsMenu
+              onDuplicate={() => onDuplicate(item)}
+              onDelete={() => onDelete(item.id)}
+            />
           </Space>
         )}
       </div>
@@ -1186,6 +1304,7 @@ const SortableTaskCard: React.FC<{
             <Button
               type="text"
               size="small"
+              className="add-option-button"
               onClick={() => {
                 const nextOptions = [...(item.options || []), `Option ${(item.options || []).length + 1}`]
                 onUpdate(item.id, {
@@ -1196,7 +1315,7 @@ const SortableTaskCard: React.FC<{
                 })
               }}
             >
-              + Add option
+              + Add Item
             </Button>
           </Space>
         </div>
@@ -1230,6 +1349,121 @@ const SortableTaskCard: React.FC<{
   )
 }
 
+const SortableChecklistCard: React.FC<{
+  item: WorkTemplateItem
+  numbers: Map<string, string>
+  rootTasks: WorkTemplateItem[]
+  isEditMode: boolean
+  isDraggingAnything: boolean
+  onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void
+  onDelete: (id: string) => void
+  onDuplicate: (item: WorkTemplateItem) => void
+}> = ({ item, numbers, rootTasks, isEditMode, isDraggingAnything, onUpdate, onDelete, onDuplicate }) => {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: `task:${item.id}`,
+    data: { kind: 'checklist', itemId: item.id },
+    disabled: !isEditMode
+  })
+  const children = item.children || []
+  const { selectedId, setSelectedId } = useBuilderUi()
+  const selected = selectedId === item.id
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`work-checklist-card${isDragging ? ' is-dragging' : ''}${selected ? ' is-selected' : ''}`}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      onClick={(e) => {
+        if (!isEditMode) return
+        e.stopPropagation()
+        setSelectedId(item.id)
+      }}
+    >
+      <div className="work-checklist-header">
+        {isEditMode && (
+          <div
+            className="work-task-grip"
+            {...attributes}
+            {...listeners}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: 13 }} />
+          </div>
+        )}
+        <TaskNumber value={numbers.get(item.id)} />
+        <div style={{ flex: 1, minWidth: 0 }} onClick={(e) => e.stopPropagation()}>
+          <HeadingEditInput
+            value={item.description}
+            placeholder="Checklist name"
+            editMode={isEditMode}
+            fontSize="14px"
+            fontWeight={600}
+            onCommit={(description) => onUpdate(item.id, { description })}
+          />
+        </div>
+        <span className="work-section-count">
+          ({children.length} {children.length === 1 ? 'task' : 'tasks'})
+        </span>
+        {isEditMode && (
+          <span onClick={(e) => e.stopPropagation()}>
+            <ItemActionsMenu
+              onDuplicate={() => onDuplicate(item)}
+              onDelete={() => onDelete(item.id)}
+            />
+          </span>
+        )}
+      </div>
+      <SortableContext items={children.map((child) => `task:${child.id}`)} strategy={verticalListSortingStrategy}>
+        {children.map((child, index) => (
+          <React.Fragment key={child.id}>
+            {isEditMode && (
+              <InsertSlot
+                id={`insert-section-task:${item.id}:${index}`}
+                data={{ kind: 'insert-section-task', sectionId: item.id, index }}
+                compact
+                isDragging={isDraggingAnything}
+                label="Drop a Task here"
+              />
+            )}
+            <SortableTaskCard
+              item={child}
+              numbers={numbers}
+              tasks={rootTasks}
+              isEditMode={isEditMode}
+              isDraggingAnything={isDraggingAnything}
+              onUpdate={onUpdate}
+              onDelete={onDelete}
+              onDuplicate={onDuplicate}
+            />
+          </React.Fragment>
+        ))}
+        {isEditMode && children.length > 0 && (
+          <InsertSlot
+            id={`insert-section-task:${item.id}:${children.length}`}
+            data={{ kind: 'insert-section-task', sectionId: item.id, index: children.length }}
+            compact
+            isDragging={isDraggingAnything}
+            label="Drop a Task here"
+          />
+        )}
+      </SortableContext>
+      {isEditMode && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <InlineAddButton
+            label="+ Add task"
+            allowedTypes={WORK_PALETTE_FIELDS.map((field) => field.type)}
+            onAdd={(type) => {
+              onUpdate(item.id, {
+                children: [...(item.children || []), createFlatTaskFromPalette(type)]
+              })
+            }}
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
 const SortableSectionCard: React.FC<{
   item: WorkTemplateItem
   numbers: Map<string, string>
@@ -1250,6 +1484,10 @@ const SortableSectionCard: React.FC<{
   const children = item.children || []
   const { selectedId, setSelectedId } = useBuilderUi()
   const selected = selectedId === item.id
+  const checklistCount = children.filter((child) => child.itemKind === 'checklist').length
+  const countLabel = checklistCount > 0 || children.every((c) => c.itemKind === 'checklist')
+    ? `${children.length} ${children.length === 1 ? 'checklist' : 'checklists'}`
+    : `${children.length} ${children.length === 1 ? 'task' : 'tasks'}`
 
   return (
     <div
@@ -1282,23 +1520,21 @@ const SortableSectionCard: React.FC<{
         <div style={{ flex: 1, minWidth: 0 }} onClick={(e) => e.stopPropagation()}>
           <HeadingEditInput
             value={item.description}
-            placeholder="Checklist name"
+            placeholder="Section name"
             editMode={isEditMode}
             fontSize="16px"
             fontWeight={600}
             onCommit={(description) => onUpdate(item.id, { description })}
           />
         </div>
-        <span className="work-section-count">
-          ({children.length} {children.length === 1 ? 'task' : 'tasks'})
-        </span>
+        <span className="work-section-count">({countLabel})</span>
         {isEditMode && (
-          <Space size={4} onClick={(e) => e.stopPropagation()}>
-            <Tooltip title="Duplicate">
-              <Button type="text" size="small" icon={<FontAwesomeIcon icon={faClone} />} onClick={() => onDuplicate(item)} />
-            </Tooltip>
-            <Button type="text" size="small" icon={<FontAwesomeIcon icon={faTrash} />} onClick={() => onDelete(item.id)} style={{ color: colors.primary.main }} />
-          </Space>
+          <span onClick={(e) => e.stopPropagation()}>
+            <ItemActionsMenu
+              onDuplicate={() => onDuplicate(item)}
+              onDelete={() => onDelete(item.id)}
+            />
+          </span>
         )}
         <FontAwesomeIcon
           icon={faCaretDown}
@@ -1316,19 +1552,32 @@ const SortableSectionCard: React.FC<{
                     data={{ kind: 'insert-section-task', sectionId: item.id, index }}
                     compact
                     isDragging={isDraggingAnything}
-                    label="Drop a Task here"
+                    label={child.itemKind === 'checklist' || children.some((c) => c.itemKind === 'checklist') ? 'Drop a Checklist here' : 'Drop a Task here'}
                   />
                 )}
-                <SortableTaskCard
-                  item={child}
-                  numbers={numbers}
-                  tasks={rootTasks}
-                  isEditMode={isEditMode}
-                  isDraggingAnything={isDraggingAnything}
-                  onUpdate={onUpdate}
-                  onDelete={onDelete}
-                  onDuplicate={onDuplicate}
-                />
+                {child.itemKind === 'checklist' ? (
+                  <SortableChecklistCard
+                    item={child}
+                    numbers={numbers}
+                    rootTasks={rootTasks}
+                    isEditMode={isEditMode}
+                    isDraggingAnything={isDraggingAnything}
+                    onUpdate={onUpdate}
+                    onDelete={onDelete}
+                    onDuplicate={onDuplicate}
+                  />
+                ) : (
+                  <SortableTaskCard
+                    item={child}
+                    numbers={numbers}
+                    tasks={rootTasks}
+                    isEditMode={isEditMode}
+                    isDraggingAnything={isDraggingAnything}
+                    onUpdate={onUpdate}
+                    onDelete={onDelete}
+                    onDuplicate={onDuplicate}
+                  />
+                )}
               </React.Fragment>
             ))}
             {isEditMode && children.length > 0 && (
@@ -1337,18 +1586,18 @@ const SortableSectionCard: React.FC<{
                 data={{ kind: 'insert-section-task', sectionId: item.id, index: children.length }}
                 compact
                 isDragging={isDraggingAnything}
-                label="Drop a Task here"
+                label={children.some((c) => c.itemKind === 'checklist') ? 'Drop a Checklist here' : 'Drop a Task here'}
               />
             )}
           </SortableContext>
           {isEditMode && (
             <div onClick={(e) => e.stopPropagation()}>
               <InlineAddButton
-                label="Add task"
-                allowedTypes={WORK_PALETTE_FIELDS.map((field) => field.type)}
-                onAdd={(type) => {
+                label="+ Add Checklist"
+                allowedTypes={['checklist']}
+                onAdd={() => {
                   onUpdate(item.id, {
-                    children: [...(item.children || []), createFlatTaskFromPalette(type)]
+                    children: [...(item.children || []), createFromPalette('checklist')]
                   })
                 }}
               />
@@ -1421,11 +1670,11 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
 
   const handleDuplicate = (item: WorkTemplateItem) => {
     const clone = cloneWithNewIds(item)
-    const parentSection = tasks.find((task) => (task.children || []).some((child) => child.id === item.id))
-    if (parentSection && item.itemKind !== 'section') {
-      const index = (parentSection.children || []).findIndex((child) => child.id === item.id) + 1
-      onChange(insertTaskInSection(tasks, parentSection.id, index, clone))
-      expandSection(parentSection.id)
+    const parent = findParentContainer(tasks, item.id)
+    if (parent && item.itemKind !== 'section') {
+      const index = (parent.children || []).findIndex((child) => child.id === item.id) + 1
+      onChange(insertTaskInSection(tasks, parent.id, index, clone))
+      if (parent.itemKind === 'section') expandSection(parent.id)
       return
     }
     const index = tasks.findIndex((task) => task.id === item.id)
@@ -1537,24 +1786,62 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
         return
       }
 
+      if (paletteType === 'checklist') {
+        const created = createFromPalette('checklist')
+        if (overData.kind === 'insert-section-task' || overData.kind === 'section') {
+          const sectionId = overData.kind === 'section' ? String(overData.itemId) : String(overData.sectionId)
+          const section = findItemById(tasks, sectionId)
+          if (section?.itemKind !== 'section') {
+            message.warning('Drop checklists into a section.')
+            return
+          }
+          const index = overData.kind === 'insert-section-task' ? Number(overData.index) || 0 : section?.children?.length || 0
+          onChange(insertTaskInSection(tasks, sectionId, index, created))
+          expandSection(sectionId)
+          return
+        }
+        if (overData.kind === 'checklist') {
+          const parent = findParentContainer(tasks, String(overData.itemId))
+          if (parent?.itemKind === 'section') {
+            const childIndex = (parent.children || []).findIndex((child) => child.id === overData.itemId)
+            onChange(insertTaskInSection(tasks, parent.id, childIndex + 1, created))
+            expandSection(parent.id)
+          }
+        }
+        return
+      }
+
       const created = createFlatTaskFromPalette(paletteType)
 
-      if (overData.kind === 'insert-section-task' || overData.kind === 'section') {
-        const sectionId = overData.kind === 'section' ? String(overData.itemId) : String(overData.sectionId)
-        const section = findItemById(tasks, sectionId)
-        const index = overData.kind === 'insert-section-task' ? Number(overData.index) || 0 : section?.children?.length || 0
+      if (overData.kind === 'insert-section-task' || overData.kind === 'section' || overData.kind === 'checklist') {
+        const sectionId = overData.kind === 'section' || overData.kind === 'checklist'
+          ? String(overData.itemId)
+          : String(overData.sectionId)
+        const container = findItemById(tasks, sectionId)
+        // Tasks go into checklists; if dropped on a section that already has checklists, prefer last checklist
+        if (container?.itemKind === 'section' && (container.children || []).some((c) => c.itemKind === 'checklist')) {
+          message.warning('Add tasks inside a checklist, not directly on the section.')
+          return
+        }
+        const index = overData.kind === 'insert-section-task'
+          ? Number(overData.index) || 0
+          : container?.children?.length || 0
         onChange(insertTaskInSection(tasks, sectionId, index, created))
-        expandSection(sectionId)
+        const parentSection = container?.itemKind === 'section'
+          ? container
+          : findParentContainer(tasks, sectionId)
+        if (parentSection?.itemKind === 'section') expandSection(parentSection.id)
         return
       }
 
       if (structureMode === 'checklist' && (overData.kind === 'insert-task' || overData.kind === 'task')) {
-        if (overData.kind === 'task' && !tasks.some((t) => t.id === overData.itemId)) {
-          const parentSection = tasks.find((task) => (task.children || []).some((child) => child.id === overData.itemId))
-          if (parentSection) {
-            const childIndex = (parentSection.children || []).findIndex((child) => child.id === overData.itemId)
-            onChange(insertTaskInSection(tasks, parentSection.id, childIndex + 1, created))
-            expandSection(parentSection.id)
+        if (overData.kind === 'task') {
+          const parent = findParentContainer(tasks, String(overData.itemId))
+          if (parent) {
+            const childIndex = (parent.children || []).findIndex((child) => child.id === overData.itemId)
+            onChange(insertTaskInSection(tasks, parent.id, childIndex + 1, created))
+            const sectionParent = parent.itemKind === 'section' ? parent : findParentContainer(tasks, parent.id)
+            if (sectionParent?.itemKind === 'section') expandSection(sectionParent.id)
             return
           }
         }
@@ -1573,17 +1860,25 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
           onChange(insertTaskAt(tasks, index + 1, created))
           return
         }
-        const parentSection = tasks.find((task) => (task.children || []).some((child) => child.id === overData.itemId))
-        if (parentSection) {
-          const childIndex = (parentSection.children || []).findIndex((child) => child.id === overData.itemId)
-          onChange(insertTaskInSection(tasks, parentSection.id, childIndex + 1, created))
-          expandSection(parentSection.id)
+        const parent = findParentContainer(tasks, String(overData.itemId))
+        if (parent) {
+          const childIndex = (parent.children || []).findIndex((child) => child.id === overData.itemId)
+          onChange(insertTaskInSection(tasks, parent.id, childIndex + 1, created))
+          const sectionParent = parent.itemKind === 'section' ? parent : findParentContainer(tasks, parent.id)
+          if (sectionParent?.itemKind === 'section') expandSection(sectionParent.id)
         }
       }
       return
     }
 
-    if (activeData.kind === 'task' && (overData.kind === 'insert-task' || overData.kind === 'task' || overData.kind === 'insert-section-task' || overData.kind === 'section')) {
+    if (
+      (activeData.kind === 'task' || activeData.kind === 'checklist') &&
+      (overData.kind === 'insert-task' ||
+        overData.kind === 'task' ||
+        overData.kind === 'insert-section-task' ||
+        overData.kind === 'section' ||
+        overData.kind === 'checklist')
+    ) {
       const moved = findItemById(tasks, String(activeData.itemId))
       if (!moved || moved.itemKind === 'section') {
         if (moved?.itemKind === 'section' && (overData.kind === 'insert-task' || overData.kind === 'section' || overData.kind === 'task')) {
@@ -1598,13 +1893,48 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
         }
         return
       }
-      if (overData.kind === 'insert-section-task' || overData.kind === 'section') {
+
+      if (moved.itemKind === 'checklist') {
+        if (overData.kind === 'insert-section-task' || overData.kind === 'section' || overData.kind === 'checklist') {
+          const without = removeItemById(tasks, moved.id)
+          let sectionId =
+            overData.kind === 'section' ? String(overData.itemId) : String(overData.sectionId || overData.itemId)
+          let target = findItemById(without, sectionId)
+          if (target?.itemKind === 'checklist') {
+            const parent = findParentContainer(without, sectionId)
+            if (!parent) return
+            sectionId = parent.id
+            target = parent
+            const siblingIndex = (parent.children || []).findIndex((child) => child.id === overData.itemId)
+            onChange(insertTaskInSection(without, sectionId, siblingIndex + 1, moved))
+            expandSection(sectionId)
+            return
+          }
+          if (target?.itemKind !== 'section') return
+          const index = overData.kind === 'insert-section-task' ? Number(overData.index) || 0 : target.children?.length || 0
+          onChange(insertTaskInSection(without, sectionId, index, moved))
+          expandSection(sectionId)
+          return
+        }
+        return
+      }
+
+      if (overData.kind === 'insert-section-task' || overData.kind === 'section' || overData.kind === 'checklist') {
         const without = removeItemById(tasks, moved.id)
-        const sectionId = overData.kind === 'section' ? String(overData.itemId) : String(overData.sectionId)
-        const section = findItemById(without, sectionId)
-        const index = overData.kind === 'insert-section-task' ? Number(overData.index) || 0 : section?.children?.length || 0
+        const sectionId = overData.kind === 'section' || overData.kind === 'checklist'
+          ? String(overData.itemId)
+          : String(overData.sectionId)
+        const container = findItemById(without, sectionId)
+        if (container?.itemKind === 'section' && (container.children || []).some((c) => c.itemKind === 'checklist')) {
+          message.warning('Move tasks into a checklist, not directly on the section.')
+          return
+        }
+        const index = overData.kind === 'insert-section-task' ? Number(overData.index) || 0 : container?.children?.length || 0
         onChange(insertTaskInSection(without, sectionId, index, moved))
-        expandSection(sectionId)
+        const sectionParent = container?.itemKind === 'section'
+          ? container
+          : findParentContainer(without, sectionId)
+        if (sectionParent?.itemKind === 'section') expandSection(sectionParent.id)
         return
       }
       // Moving a task to form root while in checklist mode is not allowed
@@ -1616,12 +1946,13 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
         ? Number(overData.index) || 0
         : tasks.findIndex((task) => task.id === overData.itemId)
       if (toIndex === -1 && overData.kind === 'task') {
-        const parentSection = tasks.find((task) => (task.children || []).some((child) => child.id === overData.itemId))
-        if (parentSection) {
+        const parent = findParentContainer(tasks, String(overData.itemId))
+        if (parent) {
           const without = removeItemById(tasks, moved.id)
-          const childIndex = (parentSection.children || []).findIndex((child) => child.id === overData.itemId)
-          onChange(insertTaskInSection(without, parentSection.id, childIndex + 1, moved))
-          expandSection(parentSection.id)
+          const childIndex = (parent.children || []).findIndex((child) => child.id === overData.itemId)
+          onChange(insertTaskInSection(without, parent.id, childIndex + 1, moved))
+          const sectionParent = parent.itemKind === 'section' ? parent : findParentContainer(without, parent.id)
+          if (sectionParent?.itemKind === 'section') expandSection(sectionParent.id)
           return
         }
       }
@@ -1684,7 +2015,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
                   data={{ kind: 'insert-task', index: 0 }}
                   compact
                   isDragging={rootInsertDragActive}
-                  label={structureMode === 'checklist' ? 'Drop checklist here' : 'Insert here'}
+                  label={structureMode === 'checklist' ? 'Drop section here' : 'Insert here'}
                 />
               )}
               {tasks.length === 0 && !isEditMode && (
@@ -1733,13 +2064,13 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
             </SortableContext>
             {isEditMode && !selectionMode && (
               <InlineAddButton
-                label={structureMode === 'checklist' ? 'Add Checklist' : 'Add task'}
+                label={structureMode === 'checklist' ? '+ Add Section' : '+ Add task'}
                 allowedTypes={
                   structureMode === 'checklist'
                     ? ['section']
                     : structureMode === 'flat'
                       ? WORK_PALETTE_FIELDS.map((f) => f.type)
-                      : undefined
+                      : (['section', ...WORK_PALETTE_FIELDS.map((f) => f.type)] as WorkPaletteType[])
                 }
                 onAdd={(type) => {
                   if (type === 'section') {
@@ -1750,7 +2081,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
                     onChange(insertTaskAt(tasks, tasks.length, createFromPalette('section')))
                     return
                   }
-                  if (structureMode === 'checklist') {
+                  if (type === 'checklist' || structureMode === 'checklist') {
                     message.warning(STRUCTURE_MODE_MESSAGES.checklistBlocksTask)
                     return
                   }

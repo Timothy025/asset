@@ -155,10 +155,10 @@ export const POLICY_WORK_TYPE_OPTIONS: { label: string; value: PolicyWorkType }[
 ]
 
 export const POLICY_APPROVER_OPTIONS = [
-  'R. Kumar',
-  'S. Iyer',
-  'A. Raj',
-  'M. Devi',
+  'J. Carter',
+  'S. Hayes',
+  'A. Brooks',
+  'M. Rivera',
   'Exicom_TamilNadu',
   'DC_Team',
   'Andrea Meuschke',
@@ -167,7 +167,7 @@ export const POLICY_APPROVER_OPTIONS = [
   'Alex Rodriguez',
   'Emily Davis',
   'David Kim',
-  'Rohit Kumar',
+  'James Carter',
   'Contractor Team A',
   'Contractor Team B'
 ]
@@ -667,6 +667,7 @@ export function doesMaintenancePolicyCoverTask(
 
   for (const condition of conditions) {
     if (!condition.values?.length) continue
+    if (condition.values.includes('All')) continue
     if (condition.field === 'oem') {
       if (!condition.values.includes(task.make || '')) return false
     }
@@ -818,8 +819,11 @@ export function getNarrowFieldValues(
   field: PolicyNarrowField | undefined,
   catalog: Array<{ oem?: string; model?: string; type?: string }>
 ): { label: string; value: string }[] {
+  const allOption = { label: 'All', value: 'All' }
+
   if (field === 'chargerType') {
     return [
+      allOption,
       { label: 'AC', value: 'AC' },
       { label: 'DC', value: 'DC' }
     ]
@@ -829,7 +833,7 @@ export function getNarrowFieldValues(
     Array.from(new Set(values.map((value) => String(value || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b))
 
   if (field === 'oem') {
-    return unique(catalog.map((item) => item.oem)).map((value) => ({ label: value, value }))
+    return [allOption, ...unique(catalog.map((item) => item.oem)).map((value) => ({ label: value, value }))]
   }
   return []
 }
@@ -863,7 +867,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     id: 'POL-001',
     name: 'Global default',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
-    approver1: 'R. Kumar',
+    approver1: 'J. Carter',
     assignee: 'Contractor Team A',
     hierarchyKey: 'country_India',
     hierarchyKeys: ['country_India'],
@@ -879,8 +883,8 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     id: 'POL-002',
     name: 'South default',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
-    approver1: 'S. Iyer',
-    approver2: 'A. Raj',
+    approver1: 'S. Hayes',
+    approver2: 'A. Brooks',
     assignee: 'Contractor Team A',
     hierarchyKey: 'region_South',
     hierarchyKeys: ['region_South'],
@@ -895,8 +899,8 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     id: 'POL-003',
     name: 'Tamil Nadu default',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
-    approver1: 'M. Devi',
-    assignee: 'Rohit Kumar',
+    approver1: 'M. Rivera',
+    assignee: 'James Carter',
     hierarchyKey: 'state_Tamil_Nadu',
     hierarchyKeys: ['state_Tamil_Nadu'],
     hierarchyLabel: 'Tamil Nadu',

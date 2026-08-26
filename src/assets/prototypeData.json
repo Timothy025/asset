@@ -1365,7 +1365,7 @@
       "status": "delayed",
       "assignees": [
         "Ethan Cole",
-        "Priya Nair"
+        "Nina Foster"
       ],
       "charger": "Alpitronic Hypercharger",
       "progress": 35,
@@ -1514,7 +1514,7 @@
       "status": "delayed",
       "assignees": [
         "Olivia Reed",
-        "Noah Patel"
+        "Noah Bennett"
       ],
       "charger": "ABB Terra HP",
       "progress": 20,
@@ -1807,7 +1807,7 @@
       "stationName": "Airport South Deck",
       "status": "completed",
       "assignees": [
-        "Arjun Mehta"
+        "Adrian Cole"
       ],
       "charger": "ABB Terra 54",
       "progress": 100,

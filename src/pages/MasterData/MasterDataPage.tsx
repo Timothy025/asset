@@ -193,14 +193,15 @@ const DEFAULT_CHARGER_CATALOG: ChargerCatalogItem[] = [
     key: 'charger-1', oem: 'ABB', model: 'TerraDCWallBox24KW', type: 'DC', powerKw: 24, connectors: 2, connectorTypes: ['css2', 'type2'],
     outputVoltageMin: 150, outputVoltageMax: 920,
     assetCarePlan: [
-      { work: 'Preventive Maintenance for EV Infra', frequencyMonths: 1, templateId: 'TMP010' }
+      { work: 'Monthly PM for EV Infra', frequencyMonths: 1, templateId: 'TMP010' }
     ]
   },
   {
     key: 'charger-2', oem: 'ABB', model: 'Terra54', type: 'DC', powerKw: 50, connectors: 2, connectorTypes: ['css2', 'css2'],
     outputVoltageMin: 150, outputVoltageMax: 950,
     assetCarePlan: [
-      { work: 'Preventive Maintenance for HT Yard', frequencyMonths: 6, templateId: 'TMP011' }
+      { work: 'Monthly PM for EV Charger', frequencyMonths: 1, templateId: 'TMP011' },
+      { work: 'Half yearly PM for HT Yard', frequencyMonths: 6, templateId: 'TMP012' }
     ]
   },
   { key: 'charger-3', oem: 'Exicom', model: 'EVDC Harmony 30kW', type: 'DC', powerKw: 33, connectors: 2, connectorTypes: ['css2', 'css2'], outputVoltageMin: 200, outputVoltageMax: 750 },
@@ -1535,23 +1536,34 @@ const MasterDataPage: React.FC = () => {
     {
       key: '9',
       templateId: 'TMP010',
-      templateTitle: 'Preventive Maintenance for EV Infra',
+      templateTitle: 'Monthly PM for EV Infra',
       templateType: 'Work',
-      noOfChecklistGroups: 47,
+      noOfChecklistGroups: 48,
       status: 'Active',
-      createdDate: '2024-03-01',
-      lastModified: '2024-03-01',
+      createdDate: '2026-08-26',
+      lastModified: '2026-08-26',
       createdBy: 'Sarah Johnson'
     },
     {
       key: '10',
       templateId: 'TMP011',
-      templateTitle: 'Preventive Maintenance for HT Yard',
+      templateTitle: 'Monthly PM for EV Charger',
       templateType: 'Work',
-      noOfChecklistGroups: 1,
+      noOfChecklistGroups: 14,
       status: 'Active',
-      createdDate: '2024-03-01',
-      lastModified: '2024-03-01',
+      createdDate: '2026-08-26',
+      lastModified: '2026-08-26',
+      createdBy: 'Sarah Johnson'
+    },
+    {
+      key: '11',
+      templateId: 'TMP012',
+      templateTitle: 'Half yearly PM for HT Yard',
+      templateType: 'Work',
+      noOfChecklistGroups: 22,
+      status: 'Active',
+      createdDate: '2026-08-26',
+      lastModified: '2026-08-26',
       createdBy: 'Sarah Johnson'
     },
     {

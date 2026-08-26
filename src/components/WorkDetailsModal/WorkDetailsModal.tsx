@@ -4,8 +4,8 @@ import ChecklistModal from '../ChecklistModal';
 import { Task } from '../../pages/ProjectDetail/ProjectDetail';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import type { ServiceWork } from '../../pages/WorkManagement/WorkManagementPage';
-import { DEFAULT_WORK_TEMPLATE, getTemplateTasks, WORK_MOCK_TEMPLATES } from '../../data/mockTemplateData';
-import { exampleAttachmentValues, isDocumentEvidenceItem } from '../../utils/mediaRemarks';
+import { DEFAULT_WORK_TEMPLATE, getTemplateTasks, WORK_MOCK_TEMPLATES, resolveWorkTemplateByRef } from '../../data/mockTemplateData';
+import { exampleAttachmentValues, exampleAttachmentRemarks, isDocumentEvidenceItem } from '../../utils/mediaRemarks';
 
 type WorkStage = 'unassigned' | 'assigned' | 'working' | 'in-review' | 'completed';
 
@@ -99,7 +99,7 @@ const serviceWorkToTask = (work: ServiceWork): Task => ({
     },
     {
       id: '2',
-      user: 'Rahul kannapan',
+      user: 'Ryan Caldwell',
       avatar: 'R',
       content: 'Charger software updating complete!',
       timestamp: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
@@ -107,13 +107,8 @@ const serviceWorkToTask = (work: ServiceWork): Task => ({
   ]
 });
 
-const resolveWorkTemplate = (work: ServiceWork) => {
-  const byTitle = WORK_MOCK_TEMPLATES.find((item) => item.templateTitle === work.template);
-  if (byTitle) return byTitle;
-  const byId = WORK_MOCK_TEMPLATES.find((item) => item.templateId === work.template);
-  if (byId) return byId;
-  return DEFAULT_WORK_TEMPLATE;
-};
+const resolveWorkTemplate = (work: ServiceWork) =>
+  resolveWorkTemplateByRef(work.template);
 
 const buildWorkChecklist = (work: ServiceWork, templateId?: string): Checklist => {
   const template = templateId
@@ -128,7 +123,7 @@ const buildWorkChecklist = (work: ServiceWork, templateId?: string): Checklist =
       type: isDocumentEvidenceItem(task) ? 'document' : mapTemplateDataType(task.dataType),
       label: task.description,
       required: task.required,
-      options: task.options,
+      options: exampleAttachmentRemarks(task) ?? task.options,
       placeholder: task.description,
       dataType: task.dataType,
       optionLinkedTaskIds: task.optionLinkedTaskIds,

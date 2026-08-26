@@ -53,7 +53,7 @@ import {
   DEFAULT_WORK_TEMPLATE,
   getTemplateTasks
 } from '../../data/mockTemplateData';
-import { getDataTypeOptions, CHOICE_DATA_TYPES, MULTI_INPUT_DATA_TYPES, usesTaskOptions, maxMultiInputSlots, showsPerSlotRemarks } from '../../utils/checklistDataTypes';
+import { getDataTypeOptions, CHOICE_DATA_TYPES, MULTI_INPUT_DATA_TYPES, usesTaskOptions, maxMultiInputSlots, showsPerSlotRemarks, isMediaAttachmentType, isMediaUploadRestricted, MEDIA_SLOT_LIMIT_INFO } from '../../utils/checklistDataTypes';
 import {
   DndContext,
   closestCenter,
@@ -131,7 +131,7 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
   {
     id: 'PM-1000',
     serialNumber: 'TWBCE-HU1-4622-131',
-    workTitle: 'Preventive Maintenance for EV Infra',
+    workTitle: 'Monthly PM for EV Infra',
     stationName: 'Pune Central Station',
     location: 'Shivajinagar',
     cpId: 'CPID-KN-01',
@@ -145,11 +145,11 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
   {
     id: 'PM-1001',
     serialNumber: 'SN-CP001-A',
-    workTitle: 'EV Charger Diagnostics and Repair',
+    workTitle: 'Monthly PM for EV Charger',
     stationName: 'Shell Recharge',
     location: 'Downtown Charging Hub',
     cpId: 'CP001',
-    priority: 3,
+    priority: 2,
     maintenanceDue: dayjs().add(7, 'day').format('YYYY-MM-DD'),
     assignee: 'John Smith',
     charger: 'ABB Terra 54',
@@ -158,6 +158,19 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
   },
   {
     id: 'PM-1002',
+    serialNumber: '-',
+    workTitle: 'Half yearly PM for HT Yard',
+    stationName: 'Tesco Extra',
+    location: 'Mall Area',
+    priority: 3,
+    maintenanceDue: dayjs().add(20, 'day').format('YYYY-MM-DD'),
+    assignee: 'Mike Wilson',
+    charger: '-',
+    status: 'UnAssigned',
+    workScope: 'Station'
+  },
+  {
+    id: 'PM-1003',
     serialNumber: 'SN-CP001-A',
     workTitle: 'DC Fast Charger Filter Replacement',
     stationName: 'Shell Recharge',
@@ -171,7 +184,7 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
     workScope: 'Asset'
   },
   {
-    id: 'PM-1003',
+    id: 'PM-1003b',
     serialNumber: 'SN-CP002-A',
     workTitle: 'CCS2 Connector Cable Inspection',
     stationName: 'Shell Recharge',
@@ -214,11 +227,11 @@ const scheduledPmWorksData: ScheduledPmWork[] = [
   {
     id: 'PM-ST-1002',
     serialNumber: '-',
-    workTitle: 'HT Yard Preventive Maintenance',
+    workTitle: 'Station Grounding Inspection',
     stationName: 'Tesco Extra',
     location: 'Mall Area',
     priority: 3,
-    maintenanceDue: dayjs().add(20, 'day').format('YYYY-MM-DD'),
+    maintenanceDue: dayjs().add(55, 'day').format('YYYY-MM-DD'),
     assignee: 'Mike Wilson',
     charger: '-',
     status: 'UnAssigned',
@@ -313,14 +326,14 @@ const serviceWorksData: ServiceWork[] = [
     key: '0',
     id: '0',
     workId: 'SW000',
-    title: 'Preventive Maintenance for EV Infra',
+    title: 'Monthly PM for EV Infra',
     description: 'Monthly PM for EV Infra — visual checks with Yes/No radios and conditional remarks.',
-    template: 'Preventive Maintenance for EV Infra',
+    template: 'Monthly PM for EV Infra',
     stage: 'assigned',
     priority: 'high',
     status: 'in-progress',
     owner: 'Tim',
-    members: ['Tim', 'Neha'],
+    members: ['Tim', 'Laura'],
     scheduledDate: dayjs().add(3, 'day').format('YYYY-MM-DD'),
     createdDate: dayjs().format('YYYY-MM-DD'),
     location: 'Pune Central Station - Shivajinagar',
@@ -341,57 +354,57 @@ const serviceWorksData: ServiceWork[] = [
     key: '1',
     id: '1',
     workId: 'SW001',
-    title: 'EV Charger Preventive Maintenance - Shell Recharge',
-    description: 'Routine maintenance for DC fast charger at Shell Recharge',
-    template: 'Standard Service Template',
+    title: 'Monthly PM for EV Charger',
+    description: 'Monthly PM for EV Charger — visual checks, remarks, and progressive media uploads.',
+    template: 'Monthly PM for EV Charger',
     stage: 'assigned',
     priority: 'medium',
     status: 'in-progress',
     owner: 'John Smith',
     members: ['John Smith', 'Sarah Johnson'],
-    scheduledDate: '2024-01-20',
-    createdDate: '2024-01-15',
+    scheduledDate: dayjs().add(7, 'day').format('YYYY-MM-DD'),
+    createdDate: dayjs().format('YYYY-MM-DD'),
     location: 'Shell Recharge - Downtown',
-    progress: 25,
+    progress: 0,
     estimatedHours: 4,
-    actualHours: 1,
+    actualHours: 0,
     completed: false,
-    createdAt: '2024-01-15 09:00:00',
-    updatedAt: '2024-01-15 09:00:00',
+    createdAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+    updatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
     state: 'Maharashtra',
     lead: 'John Smith',
     createdBy: 'Admin User',
-    assignedBy: 'Manager Ravi',
+    assignedBy: 'Manager Craig',
     assignee: 'John Smith',
-    dueDate: '2024-01-20'
+    dueDate: dayjs().add(7, 'day').format('YYYY-MM-DD')
   },
   {
     key: '2',
     id: '2',
     workId: 'SW002',
-    title: 'CCS2 Connector Replacement - Tesco Extra',
-    description: 'Replace damaged Type 2 connector at Tesco Extra',
-    template: 'Connector Service Template',
-    stage: 'working',
+    title: 'Half yearly PM for HT Yard',
+    description: 'Half yearly PM for HT Yard — visual checks, remarks, and evidence uploads.',
+    template: 'Half yearly PM for HT Yard',
+    stage: 'assigned',
     priority: 'high',
     status: 'in-progress',
     owner: 'Mike Wilson',
     members: ['Mike Wilson', 'Emily Davis'],
-    scheduledDate: '2024-01-18',
-    createdDate: '2024-01-16',
+    scheduledDate: dayjs().add(20, 'day').format('YYYY-MM-DD'),
+    createdDate: dayjs().format('YYYY-MM-DD'),
     location: 'Tesco Extra - Mall Area',
-    progress: 60,
-    estimatedHours: 2,
-    actualHours: 1.2,
+    progress: 0,
+    estimatedHours: 6,
+    actualHours: 0,
     completed: false,
-    createdAt: '2024-01-16 10:30:00',
-    updatedAt: '2024-01-16 10:30:00',
+    createdAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+    updatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
     state: 'Karnataka',
     lead: 'Sarah Johnson',
     createdBy: 'System',
-    assignedBy: 'Tamizh Vanan',
+    assignedBy: 'Marcus Hale',
     assignee: 'Mike Wilson',
-    dueDate: '2024-01-18'
+    dueDate: dayjs().add(20, 'day').format('YYYY-MM-DD')
   },
   {
     key: '3',
@@ -416,8 +429,8 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-17 14:15:00',
     state: 'Tamil Nadu',
     lead: 'Mike Wilson',
-    createdBy: 'Rohit Kumar',
-    assignedBy: 'Arvind Sharma',
+    createdBy: 'James Carter',
+    assignedBy: 'Daniel Brooks',
     dueDate: '2024-01-25'
   },
   {
@@ -443,7 +456,7 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-17 16:30:00',
     state: 'Delhi',
     lead: 'Lisa Brown',
-    createdBy: 'Tamizh Vanan',
+    createdBy: 'Marcus Hale',
     assignedBy: 'Admin User',
     assignee: 'David Brown',
     dueDate: '2024-01-17'
@@ -472,8 +485,8 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-18 11:00:00',
     state: 'Gujarat',
     lead: 'David Chen',
-    createdBy: 'Arvind Sharma',
-    assignedBy: 'Rohit Kumar',
+    createdBy: 'Daniel Brooks',
+    assignedBy: 'James Carter',
     dueDate: '2024-01-22'
   },
   {
@@ -500,7 +513,7 @@ const serviceWorksData: ServiceWork[] = [
     state: 'Telangana',
     lead: 'Tom Anderson',
     createdBy: 'Admin User',
-    assignedBy: 'Tamizh Vanan',
+    assignedBy: 'Marcus Hale',
     dueDate: '2024-01-24'
   },
   {
@@ -554,7 +567,7 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-19 14:20:00',
     state: 'Maharashtra',
     lead: 'Sarah Johnson',
-    createdBy: 'Rohit Kumar',
+    createdBy: 'James Carter',
     assignedBy: 'Admin User',
     assignee: 'Sarah Johnson',
     dueDate: '2024-01-21'
@@ -582,8 +595,8 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-20 10:45:00',
     state: 'Karnataka',
     lead: 'Mike Wilson',
-    createdBy: 'Tamizh Vanan',
-    assignedBy: 'Rohit Kumar',
+    createdBy: 'Marcus Hale',
+    assignedBy: 'James Carter',
     assignee: 'Mike Wilson',
     dueDate: '2024-01-23'
   },
@@ -611,8 +624,8 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-19 11:30:00',
     state: 'Tamil Nadu',
     lead: 'Lisa Brown',
-    createdBy: 'Arvind Sharma',
-    assignedBy: 'Supervisor Amit',
+    createdBy: 'Daniel Brooks',
+    assignedBy: 'Supervisor Grant',
     assignee: 'Emily Davis',
     dueDate: '2024-01-19'
   },
@@ -640,7 +653,7 @@ const serviceWorksData: ServiceWork[] = [
     state: 'Delhi',
     lead: 'David Chen',
     createdBy: 'Admin User',
-    assignedBy: 'Arvind Sharma',
+    assignedBy: 'Daniel Brooks',
     assignee: 'Lisa Anderson',
     dueDate: '2024-01-20'
   },
@@ -696,8 +709,8 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-16 12:30:00',
     state: 'Telangana',
     lead: 'John Smith',
-    createdBy: 'Rohit Kumar',
-    assignedBy: 'Director Priya',
+    createdBy: 'James Carter',
+    assignedBy: 'Director Claire',
     assignee: 'John Smith',
     dueDate: '2024-01-16'
   },
@@ -724,8 +737,8 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-15 10:15:00',
     state: 'Uttar Pradesh',
     lead: 'Sarah Johnson',
-    createdBy: 'Tamizh Vanan',
-    assignedBy: 'Tamizh Vanan',
+    createdBy: 'Marcus Hale',
+    assignedBy: 'Marcus Hale',
     assignee: 'Mike Wilson',
     dueDate: '2024-01-15'
   },
@@ -752,8 +765,8 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-14 13:45:00',
     state: 'Maharashtra',
     lead: 'Mike Wilson',
-    createdBy: 'Arvind Sharma',
-    assignedBy: 'Arvind Sharma',
+    createdBy: 'Daniel Brooks',
+    assignedBy: 'Daniel Brooks',
     assignee: 'Emily Davis',
     dueDate: '2024-01-14'
   },
@@ -782,8 +795,8 @@ const serviceWorksData: ServiceWork[] = [
     state: 'Karnataka',
     lead: 'Lisa Brown',
     createdBy: 'Admin User',
-    assignedBy: 'Manager Ravi',
-    assignee: 'Rohit Kumar',
+    assignedBy: 'Manager Craig',
+    assignee: 'James Carter',
     dueDate: '2024-01-25'
   },
   {
@@ -810,8 +823,8 @@ const serviceWorksData: ServiceWork[] = [
     state: 'Tamil Nadu',
     lead: 'David Chen',
     createdBy: 'System',
-    assignedBy: 'Rohit Kumar',
-    assignee: 'Tamizh Vanan',
+    assignedBy: 'James Carter',
+    assignee: 'Marcus Hale',
     dueDate: '2024-01-22'
   },
   {
@@ -837,8 +850,8 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-18 09:15:00',
     state: 'Delhi',
     lead: 'Tom Anderson',
-    createdBy: 'Rohit Kumar',
-    assignedBy: 'Tamizh Vanan',
+    createdBy: 'James Carter',
+    assignedBy: 'Marcus Hale',
     assignee: 'David Brown',
     dueDate: '2024-01-21'
   },
@@ -865,7 +878,7 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-20 13:45:00',
     state: 'Gujarat',
     lead: 'John Smith',
-    createdBy: 'Tamizh Vanan',
+    createdBy: 'Marcus Hale',
     assignedBy: 'Admin User',
     assignee: 'Sarah Johnson',
     dueDate: '2024-01-23'
@@ -893,7 +906,7 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-17 08:00:00',
     state: 'Telangana',
     lead: 'Sarah Johnson',
-    createdBy: 'Arvind Sharma',
+    createdBy: 'Daniel Brooks',
     assignedBy: 'Admin User',
     assignee: 'Mike Wilson',
     dueDate: '2024-01-19'
@@ -922,7 +935,7 @@ const serviceWorksData: ServiceWork[] = [
     state: 'Uttar Pradesh',
     lead: 'Mike Wilson',
     createdBy: 'Admin User',
-    assignedBy: 'Rohit Kumar',
+    assignedBy: 'James Carter',
     assignee: 'John Smith',
     dueDate: '2024-01-20'
   },
@@ -977,8 +990,8 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-14 11:45:00',
     state: 'Karnataka',
     lead: 'David Chen',
-    createdBy: 'Rohit Kumar',
-    assignedBy: 'Arvind Sharma',
+    createdBy: 'James Carter',
+    assignedBy: 'Daniel Brooks',
     assignee: 'Alex Turner',
     dueDate: '2024-01-14'
   },
@@ -1005,9 +1018,9 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-21 16:00:00',
     state: 'Tamil Nadu',
     lead: 'Tom Anderson',
-    createdBy: 'Tamizh Vanan',
+    createdBy: 'Marcus Hale',
     assignedBy: 'Admin User',
-    assignee: 'Arvind Sharma',
+    assignee: 'Daniel Brooks',
     dueDate: '2024-01-24'
   },
   {
@@ -1033,8 +1046,8 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-22 12:00:00',
     state: 'Delhi',
     lead: 'John Smith',
-    createdBy: 'Arvind Sharma',
-    assignedBy: 'Supervisor Amit',
+    createdBy: 'Daniel Brooks',
+    assignedBy: 'Supervisor Grant',
     assignee: 'Emily Davis',
     dueDate: '2024-01-26'
   },
@@ -1063,7 +1076,7 @@ const serviceWorksData: ServiceWork[] = [
     state: 'Gujarat',
     lead: 'Sarah Johnson',
     createdBy: 'Admin User',
-    assignedBy: 'Tamizh Vanan',
+    assignedBy: 'Marcus Hale',
     assignee: 'Lisa Chen',
     dueDate: '2024-01-21'
   },
@@ -1091,7 +1104,7 @@ const serviceWorksData: ServiceWork[] = [
     state: 'Telangana',
     lead: 'Mike Wilson',
     createdBy: 'System',
-    assignedBy: 'Arvind Sharma',
+    assignedBy: 'Daniel Brooks',
     assignee: 'Alex Turner',
     dueDate: '2024-01-23'
   },
@@ -1118,8 +1131,8 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-22 14:30:00',
     state: 'Uttar Pradesh',
     lead: 'Lisa Brown',
-    createdBy: 'Rohit Kumar',
-    assignedBy: 'Director Priya',
+    createdBy: 'James Carter',
+    assignedBy: 'Director Claire',
     assignee: 'Mike Wilson',
     dueDate: '2024-01-22'
   },
@@ -1146,8 +1159,8 @@ const serviceWorksData: ServiceWork[] = [
     updatedAt: '2024-01-23 12:45:00',
     state: 'Maharashtra',
     lead: 'David Chen',
-    createdBy: 'Tamizh Vanan',
-    assignedBy: 'Rohit Kumar',
+    createdBy: 'Marcus Hale',
+    assignedBy: 'James Carter',
     assignee: 'John Smith',
     dueDate: '2024-01-24'
   }
@@ -1390,7 +1403,7 @@ const SortableCreateWorkTaskItem: React.FC<{
                     }}
                     className="add-option-button"
                   >
-                    + Add Option
+                    + Add Item
                   </Button>
                 </Space>
               </div>
@@ -1445,19 +1458,52 @@ const SortableCreateWorkTaskItem: React.FC<{
                       )}
                     </div>
                   ))}
-                  {(task.options || []).length < maxMultiInputSlots(task.dataType) && (
+                  {(task.dataType !== 'media' && task.dataType !== 'image')
+                    && (task.options || []).length < maxMultiInputSlots(task.dataType) && (
                     <div style={{ marginTop: 4 }}>
                       <Button
                         type="text"
-                        block
                         onClick={() => {
                           const newOptions = [...(task.options || ['']), ''];
                           onUpdate(task.id, { options: newOptions });
                         }}
-                        className="add-task-button"
+                        className="add-option-button"
                       >
                         + Add Another
                       </Button>
+                    </div>
+                  )}
+                  {isMediaAttachmentType(task.dataType) && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+                      {(task.options || []).length < maxMultiInputSlots(task.dataType) && (
+                        <Button
+                          type="text"
+                          onClick={() => {
+                            const newOptions = [...(task.options || ['']), ''];
+                            onUpdate(task.id, { options: newOptions });
+                          }}
+                          className="add-option-button"
+                        >
+                          + Add Another
+                        </Button>
+                      )}
+                      <Tooltip title={MEDIA_SLOT_LIMIT_INFO}>
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 4,
+                            fontSize: 11,
+                            color: isMediaUploadRestricted(task.dataType, task.options) ? '#E23151' : '#8c8c8c',
+                            cursor: 'help'
+                          }}
+                        >
+                          <FontAwesomeIcon icon={faInfoCircle} />
+                          {isMediaUploadRestricted(task.dataType, task.options)
+                            ? `Limited to ${(task.options || []).length} uploads`
+                            : 'Unlimited uploads unless you add slots'}
+                        </span>
+                      </Tooltip>
                     </div>
                   )}
                 </Space>

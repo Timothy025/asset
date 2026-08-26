@@ -244,6 +244,13 @@ const PolicyScopeFields: React.FC<{
                             name={[field.name, 'values']}
                             rules={[{ required: true, type: 'array', min: 1, message: 'Select value' }]}
                             style={{ marginBottom: 0, flex: 1 }}
+                            getValueFromEvent={(selected: string[]) => {
+                              // Choosing All clears other values; choosing a specific value clears All.
+                              if (selected.includes('All') && selected[selected.length - 1] === 'All') {
+                                return ['All']
+                              }
+                              return selected.filter((value) => value !== 'All')
+                            }}
                           >
                             <Select
                               mode="multiple"

@@ -1,22 +1,27 @@
-/* Modal shell: fixed height, scroll inside body only */
+/* Modal shell: fixed height, scroll inside body only — padding matches Create New PM Policy */
 .issue-work-modal .ant-modal-content {
   max-height: calc(100vh - 48px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  padding: 24px !important;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
 }
 
 .issue-work-modal .ant-modal-header {
   flex-shrink: 0;
-  border-bottom: none;
-  padding: 12px 16px 0;
-  margin-bottom: 0;
+  border-bottom: none !important;
+  padding: 0 !important;
+  margin-bottom: 16px !important;
+  background-color: #ffffff;
 }
 
 .issue-work-modal .ant-modal-title {
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
+  color: #111827;
 }
 
 .issue-work-modal .ant-modal-body {
@@ -24,18 +29,20 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 16px !important;
+  padding: 0 !important;
 }
 
 .issue-work-modal .ant-modal-footer {
   flex-shrink: 0;
-  border-top: 1px solid #f0f0f0;
-  padding: 16px 24px;
-  margin-top: 0;
+  border-top: none !important;
+  padding: 0 !important;
+  margin-top: 24px !important;
+  background-color: #ffffff;
 }
 
 .issue-work-modal .ant-modal-close {
-  top: 12px;
+  top: 24px;
+  inset-inline-end: 24px;
 }
 
 /* Compact form */
@@ -190,6 +197,15 @@
   overflow: visible;
 }
 
+.issue-work-template-task-list .work-template-canvas {
+  min-height: 0;
+}
+
+.issue-work-template-task-list .work-section-card,
+.issue-work-template-task-list .work-task-card {
+  background: #fff;
+}
+
 .issue-work-template-task-list.template-builder-page {
   padding: 0;
 }
@@ -273,6 +289,131 @@
 .issue-work-form .ant-input-suffix {
   color: #8c8c8c;
   font-size: 12px;
+}
+
+/* Bulk issue — match Create New PM Policy compact modal shell */
+.issue-work-modal-root--bulk .issue-work-modal--bulk .ant-modal-content,
+.issue-work-modal--bulk .ant-modal-content {
+  max-height: none;
+  display: block;
+  overflow: visible;
+  padding: 24px !important;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.issue-work-modal-root--bulk .issue-work-modal--bulk .ant-modal-header,
+.issue-work-modal--bulk .ant-modal-header {
+  flex: none;
+  border-bottom: none !important;
+  padding: 0 !important;
+  margin-bottom: 12px !important;
+  background-color: #ffffff;
+}
+
+.issue-work-modal-root--bulk .issue-work-modal--bulk .ant-modal-body,
+.issue-work-modal--bulk .ant-modal-body {
+  flex: none;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  padding: 0 !important;
+}
+
+.issue-work-modal-root--bulk .issue-work-modal--bulk .ant-modal-footer,
+.issue-work-modal--bulk .ant-modal-footer {
+  flex: none;
+  border-top: none !important;
+  padding: 0 !important;
+  margin-top: 16px !important;
+  background-color: #ffffff;
+}
+
+.issue-work-modal-root--bulk .issue-work-modal--bulk .ant-modal-close,
+.issue-work-modal--bulk .ant-modal-close {
+  top: 24px;
+  inset-inline-end: 24px;
+}
+
+.issue-bulk-summary {
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #fff5f7;
+  border: 1px solid #f5c2cb;
+}
+
+.issue-bulk-summary-lead {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #595959;
+}
+
+.issue-bulk-count {
+  font-size: 15px;
+  font-weight: 700;
+  color: #E23151;
+}
+
+.issue-bulk-summary-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.issue-bulk-station-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #262626;
+  margin-bottom: 6px;
+}
+
+.issue-bulk-charger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-left: 2px solid #f5c2cb;
+}
+
+.issue-bulk-charger {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.issue-bulk-charger-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #434343;
+}
+
+.issue-bulk-cpids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.issue-bulk-cpid {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid #f0f0f0;
+  font-size: 12px;
+  color: #595959;
+  font-variant-numeric: tabular-nums;
+}
+
+.issue-work-modal--bulk .ant-form-item-label > label {
+  color: #434343;
 }
 
 /* Responsive adjustments */

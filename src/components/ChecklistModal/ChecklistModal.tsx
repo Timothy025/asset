@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {  
   Modal,
   Form,
@@ -38,8 +38,8 @@ import {
   getTemplateTasks
 } from '../../data/mockTemplateData';
 import { getOptionRevealState, buildTaskNumbers } from '../../utils/workTemplateModel';
-import { exampleAttachmentValues, isDocumentEvidenceItem } from '../../utils/mediaRemarks';
-import { maxMultiInputSlots, showsPerSlotRemarks } from '../../utils/checklistDataTypes';
+import { exampleAttachmentValues, exampleAttachmentRemarks, isDocumentEvidenceItem } from '../../utils/mediaRemarks';
+import { isMediaAttachmentType, isMediaUploadRestricted, maxMultiInputSlots, mediaUploadSlotLimit, showsPerSlotRemarks } from '../../utils/checklistDataTypes';
 import dayjs from 'dayjs';
 import './ChecklistModal.css';
 
@@ -47,8 +47,78 @@ const { TextArea } = Input;
 const { Text, Title } = Typography;
 const { Option } = Select;
 
+type MediaRemarksInlineEditProps = {
+  value: string;
+  placeholder: string;
+  onCommit: (value: string) => void;
+};
+
+const MediaRemarksInlineEdit: React.FC<MediaRemarksInlineEditProps> = ({
+  value,
+  placeholder,
+  onCommit
+}) => {
+  const editorRef = useRef<HTMLSpanElement>(null);
+  const focusedRef = useRef(false);
+  const valueRef = useRef(value);
+  valueRef.current = value;
+
+  useEffect(() => {
+    if (focusedRef.current || !editorRef.current) return;
+    if (editorRef.current.innerText !== (value || '')) {
+      editorRef.current.textContent = value || '';
+    }
+  }, [value]);
+
+  return (
+    <span
+      ref={editorRef}
+      className={`checklist-media-remarks checklist-media-remarks--inline${!value ? ' is-empty' : ''}`}
+      role="textbox"
+      aria-multiline="true"
+      aria-label={placeholder}
+      data-placeholder={placeholder}
+      contentEditable
+      suppressContentEditableWarning
+      spellCheck={false}
+      onFocus={() => {
+        focusedRef.current = true;
+        editorRef.current?.classList.remove('is-empty');
+      }}
+      onBlur={(e) => {
+        focusedRef.current = false;
+        const next = (e.currentTarget.innerText || '').replace(/\s+$/g, '');
+        if (!next) {
+          e.currentTarget.classList.add('is-empty');
+          e.currentTarget.textContent = '';
+        }
+        if (next !== valueRef.current) {
+          onCommit(next);
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          e.currentTarget.blur();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          if (editorRef.current) {
+            editorRef.current.textContent = valueRef.current || '';
+          }
+          e.currentTarget.blur();
+        }
+      }}
+    />
+  );
+};
+
 type ChecklistSectionGroup = {
   section?: ChecklistItem;
+  items: ChecklistItem[];
+};
+
+type NestedChecklistGroup = {
+  checklist?: ChecklistItem;
   items: ChecklistItem[];
 };
 
@@ -68,6 +138,29 @@ const groupChecklistItemsBySection = (items: ChecklistItem[]): ChecklistSectionG
   });
 
   if (current.section || current.items.length > 0) {
+    groups.push(current);
+  }
+
+  return groups;
+};
+
+/** Within a section, nest tasks under checklist headers (template-builder shape). */
+const groupItemsByChecklist = (items: ChecklistItem[]): NestedChecklistGroup[] => {
+  const groups: NestedChecklistGroup[] = [];
+  let current: NestedChecklistGroup = { items: [] };
+
+  items.forEach((item) => {
+    if (item.itemKind === 'checklist') {
+      if (current.checklist || current.items.length > 0) {
+        groups.push(current);
+      }
+      current = { checklist: item, items: [] };
+      return;
+    }
+    current.items.push(item);
+  });
+
+  if (current.checklist || current.items.length > 0) {
     groups.push(current);
   }
 
@@ -740,7 +833,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     },
     {
       id: '2',
-      user: 'Rahul kannapan',
+      user: 'Ryan Caldwell',
       avatar: 'R',
       content: 'Charger software updating complete!',
       timestamp: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
@@ -1515,10 +1608,45 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     const updatedItems = effectiveChecklist.items.map(item => {
       if (item.id !== itemId || !isMultiEntryType(item.type)) return item;
       const nextOptions = getMultiEntryOptions(item);
-      if (nextOptions.length >= 4) return item;
-      return { ...item, options: [...nextOptions, ''] };
+      const slotLimit = isMediaAttachmentType(item.dataType) || item.type === 'image' || item.type === 'document'
+        ? mediaUploadSlotLimit(item.dataType || item.type, nextOptions)
+        : maxMultiInputSlots(item.dataType || item.type);
+      if (isMediaUploadRestricted(item.dataType || item.type, nextOptions)) return item;
+      if (nextOptions.length >= slotLimit) return item;
+      const slotValues = Array.isArray(item.value)
+        ? [...item.value]
+        : item.value != null && item.value !== ''
+          ? [item.value]
+          : nextOptions.map(() => '');
+      while (slotValues.length < nextOptions.length) slotValues.push('');
+      return {
+        ...item,
+        options: [...nextOptions, ''],
+        value: [...slotValues, '']
+      };
     });
     updateChecklist({ ...effectiveChecklist, items: updatedItems });
+  };
+
+  const handleChecklistItemSlotMedia = (itemId: string, optionIndex: number, src: string) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map((item) => {
+      if (item.id !== itemId) return item;
+      const options = getMultiEntryOptions(item);
+      const slotValues = Array.isArray(item.value)
+        ? [...item.value]
+        : item.value != null && item.value !== ''
+          ? [String(item.value)]
+          : options.map(() => '');
+      while (slotValues.length < options.length) slotValues.push('');
+      slotValues[optionIndex] = src;
+      return { ...item, value: slotValues };
+    });
+    updateChecklist({ ...effectiveChecklist, items: updatedItems });
+    if (onTaskUpdate && task) {
+      const next = updatedItems.find((item) => item.id === itemId);
+      onTaskUpdate(task.id, { [itemId]: next?.value } as Partial<Task>);
+    }
   };
 
   const handleChecklistItemRemoveOption = (itemId: string, optionIndex: number) => {
@@ -1526,7 +1654,17 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     const updatedItems = effectiveChecklist.items.map(item => {
       if (item.id !== itemId || !isMultiEntryType(item.type)) return item;
       const nextOptions = getMultiEntryOptions(item).filter((_, index) => index !== optionIndex);
-      return { ...item, options: nextOptions.length > 0 ? nextOptions : [''] };
+      const slotValues = Array.isArray(item.value)
+        ? [...item.value]
+        : item.value != null && item.value !== ''
+          ? [String(item.value)]
+          : [];
+      const nextValues = slotValues.filter((_, index) => index !== optionIndex);
+      return {
+        ...item,
+        options: nextOptions.length > 0 ? nextOptions : [''],
+        value: nextValues.length > 0 ? nextValues : undefined
+      };
     });
     updateChecklist({ ...effectiveChecklist, items: updatedItems });
   };
@@ -1577,7 +1715,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           : mapTemplateDataTypeToChecklist(templateTask.dataType),
         label: templateTask.description,
         required: templateTask.required,
-        options: templateTask.options,
+        options: exampleAttachmentRemarks(templateTask) ?? templateTask.options,
         placeholder: templateTask.description,
         dataType: templateTask.dataType,
         optionLinkedTaskIds: templateTask.optionLinkedTaskIds,
@@ -1678,13 +1816,27 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         </div>
       );
     }
+    if (item.itemKind === 'checklist') {
+      return (
+        <div
+          key={item.id}
+          id={`checklist-item-${item.id}`}
+          className={`checklist-work-task checklist-work-task--checklist${allowTemplateEdit ? '' : ' checklist-work-task--no-check'}`}
+        >
+          {allowTemplateEdit && (displayNumber || taskNumbers.get(item.id)) ? (
+            <span className="checklist-work-task-number">{displayNumber || taskNumbers.get(item.id)}.</span>
+          ) : null}
+          <Text strong style={{ fontSize: 13, color: '#334155' }}>{label}</Text>
+        </div>
+      );
+    }
     const instructionNone = isNoneTask(item);
     const isCompleted = !instructionNone && !item.isReadOnly && item.choiceStyle !== 'radio' && Boolean(value && value !== '');
     const isNACard = Boolean(notApplicable);
     const multiEntryOptions = getMultiEntryOptions(item);
     const showTaskCheckbox = allowTemplateEdit && !isNACard && !item.isReadOnly && !instructionNone;
     const keepTaskBodyOpen = !allowTemplateEdit;
-    const taskNumber = displayNumber || taskNumbers.get(item.id);
+    const taskNumber = allowTemplateEdit ? (displayNumber || taskNumbers.get(item.id)) : undefined;
     const isYesNoRadio = type === 'select' && item.choiceStyle === 'radio';
     const yesNoControl = isYesNoRadio ? (
       <Radio.Group
@@ -1841,18 +1993,31 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   ) : null
                 ) : (
                 <>
-                {isMultiEntryType(type) && (
-                  <Space direction="vertical" style={{ width: '100%' }} size={6}>
-                    {multiEntryOptions.map((option, optionIndex) => (
+                {isMultiEntryType(type) && (() => {
+                  const isPhotoGallery =
+                    type === 'image' || isMediaAttachmentType(item.dataType)
+                  const slotNodes = multiEntryOptions.map((option, optionIndex) => {
+                      const isMediaSlot =
+                        type === 'image' ||
+                        type === 'document' ||
+                        isMediaAttachmentType(item.dataType)
+                      const remarksEditable =
+                        !readOnly && (!isCompactFill || isMediaSlot)
+                      return (
                       <div
                         key={`${item.id}-option-${optionIndex}`}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px'
-                        }}
+                        className={isPhotoGallery ? 'checklist-media-tile' : isMediaSlot ? 'checklist-media-row' : undefined}
+                        style={
+                          isMediaSlot
+                            ? undefined
+                            : {
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px'
+                              }
+                        }
                       >
-                        <div style={{ flex: 3 }}>
+                        <div style={isMediaSlot ? undefined : { flex: 3 }}>
                           {type === 'string' && (
                             <Input
                               placeholder={placeholder || 'Response'}
@@ -1885,24 +2050,49 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                             const slotValues = Array.isArray(item.value) ? item.value : (item.value != null && item.value !== '' ? [item.value] : [])
                             const slotValue = slotValues[optionIndex]
                             const src = typeof slotValue === 'string' ? slotValue : ''
-                            const isThumb = src.startsWith('data:image') || /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(src)
-                            if (src && isThumb) {
-                              return <img src={src} alt={option || `Photo ${optionIndex + 1}`} className="checklist-attachment-thumb" />
-                            }
-                            if (src) {
-                              return (
-                                <span className="checklist-attachment-file">
-                                  <FontAwesomeIcon icon={faImage} />
-                                  {src}
-                                </span>
-                              )
+                            const isThumb = src.startsWith('data:image') || /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(src) || src.startsWith('/images/')
+                            const fileLabel = src.startsWith('data:')
+                              ? (option || `Attachment ${optionIndex + 1}`)
+                              : src.split(/[/\\]/).pop() || src
+                            const storeUpload = (file: File) => {
+                              if (file.type.startsWith('image/')) {
+                                const reader = new FileReader()
+                                reader.onload = () => handleChecklistItemSlotMedia(item.id, optionIndex, String(reader.result || ''))
+                                reader.readAsDataURL(file)
+                              } else {
+                                handleChecklistItemSlotMedia(item.id, optionIndex, file.name)
+                              }
                             }
                             return (
-                              <Upload accept="image/*,video/*,.pdf,.doc,.docx" showUploadList={false} beforeUpload={() => false}>
-                                <Button size="small" icon={<FontAwesomeIcon icon={faImage} />} style={{ fontSize: '12px' }}>
-                                  Upload
-                                </Button>
-                              </Upload>
+                              <div className="checklist-media-preview">
+                                <Upload
+                                  accept="image/*,video/*,.pdf,.doc,.docx"
+                                  showUploadList={false}
+                                  disabled={readOnly}
+                                  beforeUpload={(file) => {
+                                    storeUpload(file)
+                                    return false
+                                  }}
+                                >
+                                  {src && isThumb ? (
+                                    <img
+                                      src={src}
+                                      alt={option || `Photo ${optionIndex + 1}`}
+                                      className="checklist-attachment-thumb"
+                                    />
+                                  ) : src ? (
+                                    <span className="checklist-attachment-file">
+                                      <FontAwesomeIcon icon={faFile} />
+                                      <span className="checklist-attachment-file-name">{fileLabel}</span>
+                                    </span>
+                                  ) : (
+                                    <button type="button" className="checklist-media-upload-btn" disabled={readOnly}>
+                                      <FontAwesomeIcon icon={faImage} />
+                                      <span>Upload</span>
+                                    </button>
+                                  )}
+                                </Upload>
+                              </div>
                             )
                           })()}
 
@@ -1910,19 +2100,29 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                             const slotValues = Array.isArray(item.value) ? item.value : (item.value != null && item.value !== '' ? [item.value] : [])
                             const slotValue = slotValues[optionIndex]
                             const src = typeof slotValue === 'string' ? slotValue : ''
+                            const fileLabel = src.split(/[/\\]/).pop() || src
                             if (src) {
                               return (
                                 <span className="checklist-attachment-file">
                                   <FontAwesomeIcon icon={faFile} />
-                                  {src}
+                                  <span className="checklist-attachment-file-name">{fileLabel}</span>
                                 </span>
                               )
                             }
                             return (
-                              <Upload accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" showUploadList={false} beforeUpload={() => false}>
-                                <Button size="small" icon={<FontAwesomeIcon icon={faFile} />} style={{ fontSize: '12px' }}>
-                                  Upload
-                                </Button>
+                              <Upload
+                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                showUploadList={false}
+                                disabled={readOnly}
+                                beforeUpload={(file) => {
+                                  handleChecklistItemSlotMedia(item.id, optionIndex, file.name)
+                                  return false
+                                }}
+                              >
+                                <button type="button" className="checklist-media-upload-btn" disabled={readOnly}>
+                                  <FontAwesomeIcon icon={faFile} />
+                                  <span>Upload</span>
+                                </button>
                               </Upload>
                             )
                           })()}
@@ -1943,22 +2143,31 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         </div>
 
                         {showsPerSlotRemarks(item.dataType || type, multiEntryOptions.length) && (
-                          isCompactFill ? (
-                            <Text type="secondary" style={{ flex: 1, fontSize: 12 }}>
+                          remarksEditable ? (
+                            isPhotoGallery ? (
+                              <MediaRemarksInlineEdit
+                                value={option}
+                                placeholder={multiEntryOptions.length === 1 ? 'Remarks' : `Remarks ${optionIndex + 1}`}
+                                onCommit={(next) => handleChecklistItemOptionChange(item.id, optionIndex, next)}
+                              />
+                            ) : (
+                              <Input
+                                value={option}
+                                onChange={(e) => handleChecklistItemOptionChange(item.id, optionIndex, e.target.value)}
+                                placeholder={multiEntryOptions.length === 1 ? 'Remarks' : `Remarks ${optionIndex + 1}`}
+                                size="small"
+                                className={isMediaSlot ? 'checklist-media-remarks' : undefined}
+                                style={{ flex: 1, fontSize: '12px', textAlign: 'left' }}
+                              />
+                            )
+                          ) : (
+                            <Text type="secondary" className={isPhotoGallery ? 'checklist-media-remarks-text' : undefined} style={{ flex: 1, fontSize: 12 }}>
                               {option || (multiEntryOptions.length === 1 ? 'Remarks' : `Remarks ${optionIndex + 1}`)}
                             </Text>
-                          ) : (
-                            <Input
-                              value={option}
-                              onChange={(e) => handleChecklistItemOptionChange(item.id, optionIndex, e.target.value)}
-                              placeholder={multiEntryOptions.length === 1 ? 'Remarks' : `Remarks ${optionIndex + 1}`}
-                              size="small"
-                              style={{ flex: 1, fontSize: '12px', textAlign: 'left' }}
-                            />
                           )
                         )}
 
-                        {!isCompactFill && multiEntryOptions.length > 1 && (
+                        {(!isCompactFill || isMediaSlot) && multiEntryOptions.length > 1 && !readOnly && !isPhotoGallery && (
                           <Button
                             type="text"
                             danger
@@ -1968,24 +2177,61 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           />
                         )}
                       </div>
-                    ))}
+                      )
+                    })
 
-                    {!isCompactFill && multiEntryOptions.length < maxMultiInputSlots(item.dataType || type) && (
+                  return isPhotoGallery ? (
+                    <div className="checklist-media-gallery">{slotNodes}</div>
+                  ) : (
+                    <Space direction="vertical" style={{ width: '100%' }} size={6}>
+                      {slotNodes}
+                    </Space>
+                  )
+                })()}
+
+                {isMultiEntryType(type) && (
+                  <>
+                    {(!isCompactFill ||
+                      type === 'image' ||
+                      type === 'document' ||
+                      isMediaAttachmentType(item.dataType)) && (() => {
+                      const isMedia =
+                        type === 'image' ||
+                        type === 'document' ||
+                        isMediaAttachmentType(item.dataType)
+                      const mediaRestricted = isMediaUploadRestricted(
+                        item.dataType || type,
+                        multiEntryOptions
+                      )
+                      const slotValues = Array.isArray(item.value)
+                        ? item.value
+                        : item.value != null && item.value !== ''
+                          ? [item.value]
+                          : []
+                      const lastHasUpload = Boolean(
+                        String(slotValues[multiEntryOptions.length - 1] ?? '').trim()
+                      )
+                      const slotLimit = isMedia
+                        ? mediaUploadSlotLimit(item.dataType || type, multiEntryOptions)
+                        : maxMultiInputSlots(item.dataType || type)
+                      const canAdd =
+                        !readOnly &&
+                        !mediaRestricted &&
+                        multiEntryOptions.length < slotLimit &&
+                        (!isMedia || lastHasUpload)
+                      if (!canAdd) return null
+                      return (
                       <Button
                         type="text"
                         size="small"
+                        className="add-option-button"
                         onClick={() => handleChecklistItemAddAnother(item.id)}
-                        style={{
-                          alignSelf: 'flex-start',
-                          padding: 0,
-                          color: '#E23151',
-                          fontSize: '12px'
-                        }}
                       >
-                        + Add Another
+                        {isMedia ? '+ Add image' : '+ Add Another'}
                       </Button>
-                    )}
-                  </Space>
+                      )
+                    })()}
+                  </>
                 )}
 
                 {type === 'textarea' && (
@@ -2653,7 +2899,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     const nonApplicableItems = hideNotApplicable
                       ? []
                       : allItems.filter(item => item.notApplicable);
-                    const isNumberedTask = (item: ChecklistItem) => item.itemKind !== 'section';
+                    const hasChecklistHeaders = applicableItems.some((item) => item.itemKind === 'checklist');
+                    const isNumberedTask = (item: ChecklistItem) => {
+                      if (item.itemKind === 'section') return false;
+                      if (hasChecklistHeaders) return item.itemKind === 'checklist';
+                      return true;
+                    };
 
                     if (allowTemplateEdit) {
                       let nextTaskNumber = 0;
@@ -2696,7 +2947,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       collapsibleIds.length > 0 && collapsibleIds.every((id) => !collapsedSectionIds.has(id));
 
                     return (
-                      <div className="checklist-work-sections">
+                      <div className={`checklist-work-sections${!allowTemplateEdit ? ' checklist-work-sections--document' : ''}`}>
                         {collapsibleIds.length > 0 && (
                           <div className="checklist-work-expand-bar">
                             <button
@@ -2714,10 +2965,14 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           const isExpanded = !sectionId || !collapsedSectionIds.has(sectionId);
                           let sectionTaskNumber = 0;
                           const taskCount = numberedItems.length;
+                          const countNoun = hasChecklistHeaders
+                            ? (taskCount === 1 ? 'checklist' : 'checklists')
+                            : (taskCount === 1 ? 'task' : 'tasks');
+                          const isDocument = !allowTemplateEdit;
                           return (
                             <section
                               key={sectionId || `checklist-group-${groupIndex}`}
-                              className={`checklist-work-section${isExpanded ? '' : ' is-collapsed'}`}
+                              className={`checklist-work-section${isExpanded ? '' : ' is-collapsed'}${isDocument ? ' checklist-work-section--document' : ''}`}
                             >
                               {group.section && (
                                 <button
@@ -2727,9 +2982,11 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                   aria-expanded={isExpanded}
                                 >
                                   <span className="checklist-work-section-title">{group.section.label}</span>
-                                  <span className="checklist-work-section-count">
-                                    ({taskCount} {taskCount === 1 ? 'task' : 'tasks'})
-                                  </span>
+                                  {!isDocument && (
+                                    <span className="checklist-work-section-count">
+                                      ({taskCount} {countNoun})
+                                    </span>
+                                  )}
                                   <FontAwesomeIcon
                                     icon={faCaretDown}
                                     className={`checklist-work-section-caret${isExpanded ? ' is-expanded' : ''}`}
@@ -2738,14 +2995,42 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                               )}
                               {isExpanded && (
                                 <div className="checklist-work-section-body">
-                                  {group.items.map((item) => {
-                                    let displayNumber: string | undefined;
-                                    if (isNumberedTask(item)) {
-                                      sectionTaskNumber += 1;
-                                      displayNumber = String(sectionTaskNumber);
-                                    }
-                                    return renderChecklistItem(item, displayNumber);
-                                  })}
+                                  {hasChecklistHeaders
+                                    ? groupItemsByChecklist(group.items).map((nest, nestIndex) => {
+                                        if (!nest.checklist) {
+                                          return nest.items.map((item) => renderChecklistItem(item));
+                                        }
+                                        sectionTaskNumber += 1;
+                                        const checklistNumber = String(sectionTaskNumber);
+                                        const nestTaskCount = nest.items.length;
+                                        return (
+                                          <div
+                                            key={nest.checklist.id || `nest-${nestIndex}`}
+                                            className={`checklist-work-nest${isDocument ? ' checklist-work-nest--document' : ''}`}
+                                          >
+                                            <div className="checklist-work-nest-header">
+                                              <span className="checklist-work-task-number">{checklistNumber}.</span>
+                                              <span className="checklist-work-nest-title">{nest.checklist.label}</span>
+                                              {!isDocument && (
+                                                <span className="checklist-work-section-count">
+                                                  ({nestTaskCount} {nestTaskCount === 1 ? 'task' : 'tasks'})
+                                                </span>
+                                              )}
+                                            </div>
+                                            <div className="checklist-work-nest-body">
+                                              {nest.items.map((item) => renderChecklistItem(item))}
+                                            </div>
+                                          </div>
+                                        );
+                                      })
+                                    : group.items.map((item) => {
+                                        let displayNumber: string | undefined;
+                                        if (isNumberedTask(item)) {
+                                          sectionTaskNumber += 1;
+                                          displayNumber = String(sectionTaskNumber);
+                                        }
+                                        return renderChecklistItem(item, displayNumber);
+                                      })}
                                 </div>
                               )}
                             </section>
@@ -2753,7 +3038,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         })}
                         {nonApplicableItems.length > 0 && (
                           <section
-                            className={`checklist-work-section checklist-work-section--na${!collapsedSectionIds.has(naSectionId) ? '' : ' is-collapsed'}`}
+                            className={`checklist-work-section checklist-work-section--na${!collapsedSectionIds.has(naSectionId) ? '' : ' is-collapsed'}${!allowTemplateEdit ? ' checklist-work-section--document' : ''}`}
                           >
                             <button
                               type="button"
@@ -2762,9 +3047,11 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                               aria-expanded={!collapsedSectionIds.has(naSectionId)}
                             >
                               <span className="checklist-work-section-title">Not Applicable Tasks</span>
-                              <span className="checklist-work-section-count">
-                                ({nonApplicableItems.length} {nonApplicableItems.length === 1 ? 'task' : 'tasks'})
-                              </span>
+                              {allowTemplateEdit && (
+                                <span className="checklist-work-section-count">
+                                  ({nonApplicableItems.length} {nonApplicableItems.length === 1 ? 'task' : 'tasks'})
+                                </span>
+                              )}
                               <FontAwesomeIcon
                                 icon={faCaretDown}
                                 className={`checklist-work-section-caret${!collapsedSectionIds.has(naSectionId) ? ' is-expanded' : ''}`}

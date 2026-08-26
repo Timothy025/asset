@@ -7,9 +7,9 @@ import {
     Collapse,
     Popconfirm,
     Card,
-    Space,
     Typography,
     Popover,
+    Dropdown,
     message,
     Alert,
     Select
@@ -20,7 +20,8 @@ import {
     faGripVertical,
     faFlag,
     faTrash,
-    faClone
+    faClone,
+    faEllipsisVertical
 } from '@fortawesome/free-solid-svg-icons';
 import {
     useSortable,
@@ -635,25 +636,43 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                     }
                     extra={
                         isEditMode && (
-                            <Space size="small" onClick={(e) => e.stopPropagation()}>
-                                <Tooltip title="Duplicate">
+                            <span onClick={(e) => e.stopPropagation()}>
+                                <Dropdown
+                                    menu={{
+                                        items: [
+                                            {
+                                                key: 'duplicate',
+                                                label: 'Duplicate',
+                                                icon: <FontAwesomeIcon icon={faClone} />,
+                                                onClick: ({ domEvent }) => {
+                                                    domEvent.stopPropagation()
+                                                    onDuplicateSubStage(stageId, subStage)
+                                                }
+                                            },
+                                            {
+                                                key: 'delete',
+                                                label: 'Delete',
+                                                icon: <FontAwesomeIcon icon={faTrash} />,
+                                                danger: true,
+                                                onClick: ({ domEvent }) => {
+                                                    domEvent.stopPropagation()
+                                                    onDeleteSubStage(stageId, subStage.id)
+                                                }
+                                            }
+                                        ]
+                                    }}
+                                    trigger={['click']}
+                                    placement="bottomRight"
+                                >
                                     <Button
                                         type="text"
-                                        icon={<FontAwesomeIcon icon={faClone} />}
-                                        onClick={() => onDuplicateSubStage(stageId, subStage)}
                                         size="small"
-                                        style={{ color: '#000000' }}
-                                        className="duplicate-checklist-button"
+                                        icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+                                        aria-label="More actions"
+                                        style={{ color: '#6b778c' }}
                                     />
-                                </Tooltip>
-                                <Button
-                                    type="text"
-                                    icon={<FontAwesomeIcon icon={faTrash} />}
-                                    onClick={() => onDeleteSubStage(stageId, subStage.id)}
-                                    size="small"
-                                    className="delete-checklist-button"
-                                />
-                            </Space>
+                                </Dropdown>
+                            </span>
                         )
                     }
                 >

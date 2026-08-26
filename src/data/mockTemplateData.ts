@@ -1,5 +1,7 @@
 import { flattenWorkTasksForRuntime, migrateWorkTasks } from '../utils/workTemplateModel'
 import { SOW_OM_WORK_TASKS } from './sowOmWorkTemplate'
+import { EV_CHARGER_PM_WORK_TASKS } from './evChargerPmWorkTemplate'
+import { HT_YARD_PM_WORK_TASKS } from './htYardPmWorkTemplate'
 
 export interface MockTemplate {
   key: string
@@ -29,23 +31,34 @@ export const WORK_MOCK_TEMPLATES: MockTemplate[] = [
   {
     key: '9',
     templateId: 'TMP010',
-    templateTitle: 'Preventive Maintenance for EV Infra',
+    templateTitle: 'Monthly PM for EV Infra',
     templateType: 'Work',
-    noOfChecklistGroups: 47,
+    noOfChecklistGroups: 48,
     status: 'Active',
-    createdDate: '2024-03-01',
-    lastModified: '2024-03-01',
+    createdDate: '2026-08-26',
+    lastModified: '2026-08-26',
     createdBy: 'Sarah Johnson'
   },
   {
     key: '10',
     templateId: 'TMP011',
-    templateTitle: 'Preventive Maintenance for HT Yard',
+    templateTitle: 'Monthly PM for EV Charger',
     templateType: 'Work',
-    noOfChecklistGroups: 1,
+    noOfChecklistGroups: 14,
     status: 'Active',
-    createdDate: '2024-03-01',
-    lastModified: '2024-03-01',
+    createdDate: '2026-08-26',
+    lastModified: '2026-08-26',
+    createdBy: 'Sarah Johnson'
+  },
+  {
+    key: '11',
+    templateId: 'TMP012',
+    templateTitle: 'Half yearly PM for HT Yard',
+    templateType: 'Work',
+    noOfChecklistGroups: 22,
+    status: 'Active',
+    createdDate: '2026-08-26',
+    lastModified: '2026-08-26',
     createdBy: 'Sarah Johnson'
   },
   {
@@ -109,6 +122,29 @@ export const WORK_MOCK_TEMPLATES: MockTemplate[] = [
 export const SERVICE_MOCK_TEMPLATES = WORK_MOCK_TEMPLATES
 
 export const DEFAULT_WORK_TEMPLATE = WORK_MOCK_TEMPLATES[0]
+
+/** Resolve a Work template by id or title (including PM work title aliases). */
+export const resolveWorkTemplateByRef = (ref?: string): MockTemplate => {
+  const normalized = String(ref || '').trim()
+  if (!normalized) return DEFAULT_WORK_TEMPLATE
+
+  const aliasMap: Record<string, string> = {
+    'Preventive Maintenance for EV Infra': 'Monthly PM for EV Infra',
+    'Preventive Maintenance for EV Charger': 'Monthly PM for EV Charger',
+    'Preventive Maintenance for HT Yard': 'Half yearly PM for HT Yard'
+  }
+  const aliased = aliasMap[normalized] || normalized
+
+  return (
+    WORK_MOCK_TEMPLATES.find(
+      (item) =>
+        item.templateId === normalized
+        || item.templateTitle === normalized
+        || item.templateTitle === aliased
+        || item.templateTitle.toLowerCase() === aliased.toLowerCase()
+    ) || DEFAULT_WORK_TEMPLATE
+  )
+}
 
 const isTaskOnlyTemplateType = (
   templateType: MockTemplate['templateType'] | 'Service' | 'Preventive'
@@ -401,32 +437,22 @@ export const buildMockTemplateData = (template: MockTemplate) => {
 
     if (isTaskOnlyTemplateType(template.templateType)) {
       let defaultTasks: any[] = [];
-      if (template.templateTitle === 'Preventive Maintenance for HT Yard') {
-        defaultTasks = [
-          { id: 'task-1', description: 'Check that all Lighting Arrestors (LAs) and Gang Operated Switches (GOS) are operational through the AB switch, with no burnt marks or discoloration at the terminations, and ensure all LAs are free from physical damage.', dataType: 'radio', options: ['Yes', 'No'], required: true },
-          { id: 'task-2', description: 'Check the earthing resistance and terminations for corrosion after switching OFF the HT power supply. Record EP-1 and EP-2 earthing resistance value.', dataType: 'number', required: true },
-          { id: 'task-3', description: 'Verify that the RMU panel and switchgear are operational and have double, independent earthing for the meter box.', dataType: 'radio', options: ['Yes', 'No'], required: true },
-          { id: 'task-4', description: 'Check the earthing resistance and terminations of the RMU, VCB, and panel for corrosion after switching OFF the HT power supply. Record EP-1 and EP-2 earthing resistance value.', dataType: 'number', required: true },
-          { id: 'task-5', description: 'Check the tightness of all HT cable terminations at the transformer and VCB/RMU ends, including any burn marks.', dataType: 'radio', options: ['Yes', 'No'], required: true },
-          { id: 'task-6', description: 'Check the termination ends for discoloration or burn marks and record any damage observed.', dataType: 'textarea', required: true },
-          { id: 'task-7', description: 'Verify that the incoming VCB is operational and that the handle is intact for both power supplies, where applicable.', dataType: 'radio', options: ['Yes', 'No'], required: true },
-          { id: 'task-8', description: 'Inspect the HT yard for physical damage to the civil foundation, fencing, or gate.', dataType: 'radio', options: ['Yes', 'No'], required: true },
-          { id: 'task-9', description: 'Inspect the security systems for CCTV damage or obstruction to the camera view.', dataType: 'radio', options: ['Yes', 'No'], required: true },
-          { id: 'task-10', description: 'Ensure the HT yard is free from waterlogging, vegetation, and debris.', dataType: 'radio', options: ['Yes', 'No'], required: true },
-          { id: 'task-11', description: 'Apply lubrication to the engaged parts of the VCB used for establishing the connection, after taking the required shutdown and restoring the system after testing.', dataType: 'radio', options: ['Yes', 'No'], required: true },
-          { id: 'task-12', description: 'Verify and record all settings according to the load applied with SEB, after taking the required shutdown and restoring the system after testing.', dataType: 'textarea', required: true },
-          { id: 'task-13', description: 'Check the condition of the SEB seal on the meter box and record any damage observed.', dataType: 'textarea', required: true },
-          { id: 'task-14', description: 'Capture the HT meter reading.', dataType: 'image', required: true },
-          { id: 'task-15', description: 'Record the transformer winding temperature from the Winding Temperature Indicator (WTI).', dataType: 'number', required: true },
-          { id: 'task-16', description: 'Check the transformer conservator oil level through the sight glass and ensure it is above the half-level mark; top up if required.', dataType: 'textarea', required: true },
-          { id: 'task-17', description: 'Check the transformer unit for any oil leakage and record any leakage observed.', dataType: 'textarea', required: true },
-          { id: 'task-18', description: 'Check the transformer breather and ensure the silica gel is blue and in good condition; replace it if required.', dataType: 'radio', options: ['Yes', 'No'], required: true },
-          { id: 'task-19', description: 'Verify that the transformer neutral is solidly earthed and that two interconnected earthing electrodes/earth pits are provided, free from rust, in good condition, and properly marked. Record NEE-1 and NEE-2 earthing resistance value.', dataType: 'number', required: true },
-          { id: 'task-20', description: 'Verify that the statutory “Danger Notice” is displayed on the fencing facing the customer area near the gate.', dataType: 'radio', options: ['Yes', 'No'], required: true },
-          { id: 'task-21', description: 'Perform oil filtration on a call basis in coordination with the DISCOM.', dataType: 'textarea', required: true },
-          { id: 'task-22', description: 'Perform the BDV test on a call basis in coordination with the DISCOM.', dataType: 'textarea', required: true }
-        ];
-      } else if (template.templateTitle === 'Preventive Maintenance for EV Infra' || template.templateId === 'TMP010') {
+      if (
+        template.templateTitle === 'Monthly PM for EV Charger'
+        || template.templateId === 'TMP011'
+      ) {
+        defaultTasks = EV_CHARGER_PM_WORK_TASKS as any[];
+      } else if (
+        template.templateTitle === 'Half yearly PM for HT Yard'
+        || template.templateTitle === 'Preventive Maintenance for HT Yard'
+        || template.templateId === 'TMP012'
+      ) {
+        defaultTasks = HT_YARD_PM_WORK_TASKS as any[];
+      } else if (
+        template.templateTitle === 'Monthly PM for EV Infra'
+        || template.templateTitle === 'Preventive Maintenance for EV Infra'
+        || template.templateId === 'TMP010'
+      ) {
         defaultTasks = SOW_OM_WORK_TASKS as any[];
       } else {
         defaultTasks = [

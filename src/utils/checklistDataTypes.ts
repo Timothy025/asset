@@ -51,7 +51,7 @@ export const MULTI_INPUT_DATA_TYPES = ['text', 'number', 'date', 'media', 'image
 /** Max response + remarks rows for text / number / date */
 export const MAX_MULTI_INPUT_SLOTS = 4
 
-/** Media / image can keep adding attachment + remarks rows */
+/** Media / image can keep adding attachment + remarks rows when unrestricted */
 export const MAX_MEDIA_ATTACHMENT_SLOTS = 20
 
 export const isMediaAttachmentType = (dataType?: string) =>
@@ -61,6 +61,23 @@ export const maxMultiInputSlots = (dataType?: string) =>
   isMediaAttachmentType(dataType) || dataType === 'document' || dataType === 'Document'
     ? MAX_MEDIA_ATTACHMENT_SLOTS
     : MAX_MULTI_INPUT_SLOTS
+
+/**
+ * Media with more than one template slot is restricted to that count.
+ * A single slot means unrestricted — field users may add multiple media.
+ */
+export const isMediaUploadRestricted = (dataType?: string, options?: string[]) =>
+  isMediaAttachmentType(dataType) && (options?.length || 0) > 1
+
+/** Effective max media uploads: restricted to options.length, otherwise progressive up to media max. */
+export const mediaUploadSlotLimit = (dataType?: string, options?: string[]) => {
+  if (!isMediaAttachmentType(dataType)) return maxMultiInputSlots(dataType)
+  if (isMediaUploadRestricted(dataType, options)) return options!.length
+  return MAX_MEDIA_ATTACHMENT_SLOTS
+}
+
+export const MEDIA_SLOT_LIMIT_INFO =
+  'If you do not use + Add Another, field users can upload multiple media. Use + Add Another to limit uploads to that number of slots.'
 
 /** Media always has per-slot remarks; text/number/date only after + Add Another. */
 export const showsPerSlotRemarks = (dataType?: string, slotCount = 1) =>

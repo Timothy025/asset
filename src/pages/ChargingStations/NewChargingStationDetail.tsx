@@ -234,7 +234,7 @@ function NewChargingStationDetail() {
     mailLandlord: 'contact@abcproperties.com',
     stationLevelAcp: [
       {
-        work: 'Preventive Maintenance for EV Infra',
+        work: 'Monthly PM for EV Infra',
         frequencyMonths: 1,
         templateType: 'Work'
       }
@@ -278,7 +278,7 @@ function NewChargingStationDetail() {
     {
       key: 'spm-1',
       id: 'WID:ST-1001',
-      workTitle: 'Preventive Maintenance for EV Infra',
+      workTitle: 'Monthly PM for EV Infra',
       workAge: '7 days ago',
       chargerType: 'DC',
       chargerOwnership: 'Company',
@@ -290,7 +290,7 @@ function NewChargingStationDetail() {
       status: 'Assigned',
       state: 'Tamil Nadu',
       lead: 'John Smith',
-      assignees: ['Rohit Kumar']
+      assignees: ['James Carter']
     },
     {
       key: 'spm-2',
@@ -311,7 +311,7 @@ function NewChargingStationDetail() {
     {
       key: 'spm-3',
       id: 'WID:ST-1003',
-      workTitle: 'Preventive Maintenance for EV Infra',
+      workTitle: 'Monthly PM for EV Infra',
       workAge: '14 days ago',
       chargerType: 'AC',
       chargerOwnership: 'Company',
@@ -323,7 +323,7 @@ function NewChargingStationDetail() {
       status: 'Completed',
       state: 'Tamil Nadu',
       lead: 'John Smith',
-      assignees: ['Tamizh Vanan', 'Andrea Meuschke']
+      assignees: ['Marcus Hale', 'Andrea Meuschke']
     },
     {
       key: 'spm-4',
@@ -340,7 +340,7 @@ function NewChargingStationDetail() {
       status: 'Working',
       state: 'Karnataka',
       lead: 'Lukas Weber',
-      assignees: ['Rohit Kumar']
+      assignees: ['James Carter']
     }
   ], [stationDetails.operationalSince]);
 

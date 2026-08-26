@@ -156,7 +156,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             checkList: 'Permit Application Submitted',
             project: 'Mall Parking Lot EV Hub',
             assignee: 'Sarah Johnson',
-            approver: 'Rohit Sharma',
+            approver: 'Jason Parker',
             gallery: 'permit_docs.pdf',
             status: 'pending',
             attachments: [

@@ -16,7 +16,10 @@ import { UploadOutlined } from '@ant-design/icons'
 import {
   getDataTypeColor,
   getDataTypeLabel,
-  THREE_PHASE_VOLTAGE_FIELDS
+  THREE_PHASE_VOLTAGE_FIELDS,
+  isMediaAttachmentType,
+  isMediaUploadRestricted,
+  mediaUploadSlotLimit
 } from '../../utils/checklistDataTypes'
 import { WorkChecklistItem } from '../../utils/templateChecklistGroups'
 import { conditionsMatch, getYesNoOptionValues, isYesNoField } from '../../utils/workTemplateModel'
@@ -151,7 +154,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
         )
       )}
 
-      {(dataType === 'text' || dataType === 'number' || dataType === 'date' || dataType === 'image' || dataType === 'media') && (
+      {(dataType === 'text' || dataType === 'number' || dataType === 'date') && (
         isParagraphText ? (
           <div className="task-options-container" style={{ marginTop: 8 }}>
             <Space direction="vertical" style={{ width: '100%' }} size={4}>
@@ -180,21 +183,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
                 style={{ display: 'flex', alignItems: 'center', gap: 8 }}
               >
                 <div style={{ flex: 3 }}>
-                  {dataType === 'image' || dataType === 'media' ? (
-                    isReadOnly && lockedText.split('\n')[optionIndex] ? (
-                      <img
-                        src={lockedText.split('\n')[optionIndex] || lockedText}
-                        alt=""
-                        style={{ maxWidth: 180, maxHeight: 120, borderRadius: 6, objectFit: 'cover' }}
-                      />
-                    ) : (
-                      <Upload disabled={isReadOnly}>
-                        <Button type="dashed" size="small" icon={<UploadOutlined />} disabled={isReadOnly}>
-                          + Upload {dataType === 'media' ? 'Media' : 'Image'}
-                        </Button>
-                      </Upload>
-                    )
-                  ) : dataType === 'date' ? (
+                  {dataType === 'date' ? (
                     <DatePicker
                       style={{ width: '100%' }}
                       size="small"
@@ -235,12 +224,12 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
                     />
                   )}
                 </div>
-                {(item.options?.length || 0) > 1 || dataType === 'image' || dataType === 'media' ? (
+                {(item.options?.length || 0) > 1 ? (
                   <Input
                     value={option}
                     size="small"
                     readOnly
-                    placeholder={(item.options?.length || 0) <= 1 ? 'Remarks' : `Remarks ${optionIndex + 1}`}
+                    placeholder={`Remarks ${optionIndex + 1}`}
                     style={{ flex: 1 }}
                   />
                 ) : null}
@@ -250,6 +239,127 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
           </div>
         )
       )}
+
+      {isMediaAttachmentType(dataType) && (() => {
+        const remarks = item.options?.length ? [...item.options] : ['']
+        const restricted = isMediaUploadRestricted(dataType, remarks)
+        const maxSlots = mediaUploadSlotLimit(dataType, remarks)
+        const rawValues = Array.isArray(item.value)
+          ? item.value.map((v) => String(v ?? ''))
+          : item.value != null && item.value !== ''
+            ? [String(item.value)]
+            : []
+        const slotCount = restricted
+          ? remarks.length
+          : Math.max(remarks.length, rawValues.length, 1)
+        const slots = Array.from({ length: slotCount }, (_, index) => ({
+          remark: remarks[index] ?? '',
+          src: rawValues[index] ?? ''
+        }))
+        const lastHasMedia = Boolean(String(slots[slots.length - 1]?.src || '').trim())
+        const canAddMore =
+          !restricted && !isReadOnly && lastHasMedia && slots.length < maxSlots
+
+        const setSlotMedia = (index: number, src: string) => {
+          const nextValues = slots.map((slot) => slot.src)
+          nextValues[index] = src
+          onValueChange(nextValues)
+        }
+
+        const setSlotRemark = (index: number, remark: string) => {
+          const nextRemarks = slots.map((slot) => slot.remark)
+          nextRemarks[index] = remark
+          onItemPatch?.(item.id, { options: nextRemarks })
+        }
+
+        const addMediaSlot = () => {
+          if (restricted) return
+          onItemPatch?.(item.id, {
+            options: [...slots.map((slot) => slot.remark), ''],
+            value: [...slots.map((slot) => slot.src), '']
+          })
+        }
+
+        return (
+          <div
+            className="task-options-container"
+            style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' }}
+          >
+              {slots.map((slot, optionIndex) => {
+                const isThumb =
+                  slot.src.startsWith('data:image') ||
+                  /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(slot.src) ||
+                  slot.src.startsWith('/images/')
+                const fileLabel = slot.src.startsWith('data:')
+                  ? (slot.remark || `Attachment ${optionIndex + 1}`)
+                  : slot.src.split(/[/\\]/).pop() || slot.src
+                return (
+                  <div
+                    key={`${item.id}-media-${optionIndex}`}
+                    style={{ display: 'flex', flexDirection: 'column', gap: 6, width: 128 }}
+                  >
+                    <div>
+                      {isReadOnly && slot.src ? (
+                        isThumb ? (
+                          <img
+                            src={slot.src}
+                            alt=""
+                            style={{ width: 128, height: 96, borderRadius: 6, objectFit: 'cover', border: '1px solid #e2e8f0', display: 'block' }}
+                          />
+                        ) : (
+                          <span style={{ fontSize: 12 }}>{fileLabel}</span>
+                        )
+                      ) : (
+                        <Upload
+                          accept={dataType === 'image' ? 'image/*' : 'image/*,video/*,.pdf,.doc,.docx'}
+                          showUploadList={false}
+                          disabled={isReadOnly}
+                          beforeUpload={(file) => {
+                            if (file.type.startsWith('image/')) {
+                              const reader = new FileReader()
+                              reader.onload = () => setSlotMedia(optionIndex, String(reader.result || ''))
+                              reader.readAsDataURL(file)
+                            } else {
+                              setSlotMedia(optionIndex, file.name)
+                            }
+                            return false
+                          }}
+                        >
+                          {isThumb && slot.src ? (
+                            <img
+                              src={slot.src}
+                              alt=""
+                              style={{ width: 128, height: 96, borderRadius: 6, objectFit: 'cover', border: '1px solid #e2e8f0', display: 'block', cursor: 'pointer' }}
+                            />
+                          ) : slot.src ? (
+                            <span style={{ fontSize: 12, cursor: 'pointer' }}>{fileLabel}</span>
+                          ) : (
+                            <Button type="dashed" size="small" icon={<UploadOutlined />} disabled={isReadOnly} style={{ width: 128, height: 96 }}>
+                              + Upload
+                            </Button>
+                          )}
+                        </Upload>
+                      )}
+                    </div>
+                    <Input
+                      value={slot.remark}
+                      size="small"
+                      readOnly={isReadOnly}
+                      disabled={isReadOnly}
+                      placeholder="Remarks"
+                      onChange={(e) => setSlotRemark(optionIndex, e.target.value)}
+                    />
+                  </div>
+                )
+              })}
+              {canAddMore ? (
+                <Button type="text" size="small" className="add-option-button" onClick={addMediaSlot} style={{ alignSelf: 'center' }}>
+                  + Add Another
+                </Button>
+              ) : null}
+          </div>
+        )
+      })()}
 
       {dataType === 'radio' && !yesNoField && item.options && (
         <div className="task-options-container">

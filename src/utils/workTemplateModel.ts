@@ -1,4 +1,4 @@
-export type WorkItemKind = 'task' | 'field' | 'subtask' | 'section'
+export type WorkItemKind = 'task' | 'field' | 'subtask' | 'section' | 'checklist'
 
 export type WorkDataType =
   | 'text'
@@ -171,6 +171,12 @@ export const buildTaskNumbers = (
         numberSectionChildren((item.children || []) as typeof items)
         return
       }
+      if (item.itemKind === 'checklist') {
+        taskCount += 1
+        numbers.set(item.id, String(taskCount))
+        // Tasks inside a checklist are not numbered at section level
+        return
+      }
       taskCount += 1
       numbers.set(item.id, String(taskCount))
     })
@@ -282,6 +288,7 @@ const walkNested = (
 
 export type WorkPaletteType =
   | 'section'
+  | 'checklist'
   | 'task'
   | 'subtask'
   | 'boolean'
@@ -297,7 +304,8 @@ export type WorkPaletteType =
   | 'three_phase_voltage'
 
 export const WORK_PALETTE_LAYOUT: Array<{ type: WorkPaletteType; label: string }> = [
-  { type: 'section', label: 'Checklist' }
+  { type: 'section', label: 'Section' },
+  { type: 'checklist', label: 'Checklist' }
 ]
 
 export const WORK_PALETTE_FIELDS: Array<{ type: WorkPaletteType; label: string }> = [
@@ -355,10 +363,21 @@ export const createFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
   if (type === 'section') {
     return {
       id: newWorkItemId('section'),
-      description: 'New Checklist',
+      description: 'New Section',
       dataType: 'none',
       required: false,
       itemKind: 'section',
+      children: []
+    }
+  }
+
+  if (type === 'checklist') {
+    return {
+      id: newWorkItemId('checklist'),
+      description: 'New Checklist',
+      dataType: 'none',
+      required: false,
+      itemKind: 'checklist',
       children: []
     }
   }
@@ -427,7 +446,7 @@ export const createFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
 
 /** Create a root-level task with the data type on the task itself (no nested fields). */
 export const createFlatTaskFromPalette = (type: WorkPaletteType): WorkTemplateItem => {
-  if (type === 'section') return createFromPalette('section')
+  if (type === 'section' || type === 'checklist') return createFromPalette(type)
   if (type === 'task' || type === 'none' || type === 'subtask') {
     return createFromPalette(type === 'none' || type === 'subtask' ? 'task' : type)
   }
@@ -556,10 +575,10 @@ const hoistLegacyWrappedField = (task: WorkTemplateItem): WorkTemplateItem | nul
 
 export const migrateWorkTasks = (tasks: WorkTemplateItem[] = []): WorkTemplateItem[] =>
   tasks.flatMap((task) => {
-    if (task.itemKind === 'section') {
+    if (task.itemKind === 'section' || task.itemKind === 'checklist') {
       return [{
         ...task,
-        itemKind: 'section' as const,
+        itemKind: task.itemKind,
         dataType: 'none' as const,
         children: migrateWorkTasks(task.children || [])
       }]
@@ -844,13 +863,13 @@ export const insertTaskInSection = (
 export const flattenWorkTasksForRuntime = (tasks: WorkTemplateItem[] = []): WorkTemplateItem[] => {
   const output: WorkTemplateItem[] = []
   tasks.forEach((task) => {
-    if (task.itemKind === 'section') {
+    if (task.itemKind === 'section' || task.itemKind === 'checklist') {
       output.push({
         id: task.id,
         description: task.description,
         dataType: 'none',
         required: task.required,
-        itemKind: 'section'
+        itemKind: task.itemKind
       })
       output.push(...flattenWorkTasksForRuntime(task.children || []))
       return
