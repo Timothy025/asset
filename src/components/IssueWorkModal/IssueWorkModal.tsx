@@ -13,7 +13,7 @@ import {
   Empty
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faCaretDown, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { InboxOutlined } from '@ant-design/icons';
 import {
   MockTemplate,
@@ -79,47 +79,77 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
     mode === 'create' ? null : DEFAULT_WORK_TEMPLATE
   );
   const [localTasks, setLocalTasks] = useState<WorkTemplateItem[]>([]);
+  const [bulkFilter, setBulkFilter] = useState('');
+  const [editableBulkItems, setEditableBulkItems] = useState<IssueWorkItemSummary[]>([]);
+  const [bulkWorksExpanded, setBulkWorksExpanded] = useState(true);
   const taskListEndRef = useRef<HTMLDivElement>(null);
 
   const isBulk = Boolean(bulkItems && bulkItems.length > 1);
   const isCreate = mode === 'create' && !isBulk;
 
   const bulkSummary = useMemo(() => {
-    const items = bulkItems || [];
+    const items = editableBulkItems;
     const stations = new Set(items.map((item) => item.stationName).filter(Boolean));
     const chargers = new Set(items.map((item) => item.charger || item.serialNumber || '').filter(Boolean));
     const cpIds = new Set(items.map((item) => item.cpId).filter(Boolean));
-
-    type ChargerGroup = { charger: string; cpIds: string[] };
-    type StationGroup = { stationName: string; chargers: ChargerGroup[] };
-    const stationMap = new Map<string, Map<string, Set<string>>>();
-
-    items.forEach((item) => {
-      const station = item.stationName || 'Unknown station';
-      const charger = item.charger || item.serialNumber || 'Charger';
-      const cpId = item.cpId || '—';
-      if (!stationMap.has(station)) stationMap.set(station, new Map());
-      const chargerMap = stationMap.get(station)!;
-      if (!chargerMap.has(charger)) chargerMap.set(charger, new Set());
-      chargerMap.get(charger)!.add(cpId);
-    });
-
-    const groups: StationGroup[] = Array.from(stationMap.entries()).map(([stationName, chargerMap]) => ({
-      stationName,
-      chargers: Array.from(chargerMap.entries()).map(([charger, cps]) => ({
-        charger,
-        cpIds: Array.from(cps)
-      }))
-    }));
 
     return {
       workCount: items.length,
       stationCount: stations.size,
       chargerCount: chargers.size,
-      cpCount: cpIds.size,
-      groups
+      cpCount: cpIds.size
     };
-  }, [bulkItems]);
+  }, [editableBulkItems]);
+
+  const filteredBulkItems = useMemo(() => {
+    const items = editableBulkItems;
+    const term = bulkFilter.trim().toLowerCase();
+    if (!term) return items;
+    return items.filter((item) => {
+      const haystack = [
+        item.workTitle,
+        item.stationName,
+        item.charger,
+        item.serialNumber,
+        item.cpId,
+        item.location,
+        item.templateTitle,
+        item.templateId
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(term);
+    });
+  }, [editableBulkItems, bulkFilter]);
+
+  const handleRemoveBulkItem = (id: string) => {
+    setEditableBulkItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleBulkTemplateChange = (id: string, templateId: string) => {
+    const template = WORK_MOCK_TEMPLATES.find((item) => item.templateId === templateId);
+    if (!template) return;
+    setEditableBulkItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              templateId: template.templateId,
+              templateTitle: template.templateTitle,
+              workTitle: template.templateTitle
+            }
+          : item
+      )
+    );
+  };
+
+  const resolveBulkItemTemplateId = (item: IssueWorkItemSummary) => {
+    if (item.templateId && WORK_MOCK_TEMPLATES.some((template) => template.templateId === item.templateId)) {
+      return item.templateId;
+    }
+    return resolveWorkTemplateByRef(item.templateId || item.templateTitle || item.workTitle).templateId;
+  };
 
   useEffect(() => {
     if (visible && !isBulk && selectedTemplate) {
@@ -128,6 +158,10 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   }, [selectedTemplate, visible, isBulk]);
 
   const handleOk = () => {
+    if (isBulk && editableBulkItems.length === 0) {
+      message.warning('Select at least one work to issue.');
+      return;
+    }
     form.validateFields().then(values => {
       const formData = {
         ...values,
@@ -137,7 +171,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         originalData: initialData,
         isBulk,
         isCreate,
-        bulkItemIds: isBulk ? (bulkItems || []).map((item) => item.id) : undefined
+        bulkItemIds: isBulk ? editableBulkItems.map((item) => item.id) : undefined,
+        bulkItems: isBulk ? editableBulkItems : undefined
       };
       onOk(formData);
       if (!isBulk) {
@@ -159,15 +194,30 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
     if (!visible) {
       setSelectedTemplate(mode === 'create' ? null : DEFAULT_WORK_TEMPLATE);
       setLocalTasks([]);
+      setBulkFilter('');
+      setEditableBulkItems([]);
+      setBulkWorksExpanded(true);
       return;
     }
 
     if (isBulk) {
+      setBulkFilter('');
+      setEditableBulkItems(
+        (bulkItems || []).map((item) => {
+          const resolved = resolveWorkTemplateByRef(item.templateId || item.templateTitle || item.workTitle);
+          return {
+            ...item,
+            templateId: item.templateId || resolved.templateId,
+            templateTitle: item.templateTitle || resolved.templateTitle
+          };
+        })
+      );
+      setBulkWorksExpanded(true);
       form.setFieldsValue({
         priority: 'Medium',
         serviceType: 'internal',
-        teamLead: 'lead1',
-        teamMembers: ['member1'],
+        teamLead: 'James Carter',
+        teamMembers: ['Marcus Hale'],
         secondaryApprover: 'Alex Turner',
         primaryApprover: 'Sarah Johnson'
       });
@@ -209,12 +259,12 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
               : 'Low'
         : undefined,
       serviceType: 'internal',
-      teamLead: 'lead1',
-      teamMembers: ['member1'],
+      teamLead: 'James Carter',
+      teamMembers: ['Marcus Hale'],
       secondaryApprover: 'Alex Turner',
       primaryApprover: 'Sarah Johnson'
     });
-  }, [visible, initialData, form, isBulk, isCreate, mode]);
+  }, [visible, initialData, form, isBulk, isCreate, mode, bulkItems]);
 
   const scrollToNewTask = () => {
     setTimeout(() => {
@@ -295,8 +345,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
               <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
               <Option value="John Smith">John Smith (Pre-assigned: Region South)</Option>
               <Option value="Emily Davis">Emily Davis (Pre-assigned: OEM Delta)</Option>
-              <Option value="lead1">Lead 1</Option>
-              <Option value="lead2">Lead 2</Option>
+              <Option value="James Carter">James Carter</Option>
+              <Option value="Daniel Brooks">Daniel Brooks</Option>
             </Select>
           </Form.Item>
         </Col>
@@ -314,8 +364,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
               <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
               <Option value="John Smith">John Smith (Pre-assigned: Region South)</Option>
               <Option value="Emily Davis">Emily Davis (Pre-assigned: OEM Delta)</Option>
-              <Option value="member1">Member 1</Option>
-              <Option value="member2">Member 2</Option>
+              <Option value="Marcus Hale">Marcus Hale</Option>
+              <Option value="Laura Bennett">Laura Bennett</Option>
             </Select>
           </Form.Item>
         </Col>
@@ -354,14 +404,14 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         title="Issue Selected Works"
         open={visible}
         onCancel={handleCancel}
-        width={640}
+        width={1120}
         className="issue-work-modal issue-work-modal--bulk"
         rootClassName="issue-work-modal-root--bulk"
         centered
         destroyOnHidden
         styles={{
           content: { padding: 24 },
-          header: { padding: 0, marginBottom: 12, borderBottom: 'none' },
+          header: { padding: 0, marginBottom: 16, borderBottom: 'none' },
           body: { padding: 0 },
           footer: { padding: 0, marginTop: 16, borderTop: 'none' }
         }}
@@ -373,108 +423,218 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
             key="ok"
             type="primary"
             onClick={handleOk}
+            disabled={bulkSummary.workCount === 0}
             style={{
               backgroundColor: '#E23151',
               borderColor: '#E23151'
             }}
           >
-            Issue {bulkSummary.workCount} Works
+            Issue {bulkSummary.workCount} {bulkSummary.workCount === 1 ? 'Work' : 'Works'}
           </Button>
         ]}
       >
-        <Form form={form} layout="vertical" className="issue-work-form" requiredMark={false}>
-          <div className="issue-bulk-summary">
-            <p className="issue-bulk-summary-lead">
-              Issuing{' '}
-              <span className="issue-bulk-count">{bulkSummary.workCount}</span>
-              {' '}{bulkSummary.workCount === 1 ? 'work' : 'works'} across{' '}
-              <span className="issue-bulk-count">{bulkSummary.stationCount}</span>
-              {' '}{bulkSummary.stationCount === 1 ? 'station' : 'stations'},{' '}
-              <span className="issue-bulk-count">{bulkSummary.chargerCount}</span>
-              {' '}{bulkSummary.chargerCount === 1 ? 'charger' : 'chargers'}, and{' '}
-              <span className="issue-bulk-count">{bulkSummary.cpCount}</span>
-              {' '}{bulkSummary.cpCount === 1 ? 'CP ID' : 'CP IDs'}.
-            </p>
-            <div className="issue-bulk-summary-tree">
-              {bulkSummary.groups.map((station) => (
-                <div key={station.stationName} className="issue-bulk-station">
-                  <div className="issue-bulk-station-name">{station.stationName}</div>
-                  <ul className="issue-bulk-charger-list">
-                    {station.chargers.map((charger) => (
-                      <li key={`${station.stationName}-${charger.charger}`} className="issue-bulk-charger">
-                        <span className="issue-bulk-charger-name">{charger.charger}</span>
-                        <span className="issue-bulk-cpids">
-                          {charger.cpIds.map((cpId) => (
-                            <span key={cpId} className="issue-bulk-cpid">{cpId}</span>
-                          ))}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+        <Form form={form} layout="vertical" className="issue-work-form issue-bulk-form" requiredMark={false}>
+          <div className="issue-bulk-layout">
+            <div className="issue-bulk-stats" aria-label="Selection summary">
+              <div className="issue-bulk-stat">
+                <span className="issue-bulk-stat-value">{bulkSummary.workCount}</span>
+                <span className="issue-bulk-stat-label">{bulkSummary.workCount === 1 ? 'Work' : 'Works'}</span>
+              </div>
+              <div className="issue-bulk-stat">
+                <span className="issue-bulk-stat-value">{bulkSummary.stationCount}</span>
+                <span className="issue-bulk-stat-label">{bulkSummary.stationCount === 1 ? 'Station' : 'Stations'}</span>
+              </div>
+              <div className="issue-bulk-stat">
+                <span className="issue-bulk-stat-value">{bulkSummary.chargerCount}</span>
+                <span className="issue-bulk-stat-label">{bulkSummary.chargerCount === 1 ? 'Charger' : 'Chargers'}</span>
+              </div>
+              <div className="issue-bulk-stat">
+                <span className="issue-bulk-stat-value">{bulkSummary.cpCount}</span>
+                <span className="issue-bulk-stat-label">{bulkSummary.cpCount === 1 ? 'CP ID' : 'CP IDs'}</span>
+              </div>
+            </div>
+
+            <div className={`issue-bulk-assets${bulkWorksExpanded ? ' is-expanded' : ' is-collapsed'}`}>
+              <div className="issue-bulk-assets-toolbar">
+                <div className="issue-bulk-assets-heading">
+                  <span className="issue-bulk-assets-title">Selected works</span>
+                  <span className="issue-bulk-assets-count">{bulkSummary.workCount}</span>
                 </div>
-              ))}
+                {bulkWorksExpanded ? (
+                  <Input
+                    allowClear
+                    size="small"
+                    className="issue-bulk-assets-filter"
+                    placeholder="Filter by work, station, charger, or CP…"
+                    value={bulkFilter}
+                    onChange={(e) => setBulkFilter(e.target.value)}
+                  />
+                ) : (
+                  <span className="issue-bulk-assets-toolbar-spacer" />
+                )}
+                <button
+                  type="button"
+                  className="issue-bulk-assets-toggle"
+                  aria-expanded={bulkWorksExpanded}
+                  aria-label={bulkWorksExpanded ? 'Collapse selected works' : 'Expand selected works'}
+                  onClick={() => setBulkWorksExpanded((prev) => !prev)}
+                >
+                  <FontAwesomeIcon
+                    icon={faCaretDown}
+                    className={`issue-bulk-assets-caret${bulkWorksExpanded ? ' is-expanded' : ''}`}
+                  />
+                </button>
+              </div>
+
+              {bulkWorksExpanded ? (
+                <>
+                  <div className="issue-bulk-assets-table" role="table" aria-label="Selected works">
+                    <div className="issue-bulk-assets-head" role="row">
+                      <span role="columnheader">Work</span>
+                      <span role="columnheader">Station</span>
+                      <span role="columnheader">Charger</span>
+                      <span role="columnheader">CP ID</span>
+                      <span role="columnheader">Template</span>
+                      <span role="columnheader" className="issue-bulk-col-action" aria-label="Remove" />
+                    </div>
+                    <div className="issue-bulk-assets-body">
+                      {editableBulkItems.length === 0 ? (
+                        <div className="issue-bulk-assets-empty">All selected works were removed.</div>
+                      ) : filteredBulkItems.length === 0 ? (
+                        <div className="issue-bulk-assets-empty">No works match this filter.</div>
+                      ) : (
+                        filteredBulkItems.map((item) => (
+                          <div key={item.id} className="issue-bulk-assets-row" role="row">
+                            <span className="issue-bulk-cell issue-bulk-cell--work" role="cell" title={item.workTitle}>
+                              {item.workTitle}
+                            </span>
+                            <span className="issue-bulk-cell" role="cell" title={item.stationName}>
+                              {item.stationName}
+                            </span>
+                            <span className="issue-bulk-cell" role="cell" title={item.charger || item.serialNumber || '—'}>
+                              {item.charger || item.serialNumber || '—'}
+                            </span>
+                            <span className="issue-bulk-cell issue-bulk-cell--cp" role="cell" title={item.cpId}>
+                              {item.cpId || '—'}
+                            </span>
+                            <span className="issue-bulk-cell issue-bulk-cell--template" role="cell">
+                              <Select
+                                size="small"
+                                className="issue-bulk-template-select"
+                                value={resolveBulkItemTemplateId(item)}
+                                onChange={(templateId) => handleBulkTemplateChange(item.id, templateId)}
+                                optionFilterProp="children"
+                                showSearch
+                                popupMatchSelectWidth={280}
+                              >
+                                {WORK_MOCK_TEMPLATES.map((template) => (
+                                  <Option key={template.templateId} value={template.templateId}>
+                                    {template.templateTitle}
+                                  </Option>
+                                ))}
+                              </Select>
+                            </span>
+                            <span className="issue-bulk-cell issue-bulk-cell--action" role="cell">
+                              <Button
+                                type="text"
+                                size="small"
+                                className="issue-bulk-remove-btn"
+                                icon={<FontAwesomeIcon icon={faTrash} />}
+                                aria-label={`Remove ${item.workTitle}`}
+                                onClick={() => handleRemoveBulkItem(item.id)}
+                              />
+                            </span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+
+                  {bulkFilter.trim() ? (
+                    <div className="issue-bulk-assets-footer">
+                      Showing {filteredBulkItems.length} of {bulkSummary.workCount}
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+            </div>
+
+            <div className="issue-bulk-assign">
+              <div className="issue-bulk-assign-title">Assignment</div>
+
+              <Form.Item
+                label={<span>Date Range <span style={{ color: '#E23151' }}>*</span></span>}
+                name="dateRange"
+                rules={[{ required: true, message: 'Please select date range' }]}
+              >
+                <RangePicker
+                  style={{ width: '100%' }}
+                  suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
+                  placeholder={['Start date', 'End date']}
+                />
+              </Form.Item>
+
+              <Form.Item name="serviceType" hidden>
+                <Input />
+              </Form.Item>
+
+              <Form.Item name="priority" hidden>
+                <Input />
+              </Form.Item>
+
+              <Row gutter={12}>
+                <Col span={12}>
+                  <Form.Item label="Team Lead" name="teamLead">
+                    <Select placeholder="Choose lead" allowClear>
+                      <Option value="Mike Wilson">Mike Wilson</Option>
+                      <Option value="Sarah Johnson">Sarah Johnson</Option>
+                      <Option value="John Smith">John Smith</Option>
+                      <Option value="Emily Davis">Emily Davis</Option>
+                      <Option value="James Carter">James Carter</Option>
+                      <Option value="Daniel Brooks">Daniel Brooks</Option>
+                    </Select>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item label="Team Members" name="teamMembers">
+                    <Select mode="multiple" placeholder="Choose members" maxTagCount="responsive">
+                      <Option value="Mike Wilson">Mike Wilson</Option>
+                      <Option value="Sarah Johnson">Sarah Johnson</Option>
+                      <Option value="John Smith">John Smith</Option>
+                      <Option value="Emily Davis">Emily Davis</Option>
+                      <Option value="Marcus Hale">Marcus Hale</Option>
+                      <Option value="Laura Bennett">Laura Bennett</Option>
+                    </Select>
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              <Row gutter={12}>
+                <Col span={12}>
+                  <Form.Item label="Secondary Approver" name="secondaryApprover">
+                    <Select placeholder="Choose secondary approver" allowClear>
+                      <Option value="Alex Turner">Alex Turner</Option>
+                      <Option value="Sarah Johnson">Sarah Johnson</Option>
+                      <Option value="Mike Wilson">Mike Wilson</Option>
+                      <Option value="Manager Craig">Manager Craig</Option>
+                      <Option value="David Lee">David Lee</Option>
+                    </Select>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item label="Primary Approver" name="primaryApprover">
+                    <Select placeholder="Choose primary approver" allowClear>
+                      <Option value="Alex Turner">Alex Turner</Option>
+                      <Option value="Sarah Johnson">Sarah Johnson</Option>
+                      <Option value="Mike Wilson">Mike Wilson</Option>
+                      <Option value="Manager Craig">Manager Craig</Option>
+                      <Option value="David Lee">David Lee</Option>
+                    </Select>
+                  </Form.Item>
+                </Col>
+              </Row>
             </div>
           </div>
-
-          <Form.Item
-            label={<span>Date Range <span style={{ color: '#E23151' }}>*</span></span>}
-            name="dateRange"
-            rules={[{ required: true, message: 'Please select date range' }]}
-          >
-            <RangePicker
-              style={{ width: '100%' }}
-              suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
-              placeholder={['Start date', 'End date']}
-            />
-          </Form.Item>
-
-          <Form.Item name="serviceType" hidden>
-            <Input />
-          </Form.Item>
-
-          <Form.Item name="priority" hidden>
-            <Input />
-          </Form.Item>
-
-          <Row gutter={12}>
-            <Col span={12}>
-              <Form.Item
-                label="Team Lead"
-                name="teamLead"
-              >
-                <Select placeholder="Choose lead" allowClear>
-                  <Option value="Mike Wilson">Mike Wilson</Option>
-                  <Option value="Sarah Johnson">Sarah Johnson</Option>
-                  <Option value="John Smith">John Smith</Option>
-                  <Option value="Emily Davis">Emily Davis</Option>
-                  <Option value="lead1">Lead 1</Option>
-                  <Option value="lead2">Lead 2</Option>
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                label="Team Members"
-                name="teamMembers"
-              >
-                <Select mode="multiple" placeholder="Choose members" maxTagCount="responsive">
-                  <Option value="Mike Wilson">Mike Wilson</Option>
-                  <Option value="Sarah Johnson">Sarah Johnson</Option>
-                  <Option value="John Smith">John Smith</Option>
-                  <Option value="Emily Davis">Emily Davis</Option>
-                  <Option value="member1">Member 1</Option>
-                  <Option value="member2">Member 2</Option>
-                </Select>
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Form.Item name="secondaryApprover" hidden>
-            <Input />
-          </Form.Item>
-          <Form.Item name="primaryApprover" hidden>
-            <Input />
-          </Form.Item>
         </Form>
       </Modal>
     );

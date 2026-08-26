@@ -59,7 +59,7 @@ export interface PMPolicy {
 }
 
 export const POLICY_STORAGE_KEY = 'approver-policies-v2'
-export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v2'
+export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v3'
 
 export interface MaintenancePolicy {
   id: string
@@ -98,6 +98,21 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     hierarchyPath: 'India',
     conditions: [],
     createdAt: '2026-01-15'
+  },
+  {
+    id: 'POL-005',
+    name: 'Monthly India Charger Fleet PM',
+    frequency: 1,
+    templateId: 'TMP010',
+    templateTitle: 'Monthly PM for EV Infra',
+    workType: 'Charger',
+    hierarchyKey: 'country_India',
+    hierarchyKeys: ['country_India'],
+    hierarchyLabel: 'India',
+    hierarchyLevel: 'country',
+    hierarchyPath: 'India',
+    conditions: [],
+    createdAt: '2026-03-01'
   },
   {
     id: 'POL-002',

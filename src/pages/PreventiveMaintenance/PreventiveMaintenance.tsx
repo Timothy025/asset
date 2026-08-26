@@ -219,24 +219,57 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
   );
 };
 
-const getStatusAgeDays = (task: MaintenanceTask, field: string): number => {
-  if ((task as any)[field] !== undefined) {
-    return Number((task as any)[field]) || 0;
+const parseAgeDaysLabel = (value: unknown): number | null => {
+  if (value == null || value === '') return null;
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return Math.max(0, Math.floor(value));
   }
-  const hash = (task.id || '').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const text = String(value).trim().toLowerCase();
+  if (!text || text === 'n/a' || text === 'na' || text === '-') return null;
+  if (text === 'today' || text === '0 day' || text === '0 days') return 0;
+  const match = text.match(/(\d+)/);
+  if (match) return parseInt(match[1], 10);
+  return null;
+};
+
+const getStatusAgeDays = (task: MaintenanceTask, field: string): number => {
+  const raw = (task as any)[field];
+
+  if (field === 'workAge') {
+    const parsed = parseAgeDaysLabel(raw);
+    if (parsed !== null) return parsed;
+    const anchor = task.lastService || task.commissionedOn;
+    if (anchor) return Math.max(dayjs().diff(dayjs(anchor), 'day'), 0);
+    return 0;
+  }
+
+  // Status breakdown ages are usually computed, but accept numeric/labels if present
+  const stored = parseAgeDaysLabel(raw);
+  if (stored !== null) return stored;
+
+  const hash = (task.id || task.key || '').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const status = task.status;
+
+  // Demo ages: fill stages that have already happened (Unassigned shows prior-cycle ages).
+  // Requested works have not entered the assignment lifecycle yet.
+  if (status === 'Requested') return 0;
+
   if (field === 'assignedWorkAge') {
-    return task.status === 'Assigned' ? (hash % 8) + 1 : task.status === 'Unassigned' ? 0 : (hash % 3) + 1;
+    return (hash % 8) + 1;
   }
   if (field === 'workingWorkAge') {
-    return task.status === 'Working' ? (hash % 6) + 1 : ['Unassigned', 'Assigned'].includes(task.status) ? 0 : (hash % 3) + 1;
+    if (status === 'Assigned') return 0;
+    return (hash % 6) + 2;
   }
   if (field === 'underReviewApprover1WorkAge') {
-    return task.status === 'Under Review' ? (hash % 5) + 1 : task.status === 'Completed' ? (hash % 2) + 1 : 0;
+    if (status === 'Assigned' || status === 'Working') return 0;
+    return (hash % 5) + 1;
   }
   if (field === 'underReviewApprover2WorkAge') {
-    return task.status === 'Under Review' ? (hash % 4) + 1 : task.status === 'Completed' ? (hash % 2) + 1 : 0;
+    if (status === 'Assigned' || status === 'Working') return 0;
+    return (hash % 4) + 1;
   }
-  return parseInt(task.workAge) || 0;
+  return 0;
 };
 
 type ColumnConfigOption = {
@@ -509,7 +542,7 @@ const PreventiveMaintenance: React.FC = () => {
 
   // Mock data for maintenance tasks with date-shifting and persistence
   const [maintenanceTasks, setMaintenanceTasks] = useState<MaintenanceTask[]>(() => {
-    const saved = localStorage.getItem('pm_tasks_state_v10');
+    const saved = localStorage.getItem('pm_tasks_state_v11');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -817,7 +850,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '8 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'Assigned',
+      status: 'Unassigned',
       priority: 2,
       location: 'Graz',
       make: 'ABB',
@@ -957,7 +990,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '30 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'Working',
+      status: 'Unassigned',
       priority: 1,
       location: 'Salzburg',
       make: 'Kempower',
@@ -1013,7 +1046,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '40 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'Assigned',
+      status: 'Unassigned',
       priority: 2,
       location: 'Vienna',
       make: 'Delta',
@@ -1097,7 +1130,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '55 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'Working',
+      status: 'Unassigned',
       priority: 2,
       location: 'Linz',
       make: 'Siemens',
@@ -1153,7 +1186,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '65 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'Assigned',
+      status: 'Unassigned',
       priority: 3,
       location: 'Graz',
       make: 'ABB',
@@ -1237,7 +1270,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '80 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'Working',
+      status: 'Unassigned',
       priority: 2,
       location: 'Vienna',
       make: 'Ador',
@@ -1293,7 +1326,7 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '90 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'Assigned',
+      status: 'Unassigned',
       priority: 1,
       location: 'Salzburg',
       make: 'Kempower',
@@ -1366,6 +1399,16 @@ const PreventiveMaintenance: React.FC = () => {
         commissionedOn: commissioned.format('YYYY-MM-DD'),
         lastService: last.format('YYYY-MM-DD'),
         overdueBy: overdueStr,
+        workAge: (() => {
+          const parsed = parseAgeDaysLabel(task.workAge);
+          if (parsed !== null) {
+            if (parsed === 0) return 'Today';
+            return parsed === 1 ? '1 day ago' : `${parsed} days ago`;
+          }
+          const hash = (task.id || '').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+          const days = (hash % 40) + 1;
+          return `${days} days ago`;
+        })(),
         status: status,
         requestedBy: isRequested
           ? (task.createdBy === 'System' ? 'Field Technician' : task.createdBy)
@@ -1376,7 +1419,7 @@ const PreventiveMaintenance: React.FC = () => {
       };
     });
 
-    localStorage.setItem('pm_tasks_state_v10', JSON.stringify(shifted));
+    localStorage.setItem('pm_tasks_state_v11', JSON.stringify(shifted));
     return shifted;
   });
 
@@ -1573,7 +1616,7 @@ const PreventiveMaintenance: React.FC = () => {
 
       setMaintenanceTasks((prev) => {
         const updated = [newTask, ...prev];
-        localStorage.setItem('pm_tasks_state_v10', JSON.stringify(updated));
+        localStorage.setItem('pm_tasks_state_v11', JSON.stringify(updated));
         return updated;
       });
       setIsIssueWorkModalVisible(false);
@@ -1595,8 +1638,15 @@ const PreventiveMaintenance: React.FC = () => {
     }
 
     setMaintenanceTasks((prev) => {
+      const bulkById = new Map<string, { templateId?: string; templateTitle?: string; workTitle?: string }>(
+        (formData?.bulkItems || []).map((item: { id: string; templateId?: string; templateTitle?: string; workTitle?: string }) => [
+          item.id,
+          item
+        ])
+      );
       const updated = prev.map((task) => {
         if (!idsToUpdate.includes(task.id)) return task;
+        const bulkItem = bulkById.get(task.id);
         return {
           ...task,
           status: 'Assigned' as const,
@@ -1607,12 +1657,12 @@ const PreventiveMaintenance: React.FC = () => {
           assignees: formData.teamMembers || task.assignees,
           secondaryApprover: formData.secondaryApprover,
           primaryApprover: formData.primaryApprover,
-          templateId: formData.template || task.templateId,
-          templateTitle: formData.templateTitle || task.templateTitle || task.workTitle,
-          workTitle: formData.title || task.workTitle
+          templateId: bulkItem?.templateId || formData.template || task.templateId,
+          templateTitle: bulkItem?.templateTitle || formData.templateTitle || task.templateTitle || task.workTitle,
+          workTitle: bulkItem?.workTitle || formData.title || task.workTitle
         };
       });
-      localStorage.setItem('pm_tasks_state_v10', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v11', JSON.stringify(updated));
       return updated;
     });
 
@@ -1653,7 +1703,7 @@ const PreventiveMaintenance: React.FC = () => {
             }
             return task;
           });
-          localStorage.setItem('pm_tasks_state_v10', JSON.stringify(updated));
+          localStorage.setItem('pm_tasks_state_v11', JSON.stringify(updated));
           return updated;
         });
 
@@ -1828,6 +1878,7 @@ const PreventiveMaintenance: React.FC = () => {
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_val: string, record: MaintenanceTask) => {
           const days = getStatusAgeDays(record, 'workAge');
+          if (days === 0) return 'Today';
           return `${days} ${days === 1 ? 'day' : 'days'}`;
         }
       },
@@ -1953,7 +2004,6 @@ const PreventiveMaintenance: React.FC = () => {
         ),
         key: 'underReviewApprover1WorkAge',
         width: 210,
-        defaultFilteredValue: [{ min: '4', max: '' }],
         filterDropdown: (props: any) => (
           <NumberFilterDropdown {...props} title="Under Review (Sec) Age" />
         ),
@@ -2001,7 +2051,6 @@ const PreventiveMaintenance: React.FC = () => {
         ),
         key: 'underReviewApprover2WorkAge',
         width: 210,
-        defaultFilteredValue: [{ min: '4', max: '' }],
         filterDropdown: (props: any) => (
           <NumberFilterDropdown {...props} title="Under Review (Pri) Age" />
         ),
@@ -2563,7 +2612,7 @@ const PreventiveMaintenance: React.FC = () => {
   const handleRejectTask = (id: string) => {
     setMaintenanceTasks(prev => {
       const updated = prev.filter(t => t.id !== id);
-      localStorage.setItem('pm_tasks_state_v10', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v11', JSON.stringify(updated));
       return updated;
     });
     message.success('PM request rejected');
