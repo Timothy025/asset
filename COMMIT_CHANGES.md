@@ -4,6 +4,20 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: f2f1241
+**Date:** 2026-08-26 16:20:21 +0530
+**Message:** Polish PM bulk issue assignment and Charger Details filters.
+
+**Files Modified:**
+- `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.css`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+
+**Summary:**
+Added Priority beside Date Range in bulk Issue Selected Works, collapsed Selected works by default, renamed Work Status filter label to Field Request, and fixed Charger Details filter icon visibility in fixed table headers. Production `tsc && vite build` succeeded.
+
+---
+
 ## Commit: a1321ff
 **Date:** 2026-08-26 16:13:22 +0530
 **Message:** Improve bulk Issue Selected Works modal for large selections.
