@@ -1637,6 +1637,14 @@ const PreventiveMaintenance: React.FC = () => {
       return;
     }
 
+    const priorityLabel = formData.priority as string | undefined;
+    const priorityFromForm =
+      priorityLabel === 'Highest' ? 1
+        : priorityLabel === 'High' ? 2
+          : priorityLabel === 'Medium' ? 3
+            : priorityLabel === 'Low' ? 4
+              : undefined;
+
     setMaintenanceTasks((prev) => {
       const bulkById = new Map<string, { templateId?: string; templateTitle?: string; workTitle?: string }>(
         (formData?.bulkItems || []).map((item: { id: string; templateId?: string; templateTitle?: string; workTitle?: string }) => [
@@ -1653,6 +1661,7 @@ const PreventiveMaintenance: React.FC = () => {
           scheduledStart: selectedDate,
           maintenanceDue: selectedDate,
           overdueBy: 'N/A',
+          priority: priorityFromForm ?? task.priority,
           lead: formData.teamLead || task.lead,
           assignees: formData.teamMembers || task.assignees,
           secondaryApprover: formData.secondaryApprover,
@@ -1757,7 +1766,7 @@ const PreventiveMaintenance: React.FC = () => {
         title: 'Charger Details',
         dataIndex: 'serialNumber',
         key: 'charger',
-        width: 180,
+        width: 210,
         fixed: 'left' as const,
         ellipsis: true,
         filters: makeModelTreeData,
@@ -2369,7 +2378,7 @@ const PreventiveMaintenance: React.FC = () => {
         width: 100,
         filteredValue: getControlledFilterValue(tableFilters.status),
         filters: [
-          { text: 'Requested', value: 'Requested' },
+          { text: 'Field Request', value: 'Requested' },
           { text: 'Unassigned', value: 'Unassigned' },
           { text: 'Assigned', value: 'Assigned' },
           { text: 'Working', value: 'Working' },
@@ -3806,7 +3815,8 @@ const PreventiveMaintenance: React.FC = () => {
                       }}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Status:</span> {value}
+                      <span style={{ fontWeight: 600 }}>Status:</span>{' '}
+                      {value === 'Requested' ? 'Field Request' : value}
                     </Tag>
                   )) : (
                     <Tag
@@ -3815,7 +3825,8 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Status:</span> {tableFilters.status}
+                      <span style={{ fontWeight: 600 }}>Status:</span>{' '}
+                      {tableFilters.status === 'Requested' ? 'Field Request' : tableFilters.status}
                     </Tag>
                   )}
                 </>

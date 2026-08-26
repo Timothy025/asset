@@ -81,7 +81,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   const [localTasks, setLocalTasks] = useState<WorkTemplateItem[]>([]);
   const [bulkFilter, setBulkFilter] = useState('');
   const [editableBulkItems, setEditableBulkItems] = useState<IssueWorkItemSummary[]>([]);
-  const [bulkWorksExpanded, setBulkWorksExpanded] = useState(true);
+  const [bulkWorksExpanded, setBulkWorksExpanded] = useState(false);
   const taskListEndRef = useRef<HTMLDivElement>(null);
 
   const isBulk = Boolean(bulkItems && bulkItems.length > 1);
@@ -196,7 +196,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
       setLocalTasks([]);
       setBulkFilter('');
       setEditableBulkItems([]);
-      setBulkWorksExpanded(true);
+      setBulkWorksExpanded(false);
       return;
     }
 
@@ -212,7 +212,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
           };
         })
       );
-      setBulkWorksExpanded(true);
+      setBulkWorksExpanded(false);
       form.setFieldsValue({
         priority: 'Medium',
         serviceType: 'internal',
@@ -562,23 +562,37 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
             <div className="issue-bulk-assign">
               <div className="issue-bulk-assign-title">Assignment</div>
 
-              <Form.Item
-                label={<span>Date Range <span style={{ color: '#E23151' }}>*</span></span>}
-                name="dateRange"
-                rules={[{ required: true, message: 'Please select date range' }]}
-              >
-                <RangePicker
-                  style={{ width: '100%' }}
-                  suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
-                  placeholder={['Start date', 'End date']}
-                />
-              </Form.Item>
+              <Row gutter={12}>
+                <Col span={12}>
+                  <Form.Item
+                    label={<span>Priority <span style={{ color: '#E23151' }}>*</span></span>}
+                    name="priority"
+                    rules={[{ required: true, message: 'Please select priority' }]}
+                  >
+                    <Select placeholder="Select priority">
+                      <Option value="Highest">Highest</Option>
+                      <Option value="High">High</Option>
+                      <Option value="Medium">Medium</Option>
+                      <Option value="Low">Low</Option>
+                    </Select>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    label={<span>Date Range <span style={{ color: '#E23151' }}>*</span></span>}
+                    name="dateRange"
+                    rules={[{ required: true, message: 'Please select date range' }]}
+                  >
+                    <RangePicker
+                      style={{ width: '100%' }}
+                      suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
+                      placeholder={['Start date', 'End date']}
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
 
               <Form.Item name="serviceType" hidden>
-                <Input />
-              </Form.Item>
-
-              <Form.Item name="priority" hidden>
                 <Input />
               </Form.Item>
 

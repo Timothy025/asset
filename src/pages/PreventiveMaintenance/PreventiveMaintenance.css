@@ -1140,6 +1140,37 @@
   text-align: center !important;
 }
 
-.preventive-maintenance .pm-maintenance-table .ant-checkbox-wrapper-disabled {
+/* Keep filter icons visible in fixed header cells (title + icon share the cell). */
+.preventive-maintenance .pm-maintenance-table .ant-table-thead > tr > th .ant-table-filter-column {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table-thead > tr > th .ant-table-column-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table-thead > tr > th .ant-table-filter-trigger {
+  flex: 0 0 auto;
+  margin-inline: 0 !important;
+  color: rgba(0, 0, 0, 0.45);
+  position: relative;
+  z-index: 1;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table-thead > tr > th .ant-table-filter-trigger:hover,
+.preventive-maintenance .pm-maintenance-table .ant-table-thead > tr > th .ant-table-filter-trigger.active {
+  color: #E23151;
+}
+
+.preventive-maintenance .pm-maintenance-table .ant-table-checkbox-wrapper-disabled {
   cursor: not-allowed;
 }
