@@ -4,6 +4,42 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 0ab929c
+**Date:** 2026-08-26 08:21:15 +0530
+**Message:** Stabilize template editing and add media remarks for PM work.
+
+**Files Modified:**
+- `src/components/ChecklistModal/ChecklistModal.css`
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- `src/components/PMPolicyManagementModal/PMPolicyManagementModal.css`
+- `src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx`
+- `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+- `src/components/WorkDetailsModal/WorkDetailsModal.tsx`
+- `src/data/sowOmWorkTemplate.ts`
+- `src/pages/MasterData/MasterDataPage.css`
+- `src/pages/MasterData/MasterDataPage.tsx`
+- `src/pages/MasterData/PolicyTab.css`
+- `src/pages/MasterData/PolicyTab.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/pages/RoleManagement/RoleManagement.tsx`
+- `src/pages/Settings/SettingsPage.tsx`
+- `src/pages/TemplateBuilder/SortableChecklistItem.tsx`
+- `src/pages/TemplateBuilder/TemplateBuilderPage.css`
+- `src/pages/TemplateBuilder/TemplateBuilderPage.tsx`
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- `src/pages/WorkManagement/WorkManagementPage.tsx`
+- `src/utils/checklistDataTypes.ts`
+- `src/utils/mediaRemarks.ts`
+- `src/utils/policyManagement.ts`
+- `src/utils/workTemplateModel.ts`
+
+**Summary:**
+Moved Policy from Settings into Master Data, fixed work-template inline heading edits so layout no longer jumps, and added per-attachment media remarks (including single media, up to 20 slots). Seeded EV Infra PM evidence with 3-photo and document remark examples and example attachments in View Work. Fixed `getPolicyNarrowValues` typing for optional maintenance-policy conditions. Production `tsc && vite build` succeeded.
+
+---
+
 ## Commit: 7c71ae7
 **Date:** 2026-08-25 16:40:45 +0530
 **Message:** Update PM policy history and geo-fence warning UI.
