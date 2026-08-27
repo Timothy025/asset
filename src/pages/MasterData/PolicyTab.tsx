@@ -1183,7 +1183,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
               >
                 <Select
                   showSearch
-                  placeholder="Search user or team…"
+                  placeholder="Search person…"
                   optionFilterProp="label"
                   options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
                 />
@@ -1194,7 +1194,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                 <Select
                   allowClear
                   showSearch
-                  placeholder="Search user or team…"
+                  placeholder="Search person…"
                   optionFilterProp="label"
                   options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
                 />
@@ -1208,7 +1208,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                 <Select
                   allowClear
                   showSearch
-                  placeholder="Search user or team…"
+                  placeholder="Search person…"
                   optionFilterProp="label"
                   options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
                 />
@@ -1223,7 +1223,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                   mode="multiple"
                   showSearch
                   allowClear
-                  placeholder="Search user or team…"
+                  placeholder="Search person…"
                   optionFilterProp="label"
                   options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
                 />

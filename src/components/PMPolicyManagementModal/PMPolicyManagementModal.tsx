@@ -199,7 +199,7 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
             name: values.name,
             appliesTo: ['Preventive Maintenance'],
             approver1: 'J. Carter',
-            assignee: 'Contractor Team A',
+            assignee: 'James Carter',
             hierarchyKey: 'country_India',
             hierarchyKeys: ['country_India'],
             hierarchyLabel: 'India',

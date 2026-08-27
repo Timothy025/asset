@@ -58,7 +58,7 @@ export interface PMPolicy {
   oems?: string[]
 }
 
-export const POLICY_STORAGE_KEY = 'approver-policies-v3'
+export const POLICY_STORAGE_KEY = 'approver-policies-v4'
 export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v4'
 
 export interface MaintenancePolicy {
@@ -174,8 +174,6 @@ export const POLICY_APPROVER_OPTIONS = [
   'S. Hayes',
   'A. Brooks',
   'M. Rivera',
-  'Exicom_TamilNadu',
-  'DC_Team',
   'Andrea Meuschke',
   'Sarah Johnson',
   'Mike Chen',
@@ -183,8 +181,6 @@ export const POLICY_APPROVER_OPTIONS = [
   'Emily Davis',
   'David Kim',
   'James Carter',
-  'Contractor Team A',
-  'Contractor Team B'
 ]
 
 export const POLICY_NARROW_FIELDS: { label: string; value: PolicyNarrowField }[] = [
@@ -883,7 +879,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Global default',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'J. Carter',
-    assignee: 'Contractor Team A',
+    assignee: 'James Carter',
     hierarchyKey: 'country_India',
     hierarchyKeys: ['country_India'],
     hierarchyLabel: 'India',
@@ -900,7 +896,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'S. Hayes',
     approver2: 'A. Brooks',
-    assignee: 'Contractor Team A',
+    assignee: 'Marcus Hale',
     hierarchyKey: 'region_South',
     hierarchyKeys: ['region_South'],
     hierarchyLabel: 'South',
@@ -929,8 +925,8 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     id: 'POL-004',
     name: 'Exicom — Tamil Nadu AMC',
     appliesTo: ['Preventive Maintenance'],
-    approver1: 'Exicom_TamilNadu',
-    assignee: 'DC_Team',
+    approver1: 'Emily Davis',
+    assignee: 'David Kim',
     hierarchyKey: 'state_Tamil_Nadu',
     hierarchyKeys: ['state_Tamil_Nadu'],
     hierarchyLabel: 'Tamil Nadu',

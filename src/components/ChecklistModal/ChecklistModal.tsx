@@ -818,8 +818,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     'Alex Rodriguez',
     'Emily Davis',
     'David Kim',
-    'Contractor Team A',
-    'Contractor Team B'
+    'James Carter',
+    'Marcus Hale'
   ];
 
   // Initial default comments for empty tasks
@@ -3725,11 +3725,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               <Option value="Alex Rodriguez">Alex Rodriguez</Option>
               <Option value="Emily Davis">Emily Davis</Option>
               <Option value="David Kim">David Kim</Option>
-              <Option value="Contractor Team A">Contractor Team A</Option>
-              <Option value="Contractor Team B">Contractor Team B</Option>
-              <Option value="Project Manager">Project Manager</Option>
-              <Option value="Site Engineer">Site Engineer</Option>
-              <Option value="Quality Inspector">Quality Inspector</Option>
+              <Option value="James Carter">James Carter</Option>
+              <Option value="Marcus Hale">Marcus Hale</Option>
+              <Option value="Andrea Meuschke">Andrea Meuschke</Option>
             </Select>
           </Form.Item>
 

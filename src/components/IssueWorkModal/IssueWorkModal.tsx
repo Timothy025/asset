@@ -339,8 +339,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
           <Form.Item label="Primary Approver" name="primaryApprover">
             <Select placeholder="Choose primary approver" allowClear>
               <Option value="Alex Turner">Alex Turner</Option>
-              <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
-              <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
+              <Option value="Sarah Johnson">Sarah Johnson</Option>
+              <Option value="Mike Wilson">Mike Wilson</Option>
               <Option value="Manager Craig">Manager Craig</Option>
               <Option value="David Lee">David Lee</Option>
             </Select>
@@ -350,8 +350,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
           <Form.Item label="Secondary Approver" name="secondaryApprover">
             <Select placeholder="Choose secondary approver" allowClear>
               <Option value="Alex Turner">Alex Turner</Option>
-              <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
-              <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
+              <Option value="Sarah Johnson">Sarah Johnson</Option>
+              <Option value="Mike Wilson">Mike Wilson</Option>
               <Option value="Manager Craig">Manager Craig</Option>
               <Option value="David Lee">David Lee</Option>
             </Select>
@@ -366,10 +366,10 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
             name="teamLead"
           >
             <Select placeholder="Choose lead" allowClear>
-              <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
-              <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
-              <Option value="John Smith">John Smith (Pre-assigned: Region South)</Option>
-              <Option value="Emily Davis">Emily Davis (Pre-assigned: OEM Delta)</Option>
+              <Option value="Mike Wilson">Mike Wilson</Option>
+              <Option value="Sarah Johnson">Sarah Johnson</Option>
+              <Option value="John Smith">John Smith</Option>
+              <Option value="Emily Davis">Emily Davis</Option>
               <Option value="James Carter">James Carter</Option>
               <Option value="Daniel Brooks">Daniel Brooks</Option>
             </Select>
@@ -385,10 +385,10 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
               placeholder="Choose assignees"
               maxTagCount="responsive"
             >
-              <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
-              <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
-              <Option value="John Smith">John Smith (Pre-assigned: Region South)</Option>
-              <Option value="Emily Davis">Emily Davis (Pre-assigned: OEM Delta)</Option>
+              <Option value="Mike Wilson">Mike Wilson</Option>
+              <Option value="Sarah Johnson">Sarah Johnson</Option>
+              <Option value="John Smith">John Smith</Option>
+              <Option value="Emily Davis">Emily Davis</Option>
               <Option value="Marcus Hale">Marcus Hale</Option>
               <Option value="Laura Bennett">Laura Bennett</Option>
             </Select>
