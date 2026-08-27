@@ -786,3 +786,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/pages/ProjectDetail/ProjectDetail.tsx`
   - `src/pages/WorkManagement/WorkManagementPage.tsx`
 - **Summary**: Refactored the `WorkManagementPage` columns to exactly match the requested sequence. Added missing fields to `ServiceWork` (e.g. `approvers`, `acceptedWorkAge`) and updated `Task` interfaces to allow `"lowest"` and `"highest"` priority values to prevent build errors.
+
+---
+
+### Commit: `3cc88b4`
+- **Date**: Thu Aug 27 15:43:03 2026 +0530
+- **Message**: `style(PreventiveMaintenance): restore nested tree grouping for work age and deviation in customize column menu`
+- **Files Modified**:
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- **Summary**: Grouped the Work Age and Deviation sub-columns into their respective expandable parent trees within the "Customize Column" popover menu, keeping the table render sequence intact.
