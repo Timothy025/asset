@@ -6,3 +6,6 @@ build/
 .env
 # Local Netlify folder
 .netlify
+
+# Contentsquare wizard (generated)
+.cs-wizard/

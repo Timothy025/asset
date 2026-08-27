@@ -1578,50 +1578,6 @@ const MasterDataPage: React.FC = () => {
       createdBy: 'Sarah Johnson'
     },
     {
-      key: '2',
-      templateId: 'TMP003',
-      templateTitle: 'Old Station Single Station',
-      templateType: 'Work',
-      noOfChecklistGroups: 12,
-      status: 'Active',
-      createdDate: '2024-01-17',
-      lastModified: '2024-01-19',
-      createdBy: 'Mike Wilson'
-    },
-    {
-      key: '3',
-      templateId: 'TMP004',
-      templateTitle: 'Old Station Multi Station',
-      templateType: 'Work',
-      noOfChecklistGroups: 14,
-      status: 'Active',
-      createdDate: '2024-01-18',
-      lastModified: '2024-01-21',
-      createdBy: 'Emily Davis'
-    },
-    {
-      key: '4',
-      templateId: 'TMP005',
-      templateTitle: 'Routine Maintenance Check',
-      templateType: 'Work',
-      noOfChecklistGroups: 8,
-      status: 'Active',
-      createdDate: '2024-01-19',
-      lastModified: '2024-01-22',
-      createdBy: 'David Brown'
-    },
-    {
-      key: '5',
-      templateId: 'TMP006',
-      templateTitle: 'Emergency Repair Protocol',
-      templateType: 'Work',
-      noOfChecklistGroups: 6,
-      status: 'Active',
-      createdDate: '2024-01-20',
-      lastModified: '2024-01-23',
-      createdBy: 'Lisa Anderson'
-    },
-    {
       key: '6',
       templateId: 'TMP007',
       templateTitle: 'Executive Project – Standard Installation',
@@ -1631,28 +1587,6 @@ const MasterDataPage: React.FC = () => {
       createdDate: '2024-02-01',
       lastModified: '2024-02-05',
       createdBy: 'Andrea Meuschke'
-    },
-    {
-      key: '7',
-      templateId: 'TMP008',
-      templateTitle: 'Permitting & Approvals Checklist',
-      templateType: 'Installation',
-      noOfChecklistGroups: 7,
-      status: 'Active',
-      createdDate: '2024-02-02',
-      lastModified: '2024-02-06',
-      createdBy: 'Sarah Johnson'
-    },
-    {
-      key: '8',
-      templateId: 'TMP009',
-      templateTitle: 'Commissioning & Go-Live Readiness',
-      templateType: 'Work',
-      noOfChecklistGroups: 9,
-      status: 'Active',
-      createdDate: '2024-02-03',
-      lastModified: '2024-02-03',
-      createdBy: 'Mike Wilson'
     }
   ])
 
