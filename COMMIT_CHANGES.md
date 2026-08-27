@@ -882,3 +882,15 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/data/htYardPmWorkTemplate.ts`
   - `src/data/sowOmWorkTemplate.ts`
 - **Summary**: Implemented Ant Design column `sorter` functions for all text, number, and age columns that were previously missing them in both the Work Management and Preventive Maintenance tables. Additionally, fixed TypeScript typing issues in the template data (`'short text'` to `'text'`) that were blocking the build.
+
+---
+
+### Commit: `88fd2dd`
+- **Date**: Thu Aug 27 21:43:23 2026 +0530
+- **Message**: `feat(workflow): integrate Accepted status into work lifecycles, modals, and metric cards across PM and Work Management`
+- **Files Modified**:
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+  - `src/pages/WorkManagement/WorkManagementPage.tsx`
+  - `src/components/ChecklistModal/ChecklistModal.tsx`
+  - `src/components/WorkDetailsModal/WorkDetailsModal.tsx`
+- **Summary**: Formally introduced the "Accepted" stage into the overarching application lifecycle logic. The `Accepted` status is now included in the global metric summary cards above the Work Management table, correctly styled and mapped in the Preventive Maintenance dropdowns, and seamlessly integrated between "Assigned" and "Working" in the workflow timeline sequences inside the main Action modals (`ChecklistModal` / `WorkDetailsModal`).
