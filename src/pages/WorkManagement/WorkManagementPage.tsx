@@ -89,7 +89,7 @@ export interface ServiceWork {
   stage: WorkStage;
   state: string;
   lead: string;
-  priority: 'low' | 'medium' | 'high' | 'urgent';
+  priority: 'low' | 'medium' | 'high' | 'urgent' | 'lowest';
   status: 'not-started' | 'in-progress' | 'completed' | 'delayed';
   owner: string;
   members: string[];
@@ -110,6 +110,17 @@ export interface ServiceWork {
   tags?: string[];
   attachments?: any[];
   activities?: any[];
+  charger?: string;
+  typePower?: string;
+  approvers?: string[];
+  scheduledStartDeviation?: string | number;
+  workAge?: string | number;
+  assignedWorkAge?: string | number;
+  acceptedWorkAge?: string | number;
+  workingWorkAge?: string | number;
+  underReviewApprover1WorkAge?: string | number;
+  underReviewApprover2WorkAge?: string | number;
+  completedOn?: string;
 }
 
 interface ScheduledPmWork {
@@ -2412,7 +2423,7 @@ const WorkManagementPage: React.FC = () => {
       ),
     },
     {
-      title: 'Charger Station & CPID',
+      title: 'Charging station',
       key: 'station',
       width: 200,
       align: 'left' as const,
@@ -2439,7 +2450,6 @@ const WorkManagementPage: React.FC = () => {
         return selectedValue === `${station}_${cpId}`;
       },
       render: (_: any, record: ServiceWork) => {
-        // Mocking station name and CPID consistently
         const parts = record.location.split(' - ');
         const stationName = parts[0] || 'Unknown Station';
         const cpid = `CP${String(parseInt(record.id, 10) * 123456).padStart(8, '0')}`; 
@@ -2452,7 +2462,22 @@ const WorkManagementPage: React.FC = () => {
       },
     },
     {
-      title: 'Work Title',
+      title: 'Charger Details',
+      dataIndex: 'charger',
+      key: 'charger',
+      width: 150,
+      ellipsis: true,
+      render: (text: string) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
+    },
+    {
+      title: 'Type | Power',
+      dataIndex: 'typePower',
+      key: 'typePower',
+      width: 120,
+      render: (text: string) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
+    },
+    {
+      title: 'Work Name',
       dataIndex: 'title',
       key: 'title',
       ellipsis: true,
@@ -2462,7 +2487,7 @@ const WorkManagementPage: React.FC = () => {
     },
     {
       title: 'Assignees',
-      key: 'assignees',
+      key: 'assigneeCol',
       width: 350,
       ellipsis: true,
       filters: Array.from(new Set(serviceWorksData.flatMap(w => [w.lead, ...(w.members || [])]).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
@@ -2511,7 +2536,7 @@ const WorkManagementPage: React.FC = () => {
                   <div>
                     {allAssignees.slice(2).map((member, index) => (
                       <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
-                        {member}
+                         {member}
                       </div>
                     ))}
                   </div>
@@ -2542,6 +2567,16 @@ const WorkManagementPage: React.FC = () => {
       },
     },
     {
+      title: 'Approvers',
+      dataIndex: 'approvers',
+      key: 'approvers',
+      width: 150,
+      render: (approvers: string[]) => {
+        if (!approvers || approvers.length === 0) return <span>-</span>;
+        return <span style={{ fontSize: '13px' }}>{approvers.join(', ')}</span>;
+      }
+    },
+    {
       title: 'Priority',
       dataIndex: 'priority',
       key: 'priority',
@@ -2558,23 +2593,91 @@ const WorkManagementPage: React.FC = () => {
       render: (text: string) => getPriorityRender(text),
     },
     {
-      title: 'Age',
-      dataIndex: 'createdDate',
-      key: 'age',
-      width: 100,
-      render: (text: string) => (
-        <span style={{ fontSize: '13px', color: '#262626' }}>{getAge(text)}</span>
+      title: 'State',
+      dataIndex: 'state',
+      key: 'state',
+      width: 130,
+      ellipsis: true,
+      filters: Array.from(new Set(serviceWorksData.map(w => w.state).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+      onFilter: (value: any, record: ServiceWork) => record.state === value,
+      sorter: (a: ServiceWork, b: ServiceWork) => (a.state || '').localeCompare(b.state || ''),
+      render: (state: string) => <span style={{ fontSize: '13px' }}>{state || '-'}</span>,
+    },
+    {
+      title: 'Scheduled date',
+      dataIndex: 'scheduledDate',
+      key: 'scheduledDate',
+      width: 120,
+      sorter: (a: ServiceWork, b: ServiceWork) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime(),
+      render: (date: string) => (
+        <span style={{ fontSize: '13px' }}>{date ? dayjs(date).format('D MMM YYYY') : '-'}</span>
       ),
     },
     {
-      title: 'Scheduled For',
-      key: 'scheduled',
-      width: 200,
-      render: (_: any, record: ServiceWork) => (
-        <span style={{ fontSize: '13px', color: '#262626' }}>{getScheduledRange(record.scheduledDate, record.dueDate)}</span>
+      title: 'Schedule start deviation',
+      dataIndex: 'scheduledStartDeviation',
+      key: 'scheduledStartDeviation',
+      width: 160,
+      render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
+    },
+    {
+      title: 'Total work age',
+      dataIndex: 'workAge',
+      key: 'workAge',
+      width: 120,
+      render: (text: string | number, record: ServiceWork) => <span style={{ fontSize: '13px' }}>{text || getAge(record.createdDate)}</span>
+    },
+    {
+      title: 'Assigned work age',
+      dataIndex: 'assignedWorkAge',
+      key: 'assignedWorkAge',
+      width: 140,
+      render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
+    },
+    {
+      title: 'Accepted work age',
+      dataIndex: 'acceptedWorkAge',
+      key: 'acceptedWorkAge',
+      width: 140,
+      render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
+    },
+    {
+      title: 'Working work age',
+      dataIndex: 'workingWorkAge',
+      key: 'workingWorkAge',
+      width: 140,
+      render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
+    },
+    {
+      title: 'Under review (Approver 1) work age',
+      dataIndex: 'underReviewApprover1WorkAge',
+      key: 'underReviewApprover1WorkAge',
+      width: 230,
+      render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
+    },
+    {
+      title: 'Under review (Approver 2) work age',
+      dataIndex: 'underReviewApprover2WorkAge',
+      key: 'underReviewApprover2WorkAge',
+      width: 230,
+      render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
+    },
+    {
+      title: 'Completed On',
+      dataIndex: 'completedOn',
+      key: 'completedOn',
+      width: 120,
+      render: (date: string) => <span style={{ fontSize: '13px' }}>{date ? dayjs(date).format('D MMM YYYY') : '-'}</span>
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: 120,
+      render: (status: string, record: ServiceWork) => (
+        <Tag color={getStatusColor(status || record.stage)}>{status || record.stage}</Tag>
       ),
     },
-
   ];
 
   return (

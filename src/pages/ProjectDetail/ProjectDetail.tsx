@@ -206,7 +206,7 @@ export interface Task {
   startDate?: string; // Task start date for dependency calculations
   dateRange?: [string, string];
   assignee?: string;
-  priority: 'low' | 'medium' | 'high' | 'urgent';
+  priority: 'lowest' | 'low' | 'medium' | 'high' | 'highest' | 'urgent';
   tags?: string[];
   dataType?: 'text' | 'textarea' | 'number' | 'date' | 'multiple_choice' | 'dropdown' | 'radio' | 'checkbox' | 'image' | 'media' | 'video' | 'document' | 'email' | 'phone' | 'url' | 'currency' | 'percentage';
   value?: any;
