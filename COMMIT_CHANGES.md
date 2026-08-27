@@ -804,3 +804,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Login/Login.tsx`
 - **Summary**: Added secondary hardcoded demo login credentials (`demo@steam-a.com` / `Demo@2026`) for evaluation purposes.
+
+---
+
+### Commit: `47de12f`
+- **Date**: Thu Aug 27 15:47:22 2026 +0530
+- **Message**: `feat(work-management): add missing column filters matching PM module`
+- **Files Modified**:
+  - `src/pages/WorkManagement/WorkManagementPage.tsx`
+- **Summary**: Implemented missing complex filters on the Work Management table to ensure feature parity with the PM module. Added tree dropdown for Make/Model in Charger Details, custom text search for Work Name, date range pickers for Scheduled Date & Completed On, and dynamic type/power filtering.
