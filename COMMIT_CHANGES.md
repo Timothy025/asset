@@ -813,3 +813,13 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/WorkManagement/WorkManagementPage.tsx`
 - **Summary**: Implemented missing complex filters on the Work Management table to ensure feature parity with the PM module. Added tree dropdown for Make/Model in Charger Details, custom text search for Work Name, date range pickers for Scheduled Date & Completed On, and dynamic type/power filtering.
+
+---
+
+### Commit: `996b213`
+- **Date**: Thu Aug 27 15:51:43 2026 +0530
+- **Message**: `style(tables): format approver column with mock data and blue primary/secondary styling`
+- **Files Modified**:
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+  - `src/pages/WorkManagement/WorkManagementPage.tsx`
+- **Summary**: Updated the `approvers` column rendering logic in both PM and Work Management tables. It now defaults to mock data if empty and styles the primary approver with a dark blue tag and secondary approvers with a light blue tag to visually match the assignees column.
