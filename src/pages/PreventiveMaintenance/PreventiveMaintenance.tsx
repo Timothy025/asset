@@ -1806,9 +1806,9 @@ const PreventiveMaintenance: React.FC = () => {
           getStatusAgeDays(a, 'workAge') - getStatusAgeDays(b, 'workAge'),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_val: string, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'workAge');
-          if (days === 0) return 'Today';
-          return `${days} ${days === 1 ? 'day' : 'days'}`;
+          const days = Math.max(0, getStatusAgeDays(record, 'workAge'));
+          if (days === 0) return '0d';
+          return `${days}d`;
         }
       },
       {
@@ -1849,9 +1849,9 @@ const PreventiveMaintenance: React.FC = () => {
           getStatusAgeDays(a, 'assignedWorkAge') - getStatusAgeDays(b, 'assignedWorkAge'),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_: any, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'assignedWorkAge');
+          const days = Math.max(0, getStatusAgeDays(record, 'assignedWorkAge'));
           if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+          return <span>{days}d</span>;
         }
       },
       {
@@ -1892,9 +1892,9 @@ const PreventiveMaintenance: React.FC = () => {
           getStatusAgeDays(a, 'acceptedWorkAge') - getStatusAgeDays(b, 'acceptedWorkAge'),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_: any, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'acceptedWorkAge');
+          const days = Math.max(0, getStatusAgeDays(record, 'acceptedWorkAge'));
           if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+          return <span>{days}d</span>;
         }
       },
       {
@@ -1935,9 +1935,9 @@ const PreventiveMaintenance: React.FC = () => {
           getStatusAgeDays(a, 'workingWorkAge') - getStatusAgeDays(b, 'workingWorkAge'),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_: any, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'workingWorkAge');
+          const days = Math.max(0, getStatusAgeDays(record, 'workingWorkAge'));
           if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+          return <span>{days}d</span>;
         }
       },
       {
@@ -1978,9 +1978,9 @@ const PreventiveMaintenance: React.FC = () => {
           getStatusAgeDays(a, 'underReviewApprover1WorkAge') - getStatusAgeDays(b, 'underReviewApprover1WorkAge'),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_: any, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'underReviewApprover1WorkAge');
+          const days = Math.max(0, getStatusAgeDays(record, 'underReviewApprover1WorkAge'));
           if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+          return <span>{days}d</span>;
         }
       },
       {
@@ -2021,9 +2021,9 @@ const PreventiveMaintenance: React.FC = () => {
           getStatusAgeDays(a, 'underReviewApprover2WorkAge') - getStatusAgeDays(b, 'underReviewApprover2WorkAge'),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_: any, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'underReviewApprover2WorkAge');
+          const days = Math.max(0, getStatusAgeDays(record, 'underReviewApprover2WorkAge'));
           if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+          return <span>{days}d</span>;
         }
       },
       {
@@ -2358,9 +2358,8 @@ const PreventiveMaintenance: React.FC = () => {
         sla: 'NA',
         workAge: (() => {
           const days = Math.max(dayjs().diff(dayjs(maintenanceTask.commissionedOn || maintenanceTask.lastService || '2024-01-20'), 'day'), 0);
-          if (days === 0) return 'Today';
-          if (days === 1) return '1 day';
-          return `${days} days`;
+          if (days === 0) return '0d';
+          return `${days}d`;
         })(),
         stationName: maintenanceTask.stationName,
         chargePoint: maintenanceTask.cpId || '-',
