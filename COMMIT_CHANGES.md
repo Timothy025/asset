@@ -903,3 +903,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/WorkManagement/WorkManagementPage.tsx`
 - **Summary**: Updated the "Create Service Work" modal form to make the Charge Point ID (CPID) field optional. Removed the mandatory validation rule and the red asterisk indicator from the `chargePoint` field, allowing users to submit broad station-level work without being forced to attach it to a specific CPID.
+
+---
+
+### Commit: `813520b`
+- **Date**: Thu Aug 27 21:48:03 2026 +0530
+- **Message**: `style(pm): format work age to consistently use 'd' suffix and prevent negative values`
+- **Files Modified**:
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- **Summary**: Adjusted all Work Age columns (Total, Assigned, Accepted, Working, Under Review) in the Preventive Maintenance module to ensure they strictly evaluate to non-negative boundaries via `Math.max(0, ...)`. Altered the display formatting from appending " days" or "Today" to appending an abbreviated "d" suffix (e.g., "0d", "5d"), aligning with the UI presentation found in the Work Management module.
