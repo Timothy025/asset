@@ -3494,10 +3494,7 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
                   </Form.Item>
                   <Form.Item
                     name="chargePoint"
-                    label={<span>Charge Point <span style={{ color: '#ff4d4f' }}>*</span></span>}
-                    rules={[
-                      { required: true, message: 'Please select a charge point.' }
-                    ]}
+                    label="Charge Point"
                     style={{ marginBottom: 8 }}
                   >
                     <Select placeholder="Choose CPID">
