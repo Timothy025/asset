@@ -359,7 +359,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Admin User',
     assignedBy: 'Andrea Meuschke',
     assignee: 'Tim',
-    dueDate: dayjs().add(3, 'day').format('YYYY-MM-DD')
+    dueDate: dayjs().add(3, 'day').format('YYYY-MM-DD'),
+    charger: 'Kempower Satellite',
+    typePower: 'AC | 22kW',
+    workAge: '18d',
+    assignedWorkAge: '17d',
+    acceptedWorkAge: '14d',
+    workingWorkAge: '13d',
+    underReviewApprover1WorkAge: '12d',
+    underReviewApprover2WorkAge: '11d'
   },
   {
     key: '1',
@@ -387,7 +395,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Admin User',
     assignedBy: 'Manager Craig',
     assignee: 'John Smith',
-    dueDate: dayjs().add(7, 'day').format('YYYY-MM-DD')
+    dueDate: dayjs().add(7, 'day').format('YYYY-MM-DD'),
+    charger: 'Kempower Satellite',
+    typePower: 'DC | 150kW',
+    workAge: '9d',
+    assignedWorkAge: '7d',
+    acceptedWorkAge: '6d',
+    workingWorkAge: '4d',
+    underReviewApprover1WorkAge: '3d',
+    underReviewApprover2WorkAge: '2d'
   },
   {
     key: '2',
@@ -415,7 +431,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'System',
     assignedBy: 'Marcus Hale',
     assignee: 'Mike Wilson',
-    dueDate: dayjs().add(20, 'day').format('YYYY-MM-DD')
+    dueDate: dayjs().add(20, 'day').format('YYYY-MM-DD'),
+    charger: 'Tritium RTM75',
+    typePower: 'DC | 200kW',
+    workAge: '29d',
+    assignedWorkAge: '25d',
+    acceptedWorkAge: '22d',
+    workingWorkAge: '20d',
+    underReviewApprover1WorkAge: '19d',
+    underReviewApprover2WorkAge: '18d'
   },
   {
     key: '3',
@@ -442,7 +466,15 @@ const serviceWorksData: ServiceWork[] = [
     lead: 'Mike Wilson',
     createdBy: 'James Carter',
     assignedBy: 'Daniel Brooks',
-    dueDate: '2024-01-25'
+    dueDate: '2024-01-25',
+    charger: 'ABB Terra 54',
+    typePower: 'DC | 200kW',
+    workAge: '13d',
+    assignedWorkAge: '10d',
+    acceptedWorkAge: '9d',
+    workingWorkAge: '8d',
+    underReviewApprover1WorkAge: '7d',
+    underReviewApprover2WorkAge: '6d'
   },
   {
     key: '4',
@@ -470,7 +502,16 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Marcus Hale',
     assignedBy: 'Admin User',
     assignee: 'David Brown',
-    dueDate: '2024-01-17'
+    completedOn: dayjs().subtract(7, 'day').format('YYYY-MM-DD'),
+    dueDate: '2024-01-17',
+    charger: 'ChargePoint Express',
+    typePower: 'DC | 75kW',
+    workAge: '6d',
+    assignedWorkAge: '2d',
+    acceptedWorkAge: '1d',
+    workingWorkAge: '0d',
+    underReviewApprover1WorkAge: '-1d',
+    underReviewApprover2WorkAge: '-2d'
   },
   // Additional Unassigned Work Items
   {
@@ -498,7 +539,15 @@ const serviceWorksData: ServiceWork[] = [
     lead: 'David Chen',
     createdBy: 'Daniel Brooks',
     assignedBy: 'James Carter',
-    dueDate: '2024-01-22'
+    dueDate: '2024-01-22',
+    charger: 'ABB Terra 54',
+    typePower: 'DC | 50kW',
+    workAge: '9d',
+    assignedWorkAge: '5d',
+    acceptedWorkAge: '2d',
+    workingWorkAge: '0d',
+    underReviewApprover1WorkAge: '-1d',
+    underReviewApprover2WorkAge: '-2d'
   },
   {
     key: '6',
@@ -525,7 +574,15 @@ const serviceWorksData: ServiceWork[] = [
     lead: 'Tom Anderson',
     createdBy: 'Admin User',
     assignedBy: 'Marcus Hale',
-    dueDate: '2024-01-24'
+    dueDate: '2024-01-24',
+    charger: 'Kempower Satellite',
+    typePower: 'DC | 75kW',
+    workAge: '21d',
+    assignedWorkAge: '19d',
+    acceptedWorkAge: '18d',
+    workingWorkAge: '16d',
+    underReviewApprover1WorkAge: '15d',
+    underReviewApprover2WorkAge: '14d'
   },
   {
     key: '7',
@@ -552,7 +609,15 @@ const serviceWorksData: ServiceWork[] = [
     lead: 'John Smith',
     createdBy: 'System',
     assignedBy: 'System Auto',
-    dueDate: '2024-01-26'
+    dueDate: '2024-01-26',
+    charger: 'Kempower Satellite',
+    typePower: 'DC | 50kW',
+    workAge: '24d',
+    assignedWorkAge: '20d',
+    acceptedWorkAge: '17d',
+    workingWorkAge: '15d',
+    underReviewApprover1WorkAge: '14d',
+    underReviewApprover2WorkAge: '13d'
   },
   // Additional Assigned Work Items
   {
@@ -581,7 +646,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'James Carter',
     assignedBy: 'Admin User',
     assignee: 'Sarah Johnson',
-    dueDate: '2024-01-21'
+    dueDate: '2024-01-21',
+    charger: 'Kempower Satellite',
+    typePower: 'DC | 150kW',
+    workAge: '5d',
+    assignedWorkAge: '3d',
+    acceptedWorkAge: '1d',
+    workingWorkAge: '-1d',
+    underReviewApprover1WorkAge: '-2d',
+    underReviewApprover2WorkAge: '-3d'
   },
   {
     key: '9',
@@ -609,7 +682,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Marcus Hale',
     assignedBy: 'James Carter',
     assignee: 'Mike Wilson',
-    dueDate: '2024-01-23'
+    dueDate: '2024-01-23',
+    charger: 'ABB Terra 54',
+    typePower: 'DC | 75kW',
+    workAge: '12d',
+    assignedWorkAge: '8d',
+    acceptedWorkAge: '6d',
+    workingWorkAge: '4d',
+    underReviewApprover1WorkAge: '3d',
+    underReviewApprover2WorkAge: '2d'
   },
   // Additional Working Work Items
   {
@@ -638,7 +719,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Daniel Brooks',
     assignedBy: 'Supervisor Grant',
     assignee: 'Emily Davis',
-    dueDate: '2024-01-19'
+    dueDate: '2024-01-19',
+    charger: 'Kempower Satellite',
+    typePower: 'AC | 22kW',
+    workAge: '24d',
+    assignedWorkAge: '22d',
+    acceptedWorkAge: '21d',
+    workingWorkAge: '19d',
+    underReviewApprover1WorkAge: '18d',
+    underReviewApprover2WorkAge: '17d'
   },
   {
     key: '11',
@@ -666,7 +755,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Admin User',
     assignedBy: 'Daniel Brooks',
     assignee: 'Lisa Anderson',
-    dueDate: '2024-01-20'
+    dueDate: '2024-01-20',
+    charger: 'Delta UFC 200',
+    typePower: 'DC | 75kW',
+    workAge: '17d',
+    assignedWorkAge: '14d',
+    acceptedWorkAge: '12d',
+    workingWorkAge: '11d',
+    underReviewApprover1WorkAge: '10d',
+    underReviewApprover2WorkAge: '9d'
   },
   {
     key: '12',
@@ -694,7 +791,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'System',
     assignedBy: 'Admin User',
     assignee: 'David Brown',
-    dueDate: '2024-01-18'
+    dueDate: '2024-01-18',
+    charger: 'ABB Terra 54',
+    typePower: 'AC | 22kW',
+    workAge: '17d',
+    assignedWorkAge: '13d',
+    acceptedWorkAge: '10d',
+    workingWorkAge: '8d',
+    underReviewApprover1WorkAge: '7d',
+    underReviewApprover2WorkAge: '6d'
   },
   // Additional Completed Work Items
   {
@@ -723,7 +828,16 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'James Carter',
     assignedBy: 'Director Claire',
     assignee: 'John Smith',
-    dueDate: '2024-01-16'
+    completedOn: dayjs().subtract(1, 'day').format('YYYY-MM-DD'),
+    dueDate: '2024-01-16',
+    charger: 'Tesla Supercharger V3',
+    typePower: 'DC | 75kW',
+    workAge: '5d',
+    assignedWorkAge: '2d',
+    acceptedWorkAge: '1d',
+    workingWorkAge: '-1d',
+    underReviewApprover1WorkAge: '-2d',
+    underReviewApprover2WorkAge: '-3d'
   },
   {
     key: '14',
@@ -751,7 +865,16 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Marcus Hale',
     assignedBy: 'Marcus Hale',
     assignee: 'Mike Wilson',
-    dueDate: '2024-01-15'
+    completedOn: dayjs().subtract(10, 'day').format('YYYY-MM-DD'),
+    dueDate: '2024-01-15',
+    charger: 'ChargePoint Express',
+    typePower: 'DC | 75kW',
+    workAge: '29d',
+    assignedWorkAge: '26d',
+    acceptedWorkAge: '25d',
+    workingWorkAge: '24d',
+    underReviewApprover1WorkAge: '23d',
+    underReviewApprover2WorkAge: '22d'
   },
   {
     key: '15',
@@ -779,7 +902,16 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Daniel Brooks',
     assignedBy: 'Daniel Brooks',
     assignee: 'Emily Davis',
-    dueDate: '2024-01-14'
+    completedOn: dayjs().subtract(4, 'day').format('YYYY-MM-DD'),
+    dueDate: '2024-01-14',
+    charger: 'ChargePoint Express',
+    typePower: 'DC | 150kW',
+    workAge: '12d',
+    assignedWorkAge: '8d',
+    acceptedWorkAge: '6d',
+    workingWorkAge: '5d',
+    underReviewApprover1WorkAge: '4d',
+    underReviewApprover2WorkAge: '3d'
   },
   // Additional work items for better container population
   {
@@ -808,7 +940,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Admin User',
     assignedBy: 'Manager Craig',
     assignee: 'James Carter',
-    dueDate: '2024-01-25'
+    dueDate: '2024-01-25',
+    charger: 'ChargePoint Express',
+    typePower: 'DC | 200kW',
+    workAge: '17d',
+    assignedWorkAge: '13d',
+    acceptedWorkAge: '12d',
+    workingWorkAge: '10d',
+    underReviewApprover1WorkAge: '9d',
+    underReviewApprover2WorkAge: '8d'
   },
   {
     key: '17',
@@ -836,7 +976,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'System',
     assignedBy: 'James Carter',
     assignee: 'Marcus Hale',
-    dueDate: '2024-01-22'
+    dueDate: '2024-01-22',
+    charger: 'ChargePoint Express',
+    typePower: 'AC | 22kW',
+    workAge: '27d',
+    assignedWorkAge: '24d',
+    acceptedWorkAge: '21d',
+    workingWorkAge: '19d',
+    underReviewApprover1WorkAge: '18d',
+    underReviewApprover2WorkAge: '17d'
   },
   {
     key: '18',
@@ -864,7 +1012,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'James Carter',
     assignedBy: 'Marcus Hale',
     assignee: 'David Brown',
-    dueDate: '2024-01-21'
+    dueDate: '2024-01-21',
+    charger: 'ChargePoint Express',
+    typePower: 'DC | 50kW',
+    workAge: '26d',
+    assignedWorkAge: '22d',
+    acceptedWorkAge: '20d',
+    workingWorkAge: '19d',
+    underReviewApprover1WorkAge: '18d',
+    underReviewApprover2WorkAge: '17d'
   },
   {
     key: '19',
@@ -892,7 +1048,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Marcus Hale',
     assignedBy: 'Admin User',
     assignee: 'Sarah Johnson',
-    dueDate: '2024-01-23'
+    dueDate: '2024-01-23',
+    charger: 'ABB Terra 54',
+    typePower: 'DC | 75kW',
+    workAge: '9d',
+    assignedWorkAge: '5d',
+    acceptedWorkAge: '2d',
+    workingWorkAge: '1d',
+    underReviewApprover1WorkAge: '0d',
+    underReviewApprover2WorkAge: '-1d'
   },
   {
     key: '20',
@@ -920,7 +1084,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Daniel Brooks',
     assignedBy: 'Admin User',
     assignee: 'Mike Wilson',
-    dueDate: '2024-01-19'
+    dueDate: '2024-01-19',
+    charger: 'Delta UFC 200',
+    typePower: 'DC | 350kW',
+    workAge: '6d',
+    assignedWorkAge: '3d',
+    acceptedWorkAge: '2d',
+    workingWorkAge: '0d',
+    underReviewApprover1WorkAge: '-1d',
+    underReviewApprover2WorkAge: '-2d'
   },
   {
     key: '21',
@@ -948,7 +1120,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Admin User',
     assignedBy: 'James Carter',
     assignee: 'John Smith',
-    dueDate: '2024-01-20'
+    dueDate: '2024-01-20',
+    charger: 'Kempower Satellite',
+    typePower: 'AC | 22kW',
+    workAge: '15d',
+    assignedWorkAge: '12d',
+    acceptedWorkAge: '11d',
+    workingWorkAge: '10d',
+    underReviewApprover1WorkAge: '9d',
+    underReviewApprover2WorkAge: '8d'
   },
   {
     key: '22',
@@ -976,7 +1156,16 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'System',
     assignedBy: 'System Auto',
     assignee: 'Lisa Chen',
-    dueDate: '2024-01-15'
+    completedOn: dayjs().subtract(7, 'day').format('YYYY-MM-DD'),
+    dueDate: '2024-01-15',
+    charger: 'Delta UFC 200',
+    typePower: 'DC | 150kW',
+    workAge: '30d',
+    assignedWorkAge: '29d',
+    acceptedWorkAge: '27d',
+    workingWorkAge: '26d',
+    underReviewApprover1WorkAge: '25d',
+    underReviewApprover2WorkAge: '24d'
   },
   {
     key: '23',
@@ -1004,7 +1193,16 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'James Carter',
     assignedBy: 'Daniel Brooks',
     assignee: 'Alex Turner',
-    dueDate: '2024-01-14'
+    completedOn: dayjs().subtract(3, 'day').format('YYYY-MM-DD'),
+    dueDate: '2024-01-14',
+    charger: 'ABB Terra 54',
+    typePower: 'DC | 350kW',
+    workAge: '25d',
+    assignedWorkAge: '23d',
+    acceptedWorkAge: '20d',
+    workingWorkAge: '19d',
+    underReviewApprover1WorkAge: '18d',
+    underReviewApprover2WorkAge: '17d'
   },
   {
     key: '24',
@@ -1032,7 +1230,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Marcus Hale',
     assignedBy: 'Admin User',
     assignee: 'Daniel Brooks',
-    dueDate: '2024-01-24'
+    dueDate: '2024-01-24',
+    charger: 'Tesla Supercharger V3',
+    typePower: 'DC | 200kW',
+    workAge: '10d',
+    assignedWorkAge: '9d',
+    acceptedWorkAge: '7d',
+    workingWorkAge: '5d',
+    underReviewApprover1WorkAge: '4d',
+    underReviewApprover2WorkAge: '3d'
   },
   {
     key: '25',
@@ -1060,7 +1266,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Daniel Brooks',
     assignedBy: 'Supervisor Grant',
     assignee: 'Emily Davis',
-    dueDate: '2024-01-26'
+    dueDate: '2024-01-26',
+    charger: 'Kempower Satellite',
+    typePower: 'AC | 22kW',
+    workAge: '6d',
+    assignedWorkAge: '5d',
+    acceptedWorkAge: '4d',
+    workingWorkAge: '3d',
+    underReviewApprover1WorkAge: '2d',
+    underReviewApprover2WorkAge: '1d'
   },
   // In-Review status mock data
   {
@@ -1089,7 +1303,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Admin User',
     assignedBy: 'Marcus Hale',
     assignee: 'Lisa Chen',
-    dueDate: '2024-01-21'
+    dueDate: '2024-01-21',
+    charger: 'ABB Terra 54',
+    typePower: 'DC | 350kW',
+    workAge: '24d',
+    assignedWorkAge: '20d',
+    acceptedWorkAge: '18d',
+    workingWorkAge: '16d',
+    underReviewApprover1WorkAge: '15d',
+    underReviewApprover2WorkAge: '14d'
   },
   {
     key: '27',
@@ -1117,7 +1339,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'System',
     assignedBy: 'Daniel Brooks',
     assignee: 'Alex Turner',
-    dueDate: '2024-01-23'
+    dueDate: '2024-01-23',
+    charger: 'ABB Terra 54',
+    typePower: 'DC | 50kW',
+    workAge: '29d',
+    assignedWorkAge: '26d',
+    acceptedWorkAge: '24d',
+    workingWorkAge: '22d',
+    underReviewApprover1WorkAge: '21d',
+    underReviewApprover2WorkAge: '20d'
   },
   {
     key: '28',
@@ -1145,7 +1375,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'James Carter',
     assignedBy: 'Director Claire',
     assignee: 'Mike Wilson',
-    dueDate: '2024-01-22'
+    dueDate: '2024-01-22',
+    charger: 'ChargePoint Express',
+    typePower: 'DC | 50kW',
+    workAge: '9d',
+    assignedWorkAge: '6d',
+    acceptedWorkAge: '3d',
+    workingWorkAge: '2d',
+    underReviewApprover1WorkAge: '1d',
+    underReviewApprover2WorkAge: '0d'
   },
   {
     key: '29',
@@ -1173,7 +1411,15 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Marcus Hale',
     assignedBy: 'James Carter',
     assignee: 'John Smith',
-    dueDate: '2024-01-24'
+    dueDate: '2024-01-24',
+    charger: 'Tritium RTM75',
+    typePower: 'DC | 200kW',
+    workAge: '21d',
+    assignedWorkAge: '17d',
+    acceptedWorkAge: '14d',
+    workingWorkAge: '13d',
+    underReviewApprover1WorkAge: '12d',
+    underReviewApprover2WorkAge: '11d'
   }
 ];
 
