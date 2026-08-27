@@ -795,3 +795,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
 - **Summary**: Grouped the Work Age and Deviation sub-columns into their respective expandable parent trees within the "Customize Column" popover menu, keeping the table render sequence intact.
+
+---
+
+### Commit: `ba35409`
+- **Date**: Thu Aug 27 15:44:11 2026 +0530
+- **Message**: `feat(auth): add demo login credentials demo@steam-a.com`
+- **Files Modified**:
+  - `src/pages/Login/Login.tsx`
+- **Summary**: Added secondary hardcoded demo login credentials (`demo@steam-a.com` / `Demo@2026`) for evaluation purposes.
