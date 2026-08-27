@@ -869,3 +869,16 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/App.tsx`
 - **Summary**: Implemented a `ProtectedRoute` wrapper component inside the primary routing tree. This enforces authentication across the entire application by checking `localStorage` for authentication status. Users attempting to access `/`, `/dashboard`, or any internal modules directly via a shared link will now be immediately redirected to the `/login` screen if they are not authenticated.
+
+---
+
+### Commit: `273d3db`
+- **Date**: Thu Aug 27 21:35:23 2026 +0530
+- **Message**: `feat(tables): add column sorting logic to all missing columns in Work Management and Preventive Maintenance modules`
+- **Files Modified**:
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+  - `src/pages/WorkManagement/WorkManagementPage.tsx`
+  - `src/data/evChargerPmWorkTemplate.ts`
+  - `src/data/htYardPmWorkTemplate.ts`
+  - `src/data/sowOmWorkTemplate.ts`
+- **Summary**: Implemented Ant Design column `sorter` functions for all text, number, and age columns that were previously missing them in both the Work Management and Preventive Maintenance tables. Additionally, fixed TypeScript typing issues in the template data (`'short text'` to `'text'`) that were blocking the build.
