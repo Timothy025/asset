@@ -823,3 +823,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
   - `src/pages/WorkManagement/WorkManagementPage.tsx`
 - **Summary**: Updated the `approvers` column rendering logic in both PM and Work Management tables. It now defaults to mock data if empty and styles the primary approver with a dark blue tag and secondary approvers with a light blue tag to visually match the assignees column.
+
+---
+
+### Commit: `f1a913f`
+- **Date**: Thu Aug 27 15:56:55 2026 +0530
+- **Message**: `chore(mock-data): populate empty missing columns in work management mock dataset`
+- **Files Modified**:
+  - `src/pages/WorkManagement/WorkManagementPage.tsx`
+- **Summary**: Injected realistic mock values for newly added columns (`Charger Details`, `Type | Power`, `Assigned work age`, `Accepted work age`, `Working work age`, `Under review work ages`, and `Completed On`) across all Work Management mock data records so the table is fully populated.
