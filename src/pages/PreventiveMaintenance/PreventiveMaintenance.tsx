@@ -22,7 +22,8 @@ import {
   List,
   Dropdown,
   Checkbox,
-  Collapse
+  Collapse,
+  Slider
 } from 'antd';
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
@@ -81,6 +82,8 @@ interface MaintenanceTask {
   requestedAt?: string;
   secondaryApprover?: string;
   primaryApprover?: string;
+  approvers?: string[];
+  acceptedWorkAge?: string;
   templateId?: string;
   templateTitle?: string;
 }
@@ -161,47 +164,53 @@ const CustomTreeFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clea
   );
 };
 
+const WORK_AGE_SLIDER_MIN = 0;
+const WORK_AGE_SLIDER_MAX = 90;
+
 const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters, title }: any) => {
-  const [minVal, setMinVal] = useState<string>(selectedKeys[0]?.min ?? '');
-  const [maxVal, setMaxVal] = useState<string>(selectedKeys[0]?.max ?? '');
+  const selected = selectedKeys?.[0];
+  const [range, setRange] = useState<[number, number]>([
+    typeof selected?.min === 'number' ? selected.min : WORK_AGE_SLIDER_MIN,
+    typeof selected?.max === 'number' ? selected.max : WORK_AGE_SLIDER_MAX,
+  ]);
 
   const handleSearch = () => {
-    setSelectedKeys([{ min: minVal, max: maxVal }]);
+    setSelectedKeys([{ min: range[0], max: range[1] }]);
     confirm();
   };
 
   const handleReset = () => {
-    setMinVal('');
-    setMaxVal('');
+    setRange([WORK_AGE_SLIDER_MIN, WORK_AGE_SLIDER_MAX]);
     clearFilters && clearFilters();
     setSelectedKeys([]);
     confirm();
   };
 
   return (
-    <div style={{ padding: 12, width: 220 }}>
-      <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, color: '#333' }}>
-        Filter {title || 'Age'} (Days)
-      </div>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
-        <Input
-          type="number"
-          placeholder="Min days"
-          value={minVal}
-          onChange={(e) => setMinVal(e.target.value)}
-          onPressEnter={handleSearch}
-          size="small"
+    <div style={{ padding: 16, width: 300 }}>
+      <div style={{ marginBottom: 16 }}>
+        <label style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>
+          {title || 'Work Age'} (Days):
+        </label>
+        <Slider
+          range
+          min={WORK_AGE_SLIDER_MIN}
+          max={WORK_AGE_SLIDER_MAX}
+          value={range}
+          onChange={(value) => setRange(value as [number, number])}
+          marks={{
+            0: '0',
+            30: '30',
+            60: '60',
+            90: '90'
+          }}
         />
-        <span style={{ color: '#8c8c8c' }}>-</span>
-        <Input
-          type="number"
-          placeholder="Max days"
-          value={maxVal}
-          onChange={(e) => setMaxVal(e.target.value)}
-          onPressEnter={handleSearch}
-          size="small"
-        />
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 12, color: '#666' }}>
+          <span>{range[0]} days</span>
+          <span>{range[1]} days</span>
+        </div>
       </div>
+
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         <Button
           type="primary"
@@ -209,7 +218,7 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
           size="small"
           style={{ width: 90, backgroundColor: '#E23151', borderColor: '#E23151' }}
         >
-          Apply
+          Filter
         </Button>
         <Button onClick={handleReset} size="small" style={{ width: 90 }}>
           Reset
@@ -217,6 +226,20 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       </div>
     </div>
   );
+};
+
+const matchesWorkAgeRange = (days: number, value: any): boolean => {
+  if (!value) return true;
+  const min = value.min !== '' && value.min !== undefined ? Number(value.min) : WORK_AGE_SLIDER_MIN;
+  const max = value.max !== '' && value.max !== undefined ? Number(value.max) : WORK_AGE_SLIDER_MAX;
+  if (
+    Number.isNaN(min) ||
+    Number.isNaN(max) ||
+    (min === WORK_AGE_SLIDER_MIN && max === WORK_AGE_SLIDER_MAX)
+  ) {
+    return true;
+  }
+  return days >= min && days <= max;
 };
 
 const parseAgeDaysLabel = (value: unknown): number | null => {
@@ -282,77 +305,55 @@ type ColumnConfigOption = {
 };
 
 const DEFAULT_VISIBLE_COLUMN_KEYS = [
+  'id',
   'station',
   'charger',
-  'workName',
+  'chargerType',
   'workType',
-  'workAgeGroup',
+  'workName',
+  'assigneesCol',
+  'approvers',
+  'chargerOwnership',
+  'soldBy',
+  'state',
+  'commissionedOn',
+  'maintenanceDue',
+  'overdueBy',
+  'scheduledStartDeviation',
   'workAge',
   'assignedWorkAge',
+  'acceptedWorkAge',
   'workingWorkAge',
   'underReviewApprover1WorkAge',
   'underReviewApprover2WorkAge',
-  'chargerSpecs',
-  'chargerType',
-  'chargerOwnership',
-  'soldBy',
-  'dates',
-  'commissionedOn',
-  'maintenanceDue',
   'lastService',
-  'deviations',
-  'overdueBy',
-  'scheduledStartDeviation',
-  'status',
-  'state',
-  'assigneesCol'
+  'status'
 ];
 
 const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
+  { key: 'id', label: 'ID' },
   { key: 'station', label: 'Charging Station' },
   { key: 'charger', label: 'Charger Details' },
-  { key: 'workName', label: 'Work Name' },
+  { key: 'chargerType', label: 'Type | Power' },
   { key: 'workType', label: 'Work Type' },
-  {
-    key: 'workAgeGroup',
-    label: 'Work Age Breakdown',
-    children: [
-      { key: 'workAge', label: 'Total Work Age' },
-      { key: 'assignedWorkAge', label: 'Assigned Work Age' },
-      { key: 'workingWorkAge', label: 'Working Work Age' },
-      { key: 'underReviewApprover2WorkAge', label: 'Under Review (Pri) Work Age' },
-      { key: 'underReviewApprover1WorkAge', label: 'Under Review (Sec) Work Age' }
-    ]
-  },
-  {
-    key: 'chargerSpecs',
-    label: 'Charger Specifications',
-    children: [
-      { key: 'chargerType', label: 'CP Type' },
-      { key: 'chargerOwnership', label: 'Charger Ownership' },
-      { key: 'soldBy', label: 'Sold By' }
-    ]
-  },
-  {
-    key: 'dates',
-    label: 'Key Dates',
-    children: [
-      { key: 'commissionedOn', label: 'Commissioned on' },
-      { key: 'maintenanceDue', label: 'Maintenance Due' },
-      { key: 'lastService', label: 'Completed on' }
-    ]
-  },
-  {
-    key: 'deviations',
-    label: 'Deviations',
-    children: [
-      { key: 'overdueBy', label: 'Maintenance due deviation' },
-      { key: 'scheduledStartDeviation', label: 'Scheduled start deviation' }
-    ]
-  },
-  { key: 'status', label: 'Work Status' },
+  { key: 'workName', label: 'Work Name' },
+  { key: 'assigneesCol', label: 'Assignees' },
+  { key: 'approvers', label: 'Approvers' },
+  { key: 'chargerOwnership', label: 'Charger Ownership' },
+  { key: 'soldBy', label: 'Sold by' },
   { key: 'state', label: 'State' },
-  { key: 'assigneesCol', label: 'Assignees' }
+  { key: 'commissionedOn', label: 'Commissioned On' },
+  { key: 'maintenanceDue', label: 'Maintenance due' },
+  { key: 'overdueBy', label: 'Maintenance due deviation' },
+  { key: 'scheduledStartDeviation', label: 'Schedule start deviation' },
+  { key: 'workAge', label: 'Total work age' },
+  { key: 'assignedWorkAge', label: 'Assigned work age' },
+  { key: 'acceptedWorkAge', label: 'Accepted work age' },
+  { key: 'workingWorkAge', label: 'Working work age' },
+  { key: 'underReviewApprover1WorkAge', label: 'Under review (Approver 1) work age' },
+  { key: 'underReviewApprover2WorkAge', label: 'Under review (Approver 2) work age' },
+  { key: 'lastService', label: 'Completed On' },
+  { key: 'status', label: 'Status' }
 ];
 
 const PreventiveMaintenance: React.FC = () => {
@@ -1161,6 +1162,15 @@ const PreventiveMaintenance: React.FC = () => {
   const columns = useMemo(() => {
     const baseColumns: any[] = [
       {
+        title: 'ID',
+        dataIndex: 'id',
+        key: 'id',
+        width: 120,
+        fixed: 'left' as const,
+        ellipsis: true,
+        render: (id: string) => <Typography.Text copyable>{id}</Typography.Text>,
+      },
+      {
         title: 'Charging Station',
         dataIndex: 'stationName',
         key: 'station',
@@ -1246,13 +1256,24 @@ const PreventiveMaintenance: React.FC = () => {
         ),
       },
       {
-        title: 'Work Name',
-        dataIndex: 'workTitle',
-        key: 'workName',
-        width: 150,
-        fixed: 'left' as const,
+        title: 'CP Type',
+        dataIndex: 'chargerType',
+        key: 'chargerType',
+        width: 90,
         ellipsis: true,
-        render: (title: string) => title || 'Preventive Maintenance'
+        filters: [
+          { text: 'AC', value: 'AC' },
+          { text: 'DC', value: 'DC' }
+        ],
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          return record.chargerType.toLowerCase() === String(value).toLowerCase();
+        },
+        render: (chargerType: string) => (
+          <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>
+            {chargerType}
+          </div>
+        ),
       },
       {
         title: 'Work Type',
@@ -1281,260 +1302,174 @@ const PreventiveMaintenance: React.FC = () => {
         )
       },
       {
-        title: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Total Work Age
-            <Tooltip title="Total number of days since the preventive maintenance work was created/issued">
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: '14px',
-                  height: '14px',
-                  borderRadius: '50%',
-                  border: '1px solid #d9d9d9',
-                  backgroundColor: '#f5f5f5',
-                  fontSize: '9px',
-                  color: '#666666',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                  lineHeight: '14px',
-                  flexShrink: 0
-                }}
-              >
-                i
-              </span>
-            </Tooltip>
-          </div>
-        ),
-        dataIndex: 'workAge',
-        key: 'workAge',
-        width: 140,
-        filterDropdown: (props: any) => (
-          <NumberFilterDropdown {...props} title="Total Work Age" />
-        ),
-        onFilter: (value: any, record: MaintenanceTask) => {
-          if (!value || (value.min === '' && value.max === '')) return true;
-          const days = getStatusAgeDays(record, 'workAge');
-          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
-          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
-          return days >= min && days <= max;
-        },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
-          getStatusAgeDays(a, 'workAge') - getStatusAgeDays(b, 'workAge'),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (_val: string, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'workAge');
-          if (days === 0) return 'Today';
-          return `${days} ${days === 1 ? 'day' : 'days'}`;
-        }
-      },
-      {
-        title: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Assigned Work Age
-            <Tooltip title="Number of days work remained in Assigned status">
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: '14px',
-                  height: '14px',
-                  borderRadius: '50%',
-                  border: '1px solid #d9d9d9',
-                  backgroundColor: '#f5f5f5',
-                  fontSize: '9px',
-                  color: '#666666',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                  lineHeight: '14px',
-                  flexShrink: 0
-                }}
-              >
-                i
-              </span>
-            </Tooltip>
-          </div>
-        ),
-        key: 'assignedWorkAge',
+        title: 'Work Name',
+        dataIndex: 'workTitle',
+        key: 'workName',
         width: 150,
-        filterDropdown: (props: any) => (
-          <NumberFilterDropdown {...props} title="Assigned Work Age" />
-        ),
-        onFilter: (value: any, record: MaintenanceTask) => {
-          if (!value || (value.min === '' && value.max === '')) return true;
-          const days = getStatusAgeDays(record, 'assignedWorkAge');
-          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
-          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
-          return days >= min && days <= max;
-        },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
-          getStatusAgeDays(a, 'assignedWorkAge') - getStatusAgeDays(b, 'assignedWorkAge'),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (_: any, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'assignedWorkAge');
-          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
-        }
-      },
-      {
-        title: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Working Work Age
-            <Tooltip title="Number of days work remained in Working status">
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: '14px',
-                  height: '14px',
-                  borderRadius: '50%',
-                  border: '1px solid #d9d9d9',
-                  backgroundColor: '#f5f5f5',
-                  fontSize: '9px',
-                  color: '#666666',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                  lineHeight: '14px',
-                  flexShrink: 0
-                }}
-              >
-                i
-              </span>
-            </Tooltip>
-          </div>
-        ),
-        key: 'workingWorkAge',
-        width: 150,
-        filterDropdown: (props: any) => (
-          <NumberFilterDropdown {...props} title="Working Work Age" />
-        ),
-        onFilter: (value: any, record: MaintenanceTask) => {
-          if (!value || (value.min === '' && value.max === '')) return true;
-          const days = getStatusAgeDays(record, 'workingWorkAge');
-          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
-          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
-          return days >= min && days <= max;
-        },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
-          getStatusAgeDays(a, 'workingWorkAge') - getStatusAgeDays(b, 'workingWorkAge'),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (_: any, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'workingWorkAge');
-          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
-        }
-      },
-      {
-        title: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Under Review (Pri) Work Age
-            <Tooltip title="Number of days work remained under review with Primary Approver">
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: '14px',
-                  height: '14px',
-                  borderRadius: '50%',
-                  border: '1px solid #d9d9d9',
-                  backgroundColor: '#f5f5f5',
-                  fontSize: '9px',
-                  color: '#666666',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                  lineHeight: '14px',
-                  flexShrink: 0
-                }}
-              >
-                i
-              </span>
-            </Tooltip>
-          </div>
-        ),
-        key: 'underReviewApprover2WorkAge',
-        width: 210,
-        filterDropdown: (props: any) => (
-          <NumberFilterDropdown {...props} title="Under Review (Pri) Age" />
-        ),
-        onFilter: (value: any, record: MaintenanceTask) => {
-          if (!value || (value.min === '' && value.max === '')) return true;
-          const days = getStatusAgeDays(record, 'underReviewApprover2WorkAge');
-          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
-          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
-          return days >= min && days <= max;
-        },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
-          getStatusAgeDays(a, 'underReviewApprover2WorkAge') - getStatusAgeDays(b, 'underReviewApprover2WorkAge'),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (_: any, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'underReviewApprover2WorkAge');
-          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
-        }
-      },
-      {
-        title: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Under Review (Sec) Work Age
-            <Tooltip title="Number of days work remained under review with Secondary Approver">
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: '14px',
-                  height: '14px',
-                  borderRadius: '50%',
-                  border: '1px solid #d9d9d9',
-                  backgroundColor: '#f5f5f5',
-                  fontSize: '9px',
-                  color: '#666666',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                  lineHeight: '14px',
-                  flexShrink: 0
-                }}
-              >
-                i
-              </span>
-            </Tooltip>
-          </div>
-        ),
-        key: 'underReviewApprover1WorkAge',
-        width: 210,
-        filterDropdown: (props: any) => (
-          <NumberFilterDropdown {...props} title="Under Review (Sec) Age" />
-        ),
-        onFilter: (value: any, record: MaintenanceTask) => {
-          if (!value || (value.min === '' && value.max === '')) return true;
-          const days = getStatusAgeDays(record, 'underReviewApprover1WorkAge');
-          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
-          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
-          return days >= min && days <= max;
-        },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
-          getStatusAgeDays(a, 'underReviewApprover1WorkAge') - getStatusAgeDays(b, 'underReviewApprover1WorkAge'),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (_: any, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'underReviewApprover1WorkAge');
-          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
-        }
-      },
-      {
-        title: 'CP Type',
-        dataIndex: 'chargerType',
-        key: 'chargerType',
-        width: 90,
+        fixed: 'left' as const,
         ellipsis: true,
-        filters: [
-          { text: 'AC', value: 'AC' },
-          { text: 'DC', value: 'DC' }
-        ],
+        render: (title: string) => title || 'Preventive Maintenance'
+      },
+      {
+        title: 'Assignees',
+        key: 'assigneesCol',
+        width: 250,
+        ellipsis: true,
+        filteredValue: getControlledFilterValue(tableFilters.assignees),
+        filters: Array.from(new Set(maintenanceTasks.flatMap(t => [t.lead, ...(t.assignees || [])]))).filter(Boolean).sort().map(name => ({ text: name, value: name })),
         filterMultiple: true,
         onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-          return record.chargerType.toLowerCase() === String(value).toLowerCase();
+          return record.lead === String(value) || (record.assignees || []).includes(String(value));
         },
-        render: (chargerType: string) => (
-          <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>
-            {chargerType}
-          </div>
-        ),
+        render: (_: any, record: MaintenanceTask) => {
+          const lead = record.lead;
+          const assignees = record.assignees || [];
+          const allAssignees = lead ? [lead, ...assignees.filter(a => a !== lead)] : assignees;
+          
+          if (allAssignees.length === 0) return <span>-</span>;
+  
+          const displayMembers = allAssignees.slice(0, 2);
+          const remainingCount = allAssignees.length - displayMembers.length;
+  
+          return (
+            <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+              {displayMembers.map((member, index) => {
+                const isLead = lead && member === lead;
+                return (
+                  <Tag
+                    key={index}
+                    style={{
+                      margin: 0,
+                      fontSize: '13px',
+                      padding: '2px 6px',
+                      height: '20px',
+                      lineHeight: '16px',
+                      backgroundColor: isLead ? '#1890ff' : '#e6f7ff',
+                      color: isLead ? '#ffffff' : '#1890ff',
+                      border: isLead ? '1px solid #1890ff' : '1px solid #91d5ff',
+                      flexShrink: 0,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: isLead ? '120px' : '80px'
+                    }}
+                  >
+                    {member}
+                  </Tag>
+                );
+              })}
+              {remainingCount > 0 && (
+                <Tooltip
+                  title={
+                    <div>
+                      {allAssignees.slice(2).map((member, index) => (
+                        <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
+                          {member}
+                        </div>
+                      ))}
+                    </div>
+                  }
+                  placement="top"
+                >
+                  <Tag
+                    style={{
+                      margin: 0,
+                      fontSize: '13px',
+                      padding: '2px 6px',
+                      height: '20px',
+                      lineHeight: '16px',
+                      cursor: 'pointer',
+                      backgroundColor: '#f0f0f0',
+                      color: '#666666',
+                      border: '1px solid #d9d9d9',
+                      flexShrink: 0,
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    +{remainingCount}
+                  </Tag>
+                </Tooltip>
+              )}
+            </span>
+          );
+        },
+      },
+      {
+        title: 'Approvers',
+        key: 'approvers',
+        width: 200,
+        ellipsis: true,
+        render: (_: any, record: MaintenanceTask) => {
+          const allApprovers = [];
+          if (record.primaryApprover) allApprovers.push(record.primaryApprover);
+          if (record.secondaryApprover) allApprovers.push(record.secondaryApprover);
+          if (record.approvers) allApprovers.push(...record.approvers);
+          const uniqueApprovers = Array.from(new Set(allApprovers)).filter(Boolean);
+
+          if (uniqueApprovers.length === 0) return <span>-</span>;
+  
+          const displayMembers = uniqueApprovers.slice(0, 2);
+          const remainingCount = uniqueApprovers.length - displayMembers.length;
+  
+          return (
+            <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+              {displayMembers.map((member, index) => (
+                <Tag
+                  key={index}
+                  style={{
+                    margin: 0,
+                    fontSize: '13px',
+                    padding: '2px 6px',
+                    height: '20px',
+                    lineHeight: '16px',
+                    backgroundColor: '#f6ffed',
+                    color: '#52c41a',
+                    border: '1px solid #b7eb8f',
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '100px'
+                  }}
+                >
+                  {member}
+                </Tag>
+              ))}
+              {remainingCount > 0 && (
+                <Tooltip
+                  title={
+                    <div>
+                      {uniqueApprovers.slice(2).map((member, index) => (
+                        <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
+                          {member}
+                        </div>
+                      ))}
+                    </div>
+                  }
+                  placement="top"
+                >
+                  <Tag
+                    style={{
+                      margin: 0,
+                      fontSize: '13px',
+                      padding: '2px 6px',
+                      height: '20px',
+                      lineHeight: '16px',
+                      cursor: 'pointer',
+                      backgroundColor: '#f0f0f0',
+                      color: '#666666',
+                      border: '1px solid #d9d9d9',
+                      flexShrink: 0,
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    +{remainingCount}
+                  </Tag>
+                </Tooltip>
+              )}
+            </span>
+          );
+        },
       },
       {
         title: 'Charger Ownership',
@@ -1565,6 +1500,22 @@ const PreventiveMaintenance: React.FC = () => {
           return record.soldBy.toLowerCase() === String(value).toLowerCase();
         },
         render: (soldBy: string) => soldBy,
+      },
+      {
+        title: 'State',
+        dataIndex: 'state',
+        key: 'state',
+        width: 130,
+        ellipsis: true,
+        filteredValue: getControlledFilterValue(tableFilters.state),
+        filters: Array.from(new Set(maintenanceTasks.map(t => t.state).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          return record.state === String(value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.state || '').localeCompare(b.state || ''),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (state: string) => state || '-',
       },
       {
         title: 'Commissioned on',
@@ -1643,34 +1594,6 @@ const PreventiveMaintenance: React.FC = () => {
           return (date.isAfter(start, 'day') || date.isSame(start, 'day')) && (date.isBefore(end, 'day') || date.isSame(end, 'day'));
         },
         sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.maintenanceDue).getTime() - new Date(b.maintenanceDue).getTime(),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (date: string) => dayjs(date).format('D MMM YYYY')
-      },
-      {
-        title: 'Completed on',
-        dataIndex: 'lastService',
-        key: 'lastService',
-        width: 120,
-        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-          <div style={{ padding: 8 }}>
-            <DatePicker.RangePicker
-              value={selectedKeys[0] || null}
-              onChange={(dates) => setSelectedKeys(dates ? [dates] : [])}
-              style={{ marginBottom: 8, display: 'flex' }}
-            />
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
-              <Button onClick={() => { clearFilters(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
-            </div>
-          </div>
-        ),
-        onFilter: (value: any, record: MaintenanceTask) => {
-          if (!value || value.length !== 2 || !value[0] || !value[1]) return true;
-          const [start, end] = value;
-          const date = dayjs(record.lastService);
-          return (date.isAfter(start, 'day') || date.isSame(start, 'day')) && (date.isBefore(end, 'day') || date.isSame(end, 'day'));
-        },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (date: string) => dayjs(date).format('D MMM YYYY')
       },
@@ -1809,6 +1732,293 @@ const PreventiveMaintenance: React.FC = () => {
         }
       },
       {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Total Work Age
+            <Tooltip title="Total number of days since the preventive maintenance work was created/issued">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        dataIndex: 'workAge',
+        key: 'workAge',
+        width: 140,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Total Work Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          return matchesWorkAgeRange(getStatusAgeDays(record, 'workAge'), value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'workAge') - getStatusAgeDays(b, 'workAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_val: string, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'workAge');
+          if (days === 0) return 'Today';
+          return `${days} ${days === 1 ? 'day' : 'days'}`;
+        }
+      },
+      {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Assigned Work Age
+            <Tooltip title="Number of days work remained in Assigned status">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        key: 'assignedWorkAge',
+        width: 150,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Assigned Work Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          return matchesWorkAgeRange(getStatusAgeDays(record, 'assignedWorkAge'), value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'assignedWorkAge') - getStatusAgeDays(b, 'assignedWorkAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_: any, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'assignedWorkAge');
+          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
+          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+        }
+      },
+      {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Accepted Work Age
+            <Tooltip title="Number of days work remained in Accepted status">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        key: 'acceptedWorkAge',
+        width: 150,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Accepted Work Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          return matchesWorkAgeRange(getStatusAgeDays(record, 'acceptedWorkAge'), value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'acceptedWorkAge') - getStatusAgeDays(b, 'acceptedWorkAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_: any, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'acceptedWorkAge');
+          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
+          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+        }
+      },
+      {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Working Work Age
+            <Tooltip title="Number of days work remained in Working status">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        key: 'workingWorkAge',
+        width: 150,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Working Work Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          return matchesWorkAgeRange(getStatusAgeDays(record, 'workingWorkAge'), value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'workingWorkAge') - getStatusAgeDays(b, 'workingWorkAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_: any, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'workingWorkAge');
+          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
+          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+        }
+      },
+      {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Under Review (Sec) Work Age
+            <Tooltip title="Number of days work remained under review with Secondary Approver">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        key: 'underReviewApprover1WorkAge',
+        width: 210,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Under Review (Sec) Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          return matchesWorkAgeRange(getStatusAgeDays(record, 'underReviewApprover1WorkAge'), value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'underReviewApprover1WorkAge') - getStatusAgeDays(b, 'underReviewApprover1WorkAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_: any, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'underReviewApprover1WorkAge');
+          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
+          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+        }
+      },
+      {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Under Review (Pri) Work Age
+            <Tooltip title="Number of days work remained under review with Primary Approver">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        key: 'underReviewApprover2WorkAge',
+        width: 210,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Under Review (Pri) Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          return matchesWorkAgeRange(getStatusAgeDays(record, 'underReviewApprover2WorkAge'), value);
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'underReviewApprover2WorkAge') - getStatusAgeDays(b, 'underReviewApprover2WorkAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_: any, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'underReviewApprover2WorkAge');
+          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
+          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+        }
+      },
+      {
+        title: 'Completed on',
+        dataIndex: 'lastService',
+        key: 'lastService',
+        width: 120,
+        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+          <div style={{ padding: 8 }}>
+            <DatePicker.RangePicker
+              value={selectedKeys[0] || null}
+              onChange={(dates) => setSelectedKeys(dates ? [dates] : [])}
+              style={{ marginBottom: 8, display: 'flex' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+              <Button onClick={() => { clearFilters(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
+            </div>
+          </div>
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          if (!value || value.length !== 2 || !value[0] || !value[1]) return true;
+          const [start, end] = value;
+          const date = dayjs(record.lastService);
+          return (date.isAfter(start, 'day') || date.isSame(start, 'day')) && (date.isBefore(end, 'day') || date.isSame(end, 'day'));
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (date: string) => dayjs(date).format('D MMM YYYY')
+      },
+      {
         title: 'Work Status',
         dataIndex: 'status',
         key: 'status',
@@ -1852,107 +2062,7 @@ const PreventiveMaintenance: React.FC = () => {
             </Tag>
           );
         },
-      },
-      {
-        title: 'State',
-        dataIndex: 'state',
-        key: 'state',
-        width: 130,
-        ellipsis: true,
-        filteredValue: getControlledFilterValue(tableFilters.state),
-        filters: Array.from(new Set(maintenanceTasks.map(t => t.state).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
-        filterMultiple: true,
-        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-          return record.state === String(value);
-        },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.state || '').localeCompare(b.state || ''),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (state: string) => state || '-',
-      },
-      {
-        title: 'Assignees',
-        key: 'assigneesCol',
-        width: 250,
-        ellipsis: true,
-        filteredValue: getControlledFilterValue(tableFilters.assignees),
-        filters: Array.from(new Set(maintenanceTasks.flatMap(t => [t.lead, ...(t.assignees || [])]))).filter(Boolean).sort().map(name => ({ text: name, value: name })),
-        filterMultiple: true,
-        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-          return record.lead === String(value) || (record.assignees || []).includes(String(value));
-        },
-        render: (_: any, record: MaintenanceTask) => {
-          const lead = record.lead;
-          const assignees = record.assignees || [];
-          const allAssignees = lead ? [lead, ...assignees.filter(a => a !== lead)] : assignees;
-          
-          if (allAssignees.length === 0) return <span>-</span>;
-  
-          const displayMembers = allAssignees.slice(0, 2);
-          const remainingCount = allAssignees.length - displayMembers.length;
-  
-          return (
-            <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
-              {displayMembers.map((member, index) => {
-                const isLead = lead && member === lead;
-                return (
-                  <Tag
-                    key={index}
-                    style={{
-                      margin: 0,
-                      fontSize: '13px',
-                      padding: '2px 6px',
-                      height: '20px',
-                      lineHeight: '16px',
-                      backgroundColor: isLead ? '#1890ff' : '#e6f7ff',
-                      color: isLead ? '#ffffff' : '#1890ff',
-                      border: isLead ? '1px solid #1890ff' : '1px solid #91d5ff',
-                      flexShrink: 0,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      maxWidth: isLead ? '120px' : '80px'
-                    }}
-                  >
-                    {member}
-                  </Tag>
-                );
-              })}
-              {remainingCount > 0 && (
-                <Tooltip
-                  title={
-                    <div>
-                      {allAssignees.slice(2).map((member, index) => (
-                        <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
-                          {member}
-                        </div>
-                      ))}
-                    </div>
-                  }
-                  placement="top"
-                >
-                  <Tag
-                    style={{
-                      margin: 0,
-                      fontSize: '13px',
-                      padding: '2px 6px',
-                      height: '20px',
-                      lineHeight: '16px',
-                      cursor: 'pointer',
-                      backgroundColor: '#f0f0f0',
-                      color: '#666666',
-                      border: '1px solid #d9d9d9',
-                      flexShrink: 0,
-                      whiteSpace: 'nowrap'
-                    }}
-                  >
-                    +{remainingCount}
-                  </Tag>
-                </Tooltip>
-              )}
-            </span>
-          );
-        },
-      },
+      }
     ];
 
     const columnsByKey = new Map(
