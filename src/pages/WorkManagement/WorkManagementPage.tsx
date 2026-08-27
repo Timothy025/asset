@@ -37,7 +37,8 @@ import {
   Badge,
   Menu,
   Tree,
-  Empty
+  Empty,
+  Slider
 } from 'antd';
 import { colors } from '../../styles/theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -2706,6 +2707,85 @@ const WorkManagementPage: React.FC = () => {
     return Array.from(typeMap.values())
   }, [serviceWorksData])
 
+
+const WORK_AGE_SLIDER_MIN = 0;
+const WORK_AGE_SLIDER_MAX = 90;
+
+const matchesWorkAgeRange = (days: number, value: any): boolean => {
+  if (!value) return true;
+  const min = value.min !== '' && value.min !== undefined ? Number(value.min) : WORK_AGE_SLIDER_MIN;
+  const max = value.max !== '' && value.max !== undefined ? Number(value.max) : WORK_AGE_SLIDER_MAX;
+  if (
+    Number.isNaN(min) ||
+    Number.isNaN(max) ||
+    (min === WORK_AGE_SLIDER_MIN && max === WORK_AGE_SLIDER_MAX)
+  ) {
+    return true;
+  }
+  return days >= min && days <= max;
+};
+
+const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters, title }: any) => {
+  const selected = selectedKeys?.[0];
+  const [range, setRange] = React.useState<[number, number]>([
+    typeof selected?.min === 'number' ? selected.min : WORK_AGE_SLIDER_MIN,
+    typeof selected?.max === 'number' ? selected.max : WORK_AGE_SLIDER_MAX,
+  ]);
+
+  const handleSearch = () => {
+    setSelectedKeys([{ min: range[0], max: range[1] }]);
+    confirm();
+  };
+
+  const handleReset = () => {
+    setRange([WORK_AGE_SLIDER_MIN, WORK_AGE_SLIDER_MAX]);
+    clearFilters && clearFilters();
+    setSelectedKeys([]);
+    confirm();
+  };
+
+  return (
+    <div style={{ padding: 16, width: 300 }}>
+      <div style={{ marginBottom: 16 }}>
+        <label style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>
+          {title || 'Work Age'} (Days):
+        </label>
+        <Slider
+          range
+          min={WORK_AGE_SLIDER_MIN}
+          max={WORK_AGE_SLIDER_MAX}
+          value={range}
+          onChange={(value) => setRange(value as [number, number])}
+          marks={{
+            0: '0',
+            30: '30',
+            60: '60',
+            90: '90'
+          }}
+        />
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 12, color: '#666' }}>
+          <span>{range[0]} days</span>
+          <span>{range[1]} days</span>
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Button
+          type="primary"
+          onClick={handleSearch}
+          size="small"
+          style={{ width: 90, backgroundColor: '#E23151', borderColor: '#E23151' }}
+        >
+          Filter
+        </Button>
+        <Button onClick={handleReset} size="small" style={{ width: 90 }}>
+          Reset
+        </Button>
+      </div>
+    </div>
+  );
+};
+
   const tableColumns = [
 
     {
@@ -3042,12 +3122,39 @@ const WorkManagementPage: React.FC = () => {
       dataIndex: 'scheduledStartDeviation',
       key: 'scheduledStartDeviation',
       width: 160,
-      render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
+      filters: [
+        { text: 'Delayed', value: 'Delayed' },
+        { text: 'Ahead', value: 'Ahead' },
+        { text: 'On-Time', value: 'On-Time' }
+      ],
+      onFilter: (value: any, record: ServiceWork) => {
+        const schedDate = record.scheduledDate || record.createdDate;
+        if (!schedDate) return false;
+        const deviationDays = dayjs(schedDate).startOf('day').diff(dayjs().startOf('day'), 'day');
+        const deviationStatus = deviationDays < 0 ? 'Delayed' : deviationDays > 0 ? 'Ahead' : 'On-Time';
+        return deviationStatus === String(value);
+      },
+      render: (_: any, record: ServiceWork) => {
+        const schedDate = record.scheduledDate || record.createdDate;
+        if (!schedDate) return <span style={{ fontSize: '13px' }}>-</span>;
+        const deviationDays = dayjs(schedDate).startOf('day').diff(dayjs().startOf('day'), 'day');
+        if (deviationDays < 0) {
+          return <span style={{ color: '#E23151', fontWeight: 500, fontSize: '13px' }}>Delayed ({Math.abs(deviationDays)} days)</span>;
+        } else if (deviationDays > 0) {
+          return <span style={{ color: '#52c41a', fontSize: '13px' }}>Ahead ({deviationDays} days)</span>;
+        }
+        return <span style={{ color: '#1890ff', fontSize: '13px' }}>On-Time</span>;
+      }
     },
     {
       title: 'Total work age',
       dataIndex: 'workAge',
       key: 'workAge',
+      filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Total Work Age" />,
+      onFilter: (value: any, record: ServiceWork) => {
+        const days = parseInt(String(record.workAge || '0'));
+        return matchesWorkAgeRange(days, value);
+      },
       width: 120,
       render: (text: string | number, record: ServiceWork) => <span style={{ fontSize: '13px' }}>{text || getAge(record.createdDate)}</span>
     },
@@ -3055,6 +3162,11 @@ const WorkManagementPage: React.FC = () => {
       title: 'Assigned work age',
       dataIndex: 'assignedWorkAge',
       key: 'assignedWorkAge',
+      filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Assigned Work Age" />,
+      onFilter: (value: any, record: ServiceWork) => {
+        const days = parseInt(String(record.assignedWorkAge || '0'));
+        return matchesWorkAgeRange(days, value);
+      },
       width: 140,
       render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
     },
@@ -3062,6 +3174,11 @@ const WorkManagementPage: React.FC = () => {
       title: 'Accepted work age',
       dataIndex: 'acceptedWorkAge',
       key: 'acceptedWorkAge',
+      filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Accepted Work Age" />,
+      onFilter: (value: any, record: ServiceWork) => {
+        const days = parseInt(String(record.acceptedWorkAge || '0'));
+        return matchesWorkAgeRange(days, value);
+      },
       width: 140,
       render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
     },
@@ -3069,6 +3186,11 @@ const WorkManagementPage: React.FC = () => {
       title: 'Working work age',
       dataIndex: 'workingWorkAge',
       key: 'workingWorkAge',
+      filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Working Work Age" />,
+      onFilter: (value: any, record: ServiceWork) => {
+        const days = parseInt(String(record.workingWorkAge || '0'));
+        return matchesWorkAgeRange(days, value);
+      },
       width: 140,
       render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
     },
