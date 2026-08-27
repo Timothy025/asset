@@ -3198,6 +3198,11 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Under review (Pri approver) work age',
       dataIndex: 'underReviewApprover1WorkAge',
       key: 'underReviewApprover1WorkAge',
+      filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Under Review (Pri approver)" />,
+      onFilter: (value: any, record: ServiceWork) => {
+        const days = parseInt(String(record.underReviewApprover1WorkAge || '0'));
+        return matchesWorkAgeRange(days, value);
+      },
       width: 230,
       render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
     },
@@ -3205,6 +3210,11 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Under review (Sec approver) work age',
       dataIndex: 'underReviewApprover2WorkAge',
       key: 'underReviewApprover2WorkAge',
+      filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Under Review (Sec approver)" />,
+      onFilter: (value: any, record: ServiceWork) => {
+        const days = parseInt(String(record.underReviewApprover2WorkAge || '0'));
+        return matchesWorkAgeRange(days, value);
+      },
       width: 230,
       render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
     },
@@ -3213,6 +3223,31 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       dataIndex: 'completedOn',
       key: 'completedOn',
       width: 120,
+      sorter: (a: ServiceWork, b: ServiceWork) => new Date(a.completedOn || '').getTime() - new Date(b.completedOn || '').getTime(),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker.RangePicker
+            onChange={(dates) => {
+              if (dates && dates[0] && dates[1]) {
+                setSelectedKeys([`${dates[0].format('YYYY-MM-DD')},${dates[1].format('YYYY-MM-DD')}`])
+              } else {
+                setSelectedKeys([])
+              }
+            }}
+            style={{ marginBottom: 8, display: 'flex' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: any, record: ServiceWork) => {
+        if (!record.completedOn) return false;
+        const [start, end] = String(value).split(',');
+        const recordDate = dayjs(record.completedOn);
+        return recordDate.isAfter(dayjs(start).startOf('day')) && recordDate.isBefore(dayjs(end).endOf('day'));
+      },
       render: (date: string) => <span style={{ fontSize: '13px' }}>{date ? dayjs(date).format('D MMM YYYY') : '-'}</span>
     },
     {
