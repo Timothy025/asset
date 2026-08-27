@@ -1179,6 +1179,8 @@ const PreventiveMaintenance: React.FC = () => {
         title: 'ID',
         dataIndex: 'id',
         key: 'id',
+
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.id || '').localeCompare(b.id || ''),
         width: 120,
         fixed: 'left' as const,
         ellipsis: true,
@@ -1188,6 +1190,8 @@ const PreventiveMaintenance: React.FC = () => {
         title: 'Charging Station',
         dataIndex: 'stationName',
         key: 'station',
+
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.stationName || '').localeCompare(b.stationName || ''),
         width: 180,
         fixed: 'left' as const,
         ellipsis: true,
@@ -1227,6 +1231,8 @@ const PreventiveMaintenance: React.FC = () => {
         title: 'Charger Details',
         dataIndex: 'serialNumber',
         key: 'charger',
+
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.charger || '').localeCompare(b.charger || ''),
         width: 210,
         fixed: 'left' as const,
         ellipsis: true,
@@ -1273,6 +1279,8 @@ const PreventiveMaintenance: React.FC = () => {
         title: 'CP Type',
         dataIndex: 'chargerType',
         key: 'chargerType',
+
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.chargerType || '').localeCompare(b.chargerType || ''),
         width: 90,
         ellipsis: true,
         filters: [
@@ -1293,6 +1301,8 @@ const PreventiveMaintenance: React.FC = () => {
         title: 'Work Type',
         dataIndex: 'workType',
         key: 'workType',
+
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.workType || '').localeCompare(b.workType || ''),
         width: 110,
         filteredValue: getControlledFilterValue(tableFilters.workType),
         filters: [
@@ -1319,6 +1329,8 @@ const PreventiveMaintenance: React.FC = () => {
         title: 'Work Name',
         dataIndex: 'workTitle',
         key: 'workName',
+
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.workTitle || '').localeCompare(b.workTitle || ''),
         width: 150,
         fixed: 'left' as const,
         ellipsis: true,
@@ -1327,6 +1339,8 @@ const PreventiveMaintenance: React.FC = () => {
       {
         title: 'Assignees',
         key: 'assigneesCol',
+
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => { const aFirst = a.assignees?.[0] || ''; const bFirst = b.assignees?.[0] || ''; return aFirst.localeCompare(bFirst); },
         width: 250,
         ellipsis: true,
         filteredValue: getControlledFilterValue(tableFilters.assignees),
@@ -1411,6 +1425,8 @@ const PreventiveMaintenance: React.FC = () => {
       {
         title: 'Approvers',
         key: 'approvers',
+
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => { const aFirst = a.approvers?.[0] || ''; const bFirst = b.approvers?.[0] || ''; return aFirst.localeCompare(bFirst); },
         width: 250,
         ellipsis: true,
         render: (_: any, record: MaintenanceTask) => {
@@ -1490,6 +1506,8 @@ const PreventiveMaintenance: React.FC = () => {
         title: 'Charger Ownership',
         dataIndex: 'chargerOwnership',
         key: 'chargerOwnership',
+
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.chargerOwnership || '').localeCompare(b.chargerOwnership || ''),
         width: 110,
         filters: [
           { text: 'Company', value: 'Company' },
@@ -1505,6 +1523,8 @@ const PreventiveMaintenance: React.FC = () => {
         title: 'Sold By',
         dataIndex: 'soldBy',
         key: 'soldBy',
+
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.soldBy || '').localeCompare(b.soldBy || ''),
         width: 100,
         filters: [
           { text: 'Company', value: 'Company' },
@@ -2037,6 +2057,8 @@ const PreventiveMaintenance: React.FC = () => {
         title: 'Work Status',
         dataIndex: 'status',
         key: 'status',
+
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.status || '').localeCompare(b.status || ''),
         width: 100,
         filteredValue: getControlledFilterValue(tableFilters.status),
         filters: [

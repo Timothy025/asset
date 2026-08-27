@@ -24,15 +24,19 @@ const visualCheckTask = (id: string): WorkTemplateItem => ({
   itemKind: 'task'
 })
 
-const remarksTask = (id: string, remarks: string): WorkTemplateItem => ({
-  id,
-  description: remarks.trim().toLowerCase().startsWith('remarks:')
-    ? remarks.trim()
-    : `Remarks: ${remarks.trim()}`,
-  dataType: 'none',
-  required: false,
-  itemKind: 'task'
-})
+const remarksTask = (id: string, remarks?: string): WorkTemplateItem => {
+  const trimmedRemarks = (remarks || '').trim()
+  const desc = trimmedRemarks
+    ? (trimmedRemarks.toLowerCase().startsWith('remarks:') ? trimmedRemarks : `Remarks: ${trimmedRemarks}`)
+    : 'Remarks'
+  return {
+    id,
+    description: desc,
+    dataType: 'text',
+    required: false,
+    itemKind: 'task'
+  }
+}
 
 const uploadPhotosTask = (id: string): WorkTemplateItem => ({
   id,
@@ -52,13 +56,10 @@ const pmChecklist = (
   photoRequired = false
 ): WorkTemplateItem => {
   const children: WorkTemplateItem[] = [visualCheckTask(`sow_om_t_${sno}_visual`)]
-  const trimmedRemarks = (remarks || '').trim()
-  if (trimmedRemarks) {
-    children.push(remarksTask(`sow_om_t_${sno}_remarks`, trimmedRemarks))
-  }
   if (photoRequired) {
     children.push(uploadPhotosTask(`sow_om_t_${sno}_media`))
   }
+  children.push(remarksTask(`sow_om_t_${sno}_remarks`, remarks))
   return {
     id: `sow_om_cl_${sno}`,
     description: title,

@@ -2867,6 +2867,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Type | Power',
       dataIndex: 'typePower',
       key: 'typePower',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => (a.typePower || '').localeCompare(b.typePower || ''),
       width: 120,
       filters: typePowerTreeData,
       onFilter: (value: any, record: ServiceWork) => record.typePower === value,
@@ -2876,6 +2878,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Work Name',
       dataIndex: 'title',
       key: 'title',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => (a.title || '').localeCompare(b.title || ''),
       ellipsis: true,
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
         <div style={{ padding: 8 }}>
@@ -2899,6 +2903,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
     },
     {
       title: 'Assignees',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => (a.lead || '').localeCompare(b.lead || ''),
       key: 'assigneeCol',
       width: 350,
       ellipsis: true,
@@ -2982,6 +2988,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Approvers',
       dataIndex: 'approvers',
       key: 'approvers',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => { const aFirst = a.approvers?.[0] || 'Alex Manager'; const bFirst = b.approvers?.[0] || 'Alex Manager'; return aFirst.localeCompare(bFirst); },
       width: 250,
       ellipsis: true,
       render: (approvers: string[], record: ServiceWork) => {
@@ -3060,6 +3068,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Priority',
       dataIndex: 'priority',
       key: 'priority',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => { const pMap: any = { lowest: 1, low: 2, medium: 3, high: 4, urgent: 5 }; return (pMap[a.priority] || 0) - (pMap[b.priority] || 0); },
       width: 130,
       align: 'left' as const,
       filters: [
@@ -3121,6 +3131,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Schedule start deviation',
       dataIndex: 'scheduledStartDeviation',
       key: 'scheduledStartDeviation',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => { const getDev = (record: ServiceWork) => dayjs(record.scheduledDate || record.createdDate).startOf('day').diff(dayjs().startOf('day'), 'day'); return getDev(a) - getDev(b); },
       width: 160,
       filters: [
         { text: 'Delayed', value: 'Delayed' },
@@ -3150,6 +3162,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Total work age',
       dataIndex: 'workAge',
       key: 'workAge',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => parseInt(String(a.workAge || '0')) - parseInt(String(b.workAge || '0')),
       filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Total Work Age" />,
       onFilter: (value: any, record: ServiceWork) => {
         const days = parseInt(String(record.workAge || '0'));
@@ -3162,6 +3176,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Assigned work age',
       dataIndex: 'assignedWorkAge',
       key: 'assignedWorkAge',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => parseInt(String(a.assignedWorkAge || '0')) - parseInt(String(b.assignedWorkAge || '0')),
       filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Assigned Work Age" />,
       onFilter: (value: any, record: ServiceWork) => {
         const days = parseInt(String(record.assignedWorkAge || '0'));
@@ -3174,6 +3190,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Accepted work age',
       dataIndex: 'acceptedWorkAge',
       key: 'acceptedWorkAge',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => parseInt(String(a.acceptedWorkAge || '0')) - parseInt(String(b.acceptedWorkAge || '0')),
       filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Accepted Work Age" />,
       onFilter: (value: any, record: ServiceWork) => {
         const days = parseInt(String(record.acceptedWorkAge || '0'));
@@ -3186,6 +3204,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Working work age',
       dataIndex: 'workingWorkAge',
       key: 'workingWorkAge',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => parseInt(String(a.workingWorkAge || '0')) - parseInt(String(b.workingWorkAge || '0')),
       filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Working Work Age" />,
       onFilter: (value: any, record: ServiceWork) => {
         const days = parseInt(String(record.workingWorkAge || '0'));
@@ -3198,6 +3218,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Under review (Pri approver) work age',
       dataIndex: 'underReviewApprover1WorkAge',
       key: 'underReviewApprover1WorkAge',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => parseInt(String(a.underReviewApprover1WorkAge || '0')) - parseInt(String(b.underReviewApprover1WorkAge || '0')),
       filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Under Review (Pri approver)" />,
       onFilter: (value: any, record: ServiceWork) => {
         const days = parseInt(String(record.underReviewApprover1WorkAge || '0'));
@@ -3210,6 +3232,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Under review (Sec approver) work age',
       dataIndex: 'underReviewApprover2WorkAge',
       key: 'underReviewApprover2WorkAge',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => parseInt(String(a.underReviewApprover2WorkAge || '0')) - parseInt(String(b.underReviewApprover2WorkAge || '0')),
       filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Under Review (Sec approver)" />,
       onFilter: (value: any, record: ServiceWork) => {
         const days = parseInt(String(record.underReviewApprover2WorkAge || '0'));
@@ -3254,6 +3278,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
+
+      sorter: (a: ServiceWork, b: ServiceWork) => (a.stage || '').localeCompare(b.stage || ''),
       width: 120,
       render: (status: string, record: ServiceWork) => (
         <Tag color={getStatusColor(status || record.stage)}>{status || record.stage}</Tag>
