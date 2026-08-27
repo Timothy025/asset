@@ -9,12 +9,12 @@ This document maintains a chronological record of all commits, changed files, an
 **Message:** Align approver and assignee labels and field order across PM and Master Data.
 
 **Files Modified:**
-- 
-- 
-- 
-- 
-- 
-- 
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- `src/pages/MasterData/PolicyTab.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/pages/WorkManagement/WorkManagementPage.tsx`
+- `src/utils/policyManagement.ts`
 
 **Summary:**
 Aligned Primary/Secondary Approver, Team Lead, and Assignee field order and labels across Issue Work, Checklist, Work Management, PM, and Master Data Policy. Policy section heading is now Approver and Assignee. Bumped policy/PM localStorage keys so seed data reloads cleanly. Production `tsc && vite build` succeeded.
