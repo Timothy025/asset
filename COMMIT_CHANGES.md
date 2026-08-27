@@ -894,3 +894,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/components/ChecklistModal/ChecklistModal.tsx`
   - `src/components/WorkDetailsModal/WorkDetailsModal.tsx`
 - **Summary**: Formally introduced the "Accepted" stage into the overarching application lifecycle logic. The `Accepted` status is now included in the global metric summary cards above the Work Management table, correctly styled and mapped in the Preventive Maintenance dropdowns, and seamlessly integrated between "Assigned" and "Working" in the workflow timeline sequences inside the main Action modals (`ChecklistModal` / `WorkDetailsModal`).
+
+---
+
+### Commit: `4a8b6eb`
+- **Date**: Thu Aug 27 21:45:23 2026 +0530
+- **Message**: `feat(work-management): make CPID field optional during service work creation`
+- **Files Modified**:
+  - `src/pages/WorkManagement/WorkManagementPage.tsx`
+- **Summary**: Updated the "Create Service Work" modal form to make the Charge Point ID (CPID) field optional. Removed the mandatory validation rule and the red asterisk indicator from the `chargePoint` field, allowing users to submit broad station-level work without being forced to attach it to a specific CPID.
