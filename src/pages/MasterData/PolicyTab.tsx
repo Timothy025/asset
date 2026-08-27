@@ -719,9 +719,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       ]
     },
     {
-      title: 'Approver 1 / 2',
+      title: 'Primary / Secondary Approver',
       key: 'approvers',
-      width: 180,
+      width: 220,
       render: (_: unknown, record: PMPolicy) => (
         <Text style={{ fontSize: '13px', color: '#374151' }}>
           {record.approver1 || '—'} / {record.approver2 || '—'}
@@ -729,7 +729,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       )
     },
     {
-      title: 'Lead',
+      title: 'Team Lead',
       key: 'leadAssignee',
       width: 150,
       render: (_: unknown, record: PMPolicy) => (
@@ -1178,7 +1178,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                label="Approver 1"
+                label="Primary Approver"
                 name="approver1"
               >
                 <Select
@@ -1190,7 +1190,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item label="Approver 2" name="approver2">
+              <Form.Item label="Secondary Approver" name="approver2">
                 <Select
                   allowClear
                   showSearch
@@ -1204,7 +1204,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
 
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item label="Lead" name="leadAssignee">
+              <Form.Item label="Team Lead" name="leadAssignee">
                 <Select
                   allowClear
                   showSearch

@@ -3222,8 +3222,22 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       )}
                     </div>
 
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Primary Approver</span>
+                      <span className={`checklist-work-meta-value${primaryApprovers.length ? ' checklist-work-meta-value--link' : ' checklist-work-meta-value--muted'}`}>
+                        {primaryApprovers.length ? primaryApprovers.join(', ') : '—'}
+                      </span>
+                    </div>
+
+                    <div className="checklist-work-meta-item">
+                      <span className="checklist-work-meta-label">Secondary Approver</span>
+                      <span className={`checklist-work-meta-value${secondaryApprovers.length ? ' checklist-work-meta-value--link' : ' checklist-work-meta-value--muted'}`}>
+                        {secondaryApprovers.length ? secondaryApprovers.join(', ') : '—'}
+                      </span>
+                    </div>
+
                     <div className="checklist-work-meta-item checklist-work-meta-item--people">
-                      <span className="checklist-work-meta-label">Lead</span>
+                      <span className="checklist-work-meta-label">Team Lead</span>
                       <div className="checklist-work-meta-people">
                         <PeopleOverflowChips
                           people={leads}
@@ -3355,20 +3369,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           <span className="checklist-work-meta-value checklist-work-meta-value--muted">—</span>
                         )}
                       </div>
-                    </div>
-
-                    <div className="checklist-work-meta-item">
-                      <span className="checklist-work-meta-label">Secondary Approver</span>
-                      <span className={`checklist-work-meta-value${secondaryApprovers.length ? ' checklist-work-meta-value--link' : ' checklist-work-meta-value--muted'}`}>
-                        {secondaryApprovers.length ? secondaryApprovers.join(', ') : '—'}
-                      </span>
-                    </div>
-
-                    <div className="checklist-work-meta-item">
-                      <span className="checklist-work-meta-label">Primary Approver</span>
-                      <span className={`checklist-work-meta-value${primaryApprovers.length ? ' checklist-work-meta-value--link' : ' checklist-work-meta-value--muted'}`}>
-                        {primaryApprovers.length ? primaryApprovers.join(', ') : '—'}
-                      </span>
                     </div>
 
                     <div className="checklist-work-meta-item">

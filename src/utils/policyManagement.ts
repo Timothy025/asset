@@ -58,8 +58,8 @@ export interface PMPolicy {
   oems?: string[]
 }
 
-export const POLICY_STORAGE_KEY = 'approver-policies-v2'
-export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v3'
+export const POLICY_STORAGE_KEY = 'approver-policies-v3'
+export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v4'
 
 export interface MaintenancePolicy {
   id: string

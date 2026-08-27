@@ -336,6 +336,31 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
 
       <Row gutter={12}>
         <Col span={12}>
+          <Form.Item label="Primary Approver" name="primaryApprover">
+            <Select placeholder="Choose primary approver" allowClear>
+              <Option value="Alex Turner">Alex Turner</Option>
+              <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
+              <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
+              <Option value="Manager Craig">Manager Craig</Option>
+              <Option value="David Lee">David Lee</Option>
+            </Select>
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item label="Secondary Approver" name="secondaryApprover">
+            <Select placeholder="Choose secondary approver" allowClear>
+              <Option value="Alex Turner">Alex Turner</Option>
+              <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
+              <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
+              <Option value="Manager Craig">Manager Craig</Option>
+              <Option value="David Lee">David Lee</Option>
+            </Select>
+          </Form.Item>
+        </Col>
+      </Row>
+
+      <Row gutter={12}>
+        <Col span={12}>
           <Form.Item
             label="Team Lead"
             name="teamLead"
@@ -352,12 +377,12 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         </Col>
         <Col span={12}>
           <Form.Item
-            label="Team Members"
+            label="Assignee"
             name="teamMembers"
           >
             <Select
               mode="multiple"
-              placeholder="Choose team members"
+              placeholder="Choose assignees"
               maxTagCount="responsive"
             >
               <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
@@ -366,31 +391,6 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
               <Option value="Emily Davis">Emily Davis (Pre-assigned: OEM Delta)</Option>
               <Option value="Marcus Hale">Marcus Hale</Option>
               <Option value="Laura Bennett">Laura Bennett</Option>
-            </Select>
-          </Form.Item>
-        </Col>
-      </Row>
-
-      <Row gutter={12}>
-        <Col span={12}>
-          <Form.Item label="Secondary Approver" name="secondaryApprover">
-            <Select placeholder="Choose secondary approver" allowClear>
-              <Option value="Alex Turner">Alex Turner</Option>
-              <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
-              <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
-              <Option value="Manager Craig">Manager Craig</Option>
-              <Option value="David Lee">David Lee</Option>
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          <Form.Item label="Primary Approver" name="primaryApprover">
-            <Select placeholder="Choose primary approver" allowClear>
-              <Option value="Alex Turner">Alex Turner</Option>
-              <Option value="Sarah Johnson">Sarah Johnson (Pre-assigned: OEM ABB)</Option>
-              <Option value="Mike Wilson">Mike Wilson (Pre-assigned: Station)</Option>
-              <Option value="Manager Craig">Manager Craig</Option>
-              <Option value="David Lee">David Lee</Option>
             </Select>
           </Form.Item>
         </Col>
@@ -598,6 +598,31 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
 
               <Row gutter={12}>
                 <Col span={12}>
+                  <Form.Item label="Primary Approver" name="primaryApprover">
+                    <Select placeholder="Choose primary approver" allowClear>
+                      <Option value="Alex Turner">Alex Turner</Option>
+                      <Option value="Sarah Johnson">Sarah Johnson</Option>
+                      <Option value="Mike Wilson">Mike Wilson</Option>
+                      <Option value="Manager Craig">Manager Craig</Option>
+                      <Option value="David Lee">David Lee</Option>
+                    </Select>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item label="Secondary Approver" name="secondaryApprover">
+                    <Select placeholder="Choose secondary approver" allowClear>
+                      <Option value="Alex Turner">Alex Turner</Option>
+                      <Option value="Sarah Johnson">Sarah Johnson</Option>
+                      <Option value="Mike Wilson">Mike Wilson</Option>
+                      <Option value="Manager Craig">Manager Craig</Option>
+                      <Option value="David Lee">David Lee</Option>
+                    </Select>
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              <Row gutter={12}>
+                <Col span={12}>
                   <Form.Item label="Team Lead" name="teamLead">
                     <Select placeholder="Choose lead" allowClear>
                       <Option value="Mike Wilson">Mike Wilson</Option>
@@ -610,39 +635,14 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label="Team Members" name="teamMembers">
-                    <Select mode="multiple" placeholder="Choose members" maxTagCount="responsive">
+                  <Form.Item label="Assignee" name="teamMembers">
+                    <Select mode="multiple" placeholder="Choose assignees" maxTagCount="responsive">
                       <Option value="Mike Wilson">Mike Wilson</Option>
                       <Option value="Sarah Johnson">Sarah Johnson</Option>
                       <Option value="John Smith">John Smith</Option>
                       <Option value="Emily Davis">Emily Davis</Option>
                       <Option value="Marcus Hale">Marcus Hale</Option>
                       <Option value="Laura Bennett">Laura Bennett</Option>
-                    </Select>
-                  </Form.Item>
-                </Col>
-              </Row>
-
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item label="Secondary Approver" name="secondaryApprover">
-                    <Select placeholder="Choose secondary approver" allowClear>
-                      <Option value="Alex Turner">Alex Turner</Option>
-                      <Option value="Sarah Johnson">Sarah Johnson</Option>
-                      <Option value="Mike Wilson">Mike Wilson</Option>
-                      <Option value="Manager Craig">Manager Craig</Option>
-                      <Option value="David Lee">David Lee</Option>
-                    </Select>
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item label="Primary Approver" name="primaryApprover">
-                    <Select placeholder="Choose primary approver" allowClear>
-                      <Option value="Alex Turner">Alex Turner</Option>
-                      <Option value="Sarah Johnson">Sarah Johnson</Option>
-                      <Option value="Mike Wilson">Mike Wilson</Option>
-                      <Option value="Manager Craig">Manager Craig</Option>
-                      <Option value="David Lee">David Lee</Option>
                     </Select>
                   </Form.Item>
                 </Col>

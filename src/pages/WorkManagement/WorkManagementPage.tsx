@@ -2088,7 +2088,7 @@ const WorkManagementPage: React.FC = () => {
       render: (state: string) => state || '-',
     },
     {
-      title: 'Lead',
+      title: 'Team Lead',
       dataIndex: 'lead',
       key: 'lead',
       width: 130,
@@ -2927,6 +2927,32 @@ const WorkManagementPage: React.FC = () => {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                   <Form.Item
+                    name="primaryApprover"
+                    label="Primary Approver"
+                    style={{ marginBottom: 8 }}
+                  >
+                    <Select placeholder="Choose primary approver" allowClear>
+                      <Option value="Alex Turner">Alex Turner</Option>
+                      <Option value="Sarah Johnson">Sarah Johnson</Option>
+                      <Option value="Mike Wilson">Mike Wilson</Option>
+                      <Option value="Manager Craig">Manager Craig</Option>
+                      <Option value="David Lee">David Lee</Option>
+                    </Select>
+                  </Form.Item>
+                  <Form.Item
+                    name="secondaryApprover"
+                    label="Secondary Approver"
+                    style={{ marginBottom: 8 }}
+                  >
+                    <Select placeholder="Choose secondary approver" allowClear>
+                      <Option value="Alex Turner">Alex Turner</Option>
+                      <Option value="Sarah Johnson">Sarah Johnson</Option>
+                      <Option value="Mike Wilson">Mike Wilson</Option>
+                      <Option value="Manager Craig">Manager Craig</Option>
+                      <Option value="David Lee">David Lee</Option>
+                    </Select>
+                  </Form.Item>
+                  <Form.Item
                     name="teamLead"
                     label={<span>Team Lead <span style={{ color: '#ff4d4f' }}>*</span></span>}
                     rules={[
@@ -2943,15 +2969,15 @@ const WorkManagementPage: React.FC = () => {
                   </Form.Item>
                   <Form.Item
                     name="teamMembers"
-                    label={<span>Team Members <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                    label={<span>Assignee <span style={{ color: '#ff4d4f' }}>*</span></span>}
                     rules={[
-                      { required: true, message: 'Please select team members.' }
+                      { required: true, message: 'Please select assignees.' }
                     ]}
                     style={{ marginBottom: 8 }}
                   >
                     <Select
                       mode="multiple"
-                      placeholder="Choose team members"
+                      placeholder="Choose assignees"
                       style={{ borderColor: createWorkForm.getFieldError('teamMembers') ? 'red' : undefined }}
                     >
                       <Option value="Alice Cooper">Alice Cooper</Option>

@@ -320,8 +320,8 @@ const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
       { key: 'workAge', label: 'Total Work Age' },
       { key: 'assignedWorkAge', label: 'Assigned Work Age' },
       { key: 'workingWorkAge', label: 'Working Work Age' },
-      { key: 'underReviewApprover1WorkAge', label: 'Under Review (Sec) Work Age' },
-      { key: 'underReviewApprover2WorkAge', label: 'Under Review (Pri) Work Age' }
+      { key: 'underReviewApprover2WorkAge', label: 'Under Review (Pri) Work Age' },
+      { key: 'underReviewApprover1WorkAge', label: 'Under Review (Sec) Work Age' }
     ]
   },
   {
@@ -542,11 +542,15 @@ const PreventiveMaintenance: React.FC = () => {
 
   // Mock data for maintenance tasks with date-shifting and persistence
   const [maintenanceTasks, setMaintenanceTasks] = useState<MaintenanceTask[]>(() => {
-    const saved = localStorage.getItem('pm_tasks_state_v11');
+    const saved = localStorage.getItem('pm_tasks_state_v12');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (parsed.length > 0 && (!parsed[0].state || ['Open', 'Closed', 'On Hold', 'Cancelled'].includes(parsed[0].state))) {
+        // Ignore empty / wiped localStorage so mock seed always fills the table
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error('Empty saved PM state');
+        }
+        if (!parsed[0].state || ['Open', 'Closed', 'On Hold', 'Cancelled'].includes(parsed[0].state)) {
           throw new Error("Old schema");
         }
         return parsed.map((task: any) => {
@@ -1419,7 +1423,7 @@ const PreventiveMaintenance: React.FC = () => {
       };
     });
 
-    localStorage.setItem('pm_tasks_state_v11', JSON.stringify(shifted));
+    localStorage.setItem('pm_tasks_state_v12', JSON.stringify(shifted));
     return shifted;
   });
 
@@ -1616,7 +1620,7 @@ const PreventiveMaintenance: React.FC = () => {
 
       setMaintenanceTasks((prev) => {
         const updated = [newTask, ...prev];
-        localStorage.setItem('pm_tasks_state_v11', JSON.stringify(updated));
+        localStorage.setItem('pm_tasks_state_v12', JSON.stringify(updated));
         return updated;
       });
       setIsIssueWorkModalVisible(false);
@@ -1671,7 +1675,7 @@ const PreventiveMaintenance: React.FC = () => {
           workTitle: bulkItem?.workTitle || formData.title || task.workTitle
         };
       });
-      localStorage.setItem('pm_tasks_state_v11', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v12', JSON.stringify(updated));
       return updated;
     });
 
@@ -1712,7 +1716,7 @@ const PreventiveMaintenance: React.FC = () => {
             }
             return task;
           });
-          localStorage.setItem('pm_tasks_state_v11', JSON.stringify(updated));
+          localStorage.setItem('pm_tasks_state_v12', JSON.stringify(updated));
           return updated;
         });
 
@@ -1988,53 +1992,6 @@ const PreventiveMaintenance: React.FC = () => {
       {
         title: (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Under Review (Sec) Work Age
-            <Tooltip title="Number of days work remained under review with Secondary Approver">
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: '14px',
-                  height: '14px',
-                  borderRadius: '50%',
-                  border: '1px solid #d9d9d9',
-                  backgroundColor: '#f5f5f5',
-                  fontSize: '9px',
-                  color: '#666666',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                  lineHeight: '14px',
-                  flexShrink: 0
-                }}
-              >
-                i
-              </span>
-            </Tooltip>
-          </div>
-        ),
-        key: 'underReviewApprover1WorkAge',
-        width: 210,
-        filterDropdown: (props: any) => (
-          <NumberFilterDropdown {...props} title="Under Review (Sec) Age" />
-        ),
-        onFilter: (value: any, record: MaintenanceTask) => {
-          if (!value || (value.min === '' && value.max === '')) return true;
-          const days = getStatusAgeDays(record, 'underReviewApprover1WorkAge');
-          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
-          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
-          return days >= min && days <= max;
-        },
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
-          getStatusAgeDays(a, 'underReviewApprover1WorkAge') - getStatusAgeDays(b, 'underReviewApprover1WorkAge'),
-        sortDirections: ['ascend', 'descend'] as SortOrder[],
-        render: (_: any, record: MaintenanceTask) => {
-          const days = getStatusAgeDays(record, 'underReviewApprover1WorkAge');
-          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
-        }
-      },
-      {
-        title: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             Under Review (Pri) Work Age
             <Tooltip title="Number of days work remained under review with Primary Approver">
               <span
@@ -2075,6 +2032,53 @@ const PreventiveMaintenance: React.FC = () => {
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_: any, record: MaintenanceTask) => {
           const days = getStatusAgeDays(record, 'underReviewApprover2WorkAge');
+          if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
+          return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
+        }
+      },
+      {
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            Under Review (Sec) Work Age
+            <Tooltip title="Number of days work remained under review with Secondary Approver">
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  border: '1px solid #d9d9d9',
+                  backgroundColor: '#f5f5f5',
+                  fontSize: '9px',
+                  color: '#666666',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  lineHeight: '14px',
+                  flexShrink: 0
+                }}
+              >
+                i
+              </span>
+            </Tooltip>
+          </div>
+        ),
+        key: 'underReviewApprover1WorkAge',
+        width: 210,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Under Review (Sec) Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) => {
+          if (!value || (value.min === '' && value.max === '')) return true;
+          const days = getStatusAgeDays(record, 'underReviewApprover1WorkAge');
+          const min = value.min !== '' && value.min !== undefined ? Number(value.min) : Number.NEGATIVE_INFINITY;
+          const max = value.max !== '' && value.max !== undefined ? Number(value.max) : Number.POSITIVE_INFINITY;
+          return days >= min && days <= max;
+        },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'underReviewApprover1WorkAge') - getStatusAgeDays(b, 'underReviewApprover1WorkAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_: any, record: MaintenanceTask) => {
+          const days = getStatusAgeDays(record, 'underReviewApprover1WorkAge');
           if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
           return <span>{days} {days === 1 ? 'day' : 'days'}</span>;
         }
@@ -2621,7 +2625,7 @@ const PreventiveMaintenance: React.FC = () => {
   const handleRejectTask = (id: string) => {
     setMaintenanceTasks(prev => {
       const updated = prev.filter(t => t.id !== id);
-      localStorage.setItem('pm_tasks_state_v11', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v12', JSON.stringify(updated));
       return updated;
     });
     message.success('PM request rejected');
