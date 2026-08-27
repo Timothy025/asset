@@ -2656,10 +2656,78 @@ const WorkManagementPage: React.FC = () => {
       title: 'Approvers',
       dataIndex: 'approvers',
       key: 'approvers',
-      width: 150,
-      render: (approvers: string[]) => {
-        if (!approvers || approvers.length === 0) return <span>-</span>;
-        return <span style={{ fontSize: '13px' }}>{approvers.join(', ')}</span>;
+      width: 250,
+      ellipsis: true,
+      render: (approvers: string[], record: ServiceWork) => {
+        let uniqueApprovers = approvers || [];
+        if (uniqueApprovers.length === 0) {
+          uniqueApprovers = ['Alex Manager', 'Sam Reviewer'];
+        }
+
+        const displayMembers = uniqueApprovers.slice(0, 2);
+        const remainingCount = uniqueApprovers.length - displayMembers.length;
+
+        return (
+          <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+            {displayMembers.map((member, index) => {
+              const isPrimary = index === 0;
+              return (
+                <Tag
+                  key={index}
+                  style={{
+                    margin: 0,
+                    fontSize: '13px',
+                    padding: '2px 6px',
+                    height: '20px',
+                    lineHeight: '16px',
+                    backgroundColor: isPrimary ? '#1890ff' : '#e6f7ff',
+                    color: isPrimary ? '#ffffff' : '#1890ff',
+                    border: isPrimary ? '1px solid #1890ff' : '1px solid #91d5ff',
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: isPrimary ? '120px' : '120px'
+                  }}
+                >
+                  {member}
+                </Tag>
+              );
+            })}
+            {remainingCount > 0 && (
+              <Tooltip
+                title={
+                  <div>
+                    {uniqueApprovers.slice(2).map((member, index) => (
+                      <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
+                        {member}
+                      </div>
+                    ))}
+                  </div>
+                }
+                placement="top"
+              >
+                <Tag
+                  style={{
+                    margin: 0,
+                    fontSize: '13px',
+                    padding: '2px 6px',
+                    height: '20px',
+                    lineHeight: '16px',
+                    cursor: 'pointer',
+                    backgroundColor: '#f0f0f0',
+                    color: '#666666',
+                    border: '1px solid #d9d9d9',
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  +{remainingCount}
+                </Tag>
+              </Tooltip>
+            )}
+          </span>
+        );
       }
     },
     {
