@@ -851,3 +851,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
   - `src/pages/WorkManagement/WorkManagementPage.tsx`
 - **Summary**: Renamed the "Under review (Approver 1) work age" and "Under review (Approver 2) work age" columns in both tables to "Under review (Pri approver) work age" and "Under review (Sec approver) work age" to improve clarity. Additionally, updated the custom table header tooltips to accurately reflect Primary and Secondary terminology.
+
+---
+
+### Commit: `67a7633`
+- **Date**: Thu Aug 27 16:06:27 2026 +0530
+- **Message**: `fix(work-management): apply missing filters for under review ages and completed on columns`
+- **Files Modified**:
+  - `src/pages/WorkManagement/WorkManagementPage.tsx`
+- **Summary**: Repatched the `NumberFilterDropdown` onto the `Under review (Pri approver)` and `Under review (Sec approver)` work age columns, and properly re-applied the DateRange filter dropdown for `Completed On`. These filters were missed during the previous mass-filter integration due to inconsistent column widths in the source file.
