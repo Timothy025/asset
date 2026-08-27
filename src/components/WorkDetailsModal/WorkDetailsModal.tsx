@@ -7,7 +7,7 @@ import type { ServiceWork } from '../../pages/WorkManagement/WorkManagementPage'
 import { DEFAULT_WORK_TEMPLATE, getTemplateTasks, WORK_MOCK_TEMPLATES, resolveWorkTemplateByRef } from '../../data/mockTemplateData';
 import { exampleAttachmentValues, exampleAttachmentRemarks, isDocumentEvidenceItem } from '../../utils/mediaRemarks';
 
-type WorkStage = 'unassigned' | 'assigned' | 'working' | 'in-review' | 'completed';
+type WorkStage = 'unassigned' | 'assigned' | 'accepted' | 'working' | 'in-review' | 'completed';
 
 interface WorkDetailsModalProps {
   isOpen: boolean;
@@ -19,6 +19,7 @@ interface WorkDetailsModalProps {
 const STATUS_TO_STAGE: Record<string, WorkStage> = {
   Unassigned: 'unassigned',
   Assigned: 'assigned',
+  Accepted: 'accepted',
   Working: 'working',
   'Under Review': 'in-review',
   Completed: 'completed'

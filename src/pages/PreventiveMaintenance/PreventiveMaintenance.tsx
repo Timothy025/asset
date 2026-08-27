@@ -63,7 +63,7 @@ interface MaintenanceTask {
   overdueBy: string;
   scheduledStart?: string;
   sla: string;
-  status: 'Requested' | 'Unassigned' | 'Assigned' | 'Working' | 'Under Review' | 'Completed';
+  status: 'Requested' | 'Unassigned' | 'Assigned' | 'Accepted' | 'Working' | 'Under Review' | 'Completed';
   state: string;
   lead: string;
   priority: number;
@@ -951,6 +951,7 @@ const PreventiveMaintenance: React.FC = () => {
     switch (status) {
       case 'Unassigned': return '#ff4d4f';
       case 'Assigned': return '#faad14';
+      case 'Accepted': return '#13c2c2';
       case 'Working': return '#1890ff';
       case 'Under Review': return '#722ed1';
       case 'Completed': return '#52c41a';
@@ -2065,6 +2066,7 @@ const PreventiveMaintenance: React.FC = () => {
           { text: 'Field Request', value: 'Requested' },
           { text: 'Unassigned', value: 'Unassigned' },
           { text: 'Assigned', value: 'Assigned' },
+          { text: 'Accepted', value: 'Accepted' },
           { text: 'Working', value: 'Working' },
           { text: 'Under Review', value: 'Under Review' },
           { text: 'Completed', value: 'Completed' }

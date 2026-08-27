@@ -242,6 +242,7 @@ interface ChecklistModalProps {
 
 const WORK_STATUS_OPTIONS = [
   'Assigned',
+  'Accepted',
   'Working',
   'Under Review',
   'Completed'
@@ -251,6 +252,7 @@ const WORK_STATUS_SEQUENCE = [
   'Requested',
   'Unassigned',
   'Assigned',
+  'Accepted',
   'Working',
   'Under Review',
   'Completed'

@@ -78,7 +78,7 @@ import '../TemplateBuilder/TemplateBuilderPage.css';
 const { Option } = Select;
 
 // Work Management Interfaces
-export type WorkStage = 'unassigned' | 'assigned' | 'working' | 'in-review' | 'completed';
+export type WorkStage = 'unassigned' | 'assigned' | 'accepted' | 'working' | 'in-review' | 'completed';
 
 export interface ServiceWork {
   key: string;
@@ -2073,10 +2073,11 @@ const WorkManagementPage: React.FC = () => {
   };
 
   // Stage configuration for Kanban view
-  const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'in-review', 'completed'];
+  const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'accepted', 'working', 'in-review', 'completed'];
   const stageLabels: Record<WorkStage, string> = {
     unassigned: 'Unassigned',
     assigned: 'Assigned',
+    accepted: 'Accepted',
     working: 'Working',
     'in-review': 'In Review',
     completed: 'Completed'
@@ -2098,6 +2099,7 @@ const WorkManagementPage: React.FC = () => {
     switch (stage) {
       case 'unassigned': return '#f0f0f0';
       case 'assigned': return '#e6f7ff';
+      case 'accepted': return '#e6fffb';
       case 'working': return '#fff7e6';
       case 'in-review': return '#f9f0ff';
       case 'completed': return '#f6ffed';
@@ -2650,6 +2652,7 @@ const WorkManagementPage: React.FC = () => {
     { key: 'All', label: 'All', count: worksData.length },
     { key: 'Unassigned', label: 'Unassigned', count: worksData.filter(w => w.stage === 'unassigned').length },
     { key: 'Assigned', label: 'Assigned', count: worksData.filter(w => w.stage === 'assigned' || (w.status === 'in-progress' && w.progress > 0 && w.progress < 10 && w.stage !== 'working')).length },
+    { key: 'Accepted', label: 'Accepted', count: worksData.filter(w => w.stage === 'accepted').length },
     { key: 'Working', label: 'Working', count: worksData.filter(w => w.stage === 'working').length },
     { key: 'Under Review', label: 'Under Review', count: worksData.filter(w => w.stage === 'in-review').length },
     { key: 'Completed', label: 'Completed', count: worksData.filter(w => w.stage === 'completed').length },
