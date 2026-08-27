@@ -860,3 +860,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/WorkManagement/WorkManagementPage.tsx`
 - **Summary**: Repatched the `NumberFilterDropdown` onto the `Under review (Pri approver)` and `Under review (Sec approver)` work age columns, and properly re-applied the DateRange filter dropdown for `Completed On`. These filters were missed during the previous mass-filter integration due to inconsistent column widths in the source file.
+
+---
+
+### Commit: `46c920e`
+- **Date**: Thu Aug 27 16:44:09 2026 +0530
+- **Message**: `feat(auth): implement protected routes to require login for all dashboard modules`
+- **Files Modified**:
+  - `src/App.tsx`
+- **Summary**: Implemented a `ProtectedRoute` wrapper component inside the primary routing tree. This enforces authentication across the entire application by checking `localStorage` for authentication status. Users attempting to access `/`, `/dashboard`, or any internal modules directly via a shared link will now be immediately redirected to the `/login` screen if they are not authenticated.
