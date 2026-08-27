@@ -3195,14 +3195,14 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
     },
     {
-      title: 'Under review (Approver 1) work age',
+      title: 'Under review (Pri approver) work age',
       dataIndex: 'underReviewApprover1WorkAge',
       key: 'underReviewApprover1WorkAge',
       width: 230,
       render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
     },
     {
-      title: 'Under review (Approver 2) work age',
+      title: 'Under review (Sec approver) work age',
       dataIndex: 'underReviewApprover2WorkAge',
       key: 'underReviewApprover2WorkAge',
       width: 230,

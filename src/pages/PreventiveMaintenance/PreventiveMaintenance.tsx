@@ -362,8 +362,8 @@ const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
       { key: 'assignedWorkAge', label: 'Assigned work age' },
       { key: 'acceptedWorkAge', label: 'Accepted work age' },
       { key: 'workingWorkAge', label: 'Working work age' },
-      { key: 'underReviewApprover1WorkAge', label: 'Under review (Approver 1) work age' },
-      { key: 'underReviewApprover2WorkAge', label: 'Under review (Approver 2) work age' }
+      { key: 'underReviewApprover1WorkAge', label: 'Under review (Pri approver) work age' },
+      { key: 'underReviewApprover2WorkAge', label: 'Under review (Sec approver) work age' }
     ]
   },
   { key: 'lastService', label: 'Completed On' },
@@ -1922,8 +1922,8 @@ const PreventiveMaintenance: React.FC = () => {
       {
         title: (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Under Review (Sec) Work Age
-            <Tooltip title="Number of days work remained under review with Secondary Approver">
+            Under review (Pri approver) work age
+            <Tooltip title="Number of days work remained under review with Primary Approver">
               <span
                 style={{
                   display: 'inline-block',
@@ -1948,7 +1948,7 @@ const PreventiveMaintenance: React.FC = () => {
         key: 'underReviewApprover1WorkAge',
         width: 210,
         filterDropdown: (props: any) => (
-          <NumberFilterDropdown {...props} title="Under Review (Sec) Age" />
+          <NumberFilterDropdown {...props} title="Under review (Pri approver) age" />
         ),
         onFilter: (value: any, record: MaintenanceTask) => {
           return matchesWorkAgeRange(getStatusAgeDays(record, 'underReviewApprover1WorkAge'), value);
@@ -1965,8 +1965,8 @@ const PreventiveMaintenance: React.FC = () => {
       {
         title: (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            Under Review (Pri) Work Age
-            <Tooltip title="Number of days work remained under review with Primary Approver">
+            Under review (Sec approver) work age
+            <Tooltip title="Number of days work remained under review with Secondary Approver">
               <span
                 style={{
                   display: 'inline-block',
@@ -1991,7 +1991,7 @@ const PreventiveMaintenance: React.FC = () => {
         key: 'underReviewApprover2WorkAge',
         width: 210,
         filterDropdown: (props: any) => (
-          <NumberFilterDropdown {...props} title="Under Review (Pri) Age" />
+          <NumberFilterDropdown {...props} title="Under review (Sec approver) age" />
         ),
         onFilter: (value: any, record: MaintenanceTask) => {
           return matchesWorkAgeRange(getStatusAgeDays(record, 'underReviewApprover2WorkAge'), value);
