@@ -50,7 +50,20 @@ const rootStyle = {
   '--status-na-text': colors.status.na.text,
 } as React.CSSProperties;
 
+
+// ProtectedRoute wrapper to check authentication
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+  
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  return <>{children}</>;
+};
+
 const App = () => {
+
   return (
     <ConfigProvider
       form={{
@@ -90,7 +103,8 @@ const App = () => {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="*" element={
-            <Layout className="app-layout" style={rootStyle}>
+            <ProtectedRoute>
+              <Layout className="app-layout" style={rootStyle}>
               <Sidebar />
               <Layout className="main-layout">
                 <Header />
@@ -134,6 +148,7 @@ const App = () => {
                 </Content>
               </Layout>
             </Layout>
+            </ProtectedRoute>
           } />
         </Routes>
       </Router>
