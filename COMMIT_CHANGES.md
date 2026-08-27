@@ -770,3 +770,9 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `package.json`
   - `package-lock.json`
 - **Summary**: Reinstalled `rsuite` package to fix a Vite runtime crash caused by a missing CSS file.
+
+- **Commit Hash:** 01703b1aabb64d52c932babf228920b4cf9515a6
+- **Date:** Thu Aug 27 15:38:17 2026 +0530
+- **Commit Message:** feat: reorder PM Table columns to requested sequence and add new columns
+- **Files Modified:** src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+- **Summary of Changes:** Reordered the Preventive Maintenance Table column sequence to exactly match the requested order, and added missing `id`, `approvers`, and `acceptedWorkAge` columns, including their interface properties, base column components, and filter config setup.
