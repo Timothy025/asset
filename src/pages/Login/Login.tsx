@@ -12,10 +12,16 @@ function Login() {
   const [form] = Form.useForm()
 
   function handleSubmit(values: { email: string; password: string; remember: boolean }) {
-    const validEmail = 'prototype@steam-a.com'
-    const validPassword = 'Steam-@2025'
+    const validCredentials = [
+      { email: 'prototype@steam-a.com', password: 'Steam-@2025' },
+      { email: 'demo@steam-a.com', password: 'Demo@2026' }
+    ]
 
-    if (values.email !== validEmail || values.password !== validPassword) {
+    const isValid = validCredentials.some(
+      cred => cred.email === values.email && cred.password === values.password
+    )
+
+    if (!isValid) {
       message.error('Invalid username or password')
       return
     }
