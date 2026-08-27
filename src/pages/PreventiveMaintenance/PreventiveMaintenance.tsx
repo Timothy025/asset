@@ -318,8 +318,10 @@ const DEFAULT_VISIBLE_COLUMN_KEYS = [
   'state',
   'commissionedOn',
   'maintenanceDue',
+  'deviations',
   'overdueBy',
   'scheduledStartDeviation',
+  'workAgeGroup',
   'workAge',
   'assignedWorkAge',
   'acceptedWorkAge',
@@ -344,14 +346,26 @@ const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
   { key: 'state', label: 'State' },
   { key: 'commissionedOn', label: 'Commissioned On' },
   { key: 'maintenanceDue', label: 'Maintenance due' },
-  { key: 'overdueBy', label: 'Maintenance due deviation' },
-  { key: 'scheduledStartDeviation', label: 'Schedule start deviation' },
-  { key: 'workAge', label: 'Total work age' },
-  { key: 'assignedWorkAge', label: 'Assigned work age' },
-  { key: 'acceptedWorkAge', label: 'Accepted work age' },
-  { key: 'workingWorkAge', label: 'Working work age' },
-  { key: 'underReviewApprover1WorkAge', label: 'Under review (Approver 1) work age' },
-  { key: 'underReviewApprover2WorkAge', label: 'Under review (Approver 2) work age' },
+  {
+    key: 'deviations',
+    label: 'Deviations',
+    children: [
+      { key: 'overdueBy', label: 'Maintenance due deviation' },
+      { key: 'scheduledStartDeviation', label: 'Schedule start deviation' }
+    ]
+  },
+  {
+    key: 'workAgeGroup',
+    label: 'Work Age Breakdown',
+    children: [
+      { key: 'workAge', label: 'Total work age' },
+      { key: 'assignedWorkAge', label: 'Assigned work age' },
+      { key: 'acceptedWorkAge', label: 'Accepted work age' },
+      { key: 'workingWorkAge', label: 'Working work age' },
+      { key: 'underReviewApprover1WorkAge', label: 'Under review (Approver 1) work age' },
+      { key: 'underReviewApprover2WorkAge', label: 'Under review (Approver 2) work age' }
+    ]
+  },
   { key: 'lastService', label: 'Completed On' },
   { key: 'status', label: 'Status' }
 ];
