@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 9fc593b
+**Date:** 2026-08-27 13:32:36 +0530
+**Message:** Trim Master Data and PM template seeds and add Contentsquare tracking.
+
+**Files Modified:**
+- `.gitignore`
+- `package.json`
+- `package-lock.json`
+- `src/index.tsx`
+- `src/pages/MasterData/MasterDataPage.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+
+**Summary:**
+Reduced Master Data Template to 5 rows (3 PM + 2 Installation) and Preventive Maintenance to 7 works using only Monthly PM for EV Infra/Charger and Half yearly PM for HT Yard. Added Contentsquare/Hotjar tracking via @contentsquare/tag-sdk with tag ID 5388c37db3f71. Production tsc && vite build succeeded.
+
+---
+
 ## Commit: aad1aeb
 **Date:** 2026-08-27 12:35:59 +0530
 **Message:** Align approver and assignee labels and field order across PM and Master Data.
