@@ -4,6 +4,22 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 58fea53
+**Date:** 2026-08-27 13:41:27 +0530
+**Message:** Show only person names in approver and assignee pickers.
+
+**Files Modified:**
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- `src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx`
+- `src/pages/MasterData/PolicyTab.tsx`
+- `src/utils/policyManagement.ts`
+
+**Summary:**
+Restricted Approver, Team Lead, and Assignee dropdowns to person names only by removing Pre-assigned suffixes, contractor teams, and role labels. Production tsc && vite build succeeded.
+
+---
+
 ## Commit: 9fc593b
 **Date:** 2026-08-27 13:32:36 +0530
 **Message:** Trim Master Data and PM template seeds and add Contentsquare tracking.
