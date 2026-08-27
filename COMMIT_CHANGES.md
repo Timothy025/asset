@@ -776,3 +776,13 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Commit Message:** feat: reorder PM Table columns to requested sequence and add new columns
 - **Files Modified:** src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
 - **Summary of Changes:** Reordered the Preventive Maintenance Table column sequence to exactly match the requested order, and added missing `id`, `approvers`, and `acceptedWorkAge` columns, including their interface properties, base column components, and filter config setup.
+
+---
+
+### Commit: `b6cda31`
+- **Date**: Thu Aug 27 15:40:28 2026 +0530
+- **Message**: `feat(work-management): reorder Work Management table columns to requested sequence and add new columns`
+- **Files Modified**:
+  - `src/pages/ProjectDetail/ProjectDetail.tsx`
+  - `src/pages/WorkManagement/WorkManagementPage.tsx`
+- **Summary**: Refactored the `WorkManagementPage` columns to exactly match the requested sequence. Added missing fields to `ServiceWork` (e.g. `approvers`, `acceptedWorkAge`) and updated `Task` interfaces to allow `"lowest"` and `"highest"` priority values to prevent build errors.
