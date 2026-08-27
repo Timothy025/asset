@@ -841,3 +841,13 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/WorkManagement/WorkManagementPage.tsx`
 - **Summary**: Implemented custom `NumberFilterDropdown` using Ant Design's Slider for the six Work Age columns (Total, Assigned, Accepted, Working, Under Review App 1 & 2) in the Work Management table. Added a standard multi-select filter array (`Delayed`, `Ahead`, `On-Time`) for Schedule Start Deviation, matching the exact behavior of the PM table. Fixed minor Typescript errors from parsing age strings.
+
+---
+
+### Commit: `052bb75`
+- **Date**: Thu Aug 27 16:04:18 2026 +0530
+- **Message**: `style(tables): rename Approver 1 and Approver 2 column headers to Pri approver and Sec approver`
+- **Files Modified**:
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+  - `src/pages/WorkManagement/WorkManagementPage.tsx`
+- **Summary**: Renamed the "Under review (Approver 1) work age" and "Under review (Approver 2) work age" columns in both tables to "Under review (Pri approver) work age" and "Under review (Sec approver) work age" to improve clarity. Additionally, updated the custom table header tooltips to accurately reflect Primary and Secondary terminology.
