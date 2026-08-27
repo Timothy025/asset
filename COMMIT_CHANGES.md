@@ -832,3 +832,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/WorkManagement/WorkManagementPage.tsx`
 - **Summary**: Injected realistic mock values for newly added columns (`Charger Details`, `Type | Power`, `Assigned work age`, `Accepted work age`, `Working work age`, `Under review work ages`, and `Completed On`) across all Work Management mock data records so the table is fully populated.
+
+---
+
+### Commit: `2e9bbe3`
+- **Date**: Thu Aug 27 16:01:07 2026 +0530
+- **Message**: `feat(work-management): add numeric filters for work age columns and multi-select for deviation`
+- **Files Modified**:
+  - `src/pages/WorkManagement/WorkManagementPage.tsx`
+- **Summary**: Implemented custom `NumberFilterDropdown` using Ant Design's Slider for the six Work Age columns (Total, Assigned, Accepted, Working, Under Review App 1 & 2) in the Work Management table. Added a standard multi-select filter array (`Delayed`, `Ahead`, `On-Time`) for Schedule Start Deviation, matching the exact behavior of the PM table. Fixed minor Typescript errors from parsing age strings.
