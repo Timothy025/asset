@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: aad1aeb
+**Date:** 2026-08-27 12:35:59 +0530
+**Message:** Align approver and assignee labels and field order across PM and Master Data.
+
+**Files Modified:**
+- 
+- 
+- 
+- 
+- 
+- 
+
+**Summary:**
+Aligned Primary/Secondary Approver, Team Lead, and Assignee field order and labels across Issue Work, Checklist, Work Management, PM, and Master Data Policy. Policy section heading is now Approver and Assignee. Bumped policy/PM localStorage keys so seed data reloads cleanly. Production `tsc && vite build` succeeded.
+
+---
+
 ## Commit: f2f1241
 **Date:** 2026-08-26 16:20:21 +0530
 **Message:** Polish PM bulk issue assignment and Charger Details filters.
