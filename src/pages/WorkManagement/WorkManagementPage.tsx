@@ -2409,7 +2409,59 @@ const WorkManagementPage: React.FC = () => {
   ];
 
   // Table columns mimicking screenshot
+
+  const makeModelTreeData = useMemo(() => {
+    const makeMap = new Map()
+
+    serviceWorksData.forEach(task => {
+      const parts = (task.charger || '').split(' ');
+      const make = parts[0] || 'Unknown';
+      const model = parts.slice(1).join(' ') || 'Unknown';
+      const makeModelKey = `${make}_${model}`
+
+      if (!makeMap.has(make)) {
+        makeMap.set(make, {
+          text: make,
+          value: make,
+          children: new Map()
+        })
+      }
+
+      const makeNode = makeMap.get(make)
+
+      if (!makeNode.children.has(model)) {
+        makeNode.children.set(model, {
+          text: model,
+          value: makeModelKey
+        })
+      }
+    })
+
+    return Array.from(makeMap.values()).map(make => ({
+      ...make,
+      children: Array.from(make.children.values())
+    }))
+  }, [serviceWorksData])
+
+  const typePowerTreeData = useMemo(() => {
+    const typeMap = new Map()
+
+    serviceWorksData.forEach(task => {
+      const type = task.typePower || 'Unknown';
+      // simplified tree logic for Type and Power
+      if (!typeMap.has(type)) {
+        typeMap.set(type, {
+          text: type,
+          value: type,
+        })
+      }
+    })
+
+    return Array.from(typeMap.values())
+  }, [serviceWorksData])
+
   const tableColumns = [
+
     {
       title: 'ID',
       dataIndex: 'workId',
@@ -2467,6 +2519,22 @@ const WorkManagementPage: React.FC = () => {
       key: 'charger',
       width: 150,
       ellipsis: true,
+      sorter: (a: ServiceWork, b: ServiceWork) => (a.charger || '').localeCompare(b.charger || ''),
+      filters: makeModelTreeData,
+      filterDropdown: (props: any) => (
+        <CustomTreeFilterDropdown
+          {...props}
+          treeData={makeModelTreeData}
+          placeholder="Search make & model"
+        />
+      ),
+      onFilter: (value: any, record: ServiceWork) => {
+        const parts = (record.charger || '').split(' ');
+        const make = parts[0] || 'Unknown';
+        const model = parts.slice(1).join(' ') || 'Unknown';
+        if (value === make) return true;
+        return value === `${make}_${model}`;
+      },
       render: (text: string) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
     },
     {
@@ -2474,6 +2542,8 @@ const WorkManagementPage: React.FC = () => {
       dataIndex: 'typePower',
       key: 'typePower',
       width: 120,
+      filters: typePowerTreeData,
+      onFilter: (value: any, record: ServiceWork) => record.typePower === value,
       render: (text: string) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
     },
     {
@@ -2481,6 +2551,22 @@ const WorkManagementPage: React.FC = () => {
       dataIndex: 'title',
       key: 'title',
       ellipsis: true,
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search work name"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: any, record: ServiceWork) => record.title.toLowerCase().includes(String(value).toLowerCase()),
       render: (text: string) => (
         <span style={{ fontSize: '13px', color: '#262626' }}>{text}</span>
       )
@@ -2609,6 +2695,30 @@ const WorkManagementPage: React.FC = () => {
       key: 'scheduledDate',
       width: 120,
       sorter: (a: ServiceWork, b: ServiceWork) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime(),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker.RangePicker
+            onChange={(dates) => {
+              if (dates && dates[0] && dates[1]) {
+                setSelectedKeys([`${dates[0].format('YYYY-MM-DD')},${dates[1].format('YYYY-MM-DD')}`])
+              } else {
+                setSelectedKeys([])
+              }
+            }}
+            style={{ marginBottom: 8, display: 'flex' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: any, record: ServiceWork) => {
+        if (!record.scheduledDate) return false;
+        const [start, end] = String(value).split(',');
+        const recordDate = dayjs(record.scheduledDate);
+        return recordDate.isAfter(dayjs(start).startOf('day')) && recordDate.isBefore(dayjs(end).endOf('day'));
+      },
       render: (date: string) => (
         <span style={{ fontSize: '13px' }}>{date ? dayjs(date).format('D MMM YYYY') : '-'}</span>
       ),
