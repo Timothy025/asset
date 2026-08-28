@@ -976,3 +976,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/components/ChecklistModal/ChecklistModal.tsx`
 - **Summary**: Removed the "SLA" metadata field from the Work Details overlay modal section. This cleans up the modal content as per the user's request, leaving only relevant fields like Station Contact, Created by, etc.
+
+---
+
+### Commit: `ac9f2d2`
+- **Date**: Fri Aug 28 14:09:12 2026 +0530
+- **Message**: `feat(templates): combine Ohms numeric fields into a single text input for HT Yard PM template`
+- **Files Modified**:
+  - `src/data/htYardPmWorkTemplate.ts`
+- **Summary**: Modified the `pmChecklist` helper to combine multiple numeric fields (like `EP-1 Value` and `EP-2 Value`) into a single text-based task line (e.g. `EP-1 Value (Ohms) & EP-2 Value (Ohms)`). This allows field technicians to enter multiple numeric values in the same task input row naturally without creating split checklist lines.
