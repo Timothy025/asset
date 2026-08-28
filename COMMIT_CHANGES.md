@@ -995,3 +995,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/data/htYardPmWorkTemplate.ts`
   - `src/components/ChecklistModal/ChecklistModal.tsx`
 - **Summary**: Refactored the `inputNumberTask` to support multiple distinct number inputs simultaneously inside the exact same checklist item row by passing arrays into the `options` field. Updated `ChecklistModal` to pipe these `options` directly into the placeholders of each generated input field. This satisfies the requirement of having "multiple numbers" logically bound and rendered directly inside a single task with an accompanying remarks block.
+
+---
+
+### Commit: `4400f72`
+- **Date**: Fri Aug 28 16:36:23 2026 +0530
+- **Message**: `feat(templates): apply multi-entry Ohms input pattern to EV Charger PM template`
+- **Files Modified**:
+  - `src/data/evChargerPmWorkTemplate.ts`
+- **Summary**: Transferred the multi-entry number input feature logic developed for the HT Yard template over to the EV Charger PM template. Upgraded the `pmChecklist` and `inputNumberTask` helpers to support generating distinct numeric fields within the same task structure, and successfully mapped `EP-1 Value (Ohms)` and `EP-2 Value (Ohms)` to the Earthing Resistance task.
