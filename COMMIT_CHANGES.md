@@ -985,3 +985,13 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/data/htYardPmWorkTemplate.ts`
 - **Summary**: Modified the `pmChecklist` helper to combine multiple numeric fields (like `EP-1 Value` and `EP-2 Value`) into a single text-based task line (e.g. `EP-1 Value (Ohms) & EP-2 Value (Ohms)`). This allows field technicians to enter multiple numeric values in the same task input row naturally without creating split checklist lines.
+
+---
+
+### Commit: `468df84`
+- **Date**: Fri Aug 28 16:34:21 2026 +0530
+- **Message**: `feat(templates): refactor Ohms numeric inputs to render as multiple distinct fields within the same task`
+- **Files Modified**:
+  - `src/data/htYardPmWorkTemplate.ts`
+  - `src/components/ChecklistModal/ChecklistModal.tsx`
+- **Summary**: Refactored the `inputNumberTask` to support multiple distinct number inputs simultaneously inside the exact same checklist item row by passing arrays into the `options` field. Updated `ChecklistModal` to pipe these `options` directly into the placeholders of each generated input field. This satisfies the requirement of having "multiple numbers" logically bound and rendered directly inside a single task with an accompanying remarks block.
