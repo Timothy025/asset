@@ -930,3 +930,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/WorkManagement/WorkManagementPage.tsx`
 - **Summary**: Aligned Work Management module age displays with the PM module formatting. Removed all hardcoded negative age values from the mock data, wrapped the dynamic `getAge` calculator with `Math.max(0, ...)` to ensure no negative days are computed, and systematically replaced UI occurrences of "days" with the abbreviated "d" suffix (including deviation metrics and range sliders) for better compactness and consistency.
+
+---
+
+### Commit: `3398db7`
+- **Date**: Fri Aug 28 12:32:12 2026 +0530
+- **Message**: `feat(templates): update HT Yard PM template to perfectly match SOW O&M Excel sheet requirements`
+- **Files Modified**:
+  - `src/data/htYardPmWorkTemplate.ts`
+- **Summary**: Adjusted the "Half yearly PM for HT Yard" work template to exactly match the latest Excel specifications (`SOW O&M v5.xlsx`). Added a new `inputNumberTask` function and updated `pmChecklist` to support numeric fields, implementing the missing Ohms inputs (`EP-1 Value`, `EP-2 Value`, `NEE-1 Value`, `NEE-2 Value`) for tasks 2 and 19. Corrected task 1's remark to include "All LA should be healthy without physical damage", and added the missing "This would be on call basis and in coordination with DISCOM" remark to the Oil filtration and BDV Test tasks.
