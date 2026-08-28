@@ -511,8 +511,8 @@ const serviceWorksData: ServiceWork[] = [
     assignedWorkAge: '2d',
     acceptedWorkAge: '1d',
     workingWorkAge: '0d',
-    underReviewApprover1WorkAge: '-1d',
-    underReviewApprover2WorkAge: '-2d'
+    underReviewApprover1WorkAge: '0d',
+    underReviewApprover2WorkAge: '0d'
   },
   // Additional Unassigned Work Items
   {
@@ -547,8 +547,8 @@ const serviceWorksData: ServiceWork[] = [
     assignedWorkAge: '5d',
     acceptedWorkAge: '2d',
     workingWorkAge: '0d',
-    underReviewApprover1WorkAge: '-1d',
-    underReviewApprover2WorkAge: '-2d'
+    underReviewApprover1WorkAge: '0d',
+    underReviewApprover2WorkAge: '0d'
   },
   {
     key: '6',
@@ -653,9 +653,9 @@ const serviceWorksData: ServiceWork[] = [
     workAge: '5d',
     assignedWorkAge: '3d',
     acceptedWorkAge: '1d',
-    workingWorkAge: '-1d',
-    underReviewApprover1WorkAge: '-2d',
-    underReviewApprover2WorkAge: '-3d'
+    workingWorkAge: '0d',
+    underReviewApprover1WorkAge: '0d',
+    underReviewApprover2WorkAge: '0d'
   },
   {
     key: '9',
@@ -836,9 +836,9 @@ const serviceWorksData: ServiceWork[] = [
     workAge: '5d',
     assignedWorkAge: '2d',
     acceptedWorkAge: '1d',
-    workingWorkAge: '-1d',
-    underReviewApprover1WorkAge: '-2d',
-    underReviewApprover2WorkAge: '-3d'
+    workingWorkAge: '0d',
+    underReviewApprover1WorkAge: '0d',
+    underReviewApprover2WorkAge: '0d'
   },
   {
     key: '14',
@@ -1057,7 +1057,7 @@ const serviceWorksData: ServiceWork[] = [
     acceptedWorkAge: '2d',
     workingWorkAge: '1d',
     underReviewApprover1WorkAge: '0d',
-    underReviewApprover2WorkAge: '-1d'
+    underReviewApprover2WorkAge: '0d'
   },
   {
     key: '20',
@@ -1092,8 +1092,8 @@ const serviceWorksData: ServiceWork[] = [
     assignedWorkAge: '3d',
     acceptedWorkAge: '2d',
     workingWorkAge: '0d',
-    underReviewApprover1WorkAge: '-1d',
-    underReviewApprover2WorkAge: '-2d'
+    underReviewApprover1WorkAge: '0d',
+    underReviewApprover2WorkAge: '0d'
   },
   {
     key: '21',
@@ -2637,8 +2637,8 @@ const WorkManagementPage: React.FC = () => {
   };
 
   const getAge = (createdDate: string) => {
-    const diff = dayjs().diff(dayjs(createdDate), 'day');
-    return `${diff} days`;
+    const diff = Math.max(0, dayjs().diff(dayjs(createdDate), 'day'));
+    return `${diff}d`;
   };
 
   const getScheduledRange = (start: string, end?: string) => {
@@ -2767,8 +2767,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
           }}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 12, color: '#666' }}>
-          <span>{range[0]} days</span>
-          <span>{range[1]} days</span>
+          <span>{range[0]}d</span>
+          <span>{range[1]}d</span>
         </div>
       </div>
 
@@ -3154,9 +3154,9 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
         if (!schedDate) return <span style={{ fontSize: '13px' }}>-</span>;
         const deviationDays = dayjs(schedDate).startOf('day').diff(dayjs().startOf('day'), 'day');
         if (deviationDays < 0) {
-          return <span style={{ color: '#E23151', fontWeight: 500, fontSize: '13px' }}>Delayed ({Math.abs(deviationDays)} days)</span>;
+          return <span style={{ color: '#E23151', fontWeight: 500, fontSize: '13px' }}>Delayed ({Math.abs(deviationDays)}d)</span>;
         } else if (deviationDays > 0) {
-          return <span style={{ color: '#52c41a', fontSize: '13px' }}>Ahead ({deviationDays} days)</span>;
+          return <span style={{ color: '#52c41a', fontSize: '13px' }}>Ahead ({deviationDays}d)</span>;
         }
         return <span style={{ color: '#1890ff', fontSize: '13px' }}>On-Time</span>;
       }
