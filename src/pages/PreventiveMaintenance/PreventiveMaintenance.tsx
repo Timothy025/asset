@@ -206,8 +206,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
           }}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 12, color: '#666' }}>
-          <span>{range[0]} days</span>
-          <span>{range[1]} days</span>
+          <span>{range[0]}d</span>
+          <span>{range[1]}d</span>
         </div>
       </div>
 
@@ -402,6 +402,7 @@ const PreventiveMaintenance: React.FC = () => {
     state?: string | string[];
     lead?: string | string[];
     assignees?: string | string[];
+    approvers?: string | string[];
     createdBy?: string | string[];
     assignedBy?: string | string[];
     charger?: string | string[];
@@ -524,6 +525,8 @@ const PreventiveMaintenance: React.FC = () => {
           newTableFilters.chargerType = filters[key];
         } else if (key === 'soldBy') {
           newTableFilters.soldBy = filters[key];
+        } else if (key === 'approvers') {
+          newTableFilters.approvers = filters[key];
         } else if (key === 'chargerOwnership') {
           newTableFilters.chargerOwnership = filters[key];
         } else if (key === 'overdueBy') {
@@ -1428,6 +1431,13 @@ const PreventiveMaintenance: React.FC = () => {
         key: 'approvers',
 
         sorter: (a: MaintenanceTask, b: MaintenanceTask) => { const aFirst = a.approvers?.[0] || ''; const bFirst = b.approvers?.[0] || ''; return aFirst.localeCompare(bFirst); },
+        filteredValue: getControlledFilterValue(tableFilters.approvers),
+        filters: Array.from(new Set(maintenanceTasks.flatMap(t => t.approvers || ['Alex Manager', 'Sam Reviewer']))).filter(Boolean).sort().map(name => ({ text: name, value: name })),
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          const approvers = record.approvers?.length ? record.approvers : ['Alex Manager', 'Sam Reviewer'];
+          return approvers.includes(String(value));
+        },
         width: 250,
         ellipsis: true,
         render: (_: any, record: MaintenanceTask) => {
@@ -1684,11 +1694,11 @@ const PreventiveMaintenance: React.FC = () => {
           const deviationDays = dayjs(record.maintenanceDue).startOf('day').diff(dayjs().startOf('day'), 'day');
 
           if (deviationDays < 0) {
-            return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)} days delay</span>;
+            return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)}d delay</span>;
           }
 
           if (deviationDays > 0) {
-            return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays} days ahead</span>;
+            return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays}d ahead</span>;
           }
 
           return <span style={{ color: '#1677ff', fontWeight: 500 }}>On-Time</span>;
@@ -1757,11 +1767,11 @@ const PreventiveMaintenance: React.FC = () => {
           const deviationDays = dayjs(schedDate).startOf('day').diff(dayjs().startOf('day'), 'day');
 
           if (deviationDays < 0) {
-            return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)} days delay</span>;
+            return <span style={{ color: '#ff4d4f', fontWeight: 500 }}>{Math.abs(deviationDays)}d delay</span>;
           }
 
           if (deviationDays > 0) {
-            return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays} days ahead</span>;
+            return <span style={{ color: '#52c41a', fontWeight: 500 }}>{deviationDays}d ahead</span>;
           }
 
           return <span style={{ color: '#1677ff', fontWeight: 500 }}>On-Time</span>;

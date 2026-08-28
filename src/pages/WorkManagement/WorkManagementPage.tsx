@@ -2993,6 +2993,12 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       key: 'approvers',
 
       sorter: (a: ServiceWork, b: ServiceWork) => { const aFirst = a.approvers?.[0] || 'Alex Manager'; const bFirst = b.approvers?.[0] || 'Alex Manager'; return aFirst.localeCompare(bFirst); },
+      filters: Array.from(new Set(serviceWorksData.flatMap(t => t.approvers || ['Alex Manager', 'Sam Reviewer']))).filter(Boolean).sort().map(name => ({ text: name, value: name })),
+      filterMultiple: true,
+      onFilter: (value: boolean | React.Key, record: ServiceWork) => {
+        const approvers = record.approvers?.length ? record.approvers : ['Alex Manager', 'Sam Reviewer'];
+        return approvers.includes(String(value));
+      },
       width: 250,
       ellipsis: true,
       render: (approvers: string[], record: ServiceWork) => {
@@ -3283,6 +3289,17 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       key: 'status',
 
       sorter: (a: ServiceWork, b: ServiceWork) => (a.stage || '').localeCompare(b.stage || ''),
+      filters: [
+        { text: 'Requested', value: 'Requested' },
+        { text: 'Unassigned', value: 'Unassigned' },
+        { text: 'Assigned', value: 'Assigned' },
+        { text: 'Accepted', value: 'Accepted' },
+        { text: 'Working', value: 'Working' },
+        { text: 'Under Review', value: 'Under Review' },
+        { text: 'Completed', value: 'Completed' }
+      ],
+      onFilter: (value: boolean | React.Key, record: ServiceWork) =>
+        (record.status || record.stage) === value,
       width: 120,
       render: (status: string, record: ServiceWork) => (
         <Tag color={getStatusColor(status || record.stage)}>{status || record.stage}</Tag>
