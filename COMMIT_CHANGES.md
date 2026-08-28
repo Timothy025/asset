@@ -967,3 +967,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/components/ChecklistModal/ChecklistModal.tsx`
 - **Summary**: Removed the "Info" icon button located in the header of the `ChecklistModal`. This button previously triggered the nested Work Details modal in both the PM and Work Management flows, but was requested to be removed to streamline the UI.
+
+---
+
+### Commit: `84dcf06`
+- **Date**: Fri Aug 28 14:04:30 2026 +0530
+- **Message**: `style(modals): remove SLA field from Work Details modal view`
+- **Files Modified**:
+  - `src/components/ChecklistModal/ChecklistModal.tsx`
+- **Summary**: Removed the "SLA" metadata field from the Work Details overlay modal section. This cleans up the modal content as per the user's request, leaving only relevant fields like Station Contact, Created by, etc.
