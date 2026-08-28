@@ -755,9 +755,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
               </Col>
               <Col span={12}>
                 <Form.Item
-                  label={<span>Charge Point <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                  label="Charge Point"
                   name="chargePoint"
-                  rules={[{ required: true, message: 'Please enter charge point ID' }]}
                 >
                   {isCreate ? (
                     <Select
