@@ -921,3 +921,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
 - **Summary**: Updated the "Create Preventive Work" modal form within the PM module to make the Charge Point ID (CPID) field completely optional. This mirrors the behavior applied to the Work Management creation form, allowing PM work to be logged generically at the station level without requiring a specific CPID. Removed both the validation rule and the red asterisk indicator.
+
+---
+
+### Commit: `a353233`
+- **Date**: Fri Aug 28 12:13:30 2026 +0530
+- **Message**: `style(wm): format work age to consistently use 'd' suffix and prevent negative values in Work Management`
+- **Files Modified**:
+  - `src/pages/WorkManagement/WorkManagementPage.tsx`
+- **Summary**: Aligned Work Management module age displays with the PM module formatting. Removed all hardcoded negative age values from the mock data, wrapped the dynamic `getAge` calculator with `Math.max(0, ...)` to ensure no negative days are computed, and systematically replaced UI occurrences of "days" with the abbreviated "d" suffix (including deviation metrics and range sliders) for better compactness and consistency.
