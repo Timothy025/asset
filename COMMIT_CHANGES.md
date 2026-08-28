@@ -912,3 +912,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
 - **Summary**: Adjusted all Work Age columns (Total, Assigned, Accepted, Working, Under Review) in the Preventive Maintenance module to ensure they strictly evaluate to non-negative boundaries via `Math.max(0, ...)`. Altered the display formatting from appending " days" or "Today" to appending an abbreviated "d" suffix (e.g., "0d", "5d"), aligning with the UI presentation found in the Work Management module.
+
+---
+
+### Commit: `bb4dd9d`
+- **Date**: Fri Aug 28 12:10:51 2026 +0530
+- **Message**: `feat(pm): make CPID field optional during PM work creation`
+- **Files Modified**:
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- **Summary**: Updated the "Create Preventive Work" modal form within the PM module to make the Charge Point ID (CPID) field completely optional. This mirrors the behavior applied to the Work Management creation form, allowing PM work to be logged generically at the station level without requiring a specific CPID. Removed both the validation rule and the red asterisk indicator.
