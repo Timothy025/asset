@@ -948,3 +948,13 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/data/htYardPmWorkTemplate.ts`
 - **Summary**: Upgraded the `pmChecklist` helper function in the HT Yard PM template to support passing an array of strings for `remarks`, rendering them as distinct consecutive textual instruction lines. Refactored Task 1 so that the LA and GOS instruction and the "All LA should be healthy without physical damage" rule are displayed as two separate textual blocks on consecutive lines, exactly matching the intended layout.
+
+---
+
+### Commit: `af6ba42`
+- **Date**: Fri Aug 28 13:58:00 2026 +0530
+- **Message**: `feat(tables): add filter capability to Approvers and Status columns in WM and PM modules`
+- **Files Modified**:
+  - `src/pages/WorkManagement/WorkManagementPage.tsx`
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- **Summary**: Implemented active filter options and `onFilter` logic for the "Approvers" and "Status" columns in both the Work Management and Preventive Maintenance tables. Added standard uncontrolled filters for Work Management to enable smooth user interaction without breaking state flow. Updated `tableFilters` tracking state and change handlers in Preventive Maintenance to capture controlled approver filtering logic.
