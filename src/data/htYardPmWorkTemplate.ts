@@ -82,10 +82,15 @@ const pmChecklist = (
   if (photoRequired) {
     children.push(uploadPhotosTask(`ht_yard_pm_t_${sno}_media`))
   }
-  if (numericFields) {
-    numericFields.forEach((nf, i) => {
-      children.push(inputNumberTask(`ht_yard_pm_t_${sno}_num_${i}`, nf))
-    })
+  if (numericFields && numericFields.length > 0) {
+    const combinedLabel = numericFields.join(' & ');
+    children.push({
+      id: `ht_yard_pm_t_${sno}_nums`,
+      description: combinedLabel,
+      dataType: 'text',
+      required: false,
+      itemKind: 'task'
+    });
   }
   children.push(inputRemarksTask(`ht_yard_pm_t_${sno}_remarks_input`))
   return {
@@ -141,4 +146,4 @@ export const HT_YARD_PM_WORK_TASKS: WorkTemplateItem[] = [
 ]
 
 export const HT_YARD_PM_CHECKLIST_COUNT = 22
-export const HT_YARD_PM_TASK_COUNT = 72
+export const HT_YARD_PM_TASK_COUNT = 70
