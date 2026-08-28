@@ -64,14 +64,20 @@ const uploadPhotosTask = (id: string): WorkTemplateItem => ({
 const pmChecklist = (
   sno: string,
   title: string,
-  remarks?: string,
+  remarks?: string | string[],
   photoRequired = false,
   numericFields?: string[]
 ): WorkTemplateItem => {
   const children: WorkTemplateItem[] = [visualCheckTask(`ht_yard_pm_t_${sno}_visual`)]
-  const trimmedRemarks = (remarks || '').trim()
-  if (trimmedRemarks) {
-    children.push(remarksTask(`ht_yard_pm_t_${sno}_remarks_instruction`, trimmedRemarks))
+  
+  if (remarks) {
+    const remarksArray = Array.isArray(remarks) ? remarks : [remarks];
+    remarksArray.forEach((rm, idx) => {
+      const trimmed = rm.trim();
+      if (trimmed) {
+        children.push(remarksTask(`ht_yard_pm_t_${sno}_remarks_instruction_${idx}`, trimmed));
+      }
+    });
   }
   if (photoRequired) {
     children.push(uploadPhotosTask(`ht_yard_pm_t_${sno}_media`))
@@ -103,7 +109,7 @@ const pmSection = (key: string, title: string, checklists: WorkTemplateItem[]): 
 
 export const HT_YARD_PM_WORK_TASKS: WorkTemplateItem[] = [
   pmSection('1', 'HT / DP - INSTALLATION', [
-    pmChecklist('1', 'Check that all equipments-Lighting arrestor (LA\'s) Gang operated switch are properly opeartional', 'LA and GOS is operational with AB Switch, No burnt mark and disclaration at termination. All LA should be healthy without physical damage'),
+    pmChecklist('1', 'Check that all equipments-Lighting arrestor (LA\'s) Gang operated switch are properly opeartional', ['LA and GOS is operational with AB Switch ,No burnt mark and disclaration at termination', 'All LA should be healthy without physical damage']),
     pmChecklist('2', 'Check that earthing resistance and termination are not corroded', 'ensure HT power supply is OFF before testing', false, ['EP-1 Value (Ohms)', 'EP-2 Value (Ohms)']),
   ]),
   pmSection('2', 'RING MAIN UNIT', [
@@ -135,4 +141,4 @@ export const HT_YARD_PM_WORK_TASKS: WorkTemplateItem[] = [
 ]
 
 export const HT_YARD_PM_CHECKLIST_COUNT = 22
-export const HT_YARD_PM_TASK_COUNT = 71
+export const HT_YARD_PM_TASK_COUNT = 72
