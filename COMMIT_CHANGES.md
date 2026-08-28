@@ -939,3 +939,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/data/htYardPmWorkTemplate.ts`
 - **Summary**: Adjusted the "Half yearly PM for HT Yard" work template to exactly match the latest Excel specifications (`SOW O&M v5.xlsx`). Added a new `inputNumberTask` function and updated `pmChecklist` to support numeric fields, implementing the missing Ohms inputs (`EP-1 Value`, `EP-2 Value`, `NEE-1 Value`, `NEE-2 Value`) for tasks 2 and 19. Corrected task 1's remark to include "All LA should be healthy without physical damage", and added the missing "This would be on call basis and in coordination with DISCOM" remark to the Oil filtration and BDV Test tasks.
+
+---
+
+### Commit: `2cdfe92`
+- **Date**: Fri Aug 28 12:41:10 2026 +0530
+- **Message**: `feat(templates): split Task 1 remarks in HT Yard PM template into two distinct text entries`
+- **Files Modified**:
+  - `src/data/htYardPmWorkTemplate.ts`
+- **Summary**: Upgraded the `pmChecklist` helper function in the HT Yard PM template to support passing an array of strings for `remarks`, rendering them as distinct consecutive textual instruction lines. Refactored Task 1 so that the LA and GOS instruction and the "All LA should be healthy without physical damage" rule are displayed as two separate textual blocks on consecutive lines, exactly matching the intended layout.
