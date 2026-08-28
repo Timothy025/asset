@@ -2542,37 +2542,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 {task?.title || 'Checklist'}
               </Title>
               <Space size="small">
-                <Tooltip title="Work Details">
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
-                    onClick={() => {
-                      setIsWorkDetailsModalVisible(true);
-                    }}
-                    style={{
-                      width: '32px',
-                      height: '32px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '6px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #1890ff';
-                      e.currentTarget.style.backgroundColor = '#f0f8ff';
-                      e.currentTarget.style.color = '#1890ff';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
-                </Tooltip>
+
                 <Tooltip title="Attachments">
                   <Button
                     type="text"
