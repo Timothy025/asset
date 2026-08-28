@@ -958,3 +958,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/pages/WorkManagement/WorkManagementPage.tsx`
   - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
 - **Summary**: Implemented active filter options and `onFilter` logic for the "Approvers" and "Status" columns in both the Work Management and Preventive Maintenance tables. Added standard uncontrolled filters for Work Management to enable smooth user interaction without breaking state flow. Updated `tableFilters` tracking state and change handlers in Preventive Maintenance to capture controlled approver filtering logic.
+
+---
+
+### Commit: `9dca223`
+- **Date**: Fri Aug 28 14:02:11 2026 +0530
+- **Message**: `style(modals): remove redundant Work Details info icon from ChecklistModal header`
+- **Files Modified**:
+  - `src/components/ChecklistModal/ChecklistModal.tsx`
+- **Summary**: Removed the "Info" icon button located in the header of the `ChecklistModal`. This button previously triggered the nested Work Details modal in both the PM and Work Management flows, but was requested to be removed to streamline the UI.
