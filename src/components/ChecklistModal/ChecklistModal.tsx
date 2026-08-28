@@ -2022,7 +2022,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         <div style={isMediaSlot ? undefined : { flex: 3 }}>
                           {type === 'string' && (
                             <Input
-                              placeholder={placeholder || 'Response'}
+                              placeholder={option || placeholder || 'Response'}
                               size="small"
                               style={{ fontSize: '12px' }}
                               onChange={(e) => {
@@ -2036,7 +2036,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
                           {type === 'number' && (
                             <InputNumber
-                              placeholder={placeholder || 'Response'}
+                              placeholder={option || placeholder || 'Response'}
                               size="small"
                               style={{ fontSize: '12px', width: '100%' }}
                               onChange={(inputValue) => {

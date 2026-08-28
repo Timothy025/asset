@@ -43,12 +43,14 @@ const inputRemarksTask = (id: string): WorkTemplateItem => ({
 })
 
 
-const inputNumberTask = (id: string, description: string): WorkTemplateItem => ({
+const inputNumberTask = (id: string, description: string, options?: string[]): WorkTemplateItem => ({
   id,
   description,
   dataType: 'number',
   required: false,
-  itemKind: 'task'
+  itemKind: 'task',
+  isMultiple: Boolean(options && options.length > 0),
+  options
 })
 
 const uploadPhotosTask = (id: string): WorkTemplateItem => ({
@@ -83,14 +85,7 @@ const pmChecklist = (
     children.push(uploadPhotosTask(`ht_yard_pm_t_${sno}_media`))
   }
   if (numericFields && numericFields.length > 0) {
-    const combinedLabel = numericFields.join(' & ');
-    children.push({
-      id: `ht_yard_pm_t_${sno}_nums`,
-      description: combinedLabel,
-      dataType: 'text',
-      required: false,
-      itemKind: 'task'
-    });
+    children.push(inputNumberTask(`ht_yard_pm_t_${sno}_nums`, 'Record Values', numericFields));
   }
   children.push(inputRemarksTask(`ht_yard_pm_t_${sno}_remarks_input`))
   return {
