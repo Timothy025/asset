@@ -3138,12 +3138,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         {workMeta.stationContact || 'Not Available'}
                       </span>
                     </div>
-                    <div className="checklist-work-meta-item">
-                      <span className="checklist-work-meta-label">SLA</span>
-                      <span className="checklist-work-meta-value">
-                        {workMeta.slaDetails || workMeta.sla || '—'}
-                      </span>
-                    </div>
+
                     <div className="checklist-work-meta-item">
                       <span className="checklist-work-meta-label">Created by</span>
                       <span className="checklist-work-meta-value checklist-work-meta-value--link">
