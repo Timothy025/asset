@@ -277,7 +277,7 @@ const ProgressRing = ({
                     justifyContent: 'center',
                     cursor: 'pointer'
                 }}>
-                    <FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a', fontSize: `${size ? size * 0.7 : 16}px` }} />
+                    <FontAwesomeIcon icon={faCheck} style={{ color: '#1677ff', fontSize: `${size ? size * 0.7 : 16}px` }} />
                 </div>
             </Tooltip>
         );
