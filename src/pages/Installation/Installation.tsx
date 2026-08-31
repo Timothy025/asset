@@ -1666,6 +1666,20 @@ const Installation: React.FC = () => {
         return Array.from(next);
     }, [groupedColumnConfigOptions, visibleColumnKeys]);
 
+    // Migration: automatically add new columns to existing localStorage state
+    useEffect(() => {
+        if (!visibleColumnKeys.includes('projectDelayPercentage')) {
+            const newKeys = [...visibleColumnKeys];
+            const stage9Index = newKeys.indexOf('stage9');
+            if (stage9Index !== -1) {
+                newKeys.splice(stage9Index + 1, 0, 'projectDelayPercentage');
+            } else {
+                newKeys.push('projectDelayPercentage');
+            }
+            setVisibleColumnKeys(newKeys);
+        }
+    }, []);
+
     useEffect(() => {
         const hasDifferentKeys =
             effectiveVisibleColumnKeys.length !== visibleColumnKeys.length ||
