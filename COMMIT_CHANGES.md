@@ -1067,3 +1067,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Updated the calculation logic for the "Project Delay Percentage" column to strictly cap the maximum reported value at `100%`, preventing it from overflowing when a project is massively delayed.
+
+---
+
+### Commit: `d5fb500`
+- **Date**: Mon Aug 31 13:29:47 2026 +0530
+- **Message**: `fix(installation): calculate delay percentage relative to total project duration so it remains naturally bounded under 100%`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Switched the math for "Project Delay Percentage" from `delay / planned_duration` to `delay / (planned_duration + delay)`. This correctly calculates the delay as a percentage of the *total project lifespan*, meaning it will now always naturally reflect a true percentage under `100%` without needing a hard artificial cap.
