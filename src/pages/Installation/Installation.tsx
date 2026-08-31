@@ -83,6 +83,7 @@ const PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN: NonNullable<ColumnConfigOption['ch
     { key: 'projectActualStart', label: 'Project Actual Start' },
     { key: 'projectPlannedEnd', label: 'Project Planned End' },
     { key: 'projectActualEnd', label: 'Project Actual End' },
+    { key: 'projectDelayPercentage', label: 'Project Delay Percentage' },
     { key: 'signatureDate', label: 'Signature Date' }
 ];
 
@@ -3618,6 +3619,38 @@ const Installation: React.FC = () => {
                                                     sorter: (a: any, b: any) => getDateSortValue(a.actualEnd) - getDateSortValue(b.actualEnd),
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (date: string) => renderDateCell(date)
+                                                },
+                                                {
+                                                    title: renderColumnTitle('Project Delay Percentage'),
+                                                    key: 'projectDelayPercentage',
+                                                    width: 190,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => {
+                                                        const getDelay = (p: any) => {
+                                                            if (!p.plannedStart || !p.plannedEnd) return -1;
+                                                            const start = new Date(p.plannedStart).getTime();
+                                                            const end = new Date(p.plannedEnd).getTime();
+                                                            const duration = end - start;
+                                                            if (duration <= 0) return -1;
+                                                            const actual = p.actualEnd ? new Date(p.actualEnd).getTime() : new Date().getTime();
+                                                            const delay = actual - end;
+                                                            return delay > 0 ? (delay / duration) * 100 : 0;
+                                                        };
+                                                        return getDelay(a) - getDelay(b);
+                                                    },
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (_: any, record: any) => {
+                                                        if (!record.plannedStart || !record.plannedEnd) return <span style={{ color: '#bfbfbf', fontSize: '13px' }}>N/A</span>;
+                                                        const start = new Date(record.plannedStart).getTime();
+                                                        const end = new Date(record.plannedEnd).getTime();
+                                                        const duration = end - start;
+                                                        if (duration <= 0) return <span style={{ color: '#bfbfbf', fontSize: '13px' }}>N/A</span>;
+                                                        const actual = record.actualEnd ? new Date(record.actualEnd).getTime() : new Date().getTime();
+                                                        const delay = actual - end;
+                                                        if (delay <= 0) return <span style={{ color: '#52c41a', fontSize: '13px' }}>0%</span>;
+                                                        const percentage = (delay / duration) * 100;
+                                                        return <span style={{ color: '#ff4d4f', fontWeight: 600, fontSize: '13px' }}>{percentage.toFixed(1)}%</span>;
+                                                    }
                                                 },
                                                 {
                                                     title: renderColumnTitle('Signature Date'),
