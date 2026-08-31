@@ -1094,3 +1094,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Implemented a tooltip/popover for the "Stage" column metrics. When a user hovers over a delayed stage's progress ring, a detailed breakdown popover is displayed listing exactly which checklists within that stage are causing the delay, along with their respective percentages. The UI directly inherits the grey-bordered block style of the "Charger Configuration" popovers, as requested.
+
+---
+
+### Commit: `c696550`
+- **Date**: Mon Aug 31 14:08:14 2026 +0530
+- **Message**: `style(installation): revert completed stage check icon color from green back to Ant Design blue`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Reverted the checkmark icon in the `ProgressRing` component from the newer green (`#52c41a`) back to the original brand blue (`#1677ff`) as per the user's preference for the older style.
