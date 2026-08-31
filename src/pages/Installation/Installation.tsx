@@ -614,6 +614,69 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
 
 
 
+
+const renderProgressRingWithDelayPopover = (stageData: any, isNA: boolean) => {
+    const ring = (
+        <ProgressRing
+            completionPercentage={stageData?.progress || 0}
+            isCompleted={stageData?.isCompleted}
+            isDelayed={stageData?.isDelayed}
+            isNA={isNA}
+        />
+    );
+
+    if (stageData?.isDelayed) {
+        const checklists = [
+            { name: 'Transformer & HT Panel', delay: '+24%' },
+            { name: 'CEIG Clearance', delay: '+28%' },
+            { name: 'Earthing Audit', delay: '+30%' }
+        ];
+
+        const content = (
+            <div style={{
+                color: '#666',
+                fontSize: '13px',
+                padding: '8px',
+                backgroundColor: '#f8f9fa',
+                borderRadius: '4px',
+                border: '1px solid #e9ecef',
+                minWidth: '220px'
+            }}>
+                <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                    Delayed Checklists
+                </div>
+                {checklists.map((chk, index) => (
+                    <div key={index} style={{
+                        marginBottom: '4px',
+                        padding: '4px',
+                        backgroundColor: 'white',
+                        borderRadius: '3px',
+                        border: '1px solid #e9ecef'
+                    }}>
+                        <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
+                            <div><strong>Checklist:</strong> {chk.name}</div>
+                            <div style={{ marginTop: '4px' }}>
+                                <strong>Status:</strong> 
+                                <span style={{ marginLeft: '4px', textTransform: 'capitalize', fontSize: '13px', fontWeight: '600', color: '#cf1322' }}>
+                                    Delayed ({chk.delay})
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        );
+
+        return (
+            <Popover content={content} overlayClassName="custom-popover" placement="top" mouseEnterDelay={0.1}>
+                <div style={{ display: 'inline-block', cursor: 'pointer' }}>{ring}</div>
+            </Popover>
+        );
+    }
+    
+    return ring;
+};
+
 const Installation: React.FC = () => {
     const navigate = useNavigate();
     const { projectId } = useParams<{ projectId: string }>();
@@ -4475,14 +4538,7 @@ const Installation: React.FC = () => {
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['technical-site-survey'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
-                                                                return (
-                                                                    <ProgressRing
-                                                                        completionPercentage={stageData.progress || 0}
-                                                                        isCompleted={stageData.isCompleted}
-                                                                        isDelayed={stageData.isDelayed}
-                                                                        isNA={isNA}
-                                                                    />
-                                                                );
+                                                                return renderProgressRingWithDelayPopover(stageData, isNA);
                                                             }
                                                         },
                                                         {
@@ -4498,14 +4554,7 @@ const Installation: React.FC = () => {
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['preliminary-quotation'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
-                                                                return (
-                                                                    <ProgressRing
-                                                                        completionPercentage={stageData.progress || 0}
-                                                                        isCompleted={stageData.isCompleted}
-                                                                        isDelayed={stageData.isDelayed}
-                                                                        isNA={isNA}
-                                                                    />
-                                                                );
+                                                                return renderProgressRingWithDelayPopover(stageData, isNA);
                                                             }
                                                         },
                                                         {
@@ -4521,14 +4570,7 @@ const Installation: React.FC = () => {
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['executive-design'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
-                                                                return (
-                                                                    <ProgressRing
-                                                                        completionPercentage={stageData.progress || 0}
-                                                                        isCompleted={stageData.isCompleted}
-                                                                        isDelayed={stageData.isDelayed}
-                                                                        isNA={isNA}
-                                                                    />
-                                                                );
+                                                                return renderProgressRingWithDelayPopover(stageData, isNA);
                                                             }
                                                         },
                                                         {
@@ -4544,14 +4586,7 @@ const Installation: React.FC = () => {
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['quotation'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
-                                                                return (
-                                                                    <ProgressRing
-                                                                        completionPercentage={stageData.progress || 0}
-                                                                        isCompleted={stageData.isCompleted}
-                                                                        isDelayed={stageData.isDelayed}
-                                                                        isNA={isNA}
-                                                                    />
-                                                                );
+                                                                return renderProgressRingWithDelayPopover(stageData, isNA);
                                                             }
                                                         },
                                                         {
@@ -4567,14 +4602,7 @@ const Installation: React.FC = () => {
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['permitting'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
-                                                                return (
-                                                                    <ProgressRing
-                                                                        completionPercentage={stageData.progress || 0}
-                                                                        isCompleted={stageData.isCompleted}
-                                                                        isDelayed={stageData.isDelayed}
-                                                                        isNA={isNA}
-                                                                    />
-                                                                );
+                                                                return renderProgressRingWithDelayPopover(stageData, isNA);
                                                             }
                                                         },
                                                         {
@@ -4590,14 +4618,7 @@ const Installation: React.FC = () => {
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['installation-planning'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
-                                                                return (
-                                                                    <ProgressRing
-                                                                        completionPercentage={stageData.progress || 0}
-                                                                        isCompleted={stageData.isCompleted}
-                                                                        isDelayed={stageData.isDelayed}
-                                                                        isNA={isNA}
-                                                                    />
-                                                                );
+                                                                return renderProgressRingWithDelayPopover(stageData, isNA);
                                                             }
                                                         },
                                                         {
@@ -4613,14 +4634,7 @@ const Installation: React.FC = () => {
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['installation'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
-                                                                return (
-                                                                    <ProgressRing
-                                                                        completionPercentage={stageData.progress || 0}
-                                                                        isCompleted={stageData.isCompleted}
-                                                                        isDelayed={stageData.isDelayed}
-                                                                        isNA={isNA}
-                                                                    />
-                                                                );
+                                                                return renderProgressRingWithDelayPopover(stageData, isNA);
                                                             }
                                                         },
                                                         {
@@ -4636,14 +4650,7 @@ const Installation: React.FC = () => {
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['grid-connection-waiting'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
-                                                                return (
-                                                                    <ProgressRing
-                                                                        completionPercentage={stageData.progress || 0}
-                                                                        isCompleted={stageData.isCompleted}
-                                                                        isDelayed={stageData.isDelayed}
-                                                                        isNA={isNA}
-                                                                    />
-                                                                );
+                                                                return renderProgressRingWithDelayPopover(stageData, isNA);
                                                             }
                                                         },
                                                         {
@@ -4659,14 +4666,7 @@ const Installation: React.FC = () => {
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['commissioning'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 const isNA = stageData === 'na' || stageData === 'not-applicable' || stageData?.isNA === true || stageData?.status === 'na';
-                                                                return (
-                                                                    <ProgressRing
-                                                                        completionPercentage={stageData.progress || 0}
-                                                                        isCompleted={stageData.isCompleted}
-                                                                        isDelayed={stageData.isDelayed}
-                                                                        isNA={isNA}
-                                                                    />
-                                                                );
+                                                                return renderProgressRingWithDelayPopover(stageData, isNA);
                                                             }
                                                         },
                                                     ]
