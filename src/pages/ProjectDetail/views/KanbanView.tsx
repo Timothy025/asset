@@ -2294,43 +2294,6 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         </div>
       )}
 
-      {/* Project Delay Summary Bar */}
-      <div style={{
-        backgroundColor: '#fff2f0',
-        border: '1px solid #ffccc7',
-        borderRadius: '8px',
-        padding: '10px 16px',
-        marginBottom: '12px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '12px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <Tag color="error" style={{ fontSize: '13px', fontWeight: 700, padding: '4px 10px', borderRadius: '4px', margin: 0 }}>
-            Project Delay: +21.4%
-          </Tag>
-          <Text style={{ fontSize: '13px', color: '#cf1322', fontWeight: 500 }}>
-            Critical path checklists impacting overall project completion date.
-          </Text>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <Text style={{ fontSize: '12px', color: '#595959', fontWeight: 600 }}>
-            Checklists Causing Delay:
-          </Text>
-          <Tag color="red" style={{ fontSize: '11px', fontWeight: 600 }}>
-            Transformer & HT Panel (+24%)
-          </Tag>
-          <Tag color="red" style={{ fontSize: '11px', fontWeight: 600 }}>
-            CEIG Clearance (+28%)
-          </Tag>
-          <Tag color="red" style={{ fontSize: '11px', fontWeight: 600 }}>
-            Earthing Audit (+30%)
-          </Tag>
-        </div>
-      </div>
-
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
