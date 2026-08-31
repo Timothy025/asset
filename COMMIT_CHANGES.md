@@ -1004,3 +1004,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/data/evChargerPmWorkTemplate.ts`
 - **Summary**: Transferred the multi-entry number input feature logic developed for the HT Yard template over to the EV Charger PM template. Upgraded the `pmChecklist` and `inputNumberTask` helpers to support generating distinct numeric fields within the same task structure, and successfully mapped `EP-1 Value (Ohms)` and `EP-2 Value (Ohms)` to the Earthing Resistance task.
+
+---
+
+### Commit: `255c643`
+- **Date**: Mon Aug 31 12:41:14 2026 +0530
+- **Message**: `style(master-data): enforce uniform 8px border radius on all inputs in Add Charger modal, including addon fields`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.css`
+- **Summary**: Corrected an issue where input fields grouped with addons (like `addonBefore` and `addonAfter`) were rendering with square corners instead of the intended `8px` rounded corners. Now, the `SLA Contact`, `SLA duration`, and `Peak Power` fields match the visual design of standard inputs across the entire Add Charger modal.
