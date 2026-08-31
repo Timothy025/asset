@@ -1085,3 +1085,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Replaced the simple tooltip on delayed (red) ProgressRing cells in the Installation table with a robust custom `Popover`. The popover mimics the styling of the Charger Configuration tooltips (thick dark border) and lists the critical-path checklists causing the delay along with their respective delay percentages, replacing the old banner that was previously removed.
+
+---
+
+### Commit: `4f44178`
+- **Date**: Mon Aug 31 14:02:45 2026 +0530
+- **Message**: `feat(installation): add delayed checklists popover to delayed stage progress rings`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Implemented a tooltip/popover for the "Stage" column metrics. When a user hovers over a delayed stage's progress ring, a detailed breakdown popover is displayed listing exactly which checklists within that stage are causing the delay, along with their respective percentages. The UI directly inherits the grey-bordered block style of the "Charger Configuration" popovers, as requested.
