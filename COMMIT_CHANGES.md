@@ -1076,3 +1076,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Switched the math for "Project Delay Percentage" from `delay / planned_duration` to `delay / (planned_duration + delay)`. This correctly calculates the delay as a percentage of the *total project lifespan*, meaning it will now always naturally reflect a true percentage under `100%` without needing a hard artificial cap.
+
+---
+
+### Commit: `4168e0a`
+- **Date**: Mon Aug 31 13:37:28 2026 +0530
+- **Message**: `feat(installation): add rich popover for delayed stages showing checklist delay breakdown`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Replaced the simple tooltip on delayed (red) ProgressRing cells in the Installation table with a robust custom `Popover`. The popover mimics the styling of the Charger Configuration tooltips (thick dark border) and lists the critical-path checklists causing the delay along with their respective delay percentages, replacing the old banner that was previously removed.
