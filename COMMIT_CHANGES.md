@@ -1121,3 +1121,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Rolled back the 'Completed' and 'Not Applicable' stage icons in `ProgressRing` to their exact original pure SVG implementation (using `<path>` and `<line>`). This fixes the positioning issues caused by mixing HTML FontAwesome icons inside absolute positioned containers and perfectly matches the stroke weights of the dynamic progress rings as requested in the design screenshot.
+
+---
+
+### Commit: `ebe472a`
+- **Date**: Mon Aug 31 14:16:14 2026 +0530
+- **Message**: `fix(installation): resolve double tooltip/popover bug on delayed stage progress rings`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Fixed a bug where hovering over a delayed progress ring triggered two popups simultaneously (a tooltip and a popover). The rendering logic has been unified inside the `ProgressRing` component itself so it safely handles the hover state natively, exclusively showing the detailed "Delayed Checklists" popover when a stage is delayed.
