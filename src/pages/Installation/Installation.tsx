@@ -4660,7 +4660,7 @@ const Installation: React.FC = () => {
                                                             if (duration <= 0) return -1;
                                                             const actual = p.actualEnd ? new Date(p.actualEnd).getTime() : new Date().getTime();
                                                             const delay = actual - end;
-                                                            return delay > 0 ? Math.min(100, (delay / duration) * 100) : 0;
+                                                            return delay > 0 ? (delay / (duration + delay)) * 100 : 0;
                                                         };
                                                         return getDelay(a) - getDelay(b);
                                                     },
@@ -4674,7 +4674,7 @@ const Installation: React.FC = () => {
                                                         const actual = record.actualEnd ? new Date(record.actualEnd).getTime() : new Date().getTime();
                                                         const delay = actual - end;
                                                         if (delay <= 0) return <span style={{ color: '#52c41a', fontSize: '13px' }}>0%</span>;
-                                                        const percentage = Math.min(100, (delay / duration) * 100);
+                                                        const percentage = (delay / (duration + delay)) * 100;
                                                         return <span style={{ color: '#ff4d4f', fontWeight: 600, fontSize: '13px' }}>{percentage.toFixed(1)}%</span>;
                                                     }
                                                 },
