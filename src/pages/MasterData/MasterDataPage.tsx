@@ -4578,14 +4578,14 @@ const MasterDataPage: React.FC = () => {
           <div className="charger-modal-grid charger-modal-grid--five">
             <Form.Item
               name="outputVoltageMin"
-              label="Min Output Voltage (V)"
+              label={`Min ${watchedChargerType || 'DC'} Output Voltage (V)`}
               rules={[{ required: true, message: 'Required' }]}
             >
               <InputNumber min={0} controls={false} placeholder="Min (e.g. 150)" style={{ width: '100%' }} />
             </Form.Item>
             <Form.Item
               name="outputVoltageMax"
-              label="Max Output Voltage (V)"
+              label={`Max ${watchedChargerType || 'DC'} Output Voltage (V)`}
               rules={[{ required: true, message: 'Required' }]}
             >
               <InputNumber min={0} controls={false} placeholder="Max (e.g. 1000)" style={{ width: '100%' }} />
