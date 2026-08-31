@@ -1031,3 +1031,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Added a new "Project Delay Percentage" column to the Projects module table (under the "Project details" column group). This column dynamically calculates the delay percentage based on the Project Planned Start, Project Planned End, and Project Actual End (or current date if not completed). It includes conditional formatting (red for delayed, green for 0%, and gray N/A if dates are missing) and is fully sortable.
+
+---
+
+### Commit: `31e46c4`
+- **Date**: Mon Aug 31 13:16:54 2026 +0530
+- **Message**: `feat(installation): move Project Delay Percentage column to root level after stage column`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Extracted the "Project Delay Percentage" column from the nested "Project details" column group and repositioned it as a top-level column directly after the "Stage" column in the Installation module table. It has also been added to the default visible columns configuration.
