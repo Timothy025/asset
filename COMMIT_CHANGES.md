@@ -1013,3 +1013,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/MasterData/MasterDataPage.css`
 - **Summary**: Corrected an issue where input fields grouped with addons (like `addonBefore` and `addonAfter`) were rendering with square corners instead of the intended `8px` rounded corners. Now, the `SLA Contact`, `SLA duration`, and `Peak Power` fields match the visual design of standard inputs across the entire Add Charger modal.
+
+---
+
+### Commit: `416075a`
+- **Date**: Mon Aug 31 12:55:08 2026 +0530
+- **Message**: `feat(master-data): make output voltage labels dynamic based on selected charger type`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.tsx`
+- **Summary**: Updated the "Min Output Voltage (V)" and "Max Output Voltage (V)" labels in the Add Charger modal to dynamically reflect the selected Charger Type. They will now display as "Min DC Output Voltage (V)" or "Min AC Output Voltage (V)" depending on what type is chosen in the dropdown.
