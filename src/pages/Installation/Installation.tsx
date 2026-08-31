@@ -213,7 +213,7 @@ const ProgressRing = ({
     isNA?: boolean;
     size?: number;
 }) => {
-    const radius = (size - 6) / 2; // Adjusted for thicker stroke
+    const radius = (size - 6) / 2;
     const circumference = 2 * Math.PI * radius;
     const strokeDasharray = circumference;
     const strokeDashoffset = circumference - (completionPercentage / 100) * circumference;
@@ -224,6 +224,28 @@ const ProgressRing = ({
                 {isNA ? 'Not Applicable' : isCompleted ? 'Completed' : isDelayed ? 'Delayed' : 'In Progress'}
             </div>
             {!isNA && <div>Progress: {completionPercentage}%</div>}
+        </div>
+    );
+
+    const delayedChecklists = [
+        { name: 'Transformer & HT Panel', delay: '+24%' },
+        { name: 'CEIG Clearance', delay: '+28%' },
+        { name: 'Earthing Audit', delay: '+30%' }
+    ];
+
+    const delayedPopoverContent = (
+        <div style={{ padding: '4px 0', minWidth: '220px' }}>
+            <div style={{ fontWeight: 700, fontSize: '14px', marginBottom: '12px', color: '#262626' }}>
+                Delayed Checklists
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {delayedChecklists.map((checklist, index) => (
+                    <div key={index} style={{ border: '1px solid #f0f0f0', borderRadius: '4px', padding: '8px' }}>
+                        <div style={{ fontSize: '13px', color: '#595959', fontWeight: 600 }}>Checklist: {checklist.name}</div>
+                        <div style={{ fontSize: '13px', color: '#ff4d4f', fontWeight: 600, marginTop: '4px' }}>Delay: {checklist.delay}</div>
+                    </div>
+                ))}
+            </div>
         </div>
     );
 
@@ -250,63 +272,66 @@ const ProgressRing = ({
                 <div style={{
                     width: `${size}px`,
                     height: `${size}px`,
-                    display: 'inline-block',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                     cursor: 'pointer'
                 }}>
-                    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-                        <circle
-                            cx={size / 2}
-                            cy={size / 2}
-                            r={radius}
-                            fill="none"
-                            stroke="#1890ff"
-                            strokeWidth="3"
-                        />
-                        <path
-                            d={`M ${size / 2 - 3} ${size / 2} L ${size / 2 - 1} ${size / 2 + 2} L ${size / 2 + 3} ${size / 2 - 2}`}
-                            stroke="#1890ff"
-                            strokeWidth="2"
-                            fill="none"
-                        />
-                    </svg>
+                    <FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a', fontSize: `${size ? size * 0.7 : 16}px` }} />
                 </div>
             </Tooltip>
         );
     }
 
+    const ringContent = (
+        <div style={{
+            position: 'relative',
+            width: `${size}px`,
+            height: `${size}px`,
+            display: 'inline-block',
+            cursor: 'pointer'
+        }}>
+            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+                <circle
+                    cx={size / 2}
+                    cy={size / 2}
+                    r={radius}
+                    fill="none"
+                    stroke="#f0f0f0"
+                    strokeWidth="3"
+                />
+                <circle
+                    cx={size / 2}
+                    cy={size / 2}
+                    r={radius}
+                    fill="none"
+                    stroke={isDelayed ? "#ff4d4f" : "#faad14"}
+                    strokeWidth="3"
+                    strokeDasharray={strokeDasharray}
+                    strokeDashoffset={strokeDashoffset}
+                    strokeLinecap="round"
+                    transform={`rotate(-90 ${size / 2} ${size / 2})`}
+                />
+            </svg>
+        </div>
+    );
+
+    if (isDelayed) {
+        return (
+            <Popover 
+                content={delayedPopoverContent} 
+                placement="right" 
+                trigger="hover"
+                overlayInnerStyle={{ border: '4px solid #262626', borderRadius: '8px', padding: '8px' }}
+            >
+                {ringContent}
+            </Popover>
+        );
+    }
+
     return (
         <Tooltip title={tooltipContent} placement="top">
-            <div style={{
-                width: `${size}px`,
-                height: `${size}px`,
-                display: 'inline-block',
-                cursor: 'pointer'
-            }}>
-                <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-                    {/* Background circle */}
-                    <circle
-                        cx={size / 2}
-                        cy={size / 2}
-                        r={radius}
-                        fill="none"
-                        stroke="#f0f0f0"
-                        strokeWidth="3"
-                    />
-                    {/* Progress circle */}
-                    <circle
-                        cx={size / 2}
-                        cy={size / 2}
-                        r={radius}
-                        fill="none"
-                        stroke={isDelayed ? "#ff4d4f" : "#52c41a"}
-                        strokeWidth="3"
-                        strokeDasharray={strokeDasharray}
-                        strokeDashoffset={strokeDashoffset}
-                        strokeLinecap="round"
-                        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-                    />
-                </svg>
-            </div>
+            {ringContent}
         </Tooltip>
     );
 };
