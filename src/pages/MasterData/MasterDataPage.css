@@ -936,10 +936,29 @@
   align-items: center !important;
 }
 
-/* When addonAfter/addonBefore is used, don't force radius on inner input */
+/* Reset inner input radius when in a group */
 .charger-catalog-form .ant-input-number-group .ant-input-number,
 .charger-catalog-form .ant-input-group .ant-input {
   border-radius: 0 !important;
+}
+
+/* Restore 8px radius to the outer corners of groups */
+.charger-catalog-form .ant-input-group > *:first-child,
+.charger-catalog-form .ant-input-group > *:first-child .ant-input,
+.charger-catalog-form .ant-input-group > *:first-child .ant-select-selector,
+.charger-catalog-form .ant-input-number-group > *:first-child,
+.charger-catalog-form .ant-input-number-group > *:first-child .ant-input-number {
+  border-top-left-radius: 8px !important;
+  border-bottom-left-radius: 8px !important;
+}
+
+.charger-catalog-form .ant-input-group > *:last-child,
+.charger-catalog-form .ant-input-group > *:last-child .ant-input,
+.charger-catalog-form .ant-input-group > *:last-child .ant-select-selector,
+.charger-catalog-form .ant-input-number-group > *:last-child,
+.charger-catalog-form .ant-input-number-group > *:last-child .ant-input-number {
+  border-top-right-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
 }
 
 .charger-catalog-form .ant-input-number-group-wrapper,
