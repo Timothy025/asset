@@ -253,7 +253,6 @@ const ProgressRing = ({
         return (
             <Tooltip title={tooltipContent} placement="top">
                 <div style={{
-                    position: 'relative',
                     width: `${size}px`,
                     height: `${size}px`,
                     display: 'inline-block',
@@ -265,15 +264,15 @@ const ProgressRing = ({
                             cy={size / 2}
                             r={radius}
                             fill="none"
-                            stroke="#E23151"
-                            strokeWidth="2"
+                            stroke="#ff4d4f"
+                            strokeWidth="3"
                         />
                         <line 
-                            x1={size / 2 - radius * 0.7} 
-                            y1={size / 2 + radius * 0.7} 
-                            x2={size / 2 + radius * 0.7} 
-                            y2={size / 2 - radius * 0.7} 
-                            stroke="#E23151" 
+                            x1={size / 2 - radius * 0.6} 
+                            y1={size / 2 + radius * 0.6} 
+                            x2={size / 2 + radius * 0.6} 
+                            y2={size / 2 - radius * 0.6} 
+                            stroke="#ff4d4f" 
                             strokeWidth="2" 
                         />
                     </svg>
@@ -286,34 +285,27 @@ const ProgressRing = ({
         return (
             <Tooltip title={tooltipContent} placement="top">
                 <div style={{
-                    position: 'relative',
                     width: `${size}px`,
                     height: `${size}px`,
                     display: 'inline-block',
                     cursor: 'pointer'
                 }}>
-                    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ position: 'absolute', top: 0, left: 0 }}>
+                    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
                         <circle
                             cx={size / 2}
                             cy={size / 2}
                             r={radius}
                             fill="none"
                             stroke="#1890ff"
+                            strokeWidth="3"
+                        />
+                        <path
+                            d={`M ${size / 2 - 3} ${size / 2} L ${size / 2 - 1} ${size / 2 + 2} L ${size / 2 + 3} ${size / 2 - 2}`}
+                            stroke="#1890ff"
                             strokeWidth="2"
+                            fill="none"
                         />
                     </svg>
-                    <div style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                    }}>
-                        <FontAwesomeIcon icon={faCheck} style={{ color: '#1890ff', fontSize: `${size ? size * 0.55 : 12}px` }} />
-                    </div>
                 </div>
             </Tooltip>
         );
