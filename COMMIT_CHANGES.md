@@ -1130,3 +1130,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Fixed a bug where hovering over a delayed progress ring triggered two popups simultaneously (a tooltip and a popover). The rendering logic has been unified inside the `ProgressRing` component itself so it safely handles the hover state natively, exclusively showing the detailed "Delayed Checklists" popover when a stage is delayed.
+
+---
+
+### Commit: `ce558b7`
+- **Date**: Mon Aug 31 14:19:48 2026 +0530
+- **Message**: `style(installation): add thick black border to delayed checklist popover to match charger config style`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Updated the delayed checklist popover to use a thick black border (`4px solid #262626`) matching the user's styling request to accurately replicate the Charger Configuration tooltip overlay aesthetic. 
