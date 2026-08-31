@@ -1040,3 +1040,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Extracted the "Project Delay Percentage" column from the nested "Project details" column group and repositioned it as a top-level column directly after the "Stage" column in the Installation module table. It has also been added to the default visible columns configuration.
+
+---
+
+### Commit: `bf79829`
+- **Date**: Mon Aug 31 13:18:25 2026 +0530
+- **Message**: `style(project-detail): remove redundant project delay summary bar from Kanban view`
+- **Files Modified**:
+  - `src/pages/ProjectDetail/views/KanbanView.tsx`
+- **Summary**: Removed the pink "Project Delay" summary bar (which highlighted critical path checklists causing delays) from the top of the Project Detail Kanban view, as requested.
