@@ -1049,3 +1049,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/ProjectDetail/views/KanbanView.tsx`
 - **Summary**: Removed the pink "Project Delay" summary bar (which highlighted critical path checklists causing delays) from the top of the Project Detail Kanban view, as requested.
+
+---
+
+### Commit: `a46431a`
+- **Date**: Mon Aug 31 13:20:25 2026 +0530
+- **Message**: `fix(installation): automatically migrate project delay percentage column into existing user preferences`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Added an automatic `localStorage` migration effect. Since the visible columns state is cached in the browser locally, the newly extracted "Project Delay Percentage" column was not rendering for returning users. The effect ensures it is seamlessly inserted into their cached preferences right after the "Stage" column group.
