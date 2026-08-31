@@ -239,8 +239,6 @@ const ProgressRing = ({
             fontSize: '13px',
             padding: '8px',
             backgroundColor: '#f8f9fa',
-            borderRadius: '4px',
-            border: '1px solid #e9ecef',
             minWidth: '220px'
         }}>
             <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
@@ -370,6 +368,7 @@ const ProgressRing = ({
                 placement="top" 
                 mouseEnterDelay={0.1}
                 overlayClassName="custom-popover"
+                overlayInnerStyle={{ border: '4px solid #262626', borderRadius: '8px', padding: '0px', overflow: 'hidden' }}
             >
                 {ringContent}
             </Popover>
