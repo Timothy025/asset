@@ -253,14 +253,30 @@ const ProgressRing = ({
         return (
             <Tooltip title={tooltipContent} placement="top">
                 <div style={{
+                    position: 'relative',
                     width: `${size}px`,
                     height: `${size}px`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    display: 'inline-block',
                     cursor: 'pointer'
                 }}>
-                    <FontAwesomeIcon icon={faBan} style={{ color: '#E23151', fontSize: `${size ? size * 0.7 : 16}px` }} />
+                    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+                        <circle
+                            cx={size / 2}
+                            cy={size / 2}
+                            r={radius}
+                            fill="none"
+                            stroke="#E23151"
+                            strokeWidth="2"
+                        />
+                        <line 
+                            x1={size / 2 - radius * 0.7} 
+                            y1={size / 2 + radius * 0.7} 
+                            x2={size / 2 + radius * 0.7} 
+                            y2={size / 2 - radius * 0.7} 
+                            stroke="#E23151" 
+                            strokeWidth="2" 
+                        />
+                    </svg>
                 </div>
             </Tooltip>
         );
@@ -270,14 +286,34 @@ const ProgressRing = ({
         return (
             <Tooltip title={tooltipContent} placement="top">
                 <div style={{
+                    position: 'relative',
                     width: `${size}px`,
                     height: `${size}px`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    display: 'inline-block',
                     cursor: 'pointer'
                 }}>
-                    <FontAwesomeIcon icon={faCheck} style={{ color: '#1677ff', fontSize: `${size ? size * 0.7 : 16}px` }} />
+                    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ position: 'absolute', top: 0, left: 0 }}>
+                        <circle
+                            cx={size / 2}
+                            cy={size / 2}
+                            r={radius}
+                            fill="none"
+                            stroke="#1890ff"
+                            strokeWidth="2"
+                        />
+                    </svg>
+                    <div style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                    }}>
+                        <FontAwesomeIcon icon={faCheck} style={{ color: '#1890ff', fontSize: `${size ? size * 0.55 : 12}px` }} />
+                    </div>
                 </div>
             </Tooltip>
         );
