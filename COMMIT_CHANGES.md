@@ -1022,3 +1022,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/MasterData/MasterDataPage.tsx`
 - **Summary**: Updated the "Min Output Voltage (V)" and "Max Output Voltage (V)" labels in the Add Charger modal to dynamically reflect the selected Charger Type. They will now display as "Min DC Output Voltage (V)" or "Min AC Output Voltage (V)" depending on what type is chosen in the dropdown.
+
+---
+
+### Commit: `1eb5ffb`
+- **Date**: Mon Aug 31 13:07:37 2026 +0530
+- **Message**: `feat(installation): add project delay percentage column to projects table`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Added a new "Project Delay Percentage" column to the Projects module table (under the "Project details" column group). This column dynamically calculates the delay percentage based on the Project Planned Start, Project Planned End, and Project Actual End (or current date if not completed). It includes conditional formatting (red for delayed, green for 0%, and gray N/A if dates are missing) and is fully sortable.
