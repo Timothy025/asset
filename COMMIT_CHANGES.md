@@ -1103,3 +1103,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Reverted the checkmark icon in the `ProgressRing` component from the newer green (`#52c41a`) back to the original brand blue (`#1677ff`) as per the user's preference for the older style.
+
+---
+
+### Commit: `268dafd`
+- **Date**: Mon Aug 31 14:10:40 2026 +0530
+- **Message**: `style(installation): wrap completed and NA stage icons in SVG circles to match progress ring UI`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Refactored the 'Completed' and 'Not Applicable' state icons inside the `ProgressRing` component. Instead of rendering bare standalone FontAwesome icons, they are now wrapped perfectly within identically sized SVG circle borders (a blue border for the blue checkmark, and a red border for the red diagonal slash). This completely replicates the UI exactly as shown in the original design mockups.
