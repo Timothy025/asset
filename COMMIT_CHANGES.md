@@ -1058,3 +1058,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Added an automatic `localStorage` migration effect. Since the visible columns state is cached in the browser locally, the newly extracted "Project Delay Percentage" column was not rendering for returning users. The effect ensures it is seamlessly inserted into their cached preferences right after the "Stage" column group.
+
+---
+
+### Commit: `3166600`
+- **Date**: Mon Aug 31 13:25:08 2026 +0530
+- **Message**: `fix(installation): cap project delay percentage at a maximum of 100%`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Updated the calculation logic for the "Project Delay Percentage" column to strictly cap the maximum reported value at `100%`, preventing it from overflowing when a project is massively delayed.
