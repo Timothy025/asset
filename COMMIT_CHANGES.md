@@ -1150,3 +1150,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/pages/ProjectDetail/views/BoardView.tsx`
   - `src/pages/ProjectDetail/views/ListView.tsx`
 - **Summary**: Refactored the internal `TaskStatus` lifecycle in the Project Detail Kanban board to correctly include the `Accepted` state, inserting it right between `Assigned` and `Working` in the workflow. Mapped proper styling colors and updated the bulk action menus to support transitioning tasks to the new state. Also synced the type definitions in `BoardView` and `ListView` to prevent any structural inconsistencies.
+
+---
+
+### Commit: `e93aad8`
+- **Date**: Tue Sep  1 10:46:50 2026 +0530
+- **Message**: `refactor(kanban): swap order to place Accepted before Assigned`
+- **Files Modified**:
+  - `src/pages/ProjectDetail/views/KanbanView.tsx`
+- **Summary**: Swapped the positions of the `Accepted` and `Assigned` states within the Kanban workflow configuration, ensuring that `Accepted` correctly precedes `Assigned` from left to right as explicitly requested. Also updated the bulk-action dropdown menus to reflect this new logical flow order.
