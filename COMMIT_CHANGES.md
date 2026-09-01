@@ -1204,3 +1204,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/data/notificationCatalog.ts`
 - **Summary**: Updated the settings notification labels for the Work Management module to simply read "Work" instead of "Service work" (e.g. "Work has been created", "Work moved to working") for conciseness as requested.
+
+---
+
+### Commit: `3c67aa6`
+- **Date**: Tue Sep  1 12:17:01 2026 +0530
+- **Message**: `feat(kanban): allow clicking delayed stage chips to dynamically filter delayed tasks`
+- **Files Modified**:
+  - `src/pages/ProjectDetail/views/KanbanView.tsx`
+- **Summary**: Transformed the "Delayed" status chip in the Installation Kanban View stage headers into an interactive filter button. Clicking the chip now instantly filters the swimlane to only display checklists/tasks that are actively delayed, with visual feedback (highlighted chip and "(Filtered)" text) to indicate the active state. Clicking it again removes the filter.
