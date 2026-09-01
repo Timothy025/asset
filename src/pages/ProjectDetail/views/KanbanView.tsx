@@ -904,8 +904,11 @@ type TaskStatus = 'unassigned' | 'assigned' | 'accepted' | 'working' | 'under-re
 
 export const isTaskDelayed = (task: Task) => {
   if (task.completed) return false;
-  const delayedTaskIds = ['task-001', 'task-003', 'task-007', 'task-012', 'task-015', 'task-019', 'task-020'];
-  return delayedTaskIds.includes(task.id);
+  // Match either task-001 or task-kanban-001
+  const isDelayed = ['001', '003', '007', '012', '015', '019', '020'].some(
+    id => task.id.endsWith(`-${id}`)
+  );
+  return isDelayed;
 };
 
 
