@@ -1195,3 +1195,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/data/notificationCatalog.ts`
 - **Summary**: Renamed the notification label actions under the "Work Management" settings module to properly reference "Service work" instead of the generic "Work Management" phrase. This ensures that the configuration rows read naturally (e.g. "Service work has been created" rather than "Work Management has been created"), aligning them with user expectations.
+
+---
+
+### Commit: `32e0282`
+- **Date**: Tue Sep  1 12:12:40 2026 +0530
+- **Message**: `fix(notifications): simplify work management action labels from 'Service work' to just 'Work'`
+- **Files Modified**:
+  - `src/data/notificationCatalog.ts`
+- **Summary**: Updated the settings notification labels for the Work Management module to simply read "Work" instead of "Service work" (e.g. "Work has been created", "Work moved to working") for conciseness as requested.
