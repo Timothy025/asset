@@ -1384,33 +1384,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
         )}
       </div>
 
-      {/* Delay Information Banner if task is delayed */}
-      {isDelayed && delayInfo && !isFiltered && (
-        <div style={{
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '2px',
-          backgroundColor: '#fff1f0',
-          border: '1px solid #ffa39e',
-          borderRadius: '4px',
-          padding: '4px 6px',
-          boxSizing: 'border-box',
-          margin: '2px 0'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-            <Tag color="red" style={{ fontSize: '10px', fontWeight: 700, margin: 0, padding: '0 4px', lineHeight: '16px' }}>
-              +{delayInfo.percent}% Delay
-            </Tag>
-            <Text style={{ fontSize: '10px', color: '#ff4d4f', fontWeight: 600 }}>
-              Overdue
-            </Text>
-          </div>
-          <Text style={{ fontSize: '10px', color: '#cf1322', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            <span style={{ fontWeight: 600 }}>Delaying Checklist:</span> {delayInfo.checklistName}
-          </Text>
-        </div>
-      )}
+
 
       {/* Bottom Row: Date Range and Progress */}
       <div style={{
