@@ -2,7 +2,7 @@ import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import ApprovalModal from '../../components/ApprovalModal';
 import ExportReportModal from '../../components/ExportReportModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
-import { Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, Tree, message, Popover } from 'antd';
+import { Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, Tree, message, Popover, Slider } from 'antd';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -50,7 +50,7 @@ const DEFAULT_VISIBLE_COLUMN_KEYS = [
     'stage7',
     'stage8',
     'stage9',
-    'projectDelayPercentage',
+    'projectDelayDays',
     'financeStatus',
     'archivedDate',
     'progress',
@@ -100,7 +100,7 @@ const BASE_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     { key: 'chargers', label: 'Charger' },
     { key: 'assignees', label: 'Assignees' },
     { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
-    { key: 'projectDelayPercentage', label: 'Project Delay Percentage' },
+    { key: 'projectDelayDays', label: 'Project delay days' },
     { key: 'financeStatus', label: 'Finance Status' },
     { key: 'archivedDate', label: 'Archived Date' },
     { key: 'progress', label: 'Progress' },
@@ -1740,14 +1740,26 @@ const Installation: React.FC = () => {
 
     // Migration: automatically add new columns to existing localStorage state
     useEffect(() => {
-        if (!visibleColumnKeys.includes('projectDelayPercentage')) {
-            const newKeys = [...visibleColumnKeys];
+        let newKeys = [...visibleColumnKeys];
+        let changed = false;
+        
+        // Remove old projectDelayPercentage
+        if (newKeys.includes('projectDelayPercentage')) {
+            newKeys = newKeys.filter(k => k !== 'projectDelayPercentage');
+            changed = true;
+        }
+        
+        if (!newKeys.includes('projectDelayDays')) {
             const stage9Index = newKeys.indexOf('stage9');
             if (stage9Index !== -1) {
-                newKeys.splice(stage9Index + 1, 0, 'projectDelayPercentage');
+                newKeys.splice(stage9Index + 1, 0, 'projectDelayDays');
             } else {
-                newKeys.push('projectDelayPercentage');
+                newKeys.push('projectDelayDays');
             }
+            changed = true;
+        }
+        
+        if (changed) {
             setVisibleColumnKeys(newKeys);
         }
     }, []);
@@ -4720,7 +4732,7 @@ const Installation: React.FC = () => {
                                                 }] : []),
                                                 {
                                                     title: renderColumnTitle('Project Delay Percentage'),
-                                                    key: 'projectDelayPercentage',
+                                                    key: 'projectDelayDays',
                                                     width: 190,
                                                     ellipsis: { showTitle: false },
                                                     sorter: (a: any, b: any) => {
