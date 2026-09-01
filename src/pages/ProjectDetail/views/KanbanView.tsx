@@ -902,6 +902,14 @@ export const mockKanbanChecklists: Checklist[] = KANBAN_TASK_IDS.map((taskId) =>
 
 type TaskStatus = 'unassigned' | 'assigned' | 'accepted' | 'working' | 'under-review' | 'completed';
 
+export const isTaskDelayed = (task: Task) => {
+  if (task.completed) return false;
+  const delayedTaskIds = ['task-001', 'task-003', 'task-007', 'task-012', 'task-015', 'task-019', 'task-020'];
+  return delayedTaskIds.includes(task.id);
+};
+
+
+
 const KANBAN_STATUS_COLUMN_PREFIX = 'kanban-status-column';
 
 const getStatusColumnId = (stage: ProjectStage, status: TaskStatus) => {
@@ -1042,14 +1050,8 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
 
   const isCompleted = task.completed;
 
-  // Check if task is delayed (limit to 4-5 specific tasks)
-  const isDelayed = (() => {
-    if (task.completed) return false;
-
-    // Only mark specific task IDs as delayed (5 tasks)
-    const delayedTaskIds = ['task-001', 'task-003', 'task-007', 'task-012', 'task-015', 'task-019', 'task-020'];
-    return delayedTaskIds.includes(task.id);
-  })();
+  // Check if task is delayed
+  const isDelayed = isTaskDelayed(task);
 
   // Helper to get delay info (delay % and specific checklist causing delay)
   const getDelayInfo = (taskId: string, title: string) => {
@@ -1797,6 +1799,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const tasksByStageGrouped = tasksByStage;
 
   // State for expanded stages - initialize with all stages if expandAll is true
+  const [stageFilters, setStageFilters] = useState<Record<string, 'delayed' | null>>({});
   const [expandedStages, setExpandedStages] = useState<Set<string>>(
     expandAll ? new Set(stageOrder) : new Set()
   );
@@ -2527,12 +2530,22 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                 fontWeight: '500',
                                 padding: '2px 8px',
                                 borderRadius: '4px',
-                                backgroundColor: statusBgColor,
-                                color: statusTextColor,
-                                border: `1px solid ${statusBorderColor}`
+                                backgroundColor: stageFilters[stage] === 'delayed' ? statusBorderColor : statusBgColor,
+                                color: stageFilters[stage] === 'delayed' ? '#fff' : statusTextColor,
+                                border: `1px solid ${statusBorderColor}`,
+                                cursor: stageStatus === 'delayed' ? 'pointer' : 'default'
+                              }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (stageStatus === 'delayed') {
+                                  setStageFilters(prev => ({
+                                    ...prev,
+                                    [stage]: prev[stage] === 'delayed' ? null : 'delayed'
+                                  }));
+                                }
                               }}
                             >
-                              {statusLabel}
+                              {statusLabel} {stageFilters[stage] === 'delayed' && '(Filtered)'}
                             </Tag>
                             <Tooltip title={stageNotApplicable[stage as ProjectStage] ? "Mark as applicable" : "Mark as not applicable"}>
                               <Button
@@ -2572,7 +2585,10 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                       minHeight: '300px'
                     }}>
                       {statusOrder.map((status) => {
-                        const statusTasks = stageTasks.filter((task) => getTaskStatus(task) === status);
+                        let statusTasks = stageTasks.filter((task) => getTaskStatus(task) === status);
+                        if (stageFilters[stage] === 'delayed') {
+                          statusTasks = statusTasks.filter((task) => isTaskDelayed(task));
+                        }
                         const columnId = getStatusColumnId(stage as ProjectStage, status as TaskStatus);
 
                         return (
