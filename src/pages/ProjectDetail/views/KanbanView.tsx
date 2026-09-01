@@ -966,6 +966,7 @@ interface KanbanTaskCardProps {
   project?: ProjectDetailData;
   isChecklistNotApplicable?: boolean;
   handleApproval: (taskId: string, action: 'approve' | 'reject', comment?: string) => void;
+  isFiltered?: boolean;
 }
 
 interface KanbanDropLaneProps {
@@ -1000,7 +1001,7 @@ const KanbanDropLane: React.FC<KanbanDropLaneProps> = ({ columnId, children }) =
   );
 };
 
-const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected, project, isChecklistNotApplicable = false, handleApproval }) => {
+const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected, project, isChecklistNotApplicable = false, handleApproval, isFiltered = false }) => {
   const [isHovered, setIsHovered] = useState(false);
   const {
     attributes,
@@ -1384,7 +1385,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
       </div>
 
       {/* Delay Information Banner if task is delayed */}
-      {isDelayed && delayInfo && (
+      {isDelayed && delayInfo && !isFiltered && (
         <div style={{
           width: '100%',
           display: 'flex',
@@ -2653,6 +2654,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                         project={project}
                                         isChecklistNotApplicable={notApplicableTaskIds.has(task.id)}
                                         handleApproval={handleApproval}
+                                        isFiltered={stageFilters[stage] === 'delayed'}
                                       />
                                     ))}
                                   </div>
