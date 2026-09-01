@@ -1159,3 +1159,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/ProjectDetail/views/KanbanView.tsx`
 - **Summary**: Swapped the positions of the `Accepted` and `Assigned` states within the Kanban workflow configuration, ensuring that `Accepted` correctly precedes `Assigned` from left to right as explicitly requested. Also updated the bulk-action dropdown menus to reflect this new logical flow order.
+
+---
+
+### Commit: `a419c42`
+- **Date**: Tue Sep  1 10:49:35 2026 +0530
+- **Message**: `feat(installation): change project delay column to display days instead of percentage`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Transformed the "Project Delay Percentage" column into "**Project delay days**". It now correctly calculates and displays the absolute raw delay count in days (e.g. `5 days`) instead of a percentage ratio. The header text is bolded as requested, and a fully functional number slider filter has been added to allow users to filter rows by minimum and maximum days delayed. Also included seamless local storage migration logic to swap out the old column key for returning users.
