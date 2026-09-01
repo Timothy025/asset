@@ -1213,3 +1213,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/ProjectDetail/views/KanbanView.tsx`
 - **Summary**: Transformed the "Delayed" status chip in the Installation Kanban View stage headers into an interactive filter button. Clicking the chip now instantly filters the swimlane to only display checklists/tasks that are actively delayed, with visual feedback (highlighted chip and "(Filtered)" text) to indicate the active state. Clicking it again removes the filter.
+
+---
+
+### Commit: `b233347`
+- **Date**: Tue Sep  1 12:19:58 2026 +0530
+- **Message**: `style(kanban): add clear visual indicators that delayed stage chips are clickable filters`
+- **Files Modified**:
+  - `src/pages/ProjectDetail/views/KanbanView.tsx`
+- **Summary**: Enhanced the UI/UX of the delayed status chips in the Kanban view headers to make it obvious they function as clickable filters. Added a hover effect (opacity and upward transform), a tooltip that reads "Click to filter delayed checklists", a subtle drop shadow, and a filter icon inside the chip to intuitively signal its interactive nature to users.
