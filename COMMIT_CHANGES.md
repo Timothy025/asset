@@ -1231,3 +1231,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/ProjectDetail/views/KanbanView.tsx`
 - **Summary**: Fixed a bug where the newly added delayed chip filter resulted in an empty board. The task delay validation logic was strictly checking for `task-001` format instead of the actual `task-kanban-001` mock data ID format. This has been patched to match properly, ensuring delayed tasks populate correctly when filtered.
+
+---
+
+### Commit: `2f3df42`
+- **Date**: Tue Sep  1 12:25:25 2026 +0530
+- **Message**: `style(kanban): hide redundant delay information banner when stage filter is active`
+- **Files Modified**:
+  - `src/pages/ProjectDetail/views/KanbanView.tsx`
+- **Summary**: Updated the `KanbanTaskCard` component to accept an `isFiltered` prop. When the user activates the "Delayed" stage filter, the red "Delay Information Banner" (showing +X% Delay and Delaying Checklist) is now hidden from the individual cards. This cleans up the UI since the user already explicitly knows they are looking at delayed checklists based on their active filter.
