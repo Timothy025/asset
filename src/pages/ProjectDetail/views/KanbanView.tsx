@@ -1587,7 +1587,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   } | null>(null);
 
   // Define status columns for the Kanban board
-  const statusOrder = ['unassigned', 'assigned', 'accepted', 'working', 'under-review', 'completed'];
+  const statusOrder = ['unassigned', 'accepted', 'assigned', 'working', 'under-review', 'completed'];
   const statusLabels: Record<string, string> = {
     'unassigned': 'Unassigned',
     'assigned': 'Assigned',
@@ -1620,8 +1620,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     const taskId = numericMatch ? parseInt(numericMatch[0], 10) : 0;
     if (isNaN(taskId)) return 'unassigned';
     if (taskId % 6 === 0) return 'unassigned';
-    if (taskId % 6 === 1) return 'assigned';
-    if (taskId % 6 === 2) return 'accepted';
+    if (taskId % 6 === 1) return 'accepted';
+    if (taskId % 6 === 2) return 'assigned';
     if (taskId % 6 === 3) return 'working';
     if (taskId % 6 === 4) return 'under-review';
     return 'completed';
@@ -2246,16 +2246,6 @@ const KanbanView: React.FC<KanbanViewProps> = ({
               Move to Unassigned
             </Text>
             <Text
-              onClick={() => handleBulkStatusChange('assigned')}
-              style={{
-                color: '#E23151',
-                fontSize: '12px',
-                cursor: 'pointer'
-              }}
-            >
-              Move to Assigned
-            </Text>
-            <Text
               onClick={() => handleBulkStatusChange('accepted')}
               style={{
                 color: '#E23151',
@@ -2264,6 +2254,16 @@ const KanbanView: React.FC<KanbanViewProps> = ({
               }}
             >
               Move to Accepted
+            </Text>
+            <Text
+              onClick={() => handleBulkStatusChange('assigned')}
+              style={{
+                color: '#E23151',
+                fontSize: '12px',
+                cursor: 'pointer'
+              }}
+            >
+              Move to Assigned
             </Text>
             <Text
               onClick={() => handleBulkStatusChange('working')}
