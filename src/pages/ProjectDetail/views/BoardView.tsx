@@ -24,7 +24,7 @@ interface BoardViewProps {
   project?: ProjectDetailData;
 }
 
-type TaskStatus = 'unassigned' | 'accepted' | 'working' | 'under-review' | 'completed';
+type TaskStatus = 'unassigned' | 'assigned' | 'accepted' | 'working' | 'under-review' | 'completed';
 
 const BoardView: React.FC<BoardViewProps> = ({
   tasks,
@@ -67,6 +67,7 @@ const BoardView: React.FC<BoardViewProps> = ({
   const getStatusColor = (status: TaskStatus) => {
     switch (status) {
       case 'unassigned': return '#C2C2C2';
+      case 'assigned': return '#e6fffb';
       case 'accepted': return '#DAF1D5';
       case 'working': return '#D0E4FF';
       case 'under-review': return '#FAF1CE';
@@ -78,6 +79,7 @@ const BoardView: React.FC<BoardViewProps> = ({
   const getStatusTextColor = (status: TaskStatus) => {
     switch (status) {
       case 'unassigned': return '#000000';
+      case 'assigned': return '#006d75';
       case 'accepted': return '#177A00';
       case 'working': return '#0054C9';
       case 'under-review': return '#866B00';
@@ -633,7 +635,7 @@ const BoardView: React.FC<BoardViewProps> = ({
               Move to Unassigned
             </Text>
             <Text
-              onClick={() => handleBulkStatusChange('accepted')}
+              onClick={() => handleBulkStatusChange('assigned')}
               style={{
                 color: '#E23151',
                 fontSize: '12px',
@@ -641,6 +643,16 @@ const BoardView: React.FC<BoardViewProps> = ({
               }}
             >
               Move to Assigned
+            </Text>
+            <Text
+              onClick={() => handleBulkStatusChange('accepted')}
+              style={{
+                color: '#E23151',
+                fontSize: '12px',
+                cursor: 'pointer'
+              }}
+            >
+              Move to Accepted
             </Text>
             <Text
               onClick={() => handleBulkStatusChange('working')}

@@ -26,7 +26,7 @@ const { Panel } = Collapse;
 const { TextArea } = Input;
 const { Option } = Select;
 
-type TaskStatus = 'unassigned' | 'accepted' | 'working' | 'under-review' | 'completed';
+type TaskStatus = 'unassigned' | 'assigned' | 'accepted' | 'working' | 'under-review' | 'completed';
 
 interface ListViewProps {
   tasks: Task[];
@@ -142,6 +142,7 @@ const ListView: React.FC<ListViewProps> = ({
   const getStatusColor = (status: TaskStatus) => {
     switch (status) {
       case 'unassigned': return '#666666';
+      case 'assigned': return '#e6fffb';
       case 'accepted': return '#52c41a';
       case 'working': return '#1890ff';
       case 'under-review': return '#faad14';

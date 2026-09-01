@@ -900,7 +900,7 @@ export const mockKanbanChecklists: Checklist[] = KANBAN_TASK_IDS.map((taskId) =>
   items: getChecklistItemsForTask(taskId),
 }));
 
-type TaskStatus = 'unassigned' | 'accepted' | 'working' | 'under-review' | 'completed';
+type TaskStatus = 'unassigned' | 'assigned' | 'accepted' | 'working' | 'under-review' | 'completed';
 
 const KANBAN_STATUS_COLUMN_PREFIX = 'kanban-status-column';
 
@@ -1019,6 +1019,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
   const getStatusColor = (status: TaskStatus) => {
     switch (status) {
       case 'unassigned': return '#666666';
+      case 'assigned': return '#13c2c2';
       case 'accepted': return '#52c41a';
       case 'working': return '#1890ff';
       case 'under-review': return '#faad14';
@@ -1030,6 +1031,7 @@ const KanbanTaskCard: React.FC<KanbanTaskCardProps> = ({ task, taskStatus, getPr
   const getStatusTextColor = (status: TaskStatus) => {
     switch (status) {
       case 'unassigned': return '#000000';
+      case 'assigned': return '#006d75';
       case 'accepted': return '#177A00';
       case 'working': return '#0054C9';
       case 'under-review': return '#866B00';
@@ -1585,10 +1587,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   } | null>(null);
 
   // Define status columns for the Kanban board
-  const statusOrder = ['unassigned', 'accepted', 'working', 'under-review', 'completed'];
+  const statusOrder = ['unassigned', 'assigned', 'accepted', 'working', 'under-review', 'completed'];
   const statusLabels: Record<string, string> = {
     'unassigned': 'Unassigned',
-    'accepted': 'Assigned',
+    'assigned': 'Assigned',
+    'accepted': 'Accepted',
     'working': 'Working',
     'under-review': 'Under Review',
     'completed': 'Completed'
@@ -1596,6 +1599,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
   const statusColors: Record<string, string> = {
     'unassigned': '#666666',
+    'assigned': '#13c2c2',
     'accepted': '#52c41a',
     'working': '#1890ff',
     'under-review': '#faad14',
@@ -1615,16 +1619,18 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     const numericMatch = (task.id || '').match(/\d+/);
     const taskId = numericMatch ? parseInt(numericMatch[0], 10) : 0;
     if (isNaN(taskId)) return 'unassigned';
-    if (taskId % 5 === 0) return 'unassigned';
-    if (taskId % 5 === 1) return 'accepted';
-    if (taskId % 5 === 2) return 'working';
-    if (taskId % 5 === 3) return 'under-review';
+    if (taskId % 6 === 0) return 'unassigned';
+    if (taskId % 6 === 1) return 'assigned';
+    if (taskId % 6 === 2) return 'accepted';
+    if (taskId % 6 === 3) return 'working';
+    if (taskId % 6 === 4) return 'under-review';
     return 'completed';
   };
 
   const getStatusColor = (status: TaskStatus) => {
     switch (status) {
       case 'unassigned': return '#666666';
+      case 'assigned': return '#13c2c2';
       case 'accepted': return '#52c41a';
       case 'working': return '#1890ff';
       case 'under-review': return '#faad14';
@@ -2240,7 +2246,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
               Move to Unassigned
             </Text>
             <Text
-              onClick={() => handleBulkStatusChange('accepted')}
+              onClick={() => handleBulkStatusChange('assigned')}
               style={{
                 color: '#E23151',
                 fontSize: '12px',
@@ -2248,6 +2254,16 @@ const KanbanView: React.FC<KanbanViewProps> = ({
               }}
             >
               Move to Assigned
+            </Text>
+            <Text
+              onClick={() => handleBulkStatusChange('accepted')}
+              style={{
+                color: '#E23151',
+                fontSize: '12px',
+                cursor: 'pointer'
+              }}
+            >
+              Move to Accepted
             </Text>
             <Text
               onClick={() => handleBulkStatusChange('working')}
