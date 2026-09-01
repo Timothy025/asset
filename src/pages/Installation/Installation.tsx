@@ -33,6 +33,57 @@ dayjs.extend(isoWeek);
 
 const { Text } = Typography;
 
+// Number Filter Component
+const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters, title }: any) => {
+    const selected = selectedKeys?.[0];
+    const [range, setRange] = React.useState<[number, number]>([
+        typeof selected?.min === 'number' ? selected.min : 0,
+        typeof selected?.max === 'number' ? selected.max : 365,
+    ]);
+
+    const handleSearch = () => {
+        setSelectedKeys([{ min: range[0], max: range[1] }]);
+        confirm();
+    };
+
+    const handleReset = () => {
+        setRange([0, 365]);
+        clearFilters && clearFilters();
+        setSelectedKeys([]);
+        confirm();
+    };
+
+    return (
+        <div style={{ padding: 16, width: 300 }}>
+            <div style={{ marginBottom: 16 }}>
+                <label style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>
+                    {title || 'Days'}:
+                </label>
+                <Slider
+                    range
+                    min={0}
+                    max={365}
+                    value={range}
+                    onChange={(value) => setRange(value as [number, number])}
+                />
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
+                    <span>{range[0]}</span>
+                    <span>{range[1]}</span>
+                </div>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                <Button size="small" onClick={handleReset}>
+                    Reset
+                </Button>
+                <Button type="primary" size="small" onClick={handleSearch}>
+                    OK
+                </Button>
+            </div>
+        </div>
+    );
+};
+
+
 const type = 'DraggableBodyRow';
 const PROGRAM_DROP_TYPE = 'ProgramDrop';
 const DEFAULT_VISIBLE_COLUMN_KEYS = [
@@ -4682,35 +4733,52 @@ const Installation: React.FC = () => {
                                                     ]
                                                 }] : []),
                                                 {
-                                                    title: renderColumnTitle('Project Delay Percentage'),
+                                                    title: (
+                                                        <Tooltip title="Project delay days">
+                                                            <div style={{
+                                                                fontSize: '13px',
+                                                                fontWeight: 'bold',
+                                                                whiteSpace: 'nowrap',
+                                                                overflow: 'hidden',
+                                                                textOverflow: 'ellipsis',
+                                                                color: '#262626'
+                                                            }}>
+                                                                Project delay days
+                                                            </div>
+                                                        </Tooltip>
+                                                    ),
                                                     key: 'projectDelayDays',
                                                     width: 190,
                                                     ellipsis: { showTitle: false },
                                                     sorter: (a: any, b: any) => {
-                                                        const getDelay = (p: any) => {
-                                                            if (!p.plannedStart || !p.plannedEnd) return -1;
-                                                            const start = new Date(p.plannedStart).getTime();
+                                                        const getDelayDays = (p: any) => {
+                                                            if (!p.plannedEnd) return -1;
                                                             const end = new Date(p.plannedEnd).getTime();
-                                                            const duration = end - start;
-                                                            if (duration <= 0) return -1;
                                                             const actual = p.actualEnd ? new Date(p.actualEnd).getTime() : new Date().getTime();
-                                                            const delay = actual - end;
-                                                            return delay > 0 ? (delay / (duration + delay)) * 100 : 0;
+                                                            const delayMs = actual - end;
+                                                            if (delayMs <= 0) return 0;
+                                                            return Math.ceil(delayMs / (1000 * 60 * 60 * 24));
                                                         };
-                                                        return getDelay(a) - getDelay(b);
+                                                        return getDelayDays(a) - getDelayDays(b);
+                                                    },
+                                                    filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Project Delay Days" />,
+                                                    onFilter: (value: any, record: any) => {
+                                                        if (!record.plannedEnd) return false;
+                                                        const end = new Date(record.plannedEnd).getTime();
+                                                        const actual = record.actualEnd ? new Date(record.actualEnd).getTime() : new Date().getTime();
+                                                        const delayMs = actual - end;
+                                                        const days = delayMs <= 0 ? 0 : Math.ceil(delayMs / (1000 * 60 * 60 * 24));
+                                                        return days >= value.min && days <= value.max;
                                                     },
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (_: any, record: any) => {
-                                                        if (!record.plannedStart || !record.plannedEnd) return <span style={{ color: '#bfbfbf', fontSize: '13px' }}>N/A</span>;
-                                                        const start = new Date(record.plannedStart).getTime();
+                                                        if (!record.plannedEnd) return <span style={{ color: '#bfbfbf', fontSize: '13px' }}>N/A</span>;
                                                         const end = new Date(record.plannedEnd).getTime();
-                                                        const duration = end - start;
-                                                        if (duration <= 0) return <span style={{ color: '#bfbfbf', fontSize: '13px' }}>N/A</span>;
                                                         const actual = record.actualEnd ? new Date(record.actualEnd).getTime() : new Date().getTime();
-                                                        const delay = actual - end;
-                                                        if (delay <= 0) return <span style={{ color: '#52c41a', fontSize: '13px' }}>0%</span>;
-                                                        const percentage = (delay / (duration + delay)) * 100;
-                                                        return <span style={{ color: '#ff4d4f', fontWeight: 600, fontSize: '13px' }}>{percentage.toFixed(1)}%</span>;
+                                                        const delayMs = actual - end;
+                                                        if (delayMs <= 0) return <span style={{ color: '#52c41a', fontSize: '13px' }}>0 days</span>;
+                                                        const days = Math.ceil(delayMs / (1000 * 60 * 60 * 24));
+                                                        return <span style={{ color: '#ff4d4f', fontWeight: 600, fontSize: '13px' }}>{days} {days === 1 ? 'day' : 'days'}</span>;
                                                     }
                                                 },
                                                 {
