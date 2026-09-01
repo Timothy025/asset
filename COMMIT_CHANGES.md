@@ -1240,3 +1240,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/ProjectDetail/views/KanbanView.tsx`
 - **Summary**: Updated the `KanbanTaskCard` component to accept an `isFiltered` prop. When the user activates the "Delayed" stage filter, the red "Delay Information Banner" (showing +X% Delay and Delaying Checklist) is now hidden from the individual cards. This cleans up the UI since the user already explicitly knows they are looking at delayed checklists based on their active filter.
+
+---
+
+### Commit: `f0bee16`
+- **Date**: Tue Sep  1 12:26:47 2026 +0530
+- **Message**: `style(kanban): completely remove the delay information banner from task cards`
+- **Files Modified**:
+  - `src/pages/ProjectDetail/views/KanbanView.tsx`
+- **Summary**: Completely removed the red "Delay Information Banner" from the `KanbanTaskCard` component as requested. The cards will no longer display the inline delay percentage and delaying checklist details, keeping the UI cleaner regardless of whether a filter is active or not.
