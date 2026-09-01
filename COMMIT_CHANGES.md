@@ -1186,3 +1186,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Corrected a silent regression where the "Project Delay Percentage" table column code block was not fully replaced. It is now completely overwritten to display the raw project delay in "days" instead of a percentage. It securely injects the missing `NumberFilterDropdown` component to allow the column to be properly filtered using a numeric range slider.
+
+---
+
+### Commit: `a7910c4`
+- **Date**: Tue Sep  1 11:29:59 2026 +0530
+- **Message**: `fix(notifications): update work management notification action labels to reference service work`
+- **Files Modified**:
+  - `src/data/notificationCatalog.ts`
+- **Summary**: Renamed the notification label actions under the "Work Management" settings module to properly reference "Service work" instead of the generic "Work Management" phrase. This ensures that the configuration rows read naturally (e.g. "Service work has been created" rather than "Work Management has been created"), aligning them with user expectations.
