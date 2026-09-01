@@ -41,13 +41,13 @@ export const notificationCatalog = [
   { key: '36', module: 'Preventive Maintenance', action: 'Preventive Maintenance not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the PM scheduled start date' },
   { key: '37', module: 'Preventive Maintenance', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a PM' },
   
-  { key: '38', module: 'Work Management', action: 'Work Management has been created', daysParameter: 'No', notes: 'Alert when a Service Work is created' },
-  { key: '39', module: 'Work Management', action: 'Work Management has been assigned', daysParameter: 'No', notes: 'Alert when a Service Work is assigned' },
-  { key: '40', module: 'Work Management', action: 'Work Management moved to working', daysParameter: 'No', notes: 'Alert when Service Work status changes to working' },
-  { key: '41', module: 'Work Management', action: 'Work Management moved to under review', daysParameter: 'No', notes: 'Alert when Service Work status changes to under review' },
-  { key: '42', module: 'Work Management', action: 'Work Management has been completed', daysParameter: 'No', notes: 'Alert when a Service Work is completed' },
-  { key: '43', module: 'Work Management', action: 'Work Management deadline approaching', daysParameter: 'Yes', notes: 'Relative to the Service Work due date' },
-  { key: '44', module: 'Work Management', action: 'Work Management not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the Service Work scheduled start date' },
+  { key: '38', module: 'Work Management', action: 'Service work has been created', daysParameter: 'No', notes: 'Alert when a Service Work is created' },
+  { key: '39', module: 'Work Management', action: 'Service work has been assigned', daysParameter: 'No', notes: 'Alert when a Service Work is assigned' },
+  { key: '40', module: 'Work Management', action: 'Service work moved to working', daysParameter: 'No', notes: 'Alert when Service Work status changes to working' },
+  { key: '41', module: 'Work Management', action: 'Service work moved to under review', daysParameter: 'No', notes: 'Alert when Service Work status changes to under review' },
+  { key: '42', module: 'Work Management', action: 'Service work has been completed', daysParameter: 'No', notes: 'Alert when a Service Work is completed' },
+  { key: '43', module: 'Work Management', action: 'Service work deadline approaching', daysParameter: 'Yes', notes: 'Relative to the Service Work due date' },
+  { key: '44', module: 'Work Management', action: 'Service work not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the Service Work scheduled start date' },
   { key: '45', module: 'Work Management', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a Service Work' }
 ] as const;
 
