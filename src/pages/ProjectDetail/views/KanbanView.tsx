@@ -18,7 +18,7 @@ import {
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperclip, faCalendar, faCaretDown, faCircleCheck, faCircleXmark, faFlag, faGripVertical, faBan } from '@fortawesome/free-solid-svg-icons';
-import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import { ExclamationCircleOutlined, PlusOutlined, FilterFilled } from '@ant-design/icons';
 import { DndContext, closestCenter, DragEndEvent, KeyboardSensor, PointerSensor, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -2523,30 +2523,48 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                               </Text>
                             </div>
                             {/* Status Chip - moved after progress bar */}
-                            <Tag
-                              style={{
-                                margin: 0,
-                                fontSize: '11px',
-                                fontWeight: '500',
-                                padding: '2px 8px',
-                                borderRadius: '4px',
-                                backgroundColor: stageFilters[stage] === 'delayed' ? statusBorderColor : statusBgColor,
-                                color: stageFilters[stage] === 'delayed' ? '#fff' : statusTextColor,
-                                border: `1px solid ${statusBorderColor}`,
-                                cursor: stageStatus === 'delayed' ? 'pointer' : 'default'
-                              }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (stageStatus === 'delayed') {
-                                  setStageFilters(prev => ({
-                                    ...prev,
-                                    [stage]: prev[stage] === 'delayed' ? null : 'delayed'
-                                  }));
-                                }
-                              }}
-                            >
-                              {statusLabel} {stageFilters[stage] === 'delayed' && '(Filtered)'}
-                            </Tag>
+                            <Tooltip title={stageStatus === 'delayed' ? "Click to filter delayed checklists" : ""}>
+                              <Tag
+                                style={{
+                                  margin: 0,
+                                  fontSize: '11px',
+                                  fontWeight: '500',
+                                  padding: '2px 8px',
+                                  borderRadius: '4px',
+                                  backgroundColor: stageFilters[stage] === 'delayed' ? statusBorderColor : statusBgColor,
+                                  color: stageFilters[stage] === 'delayed' ? '#fff' : statusTextColor,
+                                  border: `1px solid ${statusBorderColor}`,
+                                  cursor: stageStatus === 'delayed' ? 'pointer' : 'default',
+                                  boxShadow: stageStatus === 'delayed' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none',
+                                  transition: 'all 0.2s',
+                                  opacity: stageStatus === 'delayed' ? 0.9 : 1
+                                }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (stageStatus === 'delayed') {
+                                    setStageFilters(prev => ({
+                                      ...prev,
+                                      [stage]: prev[stage] === 'delayed' ? null : 'delayed'
+                                    }));
+                                  }
+                                }}
+                                onMouseEnter={(e) => {
+                                  if (stageStatus === 'delayed') {
+                                    (e.currentTarget as HTMLElement).style.opacity = '1';
+                                    (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)';
+                                  }
+                                }}
+                                onMouseLeave={(e) => {
+                                  if (stageStatus === 'delayed') {
+                                    (e.currentTarget as HTMLElement).style.opacity = '0.9';
+                                    (e.currentTarget as HTMLElement).style.transform = 'none';
+                                  }
+                                }}
+                              >
+                                {stageStatus === 'delayed' && <FilterFilled style={{ marginRight: '4px' }} />}
+                                {statusLabel} {stageFilters[stage] === 'delayed' && '(Filtered)'}
+                              </Tag>
+                            </Tooltip>
                             <Tooltip title={stageNotApplicable[stage as ProjectStage] ? "Mark as applicable" : "Mark as not applicable"}>
                               <Button
                                 type="text"
