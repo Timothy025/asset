@@ -1139,3 +1139,14 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Updated the delayed checklist popover to use a thick black border (`4px solid #262626`) matching the user's styling request to accurately replicate the Charger Configuration tooltip overlay aesthetic. 
+
+---
+
+### Commit: `bea63b7`
+- **Date**: Tue Sep  1 10:45:40 2026 +0530
+- **Message**: `feat(kanban): add Accepted status before Assigned in installation project detail views`
+- **Files Modified**:
+  - `src/pages/ProjectDetail/views/KanbanView.tsx`
+  - `src/pages/ProjectDetail/views/BoardView.tsx`
+  - `src/pages/ProjectDetail/views/ListView.tsx`
+- **Summary**: Refactored the internal `TaskStatus` lifecycle in the Project Detail Kanban board to correctly include the `Accepted` state, inserting it right between `Assigned` and `Working` in the workflow. Mapped proper styling colors and updated the bulk action menus to support transitioning tasks to the new state. Also synced the type definitions in `BoardView` and `ListView` to prevent any structural inconsistencies.
