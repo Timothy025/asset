@@ -1177,3 +1177,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Removed the custom "Delayed Checklists" popover override from the delayed stage rings. Hovering over a delayed progress ring now returns to rendering the standard tooltip component identical to all other stage rings in the application, ensuring uniform hover behavior.
+
+---
+
+### Commit: `157fee3`
+- **Date**: Tue Sep  1 11:02:13 2026 +0530
+- **Message**: `fix(installation): strictly apply project delay days column transformation and add missing filter component`
+- **Files Modified**:
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Corrected a silent regression where the "Project Delay Percentage" table column code block was not fully replaced. It is now completely overwritten to display the raw project delay in "days" instead of a percentage. It securely injects the missing `NumberFilterDropdown` component to allow the column to be properly filtered using a numeric range slider.
