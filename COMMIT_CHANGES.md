@@ -1222,3 +1222,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/ProjectDetail/views/KanbanView.tsx`
 - **Summary**: Enhanced the UI/UX of the delayed status chips in the Kanban view headers to make it obvious they function as clickable filters. Added a hover effect (opacity and upward transform), a tooltip that reads "Click to filter delayed checklists", a subtle drop shadow, and a filter icon inside the chip to intuitively signal its interactive nature to users.
+
+---
+
+### Commit: `d58df90`
+- **Date**: Tue Sep  1 12:21:44 2026 +0530
+- **Message**: `fix(kanban): ensure delayed checklist filter correctly matches mock task IDs`
+- **Files Modified**:
+  - `src/pages/ProjectDetail/views/KanbanView.tsx`
+- **Summary**: Fixed a bug where the newly added delayed chip filter resulted in an empty board. The task delay validation logic was strictly checking for `task-001` format instead of the actual `task-kanban-001` mock data ID format. This has been patched to match properly, ensuring delayed tasks populate correctly when filtered.
