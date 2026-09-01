@@ -227,44 +227,7 @@ const ProgressRing = ({
         </div>
     );
 
-    const delayedChecklists = [
-        { name: 'Transformer & HT Panel', delay: '+24%' },
-        { name: 'CEIG Clearance', delay: '+28%' },
-        { name: 'Earthing Audit', delay: '+30%' }
-    ];
 
-    const delayedPopoverContent = (
-        <div style={{
-            color: '#666',
-            fontSize: '13px',
-            padding: '8px',
-            backgroundColor: '#f8f9fa',
-            minWidth: '220px'
-        }}>
-            <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                Delayed Checklists
-            </div>
-            {delayedChecklists.map((chk, index) => (
-                <div key={index} style={{
-                    marginBottom: '4px',
-                    padding: '4px',
-                    backgroundColor: 'white',
-                    borderRadius: '3px',
-                    border: '1px solid #e9ecef'
-                }}>
-                    <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
-                        <div><strong>Checklist:</strong> {chk.name}</div>
-                        <div style={{ marginTop: '4px' }}>
-                            <strong>Status:</strong> 
-                            <span style={{ marginLeft: '4px', textTransform: 'capitalize', fontSize: '13px', fontWeight: '600', color: '#cf1322' }}>
-                                Delayed ({chk.delay})
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            ))}
-        </div>
-    );
 
     if (isNA) {
         return (
@@ -361,19 +324,7 @@ const ProgressRing = ({
         </div>
     );
 
-    if (isDelayed) {
-        return (
-            <Popover 
-                content={delayedPopoverContent} 
-                placement="top" 
-                mouseEnterDelay={0.1}
-                overlayClassName="custom-popover"
-                overlayInnerStyle={{ border: '4px solid #262626', borderRadius: '8px', padding: '0px', overflow: 'hidden' }}
-            >
-                {ringContent}
-            </Popover>
-        );
-    }
+
 
     return (
         <Tooltip title={tooltipContent} placement="top">
