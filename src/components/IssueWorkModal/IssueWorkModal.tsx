@@ -59,6 +59,7 @@ interface IssueWorkModalProps {
   bulkItems?: IssueWorkItemSummary[];
   /** Create mode: blank form (editable station/CP, no prefilled values). */
   mode?: 'issue' | 'create';
+  sourceModule?: 'PreventiveMaintenance' | 'ReactiveMaintenance';
 }
 
 const loadTemplateTasks = (template: MockTemplate): WorkTemplateItem[] => {
@@ -72,7 +73,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   onOk,
   initialData,
   bulkItems,
-  mode = 'issue'
+  mode = 'issue',
+  sourceModule
 }) => {
   const [form] = Form.useForm();
   const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate | null>(
@@ -735,6 +737,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                       showSearch
                       placeholder="Select charging station"
                       optionFilterProp="children"
+                      disabled={sourceModule === 'PreventiveMaintenance'}
                     >
                       <Option value="Pune Central Station">Pune Central Station</Option>
                       <Option value="Victory Tata Showroom">Victory Tata Showroom</Option>
@@ -749,6 +752,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                     <Input
                       placeholder="Select charging station"
                       readOnly
+                      disabled={sourceModule === 'PreventiveMaintenance'}
                     />
                   )}
                 </Form.Item>
@@ -763,6 +767,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                       showSearch
                       placeholder="Select charge point"
                       optionFilterProp="children"
+                      disabled={sourceModule === 'PreventiveMaintenance'}
                     >
                       <Option value="CPID-KN-01">CPID-KN-01</Option>
                       <Option value="1093">1093</Option>
@@ -776,6 +781,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                     <Input
                       placeholder="Enter charge point ID"
                       readOnly
+                      disabled={sourceModule === 'PreventiveMaintenance'}
                     />
                   )}
                 </Form.Item>

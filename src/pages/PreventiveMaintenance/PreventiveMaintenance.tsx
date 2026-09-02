@@ -3729,6 +3729,7 @@ const PreventiveMaintenance: React.FC = () => {
       <IssueWorkModal
         visible={isIssueWorkModalVisible}
         mode={issueWorkMode}
+        sourceModule="PreventiveMaintenance"
         onClose={() => {
           setIsIssueWorkModalVisible(false);
           setSelectedIssueTask(null);
