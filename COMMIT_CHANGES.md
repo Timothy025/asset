@@ -1304,3 +1304,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/ProjectDetail/ProjectDetail.tsx`
 - **Summary**: Implemented a "Required" checkbox right after the Data Type dropdown when adding or editing checklists in the Installation project details page, ensuring consistency with the Master Data work template builder and allowing checklists to enforce mandatory input requirements.
+
+---
+
+### Commit: `145def1`
+- **Date**: Wed Sep  2 15:53:39 2026 +0530
+- **Message**: `style(master-data): pluralize all tab headings for consistency`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.tsx`
+- **Summary**: Updated all primary and secondary tab navigation labels within the Master Data section to be uniformly plural (e.g., "Charger" -> "Chargers", "Template" -> "Templates", "Policy" -> "Policies", "Partner Type" -> "Partner Types", "Milestone" -> "Milestones", "KPI" -> "KPIs").
