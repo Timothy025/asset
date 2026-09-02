@@ -1346,3 +1346,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - Removed the `Form.List` Add/Remove condition buttons and dropdown select for the field name. 
   - Hardcoded the field labels (Charger type, Make) and operator ('is') as plain text, while keeping only the `Select` value input editable as requested by the user.
   - Ensured that `conditions` arrays are initialized properly with an aligned data structure mapper (`getAlignedConditions`).
+
+---
+
+### Commit: `7342d75`
+- **Date**: Wed Sep  2 16:06:03 2026 +0530
+- **Message**: `feat(master-data): add sort and filter capabilities to tables in Policies tab`
+- **Files Modified**:
+  - `src/pages/MasterData/PolicyTab.tsx`
+- **Summary**: Implemented sorting and filtering functionalities for key columns in both tables of the Policies tab. Added text search filters (using Ant Design's `filterDropdown` with `SearchOutlined` icon) and alphabetical sorting logic to columns like Work Name, Primary/Secondary Approver, and Team Lead to match the experience of other data tables across the application.
