@@ -2112,6 +2112,7 @@ const MasterDataPage: React.FC = () => {
       dataIndex: 'noOfChecklistGroups',
       key: 'noOfChecklistGroups',
       sorter: (a, b) => (a.noOfChecklistGroups || 0) - (b.noOfChecklistGroups || 0),
+      render: (num: number) => <Tag>{num || 0}</Tag>,
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
         const selected = selectedKeys?.[0] || {};
         return (
