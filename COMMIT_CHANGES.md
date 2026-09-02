@@ -1423,3 +1423,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.css`
   - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
 - **Summary**: Adjusted flex/grid layouts and set constrained heights on `.create-service-work-modal` components. Updated the modal container and body to proper column flex layouts and added `grid-template-rows: minmax(0, 1fr)` to `.create-service-work-columns` along with `height: 100%` on the scrolling left panel, ensuring that long lists (like the 'Preventive Works' block) do not push other form elements or the footer out of the modal boundaries.
+
+---
+
+### Commit: `4815b60`
+- **Date**: Wed Sep  2 16:35:55 2026 +0530
+- **Message**: `refactor(ui): remove Output Voltage Range column from master data Chargers table`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.tsx`
+- **Summary**: Removed the `Output Voltage Range` column definition from the `chargersColumns` array within the Master Data Chargers table, per user request.
