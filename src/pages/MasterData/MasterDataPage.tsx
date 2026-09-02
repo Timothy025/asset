@@ -1752,20 +1752,7 @@ const MasterDataPage: React.FC = () => {
       width: 120,
       sorter: (a, b) => a.powerKw - b.powerKw
     },
-    {
-      title: 'Output Voltage Range',
-      key: 'outputVoltageRange',
-      width: 170,
-      render: (_: unknown, record: ChargerCatalogItem) => {
-        if (record.outputVoltageMin !== undefined && record.outputVoltageMax !== undefined) {
-          return <Text style={{ fontWeight: 500 }}>{record.outputVoltageMin}V – {record.outputVoltageMax}V</Text>;
-        }
-        if (record.acOutputVoltage !== undefined && record.acOutputVoltage !== null) {
-          return <Text style={{ fontWeight: 500 }}>{record.acOutputVoltage}V</Text>;
-        }
-        return <Text type="secondary">-</Text>;
-      }
-    },
+
     {
       title: 'Connectors',
       dataIndex: 'connectors',
