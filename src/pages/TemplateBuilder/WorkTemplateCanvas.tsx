@@ -2138,54 +2138,99 @@ const patchChecklistTree = (
 
 /** Fillable end-user style preview (Cognito-like), without leaving the builder UI. */
 export const WorkTemplatePreview: React.FC<{ tasks: WorkTemplateItem[] }> = ({ tasks }) => {
-  const [items, setItems] = useState<WorkChecklistItem[]>(() => tasks.map(toChecklistItem))
-
-  React.useEffect(() => {
-    setItems(tasks.map(toChecklistItem))
-  }, [tasks])
-
-  const answerById = useMemo(() => {
-    const map = new Map<string, unknown>()
-    const walk = (list: WorkChecklistItem[]) => {
-      list.forEach((item) => {
-        map.set(item.id, item.value)
-        walk(item.fields || [])
-        walk(item.subTasks || [])
-        walk(item.children || [])
-        walk(item.yesItems || [])
-        walk(item.noItems || [])
-      })
-    }
-    walk(items)
-    return map
-  }, [items])
-
+  const numbers = buildTaskNumbers(tasks)
+  const [answers, setAnswers] = useState<Record<string, unknown>>({})
+  const { sectionIds, expandedIds, allExpanded, toggleSection, toggleAll } = useSectionExpand(tasks)
   const optionReveal = useMemo(
-    () => getOptionRevealState(items, (id) => answerById.get(id)),
-    [items, answerById]
+    () => getOptionRevealState(tasks, (id) => answers[id]),
+    [tasks, answers]
   )
 
-  const patchItem = (itemId: string, patch: Partial<WorkChecklistItem>) => {
-    setItems((prev) => patchChecklistTree(prev, itemId, patch))
+  const setAnswer = (id: string, value: unknown) => {
+    setAnswers((prev) => ({ ...prev, [id]: value }))
   }
 
-  if (items.length === 0) {
+  const renderTask = (item: WorkTemplateItem) => {
+    if (optionReveal.targetIds.has(item.id) && !optionReveal.revealedIds.has(item.id)) return null
+    return (
+      <PreviewTaskRow
+        key={item.id}
+        item={item}
+        number={numbers.get(item.id)}
+        answer={answers[item.id]}
+        onAnswer={(value) => setAnswer(item.id, value)}
+      />
+    )
+  }
+
+  if (tasks.length === 0) {
     return <div className="work-template-empty">No tasks configured for this template yet.</div>
   }
 
+  const hasSections = sectionIds.length > 0
+
   return (
     <div className="work-template-preview-fill checklist-work-sections checklist-work-sections--document">
-      {items.map((item) => (
-        <WorkChecklistTaskItem
-          key={item.id}
-          item={item}
-          onCheckedChange={(checked) => patchItem(item.id, { checked })}
-          onValueChange={(value) => patchItem(item.id, { value })}
-          onItemPatch={patchItem}
-          resolveAnswer={(fieldId) => answerById.get(fieldId)}
-          optionReveal={optionReveal}
-        />
-      ))}
+      {hasSections && (
+        <div className="checklist-work-expand-bar">
+          <button
+            type="button"
+            className="checklist-work-expand-all"
+            onClick={toggleAll}
+          >
+            {allExpanded ? 'Collapse All' : 'Expand All'}
+          </button>
+        </div>
+      )}
+      {tasks.map((item) => {
+        if (item.itemKind === 'section') {
+          const isExpanded = expandedIds.has(item.id)
+          return (
+            <section
+              key={item.id}
+              className={`checklist-work-section checklist-work-section--document${isExpanded ? '' : ' is-collapsed'}`}
+            >
+              <button
+                type="button"
+                className="checklist-work-section-header"
+                onClick={() => toggleSection(item.id)}
+                aria-expanded={isExpanded}
+              >
+                <span className="checklist-work-section-title">{item.description}</span>
+                <FontAwesomeIcon
+                  icon={faCaretDown}
+                  className={`checklist-work-section-caret${isExpanded ? ' is-expanded' : ''}`}
+                />
+              </button>
+              {isExpanded && (
+                <div className="checklist-work-section-body">
+                  {(item.children || []).map((child) => {
+                    if (child.itemKind === 'checklist') {
+                      return (
+                        <div
+                          key={child.id}
+                          className="checklist-work-nest checklist-work-nest--document"
+                        >
+                          <div className="checklist-work-nest-header">
+                            <span className="checklist-work-task-number">{numbers.get(child.id)}.</span>
+                            <span className="checklist-work-nest-title">{child.description}</span>
+                          </div>
+                          <div className="checklist-work-nest-body">
+                            {(child.children || []).map((task) => renderTask(task))}
+                          </div>
+                        </div>
+                      )
+                    }
+                    return renderTask(child)
+                  })}
+                </div>
+              )}
+            </section>
+          )
+        }
+        return renderTask(item)
+      })}
     </div>
   )
 }
+
