@@ -1355,3 +1355,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/MasterData/PolicyTab.tsx`
 - **Summary**: Implemented sorting and filtering functionalities for key columns in both tables of the Policies tab. Added text search filters (using Ant Design's `filterDropdown` with `SearchOutlined` icon) and alphabetical sorting logic to columns like Work Name, Primary/Secondary Approver, and Team Lead to match the experience of other data tables across the application.
+
+---
+
+### Commit: `67f376d`
+- **Date**: Wed Sep  2 16:10:05 2026 +0530
+- **Message**: `feat(master-data): add 'No of Checklist' column with range filter and sorter to Templates table`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.tsx`
+- **Summary**: Added a new "No of Checklist" column to the Templates tab in the Master Data page. This column displays the number of checklist groups for each template and includes a numerical sorter as well as a range slider filter, allowing users to easily find and sort templates by size/complexity.
