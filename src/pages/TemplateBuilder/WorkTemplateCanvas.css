@@ -762,8 +762,6 @@
 }
 
 .work-template-preview-fill {
-  max-height: min(70vh, 640px);
-  overflow: auto;
   padding: 4px 8px 16px;
 }
 
