@@ -1403,3 +1403,13 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
   - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
 - **Summary**: Added `fixed: 'right'` to the Work Status column in Preventive Maintenance and the Status columns in Reactive Maintenance so they stay pinned to the right and do not require horizontal scrolling.
+
+---
+
+### Commit: `fdf0c3d`
+- **Date**: Wed Sep  2 16:16:35 2026 +0530
+- **Message**: `feat(ui): disable Charging Station and Charge Point in PM Issue Work modal`
+- **Files Modified**:
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- **Summary**: Added `sourceModule` prop to `IssueWorkModal` and passed it from `PreventiveMaintenance.tsx`. Used this prop to disable the Charging Station and Charge Point select and input fields when the modal is opened within the Preventive Maintenance context, as requested.
