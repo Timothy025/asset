@@ -1413,3 +1413,13 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
   - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
 - **Summary**: Added `sourceModule` prop to `IssueWorkModal` and passed it from `PreventiveMaintenance.tsx`. Used this prop to disable the Charging Station and Charge Point select and input fields when the modal is opened within the Preventive Maintenance context, as requested.
+
+---
+
+### Commit: `166ce33`
+- **Date**: Wed Sep  2 16:31:19 2026 +0530
+- **Message**: `fix(ui): fix overflow in Create Service Work modal`
+- **Files Modified**:
+  - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.css`
+  - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
+- **Summary**: Adjusted flex/grid layouts and set constrained heights on `.create-service-work-modal` components. Updated the modal container and body to proper column flex layouts and added `grid-template-rows: minmax(0, 1fr)` to `.create-service-work-columns` along with `height: 100%` on the scrolling left panel, ensuring that long lists (like the 'Preventive Works' block) do not push other form elements or the footer out of the modal boundaries.
