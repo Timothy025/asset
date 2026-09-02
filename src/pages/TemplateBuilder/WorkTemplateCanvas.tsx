@@ -533,7 +533,7 @@ const InlineAddButton: React.FC<{
   allowedTypes?: WorkPaletteType[]
 }> = ({ onAdd, label = '+ Add task', allowedTypes }) => {
   const [open, setOpen] = useState(false)
-  const isChecklistAdd = /checklist/i.test(label)
+  const isChecklistAdd = /checklist|section/i.test(label)
   const buttonClassName = isChecklistAdd ? 'work-inline-add-btn' : 'work-add-task-link'
 
   const paletteOptions: Array<{ type: WorkPaletteType; label: string }> = [
