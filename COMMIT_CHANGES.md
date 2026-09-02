@@ -1249,3 +1249,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/ProjectDetail/views/KanbanView.tsx`
 - **Summary**: Completely removed the red "Delay Information Banner" from the `KanbanTaskCard` component as requested. The cards will no longer display the inline delay percentage and delaying checklist details, keeping the UI cleaner regardless of whether a filter is active or not.
+
+---
+
+### Commit: `bf3e5d6`
+- **Date**: Wed Sep  2 10:29:32 2026 +0530
+- **Message**: `style(kanban): reorder status columns so 'Accepted' comes after 'Assigned'`
+- **Files Modified**:
+  - `src/pages/ProjectDetail/views/KanbanView.tsx`
+- **Summary**: Swapped the order of the "Assigned" and "Accepted" statuses in the Installation Kanban view. The new sequential workflow is now: Unassigned -> Assigned -> Accepted -> Working -> Under Review -> Completed. This order is also reflected in the card's bulk action dropdown menu.
