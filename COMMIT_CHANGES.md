@@ -1267,3 +1267,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
 - **Summary**: Removed the "Read only" toggle checkbox from the individual checklist items within the Master Data Work Template Builder page as it is no longer required for configuring checklists.
+
+---
+
+### Commit: `c6ea01e`
+- **Date**: Wed Sep  2 15:46:28 2026 +0530
+- **Message**: `style(template-builder): match '+ Add Section' button style with the '+ Add Checklist' button`
+- **Files Modified**:
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- **Summary**: Updated the styling for the "+ Add Section" button in the template builder to apply the `work-inline-add-btn` CSS class (the pink dashed border box style), matching the appearance of the "+ Add Checklist" button, rather than defaulting to the standard plain text link style.
