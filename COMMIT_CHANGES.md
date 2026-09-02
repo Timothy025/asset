@@ -1450,3 +1450,11 @@ Updated the Work Template Preview modal to use the "question paper" style, match
 - `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
 **Summary of Changes:** 
 Removed the `max-height` and `overflow: auto` constraints from `.work-template-preview-fill` so the Work Template Preview content flows naturally with the full page scroll instead of being confined in a fixed-height scrollable box.
+
+### Commit 1f6b588
+**Date/Time:** Wed Sep 2 17:56:09 2026 +0530
+**Commit Message:** Add expand/collapse sections to Work Template Preview with document styling
+**Files Modified:** 
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+**Summary of Changes:** 
+Rewrote `WorkTemplatePreview` to use section-aware rendering with expand/collapse controls matching the Preventive Maintenance "View Work" question-paper style. Sections now render with `checklist-work-section--document` classes, include Expand All / Collapse All button, and checklist groups render inside `checklist-work-nest--document` blocks. Also removed the outer scroll frame (max-height + overflow) so the preview scrolls with the full page.
