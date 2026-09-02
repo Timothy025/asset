@@ -2078,6 +2078,7 @@ const PreventiveMaintenance: React.FC = () => {
         title: 'Work Status',
         dataIndex: 'status',
         key: 'status',
+        fixed: 'right' as const,
 
         sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.status || '').localeCompare(b.status || ''),
         width: 100,

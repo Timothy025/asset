@@ -2323,6 +2323,7 @@ const ReactiveMaintenancePage: React.FC = () => {
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
+      fixed: 'right' as const,
       width: 120,
       filters: [
         { text: 'Unassigned', value: 'Unassigned' },
@@ -3287,6 +3288,7 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
+      fixed: 'right' as const,
 
       sorter: (a: ServiceWork, b: ServiceWork) => (a.stage || '').localeCompare(b.stage || ''),
       filters: [
