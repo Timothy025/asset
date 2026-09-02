@@ -1442,3 +1442,11 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
 **Summary of Changes:** 
 Updated the Work Template Preview modal to use the "question paper" style, matching the document view in the Preventive Maintenance modal. Brought in `WorkTemplatePreview` directly inside the Template Builder for preview mode, applied `.checklist-work-sections--document` class to the preview block, and modified `WorkChecklistTaskItem` classnames to reflect the document view styling.
+
+### Commit 12c9141
+**Date/Time:** Wed Sep 2 17:09:02 2026 +0530
+**Commit Message:** Remove outer scroll frame from Work Template Preview - full page scroll
+**Files Modified:** 
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+**Summary of Changes:** 
+Removed the `max-height` and `overflow: auto` constraints from `.work-template-preview-fill` so the Work Template Preview content flows naturally with the full page scroll instead of being confined in a fixed-height scrollable box.
