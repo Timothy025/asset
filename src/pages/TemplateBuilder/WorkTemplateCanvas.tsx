@@ -1215,21 +1215,7 @@ const SortableTaskCard: React.FC<{
             >
               Required
             </Checkbox>
-            {canHaveReadOnlyContent(item.dataType) && (
-              <Checkbox
-                className="work-task-flag-check"
-                checked={Boolean(item.isReadOnly)}
-                onClick={(e) => e.stopPropagation()}
-                onChange={(e) =>
-                  onUpdate(item.id, {
-                    isReadOnly: e.target.checked,
-                    readOnlyMode: e.target.checked ? 'always' : 'never'
-                  })
-                }
-              >
-                Read only
-              </Checkbox>
-            )}
+
             <ItemActionsMenu
               onDuplicate={() => onDuplicate(item)}
               onDelete={() => onDelete(item.id)}
