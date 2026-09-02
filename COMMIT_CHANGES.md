@@ -1432,3 +1432,13 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/MasterData/MasterDataPage.tsx`
 - **Summary**: Removed the `Output Voltage Range` column definition from the `chargersColumns` array within the Master Data Chargers table, per user request.
+
+### Commit 09e4d9493de6ae6315790b385780f10e3ca62c1e
+**Date/Time:** Wed Sep 2 17:05:21 2026 +0530
+**Commit Message:** Update Work Template Preview to use question paper style
+**Files Modified:** 
+- `src/pages/TemplateBuilder/TemplateBuilderPage.tsx`
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+**Summary of Changes:** 
+Updated the Work Template Preview modal to use the "question paper" style, matching the document view in the Preventive Maintenance modal. Brought in `WorkTemplatePreview` directly inside the Template Builder for preview mode, applied `.checklist-work-sections--document` class to the preview block, and modified `WorkChecklistTaskItem` classnames to reflect the document view styling.
