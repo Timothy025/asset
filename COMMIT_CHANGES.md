@@ -1364,3 +1364,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/MasterData/MasterDataPage.tsx`
 - **Summary**: Added a new "No of Checklist" column to the Templates tab in the Master Data page. This column displays the number of checklist groups for each template and includes a numerical sorter as well as a range slider filter, allowing users to easily find and sort templates by size/complexity.
+
+---
+
+### Commit: `de12207`
+- **Date**: Wed Sep  2 16:10:05 2026 +0530
+- **Message**: `Update CP Type and ID columns in Preventive Maintenance to match Reactive Maintenance`
+- **Files Modified**:
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- **Summary**: Renamed "CP Type" column to "Type | Power" to align with Reactive Maintenance. Adjusted property names in the interface (`chargerType` to `typePower`) and mock data to use the `<Type> | <Power>` format (e.g. `DC | 50kW`). Additionally, updated the ID column to remove the copy icon and added a navigation click handler to match Reactive Maintenance's styling.
