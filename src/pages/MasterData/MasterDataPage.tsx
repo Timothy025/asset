@@ -21,6 +21,7 @@ import {
   Radio,
   Switch,
   Checkbox,
+  Slider,
   Upload,
   Divider,
   AutoComplete,
@@ -2106,6 +2107,43 @@ const MasterDataPage: React.FC = () => {
         return <Tag color={colors[type as keyof typeof colors]}>{type}</Tag>
       }
     },
+    {
+      title: 'No of Checklist',
+      dataIndex: 'noOfChecklistGroups',
+      key: 'noOfChecklistGroups',
+      sorter: (a, b) => (a.noOfChecklistGroups || 0) - (b.noOfChecklistGroups || 0),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
+        const selected = selectedKeys?.[0] || {};
+        return (
+          <div style={{ padding: 16, width: 250 }}>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>No of Checklists:</label>
+              <Slider
+                range
+                min={0}
+                max={50}
+                value={[selected.min ?? 0, selected.max ?? 50]}
+                onChange={(value) => setSelectedKeys([{ min: value[0], max: value[1] }])}
+              />
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
+                <span>{selected.min ?? 0}</span>
+                <span>{selected.max ?? 50}</span>
+              </div>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <Button size="small" onClick={() => { clearFilters?.(); setSelectedKeys([]); confirm(); }}>Reset</Button>
+              <Button type="primary" size="small" onClick={() => confirm()}>OK</Button>
+            </div>
+          </div>
+        );
+      },
+      onFilter: (value: any, record: Template) => {
+        const num = record.noOfChecklistGroups || 0;
+        const { min = 0, max = 50 } = (value as { min?: number; max?: number }) || {};
+        return num >= min && num <= max;
+      }
+    },
+
     {
       title: (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
