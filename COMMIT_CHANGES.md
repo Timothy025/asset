@@ -1313,3 +1313,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/MasterData/MasterDataPage.tsx`
 - **Summary**: Updated all primary and secondary tab navigation labels within the Master Data section to be uniformly plural (e.g., "Charger" -> "Chargers", "Template" -> "Templates", "Policy" -> "Policies", "Partner Type" -> "Partner Types", "Milestone" -> "Milestones", "KPI" -> "KPIs").
+
+---
+
+### Commit: `8162030`
+- **Date**: Wed Sep  2 15:55:45 2026 +0530
+- **Message**: `style(master-data): rename 'Policy Name' to 'Work Name' in policies tab`
+- **Files Modified**:
+  - `src/pages/MasterData/PolicyTab.tsx`
+- **Summary**: Changed all instances of "Policy Name" to "Work Name" within the Master Data's Policies tab. This includes the main data table column header, the field labels within the create/edit modals, and their associated form validation messages.
