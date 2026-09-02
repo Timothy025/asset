@@ -1393,3 +1393,13 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/MasterData/MasterDataPage.tsx`
 - **Summary**: Updated the "No of Checklist" column in the Master Data Templates table to render the numerical value inside an Ant Design `Tag` (chip), improving visual clarity and consistency with other tags in the table.
+
+---
+
+### Commit: `2d469fd`
+- **Date**: Wed Sep  2 16:13:30 2026 +0530
+- **Message**: `fix(ui): fix Status columns in Preventive and Reactive Maintenance`
+- **Files Modified**:
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+  - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
+- **Summary**: Added `fixed: 'right'` to the Work Status column in Preventive Maintenance and the Status columns in Reactive Maintenance so they stay pinned to the right and do not require horizontal scrolling.
