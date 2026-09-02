@@ -146,7 +146,8 @@
   flex-shrink: 0;
 }
 
-.policy-rule-operator {
+.policy-rule-operator,
+.policy-rule-field-label {
   font-size: 13px;
   font-weight: 500;
   color: #374151;
