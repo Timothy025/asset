@@ -1,4 +1,5 @@
 import React, { useEffect, useImperativeHandle, useMemo, useState, forwardRef } from 'react'
+
 import {
   Button,
   Col,
@@ -54,6 +55,39 @@ import './PolicyTab.css'
 
 const { Text } = Typography
 const { Option } = Select
+
+const getTextFilter = (dataIndex: keyof PMPolicy | string[]) => ({
+  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+    <div style={{ padding: 8 }}>
+      <Input
+        placeholder={`Search`}
+        value={selectedKeys[0]}
+        onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+        onPressEnter={() => confirm()}
+        style={{ width: 188, marginBottom: 8, display: 'block' }}
+      />
+      <Space>
+        <Button
+          type="primary"
+          onClick={() => confirm()}
+          icon={<SearchOutlined />}
+          size="small"
+          style={{ width: 90 }}
+        >
+          Search
+        </Button>
+        <Button onClick={() => clearFilters && clearFilters()} size="small" style={{ width: 90 }}>
+          Reset
+        </Button>
+      </Space>
+    </div>
+  ),
+  filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+  onFilter: (value: any, record: any) => {
+    const val = Array.isArray(dataIndex) ? dataIndex.reduce((obj, key) => obj?.[key], record) : record[dataIndex];
+    return (val || '').toString().toLowerCase().includes((value as string).toLowerCase());
+  },
+});
 
 const CHARGER_CATALOG_STORAGE_KEY = 'masterDataChargerCatalog'
 
@@ -194,98 +228,67 @@ const PolicyScopeFields: React.FC<{
         Narrow it further
       </div>
       <div className="policy-rule-block">
-        <Form.List name="conditions">
-          {(fields, { add, remove }) => {
-            const usedFields = (conditionsWatch || [])
-              .map((condition) => condition?.field)
-              .filter(Boolean)
+        {POLICY_NARROW_FIELDS.map((option, index) => (
+          <div className="policy-rule-row" key={option.value}>
+            <span className="policy-rule-and" style={{ width: 45, display: 'inline-block' }}>{index === 0 ? 'When' : 'AND'}</span>
+            
+            <Form.Item
+              name={['conditions', index, 'field']}
+              initialValue={option.value}
+              hidden
+            >
+              <Input />
+            </Form.Item>
+            
+            <span className="policy-rule-field-label" style={{ width: 140, display: 'inline-block', paddingLeft: 8 }}>
+              {option.label}
+            </span>
 
-            return (
-              <>
-                {fields.map((field, index) => (
-                  <div className="policy-rule-row" key={field.key}>
-                    <span className="policy-rule-and">{index === 0 ? 'When' : 'AND'}</span>
-                    <Form.Item
-                      name={[field.name, 'field']}
-                      rules={[{ required: true, message: 'Select field' }]}
-                      style={{ marginBottom: 0, width: 150 }}
-                    >
-                      <Select
-                        placeholder="Field"
-                        options={POLICY_NARROW_FIELDS.map((option) => ({
-                          ...option,
-                          disabled: usedFields.includes(option.value)
-                            && form.getFieldValue(['conditions', field.name, 'field']) !== option.value
-                        }))}
-                        onChange={() => {
-                          form.setFieldValue(['conditions', field.name, 'values'], [])
-                        }}
-                      />
-                    </Form.Item>
-                    <Form.Item
-                      name={[field.name, 'operator']}
-                      initialValue="is"
-                      hidden
-                    >
-                      <Input />
-                    </Form.Item>
-                    <span className="policy-rule-operator">is</span>
-                    <Form.Item
-                      noStyle
-                      shouldUpdate={(prev, next) =>
-                        prev?.conditions?.[field.name]?.field !== next?.conditions?.[field.name]?.field
-                      }
-                    >
-                      {() => {
-                        const selectedField = form.getFieldValue(['conditions', field.name, 'field'])
-                        return (
-                          <Form.Item
-                            name={[field.name, 'values']}
-                            rules={[{ required: true, type: 'array', min: 1, message: 'Select value' }]}
-                            style={{ marginBottom: 0, flex: 1 }}
-                            getValueFromEvent={(selected: string[]) => {
-                              // Choosing All clears other values; choosing a specific value clears All.
-                              if (selected.includes('All') && selected[selected.length - 1] === 'All') {
-                                return ['All']
-                              }
-                              return selected.filter((value) => value !== 'All')
-                            }}
-                          >
-                            <Select
-                              mode="multiple"
-                              placeholder="Select values"
-                              maxTagCount="responsive"
-                              options={getNarrowFieldValues(selectedField, chargerCatalog)}
-                            />
-                          </Form.Item>
-                        )
-                      }}
-                    </Form.Item>
-                    <Button
-                      type="text"
-                      danger
-                      icon={<FontAwesomeIcon icon={faXmark} />}
-                      onClick={() => remove(field.name)}
-                    />
-                  </div>
-                ))}
-                <Button
-                  type="dashed"
-                  onClick={() => add({ operator: 'is', values: [] })}
-                  icon={<FontAwesomeIcon icon={faPlus} />}
-                  disabled={usedFields.length >= POLICY_NARROW_FIELDS.length}
-                >
-                  Add AND condition
-                </Button>
-              </>
-            )
-          }}
-        </Form.List>
+            <Form.Item
+              name={['conditions', index, 'operator']}
+              initialValue="is"
+              hidden
+            >
+              <Input />
+            </Form.Item>
+            <span className="policy-rule-operator" style={{ marginRight: 12 }}>is</span>
+            
+            <Form.Item
+              name={['conditions', index, 'values']}
+              style={{ marginBottom: 0, flex: 1 }}
+              getValueFromEvent={(selected: string[]) => {
+                if (selected.includes('All') && selected[selected.length - 1] === 'All') {
+                  return ['All']
+                }
+                return selected.filter((value) => value !== 'All')
+              }}
+            >
+              <Select
+                mode="multiple"
+                placeholder="Select values"
+                maxTagCount="responsive"
+                options={getNarrowFieldValues(option.value, chargerCatalog)}
+              />
+            </Form.Item>
+          </div>
+        ))}
       </div>
     </div>
     )}
   </>
   )
+}
+
+
+const getAlignedConditions = (conditions?: any[]) => {
+  return POLICY_NARROW_FIELDS.map((field) => {
+    const existing = normalizeConditions(conditions).find(c => c.field === field.value);
+    return {
+      field: field.value,
+      operator: 'is' as const,
+      values: existing ? existing.values : []
+    }
+  })
 }
 
 export interface PolicyTabHandle {
@@ -389,7 +392,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       leadAssignee: values.leadAssignee || undefined,
       assignee: getPolicyAssignees(values.assignee),
       ...hierarchy,
-      conditions: normalizeConditions(values.conditions),
+      conditions: getAlignedConditions(values.conditions),
       status: existing?.isDefault ? 'fallback' : (existing?.status || 'active'),
       isDefault: existing?.isDefault,
       pairRanks: existing?.pairRanks,
@@ -426,7 +429,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       leadAssignee: policy.leadAssignee,
       assignee: getPolicyAssignees(policy.assignee),
       hierarchyKeys: getPolicyHierarchyKeys(policy),
-      conditions: normalizeConditions(policy.conditions)
+      conditions: getAlignedConditions(policy.conditions)
     })
     setIsPolicyEditorOpen(true)
   }
@@ -451,7 +454,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       isDefault: false,
       status: 'active',
       pairRanks: undefined,
-      conditions: normalizeConditions(policy.conditions),
+      conditions: getAlignedConditions(policy.conditions),
       createdAt: dayjs().format('YYYY-MM-DD')
     }
     setPmPolicies((prev) => {
@@ -536,7 +539,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         hierarchyKey: policy.hierarchyKey || '',
         hierarchyKeys: policy.hierarchyKeys
       }),
-      conditions: normalizeConditions(policy.conditions)
+      conditions: getAlignedConditions(policy.conditions)
     })
     setIsMaintenanceEditorOpen(true)
   }
@@ -551,7 +554,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       ...policy,
       id: `POL-${String(Date.now()).slice(-6)}`,
       name: `${policy.name} (Copy)`,
-      conditions: normalizeConditions(policy.conditions),
+      conditions: getAlignedConditions(policy.conditions),
       createdAt: dayjs().format('YYYY-MM-DD')
     }
     setMaintenancePolicies((prev) => [duplicate, ...prev])
@@ -617,7 +620,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       setEditingMaintenancePolicy(null)
       maintenanceForm.resetFields()
       maintenanceForm.setFieldsValue({
-        conditions: [],
+        conditions: getAlignedConditions([]),
         hierarchyKeys: [],
         workType: 'Station'
       })
@@ -631,7 +634,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     policyForm.resetFields()
     policyForm.setFieldsValue({
       appliesTo: ['Preventive Maintenance'],
-      conditions: [],
+      conditions: getAlignedConditions([]),
       hierarchyKeys: []
     })
     setIsPolicyEditorOpen(true)
@@ -1044,7 +1047,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           requiredMark={false}
           initialValues={{
             workType: 'Station',
-            conditions: [],
+            conditions: getAlignedConditions([]),
             hierarchyKeys: []
           }}
         >
@@ -1098,7 +1101,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             <Radio.Group
               onChange={(event) => {
                 if (event.target.value === 'Station') {
-                  maintenanceForm.setFieldsValue({ conditions: [] })
+                  maintenanceForm.setFieldsValue({ conditions: getAlignedConditions([]) })
                 }
               }}
             >
@@ -1144,7 +1147,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           requiredMark={false}
           initialValues={{
             appliesTo: ['Preventive Maintenance'],
-            conditions: [],
+            conditions: getAlignedConditions([]),
             assignee: []
           }}
         >
