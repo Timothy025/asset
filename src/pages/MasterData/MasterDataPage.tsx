@@ -3847,7 +3847,7 @@ const MasterDataPage: React.FC = () => {
           items={[
             {
               key: 'chargers',
-              label: 'Charger',
+              label: 'Chargers',
               children: (
                 <Table
                   columns={chargerCatalogColumns}
@@ -3872,7 +3872,7 @@ const MasterDataPage: React.FC = () => {
             },
             {
               key: 'templates',
-              label: 'Template',
+              label: 'Templates',
               children: (
                 <Table
                   columns={templateColumns}
@@ -3909,7 +3909,7 @@ const MasterDataPage: React.FC = () => {
             },
             {
               key: 'policy',
-              label: 'Policy',
+              label: 'Policies',
               children: (
                 <div style={{ marginTop: '-16px' }}>
                   <PolicyTab ref={policyTabRef} searchValue={searchValue} />
@@ -3952,7 +3952,7 @@ const MasterDataPage: React.FC = () => {
                     items={[
                       {
                         key: 'milestone',
-                        label: 'Milestone',
+                        label: 'Milestones',
                         children: (
                           <Table
                             columns={milestoneColumns}
@@ -3976,7 +3976,7 @@ const MasterDataPage: React.FC = () => {
                       },
                       {
                         key: 'kpi',
-                        label: 'KPI',
+                        label: 'KPIs',
                         children: (
                           <Table
                             columns={[
@@ -4102,7 +4102,7 @@ const MasterDataPage: React.FC = () => {
             },
             {
               key: 'partner-type',
-              label: 'Partner Type',
+              label: 'Partner Types',
               children: (
                 <Table
                   columns={[
