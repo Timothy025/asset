@@ -161,9 +161,8 @@ const PolicyHierarchyField: React.FC<{
 }> = ({ value, onChange }) => (
   <HierarchyLevelsField
     value={value}
-    onChange={(path) => {
-      const selectedKey = path[path.length - 1]
-      onChange?.(selectedKey ? compactHierarchyKeys([selectedKey]) : [])
+    onChange={(keys) => {
+      onChange?.(keys.length > 0 ? compactHierarchyKeys(keys) : [])
     }}
     maxLevel="state"
   />

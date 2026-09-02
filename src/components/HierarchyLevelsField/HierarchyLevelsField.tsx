@@ -58,8 +58,14 @@ const HierarchyLevelsField: React.FC<HierarchyLevelsFieldProps> = ({
       className="hierarchy-levels-field"
       popupClassName="hierarchy-levels-cascader-dropdown"
       options={options}
-      value={normalizeHierarchyCascaderValue(value)}
-      onChange={(path) => onChange?.(Array.isArray(path) ? path.map(String) : [])}
+      multiple
+      maxTagCount="responsive"
+      value={(Array.isArray(value) ? value : value ? [value] : []).map(v => normalizeHierarchyCascaderValue(v)).filter(Boolean) as string[][]}
+      onChange={(paths) => {
+        if (!paths) return onChange?.([]);
+        const nextKeys = (paths as string[][]).map(p => p[p.length - 1]).filter(Boolean);
+        onChange?.(nextKeys);
+      }}
       changeOnSelect
       showSearch={{
         filter: (inputValue, path) =>
