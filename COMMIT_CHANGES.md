@@ -1384,3 +1384,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/pages/MasterData/PolicyTab.css`
 - **Summary**: 
   - Added `.policy-rule-field-label` styling to `PolicyTab.css` by combining it with `.policy-rule-operator` to match the font size, weight, and color exactly as requested.
+
+---
+
+### Commit: `0347a57`
+- **Date**: Wed Sep  2 16:13:07 2026 +0530
+- **Message**: `style(master-data): render No of Checklist as a chip in Templates table`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.tsx`
+- **Summary**: Updated the "No of Checklist" column in the Master Data Templates table to render the numerical value inside an Ant Design `Tag` (chip), improving visual clarity and consistency with other tags in the table.
