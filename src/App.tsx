@@ -24,7 +24,7 @@ import RoleDetail from './pages/RoleManagement/RoleDetail';
 import PreventiveMaintenance from './pages/PreventiveMaintenance';
 import PartnersPage from './pages/Partners/PartnersPage';
 import PartnerDetailsPage from './pages/Partners/PartnerDetailsPage';
-import WorkManagementPage from './pages/WorkManagement';
+import ReactiveMaintenancePage from './pages/ReactiveMaintenance';
 import ActivityModalDemo from './components/ActivityModal/ActivityModalDemo';
 import { ChargePointsPage } from './pages/ChargePoints';
 import ChargePointDetailNew from './pages/ChargePoints/ChargePointDetailNew';
@@ -128,7 +128,7 @@ const App = () => {
                     <Route path="/partners" element={<PartnersPage />} />
                     <Route path="/partners/:partnerId" element={<PartnerDetailsPage />} />
                     <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
-                    <Route path="/work-management" element={<WorkManagementPage />} />
+                    <Route path="/reactive-maintenance" element={<ReactiveMaintenancePage />} />
                     <Route path="/alerts" element={<AlertsPage />} />
                     <Route path="/notifications" element={<NotificationsPage />} />
                     <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />

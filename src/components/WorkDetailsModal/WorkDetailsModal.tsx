@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import ChecklistModal from '../ChecklistModal';
 import { Task } from '../../pages/ProjectDetail/ProjectDetail';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
-import type { ServiceWork } from '../../pages/WorkManagement/WorkManagementPage';
+import type { ServiceWork } from '../../pages/ReactiveMaintenance/ReactiveMaintenancePage';
 import { DEFAULT_WORK_TEMPLATE, getTemplateTasks, WORK_MOCK_TEMPLATES, resolveWorkTemplateByRef } from '../../data/mockTemplateData';
 import { exampleAttachmentValues, exampleAttachmentRemarks, isDocumentEvidenceItem } from '../../utils/mediaRemarks';
 

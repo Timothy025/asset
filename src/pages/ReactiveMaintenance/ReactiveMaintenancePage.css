@@ -1,4 +1,4 @@
-.work-management-page {
+.reactive-maintenance-page {
   padding: 0;
 }
 
@@ -42,7 +42,7 @@
 }
 
 /* Table styling based on TABLE_UI_STYLE_GUIDE.md */
-.work-management-page .projects-table .ant-table-thead > tr > th {
+.reactive-maintenance-page .projects-table .ant-table-thead > tr > th {
   background-color: #fafafa !important;
   color: #262626 !important;
   font-weight: 600 !important;
@@ -54,12 +54,12 @@
   z-index: 10 !important;
 }
 
-.work-management-page .projects-table .ant-table-thead > tr > th:hover {
+.reactive-maintenance-page .projects-table .ant-table-thead > tr > th:hover {
   background-color: #f0f0f0 !important;
 }
 
 /* Dense Mode for Row Cells */
-.work-management-page .projects-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+.reactive-maintenance-page .projects-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
   padding: 4px 8px !important;
   font-size: 13px !important;
   border-bottom: 1px solid #f0f0f0 !important;
@@ -68,7 +68,7 @@
 }
 
 /* Collapse rc-table measure row (page td padding overrides global zero-height rules) */
-.work-management-page .projects-table .ant-table-tbody > tr.ant-table-measure-row {
+.reactive-maintenance-page .projects-table .ant-table-tbody > tr.ant-table-measure-row {
   height: 0 !important;
   max-height: 0 !important;
   line-height: 0 !important;
@@ -77,7 +77,7 @@
   overflow: hidden !important;
 }
 
-.work-management-page .projects-table .ant-table-tbody > tr.ant-table-measure-row > td {
+.reactive-maintenance-page .projects-table .ant-table-tbody > tr.ant-table-measure-row > td {
   padding: 0 !important;
   border: 0 !important;
   height: 0 !important;
@@ -88,7 +88,7 @@
   overflow: hidden !important;
 }
 
-.work-management-page .projects-table .ant-table-tbody > tr.ant-table-measure-row > td > div {
+.reactive-maintenance-page .projects-table .ant-table-tbody > tr.ant-table-measure-row > td > div {
   height: 0 !important;
   min-height: 0 !important;
   max-height: 0 !important;
@@ -98,28 +98,28 @@
 }
 
 /* Clickable row hover */
-.work-management-page .projects-table .ant-table-tbody > tr.clickable-row {
+.reactive-maintenance-page .projects-table .ant-table-tbody > tr.clickable-row {
   cursor: pointer !important;
   transition: background-color 0.2s ease !important;
 }
 
-.work-management-page .projects-table .ant-table-tbody > tr.clickable-row:hover > td {
+.reactive-maintenance-page .projects-table .ant-table-tbody > tr.clickable-row:hover > td {
   background-color: #f0f0f0 !important;
 }
 
 /* Container Visibility Fixes */
-.work-management-page .projects-table .ant-table-container {
+.reactive-maintenance-page .projects-table .ant-table-container {
   overflow: visible !important;
 }
 
-.work-management-page .projects-table .ant-table-header {
+.reactive-maintenance-page .projects-table .ant-table-header {
   overflow: visible !important;
 }
 
 /* Remove shadows from table */
-.work-management-page .projects-table,
-.work-management-page .projects-table .ant-table,
-.work-management-page .projects-table .ant-table-wrapper {
+.reactive-maintenance-page .projects-table,
+.reactive-maintenance-page .projects-table .ant-table,
+.reactive-maintenance-page .projects-table .ant-table-wrapper {
   box-shadow: none !important;
   border-radius: 4px;
 }
@@ -392,7 +392,7 @@
 
 /* Responsive design */
 @media (max-width: 768px) {
-  .work-management-page {
+  .reactive-maintenance-page {
     padding: 16px;
   }
   
@@ -425,7 +425,7 @@
 }
 
 @media (max-width: 576px) {
-  .work-management-page {
+  .reactive-maintenance-page {
     padding: 12px;
   }
   
@@ -488,7 +488,7 @@
 }
 
 /* Table overrides for ID */
-.work-management-page .projects-table .ant-table-tbody > tr > td.id-col {
+.reactive-maintenance-page .projects-table .ant-table-tbody > tr > td.id-col {
   color: #e23151 !important;
 }
 

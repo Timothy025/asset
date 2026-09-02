@@ -41,14 +41,14 @@ export const notificationCatalog = [
   { key: '36', module: 'Preventive Maintenance', action: 'Preventive Maintenance not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the PM scheduled start date' },
   { key: '37', module: 'Preventive Maintenance', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a PM' },
   
-  { key: '38', module: 'Work Management', action: 'Work has been created', daysParameter: 'No', notes: 'Alert when a Work is created' },
-  { key: '39', module: 'Work Management', action: 'Work has been assigned', daysParameter: 'No', notes: 'Alert when a Work is assigned' },
-  { key: '40', module: 'Work Management', action: 'Work moved to working', daysParameter: 'No', notes: 'Alert when Work status changes to working' },
-  { key: '41', module: 'Work Management', action: 'Work moved to under review', daysParameter: 'No', notes: 'Alert when Work status changes to under review' },
-  { key: '42', module: 'Work Management', action: 'Work has been completed', daysParameter: 'No', notes: 'Alert when a Work is completed' },
-  { key: '43', module: 'Work Management', action: 'Work deadline approaching', daysParameter: 'Yes', notes: 'Relative to the Work due date' },
-  { key: '44', module: 'Work Management', action: 'Work not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the Work scheduled start date' },
-  { key: '45', module: 'Work Management', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a Service Work' }
+  { key: '38', module: 'Reactive Maintenance', action: 'Work has been created', daysParameter: 'No', notes: 'Alert when a Work is created' },
+  { key: '39', module: 'Reactive Maintenance', action: 'Work has been assigned', daysParameter: 'No', notes: 'Alert when a Work is assigned' },
+  { key: '40', module: 'Reactive Maintenance', action: 'Work moved to working', daysParameter: 'No', notes: 'Alert when Work status changes to working' },
+  { key: '41', module: 'Reactive Maintenance', action: 'Work moved to under review', daysParameter: 'No', notes: 'Alert when Work status changes to under review' },
+  { key: '42', module: 'Reactive Maintenance', action: 'Work has been completed', daysParameter: 'No', notes: 'Alert when a Work is completed' },
+  { key: '43', module: 'Reactive Maintenance', action: 'Work deadline approaching', daysParameter: 'Yes', notes: 'Relative to the Work due date' },
+  { key: '44', module: 'Reactive Maintenance', action: 'Work not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the Work scheduled start date' },
+  { key: '45', module: 'Reactive Maintenance', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a Service Work' }
 ] as const;
 
 export type NotificationCatalogItem = (typeof notificationCatalog)[number];
@@ -61,7 +61,7 @@ export const notificationModules: NotificationModule[] = [
   'Checklists',
   'Milestones',
   'Preventive Maintenance',
-  'Work Management',
+  'Reactive Maintenance',
   'KPIs',
   'Other Alerts'
 ];

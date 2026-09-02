@@ -56,5 +56,5 @@ function fillData(filePath, isPM) {
 }
 
 fillData(path.join(__dirname, 'src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx'), true);
-fillData(path.join(__dirname, 'src/pages/WorkManagement/WorkManagementPage.tsx'), false);
+fillData(path.join(__dirname, 'src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx'), false);
 console.log('Data filled');

@@ -29,7 +29,7 @@ The current implementation is based on:
 - `src/pages/Installation/*`
 - `src/pages/ProjectDetail/*`
 - `src/pages/Notifications/*`
-- `src/pages/WorkManagement/*`
+- `src/pages/ReactiveMaintenance/*`
 - `src/pages/WorkDetails/*`
 - `src/pages/ChargingStations/*`
 - `src/pages/ChargePoints/*`
@@ -374,7 +374,7 @@ Example:
 
 ```tsx
 <PageHeader
-  title="Work Management"
+  title="Reactive Maintenance"
   breadcrumbs={[{ title: 'Operations', href: '/dashboard' }]}
 >
   <Button type="primary">Create</Button>
@@ -562,7 +562,7 @@ Density patterns:
 
 Implementation guidance:
 
-- Scope table overrides under a wrapper such as `.work-management-page`, `.charger-details-table`, or `.dashboard-page`.
+- Scope table overrides under a wrapper such as `.reactive-maintenance-page`, `.charger-details-table`, or `.dashboard-page`.
 - Avoid unscoped `.ant-table-*` rules in new work unless the whole app needs the change.
 - Keep row actions compact and aligned right or centered.
 - Right-align numeric and currency columns.
@@ -762,7 +762,7 @@ Rules:
 - Keep the notification title and time readable before metadata.
 - Use route paths from notification data for navigation.
 
-### Work Management and Work Details
+### Reactive Maintenance and Work Details
 
 Pattern:
 
@@ -830,7 +830,7 @@ Use page-level wrappers:
 - `.installation-page`
 - `.project-detail`
 - `.notifications-page`
-- `.work-management-page`
+- `.reactive-maintenance-page`
 - `.charge-point-detail-page`
 - `.charger-details-table`
 
@@ -988,7 +988,7 @@ import { colors, spacing, typography, borderRadius, shadows } from '../styles/th
 ### Scoped Table Wrapper
 
 ```tsx
-<div className="work-management-page">
+<div className="reactive-maintenance-page">
   <Table className="projects-table" columns={columns} dataSource={rows} />
 </div>
 ```

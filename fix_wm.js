@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const wmPath = path.join(__dirname, 'src/pages/WorkManagement/WorkManagementPage.tsx');
+const wmPath = path.join(__dirname, 'src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx');
 let wmContent = fs.readFileSync(wmPath, 'utf8');
 
 // Replace the line that is causing the error. I will look for state: task.location and replace the whole line.

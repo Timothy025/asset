@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const wmPath = path.join(__dirname, 'src/pages/WorkManagement/WorkManagementPage.tsx');
+const wmPath = path.join(__dirname, 'src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx');
 let wmContent = fs.readFileSync(wmPath, 'utf8');
 
 const leads = ['John Smith', 'Sarah Johnson', 'Mike Wilson', 'Lisa Brown', 'David Chen', 'Tom Anderson'];

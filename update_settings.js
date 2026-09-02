@@ -230,7 +230,7 @@ const newReturn = `return (
                   </div>
 
                   <div>
-                    <Text type="secondary" style={{ display: 'block', marginBottom: '12px', fontWeight: 500 }}>Project and Work Management level</Text>
+                    <Text type="secondary" style={{ display: 'block', marginBottom: '12px', fontWeight: 500 }}>Project and Reactive Maintenance level</Text>
                     <Card className="settings-card" styles={{ body: { padding: '0 24px' } }}>
                       <NotificationSettingItem 
                         icon={<ProjectOutlined />} 

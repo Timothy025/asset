@@ -71,13 +71,13 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import dayjs from 'dayjs';
-import './WorkManagementPage.css';
+import './ReactiveMaintenancePage.css';
 import '../../components/IssueWorkModal/IssueWorkModal.css';
 import '../TemplateBuilder/TemplateBuilderPage.css';
 
 const { Option } = Select;
 
-// Work Management Interfaces
+// Reactive Maintenance Interfaces
 export type WorkStage = 'unassigned' | 'assigned' | 'accepted' | 'working' | 'in-review' | 'completed';
 
 export interface ServiceWork {
@@ -1774,7 +1774,7 @@ const SortableCreateWorkTaskItem: React.FC<{
   );
 };
 
-const WorkManagementPage: React.FC = () => {
+const ReactiveMaintenancePage: React.FC = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
@@ -1990,7 +1990,7 @@ const WorkManagementPage: React.FC = () => {
   };
 
   const handleIssueWorkConfirm = (formData: any) => {
-    console.log('Issue PM work from Work Management:', formData);
+    console.log('Issue PM work from Reactive Maintenance:', formData);
     setIsIssueWorkModalVisible(false);
     setSelectedIssueWork(null);
   };
@@ -3308,7 +3308,7 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
   ];
 
   return (
-    <div className="work-management-page">
+    <div className="reactive-maintenance-page">
       <div className="page-header">
         <Breadcrumb 
           style={{ color: '#666666' }} 
@@ -3323,12 +3323,12 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
                 />
               )
             },
-            { title: 'Work Management' }
+            { title: 'Reactive Maintenance' }
           ]} 
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <h1>Work Management</h1>
+            <h1>Reactive Maintenance</h1>
           </div>
 
           {/* Search Bar - Center aligned */}
@@ -3937,4 +3937,4 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
   );
 };
 
-export default WorkManagementPage;
+export default ReactiveMaintenancePage;

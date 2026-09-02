@@ -90,7 +90,7 @@ const MODULE_META: Record<NotificationModule, ModuleMeta> = {
     accent: colors.semantic.info.dark,
     surface: colors.semantic.info.light
   },
-  'Work Management': {
+  'Reactive Maintenance': {
     icon: faBolt,
     accent: colors.primary.main,
     surface: colors.primary.light

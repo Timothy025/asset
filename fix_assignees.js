@@ -15,8 +15,8 @@ pmContent = pmContent.replace(/(assignedBy:\s*'[^']+',)(\n\s*\})/g, (match, p1, 
 
 fs.writeFileSync(pmPath, pmContent, 'utf8');
 
-// 2. Check WorkManagementPage.tsx for localStorage caching
-const wmPath = path.join(__dirname, 'src/pages/WorkManagement/WorkManagementPage.tsx');
+// 2. Check ReactiveMaintenancePage.tsx for localStorage caching
+const wmPath = path.join(__dirname, 'src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx');
 let wmContent = fs.readFileSync(wmPath, 'utf8');
 
 if (wmContent.includes('localStorage.getItem(')) {

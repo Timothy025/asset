@@ -197,7 +197,7 @@ const seedNotifications: NotificationInboxItem[] = [
     isRead: false,
     isStarred: false,
     tone: 'info',
-    path: '/work-management'
+    path: '/reactive-maintenance'
   },
   {
     id: '11',
@@ -211,7 +211,7 @@ const seedNotifications: NotificationInboxItem[] = [
     isRead: false,
     isStarred: false,
     tone: 'info',
-    path: '/work-management'
+    path: '/reactive-maintenance'
   },
   {
     id: '12',
@@ -225,7 +225,7 @@ const seedNotifications: NotificationInboxItem[] = [
     isRead: false,
     isStarred: true,
     tone: 'info',
-    path: '/work-management'
+    path: '/reactive-maintenance'
   },
   {
     id: '13',
@@ -267,7 +267,7 @@ const seedNotifications: NotificationInboxItem[] = [
     isRead: false,
     isStarred: false,
     tone: 'warning',
-    path: '/work-management'
+    path: '/reactive-maintenance'
   },
   {
     id: '16',
@@ -281,7 +281,7 @@ const seedNotifications: NotificationInboxItem[] = [
     isRead: false,
     isStarred: true,
     tone: 'warning',
-    path: '/work-management'
+    path: '/reactive-maintenance'
   },
   {
     id: '17',
@@ -449,7 +449,7 @@ const seedNotifications: NotificationInboxItem[] = [
     isRead: false,
     isStarred: false,
     tone: 'info',
-    path: '/work-management'
+    path: '/reactive-maintenance'
   },
   {
     id: '29',

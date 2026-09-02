@@ -363,8 +363,8 @@ pmContent = pmContent.replace(
 
 fs.writeFileSync(pmPath, pmContent, 'utf8');
 
-// NOW FOR WorkManagementPage.tsx
-const wmPath = path.join(__dirname, 'src/pages/WorkManagement/WorkManagementPage.tsx');
+// NOW FOR ReactiveMaintenancePage.tsx
+const wmPath = path.join(__dirname, 'src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx');
 let wmContent = fs.readFileSync(wmPath, 'utf8');
 
 // 1. Update ServiceWork interface

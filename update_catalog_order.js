@@ -10,13 +10,13 @@ catalogContent = catalogContent.replace(/,\s*\{\s*key:\s*'46'.*?Field Worker Set
 
 // Reorder notificationModules
 catalogContent = catalogContent.replace(
-  /export const notificationModules: NotificationModule\[\] = \[\s*'Projects',\s*'Checklists',\s*'Milestones',\s*'KPIs',\s*'Other Alerts'\s*,\s*'Preventive Maintenance',\s*'Work Management',\s*'Field Worker Settings'\s*\];/,
+  /export const notificationModules: NotificationModule\[\] = \[\s*'Projects',\s*'Checklists',\s*'Milestones',\s*'KPIs',\s*'Other Alerts'\s*,\s*'Preventive Maintenance',\s*'Reactive Maintenance',\s*'Field Worker Settings'\s*\];/,
   `export const notificationModules: NotificationModule[] = [
   'Projects',
   'Checklists',
   'Milestones',
   'Preventive Maintenance',
-  'Work Management',
+  'Reactive Maintenance',
   'KPIs',
   'Other Alerts'
 ];`

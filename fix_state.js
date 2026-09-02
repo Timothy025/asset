@@ -85,7 +85,7 @@ fs.writeFileSync(pmPath, pmContent, 'utf8');
 console.log('Fixed PM');
 
 // WORK MANAGEMENT
-const wmPath = path.join(__dirname, 'src/pages/WorkManagement/WorkManagementPage.tsx');
+const wmPath = path.join(__dirname, 'src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx');
 let wmContent = fs.readFileSync(wmPath, 'utf8');
 
 // 1. Interface

@@ -96,8 +96,8 @@ const Sidebar: React.FC = () => {
         {
             key: '4',
             icon: <FontAwesomeIcon icon={faWrench} />,
-            label: t('work_management') || 'Work Management',
-            path: '/work-management',
+            label: t('reactive_maintenance') || 'Reactive Maintenance',
+            path: '/reactive-maintenance',
         },
         {
             key: '4.1',
@@ -204,7 +204,7 @@ const Sidebar: React.FC = () => {
                                     location.pathname === '/notifications' ? '1.1' :
                                         location.pathname === '/alerts' ? '2' :
                                             location.pathname === '/charging-sessions' ? '3' :
-                                                location.pathname === '/work-management' ? '4' :
+                                                location.pathname === '/reactive-maintenance' ? '4' :
                                                     location.pathname === '/preventive-maintenance' ? '4.1' :
                                                         location.pathname === '/charging-stations' ? '5' :
                                                             location.pathname === '/charge-points' ? '6' :

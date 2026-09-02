@@ -315,7 +315,7 @@ const RoleDetail: React.FC = () => {
     },
     {
       key: 'service',
-      label: 'Work Management',
+      label: 'Reactive Maintenance',
       items: [
         {
           key: 'service_works',
@@ -471,7 +471,7 @@ const RoleDetail: React.FC = () => {
         installation: { view: true, create: false, modify: false, delete: false },
         alerts: { view: true, create: false, modify: false, delete: false },
         charging_sessions: { view: true, create: false, modify: false, delete: false },
-        work_management: { view: true, create: false, modify: false, delete: false },
+        reactive_maintenance: { view: true, create: false, modify: false, delete: false },
         service: { view: true, create: false, modify: false, delete: false },
         preventive_maintenance: { view: true, create: false, modify: false, delete: false },
         charging_stations: { view: true, create: false, modify: false, delete: false },
@@ -506,7 +506,7 @@ const RoleDetail: React.FC = () => {
         installation: { view: true, create: true, modify: true, delete: false },
         alerts: { view: true, create: false, modify: true, delete: false },
         charging_sessions: { view: true, create: false, modify: true, delete: false },
-        work_management: { view: true, create: true, modify: true, delete: false },
+        reactive_maintenance: { view: true, create: true, modify: true, delete: false },
         service: { view: true, create: true, modify: true, delete: false },
         preventive_maintenance: { view: true, create: true, modify: true, delete: false },
         charging_stations: { view: true, create: true, modify: true, delete: false },

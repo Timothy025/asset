@@ -100,29 +100,29 @@
 }
 
 /* Dedicated tabs styling for preventive maintenance */
-.work-management-tabs {
+.reactive-maintenance-tabs {
   margin: 0;
 }
 
-.work-management-tabs .ant-tabs-nav {
+.reactive-maintenance-tabs .ant-tabs-nav {
   margin-bottom: 0px;
 }
 
-.work-management-tabs .ant-tabs-nav-list {
+.reactive-maintenance-tabs .ant-tabs-nav-list {
   gap: 32px;
 }
 
-.work-management-tabs .ant-tabs-tab {
+.reactive-maintenance-tabs .ant-tabs-tab {
   padding: 8px 0;
   margin: 0 !important;
   font-weight: 500;
 }
 
-.work-management-tabs .ant-tabs-tab-active {
+.reactive-maintenance-tabs .ant-tabs-tab-active {
   color: #E23151;
 }
 
-.work-management-tabs .ant-tabs-ink-bar {
+.reactive-maintenance-tabs .ant-tabs-ink-bar {
   background: #E23151;
 }
 

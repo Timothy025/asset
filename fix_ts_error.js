@@ -4,14 +4,14 @@ const path = require('path');
 const filePath = path.join(__dirname, 'src/pages/Notifications/NotificationsPage.tsx');
 let content = fs.readFileSync(filePath, 'utf8');
 
-// The new modules: 'Preventive Maintenance', 'Work Management', 'Field Worker Settings'
+// The new modules: 'Preventive Maintenance', 'Reactive Maintenance', 'Field Worker Settings'
 const newMeta = `,
   'Preventive Maintenance': {
     icon: faListCheck,
     accent: colors.semantic.info.dark,
     surface: colors.semantic.info.light
   },
-  'Work Management': {
+  'Reactive Maintenance': {
     icon: faBolt,
     accent: colors.primary.main,
     surface: colors.primary.light
