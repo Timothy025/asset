@@ -1258,3 +1258,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/ProjectDetail/views/KanbanView.tsx`
 - **Summary**: Swapped the order of the "Assigned" and "Accepted" statuses in the Installation Kanban view. The new sequential workflow is now: Unassigned -> Assigned -> Accepted -> Working -> Under Review -> Completed. This order is also reflected in the card's bulk action dropdown menu.
+
+---
+
+### Commit: `11b3a87`
+- **Date**: Wed Sep  2 15:44:03 2026 +0530
+- **Message**: `feat(template-builder): remove the 'Read only' checkbox from work template items`
+- **Files Modified**:
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- **Summary**: Removed the "Read only" toggle checkbox from the individual checklist items within the Master Data Work Template Builder page as it is no longer required for configuring checklists.
