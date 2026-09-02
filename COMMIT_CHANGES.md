@@ -1322,3 +1322,13 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/MasterData/PolicyTab.tsx`
 - **Summary**: Changed all instances of "Policy Name" to "Work Name" within the Master Data's Policies tab. This includes the main data table column header, the field labels within the create/edit modals, and their associated form validation messages.
+
+---
+
+### Commit: `955e856`
+- **Date**: Wed Sep  2 15:58:16 2026 +0530
+- **Message**: `feat(hierarchy): enable multiple selection in Hierarchy Levels cascader`
+- **Files Modified**:
+  - `src/components/HierarchyLevelsField/HierarchyLevelsField.tsx`
+  - `src/pages/MasterData/PolicyTab.tsx`
+- **Summary**: Updated the `HierarchyLevelsField` component (used globally for assigning nodes) to leverage the Ant Design Cascader's `multiple` option. The component now accepts and parses multiple branches correctly, returning an array of all selected branch end-nodes. The Policy Tab integration was updated to support this new multiple selection data contract seamlessly.
