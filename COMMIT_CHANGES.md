@@ -1373,3 +1373,14 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
 - **Summary**: Renamed "CP Type" column to "Type | Power" to align with Reactive Maintenance. Adjusted property names in the interface (`chargerType` to `typePower`) and mock data to use the `<Type> | <Power>` format (e.g. `DC | 50kW`). Additionally, updated the ID column to remove the copy icon and added a navigation click handler to match Reactive Maintenance's styling.
+
+
+---
+
+- **Commit Hash**: `dcab46959d0b8a39ab6958d348b9186708e4947d`
+- **Date/Time**: Wed Sep  2 16:11:28 IST 2026
+- **Message**: `style(policy): match field label font with operator font`
+- **Files Modified**: 
+  - `src/pages/MasterData/PolicyTab.css`
+- **Summary**: 
+  - Added `.policy-rule-field-label` styling to `PolicyTab.css` by combining it with `.policy-rule-operator` to match the font size, weight, and color exactly as requested.
