@@ -1295,3 +1295,12 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - Renamed the `src/pages/WorkManagement` directory to `src/pages/ReactiveMaintenance`.
   - Updated all page-level component files appropriately.
   - Successfully ran `tsc && vite build` validating the changes with no type or compilation errors.
+
+---
+
+### Commit: `8f0ac52`
+- **Date**: Wed Sep  2 15:52:04 2026 +0530
+- **Message**: `feat(installation): add 'Required' checkbox to installation template tasks after data type dropdown`
+- **Files Modified**:
+  - `src/pages/ProjectDetail/ProjectDetail.tsx`
+- **Summary**: Implemented a "Required" checkbox right after the Data Type dropdown when adding or editing checklists in the Installation project details page, ensuring consistency with the Master Data work template builder and allowing checklists to enforce mandatory input requirements.
