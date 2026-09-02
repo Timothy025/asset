@@ -3888,7 +3888,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
             display: 'flex',
             justifyContent: 'flex-end',
             gap: '8px',
-            marginTop: '16px'
+            marginTop: '16px',
+            flexShrink: 0
           }}>
             <Button
               onClick={handleCloseCreateWorkModal}
