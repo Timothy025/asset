@@ -210,6 +210,7 @@ export interface Task {
   tags?: string[];
   dataType?: 'text' | 'textarea' | 'number' | 'date' | 'multiple_choice' | 'dropdown' | 'radio' | 'checkbox' | 'image' | 'media' | 'video' | 'document' | 'email' | 'phone' | 'url' | 'currency' | 'percentage';
   value?: any;
+  required?: boolean;
   options?: string[];
   estimatedHours?: number;
   actualHours?: number;
@@ -2742,6 +2743,16 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
               <Option value="document">Document</Option>
               <Option value="email">Email</Option>
             </Select>
+          </Col>
+
+          <Col style={{ display: 'flex', alignItems: 'center' }}>
+            <Checkbox
+              checked={Boolean(task.required)}
+              onChange={(e) => handleTaskUpdate(task.id, { required: e.target.checked })}
+              style={{ fontSize: '13px' }}
+            >
+              Required
+            </Checkbox>
           </Col>
 
           <Col>
