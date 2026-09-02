@@ -1276,3 +1276,22 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
 - **Files Modified**:
   - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
 - **Summary**: Updated the styling for the "+ Add Section" button in the template builder to apply the `work-inline-add-btn` CSS class (the pink dashed border box style), matching the appearance of the "+ Add Checklist" button, rather than defaulting to the standard plain text link style.
+
+
+---
+
+- **Commit Hash**: `851d5194edb59418f82f698ac47caccd714b5130`
+- **Date/Time**: Wed Sep 2 15:50:47 IST 2026
+- **Message**: `chore: Rename Work Management to Reactive Maintenance globally`
+- **Files Modified**: 
+  - `rename.py`
+  - `src/pages/WorkManagement/WorkManagementPage.tsx` -> `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
+  - `src/pages/WorkManagement/WorkManagementPage.css` -> `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.css`
+  - `src/pages/WorkManagement/index.ts` -> `src/pages/ReactiveMaintenance/index.ts`
+  - And 45+ other files updated globally to replace `Work Management`, `WorkManagement`, `work_management`, and `work-management`
+- **Summary**: 
+  - Globally replaced 'Work Management' with 'Reactive Maintenance' across the application as per user request.
+  - Handled spelling corrections, ensuring correct spelling ('Maintenance').
+  - Renamed the `src/pages/WorkManagement` directory to `src/pages/ReactiveMaintenance`.
+  - Updated all page-level component files appropriately.
+  - Successfully ran `tsc && vite build` validating the changes with no type or compilation errors.
