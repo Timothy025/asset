@@ -1332,3 +1332,17 @@ Removed the entire right-hand `<aside>` palette/settings panel from `WorkTemplat
   - `src/components/HierarchyLevelsField/HierarchyLevelsField.tsx`
   - `src/pages/MasterData/PolicyTab.tsx`
 - **Summary**: Updated the `HierarchyLevelsField` component (used globally for assigning nodes) to leverage the Ant Design Cascader's `multiple` option. The component now accepts and parses multiple branches correctly, returning an array of all selected branch end-nodes. The Policy Tab integration was updated to support this new multiple selection data contract seamlessly.
+
+
+---
+
+- **Commit Hash**: `6b9df0e970d5ea4bebf057fc18b8c60092c55649`
+- **Date/Time**: Wed Sep  2 16:04:46 IST 2026
+- **Message**: `feat(policy): simplify narrow it further UI to use fixed fields`
+- **Files Modified**: 
+  - `src/pages/MasterData/PolicyTab.tsx`
+- **Summary**: 
+  - Modified the 'Narrow it further' section in Master Data Policies to use fixed fields for 'Charger type' and 'Make' instead of dynamic selectable rows.
+  - Removed the `Form.List` Add/Remove condition buttons and dropdown select for the field name. 
+  - Hardcoded the field labels (Charger type, Make) and operator ('is') as plain text, while keeping only the `Select` value input editable as requested by the user.
+  - Ensured that `conditions` arrays are initialized properly with an aligned data structure mapper (`getAlignedConditions`).
