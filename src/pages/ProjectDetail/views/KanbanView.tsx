@@ -1567,7 +1567,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   } | null>(null);
 
   // Define status columns for the Kanban board
-  const statusOrder = ['unassigned', 'accepted', 'assigned', 'working', 'under-review', 'completed'];
+  const statusOrder = ['unassigned', 'assigned', 'accepted', 'working', 'under-review', 'completed'];
   const statusLabels: Record<string, string> = {
     'unassigned': 'Unassigned',
     'assigned': 'Assigned',
@@ -2227,16 +2227,6 @@ const KanbanView: React.FC<KanbanViewProps> = ({
               Move to Unassigned
             </Text>
             <Text
-              onClick={() => handleBulkStatusChange('accepted')}
-              style={{
-                color: '#E23151',
-                fontSize: '12px',
-                cursor: 'pointer'
-              }}
-            >
-              Move to Accepted
-            </Text>
-            <Text
               onClick={() => handleBulkStatusChange('assigned')}
               style={{
                 color: '#E23151',
@@ -2245,6 +2235,16 @@ const KanbanView: React.FC<KanbanViewProps> = ({
               }}
             >
               Move to Assigned
+            </Text>
+            <Text
+              onClick={() => handleBulkStatusChange('accepted')}
+              style={{
+                color: '#E23151',
+                fontSize: '12px',
+                cursor: 'pointer'
+              }}
+            >
+              Move to Accepted
             </Text>
             <Text
               onClick={() => handleBulkStatusChange('working')}
