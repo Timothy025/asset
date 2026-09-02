@@ -73,7 +73,7 @@ interface MaintenanceTask {
   assignees?: string[];
   createdBy: string;
   assignedBy: string;
-  chargerType: 'AC' | 'DC';
+  typePower: string;
   chargerOwnership: 'Company' | 'Client';
   soldBy: 'Company' | 'Third Party';
   charger: string; // Charger name (make + model)
@@ -308,7 +308,7 @@ const DEFAULT_VISIBLE_COLUMN_KEYS = [
   'id',
   'station',
   'charger',
-  'chargerType',
+  'typePower',
   'workType',
   'workName',
   'assigneesCol',
@@ -336,7 +336,7 @@ const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
   { key: 'id', label: 'ID' },
   { key: 'station', label: 'Charging Station' },
   { key: 'charger', label: 'Charger Details' },
-  { key: 'chargerType', label: 'Type | Power' },
+  { key: 'typePower', label: 'Type | Power' },
   { key: 'workType', label: 'Work Type' },
   { key: 'workName', label: 'Work Name' },
   { key: 'assigneesCol', label: 'Assignees' },
@@ -406,7 +406,7 @@ const PreventiveMaintenance: React.FC = () => {
     createdBy?: string | string[];
     assignedBy?: string | string[];
     charger?: string | string[];
-    chargerType?: string | string[];
+    typePower?: string | string[];
     soldBy?: string | string[];
     chargerOwnership?: string | string[];
     overdueBy?: string | string[];
@@ -521,8 +521,8 @@ const PreventiveMaintenance: React.FC = () => {
           newTableFilters.status = filters[key];
         } else if (key === 'charger') {
           newTableFilters.charger = filters[key];
-        } else if (key === 'chargerType') {
-          newTableFilters.chargerType = filters[key];
+        } else if (key === 'typePower') {
+          newTableFilters.typePower = filters[key];
         } else if (key === 'soldBy') {
           newTableFilters.soldBy = filters[key];
         } else if (key === 'approvers') {
@@ -635,7 +635,7 @@ const PreventiveMaintenance: React.FC = () => {
       make: 'ABB',
       model: 'Terra 54',
       charger: 'ABB Terra 54',
-      chargerType: 'DC',
+      typePower: 'DC | 50kW',
       chargerOwnership: 'Company',
       soldBy: 'Company',
       state: 'Maharashtra',
@@ -665,7 +665,7 @@ const PreventiveMaintenance: React.FC = () => {
       make: 'ABB',
       model: 'Terra 44',
       charger: 'ABB Terra 44',
-      chargerType: 'DC',
+      typePower: 'DC | 50kW',
       chargerOwnership: 'Company',
       soldBy: 'Company',
       state: 'Maharashtra',
@@ -695,7 +695,7 @@ const PreventiveMaintenance: React.FC = () => {
       make: 'Delta',
       model: 'ModelZ',
       charger: 'Delta ModelZ',
-      chargerType: 'AC',
+      typePower: 'AC | 22kW',
       chargerOwnership: 'Client',
       soldBy: 'Third Party',
       state: 'Karnataka',
@@ -725,7 +725,7 @@ const PreventiveMaintenance: React.FC = () => {
       make: 'Delta',
       model: 'ModelX',
       charger: 'Delta ModelX',
-      chargerType: 'DC',
+      typePower: 'DC | 75kW',
       chargerOwnership: 'Client',
       soldBy: 'Company',
       state: 'Karnataka',
@@ -755,7 +755,7 @@ const PreventiveMaintenance: React.FC = () => {
       make: 'ABB',
       model: 'Terra 124',
       charger: 'ABB Terra 124',
-      chargerType: 'DC',
+      typePower: 'DC | 120kW',
       chargerOwnership: 'Company',
       soldBy: 'Company',
       state: 'Maharashtra',
@@ -785,7 +785,7 @@ const PreventiveMaintenance: React.FC = () => {
       make: 'Exicom',
       model: 'ModelY',
       charger: 'Exicom ModelY',
-      chargerType: 'DC',
+      typePower: 'DC | 60kW',
       chargerOwnership: 'Company',
       soldBy: 'Company',
       state: 'Tamil Nadu',
@@ -815,7 +815,7 @@ const PreventiveMaintenance: React.FC = () => {
       make: 'Kempower',
       model: 'ModelB',
       charger: 'Kempower ModelB',
-      chargerType: 'DC',
+      typePower: 'DC | 150kW',
       chargerOwnership: 'Client',
       soldBy: 'Third Party',
       state: 'Telangana',
@@ -970,7 +970,7 @@ const PreventiveMaintenance: React.FC = () => {
         workType: task.workType,
         state: task.state,
         make: task.make,
-        chargerType: task.chargerType
+        chargerType: task.typePower?.split('|')[0]?.trim()
       },
       maintenancePolicies
     );
@@ -1060,7 +1060,7 @@ const PreventiveMaintenance: React.FC = () => {
         assignees: formData.teamMembers || [],
         createdBy: 'Admin User',
         assignedBy: 'Admin User',
-        chargerType: 'DC',
+        typePower: 'DC | 50kW',
         chargerOwnership: 'Company',
         soldBy: 'Company',
         charger: '',
@@ -1177,6 +1177,22 @@ const PreventiveMaintenance: React.FC = () => {
     });
   };
 
+  const typePowerTreeData = useMemo(() => {
+    const typeMap = new Map()
+
+    maintenanceTasks.forEach(task => {
+      const type = task.typePower || 'Unknown';
+      if (!typeMap.has(type)) {
+        typeMap.set(type, {
+          text: type,
+          value: type,
+        })
+      }
+    })
+
+    return Array.from(typeMap.values())
+  }, [maintenanceTasks])
+
   const columns = useMemo(() => {
     const baseColumns: any[] = [
       {
@@ -1186,9 +1202,14 @@ const PreventiveMaintenance: React.FC = () => {
 
         sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.id || '').localeCompare(b.id || ''),
         width: 120,
+        className: 'id-col',
         fixed: 'left' as const,
         ellipsis: true,
-        render: (id: string) => <Typography.Text copyable>{id}</Typography.Text>,
+        render: (text: string, record: MaintenanceTask) => (
+          <span style={{ cursor: 'pointer', fontWeight: 500 }} onClick={() => navigate('/work-details/' + record.id, { state: { workData: record } })}>
+            {text}
+          </span>
+        ),
       },
       {
         title: 'Charging Station',
@@ -1280,26 +1301,15 @@ const PreventiveMaintenance: React.FC = () => {
         ),
       },
       {
-        title: 'CP Type',
-        dataIndex: 'chargerType',
-        key: 'chargerType',
+        title: 'Type | Power',
+        dataIndex: 'typePower',
+        key: 'typePower',
 
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.chargerType || '').localeCompare(b.chargerType || ''),
-        width: 90,
-        ellipsis: true,
-        filters: [
-          { text: 'AC', value: 'AC' },
-          { text: 'DC', value: 'DC' }
-        ],
-        filterMultiple: true,
-        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-          return record.chargerType.toLowerCase() === String(value).toLowerCase();
-        },
-        render: (chargerType: string) => (
-          <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>
-            {chargerType}
-          </div>
-        ),
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.typePower || '').localeCompare(b.typePower || ''),
+        width: 120,
+        filters: typePowerTreeData,
+        onFilter: (value: any, record: MaintenanceTask) => record.typePower === value,
+        render: (text: string) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
       },
       {
         title: 'Work Type',
@@ -2466,7 +2476,7 @@ const PreventiveMaintenance: React.FC = () => {
         task.lastService.toLowerCase().includes(searchTerm) ||
         task.workAge.toLowerCase().includes(searchTerm) ||
         task.sla.toLowerCase().includes(searchTerm) ||
-        task.chargerType.toLowerCase().includes(searchTerm) ||
+        task.typePower?.toLowerCase().includes(searchTerm) || false ||
         task.chargerOwnership.toLowerCase().includes(searchTerm) ||
         task.soldBy.toLowerCase().includes(searchTerm) ||
         task.charger.toLowerCase().includes(searchTerm)
@@ -2521,13 +2531,13 @@ const PreventiveMaintenance: React.FC = () => {
     }
 
     // Apply charger type filter (case-insensitive, multiple selection)
-    if (tableFilters.chargerType && tableFilters.chargerType.length > 0) {
-      const filterValues = Array.isArray(tableFilters.chargerType)
-        ? tableFilters.chargerType
-        : [tableFilters.chargerType];
+    if (tableFilters.typePower && tableFilters.typePower.length > 0) {
+      const filterValues = Array.isArray(tableFilters.typePower)
+        ? tableFilters.typePower
+        : [tableFilters.typePower];
       filtered = filtered.filter(task =>
         filterValues.some(filterValue =>
-          task.chargerType.toLowerCase() === String(filterValue).toLowerCase()
+          task.typePower === filterValue
         )
       );
     }
