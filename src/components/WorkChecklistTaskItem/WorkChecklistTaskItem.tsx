@@ -77,7 +77,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
 
   if (item.children?.length) {
     return (
-      <div className="checklist-task-item" style={{ padding: '12px 0' }}>
+      <div className="checklist-task-item checklist-work-nest checklist-work-nest--document" style={{ padding: '12px 0' }}>
         <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', marginBottom: 8 }}>
           {item.description || 'No description'}
           {item.required && <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>}
@@ -99,7 +99,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
   }
 
   return (
-    <div className="checklist-task-item">
+    <div className="checklist-task-item checklist-work-task checklist-work-task--row checklist-work-task--document">
       <Row gutter={[6, 6]} align="middle">
         <Col flex="1">
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>

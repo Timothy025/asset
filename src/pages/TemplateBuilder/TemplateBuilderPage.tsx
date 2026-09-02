@@ -74,7 +74,7 @@ import { Gantt } from 'iris-gantt'
 import 'iris-gantt/gantt.css'
 import './TemplateBuilderPage.css'
 import SortableChecklistItem from './SortableChecklistItem'
-import WorkTemplateCanvas, { getRootStructureMode } from './WorkTemplateCanvas'
+import WorkTemplateCanvas, { getRootStructureMode, WorkTemplatePreview } from './WorkTemplateCanvas'
 import { createFromPalette, migrateWorkTasks } from '../../utils/workTemplateModel'
 import { buildMockTemplateData, WORK_MOCK_TEMPLATES } from '../../data/mockTemplateData'
 import {
@@ -3821,14 +3821,18 @@ const TemplateBuilderPage: React.FC = () => {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%', minWidth: 0 }}>
         {isTaskOnlyTemplate ? (
           <div className="work-template-wrap">
-            <WorkTemplateCanvas
-              tasks={flatTasks}
-              isEditMode={isEditMode && !isWorkPreviewMode}
-              onChange={(next) => setFlatTasks(next as ChecklistItem[])}
-              selectionMode={isTaskSelectMode}
-              selectedIds={selectedTaskIds}
-              onToggleSelect={handleToggleTaskSelect}
-            />
+            {isWorkPreviewMode ? (
+              <WorkTemplatePreview tasks={flatTasks} />
+            ) : (
+              <WorkTemplateCanvas
+                tasks={flatTasks}
+                isEditMode={isEditMode}
+                onChange={(next) => setFlatTasks(next as ChecklistItem[])}
+                selectionMode={isTaskSelectMode}
+                selectedIds={selectedTaskIds}
+                onToggleSelect={handleToggleTaskSelect}
+              />
+            )}
           </div>
         ) : (
           <Tabs

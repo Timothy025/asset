@@ -90,6 +90,7 @@ import {
 import { WorkChecklistItem } from '../../utils/templateChecklistGroups'
 import WorkChecklistTaskItem from '../../components/WorkChecklistTaskItem/WorkChecklistTaskItem'
 import './WorkTemplateCanvas.css'
+import '../../components/ChecklistModal/ChecklistModal.css'
 
 const { Text } = Typography
 const { TextArea } = Input
@@ -2173,7 +2174,7 @@ export const WorkTemplatePreview: React.FC<{ tasks: WorkTemplateItem[] }> = ({ t
   }
 
   return (
-    <div className="work-template-preview-fill">
+    <div className="work-template-preview-fill checklist-work-sections checklist-work-sections--document">
       {items.map((item) => (
         <WorkChecklistTaskItem
           key={item.id}
