@@ -652,7 +652,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       )
     },
     {
-      title: 'Policy Name',
+      title: 'Work Name',
       key: 'name',
       dataIndex: 'name',
       render: (text: string) => (
@@ -812,7 +812,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       )
     },
     {
-      title: 'Policy Name',
+      title: 'Work Name',
       key: 'name',
       dataIndex: 'name',
       render: (text: string) => (
@@ -1050,9 +1050,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           }}
         >
           <Form.Item
-            label={<span>Policy Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
+            label={<span>Work Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
             name="name"
-            rules={[{ required: true, message: 'Please enter policy name' }]}
+            rules={[{ required: true, message: 'Please enter work name' }]}
           >
             <Input placeholder="e.g. Bi-Annual DC Fast Charger Maintenance" />
           </Form.Item>
@@ -1152,9 +1152,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                label={<span>Policy Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                label={<span>Work Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
                 name="name"
-                rules={[{ required: true, message: 'Please enter policy name' }]}
+                rules={[{ required: true, message: 'Please enter work name' }]}
               >
                 <Input placeholder="e.g. Exicom — Tamil Nadu AMC" />
               </Form.Item>
