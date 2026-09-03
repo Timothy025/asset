@@ -1579,3 +1579,15 @@ Resolved an issue where `.preventive-maintenance .view-preventive-work-btn` in `
 Updated `StationPolicyAssignmentModal`:
 1. Removed the blue 'Different Policies Detected' Alert box above the station cards.
 2. Replaced the policy badge chip/tag on each station card header with clean, unbordered plain text format (`Policy: <policyName>`).
+
+### Commit 8a74b47
+**Date/Time:** Thu Sep 3 11:06:33 2026 +0530
+**Commit Message:** Move back button to top arrow and remove charger icon from station cards
+**Files Modified:** 
+- `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx`
+- `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.css`
+**Summary of Changes:** 
+Updated `StationPolicyAssignmentModal`:
+1. Replaced the "Back to Work Details" footer button with a clean back arrow button (`faArrowLeft`) at the top of the modal header, returning the user to the work details modal.
+2. Removed the charger icon (`faChargingStation`) from each station card header.
+3. Updated the modal footer to neatly align action buttons to the right.
