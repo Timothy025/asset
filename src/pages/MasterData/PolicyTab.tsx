@@ -24,7 +24,7 @@ import type { ColumnsType } from 'antd/es/table'
 import type { FormInstance } from 'antd/es/form'
 import { SearchOutlined } from '@ant-design/icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faClone, faEdit, faPlus, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faClone, faEdit, faPlus, faCircleCheck, faCircleInfo, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs'
 import useLocalStorage from '../../hooks/useLocalStorage'
 import HierarchyLevelsField from '../../components/HierarchyLevelsField/HierarchyLevelsField'
@@ -322,6 +322,54 @@ const PolicyHierarchyField: React.FC<{
   />
 )
 
+const CoveragePreviewPanel: React.FC<{
+  hierarchyKeys?: string[];
+  conditions?: Array<{ field?: string, values?: string[] }>;
+}> = ({ hierarchyKeys, conditions }) => {
+  const hasHierarchy = hierarchyKeys && hierarchyKeys.length > 0;
+  const chargerTypeCondition = conditions?.find(c => c.field === 'chargerType');
+  const hasChargerType = chargerTypeCondition?.values && chargerTypeCondition.values.length > 0;
+
+  if (!hasHierarchy) return null;
+
+  const hierarchyStr = hierarchyKeys.map(k => k.split('>').pop()?.trim()).join(', ');
+  const types = hasChargerType ? (chargerTypeCondition.values || []).join('/') : '';
+  const oppositeType = hasChargerType && types.includes('AC') && !types.includes('DC') ? 'DC' 
+    : hasChargerType && types.includes('DC') && !types.includes('AC') ? 'AC' : '';
+
+  if (hasChargerType && oppositeType) {
+    return (
+      <div style={{ marginTop: 16, padding: 16, backgroundColor: '#f6ffed', border: '1px solid #b7eb8f', borderRadius: 6 }}>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+          <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a', marginTop: 3 }} />
+          <div>
+            <Text strong style={{ color: '#237804', display: 'block', marginBottom: 4 }}>Coverage Refined</Text>
+            <Text style={{ fontSize: 13, color: '#389e0d' }}>
+              This policy targets <b>{types}</b> chargers in <b>{hierarchyStr}</b>. It overrides existing broader policies which targeted all chargers in this hierarchy. The broader policies will automatically apply only to <b>{oppositeType}</b> chargers in {hierarchyStr}.
+            </Text>
+          </div>
+        </div>
+      </div>
+    );
+  } else if (hasHierarchy && !hasChargerType) {
+    return (
+      <div style={{ marginTop: 16, padding: 16, backgroundColor: '#e6f4ff', border: '1px solid #91caff', borderRadius: 6 }}>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+          <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#1677ff', marginTop: 3 }} />
+          <div>
+            <Text strong style={{ color: '#0958d9', display: 'block', marginBottom: 4 }}>Broad Coverage</Text>
+            <Text style={{ fontSize: 13, color: '#0958d9' }}>
+              This policy applies to <b>all chargers</b> in <b>{hierarchyStr}</b>. If you create a more specific policy later (e.g., just for AC chargers), it will automatically override this one for those specific assets.
+            </Text>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
 const PolicyScopeFields: React.FC<{
   form: FormInstance
   conditionsWatch: Array<{ field?: string }> | undefined
@@ -443,6 +491,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const [maintenanceForm] = Form.useForm()
   const maintenanceConditionsWatch = Form.useWatch('conditions', maintenanceForm)
   const maintenanceWorkTypeWatch = Form.useWatch('workType', maintenanceForm)
+  const maintenanceHierarchyWatch = Form.useWatch('hierarchyKeys', maintenanceForm)
+  const policyHierarchyWatch = Form.useWatch('hierarchyKeys', policyForm)
 
   useEffect(() => {
     try {
@@ -1387,6 +1437,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             chargerCatalog={chargerCatalog}
             workType={maintenanceWorkTypeWatch ?? editingMaintenancePolicy?.workType ?? 'Station'}
           />
+          <CoveragePreviewPanel hierarchyKeys={maintenanceHierarchyWatch} conditions={maintenanceConditionsWatch} />
         </Form>
       </Modal>
 
@@ -1509,6 +1560,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             conditionsWatch={policyConditionsWatch}
             chargerCatalog={chargerCatalog}
           />
+          <CoveragePreviewPanel hierarchyKeys={policyHierarchyWatch} conditions={policyConditionsWatch} />
         </Form>
       </Modal>
 
