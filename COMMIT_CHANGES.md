@@ -1839,3 +1839,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 3. Added a segmented view switcher between "Cards View" (default) and "Table View" so users can switch between visual metric cards and compact table mode seamlessly.
 4. Added corresponding metric cards layout for the Approver and Assignee workflow preview.
 5. Styled all metric cards with modern borders, typography, colored indicator tags, and hover elevation in `PolicyPreviewModal.css`.
+
+---
+
+### Commit: `0429b89`
+- **Date**: Thu Sep  3 14:32:17 2026 +0530
+- **Message**: `feat(policy): highlight existing policy name in coverage preview`
+- **Files Modified**:
+  - `src/pages/MasterData/PolicyTab.tsx`
+- **Summary**: Updated the coverage preview logic to automatically find and display the exact name of the existing broader policy that is being overridden by the newly created specific policy. Improved the grammar of the informational message to explicitly reference the existing policy by name.
