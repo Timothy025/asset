@@ -22,7 +22,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   padding-bottom: 16px;
   border-bottom: 1px solid #f0f0f0;
 }
@@ -39,26 +39,45 @@
   color: #374151;
 }
 
-/* ── Ant Design Table Match ── */
-.policy-preview-antd-table .ant-table {
+/* ── Ant Design Table Matched to Master Data ── */
+.policy-preview-table-container {
+  border: 1px solid #e5e7eb;
   border-radius: 8px;
   overflow: hidden;
+  background: #ffffff;
+}
+
+.policy-preview-antd-table .ant-table {
+  background: #ffffff;
   font-size: 13px;
 }
 
 .policy-preview-antd-table .ant-table-thead > tr > th {
   background-color: #fafafa !important;
-  color: #262626 !important;
+  color: #111827 !important;
   font-weight: 600 !important;
   font-size: 13px !important;
   padding: 12px 16px !important;
-  border-bottom: 1px solid #f0f0f0 !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
 }
 
 .policy-preview-antd-table .ant-table-tbody > tr > td {
   padding: 14px 16px !important;
   vertical-align: middle;
-  border-bottom: 1px solid #f0f0f0 !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+.policy-preview-antd-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+}
+
+.policy-preview-antd-table .ant-table-tbody > tr:hover > td {
+  background-color: #fafafa !important;
 }
 
 .policy-preview-oem-name {
@@ -95,7 +114,7 @@
   padding-left: 22px;
 }
 
-/* Row total / status cells */
+/* Row total / status cells matching image tint */
 .policy-preview-total-cell.covered {
   background-color: #f6ffed !important;
 }
@@ -106,9 +125,12 @@
 
 /* Table summary row */
 .policy-preview-footer-row td {
-  background-color: #fafafa !important;
-  padding: 12px 16px !important;
-  border-top: 2px solid #e8e8e8 !important;
+  background-color: #f9fafb !important;
+  padding: 14px 16px !important;
+  border-top: 2px solid #e5e7eb !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
 }
 
 .policy-preview-footer-val {

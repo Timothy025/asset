@@ -134,20 +134,26 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       let acPol = row.acPolicy;
       let dcPol = row.dcPolicy;
 
+      // Only check custom policies that explicitly match this specific OEM
       const oemPolicies = maintenancePolicies.filter(p => {
         const oemCond = p.conditions?.find(c => c.field === 'oem');
-        return !oemCond || oemCond.values.includes(row.oem);
+        return oemCond && Array.isArray(oemCond.values) && oemCond.values.includes(row.oem);
       });
 
-      if (!dcPol && oemPolicies.some(p => {
-        const typeCond = p.conditions?.find(c => c.field === 'chargerType');
-        return !typeCond || typeCond.values.includes('DC');
-      })) {
-        const match = oemPolicies.find(p => {
+      if (!acPol) {
+        const acMatch = oemPolicies.find(p => {
           const typeCond = p.conditions?.find(c => c.field === 'chargerType');
-          return !typeCond || typeCond.values.includes('DC');
+          return typeCond && typeCond.values.includes('AC');
         });
-        dcPol = match?.name || 'Policy Custom';
+        if (acMatch) acPol = acMatch.name;
+      }
+
+      if (!dcPol) {
+        const dcMatch = oemPolicies.find(p => {
+          const typeCond = p.conditions?.find(c => c.field === 'chargerType');
+          return typeCond && typeCond.values.includes('DC');
+        });
+        if (dcMatch) dcPol = dcMatch.name;
       }
 
       return {
@@ -230,7 +236,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     return gaps;
   }, [pmCoverageRows]);
 
-  // Ant Design Table Columns for Preventive Maintenance view
+  // Ant Design Table Columns for Preventive Maintenance view matching Master Data style
   const pmColumns: ColumnsType<PmOemCoverage> = useMemo(() => [
     {
       title: 'OEM \\ Charger Type',
@@ -314,7 +320,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     }
   ], []);
 
-  // Ant Design Table Columns for Approver and Assignee view
+  // Ant Design Table Columns for Approver and Assignee view matching Master Data style
   const approverColumns: ColumnsType<ApproverHierarchyCoverage> = useMemo(() => [
     {
       title: 'Hierarchy',
@@ -399,35 +405,37 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
       {selectedView === 'preventive-maintenance' ? (
         <>
-          <Table
-            className="policy-preview-antd-table"
-            columns={pmColumns}
-            dataSource={pmCoverageRows}
-            pagination={false}
-            bordered
-            size="middle"
-            summary={() => (
-              <Table.Summary fixed>
-                <Table.Summary.Row className="policy-preview-footer-row">
-                  <Table.Summary.Cell index={0}>
-                    <span className="policy-preview-oem-name">Total</span>
-                  </Table.Summary.Cell>
-                  <Table.Summary.Cell index={1}>
-                    <div className="policy-preview-footer-val">{pmTotals.totalAcPolicies}</div>
-                    <div className="policy-preview-footer-count">{pmTotals.totalAcChargers} Chargers</div>
-                  </Table.Summary.Cell>
-                  <Table.Summary.Cell index={2}>
-                    <div className="policy-preview-footer-val">{pmTotals.totalDcPolicies}</div>
-                    <div className="policy-preview-footer-count">{pmTotals.totalDcChargers} Chargers</div>
-                  </Table.Summary.Cell>
-                  <Table.Summary.Cell index={3}>
-                    <div className="policy-preview-footer-val">{pmTotals.coveredSlots} / {pmTotals.totalSlots}</div>
-                    <div className="policy-preview-footer-count">{pmTotals.totalChargers} Chargers</div>
-                  </Table.Summary.Cell>
-                </Table.Summary.Row>
-              </Table.Summary>
-            )}
-          />
+          <div className="policy-preview-table-container">
+            <Table
+              className="policy-preview-antd-table"
+              columns={pmColumns}
+              dataSource={pmCoverageRows}
+              pagination={false}
+              bordered={false}
+              size="middle"
+              summary={() => (
+                <Table.Summary fixed>
+                  <Table.Summary.Row className="policy-preview-footer-row">
+                    <Table.Summary.Cell index={0}>
+                      <span className="policy-preview-oem-name">Total</span>
+                    </Table.Summary.Cell>
+                    <Table.Summary.Cell index={1}>
+                      <div className="policy-preview-footer-val">{pmTotals.totalAcPolicies}</div>
+                      <div className="policy-preview-footer-count">{pmTotals.totalAcChargers} Chargers</div>
+                    </Table.Summary.Cell>
+                    <Table.Summary.Cell index={2}>
+                      <div className="policy-preview-footer-val">{pmTotals.totalDcPolicies}</div>
+                      <div className="policy-preview-footer-count">{pmTotals.totalDcChargers} Chargers</div>
+                    </Table.Summary.Cell>
+                    <Table.Summary.Cell index={3}>
+                      <div className="policy-preview-footer-val">{pmTotals.coveredSlots} / {pmTotals.totalSlots}</div>
+                      <div className="policy-preview-footer-count">{pmTotals.totalChargers} Chargers</div>
+                    </Table.Summary.Cell>
+                  </Table.Summary.Row>
+                </Table.Summary>
+              )}
+            />
+          </div>
 
           {pmTotals.hasGap ? (
             <div className="policy-preview-banner warning">
@@ -447,35 +455,37 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         </>
       ) : (
         <>
-          <Table
-            className="policy-preview-antd-table"
-            columns={approverColumns}
-            dataSource={approverRows}
-            pagination={false}
-            bordered
-            size="middle"
-            summary={() => (
-              <Table.Summary fixed>
-                <Table.Summary.Row className="policy-preview-footer-row">
-                  <Table.Summary.Cell index={0}>
-                    <span style={{ fontWeight: 700, color: '#111827' }}>Total</span>
-                  </Table.Summary.Cell>
-                  <Table.Summary.Cell index={1}>
-                    <span style={{ fontWeight: 700, color: '#111827' }}>{approverTotals.totalPolicies}</span>
-                  </Table.Summary.Cell>
-                  <Table.Summary.Cell index={2}>
-                    <span style={{ fontWeight: 700, color: '#111827' }}>{approverTotals.totalStations}</span>
-                  </Table.Summary.Cell>
-                  <Table.Summary.Cell index={3} className="policy-preview-total-cell covered">
-                    <div className="policy-preview-cell-policy covered">
-                      <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
-                      <span>{approverTotals.allCovered ? 'Covered' : 'Partially Covered'}</span>
-                    </div>
-                  </Table.Summary.Cell>
-                </Table.Summary.Row>
-              </Table.Summary>
-            )}
-          />
+          <div className="policy-preview-table-container">
+            <Table
+              className="policy-preview-antd-table"
+              columns={approverColumns}
+              dataSource={approverRows}
+              pagination={false}
+              bordered={false}
+              size="middle"
+              summary={() => (
+                <Table.Summary fixed>
+                  <Table.Summary.Row className="policy-preview-footer-row">
+                    <Table.Summary.Cell index={0}>
+                      <span style={{ fontWeight: 700, color: '#111827' }}>Total</span>
+                    </Table.Summary.Cell>
+                    <Table.Summary.Cell index={1}>
+                      <span style={{ fontWeight: 700, color: '#111827' }}>{approverTotals.totalPolicies}</span>
+                    </Table.Summary.Cell>
+                    <Table.Summary.Cell index={2}>
+                      <span style={{ fontWeight: 700, color: '#111827' }}>{approverTotals.totalStations}</span>
+                    </Table.Summary.Cell>
+                    <Table.Summary.Cell index={3} className="policy-preview-total-cell covered">
+                      <div className="policy-preview-cell-policy covered">
+                        <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
+                        <span>{approverTotals.allCovered ? 'Covered' : 'Partially Covered'}</span>
+                      </div>
+                    </Table.Summary.Cell>
+                  </Table.Summary.Row>
+                </Table.Summary>
+              )}
+            />
+          </div>
 
           <div className="policy-preview-banner success">
             <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a', fontSize: '15px' }} />
