@@ -1928,3 +1928,13 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
 - **Summary**: Reverted the accidental removal of the "Recommended preventive works available" banner from the `IssueWorkModal`. The banner was successfully removed from the Preventive Maintenance page above the table in a previous commit (`9ed265d`), but it is now correctly retained within the issue work modal.
+
+---
+
+### Commit: `92853c2`
+- **Date**: Thu Sep  3 15:19:30 2026 +0530
+- **Message**: `style(policy): update Coverage Preview metric cards to match application standard`
+- **Files Modified**:
+  - `src/components/PolicyPreviewModal/PolicyPreviewModal.tsx`
+  - `src/components/PolicyPreviewModal/PolicyPreviewModal.css`
+- **Summary**: Redesigned the Policy Coverage Preview metric cards to exactly match the styling and structure of standard application metric cards (e.g., from the Work Management views). The icons and subtext have been removed from the cards, and the hover styles, borders, paddings, backgrounds, and class structures now align with `.summary-card`.
