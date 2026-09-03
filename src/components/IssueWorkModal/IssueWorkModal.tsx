@@ -907,7 +907,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
               </Col>
             </Row>
 
-            {currentStation && stationPmWorks.length > 0 && (
+            {currentStation && stationPmWorks.length > 0 && sourceModule !== 'PreventiveMaintenance' && (
               <div className="preventive-work-feature">
                 {!showCombinedWorks && (
                   <div className="preventive-work-feature-card">
