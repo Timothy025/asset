@@ -3223,13 +3223,10 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
                   </Form.Item>
                   <Form.Item
                     name="teamLead"
-                    label={<span>Team Lead <span style={{ color: '#ff4d4f' }}>*</span></span>}
-                    rules={[
-                      { required: true, message: 'Please select a team lead.' }
-                    ]}
+                    label="Team Lead"
                     style={{ marginBottom: 8 }}
                   >
-                    <Select placeholder="Choose lead">
+                    <Select placeholder="Choose lead" allowClear>
                       <Option value="John Smith">John Smith</Option>
                       <Option value="Sarah Johnson">Sarah Johnson</Option>
                       <Option value="Mike Wilson">Mike Wilson</Option>
@@ -3238,16 +3235,13 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
                   </Form.Item>
                   <Form.Item
                     name="teamMembers"
-                    label={<span>Assignee <span style={{ color: '#ff4d4f' }}>*</span></span>}
-                    rules={[
-                      { required: true, message: 'Please select assignees.' }
-                    ]}
+                    label="Assignee"
                     style={{ marginBottom: 8 }}
                   >
                     <Select
                       mode="multiple"
                       placeholder="Choose assignees"
-                      style={{ borderColor: createWorkForm.getFieldError('teamMembers') ? 'red' : undefined }}
+                      allowClear
                     >
                       <Option value="Alice Cooper">Alice Cooper</Option>
                       <Option value="Bob Davis">Bob Davis</Option>

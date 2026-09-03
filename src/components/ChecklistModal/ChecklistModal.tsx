@@ -3691,9 +3691,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           <Form.Item
             name="assignee"
             label="Assignee"
-            rules={[{ required: true, message: 'Please select assignee' }]}
           >
-            <Select placeholder="Select assignee">
+            <Select placeholder="Select assignee" allowClear>
               <Option value="Sarah Johnson">Sarah Johnson</Option>
               <Option value="Mike Chen">Mike Chen</Option>
               <Option value="Alex Rodriguez">Alex Rodriguez</Option>

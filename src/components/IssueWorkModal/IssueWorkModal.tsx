@@ -498,6 +498,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
               mode="multiple"
               placeholder="Choose assignees"
               maxTagCount="responsive"
+              allowClear
             >
               <Option value="Mike Wilson">Mike Wilson</Option>
               <Option value="Sarah Johnson">Sarah Johnson</Option>
@@ -750,7 +751,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                 </Col>
                 <Col span={12}>
                   <Form.Item label="Assignee" name="teamMembers">
-                    <Select mode="multiple" placeholder="Choose assignees" maxTagCount="responsive">
+                    <Select mode="multiple" placeholder="Choose assignees" maxTagCount="responsive" allowClear>
                       <Option value="Mike Wilson">Mike Wilson</Option>
                       <Option value="Sarah Johnson">Sarah Johnson</Option>
                       <Option value="John Smith">John Smith</Option>

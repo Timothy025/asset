@@ -1066,12 +1066,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           <Form.Item
             name="assignee"
             label="Assignee"
-            rules={[{ required: true, message: 'Please select assignee(s)' }]}
           >
             <Select
               mode="multiple"
               placeholder="Select assignee(s)"
               style={{ width: '100%' }}
+              allowClear
               tagRender={(props) => {
                 const { label } = props;
                 return (
