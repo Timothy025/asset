@@ -1892,3 +1892,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 2. Connected `HIERARCHY_CASCADER_OPTIONS` to allow drill-down navigation from Country > Region > State > City > Station.
 3. Enabled `showSearch` and `changeOnSelect` so users can search across all hierarchy levels and select at any node level.
 4. Added dynamic path-to-breadcrumb resolution (`hierarchyDisplayString`) and hierarchical fallback matching so selecting any state, region, city, or station correctly updates the metric cards.
+
+---
+
+### Commit: `7572028`
+- **Date**: Thu Sep  3 14:51:06 2026 +0530
+- **Message**: `feat(work): convert station policy assignment view to table layout`
+- **Files Modified**:
+  - `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx`
+- **Summary**: Refactored the "Review Station Policy & Assignees" modal to use an Ant Design `Table` instead of individual stacked cards. Increased the modal width to 1300px and set horizontal scrolling so that the Station Name, Works to Issue, Policy, Primary Approver, Secondary Approver, Team Lead, and Assignees all display cleanly in a single wide row per station.
