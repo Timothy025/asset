@@ -1693,3 +1693,19 @@ Added a "Preview" button to the left of the "Create Policy" button in the Master
 1. **Preventive Maintenance View (Image 1)**: Displays an OEM x Charger Type (AC / DC) matrix table showing covered policies, charger counts, total row and column calculations with Covered (green) and Gap (orange) statuses, highlighting unlinked chargers that have no policy assigned.
 2. **Approver and Assignee View (Image 2)**: Displays hierarchy levels, assigned policy, number of covered stations, and status indicators.
 3. Includes top segmented controls to toggle between Preventive Maintenance and Approver & Assignee views, dynamic coverage calculations, and informative coverage/gap alert banners.
+
+---
+
+### Commit 0bd94e3
+**Date/Time:** Thu Sep 3 12:50:58 2026 +0530
+**Commit Message:** Add Asset Care Plan multi-work creation UI to Create Policy modal
+**Files Modified:** 
+- `src/pages/MasterData/PolicyTab.tsx`
+- `src/pages/MasterData/PolicyTab.css`
+- `src/utils/policyManagement.ts`
+**Summary of Changes:** 
+Replaced single Work Name, Frequency, and Template fields in the Create/Edit Preventive Maintenance Policy modal with an **Asset Care Plan** section matching the Charger Master Data ACP UI:
+1. Card header with "Asset Care Plan" and "+ Add Work" button in `#E23151`.
+2. Structured table layout with headers `WORK`, `FREQUENCY`, and `TEMPLATE`.
+3. Work description input (`Enter work descriptions`), frequency number input (`Frequency in months`), template selector (`Select Work Template`), and row delete button.
+4. Allows users to link and create multiple maintenance works in one policy definition, creating corresponding PM policy entries with the shared hierarchy and scope conditions.
