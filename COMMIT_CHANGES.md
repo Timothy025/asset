@@ -1677,3 +1677,19 @@ Removed the subtitle text (`Selected works span X different stations governed by
 - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
 **Summary of Changes:** 
 Fixed the "Type | Power" column showing empty values in the Preventive Maintenance table. The issue was caused by stale localStorage data (v14) that was missing the `typePower` field. Bumped localStorage version from `pm_tasks_state_v14` to `pm_tasks_state_v15` to force a fresh reseed with correct `typePower` values, and added a `typePower` fallback (`'DC | 50kW'`) in the restore path to protect against future missing data.
+
+---
+
+### Commit 4faad1f
+**Date/Time:** Thu Sep 3 12:43:56 2026 +0530
+**Commit Message:** Add policy coverage preview modal to Master Data Policies tab
+**Files Modified:** 
+- `src/pages/MasterData/MasterDataPage.tsx`
+- `src/pages/MasterData/PolicyTab.tsx`
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.tsx`
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.css`
+**Summary of Changes:** 
+Added a "Preview" button to the left of the "Create Policy" button in the Master Data Policies tab. Implemented the `PolicyPreviewModal` component with interactive hierarchy level selection matching the provided mockups:
+1. **Preventive Maintenance View (Image 1)**: Displays an OEM x Charger Type (AC / DC) matrix table showing covered policies, charger counts, total row and column calculations with Covered (green) and Gap (orange) statuses, highlighting unlinked chargers that have no policy assigned.
+2. **Approver and Assignee View (Image 2)**: Displays hierarchy levels, assigned policy, number of covered stations, and status indicators.
+3. Includes top segmented controls to toggle between Preventive Maintenance and Approver & Assignee views, dynamic coverage calculations, and informative coverage/gap alert banners.
