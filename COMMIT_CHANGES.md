@@ -1815,3 +1815,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 3. Updated photo distribution logic with an ID-based hash offset so checklist items display varied, unique photos across the inspection rather than repeating the same images.
 4. Expanded dummy/sample checklist items in `PreventiveMaintenance.tsx` to include multiple photo checkpoints (up to 12 photos).
 5. Connected `ChecklistModal`'s Attachment modal to dynamically aggregate all checklist images and documents so opening Attachments displays the full set of inspection photos.
+
+---
+
+### Commit: `756e102`
+- **Date**: Thu Sep  3 14:27:17 2026 +0530
+- **Message**: `feat(policy): add live coverage preview to policy creation modals`
+- **Files Modified**:
+  - `src/pages/MasterData/PolicyTab.tsx`
+- **Summary**: Added a live "Coverage Preview" panel to the bottom of the "Create Policy" modals (for both PM Policy and PM Schedule tabs). It dynamically watches the form's hierarchy and condition fields. If a user sets a narrow condition (e.g. AC chargers) in a hierarchy, it automatically explains that the new policy will refine the coverage for those specific chargers while existing broader policies will adapt and cover the rest (e.g. DC chargers).
