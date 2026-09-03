@@ -93,9 +93,9 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
 
   const watchedStation = Form.useWatch('chargingStation', form);
   const currentStation = useMemo(() => {
-    const raw = watchedStation || initialData?.stationName || (sourceModule === 'PreventiveMaintenance' ? 'Shell Recharge' : undefined);
+    const raw = watchedStation || initialData?.stationName || '';
     return raw ? String(raw).split('|')[0].trim() : '';
-  }, [watchedStation, initialData, sourceModule]);
+  }, [watchedStation, initialData]);
 
   const stationPmWorks = useMemo(() => {
     if (!currentStation) return [];
@@ -239,8 +239,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
       form.resetFields();
       form.setFieldsValue({
         serviceType: 'internal',
-        chargingStation: sourceModule === 'PreventiveMaintenance' ? 'Shell Recharge' : undefined,
-        chargePoint: sourceModule === 'PreventiveMaintenance' ? 'CP001' : undefined,
+        chargingStation: undefined,
+        chargePoint: undefined,
         teamLead: 'James Carter',
         teamMembers: ['Marcus Hale'],
         secondaryApprover: 'Alex Turner',
@@ -262,8 +262,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         : undefined,
       chargingStation: initialData
         ? `${initialData.stationName} | ${initialData.location || ''}`
-        : (sourceModule === 'PreventiveMaintenance' ? 'Shell Recharge' : undefined),
-      chargePoint: initialData?.cpId || (sourceModule === 'PreventiveMaintenance' ? 'CP001' : undefined),
+        : undefined,
+      chargePoint: initialData?.cpId,
       priority: initialData
         ? initialData.priority === 1
           ? 'Highest'
@@ -750,13 +750,17 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                       showSearch
                       placeholder="Select charging station"
                       optionFilterProp="children"
-                      disabled={sourceModule === 'PreventiveMaintenance'}
                     >
+                      <Option value="Shell Recharge">Shell Recharge</Option>
                       <Option value="Pune Central Station">Pune Central Station</Option>
                       <Option value="Victory Tata Showroom">Victory Tata Showroom</Option>
                       <Option value="Nexus Mall Bangalore">Nexus Mall Bangalore</Option>
                       <Option value="Highway Stop Plaza">Highway Stop Plaza</Option>
                       <Option value="Shell Station Central">Shell Station Central</Option>
+                      <Option value="Tesco Extra">Tesco Extra</Option>
+                      <Option value="Heathrow T5">Heathrow T5</Option>
+                      <Option value="Moto Services">Moto Services</Option>
+                      <Option value="Westfield">Westfield</Option>
                       <Option value="BP Express Mall">BP Express Mall</Option>
                       <Option value="McDonald's Vienna">McDonald's Vienna</Option>
                       <Option value="McDonald's Salzburg">McDonald's Salzburg</Option>
@@ -765,7 +769,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                     <Input
                       placeholder="Select charging station"
                       readOnly
-                      disabled={sourceModule === 'PreventiveMaintenance'}
+                      disabled
                     />
                   )}
                 </Form.Item>
@@ -780,21 +784,22 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                       showSearch
                       placeholder="Select charge point"
                       optionFilterProp="children"
-                      disabled={sourceModule === 'PreventiveMaintenance'}
+                      allowClear
                     >
-                      <Option value="CPID-KN-01">CPID-KN-01</Option>
-                      <Option value="1093">1093</Option>
                       <Option value="CP001">CP001</Option>
                       <Option value="CP002">CP002</Option>
                       <Option value="CP003">CP003</Option>
                       <Option value="CP004">CP004</Option>
                       <Option value="CP005">CP005</Option>
+                      <Option value="CP006">CP006</Option>
+                      <Option value="CPID-KN-01">CPID-KN-01</Option>
+                      <Option value="1093">1093</Option>
                     </Select>
                   ) : (
                     <Input
                       placeholder="Enter charge point ID"
                       readOnly
-                      disabled={sourceModule === 'PreventiveMaintenance'}
+                      disabled
                     />
                   )}
                 </Form.Item>
