@@ -1919,3 +1919,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
 - **Summary**: Updated the Issue Work modal to strictly hide the "Recommended preventive works available" AI banner whenever the modal is invoked from the Preventive Maintenance page context. This prevents the system from confusingly recommending PM works when the user is already actively working within the PM flow.
+
+---
+
+### Commit: `958a584`
+- **Date**: Thu Sep  3 15:15:08 2026 +0530
+- **Message**: `fix(work): restore AI preventive works recommendation banner in IssueWorkModal`
+- **Files Modified**:
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- **Summary**: Reverted the accidental removal of the "Recommended preventive works available" banner from the `IssueWorkModal`. The banner was successfully removed from the Preventive Maintenance page above the table in a previous commit (`9ed265d`), but it is now correctly retained within the issue work modal.
