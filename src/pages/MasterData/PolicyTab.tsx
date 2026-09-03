@@ -14,6 +14,7 @@ import {
   Select,
   Space,
   Table,
+  Tree,
   Tabs,
   Tag,
   Tooltip,
@@ -50,13 +51,92 @@ import {
   POLICY_APPROVER_OPTIONS,
   POLICY_NARROW_FIELDS,
   POLICY_STORAGE_KEY,
-  POLICY_WORK_TYPE_OPTIONS
+  POLICY_WORK_TYPE_OPTIONS,
+  POLICY_HIERARCHY_TREE
 } from '../../utils/policyManagement'
 import './PolicyTab.css'
 
 const { Text } = Typography
 const { Option } = Select
 
+
+
+
+const CustomTreeFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters, treeData, placeholder }: any) => {
+  const [searchText, setSearchText] = useState('');
+
+  const filteredTreeData = useMemo(() => {
+    const formatNodes = (nodes: any[], isSearch: boolean): any[] => {
+      return nodes.map(node => {
+        const title = node.title || node.label || node.text;
+        const key = node.key || node.value;
+        const match = !isSearch || String(title).toLowerCase().includes(searchText.toLowerCase());
+        
+        let processedNode = { ...node, title, key };
+
+        if (node.children) {
+          const processedChildren = formatNodes(node.children, isSearch);
+          if (match || processedChildren.length > 0) {
+            return { ...processedNode, children: processedChildren };
+          }
+        } else if (match) {
+          return processedNode;
+        }
+        return null;
+      }).filter(Boolean);
+    };
+
+    return formatNodes(treeData, !!searchText);
+  }, [searchText, treeData]);
+
+  return (
+    <div style={{ padding: 8, width: 250 }}>
+      <Input
+        placeholder={placeholder}
+        value={searchText}
+        onChange={e => setSearchText(e.target.value)}
+        style={{ marginBottom: 8, display: 'block' }}
+        onPressEnter={() => confirm()}
+      />
+      <div style={{ maxHeight: 250, overflow: 'auto', marginBottom: 8 }}>
+        <Tree
+          checkable
+          treeData={filteredTreeData}
+          checkedKeys={selectedKeys}
+          onCheck={(checkedKeysValue: any) => {
+            const keys = Array.isArray(checkedKeysValue) ? checkedKeysValue : checkedKeysValue.checked;
+            setSelectedKeys(keys);
+          }}
+          selectable={false}
+        />
+      </div>
+      <Space style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Button onClick={() => clearFilters && clearFilters()} size="small" style={{ width: 90 }}>
+          Reset
+        </Button>
+        <Button
+          type="primary"
+          onClick={() => confirm()}
+          size="small"
+          style={{ width: 90 }}
+        >
+          OK
+        </Button>
+      </Space>
+    </div>
+  );
+};
+
+const getTreeFilter = (treeData: any[], placeholder: string, filterFn: (value: any, record: any) => boolean) => ({
+  filterDropdown: (props: any) => (
+    <CustomTreeFilterDropdown
+      {...props}
+      treeData={treeData}
+      placeholder={placeholder}
+    />
+  ),
+  onFilter: filterFn,
+})
 
 const getCheckboxFilter = (options: { text: string; value: string }[], dataIndex: string, filterFn: (value: any, record: any) => boolean) => ({
   filters: options,
@@ -733,7 +813,11 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'hierarchy',
           width: 200,
           className: 'policy-applies-to-child',
-          ...getCustomTextFilter((record: PMPolicy) => getPolicyHierarchyKeys(record).map(key => formatHierarchyBreadcrumb(key)).join(' ')),
+          ...getTreeFilter(
+            POLICY_HIERARCHY_TREE,
+            'Search Hierarchy',
+            (value: any, record: PMPolicy) => getPolicyHierarchyKeys(record).some(k => k === value || k.startsWith(String(value)))
+          ),
           render: (_: unknown, record: PMPolicy) => {
             const paths = getPolicyHierarchyKeys(record)
               .map((key) => formatHierarchyBreadcrumb(key))
@@ -767,7 +851,11 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'make',
           width: 140,
           className: 'policy-applies-to-child',
-          ...getCustomTextFilter((record: PMPolicy) => getPolicyNarrowValues(record, 'oem').join(' ')),
+          ...getTreeFilter(
+            Array.from(new Set(chargerCatalog.map(item => item.oem).filter(Boolean))).map(oem => ({ title: oem, value: oem, key: oem })),
+            'Search Make',
+            (value: any, record: PMPolicy) => getPolicyNarrowValues(record, 'oem').includes(value as string)
+          ),
           render: (_: unknown, record: PMPolicy) =>
             renderPolicyTags(getPolicyNarrowValues(record, 'oem'), { maxVisible: 1 })
         }
@@ -919,7 +1007,11 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'hierarchy',
           width: 200,
           className: 'policy-applies-to-child',
-          ...getCustomTextFilter((record: MaintenancePolicy) => getPolicyHierarchyKeys({ hierarchyKey: record.hierarchyKey || '', hierarchyKeys: record.hierarchyKeys }).map(key => formatHierarchyBreadcrumb(key)).join(' ')),
+          ...getTreeFilter(
+            POLICY_HIERARCHY_TREE,
+            'Search Hierarchy',
+            (value: any, record: MaintenancePolicy) => getPolicyHierarchyKeys({ hierarchyKey: record.hierarchyKey || '', hierarchyKeys: record.hierarchyKeys }).some(k => k === value || k.startsWith(String(value)))
+          ),
           render: (_: unknown, record: MaintenancePolicy) => {
             const paths = getPolicyHierarchyKeys({
               hierarchyKey: record.hierarchyKey || '',
@@ -957,7 +1049,11 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'make',
           width: 140,
           className: 'policy-applies-to-child',
-          ...getCustomTextFilter((record: MaintenancePolicy) => getPolicyNarrowValues(record as any, 'oem').join(' ')),
+          ...getTreeFilter(
+            Array.from(new Set(chargerCatalog.map(item => item.oem).filter(Boolean))).map(oem => ({ title: oem, value: oem, key: oem })),
+            'Search Make',
+            (value: any, record: MaintenancePolicy) => getPolicyNarrowValues(record as any, 'oem').includes(value as string)
+          ),
           render: (_: unknown, record: MaintenancePolicy) =>
             renderPolicyTags(getPolicyNarrowValues(record as any, 'oem'), { maxVisible: 1 })
         }
@@ -980,7 +1076,11 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       key: 'templateTitle',
       dataIndex: 'templateTitle',
       sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => (a.templateTitle || '').localeCompare(b.templateTitle || ''),
-      ...getTextFilter('templateTitle'),
+      ...getCheckboxFilter(
+        WORK_MOCK_TEMPLATES.map(t => ({ text: t.templateTitle, value: t.templateTitle })),
+        'templateTitle',
+        (value: any, record: MaintenancePolicy) => record.templateTitle === value
+      ),
       render: (text: string) => (
         <Text style={{ fontSize: '13px', color: '#374151' }}>{text}</Text>
       )
