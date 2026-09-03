@@ -1458,3 +1458,20 @@ Removed the `max-height` and `overflow: auto` constraints from `.work-template-p
 - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
 **Summary of Changes:** 
 Rewrote `WorkTemplatePreview` to use section-aware rendering with expand/collapse controls matching the Preventive Maintenance "View Work" question-paper style. Sections now render with `checklist-work-section--document` classes, include Expand All / Collapse All button, and checklist groups render inside `checklist-work-nest--document` blocks. Also removed the outer scroll frame (max-height + overflow) so the preview scrolls with the full page.
+
+### Commit 8caf3d4
+**Date/Time:** Thu Sep 3 09:43:24 2026 +0530
+**Commit Message:** Allow adding remarks for all media uploads and support multiple media slots with individual remarks
+**Files Modified:** 
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+- `src/data/evChargerPmWorkTemplate.ts`
+- `src/data/htYardPmWorkTemplate.ts`
+- `src/data/sowOmWorkTemplate.ts`
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+**Summary of Changes:** 
+Added individual remark fields for every media upload:
+1. Updated PM work templates (`sowOmWorkTemplate.ts`, `evChargerPmWorkTemplate.ts`, `htYardPmWorkTemplate.ts`) for 'Upload 3 photos' tasks to initialize with 3 distinct photo slots with individual remarks.
+2. In `WorkChecklistTaskItem.tsx`, auto-detect multi-photo tasks (e.g. 'Upload 3 photos') to create dedicated upload boxes each with its own remarks input, allow uploading/adding more media with individual remarks, and allow removing extra slots.
+3. In `WorkTemplateCanvas.tsx`, updated `WorkTemplatePreview` to render tasks via `WorkChecklistTaskItem` within the collapsible document sections so each media slot in the preview has its own upload box and remarks input. Also updated `MultiResponseEntriesEditor` to support multi-photo description auto-detection.
+4. In `ChecklistModal.tsx`, updated `getMultiEntryOptions` to auto-detect multi-photo descriptions so execution and view modes also provide individual remarks for every media slot.
