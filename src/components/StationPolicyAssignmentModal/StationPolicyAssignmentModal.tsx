@@ -263,10 +263,10 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
 
       <div className="station-cards-container" style={{ padding: '0 24px', overflowX: 'auto' }}>
         <Table
+          className="station-policy-assignment-table"
           dataSource={allStationNames.map(name => ({ key: name, stationName: name }))}
           pagination={false}
           size="small"
-          bordered
           columns={[
             {
               title: 'Station',
