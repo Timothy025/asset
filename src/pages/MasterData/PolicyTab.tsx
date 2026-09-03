@@ -63,6 +63,39 @@ const getCheckboxFilter = (options: { text: string; value: string }[], dataIndex
   onFilter: filterFn,
 })
 
+
+const getCustomTextFilter = (getValue: (record: any) => string) => ({
+  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+    <div style={{ padding: 8 }}>
+      <Input
+        placeholder={`Search`}
+        value={selectedKeys[0]}
+        onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+        onPressEnter={() => confirm()}
+        style={{ width: 188, marginBottom: 8, display: 'block' }}
+      />
+      <Space>
+        <Button
+          type="primary"
+          onClick={() => confirm()}
+          icon={<SearchOutlined />}
+          size="small"
+          style={{ width: 90 }}
+        >
+          Search
+        </Button>
+        <Button onClick={() => clearFilters && clearFilters()} size="small" style={{ width: 90 }}>
+          Reset
+        </Button>
+      </Space>
+    </div>
+  ),
+  onFilter: (value: any, record: any) => {
+    const val = getValue(record);
+    return (val || '').toString().toLowerCase().includes((value as string).toLowerCase());
+  },
+})
+
 const getTextFilter = (dataIndex: keyof PMPolicy | string[]) => ({
   filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
     <div style={{ padding: 8 }}>
@@ -89,7 +122,6 @@ const getTextFilter = (dataIndex: keyof PMPolicy | string[]) => ({
       </Space>
     </div>
   ),
-  filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
   onFilter: (value: any, record: any) => {
     const val = Array.isArray(dataIndex) ? dataIndex.reduce((obj, key) => obj?.[key], record) : record[dataIndex];
     return (val || '').toString().toLowerCase().includes((value as string).toLowerCase());
@@ -701,6 +733,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'hierarchy',
           width: 200,
           className: 'policy-applies-to-child',
+          ...getCustomTextFilter((record: PMPolicy) => getPolicyHierarchyKeys(record).map(key => formatHierarchyBreadcrumb(key)).join(' ')),
           render: (_: unknown, record: PMPolicy) => {
             const paths = getPolicyHierarchyKeys(record)
               .map((key) => formatHierarchyBreadcrumb(key))
@@ -734,6 +767,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'make',
           width: 140,
           className: 'policy-applies-to-child',
+          ...getCustomTextFilter((record: PMPolicy) => getPolicyNarrowValues(record, 'oem').join(' ')),
           render: (_: unknown, record: PMPolicy) =>
             renderPolicyTags(getPolicyNarrowValues(record, 'oem'), { maxVisible: 1 })
         }
@@ -885,6 +919,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'hierarchy',
           width: 200,
           className: 'policy-applies-to-child',
+          ...getCustomTextFilter((record: MaintenancePolicy) => getPolicyHierarchyKeys({ hierarchyKey: record.hierarchyKey || '', hierarchyKeys: record.hierarchyKeys }).map(key => formatHierarchyBreadcrumb(key)).join(' ')),
           render: (_: unknown, record: MaintenancePolicy) => {
             const paths = getPolicyHierarchyKeys({
               hierarchyKey: record.hierarchyKey || '',
@@ -909,16 +944,22 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'chargerType',
           width: 130,
           className: 'policy-applies-to-child',
+          ...getCheckboxFilter(
+            [{ text: 'AC', value: 'AC' }, { text: 'DC', value: 'DC' }],
+            'chargerType',
+            (value: any, record: MaintenancePolicy) => getPolicyNarrowValues(record as any, 'chargerType').includes(value as string)
+          ),
           render: (_: unknown, record: MaintenancePolicy) =>
-            renderPolicyTags(getPolicyNarrowValues(record, 'chargerType'))
+            renderPolicyTags(getPolicyNarrowValues(record as any, 'chargerType'))
         },
         {
           title: 'Make',
           key: 'make',
           width: 140,
           className: 'policy-applies-to-child',
+          ...getCustomTextFilter((record: MaintenancePolicy) => getPolicyNarrowValues(record as any, 'oem').join(' ')),
           render: (_: unknown, record: MaintenancePolicy) =>
-            renderPolicyTags(getPolicyNarrowValues(record, 'oem'), { maxVisible: 1 })
+            renderPolicyTags(getPolicyNarrowValues(record as any, 'oem'), { maxVisible: 1 })
         }
       ]
     },
