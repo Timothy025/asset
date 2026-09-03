@@ -920,6 +920,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                       type="primary" 
                       icon={<FontAwesomeIcon icon={faEye} />}
                       className="view-preventive-work-btn"
+                      style={{ minWidth: 'auto', width: 'auto', height: 32, padding: '0 16px', flexShrink: 0 }}
                       onClick={() => setShowCombinedWorks(true)}
                     >
                       View

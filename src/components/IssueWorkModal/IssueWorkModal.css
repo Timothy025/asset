@@ -685,24 +685,30 @@
   margin-top: 2px;
 }
 
+.issue-work-modal .view-preventive-work-btn,
+.issue-work-modal .view-preventive-work-btn:hover,
+.issue-work-modal .view-preventive-work-btn:focus,
+.issue-work-modal .view-preventive-work-btn:active,
+.preventive-work-feature .view-preventive-work-btn,
 .view-preventive-work-btn,
 .view-preventive-work-btn:hover,
 .view-preventive-work-btn:focus,
 .view-preventive-work-btn:active {
-  min-width: auto;
-  height: 32px;
-  padding: 0 16px;
+  min-width: auto !important;
+  width: auto !important;
+  height: 32px !important;
+  padding: 0 16px !important;
   border: none !important;
   color: #ffffff !important;
-  font-weight: 600;
+  font-weight: 600 !important;
   background: linear-gradient(180deg, #E23151 0%, #E74803 50%, #CD8603 100%) !important;
-  box-shadow: 0 4px 10px rgba(226, 49, 81, 0.18);
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(226, 49, 81, 0.18) !important;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
 }
 
 .view-preventive-work-btn:hover {
