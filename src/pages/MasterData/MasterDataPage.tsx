@@ -550,7 +550,6 @@ const normalizePartnerTypes = (types: PartnerType[]): PartnerType[] => {
 
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
-  const [isAcpWarningOpen, setIsAcpWarningOpen] = useState(false)
   const pendingSaveRef = React.useRef<(() => void) | null>(null)
 
   // DND setup
@@ -3408,22 +3407,7 @@ const MasterDataPage: React.FC = () => {
         handleCloseChargerModal()
       }
 
-      const assetCarePlanValues = Array.isArray(values.assetCarePlan) ? values.assetCarePlan : []
-      const hasAcp = assetCarePlanValues.some((plan: ChargerAssetCarePlanItem) => {
-        return (
-          plan &&
-          ((typeof plan.work === 'string' && plan.work.trim() !== '') ||
-            (plan.frequencyMonths !== undefined && plan.frequencyMonths !== null) ||
-            Boolean(plan.templateId))
-        )
-      })
-
-      if (!hasAcp) {
-        pendingSaveRef.current = saveAction
-        setIsAcpWarningOpen(true)
-      } else {
-        saveAction()
-      }
+      saveAction()
     } catch (error) {
       console.error('Failed to save charger:', error)
     }
@@ -4526,92 +4510,7 @@ const MasterDataPage: React.FC = () => {
             </Form.Item>
           </div>
 
-          {/* Asset Care Plan */}
-          <Form.List name="assetCarePlan">
-            {(fields, { add, remove }) => (
-              <div className="charger-modal-section-card">
-                <div className="charger-modal-section-card-header">
-                  <Text className="charger-modal-section-card-title">Asset Care Plan</Text>
-                  <Button
-                    type="link"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faPlus} style={{ fontSize: 11 }} />}
-                    onClick={() => add({ work: '', frequencyMonths: undefined, templateId: undefined })}
-                    className="charger-modal-link-btn"
-                  >
-                    Add Work
-                  </Button>
-                </div>
-
-                <div className="charger-modal-plan">
-                  <div className="charger-modal-plan-header">
-                    <div>Work</div>
-                    <div>Frequency</div>
-                    <div>Template</div>
-                  </div>
-
-                  {fields.length === 0 && (
-                    <div className="charger-modal-plan-empty">
-                      <Text type="secondary" style={{ fontSize: 13 }}>No items yet. Click "Add Work" to add one.</Text>
-                    </div>
-                  )}
-
-                  {fields.map((field) => (
-                    <div key={field.key} className="charger-modal-plan-row">
-                      <div className="charger-modal-plan-cell">
-                        <Form.Item
-                          name={[field.name, 'work']}
-                          style={{ marginBottom: 0 }}
-                        >
-                          <Input placeholder="Enter work descriptions" />
-                        </Form.Item>
-                      </div>
-                      <div className="charger-modal-plan-cell">
-                        <Form.Item
-                          name={[field.name, 'frequencyMonths']}
-                          style={{ marginBottom: 0 }}
-                        >
-                          <InputNumber min={0} controls={false} placeholder="Frequency in months" style={{ width: '100%' }} />
-                        </Form.Item>
-                      </div>
-                      <div className="charger-modal-plan-cell charger-modal-plan-cell--actions">
-                        <Form.Item
-                          name={[field.name, 'templateId']}
-                          style={{ marginBottom: 0, flex: 1 }}
-                        >
-                          <Select
-                            showSearch
-                            placeholder="Select Work Template"
-                            optionFilterProp="children"
-                            filterOption={(input, option) =>
-                              (option?.children as unknown as string)
-                                ?.toLowerCase()
-                                .includes(input.toLowerCase())
-                            }
-                            allowClear
-                          >
-                            {workTemplates.map(tpl => (
-                              <Select.Option key={tpl.templateId} value={tpl.templateId}>
-                                {tpl.templateTitle} ({tpl.templateId})
-                              </Select.Option>
-                            ))}
-                          </Select>
-                        </Form.Item>
-                        <Button
-                          type="text"
-                          danger
-                          size="small"
-                          icon={<FontAwesomeIcon icon={faTrash} style={{ fontSize: 12 }} />}
-                          onClick={() => remove(field.name)}
-                          style={{ width: 32, height: 32, borderRadius: 6, flexShrink: 0 }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </Form.List>
+          
 
           {/* Row 5: Specs (Output Voltage Range + Currents) */}
           <div className="charger-modal-grid charger-modal-grid--five">
@@ -4717,56 +4616,7 @@ const MasterDataPage: React.FC = () => {
         </Form>
       </Modal>
 
-      {/* Asset Care Plan Warning Modal */}
-      <Modal
-        title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <FontAwesomeIcon icon={faFlag} style={{ color: '#faad14', fontSize: 16 }} />
-            <span style={{ fontSize: 16, fontWeight: 600 }}>Asset Care Plan Warning</span>
-          </div>
-        }
-        open={isAcpWarningOpen}
-        onOk={() => {
-          setIsAcpWarningOpen(false)
-          if (pendingSaveRef.current) {
-            pendingSaveRef.current()
-            pendingSaveRef.current = null
-          }
-        }}
-        onCancel={() => {
-          setIsAcpWarningOpen(false)
-          pendingSaveRef.current = null
-        }}
-        okText="Confirm"
-        cancelText="Cancel"
-        okButtonProps={{
-          style: {
-            height: 32,
-            borderRadius: 6,
-            fontSize: 12,
-            fontWeight: 500,
-            padding: '0 16px',
-            backgroundColor: colors.primary.main,
-            borderColor: colors.primary.main,
-            color: '#ffffff'
-          }
-        }}
-        cancelButtonProps={{
-          style: {
-            height: 32,
-            borderRadius: 6,
-            fontSize: 12,
-            fontWeight: 500,
-            padding: '0 16px'
-          }
-        }}
-        width={440}
-        destroyOnHidden
-      >
-        <div style={{ padding: '12px 0 8px 0', fontSize: 13, lineHeight: '1.6', color: '#555555' }}>
-          Are you sure you want to proceed creating the charger without Asset Care Plan which will not create preventive maintenance record when the charger is taken live?
-        </div>
-      </Modal>
+      
 
 
       {/* Add Spare Part Modal */}
