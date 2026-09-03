@@ -1493,3 +1493,14 @@ Added the 'Recommended preventive works available' banner and expandable table t
 3. In `PreventiveMaintenance.tsx`, added the recommended preventive works card above the main maintenance table, allowing users to view and bulk-issue recommended nearby works directly from the page.
 4. Added all matching CSS gradient cards, buttons, and panel styling in both `IssueWorkModal.css` and `PreventiveMaintenance.css`.
 5. Updated `ReactiveMaintenancePage.tsx` to import the shared data and helper function.
+
+### Commit 48483bf
+**Date/Time:** Thu Sep 3 09:58:34 2026 +0530
+**Commit Message:** Allow selecting Charging Station and Charge Point in Create Preventive Work while keeping them disabled in Issue Work modal
+**Files Modified:** 
+- `src/components/IssueWorkModal/IssueWorkModal.tsx`
+**Summary of Changes:** 
+Enabled selection of Charging Station and Charge Point in 'Create Preventive Work' mode (`isCreate === true`) while keeping them read-only and disabled in 'Issue Work' modal (`mode === 'issue'`):
+1. Removed disabled restrictions on Charging Station and Charge Point `<Select>` dropdowns in `isCreate` mode so users can choose the station and charge point when creating preventive work.
+2. In Issue Work modal (`isCreate === false`), preserved `<Input readOnly disabled />` so that pre-filled station and charge point values cannot be modified.
+3. Cleaned up duplicate state initialization and allowed the recommended works feature to reactively update based on the selected station.
