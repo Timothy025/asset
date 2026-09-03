@@ -709,7 +709,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             : []
 
       if (carePlanItems.length === 0) {
-        message.error('Please add at least one work in the Asset Care Plan')
+        message.error('Please add at least one work to the policy')
         return
       }
 
@@ -1276,7 +1276,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             {(fields, { add, remove }) => (
               <div className="charger-modal-section-card" style={{ marginTop: 0, marginBottom: 16 }}>
                 <div className="charger-modal-section-card-header">
-                  <Text className="charger-modal-section-card-title">Asset Care Plan</Text>
+                  <Text className="charger-modal-section-card-title">Add work to policy</Text>
                   <Button
                     type="link"
                     size="small"
