@@ -1554,3 +1554,17 @@ Implemented policy-aware multi-station review workflow when selecting recommende
 - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
 **Summary of Changes:** 
 Removed the 'Recommended preventive works available' banner and expandable panel from above the main table in `PreventiveMaintenance.tsx` per user request (keeping it active inside the Create/Issue Preventive Work modal).
+
+### Commit bde422b
+**Date/Time:** Thu Sep 3 10:24:36 2026 +0530
+**Commit Message:** Fix View button width override in Preventive Maintenance modal
+**Files Modified:** 
+- `src/components/IssueWorkModal/IssueWorkModal.css`
+- `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.css`
+- `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
+**Summary of Changes:** 
+Resolved an issue where `.preventive-maintenance .view-preventive-work-btn` in `PreventiveMaintenance.css` had a higher-specificity `min-width: 140px` rule that was overriding the compact button width in the Preventive Maintenance modal:
+1. Updated `.preventive-maintenance .view-preventive-work-btn` in `PreventiveMaintenance.css` to `min-width: auto !important; width: auto !important; height: 32px !important; padding: 0 16px !important;`.
+2. Updated `IssueWorkModal.css` with scoped modal selectors and `!important` flags.
+3. Added inline style `{ minWidth: 'auto', width: 'auto', height: 32, padding: '0 16px', flexShrink: 0 }` to `<Button>` in `IssueWorkModal.tsx` and `ReactiveMaintenancePage.tsx` to guarantee the button stays compact.
