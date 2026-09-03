@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Card, Row, Col, Select, Tag, Button, Space  , Table } from 'antd';
+import { Modal, Card, Row, Col, Select, Tag, Button, Space, Table, Tooltip } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUsers, faUserCheck, faArrowLeft, faCheck } from '@fortawesome/free-solid-svg-icons';
 import './StationPolicyAssignmentModal.css';
@@ -285,27 +285,45 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
               )
             },
             {
-              title: 'Works to Issue',
-              key: 'works',
-              width: 250,
+              title: 'CPIDs',
+              key: 'cpids',
+              width: 200,
               render: (_, record) => {
                 const isPrimary = record.stationName === primaryStationName;
                 const stWorks = linkedWorks.filter((w) => w.stationName === record.stationName);
+                
+                // Collect all CPIDs for this station
+                const allCpids = [];
+                if (isPrimary && primaryChargePoint) {
+                  allCpids.push(primaryChargePoint);
+                }
+                stWorks.forEach(w => {
+                  if (w.cpId) allCpids.push(w.cpId);
+                });
+                
+                // Deduplicate if needed
+                const uniqueCpids = Array.from(new Set(allCpids)).filter(Boolean);
+                
+                if (uniqueCpids.length === 0) return <span>-</span>;
+                
+                const displayCpids = uniqueCpids.slice(0, 2);
+                const remainingCount = uniqueCpids.length - displayCpids.length;
+
                 return (
-                  <div className="station-works-tags" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    {isPrimary && (
-                      <Tag className="station-work-tag primary">
-                        <strong>{isCreate ? 'New Work' : 'Primary Work'}</strong>
-                        {primaryChargePoint ? ` (${primaryChargePoint})` : ''} - {primaryWorkTitle || 'Preventive Maintenance'}
-                      </Tag>
-                    )}
-                    {stWorks.map((work) => (
-                      <Tag key={work.id} className="station-work-tag">
-                        <strong>{work.id}</strong>
-                        {work.cpId ? ` (${work.cpId})` : ''} - {work.title}
+                  <span style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                    {displayCpids.map(cpid => (
+                      <Tag key={cpid} style={{ margin: 0, borderRadius: '12px', background: '#f3f4f6', border: '1px solid #e5e7eb', color: '#374151', fontSize: '12px', padding: '0 8px' }}>
+                        {cpid}
                       </Tag>
                     ))}
-                  </div>
+                    {remainingCount > 0 && (
+                      <Tooltip title={uniqueCpids.slice(2).join(', ')}>
+                        <Tag style={{ margin: 0, borderRadius: '12px', background: '#f3f4f6', border: '1px solid #e5e7eb', color: '#374151', fontSize: '12px', padding: '0 8px', cursor: 'pointer' }}>
+                          +{remainingCount}
+                        </Tag>
+                      </Tooltip>
+                    )}
+                  </span>
                 );
               }
             },
