@@ -19,10 +19,10 @@ export interface StationAssignment {
   stationName: string;
   policyId: string;
   policyName: string;
-  teamLead: string;
-  teamMembers: string[];
-  primaryApprover: string;
+  primaryApprover?: string;
   secondaryApprover?: string;
+  teamLead?: string;
+  teamMembers?: string[];
 }
 
 export interface StationPolicyConfig {
@@ -328,52 +328,6 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
               <Row gutter={16} style={{ marginTop: 12 }}>
                 <Col span={12}>
                   <div className="assignment-field-label">
-                    <span>Team Lead (Assignee) <span style={{ color: '#ff4d4f' }}>*</span></span>
-                  </div>
-                  <Select
-                    value={currentAssignment.teamLead}
-                    onChange={(val) => updateStationField(stationName, 'teamLead', val)}
-                    placeholder="Select team lead"
-                    style={{ width: '100%' }}
-                  >
-                    <Option value="John Smith">John Smith</Option>
-                    <Option value="Mike Wilson">Mike Wilson</Option>
-                    <Option value="Sarah Johnson">Sarah Johnson</Option>
-                    <Option value="James Carter">James Carter</Option>
-                    <Option value="David Foster">David Foster</Option>
-                    <Option value="Emma Green">Emma Green</Option>
-                    <Option value="Lisa Brown">Lisa Brown</Option>
-                    <Option value="Alice Cooper">Alice Cooper</Option>
-                    <Option value="Daniel Brooks">Daniel Brooks</Option>
-                  </Select>
-                </Col>
-                <Col span={12}>
-                  <div className="assignment-field-label">
-                    <span>Team Members</span>
-                  </div>
-                  <Select
-                    mode="multiple"
-                    value={currentAssignment.teamMembers}
-                    onChange={(val) => updateStationField(stationName, 'teamMembers', val)}
-                    placeholder="Select team members"
-                    style={{ width: '100%' }}
-                    maxTagCount="responsive"
-                  >
-                    <Option value="Marcus Hale">Marcus Hale</Option>
-                    <Option value="Elena Rostova">Elena Rostova</Option>
-                    <Option value="Tom Clark">Tom Clark</Option>
-                    <Option value="Lisa Wong">Lisa Wong</Option>
-                    <Option value="David Foster">David Foster</Option>
-                    <Option value="Emma Green">Emma Green</Option>
-                    <Option value="Lisa Brown">Lisa Brown</Option>
-                    <Option value="David Kim">David Kim</Option>
-                  </Select>
-                </Col>
-              </Row>
-
-              <Row gutter={16} style={{ marginTop: 12 }}>
-                <Col span={12}>
-                  <div className="assignment-field-label">
                     <span>Primary Approver</span>
                   </div>
                   <Select
@@ -408,6 +362,54 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                     <Option value="Manager Craig">Manager Craig</Option>
                     <Option value="David Lee">David Lee</Option>
                     <Option value="Mike Wilson">Mike Wilson</Option>
+                  </Select>
+                </Col>
+              </Row>
+
+              <Row gutter={16} style={{ marginTop: 12 }}>
+                <Col span={12}>
+                  <div className="assignment-field-label">
+                    <span>Team Lead</span>
+                  </div>
+                  <Select
+                    value={currentAssignment.teamLead}
+                    onChange={(val) => updateStationField(stationName, 'teamLead', val)}
+                    placeholder="Select team lead"
+                    style={{ width: '100%' }}
+                    allowClear
+                  >
+                    <Option value="John Smith">John Smith</Option>
+                    <Option value="Mike Wilson">Mike Wilson</Option>
+                    <Option value="Sarah Johnson">Sarah Johnson</Option>
+                    <Option value="James Carter">James Carter</Option>
+                    <Option value="David Foster">David Foster</Option>
+                    <Option value="Emma Green">Emma Green</Option>
+                    <Option value="Lisa Brown">Lisa Brown</Option>
+                    <Option value="Alice Cooper">Alice Cooper</Option>
+                    <Option value="Daniel Brooks">Daniel Brooks</Option>
+                  </Select>
+                </Col>
+                <Col span={12}>
+                  <div className="assignment-field-label">
+                    <span>Assignee</span>
+                  </div>
+                  <Select
+                    mode="multiple"
+                    value={currentAssignment.teamMembers}
+                    onChange={(val) => updateStationField(stationName, 'teamMembers', val)}
+                    placeholder="Select assignee"
+                    style={{ width: '100%' }}
+                    maxTagCount="responsive"
+                    allowClear
+                  >
+                    <Option value="Marcus Hale">Marcus Hale</Option>
+                    <Option value="Elena Rostova">Elena Rostova</Option>
+                    <Option value="Tom Clark">Tom Clark</Option>
+                    <Option value="Lisa Wong">Lisa Wong</Option>
+                    <Option value="David Foster">David Foster</Option>
+                    <Option value="Emma Green">Emma Green</Option>
+                    <Option value="Lisa Brown">Lisa Brown</Option>
+                    <Option value="David Kim">David Kim</Option>
                   </Select>
                 </Col>
               </Row>
