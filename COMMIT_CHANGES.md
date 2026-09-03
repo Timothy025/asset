@@ -4,6 +4,19 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 8fbc00d
+**Date:** 2026-09-03 13:09:33 +0530
+**Message:** feat: remove hierarchy enforcement and add graduated Section/Checklist/Task buttons in work template builder
+
+**Files Modified:**
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- `src/pages/TemplateBuilder/WorkTemplateCanvas.css`
+
+**Summary:**
+Removed the RootStructureMode hierarchy enforcement that previously blocked mixing sections, checklists, and tasks at root level. Replaced the single bottom InlineAddButton with three graduated-height add buttons: Section (48px, tallest), Checklist (38px, medium), Task (28px, smallest). All buttons use the existing pink dashed border style. Section cards now show Checklist + Task add buttons inside. Checklist cards show a Task add button. Insert slots now appear between ALL root-level items. STRUCTURE_MODE_MESSAGES constant and all flatBlocksChecklist/checklistBlocksTask warnings removed. DnD reordering works freely for all item types. TypeScript and Vite build both succeed.
+
+---
+
 ## Commit: 58fea53
 **Date:** 2026-08-27 13:41:27 +0530
 **Message:** Show only person names in approver and assignee pickers.
