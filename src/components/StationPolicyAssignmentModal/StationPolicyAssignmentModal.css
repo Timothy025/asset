@@ -88,13 +88,22 @@
   color: #111827;
 }
 
-.policy-badge-tag {
-  background: #fdf2f4 !important;
-  color: #991b1b !important;
-  border: 1px solid #fecdd3 !important;
-  border-radius: 12px !important;
-  padding: 2px 10px !important;
-  font-size: 12px !important;
+.policy-info-text {
+  font-size: 13px;
+  color: #4b5563;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.policy-info-label {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.policy-info-name {
+  color: #1f2937;
+  font-weight: 600;
 }
 
 .station-works-summary {

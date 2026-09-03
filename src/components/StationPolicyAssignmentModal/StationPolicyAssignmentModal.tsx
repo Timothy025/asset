@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Card, Row, Col, Select, Tag, Button, Alert, Space } from 'antd';
+import { Modal, Card, Row, Col, Select, Tag, Button, Space } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChargingStation, faShieldHalved, faUsers, faUserCheck, faArrowLeft, faCheck } from '@fortawesome/free-solid-svg-icons';
 import './StationPolicyAssignmentModal.css';
@@ -261,14 +261,6 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
         </div>
       </div>
 
-      <Alert
-        message="Different Policies Detected"
-        description="Chargers from nearby stations operate under independent policies. Assignees and approvers for each station are pre-populated based on their policy settings and existing assignments."
-        type="info"
-        showIcon
-        style={{ marginBottom: 16, borderRadius: 6, fontSize: 13 }}
-      />
-
       <div className="station-cards-container">
         {allStationNames.map((stationName) => {
           const config = getStationPolicyConfig(stationName);
@@ -303,10 +295,10 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                       </Tag>
                     )}
                   </div>
-                  <Tag className="policy-badge-tag">
-                    <FontAwesomeIcon icon={faShieldHalved} style={{ marginRight: 5, color: '#E23151' }} />
-                    Policy: <strong>{currentAssignment.policyName}</strong>
-                  </Tag>
+                  <div className="policy-info-text">
+                    <span className="policy-info-label">Policy:</span>
+                    <span className="policy-info-name">{currentAssignment.policyName}</span>
+                  </div>
                 </div>
               }
             >
