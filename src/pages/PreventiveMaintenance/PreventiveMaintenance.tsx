@@ -569,11 +569,11 @@ const PreventiveMaintenance: React.FC = () => {
     const PM_SEED_COUNT = 7;
 
     // Drop older persisted seeds so the trimmed 7-row mock always wins
-    ;['pm_tasks_state_v11', 'pm_tasks_state_v12', 'pm_tasks_state_v13'].forEach((key) => {
+    ;['pm_tasks_state_v11', 'pm_tasks_state_v12', 'pm_tasks_state_v13', 'pm_tasks_state_v14'].forEach((key) => {
       localStorage.removeItem(key);
     });
 
-    const saved = localStorage.getItem('pm_tasks_state_v14');
+    const saved = localStorage.getItem('pm_tasks_state_v15');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -597,6 +597,7 @@ const PreventiveMaintenance: React.FC = () => {
           ...task,
           workType: task.workType === 'Station' || task.workType === 'Asset' ? task.workType : 'Asset',
           status: task.status === 'Overdue' ? 'Unassigned' : task.status,
+          typePower: task.typePower || 'DC | 50kW',
           templateId: task.templateId || (isPmTemplate ? resolved.templateId : task.templateId),
           templateTitle: task.templateTitle || (isPmTemplate ? resolved.templateTitle : task.templateTitle),
           requestedBy: task.requestedBy
@@ -875,7 +876,7 @@ const PreventiveMaintenance: React.FC = () => {
       };
     });
 
-    localStorage.setItem('pm_tasks_state_v14', JSON.stringify(shifted));
+    localStorage.setItem('pm_tasks_state_v15', JSON.stringify(shifted));
     return shifted;
   });
 
@@ -1119,7 +1120,7 @@ const PreventiveMaintenance: React.FC = () => {
         const existingIds = new Set(newAdditionalTasks.map((t) => t.id));
         const filteredPrev = prev.filter((t) => !existingIds.has(t.id));
         const updated = [newTask, ...newAdditionalTasks, ...filteredPrev];
-        localStorage.setItem('pm_tasks_state_v14', JSON.stringify(updated));
+        localStorage.setItem('pm_tasks_state_v15', JSON.stringify(updated));
         return updated;
       });
       if (newAdditionalTasks.length > 0) {
@@ -1224,11 +1225,11 @@ const PreventiveMaintenance: React.FC = () => {
           };
         });
         const combined = [...extraTasks, ...updated];
-        localStorage.setItem('pm_tasks_state_v14', JSON.stringify(combined));
+        localStorage.setItem('pm_tasks_state_v15', JSON.stringify(combined));
         return combined;
       }
 
-      localStorage.setItem('pm_tasks_state_v14', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v15', JSON.stringify(updated));
       return updated;
     });
 
@@ -1269,7 +1270,7 @@ const PreventiveMaintenance: React.FC = () => {
             }
             return task;
           });
-          localStorage.setItem('pm_tasks_state_v14', JSON.stringify(updated));
+          localStorage.setItem('pm_tasks_state_v15', JSON.stringify(updated));
           return updated;
         });
 
@@ -2329,7 +2330,7 @@ const PreventiveMaintenance: React.FC = () => {
   const handleRejectTask = (id: string) => {
     setMaintenanceTasks(prev => {
       const updated = prev.filter(t => t.id !== id);
-      localStorage.setItem('pm_tasks_state_v14', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v15', JSON.stringify(updated));
       return updated;
     });
     message.success('PM request rejected');
