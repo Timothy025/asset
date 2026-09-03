@@ -1568,3 +1568,14 @@ Resolved an issue where `.preventive-maintenance .view-preventive-work-btn` in `
 1. Updated `.preventive-maintenance .view-preventive-work-btn` in `PreventiveMaintenance.css` to `min-width: auto !important; width: auto !important; height: 32px !important; padding: 0 16px !important;`.
 2. Updated `IssueWorkModal.css` with scoped modal selectors and `!important` flags.
 3. Added inline style `{ minWidth: 'auto', width: 'auto', height: 32, padding: '0 16px', flexShrink: 0 }` to `<Button>` in `IssueWorkModal.tsx` and `ReactiveMaintenancePage.tsx` to guarantee the button stays compact.
+
+### Commit 160d0a2
+**Date/Time:** Thu Sep 3 11:02:48 2026 +0530
+**Commit Message:** Remove info Alert and show policy as plain text in StationPolicyAssignmentModal
+**Files Modified:** 
+- `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx`
+- `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.css`
+**Summary of Changes:** 
+Updated `StationPolicyAssignmentModal`:
+1. Removed the blue 'Different Policies Detected' Alert box above the station cards.
+2. Replaced the policy badge chip/tag on each station card header with clean, unbordered plain text format (`Policy: <policyName>`).
