@@ -1848,3 +1848,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/pages/MasterData/PolicyTab.tsx`
 - **Summary**: Updated the coverage preview logic to automatically find and display the exact name of the existing broader policy that is being overridden by the newly created specific policy. Improved the grammar of the informational message to explicitly reference the existing policy by name.
+
+---
+
+### Commit: `54c228b`
+- **Date**: Thu Sep  3 14:33:51 2026 +0530
+- **Message**: `feat(policy): hide coverage preview when no policy is overridden`
+- **Files Modified**:
+  - `src/pages/MasterData/PolicyTab.tsx`
+- **Summary**: Adjusted the Coverage Preview panel behavior so that it remains completely hidden unless a true override scenario occurs. The broad informational text was removed, keeping the UI cleaner when a user is simply creating a new standalone policy that doesn't conflict with or refine any existing ones.
