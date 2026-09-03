@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Card, Row, Col, Select, Tag, Button, Space } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChargingStation, faShieldHalved, faUsers, faUserCheck, faArrowLeft, faCheck } from '@fortawesome/free-solid-svg-icons';
+import { faUsers, faUserCheck, faArrowLeft, faCheck } from '@fortawesome/free-solid-svg-icons';
 import './StationPolicyAssignmentModal.css';
 
 const { Option } = Select;
@@ -249,10 +249,14 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
       destroyOnClose
     >
       <div className="station-policy-modal-header">
-        <div className="station-policy-modal-icon">
-          <FontAwesomeIcon icon={faShieldHalved} />
-        </div>
-        <div>
+        <Button
+          type="text"
+          icon={<FontAwesomeIcon icon={faArrowLeft} />}
+          onClick={onCancel}
+          className="station-policy-back-btn"
+          title="Back to Work Details"
+        />
+        <div style={{ flex: 1 }}>
           <h3 className="station-policy-modal-title">Review Station Policy & Assignees</h3>
           <p className="station-policy-modal-subtitle">
             Selected works span <strong>{allStationNames.length} different stations</strong> governed by separate maintenance policies.
@@ -285,9 +289,6 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
               title={
                 <div className="station-policy-card-header">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span className="station-badge-icon">
-                      <FontAwesomeIcon icon={faChargingStation} />
-                    </span>
                     <span className="station-title-text">{stationName}</span>
                     {isPrimary && (
                       <Tag color="red" style={{ borderRadius: 4, fontWeight: 600, fontSize: 11 }}>
@@ -416,8 +417,8 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
       </div>
 
       <div className="station-policy-modal-footer">
-        <Button onClick={onCancel} icon={<FontAwesomeIcon icon={faArrowLeft} />}>
-          Back to Work Details
+        <Button onClick={onCancel}>
+          Cancel
         </Button>
         <Button
           type="primary"
