@@ -1546,3 +1546,11 @@ Implemented policy-aware multi-station review workflow when selecting recommende
    - Opens `StationPolicyAssignmentModal` to let the user review or adjust per-station assignees and approvers before final submission.
 3. In `PreventiveMaintenance.tsx`:
    - Updated `handleIssueWorkConfirm` to consume `formData.stationAssignments`, properly creating the primary task and issuing all linked tasks under each station's respective customized assignees and approvers.
+
+### Commit 09564fd
+**Date/Time:** Thu Sep 3 10:17:02 2026 +0530
+**Commit Message:** Remove recommended preventive works banner above table in Preventive Maintenance page
+**Files Modified:** 
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+**Summary of Changes:** 
+Removed the 'Recommended preventive works available' banner and expandable panel from above the main table in `PreventiveMaintenance.tsx` per user request (keeping it active inside the Create/Issue Preventive Work modal).
