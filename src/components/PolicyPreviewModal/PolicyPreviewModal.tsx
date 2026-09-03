@@ -412,7 +412,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               dataSource={pmCoverageRows}
               pagination={false}
               bordered={false}
-              size="middle"
+              size="small"
               summary={() => (
                 <Table.Summary fixed>
                   <Table.Summary.Row className="policy-preview-footer-row">
@@ -462,7 +462,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               dataSource={approverRows}
               pagination={false}
               bordered={false}
-              size="middle"
+              size="small"
               summary={() => (
                 <Table.Summary fixed>
                   <Table.Summary.Row className="policy-preview-footer-row">
