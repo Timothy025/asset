@@ -1901,3 +1901,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx`
 - **Summary**: Refactored the "Review Station Policy & Assignees" modal to use an Ant Design `Table` instead of individual stacked cards. Increased the modal width to 1300px and set horizontal scrolling so that the Station Name, Works to Issue, Policy, Primary Approver, Secondary Approver, Team Lead, and Assignees all display cleanly in a single wide row per station.
+
+---
+
+### Commit: `980525a`
+- **Date**: Thu Sep  3 14:54:31 2026 +0530
+- **Message**: `feat(work): update station assignment table to use CPID chips`
+- **Files Modified**:
+  - `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx`
+- **Summary**: Updated the "Review Station Policy & Assignees" modal to align with the Preventive Maintenance table UI. Replaced the clunky "Works to Issue" column with a dedicated "CPIDs" column. CPIDs are now dynamically extracted for each station and displayed as compact grey chips, showing a maximum of 2, with a "+X" tooltip chip for any remaining CPIDs.
