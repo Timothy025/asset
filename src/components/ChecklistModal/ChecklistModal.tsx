@@ -1554,6 +1554,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     if (!isMultiEntryType(item.type)) {
       return [];
     }
+    const matchCount = (() => {
+      const m = (item.label || item.description || '').match(/upload\s+(\d+)\s+(photo|image|file|media)/i);
+      return m ? parseInt(m[1], 10) : 0;
+    })();
+    if ((!item.options || item.options.length <= 1) && matchCount > 1) {
+      return Array.from({ length: matchCount }, (_, i) => `Photo ${i + 1}`);
+    }
     return item.options && item.options.length > 0 ? item.options : [''];
   };
 

@@ -59,7 +59,7 @@ const uploadPhotosTask = (id: string): WorkTemplateItem => ({
   dataType: 'media',
   required: true,
   itemKind: 'task',
-  options: [''],
+  options: ['Photo 1', 'Photo 2', 'Photo 3'],
   isMultiple: true
 })
 

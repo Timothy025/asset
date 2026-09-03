@@ -273,7 +273,15 @@ const MultiResponseEntriesEditor: React.FC<{
     : []
   if (!isMultiResponseType(item.dataType)) return null
 
-  const rawEntries = item.options?.length ? item.options : ['']
+  const matchCount = (() => {
+    const m = (item.description || '').match(/upload\s+(\d+)\s+(photo|image|file|media)/i)
+    return m ? parseInt(m[1], 10) : 0
+  })()
+  const rawEntries = item.options?.length && (item.options.length > 1 || item.options[0])
+    ? item.options
+    : matchCount > 1
+      ? Array.from({ length: matchCount }, (_, i) => `Photo ${i + 1}`)
+      : (item.options?.length ? item.options : [''])
   const entries = rawEntries
   const maxSlots = maxMultiInputSlots(item.dataType)
   const mediaRestricted = isMediaUploadRestricted(item.dataType, entries)
@@ -2096,28 +2104,42 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
 
 export default WorkTemplateCanvas
 
-const toChecklistItem = (item: WorkTemplateItem): WorkChecklistItem => ({
-  id: item.id,
-  description: item.description,
-  dataType: item.dataType,
-  required: item.required,
-  options: item.options,
-  optionLinkedTaskIds: item.optionLinkedTaskIds,
-  linkedTaskId: item.linkedTaskId,
-  visibility: item.visibility,
-  showWhenFieldId: item.showWhenFieldId,
-  showWhenEquals: item.showWhenEquals,
-  showWhenConditions: item.showWhenConditions,
-  defaultValue: item.defaultValue,
-  isReadOnly: item.isReadOnly,
-  readOnlyMode: item.isReadOnly ? 'always' : item.readOnlyMode,
-  value: item.isReadOnly ? item.defaultValue : undefined,
-  fields: item.fields?.map(toChecklistItem),
-  subTasks: item.subTasks?.map(toChecklistItem),
-  children: item.children?.map(toChecklistItem),
-  yesItems: item.yesItems?.map(toChecklistItem),
-  noItems: item.noItems?.map(toChecklistItem)
-})
+const toChecklistItem = (item: WorkTemplateItem): WorkChecklistItem => {
+  const matchCount = (() => {
+    const m = (item.description || '').match(/upload\s+(\d+)\s+(photo|image|file|media)/i)
+    return m ? parseInt(m[1], 10) : 0
+  })()
+  const defaultOptions = matchCount > 1
+    ? Array.from({ length: matchCount }, (_, i) => `Photo ${i + 1}`)
+    : item.options
+  const options = item.options?.length && (item.options.length > 1 || item.options[0])
+    ? item.options
+    : defaultOptions
+
+  return {
+    id: item.id,
+    description: item.description,
+    dataType: item.dataType,
+    itemKind: item.itemKind,
+    required: item.required,
+    options,
+    optionLinkedTaskIds: item.optionLinkedTaskIds,
+    linkedTaskId: item.linkedTaskId,
+    visibility: item.visibility,
+    showWhenFieldId: item.showWhenFieldId,
+    showWhenEquals: item.showWhenEquals,
+    showWhenConditions: item.showWhenConditions,
+    defaultValue: item.defaultValue,
+    isReadOnly: item.isReadOnly,
+    readOnlyMode: item.isReadOnly ? 'always' : item.readOnlyMode,
+    value: item.isReadOnly ? item.defaultValue : undefined,
+    fields: item.fields?.map(toChecklistItem),
+    subTasks: item.subTasks?.map(toChecklistItem),
+    children: item.children?.map(toChecklistItem),
+    yesItems: item.yesItems?.map(toChecklistItem),
+    noItems: item.noItems?.map(toChecklistItem)
+  }
+}
 
 const patchChecklistTree = (
   items: WorkChecklistItem[],
@@ -2138,32 +2160,56 @@ const patchChecklistTree = (
 
 /** Fillable end-user style preview (Cognito-like), without leaving the builder UI. */
 export const WorkTemplatePreview: React.FC<{ tasks: WorkTemplateItem[] }> = ({ tasks }) => {
-  const numbers = buildTaskNumbers(tasks)
-  const [answers, setAnswers] = useState<Record<string, unknown>>({})
-  const { sectionIds, expandedIds, allExpanded, toggleSection, toggleAll } = useSectionExpand(tasks)
+  const [items, setItems] = useState<WorkChecklistItem[]>(() => tasks.map(toChecklistItem))
+
+  React.useEffect(() => {
+    setItems(tasks.map(toChecklistItem))
+  }, [tasks])
+
+  const numbers = useMemo(() => buildTaskNumbers(items as any), [items])
+  const { sectionIds, expandedIds, allExpanded, toggleSection, toggleAll } = useSectionExpand(items as any)
+
+  const answerById = useMemo(() => {
+    const map = new Map<string, unknown>()
+    const walk = (list: WorkChecklistItem[]) => {
+      list.forEach((item) => {
+        map.set(item.id, item.value)
+        walk(item.fields || [])
+        walk(item.subTasks || [])
+        walk(item.children || [])
+        walk(item.yesItems || [])
+        walk(item.noItems || [])
+      })
+    }
+    walk(items)
+    return map
+  }, [items])
+
   const optionReveal = useMemo(
-    () => getOptionRevealState(tasks, (id) => answers[id]),
-    [tasks, answers]
+    () => getOptionRevealState(items as any, (id) => answerById.get(id)),
+    [items, answerById]
   )
 
-  const setAnswer = (id: string, value: unknown) => {
-    setAnswers((prev) => ({ ...prev, [id]: value }))
+  const patchItem = (itemId: string, patch: Partial<WorkChecklistItem>) => {
+    setItems((prev) => patchChecklistTree(prev, itemId, patch))
   }
 
-  const renderTask = (item: WorkTemplateItem) => {
+  const renderTask = (item: WorkChecklistItem) => {
     if (optionReveal.targetIds.has(item.id) && !optionReveal.revealedIds.has(item.id)) return null
     return (
-      <PreviewTaskRow
+      <WorkChecklistTaskItem
         key={item.id}
         item={item}
-        number={numbers.get(item.id)}
-        answer={answers[item.id]}
-        onAnswer={(value) => setAnswer(item.id, value)}
+        onCheckedChange={(checked) => patchItem(item.id, { checked })}
+        onValueChange={(value) => patchItem(item.id, { value })}
+        onItemPatch={patchItem}
+        resolveAnswer={(fieldId) => answerById.get(fieldId)}
+        optionReveal={optionReveal}
       />
     )
   }
 
-  if (tasks.length === 0) {
+  if (items.length === 0) {
     return <div className="work-template-empty">No tasks configured for this template yet.</div>
   }
 
@@ -2182,7 +2228,7 @@ export const WorkTemplatePreview: React.FC<{ tasks: WorkTemplateItem[] }> = ({ t
           </button>
         </div>
       )}
-      {tasks.map((item) => {
+      {items.map((item) => {
         if (item.itemKind === 'section') {
           const isExpanded = expandedIds.has(item.id)
           return (

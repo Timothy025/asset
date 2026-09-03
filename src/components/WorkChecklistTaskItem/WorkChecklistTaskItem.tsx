@@ -12,7 +12,7 @@ import {
   Button,
   Space
 } from 'antd'
-import { UploadOutlined } from '@ant-design/icons'
+import { UploadOutlined, DeleteOutlined } from '@ant-design/icons'
 import {
   getDataTypeColor,
   getDataTypeLabel,
@@ -241,24 +241,28 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
       )}
 
       {isMediaAttachmentType(dataType) && (() => {
-        const remarks = item.options?.length ? [...item.options] : ['']
-        const restricted = isMediaUploadRestricted(dataType, remarks)
+        const matchCount = (() => {
+          const m = (item.description || '').match(/upload\s+(\d+)\s+(photo|image|file|media)/i)
+          return m ? parseInt(m[1], 10) : 0
+        })()
+        const defaultRemarks = matchCount > 1
+          ? Array.from({ length: matchCount }, (_, i) => `Photo ${i + 1}`)
+          : ['']
+        const remarks = item.options?.length && (item.options.length > 1 || item.options[0])
+          ? [...item.options]
+          : defaultRemarks
         const maxSlots = mediaUploadSlotLimit(dataType, remarks)
         const rawValues = Array.isArray(item.value)
           ? item.value.map((v) => String(v ?? ''))
           : item.value != null && item.value !== ''
             ? [String(item.value)]
             : []
-        const slotCount = restricted
-          ? remarks.length
-          : Math.max(remarks.length, rawValues.length, 1)
+        const slotCount = Math.max(remarks.length, rawValues.length, matchCount, 1)
         const slots = Array.from({ length: slotCount }, (_, index) => ({
-          remark: remarks[index] ?? '',
+          remark: remarks[index] ?? `Remarks ${index + 1}`,
           src: rawValues[index] ?? ''
         }))
-        const lastHasMedia = Boolean(String(slots[slots.length - 1]?.src || '').trim())
-        const canAddMore =
-          !restricted && !isReadOnly && lastHasMedia && slots.length < maxSlots
+        const canAddMore = !isReadOnly && slots.length < maxSlots
 
         const setSlotMedia = (index: number, src: string) => {
           const nextValues = slots.map((slot) => slot.src)
@@ -273,16 +277,23 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
         }
 
         const addMediaSlot = () => {
-          if (restricted) return
           onItemPatch?.(item.id, {
-            options: [...slots.map((slot) => slot.remark), ''],
+            options: [...slots.map((slot) => slot.remark), `Remarks ${slots.length + 1}`],
             value: [...slots.map((slot) => slot.src), '']
           })
         }
 
+        const removeMediaSlot = (index: number) => {
+          if (slots.length <= 1) return
+          const nextRemarks = slots.filter((_, i) => i !== index).map((slot) => slot.remark)
+          const nextValues = slots.filter((_, i) => i !== index).map((slot) => slot.src)
+          onItemPatch?.(item.id, { options: nextRemarks })
+          onValueChange(nextValues)
+        }
+
         return (
           <div
-            className="task-options-container"
+            className="task-options-container checklist-media-gallery"
             style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' }}
           >
               {slots.map((slot, optionIndex) => {
@@ -296,6 +307,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
                 return (
                   <div
                     key={`${item.id}-media-${optionIndex}`}
+                    className="checklist-media-tile"
                     style={{ display: 'flex', flexDirection: 'column', gap: 6, width: 128 }}
                   >
                     <div>
@@ -346,9 +358,19 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
                       size="small"
                       readOnly={isReadOnly}
                       disabled={isReadOnly}
-                      placeholder="Remarks"
+                      placeholder={slots.length > 1 ? `Remarks ${optionIndex + 1}` : 'Remarks'}
                       onChange={(e) => setSlotRemark(optionIndex, e.target.value)}
                     />
+                    {slots.length > 1 && !isReadOnly && (
+                      <Button
+                        type="text"
+                        danger
+                        size="small"
+                        icon={<DeleteOutlined />}
+                        style={{ fontSize: 11, padding: 0, height: 20, alignSelf: 'flex-end' }}
+                        onClick={() => removeMediaSlot(optionIndex)}
+                      />
+                    )}
                   </div>
                 )
               })}
