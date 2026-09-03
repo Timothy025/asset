@@ -1667,3 +1667,13 @@ Removed the subtitle text (`Selected works span X different stations governed by
 - **Files Modified**:
   - `src/pages/MasterData/PolicyTab.tsx`
 - **Summary**: Upgraded the table filters in the Policies tab to use a customized `Tree` filter dropdown for the Hierarchy and Make columns, bringing them in line with the advanced filtering available in other modules. Additionally, converted the Work Template column filter into a multi-select checkbox list for a more intuitive filtering experience.
+
+---
+
+### Commit e422a64
+**Date/Time:** Thu Sep 3 11:58:59 2026 +0530
+**Commit Message:** Fix Type | Power column data missing in Preventive Maintenance table
+**Files Modified:** 
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+**Summary of Changes:** 
+Fixed the "Type | Power" column showing empty values in the Preventive Maintenance table. The issue was caused by stale localStorage data (v14) that was missing the `typePower` field. Bumped localStorage version from `pm_tasks_state_v14` to `pm_tasks_state_v15` to force a fresh reseed with correct `typePower` values, and added a `typePower` fallback (`'DC | 50kW'`) in the restore path to protect against future missing data.
