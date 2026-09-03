@@ -35,7 +35,7 @@ import PolicyTab, { PolicyTabHandle } from './PolicyTab'
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faClone } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faClone, faEye } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
@@ -3849,18 +3849,31 @@ const MasterDataPage: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+            {activeTab === 'policy' && (
               <Button
-                type="primary"
-                icon={<FontAwesomeIcon icon={faPlus} />}
-                onClick={handleAddClick}
+                icon={<FontAwesomeIcon icon={faEye} />}
+                onClick={() => policyTabRef.current?.openPreview()}
                 style={{
-                  backgroundColor: (activeTab === 'rules' || activeTab === 'partner-type' || activeTab === 'policy') ? '#E23151' : colors.primary.main,
-                  borderColor: (activeTab === 'rules' || activeTab === 'partner-type' || activeTab === 'policy') ? '#E23151' : colors.primary.main
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6
                 }}
               >
-                {getAddButtonText()}
+                Preview
               </Button>
-            </div>
+            )}
+            <Button
+              type="primary"
+              icon={<FontAwesomeIcon icon={faPlus} />}
+              onClick={handleAddClick}
+              style={{
+                backgroundColor: (activeTab === 'rules' || activeTab === 'partner-type' || activeTab === 'policy') ? '#E23151' : colors.primary.main,
+                borderColor: (activeTab === 'rules' || activeTab === 'partner-type' || activeTab === 'policy') ? '#E23151' : colors.primary.main
+              }}
+            >
+              {getAddButtonText()}
+            </Button>
+          </div>
         </div>
       </div>
 

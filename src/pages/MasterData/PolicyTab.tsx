@@ -28,6 +28,7 @@ import { faClone, faEdit, faPlus, faTrash, faXmark } from '@fortawesome/free-sol
 import dayjs from 'dayjs'
 import useLocalStorage from '../../hooks/useLocalStorage'
 import HierarchyLevelsField from '../../components/HierarchyLevelsField/HierarchyLevelsField'
+import PolicyPreviewModal from '../../components/PolicyPreviewModal/PolicyPreviewModal'
 import { WORK_MOCK_TEMPLATES } from '../../data/mockTemplateData'
 import {
   buildHierarchyFields,
@@ -412,6 +413,7 @@ const getAlignedConditions = (conditions?: any[]) => {
 
 export interface PolicyTabHandle {
   createPolicy: () => void
+  openPreview: () => void
 }
 
 interface PolicyTabProps {
@@ -421,6 +423,7 @@ interface PolicyTabProps {
 const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab({ searchValue }, ref) {
   const [policySubTab, setPolicySubTab] = useState('preventive-maintenance')
   const [chargerCatalog, setChargerCatalog] = useState<Array<{ oem?: string; model?: string; type?: string }>>([])
+  const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false)
 
   const [pmPolicies, setPmPolicies] = useLocalStorage<PMPolicy[]>(POLICY_STORAGE_KEY, INITIAL_PM_POLICIES)
   const [isPolicyEditorOpen, setIsPolicyEditorOpen] = useState(false)
@@ -760,7 +763,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   }
 
   useImperativeHandle(ref, () => ({
-    createPolicy: handleCreatePolicy
+    createPolicy: handleCreatePolicy,
+    openPreview: () => setIsPreviewModalOpen(true)
   }), [policySubTab])
 
   const pmPolicyColumns: ColumnsType<PMPolicy> = [
@@ -1462,6 +1466,14 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           </div>
         )}
       </Modal>
+
+      <PolicyPreviewModal
+        open={isPreviewModalOpen}
+        onClose={() => setIsPreviewModalOpen(false)}
+        activeSubTab={policySubTab as any}
+        maintenancePolicies={maintenancePolicies}
+        pmPolicies={pmPolicies}
+      />
     </div>
   )
 })
