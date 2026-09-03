@@ -1879,3 +1879,16 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/pages/MasterData/PolicyTab.tsx`
 - **Summary**: Adjusted the wording in the Coverage Preview panel so it explicitly mentions the overridden policy name when describing the fallback logic (e.g., "[Policy X] will now automatically apply only to DC chargers"), rather than using an ambiguous "It".
+
+---
+
+### Commit 80971dd
+**Date/Time:** Thu Sep 3 14:37:24 2026 +0530
+**Commit Message:** Replace Hierarchy Select with searchable Cascader component in PolicyPreviewModal
+**Files Modified:** 
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.tsx`
+**Summary of Changes:** 
+1. Replaced the flat `<Select>` hierarchy dropdown with Ant Design's `<Cascader>` component in `PolicyPreviewModal.tsx`.
+2. Connected `HIERARCHY_CASCADER_OPTIONS` to allow drill-down navigation from Country > Region > State > City > Station.
+3. Enabled `showSearch` and `changeOnSelect` so users can search across all hierarchy levels and select at any node level.
+4. Added dynamic path-to-breadcrumb resolution (`hierarchyDisplayString`) and hierarchical fallback matching so selecting any state, region, city, or station correctly updates the metric cards.
