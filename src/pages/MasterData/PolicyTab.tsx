@@ -355,40 +355,24 @@ const CoveragePreviewPanel: React.FC<{
     return !pRestrictsType;
   });
 
-const overriddenPolicyName = overriddenPolicy ? `'${overriddenPolicy.name || overriddenPolicy.policyName}'` : 'any existing broader policies';
-  const overriddenTargetText = overriddenPolicy ? 'It will' : 'They will';
+// If there's no policy to override, or this isn't a refining policy, show nothing.
+  if (!overriddenPolicy || !hasChargerType || !oppositeType) return null;
 
-  if (hasChargerType && oppositeType) {
-    return (
-      <div style={{ marginTop: 16, padding: 16, backgroundColor: '#f6ffed', border: '1px solid #b7eb8f', borderRadius: 6 }}>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-          <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a', marginTop: 3 }} />
-          <div>
-            <Text strong style={{ color: '#237804', display: 'block', marginBottom: 4 }}>Coverage Refined</Text>
-            <Text style={{ fontSize: 13, color: '#389e0d' }}>
-              This policy targets <b>{types}</b> chargers in <b>{hierarchyStr}</b>. It overrides <b>{overriddenPolicyName}</b> which targeted all chargers in this hierarchy. {overriddenTargetText} automatically apply only to <b>{oppositeType}</b> chargers in {hierarchyStr}.
-            </Text>
-          </div>
+  const overriddenPolicyName = `'${overriddenPolicy.name || overriddenPolicy.policyName}'`;
+
+  return (
+    <div style={{ marginTop: 16, padding: 16, backgroundColor: '#f6ffed', border: '1px solid #b7eb8f', borderRadius: 6 }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+        <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a', marginTop: 3 }} />
+        <div>
+          <Text strong style={{ color: '#237804', display: 'block', marginBottom: 4 }}>Coverage Refined</Text>
+          <Text style={{ fontSize: 13, color: '#389e0d' }}>
+            This policy targets <b>{types}</b> chargers in <b>{hierarchyStr}</b>. It overrides <b>{overriddenPolicyName}</b> which targeted all chargers in this hierarchy. It will automatically apply only to <b>{oppositeType}</b> chargers in {hierarchyStr}.
+          </Text>
         </div>
       </div>
-    );
-  } else if (hasHierarchy && !hasChargerType) {
-    return (
-      <div style={{ marginTop: 16, padding: 16, backgroundColor: '#e6f4ff', border: '1px solid #91caff', borderRadius: 6 }}>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-          <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#1677ff', marginTop: 3 }} />
-          <div>
-            <Text strong style={{ color: '#0958d9', display: 'block', marginBottom: 4 }}>Broad Coverage</Text>
-            <Text style={{ fontSize: 13, color: '#0958d9' }}>
-              This policy applies to <b>all chargers</b> in <b>{hierarchyStr}</b>. If you create a more specific policy later (e.g., just for AC chargers), it will automatically override this one for those specific assets.
-            </Text>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return null;
+    </div>
+  );
 }
 
 const PolicyScopeFields: React.FC<{
