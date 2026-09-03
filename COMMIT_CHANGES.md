@@ -1623,3 +1623,20 @@ Added the second modal (`StationPolicyAssignmentModal`) to the Reactive Maintena
 1. When creating service work in `ReactiveMaintenancePage.tsx`, if recommended preventive works from different stations or policies are selected (`linkedWorkIds.length > 0 && uniqueStations.length > 1`), clicking "Create Work" opens the Station Policy & Assignment Review Modal.
 2. Displays each station in separate cards with its policy name in plain text, and non-mandatory fields ordered as Primary Approver, Secondary Approver, Team Lead, and Assignee.
 3. Upon confirmation or canceling/clicking the top back arrow, smoothly returns to the Create Service Work modal or completes the work creation and issues the linked works.
+
+### Commit c9da119
+**Date/Time:** Thu Sep 3 11:22:27 2026 +0530
+**Commit Message:** Make Team Lead and Assignee optional across Reactive and Preventive Maintenance modals
+**Files Modified:** 
+- `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
+- `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `src/components/WorklistModal/WorklistModal.tsx`
+**Summary of Changes:** 
+1. Made `Team Lead` and `Assignee` non-mandatory in **Reactive Maintenance** (`ReactiveMaintenancePage.tsx`):
+   - Removed `rules={[{ required: true, ... }]}` and red asterisks `*` from both fields.
+   - Enabled `allowClear` on both `<Select>` components.
+2. In **Create Preventive Work / Issue Work** (`IssueWorkModal.tsx`):
+   - Added `allowClear` on the Assignee (`teamMembers`) select in both single and bulk issue modes.
+3. In `ChecklistModal.tsx` and `WorklistModal.tsx`:
+   - Removed required validation from `assignee` and added `allowClear`.
