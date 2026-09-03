@@ -73,6 +73,7 @@ import { CSS } from '@dnd-kit/utilities';
 import dayjs from 'dayjs';
 import { ScheduledPmWork, scheduledPmWorksData, getNearbyStationPmWorks } from '../../data/scheduledPmWorksData';
 import { SortableCreateWorkTaskItem, CreateWorkTaskItem } from '../../components/CreateWorkTaskItem/SortableCreateWorkTaskItem';
+import StationPolicyAssignmentModal, { StationAssignment, StationWorkSummary } from '../../components/StationPolicyAssignmentModal/StationPolicyAssignmentModal';
 import './ReactiveMaintenancePage.css';
 import '../../components/IssueWorkModal/IssueWorkModal.css';
 import '../TemplateBuilder/TemplateBuilderPage.css';
@@ -1375,6 +1376,8 @@ const ReactiveMaintenancePage: React.FC = () => {
   const [showAllStationPmWorks, setShowAllStationPmWorks] = useState(false);
   const [showCombinedWorks, setShowCombinedWorks] = useState(false);
   const [linkedWorkIds, setLinkedWorkIds] = useState<string[]>([]);
+  const [isStationPolicyModalOpen, setIsStationPolicyModalOpen] = useState(false);
+  const [pendingCreateWorkData, setPendingCreateWorkData] = useState<any>(null);
   const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
   const [selectedIssueWork, setSelectedIssueWork] = useState<ScheduledPmWork | null>(null);
   const [activeCard, setActiveCard] = useState<string>('All');
@@ -1469,8 +1472,22 @@ const ReactiveMaintenancePage: React.FC = () => {
     return getNearbyStationPmWorks(selectedChargingStation);
   }, [selectedChargingStation]);
 
+  const linkedWorkSummaries: StationWorkSummary[] = useMemo(() => {
+    return stationPmWorks
+      .filter((w) => linkedWorkIds.includes(w.id))
+      .map((w) => ({
+        id: w.id,
+        stationName: w.stationName,
+        title: w.workTitle,
+        cpId: w.cpId,
+        assignee: w.assignee
+      }));
+  }, [stationPmWorks, linkedWorkIds]);
+
   const handleCloseCreateWorkModal = () => {
     setIsCreateWorkModalOpen(false);
+    setIsStationPolicyModalOpen(false);
+    setPendingCreateWorkData(null);
     setEditingWork(null);
     setShowAllChargerPmWorks(false);
     setShowAllStationPmWorks(false);
@@ -1638,17 +1655,43 @@ const ReactiveMaintenancePage: React.FC = () => {
   };
 
 
-  // Handle create work
-  const handleCreateWork = (values: any) => {
-    console.log('Create work:', values);
-    message.success('Service work created successfully.');
+  const finishCreateWork = (values: any, stationAssignments?: Record<string, StationAssignment>) => {
+    console.log('Create work:', values, 'Station assignments:', stationAssignments);
+    const count = linkedWorkIds.length;
+    if (count > 0) {
+      message.success(`Service work created and ${count} preventive ${count === 1 ? 'work' : 'works'} issued across stations.`);
+    } else {
+      message.success(editingWork ? 'Service work updated successfully.' : 'Service work created successfully.');
+    }
     handleCloseCreateWorkModal();
 
     // Generate a new work ID
     const newWorkId = `SW${String(serviceWorksData.length + 1).padStart(3, '0')} `;
+    console.log('Created service work:', newWorkId, values);
+  };
 
-    // Navigation to /work-details removed as the page has been deleted
-    console.log('Would navigate to work details for:', newWorkId, values);
+  // Handle create work
+  const handleCreateWork = (values: any) => {
+    const selectedLinked = stationPmWorks.filter((w) => linkedWorkIds.includes(w.id));
+    const stationFromValues = String(values.chargingStation || selectedChargingStation || '').split('|')[0].trim();
+    const uniqueStations = Array.from(
+      new Set([stationFromValues, ...selectedLinked.map((w) => w.stationName)].filter(Boolean))
+    );
+
+    // If works from different stations or policies are selected
+    if (linkedWorkIds.length > 0 && uniqueStations.length > 1) {
+      setPendingCreateWorkData(values);
+      setIsStationPolicyModalOpen(true);
+      return;
+    }
+
+    finishCreateWork(values);
+  };
+
+  const handleStationPolicyConfirm = (stationAssignments: Record<string, StationAssignment>) => {
+    if (pendingCreateWorkData) {
+      finishCreateWork(pendingCreateWorkData, stationAssignments);
+    }
   };
 
   const handleWorkCardClick = (work: ServiceWork) => {
@@ -3409,6 +3452,23 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
           </div>
         </Form>
       </Modal>
+
+      <StationPolicyAssignmentModal
+        visible={isStationPolicyModalOpen}
+        onCancel={() => setIsStationPolicyModalOpen(false)}
+        onConfirm={handleStationPolicyConfirm}
+        primaryStationName={String(pendingCreateWorkData?.chargingStation || selectedChargingStation || '').split('|')[0].trim()}
+        primaryWorkTitle={pendingCreateWorkData?.title || createWorkForm.getFieldValue('title') || 'Service Work'}
+        primaryChargePoint={pendingCreateWorkData?.chargePoint || createWorkForm.getFieldValue('chargePoint')}
+        primaryFormValues={{
+          teamLead: pendingCreateWorkData?.teamLead || createWorkForm.getFieldValue('teamLead'),
+          teamMembers: pendingCreateWorkData?.teamMembers || createWorkForm.getFieldValue('teamMembers'),
+          primaryApprover: pendingCreateWorkData?.primaryApprover || createWorkForm.getFieldValue('primaryApprover'),
+          secondaryApprover: pendingCreateWorkData?.secondaryApprover || createWorkForm.getFieldValue('secondaryApprover')
+        }}
+        linkedWorks={linkedWorkSummaries}
+        isCreate={!editingWork}
+      />
 
 
 
