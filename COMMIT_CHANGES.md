@@ -1798,3 +1798,20 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/pages/MasterData/MasterDataPage.tsx`
 - **Summary**: Completely removed the "Asset Care Plan" (ACP) section from the Charger creation/edit modal in Master Data. This includes removing the dynamic Form.List logic, UI blocks, and the associated warning modal that used to prompt the user if they tried to save without an ACP.
+
+---
+
+### Commit 8e7d672
+**Date/Time:** Thu Sep 3 14:17:57 2026 +0530
+**Commit Message:** Expand Preventive Maintenance works images with 12 distinct photos and richer attachments
+**Files Modified:** 
+- `src/utils/mediaRemarks.ts`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/components/ChecklistModal/ChecklistModal.tsx`
+- `public/images/pm/pm-5.jpg` to `pm-12.webp`
+**Summary of Changes:** 
+1. Added 8 new high-resolution EV charger inspection photos (`pm-5.jpg` through `pm-12.webp`) into `public/images/pm/`.
+2. Expanded `PM_DEMO_PHOTOS` in `src/utils/mediaRemarks.ts` to 12 distinct photo items with descriptive maintenance remarks (cable terminals, main LT/DB panels, earthing pits, gun cleanliness, internal blower cleaning, surge protection, canopy structure, and safety equipment).
+3. Updated photo distribution logic with an ID-based hash offset so checklist items display varied, unique photos across the inspection rather than repeating the same images.
+4. Expanded dummy/sample checklist items in `PreventiveMaintenance.tsx` to include multiple photo checkpoints (up to 12 photos).
+5. Connected `ChecklistModal`'s Attachment modal to dynamically aggregate all checklist images and documents so opening Attachments displays the full set of inspection photos.
