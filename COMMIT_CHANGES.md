@@ -1591,3 +1591,12 @@ Updated `StationPolicyAssignmentModal`:
 1. Replaced the "Back to Work Details" footer button with a clean back arrow button (`faArrowLeft`) at the top of the modal header, returning the user to the work details modal.
 2. Removed the charger icon (`faChargingStation`) from each station card header.
 3. Updated the modal footer to neatly align action buttons to the right.
+
+---
+
+### Commit: `8808663`
+- **Date**: Thu Sep  3 11:09:48 2026 +0530
+- **Message**: `feat(master-data): add extensive sorting and filtering for all relevant columns in Policies tab`
+- **Files Modified**:
+  - `src/pages/MasterData/PolicyTab.tsx`
+- **Summary**: Implemented comprehensive sorting and filtering to match the standard experience of other tables across the application. Added checkbox filters for "Work Type" and "Charger type" columns. Added text search filtering and alphabetical sorting for "Assignee" and "Work Template" columns. Ensured robust typings to support data contracts for both `PMPolicy` and `MaintenancePolicy` lists seamlessly.
