@@ -1526,3 +1526,23 @@ Updated the right-side tasks configuration section in `IssueWorkModal` to have t
 **Summary of Changes:** 
 Reduced the width and height of the 'View' button (`.view-preventive-work-btn`) in `IssueWorkModal`:
 1. Changed `min-width` from `140px` to `auto`, and height from `38px` to `32px` with `padding: 0 16px` to neatly hug the eye icon and 'View' label, matching the compact button dimensions used in the Create Service Work modal.
+
+### Commit 586de64
+**Date/Time:** Thu Sep 3 10:14:24 2026 +0530
+**Commit Message:** Add StationPolicyAssignmentModal to review and customize assignees/approvers per station when multiple policies are involved
+**Files Modified:** 
+- `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx`
+- `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.css`
+- `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+**Summary of Changes:** 
+Implemented policy-aware multi-station review workflow when selecting recommended preventive works:
+1. Created `StationPolicyAssignmentModal`:
+   - Automatically detects when included recommended works span chargers from different stations governed by separate maintenance policies.
+   - Displays each selected station in a separate dedicated card with its policy name badge and summary of works/charge points.
+   - Pre-populates existing assignees (from work records or the main modal form) and approvers (from the respective station's policy defaults), allowing full customization of Team Lead, Team Members, Primary Approver, and Secondary Approver per station.
+2. In `IssueWorkModal.tsx`:
+   - Updated `handleOk` to detect when multiple stations/policies are involved in `linkedWorkIds`.
+   - Opens `StationPolicyAssignmentModal` to let the user review or adjust per-station assignees and approvers before final submission.
+3. In `PreventiveMaintenance.tsx`:
+   - Updated `handleIssueWorkConfirm` to consume `formData.stationAssignments`, properly creating the primary task and issuing all linked tasks under each station's respective customized assignees and approvers.
