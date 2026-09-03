@@ -38,7 +38,7 @@ import {
   getTemplateTasks
 } from '../../data/mockTemplateData';
 import { getOptionRevealState, buildTaskNumbers } from '../../utils/workTemplateModel';
-import { exampleAttachmentValues, exampleAttachmentRemarks, isDocumentEvidenceItem } from '../../utils/mediaRemarks';
+import { exampleAttachmentValues, exampleAttachmentRemarks, isDocumentEvidenceItem, PM_DEMO_PHOTOS } from '../../utils/mediaRemarks';
 import { isMediaAttachmentType, isMediaUploadRestricted, maxMultiInputSlots, mediaUploadSlotLimit, showsPerSlotRemarks } from '../../utils/checklistDataTypes';
 import dayjs from 'dayjs';
 import './ChecklistModal.css';
@@ -673,6 +673,50 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [sessionActivities, setSessionActivities] = useState<WorkActivityItem[]>([]);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isWorkDetailsModalVisible, setIsWorkDetailsModalVisible] = useState(false);
+
+  const checklistAttachments = useMemo(() => {
+    const list: any[] = [];
+    let counter = 1;
+    if (effectiveChecklist?.items) {
+      effectiveChecklist.items.forEach((item) => {
+        if (item.type === 'image' || isMediaAttachmentType(item.dataType)) {
+          const vals = Array.isArray(item.value) ? item.value : (item.value ? [item.value] : []);
+          const opts = Array.isArray(item.options) ? item.options : [];
+          vals.forEach((v, idx) => {
+            if (typeof v === 'string' && v.trim()) {
+              list.push({
+                id: `att-${counter++}`,
+                name: opts[idx] || `${item.label || 'Inspection Photo'} ${idx + 1}`,
+                type: 'image' as const,
+                url: v,
+                size: `${(1.2 + ((counter % 5) * 0.3)).toFixed(1)} MB`,
+                uploadedBy: task?.assignee || 'Field Technician',
+                uploadedAt: task?.startDate || '2024-09-01',
+                thumbnail: v
+              });
+            }
+          });
+        }
+      });
+    }
+
+    if (list.length === 0) {
+      PM_DEMO_PHOTOS.forEach((photo, idx) => {
+        list.push({
+          id: `att-${counter++}`,
+          name: photo.remark,
+          type: 'image' as const,
+          url: photo.src,
+          size: `${(1.2 + ((idx % 4) * 0.4)).toFixed(1)} MB`,
+          uploadedBy: task?.assignee || 'Field Technician',
+          uploadedAt: task?.startDate || '2024-09-01',
+          thumbnail: photo.src
+        });
+      });
+    }
+
+    return list;
+  }, [effectiveChecklist, task]);
   const [editingDateField, setEditingDateField] = useState<'start' | 'end' | 'range' | null>(null);
   const [pendingDateChange, setPendingDateChange] = useState<{
     field: 'start' | 'end';
@@ -3740,7 +3784,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       < AttachmentModal
         visible={isAttachmentModalVisible}
         onClose={() => setIsAttachmentModalVisible(false)}
-        attachments={[]}
+        attachments={checklistAttachments}
         taskName={task?.title || ''}
       />
 

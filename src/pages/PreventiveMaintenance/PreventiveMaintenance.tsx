@@ -2431,10 +2431,28 @@ const PreventiveMaintenance: React.FC = () => {
         {
           id: '6',
           type: 'image',
-          label: 'Upload photos of the station after maintenance',
+          label: 'Upload photos of the station & charger after maintenance',
           required: true,
-          options: [''],
-          value: undefined
+          options: [
+            'Overview of charging station & parking bay',
+            'Close-up of charger cabinet & screen condition',
+            'Surrounding area / cable management accessories',
+            'Commercial DC fast charger dual-gun inspection',
+            'Cable alley & terminal connection verification',
+            'Main LT / DB panel & breaker switch inspection',
+            'Earthing pit & ground integrity measurement',
+            'Charging gun, inlet & contact pins cleanliness'
+          ],
+          value: [
+            '/images/pm/pm-1.png',
+            '/images/pm/pm-2.jpeg',
+            '/images/pm/pm-3.webp',
+            '/images/pm/pm-4.jpg',
+            '/images/pm/pm-5.jpg',
+            '/images/pm/pm-6.jpg',
+            '/images/pm/pm-7.webp',
+            '/images/pm/pm-8.webp'
+          ]
         },
         {
           id: '7',
@@ -2443,6 +2461,24 @@ const PreventiveMaintenance: React.FC = () => {
           required: false,
           options: ['Maintenance report', 'Spare parts list'],
           value: ['Maintenance report', 'Spare parts list'].map((label) => exampleDocumentName(label))
+        },
+        {
+          id: '8',
+          type: 'image',
+          label: 'Component & internal cleaning verification photos',
+          required: false,
+          options: [
+            'Internal component blower cleaning & dust removal',
+            'Surge protection device & MFM meter readings',
+            'Canopy structural check & foundation bolt tightness',
+            'Safety signage & fire extinguisher readiness'
+          ],
+          value: [
+            '/images/pm/pm-9.jpg',
+            '/images/pm/pm-10.jpg',
+            '/images/pm/pm-11.webp',
+            '/images/pm/pm-12.webp'
+          ]
         }
       ];
 

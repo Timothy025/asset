@@ -1,14 +1,22 @@
 import { isMediaAttachmentType } from './checklistDataTypes'
 
 /** @deprecated Prefer a single empty media slot (`['']`); field team adds images + remarks progressively. */
-export const THREE_PHOTO_REMARKS = ['Photo 1', 'Photo 2', 'Photo 3']
+export const THREE_PHOTO_REMARKS = ['Photo 1', 'Photo 2', 'Photo 3', 'Photo 4']
 
-/** Demo photos from `Images_PM` (served from /images/pm). */
+/** Expanded demo photos from EV charger maintenance inspections (served from /images/pm). */
 export const PM_DEMO_PHOTOS = [
-  { src: '/images/pm/pm-1.png', remark: 'Overview of inspection area' },
-  { src: '/images/pm/pm-2.jpeg', remark: 'Close-up of equipment condition' },
-  { src: '/images/pm/pm-3.webp', remark: 'Surrounding area / accessories' },
-  { src: '/images/pm/pm-4.jpg', remark: 'Additional evidence photo' },
+  { src: '/images/pm/pm-1.png', remark: 'Overview of charging station & parking bay' },
+  { src: '/images/pm/pm-2.jpeg', remark: 'Close-up of charger cabinet & screen condition' },
+  { src: '/images/pm/pm-3.webp', remark: 'Surrounding area / cable management accessories' },
+  { src: '/images/pm/pm-4.jpg', remark: 'Commercial DC fast charger dual-gun inspection' },
+  { src: '/images/pm/pm-5.jpg', remark: 'Cable alley & terminal connection verification' },
+  { src: '/images/pm/pm-6.jpg', remark: 'Main LT / DB panel & breaker switch inspection' },
+  { src: '/images/pm/pm-7.webp', remark: 'Earthing pit & ground integrity measurement' },
+  { src: '/images/pm/pm-8.webp', remark: 'Charging gun, inlet & contact pins cleanliness' },
+  { src: '/images/pm/pm-9.jpg', remark: 'Internal component blower cleaning & dust removal' },
+  { src: '/images/pm/pm-10.jpg', remark: 'Surge protection device & MFM meter readings' },
+  { src: '/images/pm/pm-11.webp', remark: 'Canopy structural check & foundation bolt tightness' },
+  { src: '/images/pm/pm-12.webp', remark: 'Safety signage & fire extinguisher readiness' },
 ] as const
 
 export const isDocumentEvidenceItem = (item: { options?: string[]; description?: string; label?: string }) => {
@@ -16,7 +24,7 @@ export const isDocumentEvidenceItem = (item: { options?: string[]; description?:
   return /certificate|document|SLD|diagram|\.pdf/i.test(blob)
 }
 
-const PHOTO_COLORS = ['#0ea5e9', '#10b981', '#f59e0b']
+const PHOTO_COLORS = ['#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6']
 
 export const examplePhotoDataUri = (label: string, index: number) => {
   const fill = PHOTO_COLORS[index % PHOTO_COLORS.length]
@@ -36,6 +44,7 @@ const wantsPhotoEvidence = (item: { options?: string[]; description?: string; la
 
 /** Seed demo attachment URLs for View Work / completed previews. */
 export const exampleAttachmentValues = (item: {
+  id?: string
   options?: string[]
   description?: string
   label?: string
@@ -49,8 +58,9 @@ export const exampleAttachmentValues = (item: {
     return options.map((option) => exampleDocumentName(option))
   }
   if (wantsPhotoEvidence(item)) {
-    const count = options.length > 1 ? options.length : Math.min(3, PM_DEMO_PHOTOS.length)
-    return Array.from({ length: count }, (_, index) => PM_DEMO_PHOTOS[index % PM_DEMO_PHOTOS.length].src)
+    const count = options.length > 1 ? options.length : Math.min(4, PM_DEMO_PHOTOS.length)
+    const idHash = (item.id || item.description || item.label || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0)
+    return Array.from({ length: count }, (_, index) => PM_DEMO_PHOTOS[(idHash + index) % PM_DEMO_PHOTOS.length].src)
   }
   if (options.length < 2) return undefined
   return options.map((option, index) => examplePhotoDataUri(option || `Photo ${index + 1}`, index))
@@ -58,6 +68,7 @@ export const exampleAttachmentValues = (item: {
 
 /** Remarks labels paired with seeded PM demo photos. */
 export const exampleAttachmentRemarks = (item: {
+  id?: string
   options?: string[]
   description?: string
   label?: string
@@ -67,10 +78,11 @@ export const exampleAttachmentRemarks = (item: {
     return item.options?.length ? [...item.options] : undefined
   }
   const options = item.options?.length ? item.options : ['']
-  const count = options.length > 1 ? options.length : Math.min(3, PM_DEMO_PHOTOS.length)
+  const count = options.length > 1 ? options.length : Math.min(4, PM_DEMO_PHOTOS.length)
+  const idHash = (item.id || item.description || item.label || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0)
   return Array.from({ length: count }, (_, index) => {
     const existing = String(options[index] || '').trim()
     if (existing) return existing
-    return PM_DEMO_PHOTOS[index % PM_DEMO_PHOTOS.length].remark
+    return PM_DEMO_PHOTOS[(idHash + index) % PM_DEMO_PHOTOS.length].remark
   })
 }
