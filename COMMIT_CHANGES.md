@@ -1517,3 +1517,12 @@ Updated the right-side tasks configuration section in `IssueWorkModal` to have t
 1. Created reusable `SortableCreateWorkTaskItem` component with drag handles, editable task descriptions, data type selectors, option builders for choice types, per-slot remarks inputs for multi-input/media types, duplicate and delete actions.
 2. In `IssueWorkModal.tsx`, replaced `WorkTemplateCanvas` with the dynamic tasks header (showing `Add Task` button and `Select Template` dropdown when no template/tasks, or `Tasks` title and searchable template select with `allowClear` when configured), drag-and-drop sortable task list via `@dnd-kit`, and bottom dashed `+ Add Task` button.
 3. Updated `ReactiveMaintenancePage.tsx` to share `SortableCreateWorkTaskItem` for full consistency across modals.
+
+### Commit 0e31fe3
+**Date/Time:** Thu Sep 3 10:07:47 2026 +0530
+**Commit Message:** Reduce width and height of View button in IssueWorkModal
+**Files Modified:** 
+- `src/components/IssueWorkModal/IssueWorkModal.css`
+**Summary of Changes:** 
+Reduced the width and height of the 'View' button (`.view-preventive-work-btn`) in `IssueWorkModal`:
+1. Changed `min-width` from `140px` to `auto`, and height from `38px` to `32px` with `padding: 0 16px` to neatly hug the eye icon and 'View' label, matching the compact button dimensions used in the Create Service Work modal.
