@@ -1658,3 +1658,12 @@ Removed the subtitle text (`Selected works span X different stations governed by
 - **Files Modified**:
   - `src/pages/MasterData/PolicyTab.tsx`
 - **Summary**: Removed the explicit search icon override from custom filter dropdowns so that the standard Ant Design funnel icon is used uniformly. Additionally, extended the custom text filtering functionality to the remaining columns (Hierarchy, Make, and Charger Type) in both policy tables, ensuring that all sub-columns under "Applies to" are fully filterable.
+
+---
+
+### Commit: `5908474`
+- **Date**: Thu Sep  3 11:46:59 2026 +0530
+- **Message**: `feat(master-data): add tree filter dropdown for Hierarchy and Make, and checkbox filter for Work Template`
+- **Files Modified**:
+  - `src/pages/MasterData/PolicyTab.tsx`
+- **Summary**: Upgraded the table filters in the Policies tab to use a customized `Tree` filter dropdown for the Hierarchy and Make columns, bringing them in line with the advanced filtering available in other modules. Additionally, converted the Work Template column filter into a multi-select checkbox list for a more intuitive filtering experience.
