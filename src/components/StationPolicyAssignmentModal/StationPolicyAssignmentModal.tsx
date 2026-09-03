@@ -258,10 +258,6 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
         />
         <div style={{ flex: 1 }}>
           <h3 className="station-policy-modal-title">Review Station Policy & Assignees</h3>
-          <p className="station-policy-modal-subtitle">
-            Selected works span <strong>{allStationNames.length} different stations</strong> governed by separate maintenance policies.
-            Verify or customize the team lead, members, and approvers for each station below.
-          </p>
         </div>
       </div>
 

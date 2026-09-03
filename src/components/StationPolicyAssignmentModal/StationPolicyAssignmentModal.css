@@ -6,7 +6,7 @@
 
 .station-policy-modal-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -21,7 +21,7 @@
   color: #4b5563;
   font-size: 14px;
   padding: 0;
-  margin-top: 2px;
+  margin-top: 0;
   flex-shrink: 0;
   border: 1px solid #e5e7eb;
   background: #ffffff;
@@ -36,7 +36,7 @@
 }
 
 .station-policy-modal-title {
-  margin: 0 0 4px 0;
+  margin: 0;
   font-size: 17px;
   font-weight: 700;
   color: #111827;
