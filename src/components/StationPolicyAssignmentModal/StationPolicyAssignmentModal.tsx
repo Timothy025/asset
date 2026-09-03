@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Card, Row, Col, Select, Tag, Button, Space } from 'antd';
+import { Modal, Card, Row, Col, Select, Tag, Button, Space  , Table } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUsers, faUserCheck, faArrowLeft, faCheck } from '@fortawesome/free-solid-svg-icons';
 import './StationPolicyAssignmentModal.css';
@@ -243,7 +243,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
       open={visible}
       onCancel={onCancel}
       footer={null}
-      width={780}
+      width={1300}
       className="station-policy-assignment-modal"
       centered
       destroyOnClose
@@ -261,75 +261,76 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
         </div>
       </div>
 
-      <div className="station-cards-container">
-        {allStationNames.map((stationName) => {
-          const config = getStationPolicyConfig(stationName);
-          const currentAssignment = assignments[stationName] || {
-            stationName,
-            policyId: config.policyId,
-            policyName: config.policyName,
-            teamLead: config.defaultLead,
-            teamMembers: config.defaultMembers,
-            primaryApprover: config.primaryApprover,
-            secondaryApprover: config.secondaryApprover
-          };
-
-          const isPrimary = stationName === primaryStationName;
-          const stWorks = linkedWorks.filter((w) => w.stationName === stationName);
-
-          return (
-            <Card
-              key={stationName}
-              size="small"
-              className="station-policy-card"
-              title={
-                <div className="station-policy-card-header">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span className="station-title-text">{stationName}</span>
-                    {isPrimary && (
-                      <Tag color="red" style={{ borderRadius: 4, fontWeight: 600, fontSize: 11 }}>
-                        Primary Station
-                      </Tag>
-                    )}
-                  </div>
-                  <div className="policy-info-text">
-                    <span className="policy-info-label">Policy:</span>
-                    <span className="policy-info-name">{currentAssignment.policyName}</span>
-                  </div>
-                </div>
-              }
-            >
-              {/* Included Works Summary */}
-              <div className="station-works-summary">
-                <div className="station-works-summary-label">
-                  Works to issue for this station ({isPrimary ? stWorks.length + 1 : stWorks.length}):
-                </div>
-                <div className="station-works-tags">
-                  {isPrimary && (
-                    <Tag className="station-work-tag primary">
-                      <strong>{isCreate ? 'New Work' : 'Primary Work'}</strong>
-                      {primaryChargePoint ? ` (${primaryChargePoint})` : ''} - {primaryWorkTitle || 'Preventive Maintenance'}
+      <div className="station-cards-container" style={{ padding: '0 24px', overflowX: 'auto' }}>
+        <Table
+          dataSource={allStationNames.map(name => ({ key: name, stationName: name }))}
+          pagination={false}
+          size="small"
+          bordered
+          columns={[
+            {
+              title: 'Station',
+              dataIndex: 'stationName',
+              key: 'stationName',
+              width: 180,
+              render: (name) => (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <span className="station-title-text">{name}</span>
+                  {name === primaryStationName && (
+                    <Tag color="red" style={{ borderRadius: 4, fontWeight: 600, fontSize: 11, width: 'fit-content' }}>
+                      Primary Station
                     </Tag>
                   )}
-                  {stWorks.map((work) => (
-                    <Tag key={work.id} className="station-work-tag">
-                      <strong>{work.id}</strong>
-                      {work.cpId ? ` (${work.cpId})` : ''} - {work.title}
-                    </Tag>
-                  ))}
                 </div>
-              </div>
-
-              {/* Assignment Controls */}
-              <Row gutter={16} style={{ marginTop: 12 }}>
-                <Col span={12}>
-                  <div className="assignment-field-label">
-                    <span>Primary Approver</span>
+              )
+            },
+            {
+              title: 'Works to Issue',
+              key: 'works',
+              width: 250,
+              render: (_, record) => {
+                const isPrimary = record.stationName === primaryStationName;
+                const stWorks = linkedWorks.filter((w) => w.stationName === record.stationName);
+                return (
+                  <div className="station-works-tags" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {isPrimary && (
+                      <Tag className="station-work-tag primary">
+                        <strong>{isCreate ? 'New Work' : 'Primary Work'}</strong>
+                        {primaryChargePoint ? ` (${primaryChargePoint})` : ''} - {primaryWorkTitle || 'Preventive Maintenance'}
+                      </Tag>
+                    )}
+                    {stWorks.map((work) => (
+                      <Tag key={work.id} className="station-work-tag">
+                        <strong>{work.id}</strong>
+                        {work.cpId ? ` (${work.cpId})` : ''} - {work.title}
+                      </Tag>
+                    ))}
                   </div>
+                );
+              }
+            },
+            {
+              title: 'Policy',
+              key: 'policy',
+              width: 150,
+              render: (_, record) => {
+                const config = getStationPolicyConfig(record.stationName);
+                const currentAssignment = assignments[record.stationName] || config;
+                return <span className="policy-info-name" style={{ fontSize: 13, fontWeight: 500 }}>{currentAssignment.policyName}</span>;
+              }
+            },
+            {
+              title: 'Primary Approver',
+              key: 'primaryApprover',
+              width: 180,
+              render: (_, record) => {
+                const config = getStationPolicyConfig(record.stationName);
+                const currentAssignment = assignments[record.stationName] || config;
+                return (
                   <Select
                     value={currentAssignment.primaryApprover}
-                    onChange={(val) => updateStationField(stationName, 'primaryApprover', val)}
-                    placeholder="Select primary approver"
+                    onChange={(val) => updateStationField(record.stationName, 'primaryApprover', val)}
+                    placeholder="Select"
                     style={{ width: '100%' }}
                     allowClear
                   >
@@ -340,15 +341,21 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                     <Option value="David Lee">David Lee</Option>
                     <Option value="Mike Wilson">Mike Wilson</Option>
                   </Select>
-                </Col>
-                <Col span={12}>
-                  <div className="assignment-field-label">
-                    <span>Secondary Approver</span>
-                  </div>
+                );
+              }
+            },
+            {
+              title: 'Secondary Approver',
+              key: 'secondaryApprover',
+              width: 180,
+              render: (_, record) => {
+                const config = getStationPolicyConfig(record.stationName);
+                const currentAssignment = assignments[record.stationName] || config;
+                return (
                   <Select
                     value={currentAssignment.secondaryApprover}
-                    onChange={(val) => updateStationField(stationName, 'secondaryApprover', val)}
-                    placeholder="Select secondary approver"
+                    onChange={(val) => updateStationField(record.stationName, 'secondaryApprover', val)}
+                    placeholder="Select"
                     style={{ width: '100%' }}
                     allowClear
                   >
@@ -359,18 +366,21 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                     <Option value="David Lee">David Lee</Option>
                     <Option value="Mike Wilson">Mike Wilson</Option>
                   </Select>
-                </Col>
-              </Row>
-
-              <Row gutter={16} style={{ marginTop: 12 }}>
-                <Col span={12}>
-                  <div className="assignment-field-label">
-                    <span>Team Lead</span>
-                  </div>
+                );
+              }
+            },
+            {
+              title: 'Team Lead',
+              key: 'teamLead',
+              width: 180,
+              render: (_, record) => {
+                const config = getStationPolicyConfig(record.stationName);
+                const currentAssignment = assignments[record.stationName] || config;
+                return (
                   <Select
                     value={currentAssignment.teamLead}
-                    onChange={(val) => updateStationField(stationName, 'teamLead', val)}
-                    placeholder="Select team lead"
+                    onChange={(val) => updateStationField(record.stationName, 'teamLead', val)}
+                    placeholder="Select"
                     style={{ width: '100%' }}
                     allowClear
                   >
@@ -384,16 +394,22 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                     <Option value="Alice Cooper">Alice Cooper</Option>
                     <Option value="Daniel Brooks">Daniel Brooks</Option>
                   </Select>
-                </Col>
-                <Col span={12}>
-                  <div className="assignment-field-label">
-                    <span>Assignee</span>
-                  </div>
+                );
+              }
+            },
+            {
+              title: 'Assignees',
+              key: 'teamMembers',
+              width: 250,
+              render: (_, record) => {
+                const config = getStationPolicyConfig(record.stationName);
+                const currentAssignment = assignments[record.stationName] || config;
+                return (
                   <Select
                     mode="multiple"
                     value={currentAssignment.teamMembers}
-                    onChange={(val) => updateStationField(stationName, 'teamMembers', val)}
-                    placeholder="Select assignee"
+                    onChange={(val) => updateStationField(record.stationName, 'teamMembers', val)}
+                    placeholder="Select"
                     style={{ width: '100%' }}
                     maxTagCount="responsive"
                     allowClear
@@ -407,11 +423,11 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                     <Option value="Lisa Brown">Lisa Brown</Option>
                     <Option value="David Kim">David Kim</Option>
                   </Select>
-                </Col>
-              </Row>
-            </Card>
-          );
-        })}
+                );
+              }
+            }
+          ]}
+        />
       </div>
 
       <div className="station-policy-modal-footer">
