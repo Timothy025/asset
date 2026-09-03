@@ -1721,3 +1721,13 @@ Replaced single Work Name, Frequency, and Template fields in the Create/Edit Pre
 **Summary of Changes:** 
 1. Replaced custom HTML tables in `PolicyPreviewModal` with standard Ant Design `<Table>` component (`columns`, `dataSource`, `Table.Summary`, `bordered`, `size="middle"`) matching the application table styling, fonts, and headers.
 2. Removed subtitle text `"Preview charger and station coverage by policies according to the created hierarchy levels."`.
+
+---
+
+### Commit 4f1b69f
+**Date/Time:** Thu Sep 3 12:59:33 2026 +0530
+**Commit Message:** Change PM policy section title from Asset Care Plan to Add work to policy
+**Files Modified:** 
+- `src/pages/MasterData/PolicyTab.tsx`
+**Summary of Changes:** 
+Changed the section header title in the Create/Edit PM Policy modal from "Asset Care Plan" to **"Add work to policy"** and updated the corresponding validation error message to match.
