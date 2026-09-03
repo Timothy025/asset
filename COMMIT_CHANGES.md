@@ -1743,3 +1743,12 @@ Changed the section header title in the Create/Edit PM Policy modal from "Asset 
 **Summary of Changes:** 
 1. Styled `PolicyPreviewModal` table to match the Master Data tables: removed harsh vertical grid borders (`bordered={false}`), added clean row dividers (`1px solid #e5e7eb`), `#fafafa` header background, matching cell padding and font hierarchy.
 2. Corrected policy condition matching logic so general station-level policies do not falsely override unlinked OEM charger gaps (e.g. ensuring Kempower DC accurately displays as a Gap with warning indicator as per design).
+
+---
+
+### Commit: `753898a`
+- **Date**: Thu Sep  3 13:07:24 2026 +0530
+- **Message**: `style(template-builder): remove card style from WorkTemplatePreview to match document view`
+- **Files Modified**:
+  - `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+- **Summary**: Transformed the template builder's preview layout into a seamless document view, matching the Reactive Maintenance work modal. Removed the nested white card layouts, internal borders, and data type colored tags (e.g. Radio, Media, Text) to provide a much cleaner, Cognito-like fillable document representation.
