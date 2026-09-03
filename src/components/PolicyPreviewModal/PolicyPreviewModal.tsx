@@ -347,82 +347,25 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
           {/* Top Summary Metric Cards */}
           <div className="policy-preview-metrics-row">
             <div className="policy-preview-stat-card">
-              <div className="policy-preview-stat-card-header">
-                <span className="policy-preview-stat-label">Total Chargers</span>
-                <span className="policy-preview-stat-icon-wrapper blue">
-                  <FontAwesomeIcon icon={faChargingStation} />
-                </span>
-              </div>
-              <div className="policy-preview-stat-value">{pmTotals.totalChargers}</div>
-              <div className="policy-preview-stat-subtext" title={hierarchyDisplayString}>
-                {hierarchyDisplayString.split('>').pop()?.trim() || 'Selected Hierarchy'}
-              </div>
+              <span className="summary-card-title">Total Chargers</span>
+              <span className="summary-card-count">{pmTotals.totalChargers}</span>
             </div>
 
             <div className="policy-preview-stat-card">
-              <div className="policy-preview-stat-card-header">
-                <span className="policy-preview-stat-label">AC Coverage</span>
-                <span className="policy-preview-stat-icon-wrapper green">
-                  <FontAwesomeIcon icon={faBolt} />
-                </span>
-              </div>
-              <div className="policy-preview-stat-value">{pmTotals.totalAcChargers}</div>
-              <div className="policy-preview-stat-subtext">
-                <Tag color="success" style={{ margin: 0, fontSize: 11 }}>
-                  {pmTotals.totalAcPolicies} Policies Active
-                </Tag>
-              </div>
+              <span className="summary-card-title">AC Coverage</span>
+              <span className="summary-card-count">{pmTotals.totalAcChargers}</span>
             </div>
 
             <div className="policy-preview-stat-card">
-              <div className="policy-preview-stat-card-header">
-                <span className="policy-preview-stat-label">DC Fast Coverage</span>
-                <span
-                  className={`policy-preview-stat-icon-wrapper ${
-                    pmTotals.totalDcPolicies < pmCoverageRows.length ? 'orange' : 'green'
-                  }`}
-                >
-                  <FontAwesomeIcon icon={faBolt} />
-                </span>
-              </div>
-              <div className="policy-preview-stat-value">{pmTotals.totalDcChargers}</div>
-              <div className="policy-preview-stat-subtext">
-                {pmTotals.totalDcPolicies < pmCoverageRows.length ? (
-                  <Tag color="warning" style={{ margin: 0, fontSize: 11 }}>
-                    {pmTotals.totalDcPolicies} / {pmCoverageRows.length} OEMs Covered
-                  </Tag>
-                ) : (
-                  <Tag color="success" style={{ margin: 0, fontSize: 11 }}>
-                    All OEMs Covered
-                  </Tag>
-                )}
-              </div>
+              <span className="summary-card-title">DC Fast Coverage</span>
+              <span className="summary-card-count">{pmTotals.totalDcChargers}</span>
             </div>
 
             <div className="policy-preview-stat-card">
-              <div className="policy-preview-stat-card-header">
-                <span className="policy-preview-stat-label">Coverage Health</span>
-                <span className={`policy-preview-stat-icon-wrapper ${pmTotals.hasGap ? 'orange' : 'green'}`}>
-                  <FontAwesomeIcon icon={pmTotals.hasGap ? faTriangleExclamation : faShieldHalved} />
-                </span>
-              </div>
-              <div className="policy-preview-stat-value">
-                {pmTotals.coveredSlots}{' '}
-                <span style={{ fontSize: 14, fontWeight: 500, color: '#6b7280' }}>
-                  / {pmTotals.totalSlots}
-                </span>
-              </div>
-              <div className="policy-preview-stat-subtext">
-                {pmTotals.hasGap ? (
-                  <span style={{ color: '#d46b08', fontWeight: 600, fontSize: 11 }}>
-                    {pmTotals.gapCount} Coverage Gap Identified
-                  </span>
-                ) : (
-                  <span style={{ color: '#237804', fontWeight: 600, fontSize: 11 }}>
-                    100% Fully Governed
-                  </span>
-                )}
-              </div>
+              <span className="summary-card-title">Coverage Health</span>
+              <span className="summary-card-count">
+                {pmTotals.coveredSlots} / {pmTotals.totalSlots}
+              </span>
             </div>
           </div>
 
@@ -519,49 +462,23 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
           {/* Top Summary Metric Cards for Approver View */}
           <div className="policy-preview-metrics-row">
             <div className="policy-preview-stat-card">
-              <div className="policy-preview-stat-card-header">
-                <span className="policy-preview-stat-label">Total Stations</span>
-                <span className="policy-preview-stat-icon-wrapper blue">
-                  <FontAwesomeIcon icon={faChargingStation} />
-                </span>
-              </div>
-              <div className="policy-preview-stat-value">{approverTotals.totalStations}</div>
-              <div className="policy-preview-stat-subtext">Covered across hierarchy levels</div>
+              <span className="summary-card-title">Total Stations</span>
+              <span className="summary-card-count">{approverTotals.totalStations}</span>
             </div>
 
             <div className="policy-preview-stat-card">
-              <div className="policy-preview-stat-card-header">
-                <span className="policy-preview-stat-label">Active Policies</span>
-                <span className="policy-preview-stat-icon-wrapper green">
-                  <FontAwesomeIcon icon={faLayerGroup} />
-                </span>
-              </div>
-              <div className="policy-preview-stat-value">{approverTotals.totalPolicies}</div>
-              <div className="policy-preview-stat-subtext">Routing workflows assigned</div>
+              <span className="summary-card-title">Active Policies</span>
+              <span className="summary-card-count">{approverTotals.totalPolicies}</span>
             </div>
 
             <div className="policy-preview-stat-card">
-              <div className="policy-preview-stat-card-header">
-                <span className="policy-preview-stat-label">Routing Status</span>
-                <span className="policy-preview-stat-icon-wrapper green">
-                  <FontAwesomeIcon icon={faShieldHalved} />
-                </span>
-              </div>
-              <div className="policy-preview-stat-value" style={{ color: '#237804', fontSize: 20 }}>
-                100% Covered
-              </div>
-              <div className="policy-preview-stat-subtext">All stations routed</div>
+              <span className="summary-card-title">Routing Status</span>
+              <span className="summary-card-count">100% Covered</span>
             </div>
 
             <div className="policy-preview-stat-card">
-              <div className="policy-preview-stat-card-header">
-                <span className="policy-preview-stat-label">Unassigned Gaps</span>
-                <span className="policy-preview-stat-icon-wrapper green">
-                  <FontAwesomeIcon icon={faCircleCheck} />
-                </span>
-              </div>
-              <div className="policy-preview-stat-value" style={{ color: '#237804' }}>0</div>
-              <div className="policy-preview-stat-subtext">No missing assignments</div>
+              <span className="summary-card-title">Unassigned Gaps</span>
+              <span className="summary-card-count">0</span>
             </div>
           </div>
 
