@@ -1640,3 +1640,12 @@ Added the second modal (`StationPolicyAssignmentModal`) to the Reactive Maintena
    - Added `allowClear` on the Assignee (`teamMembers`) select in both single and bulk issue modes.
 3. In `ChecklistModal.tsx` and `WorklistModal.tsx`:
    - Removed required validation from `assignee` and added `allowClear`.
+
+### Commit 9e6fec3
+**Date/Time:** Thu Sep 3 11:37:08 2026 +0530
+**Commit Message:** Remove explanatory subtitle from StationPolicyAssignmentModal
+**Files Modified:** 
+- `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx`
+- `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.css`
+**Summary of Changes:** 
+Removed the subtitle text (`Selected works span X different stations governed by separate maintenance policies...`) from the modal header in `StationPolicyAssignmentModal.tsx`, and updated header CSS to align the back arrow button and modal title vertically centered.
