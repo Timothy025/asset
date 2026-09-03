@@ -1731,3 +1731,15 @@ Replaced single Work Name, Frequency, and Template fields in the Create/Edit Pre
 - `src/pages/MasterData/PolicyTab.tsx`
 **Summary of Changes:** 
 Changed the section header title in the Create/Edit PM Policy modal from "Asset Care Plan" to **"Add work to policy"** and updated the corresponding validation error message to match.
+
+---
+
+### Commit 95bbd58
+**Date/Time:** Thu Sep 3 13:02:51 2026 +0530
+**Commit Message:** Style Policy Coverage Preview table to match Master Data table UI
+**Files Modified:** 
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.tsx`
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.css`
+**Summary of Changes:** 
+1. Styled `PolicyPreviewModal` table to match the Master Data tables: removed harsh vertical grid borders (`bordered={false}`), added clean row dividers (`1px solid #e5e7eb`), `#fafafa` header background, matching cell padding and font hierarchy.
+2. Corrected policy condition matching logic so general station-level policies do not falsely override unlinked OEM charger gaps (e.g. ensuring Kempower DC accurately displays as a Gap with warning indicator as per design).
