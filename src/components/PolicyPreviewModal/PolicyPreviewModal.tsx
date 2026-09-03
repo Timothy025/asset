@@ -378,7 +378,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
           Close
         </Button>
       ]}
-      width={860}
+      width={1050}
       centered
       destroyOnClose
     >
