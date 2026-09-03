@@ -878,6 +878,55 @@
   background: rgba(226, 49, 81, 0.1);
 }
 
+/* ===== Three Add Buttons (Section / Checklist / Task) ===== */
+.work-template-add-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  width: 100%;
+}
+
+.work-template-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed rgba(226, 49, 81, 0.35);
+  border-radius: 6px;
+  background: rgba(226, 49, 81, 0.06);
+  color: #8c8c8c;
+  font-weight: 500;
+  cursor: pointer;
+  width: 100%;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  text-align: center;
+}
+
+.work-template-add-btn:hover {
+  border-color: rgba(226, 49, 81, 0.55);
+  color: #E23151;
+  background: rgba(226, 49, 81, 0.1);
+}
+
+/* Big: Section (tallest) */
+.work-template-add-btn--section {
+  min-height: 48px;
+  font-size: 13px;
+}
+
+/* Medium: Checklist */
+.work-template-add-btn--checklist {
+  min-height: 38px;
+  font-size: 12px;
+}
+
+/* Small: Task (shortest) */
+.work-template-add-btn--task {
+  min-height: 28px;
+  font-size: 11px;
+}
+
 .work-readonly-paragraph {
   margin: 4px 0 0;
   padding: 0;

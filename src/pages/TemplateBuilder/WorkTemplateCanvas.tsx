@@ -648,12 +648,6 @@ export const getRootStructureMode = (items: WorkTemplateItem[]): RootStructureMo
   return 'empty'
 }
 
-const STRUCTURE_MODE_MESSAGES = {
-  checklistBlocksTask:
-    'This template uses sections. Add another section, then add checklists and tasks inside.',
-  flatBlocksChecklist:
-    'This template uses standalone tasks. Remove those tasks first if you want to use sections.'
-} as const
 
 const collectTasks = (items: WorkTemplateItem[]): WorkTemplateItem[] =>
   items.flatMap((item) =>
@@ -1443,16 +1437,19 @@ const SortableChecklistCard: React.FC<{
         )}
       </SortableContext>
       {isEditMode && (
-        <div onClick={(e) => e.stopPropagation()}>
-          <InlineAddButton
-            label="+ Add task"
-            allowedTypes={WORK_PALETTE_FIELDS.map((field) => field.type)}
-            onAdd={(type) => {
+        <div className="work-template-add-buttons" onClick={(e) => e.stopPropagation()}>
+          <button
+            type="button"
+            className="work-template-add-btn work-template-add-btn--task"
+            onClick={() => {
               onUpdate(item.id, {
-                children: [...(item.children || []), createFlatTaskFromPalette(type)]
+                children: [...(item.children || []), createFlatTaskFromPalette('none')]
               })
             }}
-          />
+          >
+            <FontAwesomeIcon icon={faListUl} />
+            + Add Task
+          </button>
         </div>
       )}
     </div>
@@ -1586,16 +1583,31 @@ const SortableSectionCard: React.FC<{
             )}
           </SortableContext>
           {isEditMode && (
-            <div onClick={(e) => e.stopPropagation()}>
-              <InlineAddButton
-                label="+ Add Checklist"
-                allowedTypes={['checklist']}
-                onAdd={() => {
+            <div className="work-template-add-buttons" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className="work-template-add-btn work-template-add-btn--checklist"
+                onClick={() => {
                   onUpdate(item.id, {
                     children: [...(item.children || []), createFromPalette('checklist')]
                   })
                 }}
-              />
+              >
+                <FontAwesomeIcon icon={faListCheck} />
+                + Add Checklist
+              </button>
+              <button
+                type="button"
+                className="work-template-add-btn work-template-add-btn--task"
+                onClick={() => {
+                  onUpdate(item.id, {
+                    children: [...(item.children || []), createFlatTaskFromPalette('none')]
+                  })
+                }}
+              >
+                <FontAwesomeIcon icon={faListUl} />
+                + Add Task
+              </button>
             </div>
           )}
         </>
@@ -1620,7 +1632,6 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
   // Older templates were stored as a flat list of items. migrateWorkTasks is
   // idempotent, so already-nested templates pass through unchanged.
   const tasks = useMemo(() => migrateWorkTasks(incomingTasks), [incomingTasks])
-  const structureMode = useMemo(() => getRootStructureMode(tasks), [tasks])
   const taskIds = useMemo(() => tasks.map((task) => `task:${task.id}`), [tasks])
   const numbers = useMemo(() => buildTaskNumbers(tasks), [tasks])
   const { sectionIds, expandedIds, allExpanded, toggleSection, toggleAll, expandSection } = useSectionExpand(tasks)
@@ -1700,15 +1711,9 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
   }
 
   const handleAddAfter = (afterId: string, type: WorkPaletteType) => {
-    if (type === 'section' && structureMode === 'flat') {
-      message.warning(STRUCTURE_MODE_MESSAGES.flatBlocksChecklist)
-      return
-    }
-    if (type !== 'section' && structureMode === 'checklist' && tasks.some((t) => t.id === afterId)) {
-      message.warning(STRUCTURE_MODE_MESSAGES.checklistBlocksTask)
-      return
-    }
-    const created = createFlatTaskFromPalette(type)
+    const created = type === 'section' || type === 'checklist'
+      ? createFromPalette(type)
+      : createFlatTaskFromPalette(type)
     const index = tasks.findIndex((task) => task.id === afterId)
     if (index !== -1) {
       onChange(insertTaskAt(tasks, index + 1, created))
@@ -1766,10 +1771,6 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
 
       if (paletteType === 'section') {
         const created = createFromPalette('section')
-        if (structureMode === 'flat') {
-          message.warning(STRUCTURE_MODE_MESSAGES.flatBlocksChecklist)
-          return
-        }
         if (overData.kind === 'insert-task') {
           onChange(insertTaskAt(tasks, Number(overData.index) || 0, created))
           return
@@ -1829,19 +1830,15 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
         return
       }
 
-      if (structureMode === 'checklist' && (overData.kind === 'insert-task' || overData.kind === 'task')) {
-        if (overData.kind === 'task') {
-          const parent = findParentContainer(tasks, String(overData.itemId))
-          if (parent) {
-            const childIndex = (parent.children || []).findIndex((child) => child.id === overData.itemId)
-            onChange(insertTaskInSection(tasks, parent.id, childIndex + 1, created))
-            const sectionParent = parent.itemKind === 'section' ? parent : findParentContainer(tasks, parent.id)
-            if (sectionParent?.itemKind === 'section') expandSection(sectionParent.id)
-            return
-          }
+      if (overData.kind === 'task') {
+        const parent = findParentContainer(tasks, String(overData.itemId))
+        if (parent) {
+          const childIndex = (parent.children || []).findIndex((child) => child.id === overData.itemId)
+          onChange(insertTaskInSection(tasks, parent.id, childIndex + 1, created))
+          const sectionParent = parent.itemKind === 'section' ? parent : findParentContainer(tasks, parent.id)
+          if (sectionParent?.itemKind === 'section') expandSection(sectionParent.id)
+          return
         }
-        message.warning(STRUCTURE_MODE_MESSAGES.checklistBlocksTask)
-        return
       }
 
       if (overData.kind === 'insert-task') {
@@ -1877,10 +1874,6 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
       const moved = findItemById(tasks, String(activeData.itemId))
       if (!moved || moved.itemKind === 'section') {
         if (moved?.itemKind === 'section' && (overData.kind === 'insert-task' || overData.kind === 'section' || overData.kind === 'task')) {
-          if (structureMode === 'flat') {
-            message.warning(STRUCTURE_MODE_MESSAGES.flatBlocksChecklist)
-            return
-          }
           const toIndex = overData.kind === 'insert-task'
             ? Number(overData.index) || 0
             : tasks.findIndex((task) => task.id === overData.itemId)
@@ -1932,11 +1925,6 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
         if (sectionParent?.itemKind === 'section') expandSection(sectionParent.id)
         return
       }
-      // Moving a task to form root while in checklist mode is not allowed
-      if (structureMode === 'checklist' && (overData.kind === 'insert-task' || tasks.some((t) => t.id === overData.itemId))) {
-        message.warning(STRUCTURE_MODE_MESSAGES.checklistBlocksTask)
-        return
-      }
       const toIndex = overData.kind === 'insert-task'
         ? Number(overData.index) || 0
         : tasks.findIndex((task) => task.id === overData.itemId)
@@ -1957,10 +1945,6 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
     }
 
     if (activeData.kind === 'section' && (overData.kind === 'insert-task' || overData.kind === 'section' || overData.kind === 'task')) {
-      if (structureMode === 'flat') {
-        message.warning(STRUCTURE_MODE_MESSAGES.flatBlocksChecklist)
-        return
-      }
       const toIndex = overData.kind === 'insert-task'
         ? Number(overData.index) || 0
         : tasks.findIndex((task) => task.id === overData.itemId)
@@ -1977,11 +1961,6 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
       </div>
     )
   }
-
-  const blockRootDatatypeInserts =
-    structureMode === 'checklist' && isDragging && activeType !== null && activeType !== 'section'
-  const rootInsertDragActive =
-    structureMode === 'checklist' ? isDragging && activeType === 'section' : isDragging
 
   return (
     <BuilderUiContext.Provider value={builderUiValue}>
@@ -2002,15 +1981,15 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
               allExpanded={allExpanded}
               onToggle={toggleAll}
             />
-            <FormDropArea taskCount={tasks.length} framed={false} disabled={blockRootDatatypeInserts}>
+            <FormDropArea taskCount={tasks.length} framed={false} disabled={false}>
             <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
-              {isEditMode && !selectionMode && !blockRootDatatypeInserts && tasks.length > 0 && (
+              {isEditMode && !selectionMode && tasks.length > 0 && (
                 <InsertSlot
                   id="insert-task:0"
                   data={{ kind: 'insert-task', index: 0 }}
                   compact
-                  isDragging={rootInsertDragActive}
-                  label={structureMode === 'checklist' ? 'Drop section here' : 'Insert here'}
+                  isDragging={isDragging}
+                  label="Insert here"
                 />
               )}
               {tasks.length === 0 && !isEditMode && (
@@ -2046,7 +2025,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
                       onToggleSelect={onToggleSelect}
                     />
                   )}
-                  {isEditMode && !selectionMode && structureMode !== 'checklist' && (
+                  {isEditMode && !selectionMode && (
                     <InsertSlot
                       id={`insert-task:${index + 1}`}
                       data={{ kind: 'insert-task', index: index + 1 }}
@@ -2058,31 +2037,32 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
               ))}
             </SortableContext>
             {isEditMode && !selectionMode && (
-              <InlineAddButton
-                label={structureMode === 'checklist' ? '+ Add Section' : '+ Add task'}
-                allowedTypes={
-                  structureMode === 'checklist'
-                    ? ['section']
-                    : structureMode === 'flat'
-                      ? WORK_PALETTE_FIELDS.map((f) => f.type)
-                      : (['section', ...WORK_PALETTE_FIELDS.map((f) => f.type)] as WorkPaletteType[])
-                }
-                onAdd={(type) => {
-                  if (type === 'section') {
-                    if (structureMode === 'flat') {
-                      message.warning(STRUCTURE_MODE_MESSAGES.flatBlocksChecklist)
-                      return
-                    }
-                    onChange(insertTaskAt(tasks, tasks.length, createFromPalette('section')))
-                    return
-                  }
-                  if (type === 'checklist' || structureMode === 'checklist') {
-                    message.warning(STRUCTURE_MODE_MESSAGES.checklistBlocksTask)
-                    return
-                  }
-                  onChange(insertTaskAt(tasks, tasks.length, createFlatTaskFromPalette(type)))
-                }}
-              />
+              <div className="work-template-add-buttons" onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  className="work-template-add-btn work-template-add-btn--section"
+                  onClick={() => onChange(insertTaskAt(tasks, tasks.length, createFromPalette('section')))}
+                >
+                  <FontAwesomeIcon icon={faObjectGroup} />
+                  + Add Section
+                </button>
+                <button
+                  type="button"
+                  className="work-template-add-btn work-template-add-btn--checklist"
+                  onClick={() => onChange(insertTaskAt(tasks, tasks.length, createFromPalette('checklist')))}
+                >
+                  <FontAwesomeIcon icon={faListCheck} />
+                  + Add Checklist
+                </button>
+                <button
+                  type="button"
+                  className="work-template-add-btn work-template-add-btn--task"
+                  onClick={() => onChange(insertTaskAt(tasks, tasks.length, createFlatTaskFromPalette('none')))}
+                >
+                  <FontAwesomeIcon icon={faListUl} />
+                  + Add Task
+                </button>
+              </div>
             )}
           </FormDropArea>
           </div>
