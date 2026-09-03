@@ -1475,3 +1475,21 @@ Added individual remark fields for every media upload:
 2. In `WorkChecklistTaskItem.tsx`, auto-detect multi-photo tasks (e.g. 'Upload 3 photos') to create dedicated upload boxes each with its own remarks input, allow uploading/adding more media with individual remarks, and allow removing extra slots.
 3. In `WorkTemplateCanvas.tsx`, updated `WorkTemplatePreview` to render tasks via `WorkChecklistTaskItem` within the collapsible document sections so each media slot in the preview has its own upload box and remarks input. Also updated `MultiResponseEntriesEditor` to support multi-photo description auto-detection.
 4. In `ChecklistModal.tsx`, updated `getMultiEntryOptions` to auto-detect multi-photo descriptions so execution and view modes also provide individual remarks for every media slot.
+
+### Commit ad16f63
+**Date/Time:** Thu Sep 3 09:55:02 2026 +0530
+**Commit Message:** Add recommended preventive works feature to Preventive Maintenance module and IssueWorkModal
+**Files Modified:** 
+- `src/data/scheduledPmWorksData.ts`
+- `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- `src/components/IssueWorkModal/IssueWorkModal.css`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.css`
+- `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
+**Summary of Changes:** 
+Added the 'Recommended preventive works available' banner and expandable table to the Preventive Maintenance module, identical to the feature in Reactive Maintenance:
+1. Created `src/data/scheduledPmWorksData.ts` with shared scheduled PM works data and `getNearbyStationPmWorks(selectedStation)` helper for retrieving scheduled PM works within a 10km radius.
+2. In `IssueWorkModal.tsx`, added the recommended preventive works card below Charging Station and Charge Point with the gradient 'View' button. Clicking 'View' reveals the expandable panel with a table of nearby preventive works, row selection, and 'Include' / 'Remove' buttons to bundle and issue works together.
+3. In `PreventiveMaintenance.tsx`, added the recommended preventive works card above the main maintenance table, allowing users to view and bulk-issue recommended nearby works directly from the page.
+4. Added all matching CSS gradient cards, buttons, and panel styling in both `IssueWorkModal.css` and `PreventiveMaintenance.css`.
+5. Updated `ReactiveMaintenancePage.tsx` to import the shared data and helper function.
