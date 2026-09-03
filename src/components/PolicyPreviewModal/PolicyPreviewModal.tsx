@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Modal, Select, Segmented, Button, Tag } from 'antd';
+import { Modal, Cascader, Segmented, Button, Tag } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCircleCheck,
@@ -9,7 +9,13 @@ import {
   faShieldHalved,
   faLayerGroup
 } from '@fortawesome/free-solid-svg-icons';
-import { MaintenancePolicy, PMPolicy } from '../../utils/policyManagement';
+import {
+  MaintenancePolicy,
+  PMPolicy,
+  HIERARCHY_CASCADER_OPTIONS,
+  parseHierarchyDisplayPath,
+  findHierarchyNode
+} from '../../utils/policyManagement';
 import './PolicyPreviewModal.css';
 
 export interface PolicyPreviewModalProps {
@@ -37,15 +43,12 @@ interface ApproverHierarchyCoverage {
   isCovered: boolean;
 }
 
-const HIERARCHY_OPTIONS = [
-  { label: 'India > South > Tamil Nadu', value: 'India > South > Tamil Nadu' },
-  { label: 'India > South > Karnataka', value: 'India > South > Karnataka' },
-  { label: 'India > South > Kerala', value: 'India > South > Kerala' },
-  { label: 'India > West > Maharashtra', value: 'India > West > Maharashtra' },
-  { label: 'India > West > Goa', value: 'India > West > Goa' },
-  { label: 'India > North > Delhi', value: 'India > North > Delhi' },
-  { label: 'India (National Overview)', value: 'India' },
-];
+const DEFAULT_HIERARCHY_PATH =
+  parseHierarchyDisplayPath('India > South > Tamil Nadu') || [
+    'country_India',
+    'region_South',
+    'state_Tamil_Nadu'
+  ];
 
 // Baseline coverage datasets per hierarchy
 const PM_COVERAGE_BY_HIERARCHY: Record<string, Omit<PmOemCoverage, 'key'>[]> = {
@@ -122,41 +125,69 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   maintenancePolicies = [],
 }) => {
   const [selectedView, setSelectedView] = useState<'preventive-maintenance' | 'approver-assignee'>(activeSubTab);
-  const [selectedHierarchy, setSelectedHierarchy] = useState<string>('India > South > Tamil Nadu');
+  const [selectedHierarchyPath, setSelectedHierarchyPath] = useState<string[]>(DEFAULT_HIERARCHY_PATH);
 
   // Synchronize with parent active tab when modal is opened
   useEffect(() => {
     if (open) {
       setSelectedView(activeSubTab);
-      setSelectedHierarchy('India > South > Tamil Nadu');
+      setSelectedHierarchyPath(DEFAULT_HIERARCHY_PATH);
     }
   }, [open, activeSubTab]);
 
+  // Derive human-readable hierarchy breadcrumb from path keys
+  const hierarchyDisplayString = useMemo(() => {
+    if (!selectedHierarchyPath || selectedHierarchyPath.length === 0) return 'India';
+    const labels: string[] = [];
+    selectedHierarchyPath.forEach((key) => {
+      const node = findHierarchyNode(key);
+      if (node) {
+        labels.push(node.title);
+      }
+    });
+    return labels.length ? labels.join(' > ') : 'India';
+  }, [selectedHierarchyPath]);
+
+  // Baseline data resolved from hierarchy display string
+  const basePmRows = useMemo(() => {
+    if (PM_COVERAGE_BY_HIERARCHY[hierarchyDisplayString]) {
+      return PM_COVERAGE_BY_HIERARCHY[hierarchyDisplayString];
+    }
+    // Match ancestor region/state if a deeper city or station was picked
+    for (const key of Object.keys(PM_COVERAGE_BY_HIERARCHY)) {
+      if (key !== 'India') {
+        const stateOrRegion = key.split('>').pop()!.trim();
+        if (hierarchyDisplayString.includes(stateOrRegion)) {
+          return PM_COVERAGE_BY_HIERARCHY[key];
+        }
+      }
+    }
+    return PM_COVERAGE_BY_HIERARCHY['India > South > Tamil Nadu'];
+  }, [hierarchyDisplayString]);
+
   // Dynamically check if custom maintenance policies exist for the hierarchy/OEM
   const pmCoverageRows: PmOemCoverage[] = useMemo(() => {
-    const baseRows = PM_COVERAGE_BY_HIERARCHY[selectedHierarchy] || PM_COVERAGE_BY_HIERARCHY['India > South > Tamil Nadu'];
-    
-    return baseRows.map((row) => {
+    return basePmRows.map((row) => {
       let acPol = row.acPolicy;
       let dcPol = row.dcPolicy;
 
       // Only check custom policies that explicitly match this specific OEM
-      const oemPolicies = maintenancePolicies.filter(p => {
-        const oemCond = p.conditions?.find(c => c.field === 'oem');
+      const oemPolicies = maintenancePolicies.filter((p) => {
+        const oemCond = p.conditions?.find((c) => c.field === 'oem');
         return oemCond && Array.isArray(oemCond.values) && oemCond.values.includes(row.oem);
       });
 
       if (!acPol) {
-        const acMatch = oemPolicies.find(p => {
-          const typeCond = p.conditions?.find(c => c.field === 'chargerType');
+        const acMatch = oemPolicies.find((p) => {
+          const typeCond = p.conditions?.find((c) => c.field === 'chargerType');
           return typeCond && typeCond.values.includes('AC');
         });
         if (acMatch) acPol = acMatch.name;
       }
 
       if (!dcPol) {
-        const dcMatch = oemPolicies.find(p => {
-          const typeCond = p.conditions?.find(c => c.field === 'chargerType');
+        const dcMatch = oemPolicies.find((p) => {
+          const typeCond = p.conditions?.find((c) => c.field === 'chargerType');
           return typeCond && typeCond.values.includes('DC');
         });
         if (dcMatch) dcPol = dcMatch.name;
@@ -169,7 +200,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         dcPolicy: dcPol
       };
     });
-  }, [selectedHierarchy, maintenancePolicies]);
+  }, [basePmRows, maintenancePolicies]);
 
   // Preventive Maintenance Summary Stats
   const pmTotals = useMemo(() => {
@@ -212,16 +243,28 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
   // Approver and Assignee coverage rows
   const approverRows: ApproverHierarchyCoverage[] = useMemo(() => {
-    const raw = APPROVER_COVERAGE_DATA[selectedHierarchy] || APPROVER_COVERAGE_DATA['India > South > Tamil Nadu'];
+    const raw =
+      APPROVER_COVERAGE_DATA[hierarchyDisplayString] ||
+      Object.entries(APPROVER_COVERAGE_DATA).find(
+        ([k]) => k !== 'India' && hierarchyDisplayString.includes(k.split('>').pop()!.trim())
+      )?.[1] || [
+        {
+          hierarchy: hierarchyDisplayString,
+          policy: 'Policy 1',
+          stationsCovered: 48,
+          isCovered: true
+        }
+      ];
+
     return raw.map((r, index) => ({
       key: `${r.hierarchy}-${index}`,
       ...r
     }));
-  }, [selectedHierarchy]);
+  }, [hierarchyDisplayString]);
 
   // Approver Totals
   const approverTotals = useMemo(() => {
-    const totalPolicies = new Set(approverRows.map(r => r.policy)).size;
+    const totalPolicies = new Set(approverRows.map((r) => r.policy)).size;
     const totalStations = approverRows.reduce((acc, r) => acc + r.stationsCovered, 0);
     return {
       totalPolicies,
@@ -267,11 +310,25 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       <div className="policy-preview-top-bar">
         <div className="policy-preview-hierarchy-selector">
           <span className="policy-preview-hierarchy-label">Hierarchy</span>
-          <Select
-            value={selectedHierarchy}
-            onChange={setSelectedHierarchy}
-            options={HIERARCHY_OPTIONS}
-            style={{ width: 280 }}
+          <Cascader
+            options={HIERARCHY_CASCADER_OPTIONS}
+            value={selectedHierarchyPath}
+            onChange={(val) => {
+              if (val && val.length > 0) {
+                setSelectedHierarchyPath(val as string[]);
+              }
+            }}
+            changeOnSelect
+            showSearch={{
+              filter: (inputValue, path) =>
+                path.some(
+                  (option) =>
+                    option.label &&
+                    (option.label as string).toLowerCase().indexOf(inputValue.toLowerCase()) > -1
+                )
+            }}
+            placeholder="Search or select hierarchy..."
+            style={{ width: 340 }}
           />
         </div>
 
@@ -297,7 +354,9 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                 </span>
               </div>
               <div className="policy-preview-stat-value">{pmTotals.totalChargers}</div>
-              <div className="policy-preview-stat-subtext">Across {pmCoverageRows.length} OEMs in Region</div>
+              <div className="policy-preview-stat-subtext" title={hierarchyDisplayString}>
+                {hierarchyDisplayString.split('>').pop()?.trim() || 'Selected Hierarchy'}
+              </div>
             </div>
 
             <div className="policy-preview-stat-card">
@@ -318,7 +377,11 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             <div className="policy-preview-stat-card">
               <div className="policy-preview-stat-card-header">
                 <span className="policy-preview-stat-label">DC Fast Coverage</span>
-                <span className={`policy-preview-stat-icon-wrapper ${pmTotals.totalDcPolicies < pmCoverageRows.length ? 'orange' : 'green'}`}>
+                <span
+                  className={`policy-preview-stat-icon-wrapper ${
+                    pmTotals.totalDcPolicies < pmCoverageRows.length ? 'orange' : 'green'
+                  }`}
+                >
                   <FontAwesomeIcon icon={faBolt} />
                 </span>
               </div>
@@ -344,7 +407,10 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                 </span>
               </div>
               <div className="policy-preview-stat-value">
-                {pmTotals.coveredSlots} <span style={{ fontSize: 14, fontWeight: 500, color: '#6b7280' }}>/ {pmTotals.totalSlots}</span>
+                {pmTotals.coveredSlots}{' '}
+                <span style={{ fontSize: 14, fontWeight: 500, color: '#6b7280' }}>
+                  / {pmTotals.totalSlots}
+                </span>
               </div>
               <div className="policy-preview-stat-subtext">
                 {pmTotals.hasGap ? (

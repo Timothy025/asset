@@ -1870,3 +1870,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 1. Removed table view, columns definitions, and the segmented Cards/Table toggle from `PolicyPreviewModal.tsx`.
 2. Retained exclusively the intuitive metric cards layout featuring top summary KPI cards (Total Chargers, AC Coverage, DC Fast Coverage, Coverage Health) and individual OEM/Hierarchy coverage cards with AC and DC sub-metric blocks.
 3. Cleaned up unused table styles from `PolicyPreviewModal.css`.
+
+---
+
+### Commit: `bbdde67`
+- **Date**: Thu Sep  3 14:37:11 2026 +0530
+- **Message**: `fix(policy): clarify overridden policy text in coverage preview`
+- **Files Modified**:
+  - `src/pages/MasterData/PolicyTab.tsx`
+- **Summary**: Adjusted the wording in the Coverage Preview panel so it explicitly mentions the overridden policy name when describing the fallback logic (e.g., "[Policy X] will now automatically apply only to DC chargers"), rather than using an ambiguous "It".
