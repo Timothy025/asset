@@ -6,7 +6,7 @@
 .policy-preview-modal .ant-modal-header {
   border-bottom: none !important;
   padding: 0 !important;
-  margin-bottom: 16px !important;
+  margin-bottom: 20px !important;
   background-color: #ffffff;
 }
 
@@ -14,12 +14,6 @@
   font-size: 18px !important;
   font-weight: 600 !important;
   color: #111827 !important;
-}
-
-.policy-preview-modal-subtitle {
-  font-size: 13px;
-  color: #6b7280;
-  margin: 4px 0 16px 0;
 }
 
 .policy-preview-top-bar {
@@ -45,56 +39,34 @@
   color: #374151;
 }
 
-.policy-preview-table-wrapper {
-  border: 1px solid #e5e7eb;
+/* ── Ant Design Table Match ── */
+.policy-preview-antd-table .ant-table {
   border-radius: 8px;
   overflow: hidden;
-  background: #ffffff;
-}
-
-.policy-preview-matrix-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
   font-size: 13px;
 }
 
-.policy-preview-matrix-table th {
-  background-color: #f9fafb;
-  color: #111827;
-  font-weight: 600;
-  padding: 14px 20px;
-  border-bottom: 1px solid #e5e7eb;
-  border-right: 1px solid #e5e7eb;
+.policy-preview-antd-table .ant-table-thead > tr > th {
+  background-color: #fafafa !important;
+  color: #262626 !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  padding: 12px 16px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
 }
 
-.policy-preview-matrix-table th:last-child {
-  border-right: none;
-}
-
-.policy-preview-matrix-table td {
-  padding: 16px 20px;
-  border-bottom: 1px solid #e5e7eb;
-  border-right: 1px solid #e5e7eb;
+.policy-preview-antd-table .ant-table-tbody > tr > td {
+  padding: 14px 16px !important;
   vertical-align: middle;
+  border-bottom: 1px solid #f0f0f0 !important;
 }
 
-.policy-preview-matrix-table td:last-child {
-  border-right: none;
-}
-
-.policy-preview-matrix-table tr:last-child td {
-  border-bottom: none;
-}
-
-/* OEM header cell */
 .policy-preview-oem-name {
   font-weight: 600;
   color: #111827;
-  font-size: 14px;
+  font-size: 13px;
 }
 
-/* Cell contents */
 .policy-preview-cell-content {
   display: flex;
   flex-direction: column;
@@ -124,10 +96,6 @@
 }
 
 /* Row total / status cells */
-.policy-preview-total-cell {
-  background-color: #f9fafb;
-}
-
 .policy-preview-total-cell.covered {
   background-color: #f6ffed !important;
 }
@@ -136,11 +104,11 @@
   background-color: #fffbe6 !important;
 }
 
-/* Footer / summary row */
+/* Table summary row */
 .policy-preview-footer-row td {
-  background-color: #f9fafb;
-  font-weight: 600;
-  border-top: 2px solid #e5e7eb;
+  background-color: #fafafa !important;
+  padding: 12px 16px !important;
+  border-top: 2px solid #e8e8e8 !important;
 }
 
 .policy-preview-footer-val {
@@ -156,43 +124,7 @@
   margin-top: 2px;
 }
 
-/* Approver Assignee Table */
-.policy-preview-approver-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: 13px;
-}
-
-.policy-preview-approver-table th {
-  background-color: #f9fafb;
-  color: #111827;
-  font-weight: 600;
-  padding: 14px 20px;
-  border-bottom: 1px solid #e5e7eb;
-  border-right: 1px solid #e5e7eb;
-}
-
-.policy-preview-approver-table th:last-child {
-  border-right: none;
-}
-
-.policy-preview-approver-table td {
-  padding: 16px 20px;
-  border-bottom: 1px solid #e5e7eb;
-  border-right: 1px solid #e5e7eb;
-  vertical-align: middle;
-}
-
-.policy-preview-approver-table td:last-child {
-  border-right: none;
-}
-
-.policy-preview-approver-table tr:last-child td {
-  border-bottom: none;
-}
-
-/* Alert banner for gaps / coverage */
+/* Alert banner */
 .policy-preview-banner {
   margin-top: 16px;
   padding: 12px 16px;
