@@ -1649,3 +1649,12 @@ Added the second modal (`StationPolicyAssignmentModal`) to the Reactive Maintena
 - `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.css`
 **Summary of Changes:** 
 Removed the subtitle text (`Selected works span X different stations governed by separate maintenance policies...`) from the modal header in `StationPolicyAssignmentModal.tsx`, and updated header CSS to align the back arrow button and modal title vertically centered.
+
+---
+
+### Commit: `ddc3ebe`
+- **Date**: Thu Sep  3 11:38:23 2026 +0530
+- **Message**: `style(master-data): use standard funnel filter icon and add missing hierarchy and make filters in policies`
+- **Files Modified**:
+  - `src/pages/MasterData/PolicyTab.tsx`
+- **Summary**: Removed the explicit search icon override from custom filter dropdowns so that the standard Ant Design funnel icon is used uniformly. Additionally, extended the custom text filtering functionality to the remaining columns (Hierarchy, Make, and Charger Type) in both policy tables, ensuring that all sub-columns under "Applies to" are fully filterable.
