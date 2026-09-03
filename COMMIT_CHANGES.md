@@ -1612,3 +1612,14 @@ Updated `StationPolicyAssignmentModal` station card layout:
    - Row 1: **Primary Approver**, **Secondary Approver**
    - Row 2: **Team Lead**, **Assignee**
 2. Made all fields non-mandatory (removed all required red asterisks, added `allowClear` to all selects, and updated interface types to optional).
+
+### Commit 16d587d
+**Date/Time:** Thu Sep 3 11:17:17 2026 +0530
+**Commit Message:** Integrate StationPolicyAssignmentModal in Reactive Maintenance Create Service Work modal
+**Files Modified:** 
+- `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
+**Summary of Changes:** 
+Added the second modal (`StationPolicyAssignmentModal`) to the Reactive Maintenance module:
+1. When creating service work in `ReactiveMaintenancePage.tsx`, if recommended preventive works from different stations or policies are selected (`linkedWorkIds.length > 0 && uniqueStations.length > 1`), clicking "Create Work" opens the Station Policy & Assignment Review Modal.
+2. Displays each station in separate cards with its policy name in plain text, and non-mandatory fields ordered as Primary Approver, Secondary Approver, Team Lead, and Assignee.
+3. Upon confirmation or canceling/clicking the top back arrow, smoothly returns to the Create Service Work modal or completes the work creation and issues the linked works.
