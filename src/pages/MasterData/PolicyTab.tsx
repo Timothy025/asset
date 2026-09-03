@@ -325,7 +325,8 @@ const PolicyHierarchyField: React.FC<{
 const CoveragePreviewPanel: React.FC<{
   hierarchyKeys?: string[];
   conditions?: Array<{ field?: string, values?: string[] }>;
-}> = ({ hierarchyKeys, conditions }) => {
+  existingPolicies?: Array<any>;
+}> = ({ hierarchyKeys, conditions, existingPolicies = [] }) => {
   const hasHierarchy = hierarchyKeys && hierarchyKeys.length > 0;
   const chargerTypeCondition = conditions?.find(c => c.field === 'chargerType');
   const hasChargerType = chargerTypeCondition?.values && chargerTypeCondition.values.length > 0;
@@ -337,6 +338,26 @@ const CoveragePreviewPanel: React.FC<{
   const oppositeType = hasChargerType && types.includes('AC') && !types.includes('DC') ? 'DC' 
     : hasChargerType && types.includes('DC') && !types.includes('AC') ? 'AC' : '';
 
+  // Find a broader policy that covers this hierarchy but doesn't restrict by chargerType
+  const overriddenPolicy = existingPolicies.find(p => {
+    // Check if hierarchy matches (simple overlap logic)
+    const pKeys = p.hierarchyKeys && p.hierarchyKeys.length ? p.hierarchyKeys : (p.hierarchyKey ? [p.hierarchyKey] : []);
+    const hierarchyOverlap = pKeys.some((pk: string) => hierarchyKeys.includes(pk));
+    
+    if (!hierarchyOverlap) return false;
+
+    // Check if the existing policy restricts chargerType
+    const pConditions = p.conditions || [];
+    const pChargerTypeCond = pConditions.find((c: any) => c.field === 'chargerType');
+    const pRestrictsType = pChargerTypeCond && pChargerTypeCond.values && pChargerTypeCond.values.length > 0 && !pChargerTypeCond.values.includes('All');
+
+    // It's broader if it DOES NOT restrict charger type
+    return !pRestrictsType;
+  });
+
+const overriddenPolicyName = overriddenPolicy ? `'${overriddenPolicy.name || overriddenPolicy.policyName}'` : 'any existing broader policies';
+  const overriddenTargetText = overriddenPolicy ? 'It will' : 'They will';
+
   if (hasChargerType && oppositeType) {
     return (
       <div style={{ marginTop: 16, padding: 16, backgroundColor: '#f6ffed', border: '1px solid #b7eb8f', borderRadius: 6 }}>
@@ -345,7 +366,7 @@ const CoveragePreviewPanel: React.FC<{
           <div>
             <Text strong style={{ color: '#237804', display: 'block', marginBottom: 4 }}>Coverage Refined</Text>
             <Text style={{ fontSize: 13, color: '#389e0d' }}>
-              This policy targets <b>{types}</b> chargers in <b>{hierarchyStr}</b>. It overrides existing broader policies which targeted all chargers in this hierarchy. The broader policies will automatically apply only to <b>{oppositeType}</b> chargers in {hierarchyStr}.
+              This policy targets <b>{types}</b> chargers in <b>{hierarchyStr}</b>. It overrides <b>{overriddenPolicyName}</b> which targeted all chargers in this hierarchy. {overriddenTargetText} automatically apply only to <b>{oppositeType}</b> chargers in {hierarchyStr}.
             </Text>
           </div>
         </div>
@@ -1437,7 +1458,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             chargerCatalog={chargerCatalog}
             workType={maintenanceWorkTypeWatch ?? editingMaintenancePolicy?.workType ?? 'Station'}
           />
-          <CoveragePreviewPanel hierarchyKeys={maintenanceHierarchyWatch} conditions={maintenanceConditionsWatch} />
+          <CoveragePreviewPanel hierarchyKeys={maintenanceHierarchyWatch} conditions={maintenanceConditionsWatch} existingPolicies={maintenancePolicies} />
         </Form>
       </Modal>
 
@@ -1560,7 +1581,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             conditionsWatch={policyConditionsWatch}
             chargerCatalog={chargerCatalog}
           />
-          <CoveragePreviewPanel hierarchyKeys={policyHierarchyWatch} conditions={policyConditionsWatch} />
+          <CoveragePreviewPanel hierarchyKeys={policyHierarchyWatch} conditions={policyConditionsWatch} existingPolicies={pmPolicies} />
         </Form>
       </Modal>
 
