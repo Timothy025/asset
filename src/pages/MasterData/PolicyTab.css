@@ -256,3 +256,89 @@
   cursor: not-allowed;
 }
 
+/* ── Asset Care Plan in Policy Modal ── */
+.charger-modal-section-card {
+  margin-top: 4px;
+  margin-bottom: 10px;
+  padding: 14px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 10px;
+}
+
+.charger-modal-section-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.charger-modal-section-card-title {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #262626 !important;
+  letter-spacing: -0.01em;
+}
+
+.charger-modal-link-btn {
+  padding-inline: 0 !important;
+  color: #E23151 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+.charger-modal-link-btn:hover {
+  color: #F04161 !important;
+}
+
+.charger-modal-plan {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.charger-modal-plan-header,
+.charger-modal-plan-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(130px, 1fr) minmax(220px, 1.5fr);
+}
+
+.charger-modal-plan-header {
+  background: #f5f5f5;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.charger-modal-plan-header > div {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #434343;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.charger-modal-plan-row:not(:last-child) {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.charger-modal-plan-cell {
+  padding: 8px 12px;
+}
+
+.charger-modal-plan-cell--actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.charger-modal-plan-empty {
+  padding: 24px 12px;
+  text-align: center;
+  color: #999;
+}
+
+

@@ -75,6 +75,11 @@ export interface MaintenancePolicy {
   hierarchyPath?: string
   conditions?: PolicyNarrowCondition[]
   createdAt: string
+  assetCarePlan?: Array<{
+    work: string
+    frequencyMonths?: number
+    templateId?: string
+  }>
   /** Legacy PM-scope fields kept so older stored rows still type-check. */
   targetType?: 'Station' | 'Asset'
   assetType?: 'Chargers' | 'Spares'

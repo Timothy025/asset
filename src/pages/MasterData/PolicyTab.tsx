@@ -652,10 +652,19 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
 
   const handleEditMaintenancePolicy = (policy: MaintenancePolicy) => {
     setEditingMaintenancePolicy(policy)
+    const initialCarePlan = Array.isArray(policy.assetCarePlan) && policy.assetCarePlan.length > 0
+      ? policy.assetCarePlan
+      : [{
+          work: policy.name,
+          frequencyMonths: parsePmFrequencyMonths(policy.frequency as number | string) || 1,
+          templateId: policy.templateId
+        }]
+
     maintenanceForm.setFieldsValue({
       name: policy.name,
       frequency: parsePmFrequencyMonths(policy.frequency as number | string),
       templateId: policy.templateId,
+      assetCarePlan: initialCarePlan,
       workType: policy.workType || 'Station',
       hierarchyKeys: getPolicyHierarchyKeys({
         hierarchyKey: policy.hierarchyKey || '',
@@ -686,25 +695,41 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const handleMaintenanceFormSubmit = async () => {
     try {
       const values = await maintenanceForm.validateFields()
-      const selectedTemplate = POLICY_TEMPLATE_OPTIONS.find((template) => template.templateId === values.templateId)
-      const templateTitle = selectedTemplate ? selectedTemplate.templateTitle : 'Standard PM Checklist'
       const hierarchy = buildHierarchyFields(values.hierarchyKeys)
       const conditions = values.workType === 'Station'
         ? []
         : normalizeConditions(values.conditions)
 
+      // Support multiple works defined in Asset Care Plan
+      const carePlanItems: Array<{ work: string; frequencyMonths: number; templateId: string }> =
+        Array.isArray(values.assetCarePlan) && values.assetCarePlan.length > 0
+          ? values.assetCarePlan.filter((item: any) => item && (item.work || item.templateId))
+          : values.name
+            ? [{ work: values.name, frequencyMonths: Number(values.frequency) || 1, templateId: values.templateId }]
+            : []
+
+      if (carePlanItems.length === 0) {
+        message.error('Please add at least one work in the Asset Care Plan')
+        return
+      }
+
       if (editingMaintenancePolicy) {
+        const primaryItem = carePlanItems[0]
+        const selectedTemplate = POLICY_TEMPLATE_OPTIONS.find((template) => template.templateId === primaryItem.templateId)
+        const templateTitle = selectedTemplate ? selectedTemplate.templateTitle : 'Standard PM Checklist'
+
         setMaintenancePolicies((prev) => prev.map((policy) => {
           if (policy.id === editingMaintenancePolicy.id) {
             return {
               ...policy,
-              name: values.name,
-              frequency: Number(values.frequency),
-              templateId: values.templateId,
+              name: primaryItem.work,
+              frequency: Number(primaryItem.frequencyMonths) || 1,
+              templateId: primaryItem.templateId,
               templateTitle,
               workType: values.workType || 'Station',
               ...hierarchy,
               conditions,
+              assetCarePlan: carePlanItems,
               targetType: undefined,
               assetType: undefined,
               chargerCategory: undefined,
@@ -716,19 +741,29 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         }))
         message.success('PM Policy updated successfully')
       } else {
-        const newPolicy: MaintenancePolicy = {
-          id: `POL-00${maintenancePolicies.length + 1}`,
-          name: values.name,
-          frequency: Number(values.frequency),
-          templateId: values.templateId,
-          templateTitle,
-          workType: values.workType || 'Station',
-          ...hierarchy,
-          conditions,
-          createdAt: dayjs().format('YYYY-MM-DD')
+        const newPolicies: MaintenancePolicy[] = carePlanItems.map((item, idx) => {
+          const selectedTemplate = POLICY_TEMPLATE_OPTIONS.find((template) => template.templateId === item.templateId)
+          const templateTitle = selectedTemplate ? selectedTemplate.templateTitle : 'Standard PM Checklist'
+          return {
+            id: `POL-${String(Date.now()).slice(-6)}-${idx + 1}`,
+            name: item.work || `PM Work ${idx + 1}`,
+            frequency: Number(item.frequencyMonths) || 1,
+            templateId: item.templateId,
+            templateTitle,
+            workType: values.workType || 'Station',
+            ...hierarchy,
+            conditions,
+            assetCarePlan: carePlanItems,
+            createdAt: dayjs().format('YYYY-MM-DD')
+          }
+        })
+
+        setMaintenancePolicies((prev) => [...newPolicies, ...prev])
+        if (newPolicies.length > 1) {
+          message.success(`${newPolicies.length} PM Policies created successfully`)
+        } else {
+          message.success('New PM Policy created successfully')
         }
-        setMaintenancePolicies((prev) => [newPolicy, ...prev])
-        message.success('New PM Policy created successfully')
       }
 
       closeMaintenanceEditor()
@@ -744,7 +779,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       maintenanceForm.setFieldsValue({
         conditions: getAlignedConditions([]),
         hierarchyKeys: [],
-        workType: 'Station'
+        workType: 'Station',
+        assetCarePlan: [{ work: '', frequencyMonths: undefined, templateId: undefined }]
       })
       setIsMaintenanceEditorOpen(true)
       return
@@ -1231,50 +1267,102 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           initialValues={{
             workType: 'Station',
             conditions: getAlignedConditions([]),
-            hierarchyKeys: []
+            hierarchyKeys: [],
+            assetCarePlan: [{ work: '', frequencyMonths: undefined, templateId: undefined }]
           }}
         >
-          <Form.Item
-            label={<span>Work Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
-            name="name"
-            rules={[{ required: true, message: 'Please enter work name' }]}
-          >
-            <Input placeholder="e.g. Bi-Annual DC Fast Charger Maintenance" />
-          </Form.Item>
+          {/* Asset Care Plan - Link Multiple Works */}
+          <Form.List name="assetCarePlan">
+            {(fields, { add, remove }) => (
+              <div className="charger-modal-section-card" style={{ marginTop: 0, marginBottom: 16 }}>
+                <div className="charger-modal-section-card-header">
+                  <Text className="charger-modal-section-card-title">Asset Care Plan</Text>
+                  <Button
+                    type="link"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faPlus} style={{ fontSize: 11 }} />}
+                    onClick={() => add({ work: '', frequencyMonths: undefined, templateId: undefined })}
+                    className="charger-modal-link-btn"
+                  >
+                    Add Work
+                  </Button>
+                </div>
 
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                label={<span>Maintenance Frequency <span style={{ color: '#ff4d4f' }}>*</span></span>}
-                name="frequency"
-                rules={[
-                  { required: true, message: 'Please enter frequency in months' },
-                  { type: 'number', min: 1, message: 'Must be at least 1 month' }
-                ]}
-              >
-                <InputNumber
-                  min={1}
-                  controls={false}
-                  placeholder="e.g. 3"
-                  addonAfter="months"
-                  style={{ width: '100%' }}
-                />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                label={<span>Assigned Work Template <span style={{ color: '#ff4d4f' }}>*</span></span>}
-                name="templateId"
-                rules={[{ required: true, message: 'Please select work template' }]}
-              >
-                <Select placeholder="Select template">
-                  {POLICY_TEMPLATE_OPTIONS.map((template) => (
-                    <Option key={template.templateId} value={template.templateId}>{template.templateTitle}</Option>
+                <div className="charger-modal-plan">
+                  <div className="charger-modal-plan-header">
+                    <div>Work</div>
+                    <div>Frequency</div>
+                    <div>Template</div>
+                  </div>
+
+                  {fields.length === 0 && (
+                    <div className="charger-modal-plan-empty">
+                      <Text type="secondary" style={{ fontSize: 13 }}>No items yet. Click "Add Work" to add one.</Text>
+                    </div>
+                  )}
+
+                  {fields.map((field) => (
+                    <div key={field.key} className="charger-modal-plan-row">
+                      <div className="charger-modal-plan-cell">
+                        <Form.Item
+                          name={[field.name, 'work']}
+                          rules={[{ required: true, message: 'Enter work descriptions' }]}
+                          style={{ marginBottom: 0 }}
+                        >
+                          <Input placeholder="Enter work descriptions" />
+                        </Form.Item>
+                      </div>
+                      <div className="charger-modal-plan-cell">
+                        <Form.Item
+                          name={[field.name, 'frequencyMonths']}
+                          rules={[
+                            { required: true, message: 'Frequency in months' },
+                            { type: 'number', min: 1, message: 'Must be at least 1 month' }
+                          ]}
+                          style={{ marginBottom: 0 }}
+                        >
+                          <InputNumber min={1} controls={false} placeholder="Frequency in months" style={{ width: '100%' }} />
+                        </Form.Item>
+                      </div>
+                      <div className="charger-modal-plan-cell charger-modal-plan-cell--actions">
+                        <Form.Item
+                          name={[field.name, 'templateId']}
+                          rules={[{ required: true, message: 'Select Work Template' }]}
+                          style={{ marginBottom: 0, flex: 1 }}
+                        >
+                          <Select
+                            showSearch
+                            placeholder="Select Work Template"
+                            optionFilterProp="children"
+                            filterOption={(input, option) =>
+                              (option?.children as unknown as string)
+                                ?.toLowerCase()
+                                .includes(input.toLowerCase())
+                            }
+                            allowClear
+                          >
+                            {POLICY_TEMPLATE_OPTIONS.map((template) => (
+                              <Option key={template.templateId} value={template.templateId}>{template.templateTitle}</Option>
+                            ))}
+                          </Select>
+                        </Form.Item>
+                        {fields.length > 1 && (
+                          <Button
+                            type="text"
+                            danger
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faTrash} style={{ fontSize: 12 }} />}
+                            onClick={() => remove(field.name)}
+                            style={{ width: 32, height: 32, borderRadius: 6, flexShrink: 0 }}
+                          />
+                        )}
+                      </div>
+                    </div>
                   ))}
-                </Select>
-              </Form.Item>
-            </Col>
-          </Row>
+                </div>
+              </div>
+            )}
+          </Form.List>
 
           <Form.Item
             label={<span>Work Type <span style={{ color: '#ff4d4f' }}>*</span></span>}
