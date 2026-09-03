@@ -35,7 +35,7 @@ import IssueWorkModal from '../../components/IssueWorkModal';
 import { Task } from '../ProjectDetail/ProjectDetail';
 import { Checklist } from '../ProjectDetail/data/mockData';
 import { getTemplateTasks, WORK_MOCK_TEMPLATES, resolveWorkTemplateByRef } from '../../data/mockTemplateData';
-import { getNearbyStationPmWorks, scheduledPmWorksData } from '../../data/scheduledPmWorksData';
+import { scheduledPmWorksData } from '../../data/scheduledPmWorksData';
 import { exampleAttachmentValues, exampleAttachmentRemarks, exampleDocumentName, isDocumentEvidenceItem } from '../../utils/mediaRemarks';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import useLocalStorage from '../../hooks/useLocalStorage';
@@ -414,21 +414,6 @@ const PreventiveMaintenance: React.FC = () => {
     scheduledStartDeviation?: string | string[];
     workType?: string | string[];
   }>({});
-
-  const [showRecommendedPmWorks, setShowRecommendedPmWorks] = useState(false);
-  const [recommendedLinkedWorkIds, setRecommendedLinkedWorkIds] = useState<string[]>([]);
-
-  const currentRecommendedStation = useMemo(() => {
-    if (tableFilters.station) {
-      const st = Array.isArray(tableFilters.station) ? tableFilters.station[0] : tableFilters.station;
-      if (st) return String(st);
-    }
-    return 'Shell Recharge';
-  }, [tableFilters.station]);
-
-  const recommendedPmWorks = useMemo(() => {
-    return getNearbyStationPmWorks(currentRecommendedStation);
-  }, [currentRecommendedStation]);
 
   const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorage<string[]>(
     'pm-visible-columns',
@@ -3635,128 +3620,6 @@ const PreventiveMaintenance: React.FC = () => {
             >
               Issue Work ({selectedRowKeys.length})
             </Button>
-          )}
-        </div>
-
-        {/* Recommended preventive works feature */}
-        <div className="preventive-work-feature">
-          {!showRecommendedPmWorks && (
-            <div className="preventive-work-feature-card">
-              <div className="preventive-work-feature-copy">
-                <div className="preventive-work-feature-title">Recommended preventive works available</div>
-                <div className="preventive-work-feature-meta">
-                  {recommendedPmWorks.length} scheduled for {currentRecommendedStation} and nearby stations (10km radius)
-                </div>
-              </div>
-              <Button 
-                type="primary" 
-                icon={<FontAwesomeIcon icon={faEye} />}
-                className="view-preventive-work-btn"
-                onClick={() => setShowRecommendedPmWorks(true)}
-              >
-                View
-              </Button>
-            </div>
-          )}
-          
-          {showRecommendedPmWorks && (
-            <div className="preventive-work-ai-panel">
-              <div className="preventive-work-ai-header">
-                <div>
-                  <h4>Preventive Works for Selected and Nearby Station(s)</h4>
-                </div>
-                <Button type="text" size="small" onClick={() => setShowRecommendedPmWorks(false)}>
-                  Hide
-                </Button>
-              </div>
-              <Table
-                className="preventive-work-ai-table"
-                dataSource={recommendedPmWorks.map((work) => ({
-                  key: work.id,
-                  id: work.id,
-                  title: work.workTitle,
-                  date: work.maintenanceDue,
-                  status: work.status,
-                  assignee: work.assignee,
-                  stationName: work.stationName,
-                  cpId: work.cpId || '-',
-                  workScope: work.workScope || (work.cpId ? 'Asset' : 'Station')
-                }))}
-                rowSelection={{
-                  selectedRowKeys: recommendedLinkedWorkIds,
-                  onChange: (selectedRowKeys) => {
-                    setRecommendedLinkedWorkIds(selectedRowKeys.map((key) => String(key)));
-                  }
-                }}
-                pagination={{ pageSize: 5 }}
-                size="small"
-                columns={[
-                  {
-                    title: 'CPID',
-                    dataIndex: 'cpId',
-                    key: 'cpId',
-                    render: (cpId: string) => (
-                      <span style={{ color: cpId === '-' ? '#8c8c8c' : undefined }}>{cpId}</span>
-                    )
-                  },
-                  { title: 'Station', dataIndex: 'stationName', key: 'stationName' },
-                  { title: 'Work ID', dataIndex: 'id', key: 'id' },
-                  { title: 'Title', dataIndex: 'title', key: 'title' },
-                  { 
-                    title: 'Date', 
-                    dataIndex: 'date', 
-                    key: 'date',
-                    render: (date: string) => dayjs(date).format('D MMM YYYY')
-                  },
-                  {
-                    title: 'Action',
-                    key: 'action',
-                    render: (_, record) => {
-                      const isLinked = recommendedLinkedWorkIds.includes(record.id);
-                      return (
-                        <Button
-                          type={isLinked ? 'default' : 'primary'}
-                          size="small"
-                          onClick={() => {
-                            setRecommendedLinkedWorkIds((prev) => 
-                              prev.includes(record.id) 
-                                ? prev.filter((id) => id !== record.id)
-                                : [...prev, record.id]
-                            );
-                          }}
-                          style={{
-                            backgroundColor: isLinked ? undefined : '#E23151',
-                            borderColor: isLinked ? undefined : '#E23151',
-                            color: isLinked ? '#E23151' : undefined
-                          }}
-                        >
-                          {isLinked ? 'Remove' : 'Include'}
-                        </Button>
-                      );
-                    }
-                  }
-                ]}
-              />
-              {recommendedLinkedWorkIds.length > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 }}>
-                  <div className="linked-work-summary" style={{ margin: 0, flex: 1, marginRight: 16 }}>
-                    <span style={{ color: '#E23151' }}>{recommendedLinkedWorkIds.join(', ')}</span> selected to issue together.
-                  </div>
-                  <Button
-                    type="primary"
-                    onClick={() => {
-                      setBulkIssueTaskIds(recommendedLinkedWorkIds);
-                      setSelectedIssueTask(null);
-                      setIssueWorkMode('issue');
-                      setIsIssueWorkModalVisible(true);
-                    }}
-                    style={{ backgroundColor: '#E23151', borderColor: '#E23151', fontWeight: 600 }}
-                  >
-                    Issue Selected ({recommendedLinkedWorkIds.length})
-                  </Button>
-                </div>
-              )}
-            </div>
           )}
         </div>
 
