@@ -10,11 +10,14 @@ import {
   Row,
   Col,
   Upload,
-  Empty
+  Empty,
+  Table
 } from 'antd';
+import dayjs from 'dayjs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faCaretDown, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faCaretDown, faTrash, faEye } from '@fortawesome/free-solid-svg-icons';
 import { InboxOutlined } from '@ant-design/icons';
+import { getNearbyStationPmWorks } from '../../data/scheduledPmWorksData';
 import {
   MockTemplate,
   WORK_MOCK_TEMPLATES,
@@ -84,7 +87,20 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   const [bulkFilter, setBulkFilter] = useState('');
   const [editableBulkItems, setEditableBulkItems] = useState<IssueWorkItemSummary[]>([]);
   const [bulkWorksExpanded, setBulkWorksExpanded] = useState(false);
+  const [showCombinedWorks, setShowCombinedWorks] = useState(false);
+  const [linkedWorkIds, setLinkedWorkIds] = useState<string[]>([]);
   const taskListEndRef = useRef<HTMLDivElement>(null);
+
+  const watchedStation = Form.useWatch('chargingStation', form);
+  const currentStation = useMemo(() => {
+    const raw = watchedStation || initialData?.stationName || (sourceModule === 'PreventiveMaintenance' ? 'Shell Recharge' : undefined);
+    return raw ? String(raw).split('|')[0].trim() : '';
+  }, [watchedStation, initialData, sourceModule]);
+
+  const stationPmWorks = useMemo(() => {
+    if (!currentStation) return [];
+    return getNearbyStationPmWorks(currentStation);
+  }, [currentStation]);
 
   const isBulk = Boolean(bulkItems && bulkItems.length > 1);
   const isCreate = mode === 'create' && !isBulk;
@@ -173,6 +189,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         originalData: initialData,
         isBulk,
         isCreate,
+        linkedWorkIds: linkedWorkIds.length > 0 ? linkedWorkIds : undefined,
         bulkItemIds: isBulk ? editableBulkItems.map((item) => item.id) : undefined,
         bulkItems: isBulk ? editableBulkItems : undefined
       };
@@ -181,6 +198,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         message.success(isCreate ? 'Preventive work created successfully!' : 'Work issued successfully!');
       }
       form.resetFields();
+      setShowCombinedWorks(false);
+      setLinkedWorkIds([]);
       onClose();
     }).catch(error => {
       console.error('Validation failed:', error);
@@ -189,34 +208,22 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
 
   const handleCancel = () => {
     form.resetFields();
+    setShowCombinedWorks(false);
+    setLinkedWorkIds([]);
     onClose();
   };
 
   useEffect(() => {
-    if (!visible) {
-      setSelectedTemplate(mode === 'create' ? null : DEFAULT_WORK_TEMPLATE);
-      setLocalTasks([]);
-      setBulkFilter('');
-      setEditableBulkItems([]);
-      setBulkWorksExpanded(false);
-      return;
+    if (visible) {
+      setShowCombinedWorks(false);
+      setLinkedWorkIds([]);
     }
+    if (!visible) return;
 
-    if (isBulk) {
-      setBulkFilter('');
-      setEditableBulkItems(
-        (bulkItems || []).map((item) => {
-          const resolved = resolveWorkTemplateByRef(item.templateId || item.templateTitle || item.workTitle);
-          return {
-            ...item,
-            templateId: item.templateId || resolved.templateId,
-            templateTitle: item.templateTitle || resolved.templateTitle
-          };
-        })
-      );
-      setBulkWorksExpanded(false);
+    if (isBulk && bulkItems && bulkItems.length > 0) {
+      setEditableBulkItems([...bulkItems]);
+      form.resetFields();
       form.setFieldsValue({
-        priority: 'Medium',
         serviceType: 'internal',
         teamLead: 'James Carter',
         teamMembers: ['Marcus Hale'],
@@ -231,7 +238,13 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
       setLocalTasks([]);
       form.resetFields();
       form.setFieldsValue({
-        serviceType: 'internal'
+        serviceType: 'internal',
+        chargingStation: sourceModule === 'PreventiveMaintenance' ? 'Shell Recharge' : undefined,
+        chargePoint: sourceModule === 'PreventiveMaintenance' ? 'CP001' : undefined,
+        teamLead: 'James Carter',
+        teamMembers: ['Marcus Hale'],
+        secondaryApprover: 'Alex Turner',
+        primaryApprover: 'Sarah Johnson'
       });
       return;
     }
@@ -249,8 +262,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         : undefined,
       chargingStation: initialData
         ? `${initialData.stationName} | ${initialData.location || ''}`
-        : undefined,
-      chargePoint: initialData?.cpId,
+        : (sourceModule === 'PreventiveMaintenance' ? 'Shell Recharge' : undefined),
+      chargePoint: initialData?.cpId || (sourceModule === 'PreventiveMaintenance' ? 'CP001' : undefined),
       priority: initialData
         ? initialData.priority === 1
           ? 'Highest'
@@ -266,7 +279,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
       secondaryApprover: 'Alex Turner',
       primaryApprover: 'Sarah Johnson'
     });
-  }, [visible, initialData, form, isBulk, isCreate, mode, bulkItems]);
+  }, [visible, initialData, form, isBulk, isCreate, mode, bulkItems, sourceModule]);
 
   const scrollToNewTask = () => {
     setTimeout(() => {
@@ -787,6 +800,115 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                 </Form.Item>
               </Col>
             </Row>
+
+            {currentStation && stationPmWorks.length > 0 && (
+              <div className="preventive-work-feature">
+                {!showCombinedWorks && (
+                  <div className="preventive-work-feature-card">
+                    <div className="preventive-work-feature-copy">
+                      <div className="preventive-work-feature-title">Recommended preventive works available</div>
+                      <div className="preventive-work-feature-meta">
+                        {stationPmWorks.length} scheduled for {currentStation} and nearby stations (10km radius)
+                      </div>
+                    </div>
+                    <Button 
+                      type="primary" 
+                      icon={<FontAwesomeIcon icon={faEye} />}
+                      className="view-preventive-work-btn"
+                      onClick={() => setShowCombinedWorks(true)}
+                    >
+                      View
+                    </Button>
+                  </div>
+                )}
+                
+                {showCombinedWorks && (
+                  <div className="preventive-work-ai-panel">
+                    <div className="preventive-work-ai-header">
+                      <div>
+                        <h4>Preventive Works for Selected and Nearby Station(s)</h4>
+                      </div>
+                      <Button type="text" size="small" onClick={() => setShowCombinedWorks(false)}>
+                        Hide
+                      </Button>
+                    </div>
+                    <Table
+                      className="preventive-work-ai-table"
+                      dataSource={stationPmWorks.map((work) => ({
+                        key: work.id,
+                        id: work.id,
+                        title: work.workTitle,
+                        date: work.maintenanceDue,
+                        status: work.status,
+                        assignee: work.assignee,
+                        stationName: work.stationName,
+                        cpId: work.cpId || '-',
+                        workScope: work.workScope || (work.cpId ? 'Asset' : 'Station')
+                      }))}
+                      rowSelection={{
+                        selectedRowKeys: linkedWorkIds,
+                        onChange: (selectedRowKeys) => {
+                          setLinkedWorkIds(selectedRowKeys.map((key) => String(key)));
+                        }
+                      }}
+                      pagination={{ pageSize: 5 }}
+                      size="small"
+                      columns={[
+                        {
+                          title: 'CPID',
+                          dataIndex: 'cpId',
+                          key: 'cpId',
+                          render: (cpId: string) => (
+                            <span style={{ color: cpId === '-' ? '#8c8c8c' : undefined }}>{cpId}</span>
+                          )
+                        },
+                        { title: 'Station', dataIndex: 'stationName', key: 'stationName' },
+                        { title: 'Work ID', dataIndex: 'id', key: 'id' },
+                        { title: 'Title', dataIndex: 'title', key: 'title' },
+                        { 
+                          title: 'Date', 
+                          dataIndex: 'date', 
+                          key: 'date',
+                          render: (date: string) => dayjs(date).format('D MMM YYYY')
+                        },
+                        {
+                          title: 'Action',
+                          key: 'action',
+                          render: (_, record) => {
+                            const isLinked = linkedWorkIds.includes(record.id);
+                            return (
+                              <Button
+                                type={isLinked ? 'default' : 'primary'}
+                                size="small"
+                                onClick={() => {
+                                  setLinkedWorkIds((prev) => 
+                                    prev.includes(record.id) 
+                                      ? prev.filter((id) => id !== record.id)
+                                      : [...prev, record.id]
+                                  );
+                                }}
+                                style={{
+                                  backgroundColor: isLinked ? undefined : '#E23151',
+                                  borderColor: isLinked ? undefined : '#E23151',
+                                  color: isLinked ? '#E23151' : undefined
+                                }}
+                              >
+                                {isLinked ? 'Remove' : 'Include'}
+                              </Button>
+                            );
+                          }
+                        }
+                      ]}
+                    />
+                    {linkedWorkIds.length > 0 && (
+                      <div className="linked-work-summary">
+                        <span style={{ color: '#E23151' }}>{linkedWorkIds.join(', ')}</span> will be issued along with this work based on the details entered in this modal.
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             {assignmentFields}
 

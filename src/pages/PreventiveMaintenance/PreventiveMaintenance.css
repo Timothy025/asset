@@ -1174,3 +1174,108 @@
 .preventive-maintenance .pm-maintenance-table .ant-table-checkbox-wrapper-disabled {
   cursor: not-allowed;
 }
+
+/* Recommended preventive works feature */
+.preventive-maintenance .preventive-work-feature {
+  margin: 12px 0 16px;
+}
+
+.preventive-maintenance .preventive-work-feature-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid rgba(226, 49, 81, 0.22);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(226, 49, 81, 0.08), rgba(231, 72, 3, 0.07), rgba(205, 134, 3, 0.06)),
+    #ffffff;
+  box-shadow: 0 6px 14px rgba(226, 49, 81, 0.08);
+}
+
+.preventive-maintenance .preventive-work-feature-copy {
+  min-width: 0;
+}
+
+.preventive-maintenance .preventive-work-feature-title {
+  color: #1f1f1f;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.preventive-maintenance .preventive-work-feature-meta {
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 18px;
+  margin-top: 2px;
+}
+
+.preventive-maintenance .view-preventive-work-btn,
+.preventive-maintenance .view-preventive-work-btn:hover,
+.preventive-maintenance .view-preventive-work-btn:focus,
+.preventive-maintenance .view-preventive-work-btn:active {
+  min-width: 140px;
+  height: 38px;
+  border: none !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  background: linear-gradient(180deg, #E23151 0%, #E74803 50%, #CD8603 100%) !important;
+  box-shadow: 0 6px 14px rgba(226, 49, 81, 0.18);
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.preventive-maintenance .view-preventive-work-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(226, 49, 81, 0.2);
+}
+
+.preventive-maintenance .preventive-work-ai-panel {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid rgba(226, 49, 81, 0.22);
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at top right, rgba(205, 134, 3, 0.12), transparent 32%),
+    linear-gradient(180deg, #ffffff 0%, rgba(226, 49, 81, 0.04) 100%);
+  box-shadow: 0 6px 14px rgba(226, 49, 81, 0.07);
+}
+
+.preventive-maintenance .preventive-work-ai-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.preventive-maintenance .preventive-work-ai-header h4 {
+  margin: 0;
+  color: #1f1f1f;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.preventive-maintenance .preventive-work-ai-table .ant-table {
+  border: 1px solid rgba(226, 49, 81, 0.12);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.preventive-maintenance .linked-work-summary {
+  margin-top: 14px;
+  padding: 10px 12px;
+  color: #262626;
+  font-weight: 600;
+  background: rgba(226, 49, 81, 0.06);
+  border: 1px solid rgba(226, 49, 81, 0.14);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
