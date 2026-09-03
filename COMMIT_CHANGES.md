@@ -1709,3 +1709,15 @@ Replaced single Work Name, Frequency, and Template fields in the Create/Edit Pre
 2. Structured table layout with headers `WORK`, `FREQUENCY`, and `TEMPLATE`.
 3. Work description input (`Enter work descriptions`), frequency number input (`Frequency in months`), template selector (`Select Work Template`), and row delete button.
 4. Allows users to link and create multiple maintenance works in one policy definition, creating corresponding PM policy entries with the shared hierarchy and scope conditions.
+
+---
+
+### Commit 5e8b0a1
+**Date/Time:** Thu Sep 3 12:54:46 2026 +0530
+**Commit Message:** Update Policy Coverage Preview table to match standard Ant Design table UI and remove subtitle
+**Files Modified:** 
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.tsx`
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.css`
+**Summary of Changes:** 
+1. Replaced custom HTML tables in `PolicyPreviewModal` with standard Ant Design `<Table>` component (`columns`, `dataSource`, `Table.Summary`, `bordered`, `size="middle"`) matching the application table styling, fonts, and headers.
+2. Removed subtitle text `"Preview charger and station coverage by policies according to the created hierarchy levels."`.
