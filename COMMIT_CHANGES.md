@@ -1765,3 +1765,17 @@ Changed the section header title in the Create/Edit PM Policy modal from "Asset 
 - **Files Modified**:
   - `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
 - **Summary**: Transformed the template builder's preview layout into a seamless document view, matching the Reactive Maintenance work modal. Removed the nested white card layouts, internal borders, and data type colored tags (e.g. Radio, Media, Text) to provide a much cleaner, Cognito-like fillable document representation.
+
+---
+
+### Commit d1b94da
+**Date/Time:** Thu Sep 3 14:01:15 2026 +0530
+**Commit Message:** Reduce Policy Coverage Preview table height and make rows compact
+**Files Modified:** 
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.tsx`
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.css`
+**Summary of Changes:** 
+1. Set Ant Design Table `size="small"` for both Preventive Maintenance and Approver & Assignee views.
+2. Made table rows compact by reducing cell padding (`7px 14px` for body cells, `8px 14px` for header and footer rows).
+3. Decreased vertical gaps between policy title and charger count.
+4. Compacted top bar margins, modal padding, and alert banners for a sleek, streamlined presentation.
