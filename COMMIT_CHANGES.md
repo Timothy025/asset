@@ -1938,3 +1938,13 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/components/PolicyPreviewModal/PolicyPreviewModal.tsx`
   - `src/components/PolicyPreviewModal/PolicyPreviewModal.css`
 - **Summary**: Redesigned the Policy Coverage Preview metric cards to exactly match the styling and structure of standard application metric cards (e.g., from the Work Management views). The icons and subtext have been removed from the cards, and the hover styles, borders, paddings, backgrounds, and class structures now align with `.summary-card`.
+
+---
+
+### Commit: `f82f343`
+- **Date**: Thu Sep  3 15:22:10 2026 +0530
+- **Message**: `style(policy): align Station Policy Assignment table UI with Preventive Maintenance table`
+- **Files Modified**:
+  - `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx`
+  - `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.css`
+- **Summary**: Applied the styling classes and visual layout of the main Preventive Maintenance table to the `StationPolicyAssignmentModal`'s table. Removed the default borders and added matching padding, hover background styling, header backgrounds, and adjusted select dropdown paddings for consistency.
