@@ -1857,3 +1857,16 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/pages/MasterData/PolicyTab.tsx`
 - **Summary**: Adjusted the Coverage Preview panel behavior so that it remains completely hidden unless a true override scenario occurs. The broad informational text was removed, keeping the UI cleaner when a user is simply creating a new standalone policy that doesn't conflict with or refine any existing ones.
+
+---
+
+### Commit a2f4e3e
+**Date/Time:** Thu Sep 3 14:34:35 2026 +0530
+**Commit Message:** Remove table view from Policy Coverage Preview and retain only the metric cards
+**Files Modified:** 
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.tsx`
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.css`
+**Summary of Changes:** 
+1. Removed table view, columns definitions, and the segmented Cards/Table toggle from `PolicyPreviewModal.tsx`.
+2. Retained exclusively the intuitive metric cards layout featuring top summary KPI cards (Total Chargers, AC Coverage, DC Fast Coverage, Coverage Health) and individual OEM/Hierarchy coverage cards with AC and DC sub-metric blocks.
+3. Cleaned up unused table styles from `PolicyPreviewModal.css`.
