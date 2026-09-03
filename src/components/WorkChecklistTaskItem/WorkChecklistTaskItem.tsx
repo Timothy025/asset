@@ -98,42 +98,42 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
     )
   }
 
+  const isYesNoRadio = dataType === 'radio' && ['yes', 'no'].every((opt) => (item.options || []).map((o) => String(o).toLowerCase()).includes(opt))
+  const instructionNone = dataType === 'radio' && item.options?.length === 1 && String(item.options[0]).toLowerCase() === 'none'
+  const isAnswered = item.value !== undefined && item.value !== ''
+
   return (
-    <div className="checklist-task-item checklist-work-task checklist-work-task--row checklist-work-task--document">
-      <Row gutter={[6, 6]} align="middle">
-        <Col flex="1">
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-            {showCompletionCheckbox && (
-              <Checkbox
-                checked={item.checked}
-                onChange={(e) => onCheckedChange(e.target.checked)}
-                style={{ marginTop: 4 }}
-              />
-            )}
-            <div style={{ fontSize: '13px', fontWeight: 600, color: '#333', padding: '4px 0' }}>
+    <div
+      key={item.id}
+      id={`checklist-item-${item.id}`}
+      className={`checklist-work-task${showCompletionCheckbox ? '' : ' checklist-work-task--no-check'}${isYesNoRadio ? ' checklist-work-task--row' : ''}${instructionNone ? ' checklist-work-task--instruction' : ''}${isAnswered && isYesNoRadio ? ' checklist-work-task--answered' : ''}`}
+    >
+      {showCompletionCheckbox && (
+        <div className="checklist-work-task-check">
+          <Checkbox
+            checked={item.checked}
+            onChange={(e) => onCheckedChange(e.target.checked)}
+          />
+        </div>
+      )}
+
+      <div className="checklist-work-task-main">
+        <div className="checklist-work-task-header">
+          <div className="checklist-work-task-title">
+            <span className="checklist-work-task-heading" style={{ color: '#262626' }}>
               {item.description || 'No description'}
               {item.required && <span style={{ color: '#ff4d4f', marginLeft: 4 }}>*</span>}
-            </div>
+            </span>
           </div>
-        </Col>
-        <Col style={{ width: '160px' }}>
-          <Tag
-            color={isParagraphText ? getDataTypeColor('none') : getDataTypeColor(dataType)}
-            style={{
-              fontSize: '11px',
-              fontWeight: 500,
-              padding: '2px 8px',
-              borderRadius: '4px',
-              border: 'none',
-              margin: 0
-            }}
-          >
-            {isParagraphText ? 'Paragraph' : getDataTypeLabel(dataType)}
-          </Tag>
-        </Col>
-      </Row>
+          
+          {(yesNoField) && (
+            <div className="checklist-work-task-header-actions">
+              {renderYesNoControl()}
+            </div>
+          )}
+        </div>
 
-      {yesNoField && renderYesNoControl()}
+        <div className="checklist-work-task-body">
 
       {dataType === 'textarea' && (
         isParagraphText ? (
@@ -461,6 +461,8 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
           </div>
         </div>
       )}
+        </div>
+      </div>
     </div>
   )
 }
