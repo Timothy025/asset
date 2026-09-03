@@ -367,7 +367,7 @@ const CoveragePreviewPanel: React.FC<{
         <div>
           <Text strong style={{ color: '#237804', display: 'block', marginBottom: 4 }}>Coverage Refined</Text>
           <Text style={{ fontSize: 13, color: '#389e0d' }}>
-            This policy targets <b>{types}</b> chargers in <b>{hierarchyStr}</b>. It overrides <b>{overriddenPolicyName}</b> which targeted all chargers in this hierarchy. It will automatically apply only to <b>{oppositeType}</b> chargers in {hierarchyStr}.
+            This policy targets <b>{types}</b> chargers in <b>{hierarchyStr}</b>. It overrides <b>{overriddenPolicyName}</b> which targeted all chargers in this hierarchy. <b>{overriddenPolicyName}</b> will now automatically apply only to <b>{oppositeType}</b> chargers in {hierarchyStr}.
           </Text>
         </div>
       </div>
