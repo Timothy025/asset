@@ -35,7 +35,7 @@ import IssueWorkModal from '../../components/IssueWorkModal';
 import { Task } from '../ProjectDetail/ProjectDetail';
 import { Checklist } from '../ProjectDetail/data/mockData';
 import { getTemplateTasks, WORK_MOCK_TEMPLATES, resolveWorkTemplateByRef } from '../../data/mockTemplateData';
-import { getNearbyStationPmWorks } from '../../data/scheduledPmWorksData';
+import { getNearbyStationPmWorks, scheduledPmWorksData } from '../../data/scheduledPmWorksData';
 import { exampleAttachmentValues, exampleAttachmentRemarks, exampleDocumentName, isDocumentEvidenceItem } from '../../utils/mediaRemarks';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import useLocalStorage from '../../hooks/useLocalStorage';
@@ -1046,6 +1046,8 @@ const PreventiveMaintenance: React.FC = () => {
               : 4;
       const stationName = String(formData.chargingStation || '').split('|')[0].trim();
       const cpId = String(formData.chargePoint || '').trim();
+      const primaryAssignment = formData.stationAssignments?.[stationName];
+
       const nextNum = maintenanceTasks.reduce((max, task) => {
         const match = String(task.id || '').match(/(\d+)/);
         const num = match ? parseInt(match[1], 10) : 0;
@@ -1068,29 +1070,76 @@ const PreventiveMaintenance: React.FC = () => {
         sla: 'N/A',
         status: 'Assigned',
         state: '',
-        lead: formData.teamLead || '',
+        lead: primaryAssignment?.teamLead || formData.teamLead || '',
         priority,
         location: '',
         make: '',
         model: '',
-        assignees: formData.teamMembers || [],
+        assignees: primaryAssignment?.teamMembers || formData.teamMembers || [],
         createdBy: 'Admin User',
         assignedBy: 'Admin User',
         typePower: 'DC | 50kW',
         chargerOwnership: 'Company',
         soldBy: 'Company',
         charger: '',
-        secondaryApprover: formData.secondaryApprover,
-        primaryApprover: formData.primaryApprover,
+        secondaryApprover: primaryAssignment?.secondaryApprover || formData.secondaryApprover,
+        primaryApprover: primaryAssignment?.primaryApprover || formData.primaryApprover,
         templateId: formData.template,
         templateTitle: formData.templateTitle || formData.title
       };
 
+      let newAdditionalTasks: MaintenanceTask[] = [];
+      if (formData?.linkedWorkIds?.length) {
+        const linkedWorks = scheduledPmWorksData.filter((w) => formData.linkedWorkIds.includes(w.id));
+        newAdditionalTasks = linkedWorks.map((lw, idx) => {
+          const stAssignment = formData.stationAssignments?.[lw.stationName];
+          return {
+            key: `linked-${Date.now()}-${idx}`,
+            id: lw.id,
+            serialNumber: lw.serialNumber,
+            workTitle: lw.workTitle,
+            workType: lw.workScope || (lw.cpId ? 'Asset' : 'Station'),
+            stationName: lw.stationName,
+            cpId: lw.cpId || '—',
+            commissionedOn: dayjs().format('YYYY-MM-DD'),
+            maintenanceDue: selectedDate,
+            lastService: 'N/A',
+            workAge: 'Today',
+            overdueBy: 'N/A',
+            scheduledStart: selectedDate,
+            sla: 'N/A',
+            status: 'Assigned',
+            state: '',
+            lead: stAssignment?.teamLead || lw.assignee || formData.teamLead || '',
+            priority: lw.priority || priority,
+            location: lw.location || '',
+            make: '',
+            model: '',
+            assignees: stAssignment?.teamMembers || formData.teamMembers || [],
+            createdBy: 'Admin User',
+            assignedBy: 'Admin User',
+            typePower: 'DC | 50kW',
+            chargerOwnership: 'Company',
+            soldBy: 'Company',
+            charger: lw.charger || '',
+            secondaryApprover: stAssignment?.secondaryApprover || formData.secondaryApprover,
+            primaryApprover: stAssignment?.primaryApprover || formData.primaryApprover,
+            templateId: formData.template,
+            templateTitle: formData.templateTitle || formData.title
+          };
+        });
+      }
+
       setMaintenanceTasks((prev) => {
-        const updated = [newTask, ...prev];
+        const existingIds = new Set(newAdditionalTasks.map((t) => t.id));
+        const filteredPrev = prev.filter((t) => !existingIds.has(t.id));
+        const updated = [newTask, ...newAdditionalTasks, ...filteredPrev];
         localStorage.setItem('pm_tasks_state_v14', JSON.stringify(updated));
         return updated;
       });
+      if (newAdditionalTasks.length > 0) {
+        message.success(`1 work created and ${newAdditionalTasks.length} linked works issued successfully!`);
+      }
       setIsIssueWorkModalVisible(false);
       setSelectedIssueTask(null);
       setBulkIssueTaskIds(null);
@@ -1104,7 +1153,9 @@ const PreventiveMaintenance: React.FC = () => {
         ? bulkIssueTaskIds
         : [formData?.originalData?.id || selectedIssueTask?.id].filter(Boolean) as string[];
 
-    if (!idsToUpdate.length) {
+    const allIds = Array.from(new Set([...idsToUpdate, ...(formData?.linkedWorkIds || [])]));
+
+    if (!allIds.length) {
       message.error('No work selected to issue');
       return;
     }
@@ -1124,9 +1175,12 @@ const PreventiveMaintenance: React.FC = () => {
           item
         ])
       );
+      const existingIds = new Set(prev.map((t) => t.id));
+
       const updated = prev.map((task) => {
-        if (!idsToUpdate.includes(task.id)) return task;
+        if (!allIds.includes(task.id)) return task;
         const bulkItem = bulkById.get(task.id);
+        const stAssignment = formData.stationAssignments?.[task.stationName];
         return {
           ...task,
           status: 'Assigned' as const,
@@ -1134,21 +1188,67 @@ const PreventiveMaintenance: React.FC = () => {
           maintenanceDue: selectedDate,
           overdueBy: 'N/A',
           priority: priorityFromForm ?? task.priority,
-          lead: formData.teamLead || task.lead,
-          assignees: formData.teamMembers || task.assignees,
-          secondaryApprover: formData.secondaryApprover,
-          primaryApprover: formData.primaryApprover,
+          lead: stAssignment?.teamLead || formData.teamLead || task.lead,
+          assignees: stAssignment?.teamMembers || formData.teamMembers || task.assignees,
+          secondaryApprover: stAssignment?.secondaryApprover || formData.secondaryApprover,
+          primaryApprover: stAssignment?.primaryApprover || formData.primaryApprover,
           templateId: bulkItem?.templateId || formData.template || task.templateId,
           templateTitle: bulkItem?.templateTitle || formData.templateTitle || task.templateTitle || task.workTitle,
           workTitle: bulkItem?.workTitle || formData.title || task.workTitle
         };
       });
+
+      const missingLinked = (formData?.linkedWorkIds || []).filter((id: string) => !existingIds.has(id));
+      if (missingLinked.length > 0) {
+        const extraWorks = scheduledPmWorksData.filter((w) => missingLinked.includes(w.id));
+        const extraTasks: MaintenanceTask[] = extraWorks.map((lw, idx) => {
+          const stAssignment = formData.stationAssignments?.[lw.stationName];
+          return {
+            key: `linked-${Date.now()}-${idx}`,
+            id: lw.id,
+            serialNumber: lw.serialNumber,
+            workTitle: lw.workTitle,
+            workType: lw.workScope || (lw.cpId ? 'Asset' : 'Station'),
+            stationName: lw.stationName,
+            cpId: lw.cpId || '—',
+            commissionedOn: dayjs().format('YYYY-MM-DD'),
+            maintenanceDue: selectedDate,
+            lastService: 'N/A',
+            workAge: 'Today',
+            overdueBy: 'N/A',
+            scheduledStart: selectedDate,
+            sla: 'N/A',
+            status: 'Assigned',
+            state: '',
+            lead: stAssignment?.teamLead || lw.assignee || formData.teamLead || '',
+            priority: lw.priority || 2,
+            location: lw.location || '',
+            make: '',
+            model: '',
+            assignees: stAssignment?.teamMembers || formData.teamMembers || [],
+            createdBy: 'Admin User',
+            assignedBy: 'Admin User',
+            typePower: 'DC | 50kW',
+            chargerOwnership: 'Company',
+            soldBy: 'Company',
+            charger: lw.charger || '',
+            secondaryApprover: stAssignment?.secondaryApprover || formData.secondaryApprover,
+            primaryApprover: stAssignment?.primaryApprover || formData.primaryApprover,
+            templateId: formData.template,
+            templateTitle: formData.templateTitle || formData.title
+          };
+        });
+        const combined = [...extraTasks, ...updated];
+        localStorage.setItem('pm_tasks_state_v14', JSON.stringify(combined));
+        return combined;
+      }
+
       localStorage.setItem('pm_tasks_state_v14', JSON.stringify(updated));
       return updated;
     });
 
-    if (idsToUpdate.length > 1) {
-      message.success(`${idsToUpdate.length} works issued successfully`);
+    if (allIds.length > 1) {
+      message.success(`${allIds.length} works issued successfully`);
     }
     setSelectedRowKeys([]);
     setBulkIssueTaskIds(null);

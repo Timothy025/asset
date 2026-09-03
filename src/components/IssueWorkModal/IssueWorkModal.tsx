@@ -44,6 +44,11 @@ import {
   getTemplateTasks
 } from '../../data/mockTemplateData';
 import '../../pages/TemplateBuilder/TemplateBuilderPage.css';
+import {
+  StationPolicyAssignmentModal,
+  StationAssignment,
+  StationWorkSummary
+} from '../StationPolicyAssignmentModal/StationPolicyAssignmentModal';
 import './IssueWorkModal.css';
 
 const { TextArea } = Input;
@@ -96,6 +101,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   const [bulkWorksExpanded, setBulkWorksExpanded] = useState(false);
   const [showCombinedWorks, setShowCombinedWorks] = useState(false);
   const [linkedWorkIds, setLinkedWorkIds] = useState<string[]>([]);
+  const [isStationPolicyModalOpen, setIsStationPolicyModalOpen] = useState(false);
+  const [pendingFormData, setPendingFormData] = useState<any>(null);
   const taskListEndRef = useRef<HTMLDivElement>(null);
   const rightColRef = useRef<HTMLDivElement>(null);
   const taskSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
@@ -110,6 +117,24 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
     if (!currentStation) return [];
     return getNearbyStationPmWorks(currentStation);
   }, [currentStation]);
+
+  const linkedWorkSummaries: StationWorkSummary[] = useMemo(() => {
+    return stationPmWorks
+      .filter((w) => linkedWorkIds.includes(w.id))
+      .map((w) => ({
+        id: w.id,
+        title: w.workTitle,
+        cpId: w.cpId,
+        charger: w.charger,
+        stationName: w.stationName,
+        assignee: w.assignee
+      }));
+  }, [stationPmWorks, linkedWorkIds]);
+
+  const primaryStationName = useMemo(() => {
+    const fromForm = form.getFieldValue('chargingStation');
+    return String(fromForm || currentStation || initialData?.stationName || 'Shell Recharge').split('|')[0].trim();
+  }, [form, currentStation, initialData]);
 
   const isBulk = Boolean(bulkItems && bulkItems.length > 1);
   const isCreate = mode === 'create' && !isBulk;
@@ -178,41 +203,73 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
     return resolveWorkTemplateByRef(item.templateId || item.templateTitle || item.workTitle).templateId;
   };
 
+  const submitWithFormData = (
+    values: any,
+    stationAssignments?: Record<string, StationAssignment>
+  ) => {
+    const formData = {
+      ...values,
+      template: isBulk ? undefined : selectedTemplate?.templateId,
+      templateTitle: isBulk ? undefined : selectedTemplate?.templateTitle,
+      tasks: isBulk ? undefined : localTasks,
+      originalData: initialData,
+      isBulk,
+      isCreate,
+      linkedWorkIds: linkedWorkIds.length > 0 ? linkedWorkIds : undefined,
+      bulkItemIds: isBulk ? editableBulkItems.map((item) => item.id) : undefined,
+      bulkItems: isBulk ? editableBulkItems : undefined,
+      stationAssignments
+    };
+    onOk(formData);
+    if (!isBulk) {
+      message.success(isCreate ? 'Preventive work created successfully!' : 'Work issued successfully!');
+    }
+    form.resetFields();
+    setShowCombinedWorks(false);
+    setLinkedWorkIds([]);
+    setIsStationPolicyModalOpen(false);
+    setPendingFormData(null);
+    onClose();
+  };
+
   const handleOk = () => {
     if (isBulk && editableBulkItems.length === 0) {
       message.warning('Select at least one work to issue.');
       return;
     }
-    form.validateFields().then(values => {
-      const formData = {
-        ...values,
-        template: isBulk ? undefined : selectedTemplate?.templateId,
-        templateTitle: isBulk ? undefined : selectedTemplate?.templateTitle,
-        tasks: isBulk ? undefined : localTasks,
-        originalData: initialData,
-        isBulk,
-        isCreate,
-        linkedWorkIds: linkedWorkIds.length > 0 ? linkedWorkIds : undefined,
-        bulkItemIds: isBulk ? editableBulkItems.map((item) => item.id) : undefined,
-        bulkItems: isBulk ? editableBulkItems : undefined
-      };
-      onOk(formData);
-      if (!isBulk) {
-        message.success(isCreate ? 'Preventive work created successfully!' : 'Work issued successfully!');
+    form.validateFields().then((values) => {
+      const selectedLinked = stationPmWorks.filter((w) => linkedWorkIds.includes(w.id));
+      const stationFromValues = String(values.chargingStation || currentStation || initialData?.stationName || '').split('|')[0].trim();
+
+      const uniqueStations = Array.from(
+        new Set([stationFromValues, ...selectedLinked.map((w) => w.stationName)].filter(Boolean))
+      );
+
+      // When works from different stations or policies are selected in recommended works
+      if (linkedWorkIds.length > 0 && uniqueStations.length > 1) {
+        setPendingFormData(values);
+        setIsStationPolicyModalOpen(true);
+        return;
       }
-      form.resetFields();
-      setShowCombinedWorks(false);
-      setLinkedWorkIds([]);
-      onClose();
-    }).catch(error => {
+
+      submitWithFormData(values);
+    }).catch((error) => {
       console.error('Validation failed:', error);
     });
+  };
+
+  const handleStationPolicyConfirm = (stationAssignments: Record<string, StationAssignment>) => {
+    if (pendingFormData) {
+      submitWithFormData(pendingFormData, stationAssignments);
+    }
   };
 
   const handleCancel = () => {
     form.resetFields();
     setShowCombinedWorks(false);
     setLinkedWorkIds([]);
+    setIsStationPolicyModalOpen(false);
+    setPendingFormData(null);
     onClose();
   };
 
@@ -712,8 +769,9 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   }
 
   return (
-    <Modal
-      title={isCreate ? 'Create Preventive Work' : 'Issue Preventive Maintenance Work'}
+    <>
+      <Modal
+        title={isCreate ? 'Create Preventive Work' : 'Issue Preventive Maintenance Work'}
       open={visible}
       onCancel={handleCancel}
       width={1350}
@@ -1127,6 +1185,24 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         </div>
       </Form>
     </Modal>
+
+    <StationPolicyAssignmentModal
+      visible={isStationPolicyModalOpen}
+      onCancel={() => setIsStationPolicyModalOpen(false)}
+      onConfirm={handleStationPolicyConfirm}
+      primaryStationName={primaryStationName}
+      primaryWorkTitle={pendingFormData?.title || form.getFieldValue('title') || 'Preventive Maintenance'}
+      primaryChargePoint={pendingFormData?.chargePoint || form.getFieldValue('chargePoint')}
+      primaryFormValues={{
+        teamLead: pendingFormData?.teamLead || form.getFieldValue('teamLead'),
+        teamMembers: pendingFormData?.teamMembers || form.getFieldValue('teamMembers'),
+        primaryApprover: pendingFormData?.primaryApprover || form.getFieldValue('primaryApprover'),
+        secondaryApprover: pendingFormData?.secondaryApprover || form.getFieldValue('secondaryApprover')
+      }}
+      linkedWorks={linkedWorkSummaries}
+      isCreate={isCreate}
+    />
+  </>
   );
 };
 
