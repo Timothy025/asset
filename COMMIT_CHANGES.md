@@ -1504,3 +1504,16 @@ Enabled selection of Charging Station and Charge Point in 'Create Preventive Wor
 1. Removed disabled restrictions on Charging Station and Charge Point `<Select>` dropdowns in `isCreate` mode so users can choose the station and charge point when creating preventive work.
 2. In Issue Work modal (`isCreate === false`), preserved `<Input readOnly disabled />` so that pre-filled station and charge point values cannot be modified.
 3. Cleaned up duplicate state initialization and allowed the recommended works feature to reactively update based on the selected station.
+
+### Commit ae12f30
+**Date/Time:** Thu Sep 3 10:05:50 2026 +0530
+**Commit Message:** Update IssueWorkModal right side tasks panel to match Create Service Work modal functionality
+**Files Modified:** 
+- `src/components/CreateWorkTaskItem/SortableCreateWorkTaskItem.tsx`
+- `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
+**Summary of Changes:** 
+Updated the right-side tasks configuration section in `IssueWorkModal` to have the exact same layout and functionality as the right-side tasks panel in the Create Service Work modal:
+1. Created reusable `SortableCreateWorkTaskItem` component with drag handles, editable task descriptions, data type selectors, option builders for choice types, per-slot remarks inputs for multi-input/media types, duplicate and delete actions.
+2. In `IssueWorkModal.tsx`, replaced `WorkTemplateCanvas` with the dynamic tasks header (showing `Add Task` button and `Select Template` dropdown when no template/tasks, or `Tasks` title and searchable template select with `allowClear` when configured), drag-and-drop sortable task list via `@dnd-kit`, and bottom dashed `+ Add Task` button.
+3. Updated `ReactiveMaintenancePage.tsx` to share `SortableCreateWorkTaskItem` for full consistency across modals.
