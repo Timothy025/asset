@@ -57,6 +57,12 @@ import './PolicyTab.css'
 const { Text } = Typography
 const { Option } = Select
 
+
+const getCheckboxFilter = (options: { text: string; value: string }[], dataIndex: string, filterFn: (value: any, record: any) => boolean) => ({
+  filters: options,
+  onFilter: filterFn,
+})
+
 const getTextFilter = (dataIndex: keyof PMPolicy | string[]) => ({
   filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
     <div style={{ padding: 8 }}>
@@ -658,6 +664,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Work Name',
       key: 'name',
       dataIndex: 'name',
+      sorter: (a: PMPolicy, b: PMPolicy) => (a.name || '').localeCompare(b.name || ''),
+      ...getTextFilter('name'),
       render: (text: string) => (
         <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{text}</Text>
       )
@@ -681,6 +689,11 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'appliesTo',
           width: 200,
           className: 'policy-applies-to-child',
+          ...getCheckboxFilter(
+            POLICY_WORK_TYPE_OPTIONS.map(opt => ({ text: opt.label, value: opt.value })),
+            'appliesTo',
+            (value: any, record: PMPolicy) => (record.appliesTo || []).includes(value as any)
+          ),
           render: (_: unknown, record: PMPolicy) => renderPolicyTags(record.appliesTo || [])
         },
         {
@@ -709,6 +722,11 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'chargerType',
           width: 130,
           className: 'policy-applies-to-child',
+          ...getCheckboxFilter(
+            [{ text: 'AC', value: 'AC' }, { text: 'DC', value: 'DC' }],
+            'chargerType',
+            (value: any, record: PMPolicy) => getPolicyNarrowValues(record, 'chargerType').includes(value as string)
+          ),
           render: (_: unknown, record: PMPolicy) => renderPolicyTags(getPolicyNarrowValues(record, 'chargerType'))
         },
         {
@@ -725,6 +743,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Primary / Secondary Approver',
       key: 'approvers',
       width: 220,
+      sorter: (a: PMPolicy, b: PMPolicy) => (a.approver1 || '').localeCompare(b.approver1 || ''),
+      ...getTextFilter('approver1'),
       render: (_: unknown, record: PMPolicy) => (
         <Text style={{ fontSize: '13px', color: '#374151' }}>
           {record.approver1 || '—'} / {record.approver2 || '—'}
@@ -735,6 +755,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Team Lead',
       key: 'leadAssignee',
       width: 150,
+      sorter: (a: PMPolicy, b: PMPolicy) => (a.leadAssignee || '').localeCompare(b.leadAssignee || ''),
+      ...getTextFilter('leadAssignee'),
       render: (_: unknown, record: PMPolicy) => (
         <Text style={{ fontSize: '13px', color: '#374151' }}>
           {record.leadAssignee || '—'}
@@ -745,6 +767,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Assignee',
       key: 'assignee',
       width: 180,
+      ...getTextFilter('assignee'),
       render: (_: unknown, record: PMPolicy) => {
         const assignees = getPolicyAssignees(record.assignee)
         if (!assignees.length) return <Text type="secondary">—</Text>
@@ -818,6 +841,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Work Name',
       key: 'name',
       dataIndex: 'name',
+      sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => (a.name || '').localeCompare(b.name || ''),
+      ...getTextFilter('name'),
       render: (text: string) => (
         <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{text}</Text>
       )
@@ -841,6 +866,14 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'workType',
           width: 130,
           className: 'policy-applies-to-child',
+          ...getCheckboxFilter(
+            [{ text: 'Station', value: 'Station' }, { text: 'Charger', value: 'Charger' }],
+            'workType',
+            (value: any, record: MaintenancePolicy) => {
+               const wt = record.workType || ((record.conditions || []).length ? 'Charger' : 'Station');
+               return wt === value;
+            }
+          ),
           render: (_: unknown, record: MaintenancePolicy) => {
             const workType = record.workType
               || ((record.conditions || []).length ? 'Charger' : 'Station')
@@ -894,6 +927,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       key: 'frequency',
       dataIndex: 'frequency',
       width: 140,
+      sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => (parsePmFrequencyMonths(a.frequency) || 0) - (parsePmFrequencyMonths(b.frequency) || 0),
       render: (value: number | string) => (
         <Tag color="blue" style={{ borderRadius: 4, fontWeight: 500 }}>
           {formatPmFrequencyMonths(value)}
@@ -904,6 +938,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Work Template',
       key: 'templateTitle',
       dataIndex: 'templateTitle',
+      sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => (a.templateTitle || '').localeCompare(b.templateTitle || ''),
+      ...getTextFilter('templateTitle'),
       render: (text: string) => (
         <Text style={{ fontSize: '13px', color: '#374151' }}>{text}</Text>
       )
@@ -913,6 +949,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       key: 'createdAt',
       dataIndex: 'createdAt',
       width: 120,
+      sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => (a.createdAt || '').localeCompare(b.createdAt || ''),
       render: (text: string) => (
         <Text style={{ fontSize: '12px', color: '#6b7280' }}>{text || '2026-01-15'}</Text>
       )
