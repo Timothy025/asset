@@ -1779,3 +1779,13 @@ Changed the section header title in the Create/Edit PM Policy modal from "Asset 
 2. Made table rows compact by reducing cell padding (`7px 14px` for body cells, `8px 14px` for header and footer rows).
 3. Decreased vertical gaps between policy title and charger count.
 4. Compacted top bar margins, modal padding, and alert banners for a sleek, streamlined presentation.
+
+---
+
+### Commit 2cac085
+**Date/Time:** Thu Sep 3 14:03:22 2026 +0530
+**Commit Message:** Increase Policy Coverage Preview modal width to 1050px
+**Files Modified:** 
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.tsx`
+**Summary of Changes:** 
+Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide a more spacious and comfortable view for the policy matrix columns.
