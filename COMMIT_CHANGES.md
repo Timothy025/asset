@@ -1824,3 +1824,18 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/pages/MasterData/PolicyTab.tsx`
 - **Summary**: Added a live "Coverage Preview" panel to the bottom of the "Create Policy" modals (for both PM Policy and PM Schedule tabs). It dynamically watches the form's hierarchy and condition fields. If a user sets a narrow condition (e.g. AC chargers) in a hierarchy, it automatically explains that the new policy will refine the coverage for those specific chargers while existing broader policies will adapt and cover the rest (e.g. DC chargers).
+
+---
+
+### Commit 378a902
+**Date/Time:** Thu Sep 3 14:28:52 2026 +0530
+**Commit Message:** Update Policy Coverage Preview to feature intuitive metric cards layout and summary KPIs
+**Files Modified:** 
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.tsx`
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.css`
+**Summary of Changes:** 
+1. Added top summary KPI metric cards row (Total Chargers, AC Coverage, DC Fast Coverage, Coverage Health with gap indicator).
+2. Transformed the coverage presentation into visual, easy-to-understand OEM metric cards displaying AC and DC sub-metric blocks, active policy badges, charger counts, and explicit gap indicators.
+3. Added a segmented view switcher between "Cards View" (default) and "Table View" so users can switch between visual metric cards and compact table mode seamlessly.
+4. Added corresponding metric cards layout for the Approver and Assignee workflow preview.
+5. Styled all metric cards with modern borders, typography, colored indicator tags, and hover elevation in `PolicyPreviewModal.css`.
