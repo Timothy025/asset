@@ -1600,3 +1600,15 @@ Updated `StationPolicyAssignmentModal`:
 - **Files Modified**:
   - `src/pages/MasterData/PolicyTab.tsx`
 - **Summary**: Implemented comprehensive sorting and filtering to match the standard experience of other tables across the application. Added checkbox filters for "Work Type" and "Charger type" columns. Added text search filtering and alphabetical sorting for "Assignee" and "Work Template" columns. Ensured robust typings to support data contracts for both `PMPolicy` and `MaintenancePolicy` lists seamlessly.
+
+### Commit 9ea4e21
+**Date/Time:** Thu Sep 3 11:11:20 2026 +0530
+**Commit Message:** Reorder station card fields: Primary Approver, Secondary Approver, Team Lead, Assignee (all optional)
+**Files Modified:** 
+- `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx`
+**Summary of Changes:** 
+Updated `StationPolicyAssignmentModal` station card layout:
+1. Reordered the fields in each card to:
+   - Row 1: **Primary Approver**, **Secondary Approver**
+   - Row 2: **Team Lead**, **Assignee**
+2. Made all fields non-mandatory (removed all required red asterisks, added `allowClear` to all selects, and updated interface types to optional).
