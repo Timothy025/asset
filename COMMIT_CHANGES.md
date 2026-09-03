@@ -1789,3 +1789,12 @@ Changed the section header title in the Create/Edit PM Policy modal from "Asset 
 - `src/components/PolicyPreviewModal/PolicyPreviewModal.tsx`
 **Summary of Changes:** 
 Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide a more spacious and comfortable view for the policy matrix columns.
+
+---
+
+### Commit: `212db5c`
+- **Date**: Thu Sep  3 14:09:54 2026 +0530
+- **Message**: `feat(charger-master-data): remove Asset Care Plan from charger creation`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.tsx`
+- **Summary**: Completely removed the "Asset Care Plan" (ACP) section from the Charger creation/edit modal in Master Data. This includes removing the dynamic Form.List logic, UI blocks, and the associated warning modal that used to prompt the user if they tried to save without an ACP.
