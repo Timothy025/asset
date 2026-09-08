@@ -4,6 +4,19 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 376604f
+**Date:** 2026-09-08 12:17:10 +0530
+**Message:** feat: add Policy Name field to PM policy config in modal, table, and work list
+
+**Files Modified:**
+- `src/utils/policyManagement.ts`
+- `src/pages/MasterData/PolicyTab.tsx`
+
+**Summary:**
+Added a Policy Name field to the PM Policy config in the Preventive Maintenance tab. Changes include: a new `policyName` optional field on the MaintenancePolicy interface, a required Policy Name input at the top of the Create/Edit PM Policy modal, pre-population of the field when editing (falls back to work name for legacy records), saving policyName in both create and update handlers, a new Policy Name column in the Preventive Maintenance table (between # and Work Name), a Policy Name column header in the asset care plan work list inside the modal, and a read-only display of the policy name in each work row. Also widened getTextFilter signature to accept keyof MaintenancePolicy keys. TypeScript build clean.
+
+---
+
 ## Commit: 8fbc00d
 **Date:** 2026-09-03 13:09:33 +0530
 **Message:** feat: remove hierarchy enforcement and add graduated Section/Checklist/Task buttons in work template builder
