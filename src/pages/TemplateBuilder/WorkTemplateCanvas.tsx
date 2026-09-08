@@ -1344,10 +1344,15 @@ const SortableChecklistCard: React.FC<{
   rootTasks: WorkTemplateItem[]
   isEditMode: boolean
   isDraggingAnything: boolean
+  isExpanded?: boolean
+  onToggleExpand?: () => void
   onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void
   onDelete: (id: string) => void
   onDuplicate: (item: WorkTemplateItem) => void
-}> = ({ item, numbers, rootTasks, isEditMode, isDraggingAnything, onUpdate, onDelete, onDuplicate }) => {
+  selectionMode?: boolean
+  isSelected?: boolean
+  onToggleSelect?: (id: string) => void
+}> = ({ item, numbers, rootTasks, isEditMode, isDraggingAnything, isExpanded = true, onToggleExpand, onUpdate, onDelete, onDuplicate, selectionMode, isSelected, onToggleSelect }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `task:${item.id}`,
     data: { kind: 'checklist', itemId: item.id },
@@ -1360,16 +1365,35 @@ const SortableChecklistCard: React.FC<{
   return (
     <div
       ref={setNodeRef}
-      className={`work-checklist-card${isDragging ? ' is-dragging' : ''}${selected ? ' is-selected' : ''}`}
+      className={`work-checklist-card${isDragging ? ' is-dragging' : ''}${selected && !selectionMode ? ' is-selected' : ''}${selectionMode && isSelected ? ' is-bulk-selected' : ''}${selectionMode ? ' is-selection-mode' : ''}${!isExpanded ? ' is-collapsed' : ''}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       onClick={(e) => {
         if (!isEditMode) return
         e.stopPropagation()
+        if (selectionMode) {
+          onToggleSelect?.(item.id)
+          return
+        }
         setSelectedId(item.id)
       }}
     >
-      <div className="work-checklist-header">
-        {isEditMode && (
+      <div 
+        className="work-checklist-header"
+        onClick={(e) => {
+          if (onToggleExpand) {
+            e.stopPropagation()
+            onToggleExpand()
+          }
+        }}
+      >
+        {selectionMode && (
+          <Checkbox
+            checked={isSelected}
+            onClick={(e) => e.stopPropagation()}
+            onChange={() => onToggleSelect?.(item.id)}
+          />
+        )}
+        {isEditMode && !selectionMode && (
           <div
             className="work-task-grip"
             {...attributes}
@@ -1379,7 +1403,6 @@ const SortableChecklistCard: React.FC<{
             <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: 13 }} />
           </div>
         )}
-        <TaskNumber value={numbers.get(item.id)} />
         <div style={{ flex: 1, minWidth: 0 }} onClick={(e) => e.stopPropagation()}>
           <HeadingEditInput
             value={item.description}
@@ -1401,8 +1424,14 @@ const SortableChecklistCard: React.FC<{
             />
           </span>
         )}
+        <FontAwesomeIcon
+          icon={faCaretDown}
+          className={`work-section-caret${isExpanded ? ' is-expanded' : ''}`}
+        />
       </div>
-      <SortableContext items={children.map((child) => `task:${child.id}`)} strategy={verticalListSortingStrategy}>
+      {isExpanded && (
+        <>
+          <SortableContext items={children.map((child) => `task:${child.id}`)} strategy={verticalListSortingStrategy}>
         {children.map((child, index) => (
           <React.Fragment key={child.id}>
             {isEditMode && (
@@ -1451,6 +1480,8 @@ const SortableChecklistCard: React.FC<{
             + Add Task
           </button>
         </div>
+      )}
+        </>
       )}
     </div>
   )
@@ -2009,6 +2040,22 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
                       onUpdate={handleUpdate}
                       onDelete={handleDelete}
                       onDuplicate={handleDuplicate}
+                    />
+                  ) : task.itemKind === 'checklist' ? (
+                    <SortableChecklistCard
+                      item={task}
+                      numbers={numbers}
+                      rootTasks={tasks}
+                      isEditMode={isEditMode}
+                      isDraggingAnything={isDragging}
+                      isExpanded={expandedIds.has(task.id)}
+                      onToggleExpand={() => toggleSection(task.id)}
+                      onUpdate={handleUpdate}
+                      onDelete={handleDelete}
+                      onDuplicate={handleDuplicate}
+                      selectionMode={selectionMode}
+                      isSelected={selectedIds.includes(task.id)}
+                      onToggleSelect={onToggleSelect}
                     />
                   ) : (
                     <SortableTaskCard

@@ -162,19 +162,13 @@ export const buildTaskNumbers = (
 ): Map<string, string> => {
   const { targetIds } = getOptionRevealState(items, () => undefined)
   const numbers = new Map<string, string>()
-  const hasSections = items.some((item) => item.itemKind === 'section')
+  const hasSections = items.some((item) => item.itemKind === 'section' || item.itemKind === 'checklist')
 
   const numberSectionChildren = (children: typeof items) => {
     let taskCount = 0
     children.forEach((item) => {
-      if (item.itemKind === 'section') {
+      if (item.itemKind === 'section' || item.itemKind === 'checklist') {
         numberSectionChildren((item.children || []) as typeof items)
-        return
-      }
-      if (item.itemKind === 'checklist') {
-        taskCount += 1
-        numbers.set(item.id, String(taskCount))
-        // Tasks inside a checklist are not numbered at section level
         return
       }
       taskCount += 1
@@ -194,7 +188,7 @@ export const buildTaskNumbers = (
 
   let flattenedSectionCount = 0
   items.forEach((item) => {
-    if (item.itemKind === 'section') {
+    if (item.itemKind === 'section' || item.itemKind === 'checklist') {
       const children = (item.children || []) as typeof items
       if (children.length > 0) {
         numberSectionChildren(children)
