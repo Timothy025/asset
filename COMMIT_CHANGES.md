@@ -1961,3 +1961,15 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx`
   - `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.css`
 - **Summary**: Applied the styling classes and visual layout of the main Preventive Maintenance table to the `StationPolicyAssignmentModal`'s table. Removed the default borders and added matching padding, hover background styling, header backgrounds, and adjusted select dropdown paddings for consistency.
+
+---
+
+### Commit: `27c78c3`
+- **Date**: Tue Sep  8 12:17:41 2026 +0530
+- **Message**: `feat(template-builder): allow Checklists to act as collapsible task containers`
+- **Files Modified**:
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+  - `src/utils/workTemplateModel.ts`
+  - `src/pages/MasterData/PolicyTab.tsx`
+  - `src/utils/policyManagement.ts`
+- **Summary**: Updated the Template Builder so that Checklists now behave structurally like Sections. They are rendered as collapsible containers (`SortableChecklistCard`) with a "+ Add Task" option instead of behaving as flat tasks. The `buildTaskNumbers` logic was also updated so tasks inside Checklists get correct sequentially numbered indexing while the Checklist container itself omits the number. Addressed a recent TypeScript issue with `policyName` in the Master Data Policy Tables to ensure a clean build.
