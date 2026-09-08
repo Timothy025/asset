@@ -31,6 +31,7 @@ export interface PolicyHierarchyNode {
 
 export interface PMPolicy {
   id: string
+  policyName?: string
   name: string
   appliesTo: PolicyWorkType[]
   approver1?: string
@@ -63,6 +64,7 @@ export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v4'
 
 export interface MaintenancePolicy {
   id: string
+  policyName?: string
   name: string
   frequency: number
   templateId: string

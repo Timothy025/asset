@@ -177,7 +177,7 @@ const getCustomTextFilter = (getValue: (record: any) => string) => ({
   },
 })
 
-const getTextFilter = (dataIndex: keyof PMPolicy | string[]) => ({
+const getTextFilter = (dataIndex: keyof PMPolicy | keyof MaintenancePolicy | string[]) => ({
   filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
     <div style={{ padding: 8 }}>
       <Input
@@ -716,6 +716,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         }]
 
     maintenanceForm.setFieldsValue({
+      policyName: policy.policyName || policy.name,
       name: policy.name,
       frequency: parsePmFrequencyMonths(policy.frequency as number | string),
       templateId: policy.templateId,
@@ -777,6 +778,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           if (policy.id === editingMaintenancePolicy.id) {
             return {
               ...policy,
+              policyName: values.policyName || primaryItem.work,
               name: primaryItem.work,
               frequency: Number(primaryItem.frequencyMonths) || 1,
               templateId: primaryItem.templateId,
@@ -801,6 +803,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           const templateTitle = selectedTemplate ? selectedTemplate.templateTitle : 'Standard PM Checklist'
           return {
             id: `POL-${String(Date.now()).slice(-6)}-${idx + 1}`,
+            policyName: values.policyName || item.work || `PM Work ${idx + 1}`,
             name: item.work || `PM Work ${idx + 1}`,
             frequency: Number(item.frequencyMonths) || 1,
             templateId: item.templateId,
@@ -832,6 +835,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       setEditingMaintenancePolicy(null)
       maintenanceForm.resetFields()
       maintenanceForm.setFieldsValue({
+        policyName: '',
         conditions: getAlignedConditions([]),
         hierarchyKeys: [],
         workType: 'Station',
@@ -1052,6 +1056,20 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       width: 60,
       render: (_: unknown, __: MaintenancePolicy, index: number) => (
         <Text style={{ fontSize: '12px', color: '#262626' }}>{index + 1}</Text>
+      )
+    },
+    {
+      title: 'Policy Name',
+      key: 'policyName',
+      dataIndex: 'policyName',
+      width: 200,
+      sorter: (a: MaintenancePolicy, b: MaintenancePolicy) =>
+        (a.policyName || a.name || '').localeCompare(b.policyName || b.name || ''),
+      ...getTextFilter('policyName'),
+      render: (text: string, record: MaintenancePolicy) => (
+        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 600 }}>
+          {text || record.name}
+        </Text>
       )
     },
     {
@@ -1326,6 +1344,16 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             assetCarePlan: [{ work: '', frequencyMonths: undefined, templateId: undefined }]
           }}
         >
+          {/* Policy Name */}
+          <Form.Item
+            label={<span>Policy Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
+            name="policyName"
+            rules={[{ required: true, message: 'Please enter a policy name' }]}
+            style={{ marginBottom: 16 }}
+          >
+            <Input placeholder="e.g. India Fleet PM Policy" />
+          </Form.Item>
+
           {/* Asset Care Plan - Link Multiple Works */}
           <Form.List name="assetCarePlan">
             {(fields, { add, remove }) => (
@@ -1348,6 +1376,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                     <div>Work</div>
                     <div>Frequency</div>
                     <div>Template</div>
+                    <div>Policy Name</div>
                   </div>
 
                   {fields.length === 0 && (
@@ -1377,6 +1406,18 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                           style={{ marginBottom: 0 }}
                         >
                           <InputNumber min={1} controls={false} placeholder="Frequency in months" style={{ width: '100%' }} />
+                        </Form.Item>
+                      </div>
+                      <div className="charger-modal-plan-cell">
+                        <Form.Item shouldUpdate style={{ marginBottom: 0 }}>
+                          {({ getFieldValue }) => {
+                            const policyName = getFieldValue('policyName')
+                            return policyName ? (
+                              <Text style={{ fontSize: 12, color: '#6b7280', fontStyle: 'italic' }}>{policyName}</Text>
+                            ) : (
+                              <Text type="secondary" style={{ fontSize: 12 }}>—</Text>
+                            )
+                          }}
                         </Form.Item>
                       </div>
                       <div className="charger-modal-plan-cell charger-modal-plan-cell--actions">
