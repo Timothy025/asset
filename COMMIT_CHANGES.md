@@ -4,6 +4,38 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 33812cd
+**Date:** 2026-09-09 22:25:43 +0530
+**Message:** feat(WorkDetails): add 3-dots action menu with edit and delete options in header and document view
+
+**Files Modified:**
+- src/components/ChecklistModal/ChecklistModal.tsx
+- src/components/ChecklistModal/ChecklistModal.css
+- src/components/WorkDetailsModal/WorkDetailsModal.tsx
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+Added a 3-dots action menu (`faEllipsisVertical`) with Edit and Delete options to the Work Details modal header and document view:
+1. **Modal Header 3-Dots Actions Menu**:
+   - Added a 3-dots dropdown menu button (`.work-header-actions-btn`) at the top right of the Work Details modal header, placed right next to the Status select dropdown (`workStatus`) and before the close button.
+   - Menu items:
+     - **Edit Work** (with `<FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />`): Opens the dedicated "Edit Work" modal.
+     - **Delete Work** (with `<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />` and danger styling): Opens an Ant Design `Modal.confirm` dialog confirming deletion.
+2. **Dedicated Edit Work Modal**:
+   - Built a full-featured "Edit Work" modal with fields for Work Title, Description, Priority, Date Range (Start Date & Due Date), Charge Station Name, Team Lead, Assignee, Primary Approver, and Secondary Approver.
+   - Validates inputs, saves updates to the task and workMeta, and invokes `onTaskUpdate` / `onEditWork` callbacks.
+3. **Delete Work Confirmation**:
+   - Displays a danger confirmation modal with details of the work being deleted.
+   - On confirmation, invokes `onDeleteWork` callback, notifies user with success message, and closes the work details modal.
+4. **Document View Integration**:
+   - Adjusted flexbox styling for checklist nest headers in document view so title and 3-dots actions dropdown align cleanly on every item.
+   - Connected `onDeleteWork` and `onEditWork` through `WorkDetailsModal`, `ReactiveMaintenancePage`, and `PreventiveMaintenance` pages.
+5. **Styling**:
+   - Styled `.work-header-actions-btn` with clean borders, rounded corners, and hover states matching the application design system.
+
+---
+
 ## Commit: 3e6bee2
 **Date:** 2026-09-09 22:18:51 +0530
 **Message:** fix(Settings): move Accepted notification immediately after Assigned notification
