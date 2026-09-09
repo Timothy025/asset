@@ -4,6 +4,36 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: e8fe67e
+**Date:** 2026-09-09 21:47:00 +0530
+**Message:** feat(ReactiveMaintenance): update Review Works modal with primary save button, editable date range and priority, and display assignees
+
+**Files Modified:**
+- src/components/IssueWorkModal/IssueWorkModal.tsx
+- src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.css
+- src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+Updated the "Review Works" modal (`StationPolicyAssignmentModal`) triggered when PM recommendation works are included during reactive work creation:
+1. **Primary Save Button**:
+   - Replaced gradient styling on `.station-policy-confirm-btn` with the design system solid primary color (`#E23151`, hover `#d02544`).
+   - Updated button label to "Save & Create (X Works)" (or "Save & Issue (X Works)").
+2. **Editable Date Range**:
+   - Replaced static date string display with an interactive `<DatePicker.RangePicker>` (`D MMM YYYY`).
+   - Initialized with primary form values or linked PM works dates, and updates state per station row upon selection.
+3. **Editable Priority**:
+   - Replaced static priority tag with an interactive `<Select>` offering Urgent, High, Medium, and Low with appropriate geometric priority badges and color coding.
+   - Initialized from form values or linked works, allowing per-station edits.
+4. **Display Assignee Names**:
+   - Populated the Assignee `<Select mode="multiple">` with actual assignee names from linked PM works (`stAssignees`) and the creation form rather than generic defaults.
+   - Provided a comprehensive list of technician options and dynamic merging so technician names are rendered cleanly as tags.
+5. **Modal Trigger & Data Passing**:
+   - In both `ReactiveMaintenancePage.tsx` and `IssueWorkModal.tsx`, ensured the modal opens whenever PM recommendations are included (`linkedWorkIds.length > 0`).
+   - Passed `priority` and `dateRange` in `primaryFormValues` so initial station rows seamlessly inherit values from the parent work form.
+
+---
+
 ## Commit: b6bce6e
 **Date:** 2026-09-09 21:33:52 +0530
 **Message:** revert(MasterData): revert Charger Master to original single table view without Type & Power
