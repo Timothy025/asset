@@ -193,8 +193,7 @@ const parseDateRange = (val: any): [string, string] => {
 const normalizePriority = (p?: string | number): string => {
   if (!p) return 'Medium';
   const str = String(p).toLowerCase();
-  if (str === '1' || str === 'urgent' || str === 'highest') return 'Urgent';
-  if (str === '2' || str === 'high') return 'High';
+  if (str === '1' || str === 'urgent' || str === 'highest' || str === 'critical' || str === '2' || str === 'high') return 'High';
   if (str === '3' || str === 'medium') return 'Medium';
   if (str === '4' || str === 'low' || str === 'lowest') return 'Low';
   return 'Medium';
@@ -387,13 +386,13 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                 return (
                   <span style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                     {displayCpids.map(cpid => (
-                      <Tag key={cpid} style={{ margin: 0, borderRadius: '12px', background: '#f3f4f6', border: '1px solid #e5e7eb', color: '#374151', fontSize: '12px', padding: '0 8px' }}>
+                      <Tag key={cpid} style={{ margin: 0, borderRadius: 4 }}>
                         {cpid}
                       </Tag>
                     ))}
                     {remainingCount > 0 && (
                       <Tooltip title={uniqueCpids.slice(2).join(', ')}>
-                        <Tag style={{ margin: 0, borderRadius: '12px', background: '#f3f4f6', border: '1px solid #e5e7eb', color: '#374151', fontSize: '12px', padding: '0 8px', cursor: 'pointer' }}>
+                        <Tag style={{ margin: 0, borderRadius: 4, cursor: 'pointer' }}>
                           +{remainingCount}
                         </Tag>
                       </Tooltip>
@@ -435,7 +434,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
             {
               title: 'Priority',
               key: 'priority',
-              width: 140,
+              width: 120,
               render: (_, record) => {
                 const currentAssignment = assignments[record.stationName];
                 const currentPriority = currentAssignment?.priority || 'Medium';
@@ -447,30 +446,9 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                     style={{ width: '100%' }}
                     size="small"
                   >
-                    <Option value="Urgent">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L23 21H1L12 2Z" fill="#f5222d" /><text x="12" y="17" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle">1</text></svg>
-                        <span style={{ fontSize: 13, fontWeight: 500, color: '#f5222d' }}>Urgent</span>
-                      </div>
-                    </Option>
-                    <Option value="High">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L23 21H1L12 2Z" fill="#ff4d4f" /><text x="12" y="17" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle">2</text></svg>
-                        <span style={{ fontSize: 13, fontWeight: 500, color: '#ff4d4f' }}>High</span>
-                      </div>
-                    </Option>
-                    <Option value="Medium">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M23 12L12 23L1 12L12 1L23 12Z" fill="#faad14" /><text x="12" y="16" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle">3</text></svg>
-                        <span style={{ fontSize: 13, fontWeight: 500, color: '#d48806' }}>Medium</span>
-                      </div>
-                    </Option>
-                    <Option value="Low">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 22L1 3H23L12 22Z" fill="#52c41a" /><text x="12" y="11" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle">4</text></svg>
-                        <span style={{ fontSize: 13, fontWeight: 500, color: '#389e0d' }}>Low</span>
-                      </div>
-                    </Option>
+                    <Option value="High">High</Option>
+                    <Option value="Medium">Medium</Option>
+                    <Option value="Low">Low</Option>
                   </Select>
                 );
               }
