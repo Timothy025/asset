@@ -1688,7 +1688,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                     <div>Work</div>
                     <div>Frequency</div>
                     <div>Template</div>
-                    <div>Policy Name</div>
                   </div>
 
                   {fields.length === 0 && (
@@ -1718,18 +1717,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                           style={{ marginBottom: 0 }}
                         >
                           <InputNumber min={1} controls={false} placeholder="Frequency in months" style={{ width: '100%' }} />
-                        </Form.Item>
-                      </div>
-                      <div className="charger-modal-plan-cell">
-                        <Form.Item shouldUpdate style={{ marginBottom: 0 }}>
-                          {({ getFieldValue }) => {
-                            const policyName = getFieldValue('policyName')
-                            return policyName ? (
-                              <Text style={{ fontSize: 12, color: '#6b7280', fontStyle: 'italic' }}>{policyName}</Text>
-                            ) : (
-                              <Text type="secondary" style={{ fontSize: 12 }}>—</Text>
-                            )
-                          }}
                         </Form.Item>
                       </div>
                       <div className="charger-modal-plan-cell charger-modal-plan-cell--actions">
