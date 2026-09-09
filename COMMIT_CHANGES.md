@@ -4,6 +4,34 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 8ea60c6
+**Date:** 2026-09-09 22:13:12 +0530
+**Message:** feat(ChecklistModal): add 3-dots actions menu with edit and delete options in document view
+
+**Files Modified:**
+- src/components/ChecklistModal/ChecklistModal.tsx
+- src/components/ChecklistModal/ChecklistModal.css
+
+**Summary:**
+Added a 3-dots action menu with "Edit" and "Delete" options in the Work Details Modal document view (used across Preventive Maintenance and Reactive Maintenance modules):
+1. **3-Dots Actions Menu for Checklist Tasks**:
+   - Added a vertical ellipsis button (`faEllipsisVertical`) in `checklist-work-task-header-actions` for every task when viewing in document view (`!readOnly`).
+   - Clicking the 3 dots triggers an Ant Design `Dropdown` displaying:
+     - **Edit** (with `<FontAwesomeIcon icon={faEdit} />`): opens the comprehensive "Edit Task" modal.
+     - **Delete** (with `<FontAwesomeIcon icon={faTrash} />` and danger styling): triggers a confirmation dialog (`Modal.confirm`) to safely delete the item.
+2. **Edit Task Modal**:
+   - Implemented a dedicated "Edit Task" modal pre-populated with current item values (task label, description, assignee, data type, and comma-separated dropdown/radio options).
+   - Dynamically adapts its title and fields if invoked on sections ("Edit Section") or checklists ("Edit Checklist").
+   - Updates `effectiveChecklist` and invokes `updateChecklist(...)` on submit.
+3. **Section and Checklist Headers Action Menus**:
+   - Added matching 3-dots actions dropdowns to section headers and nested checklist headers, allowing renaming or deleting entire groups/checklists.
+4. **Document Attachment 3-Dots Actions**:
+   - Added a 3-dots menu to uploaded document/file badges with "Replace Document" (file picker) and "Delete Document" options.
+5. **Styling**:
+   - Added `.checklist-work-task-more-btn` CSS with subtle hover backgrounds (`#f1f5f9`) and smooth transitions to match existing PM and RW button aesthetics.
+
+---
+
 ## Commit: 2e3bb08
 **Date:** 2026-09-09 21:58:53 +0530
 **Message:** fix(StationPolicyAssignmentModal): increase modal width to 98vw for full-width layout without scrolling
