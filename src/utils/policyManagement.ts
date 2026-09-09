@@ -59,7 +59,7 @@ export interface PMPolicy {
   oems?: string[]
 }
 
-export const POLICY_STORAGE_KEY = 'approver-policies-v5'
+export const POLICY_STORAGE_KEY = 'approver-policies-v7'
 export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v4'
 
 export interface MaintenancePolicy {
@@ -206,6 +206,9 @@ export const POLICY_APPROVER_OPTIONS = [
   'Mark Johnson',
   'Patricia Davis',
   'Steve Wilson',
+  'Karen Brown',
+  'Ivy Nguyen',
+  'Zoe Martin',
   'Alex Rodriguez',
   'Emily Davis',
   'David Kim',
@@ -969,6 +972,119 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     conditions: [{ field: 'oem', operator: 'is', values: ['Exicom'] }],
     status: 'active',
     createdAt: '2026-02-10'
+  },
+  {
+    id: 'POL-005',
+    name: 'Karnataka Fast Charger Policy',
+    appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
+    approver1: 'Andrea Meuschke',
+    leadAssignee: 'Carlos Mendez',
+    assignee: ['Sophie Turner', 'Ryan Adams'],
+    hierarchyKey: 'state_Karnataka',
+    hierarchyKeys: ['state_Karnataka'],
+    hierarchyLabel: 'Karnataka',
+    hierarchyLevel: 'state',
+    hierarchyPath: 'India → South → Karnataka',
+    conditions: [{ field: 'chargerType', operator: 'is', values: ['DC'] }],
+    status: 'active',
+    createdAt: '2026-02-15'
+  },
+  {
+    id: 'POL-006',
+    name: 'Bangalore Tech Park Dedicated',
+    appliesTo: ['Preventive Maintenance'],
+    approver1: 'J. Carter',
+    approver2: 'S. Hayes',
+    leadAssignee: 'Tom Anderson',
+    assignee: ['Jessica Kim'],
+    hierarchyKey: 'station_BTP',
+    hierarchyKeys: ['station_BTP'],
+    hierarchyLabel: 'Bangalore Tech Park',
+    hierarchyLevel: 'station',
+    hierarchyPath: 'India → South → Karnataka → Bangalore → Bangalore Tech Park',
+    conditions: [],
+    status: 'active',
+    createdAt: '2026-02-20'
+  },
+  {
+    id: 'POL-007',
+    name: 'West Region Hub Policy',
+    appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
+    approver1: 'A. Brooks',
+    leadAssignee: 'Amanda Foster',
+    assignee: ['Daniel Lee', 'Rachel Green'],
+    hierarchyKey: 'region_West',
+    hierarchyKeys: ['region_West'],
+    hierarchyLabel: 'West',
+    hierarchyLevel: 'region',
+    hierarchyPath: 'India → West',
+    conditions: [],
+    status: 'active',
+    createdAt: '2026-02-25'
+  },
+  {
+    id: 'POL-008',
+    name: 'Goa Azora Station Maintenance',
+    appliesTo: ['Preventive Maintenance'],
+    approver1: 'M. Rivera',
+    leadAssignee: 'Kevin Martinez',
+    assignee: ['Lisa Wang'],
+    hierarchyKey: 'station_Goa_Azora',
+    hierarchyKeys: ['station_Goa_Azora'],
+    hierarchyLabel: 'Goa | Azora by Ayatana',
+    hierarchyLevel: 'station',
+    hierarchyPath: 'India → West → Goa → North Goa → Goa | Azora by Ayatana',
+    conditions: [],
+    status: 'active',
+    createdAt: '2026-03-01'
+  },
+  {
+    id: 'POL-009',
+    name: 'Mumbai Central High-Power Policy',
+    appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
+    approver1: 'Alex Rodriguez',
+    leadAssignee: 'Mark Johnson',
+    assignee: ['Patricia Davis', 'Steve Wilson', 'Karen Brown'],
+    hierarchyKey: 'station_Mumbai',
+    hierarchyKeys: ['station_Mumbai'],
+    hierarchyLabel: 'Mumbai Central Hub',
+    hierarchyLevel: 'station',
+    hierarchyPath: 'India → West → Maharashtra → Mumbai → Mumbai Central Hub',
+    conditions: [{ field: 'chargerType', operator: 'is', values: ['DC'] }],
+    status: 'active',
+    createdAt: '2026-03-05'
+  },
+  {
+    id: 'POL-010',
+    name: 'Kollam Service Co-Op Policy',
+    appliesTo: ['Reactive Maintenance'],
+    approver1: 'David Kim',
+    leadAssignee: 'Ivy Nguyen',
+    assignee: [],
+    hierarchyKey: 'station_Kollam',
+    hierarchyKeys: ['station_Kollam'],
+    hierarchyLabel: 'Kollam | Service Co-Op',
+    hierarchyLevel: 'station',
+    hierarchyPath: 'India → South → Kerala → Kollam → Kollam | Service Co-Op',
+    conditions: [],
+    status: 'active',
+    createdAt: '2026-03-10'
+  },
+  {
+    id: 'POL-011',
+    name: 'Coimbatore Airport Fast Charging',
+    appliesTo: ['Preventive Maintenance'],
+    approver1: 'Emily Davis',
+    leadAssignee: 'Zoe Martin',
+    assignee: [],
+    hierarchyKey: 'station_CBE_Airport',
+    hierarchyKeys: ['station_CBE_Airport'],
+    hierarchyLabel: 'Coimbatore Airport',
+    hierarchyLevel: 'station',
+    hierarchyPath: 'India → South → Tamil Nadu → Coimbatore → Coimbatore Airport',
+    conditions: [],
+    status: 'active',
+    createdAt: '2026-03-12'
   }
 ]
 

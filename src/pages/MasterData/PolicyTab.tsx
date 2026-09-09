@@ -510,6 +510,37 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     }
   }, [])
 
+  useEffect(() => {
+    try {
+      const legacyKeys = [
+        'approver-policies-v1',
+        'approver-policies-v2',
+        'approver-policies-v3',
+        'approver-policies-v4',
+        'approver-policies-v5',
+        'approver-policies-v6'
+      ]
+      legacyKeys.forEach((key) => {
+        window.localStorage.removeItem(key)
+      })
+    } catch {
+      // ignore
+    }
+
+    if (!pmPolicies || pmPolicies.length === 0) {
+      setPmPolicies(INITIAL_PM_POLICIES)
+      return
+    }
+
+    const needsMigration =
+      pmPolicies.some((p) => !p.leadAssignee || typeof p.assignee === 'string' || p.leadAssignee === 'James Carter') ||
+      pmPolicies.length < INITIAL_PM_POLICIES.length
+
+    if (needsMigration) {
+      setPmPolicies(INITIAL_PM_POLICIES)
+    }
+  }, [pmPolicies, setPmPolicies])
+
   const filteredPmPolicies = useMemo(() => {
     if (!searchValue) return pmPolicies
     const term = searchValue.toLowerCase()
@@ -974,8 +1005,10 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     },
     {
       title: 'Team Lead',
+      dataIndex: 'leadAssignee',
       key: 'leadAssignee',
       width: 150,
+      ellipsis: { showTitle: false },
       sorter: (a: PMPolicy, b: PMPolicy) => {
         const allA = getPolicyAssignees(a.assignee)
         const leadA = a.leadAssignee || (allA.length > 0 ? allA[0] : '')
@@ -1013,8 +1046,10 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     },
     {
       title: 'Assignee',
+      dataIndex: 'assignee',
       key: 'assignee',
-      width: 220,
+      width: 250,
+      ellipsis: { showTitle: false },
       ...getTextFilter('assignee'),
       render: (_: unknown, record: PMPolicy) => {
         const allAssignees = getPolicyAssignees(record.assignee)
