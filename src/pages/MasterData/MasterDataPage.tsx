@@ -4151,7 +4151,7 @@ const MasterDataPage: React.FC = () => {
           items={[
             {
               key: 'chargers',
-              label: 'Chargers',
+              label: 'Charger Specs',
               children: (
                 <div style={{ marginTop: '-16px' }}>
                   <Tabs
