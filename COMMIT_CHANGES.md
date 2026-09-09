@@ -4,6 +4,22 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 7961f1e
+**Date:** 2026-09-09 10:38:56 +0530
+**Message:** feat: style Team Lead and Assignee columns in Approver and Assignee table to match Installation module
+
+**Files Modified:**
+- 
+
+**Summary:**
+Updated Team Lead and Assignee column rendering in Master Data Policies tab (Approver and Assignee subtab) to match the Installation module UI:
+1. Team Lead column now renders a solid blue tag ( background, white text, 13px font, 20px height, ellipsis for long names) when assigned, or an em dash ('—') when unassigned.
+2. Assignee column now renders the first 2 assignees as light blue tags ( background,  text,  border). If more assignees are assigned, it renders a  badge with an interactive Tooltip displaying the remaining assignees on hover.
+3. Expanded Assignee column width to 220px to comfortably fit the badges.
+4. TypeScript check and Vite build passed with zero errors.
+
+---
+
 ## Commit: 825ecf6
 **Date:** 2026-09-09 10:23:35 +0530
 **Message:** feat: update Policy Coverage Preview modal to remove extra metric cards and display items as table
