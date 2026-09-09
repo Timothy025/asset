@@ -2112,7 +2112,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     {
                       key: 'edit',
                       label: 'Edit',
-                      icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                      icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
                       onClick: () => handleOpenEditItemModal(item)
                     },
                     {
@@ -2162,7 +2162,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     {
                       key: 'edit',
                       label: 'Edit',
-                      icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                      icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
                       onClick: () => handleOpenEditItemModal(item)
                     },
                     {
@@ -2341,7 +2341,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       {
                         key: 'edit',
                         label: 'Edit',
-                        icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                        icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
                         onClick: () => handleOpenEditItemModal(item)
                       },
                       {
@@ -2507,7 +2507,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                           {
                                             key: 'replace',
                                             label: 'Replace Document',
-                                            icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                                            icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
                                             onClick: () => {
                                               const input = document.createElement('input');
                                               input.type = 'file';
@@ -3073,7 +3073,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     {
                       key: 'edit',
                       label: 'Edit',
-                      icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                      icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
                       onClick: handleOpenEditWorkModal
                     },
                     {
@@ -3454,34 +3454,42 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                               className={`checklist-work-section${isExpanded ? '' : ' is-collapsed'}${isDocument ? ' checklist-work-section--document' : ''}`}
                             >
                               {group.section && (
-                                <div style={{ display: 'flex', alignItems: 'center', width: '100%', position: 'relative' }}>
-                                  <button
-                                    type="button"
-                                    className="checklist-work-section-header"
-                                    onClick={() => toggleChecklistSection(group.section!.id)}
-                                    aria-expanded={isExpanded}
-                                    style={{ flex: 1 }}
-                                  >
-                                    <span className="checklist-work-section-title">{group.section.label}</span>
-                                    {!isDocument && (
-                                      <span className="checklist-work-section-count">
-                                        ({taskCount} {countNoun})
-                                      </span>
-                                    )}
-                                    <FontAwesomeIcon
-                                      icon={faCaretDown}
-                                      className={`checklist-work-section-caret${isExpanded ? ' is-expanded' : ''}`}
-                                    />
-                                  </button>
+                                <div
+                                  className="checklist-work-section-header"
+                                  onClick={() => toggleChecklistSection(group.section!.id)}
+                                  role="button"
+                                  tabIndex={0}
+                                  aria-expanded={isExpanded}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                      e.preventDefault();
+                                      toggleChecklistSection(group.section!.id);
+                                    }
+                                  }}
+                                  style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    width: '100%',
+                                    cursor: 'pointer'
+                                  }}
+                                >
+                                  <span className="checklist-work-section-title" style={{ flex: 1 }}>
+                                    {group.section.label}
+                                  </span>
+                                  {!isDocument && (
+                                    <span className="checklist-work-section-count" style={{ marginRight: 8 }}>
+                                      ({taskCount} {countNoun})
+                                    </span>
+                                  )}
                                   {!readOnly && (
-                                    <div style={{ paddingRight: 8 }} onClick={(e) => e.stopPropagation()}>
+                                    <div style={{ marginRight: 8, display: 'inline-flex', alignItems: 'center' }} onClick={(e) => e.stopPropagation()}>
                                       <Dropdown
                                         menu={{
                                           items: [
                                             {
                                               key: 'edit',
                                               label: 'Edit',
-                                              icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                                              icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
                                               onClick: () => handleOpenEditItemModal(group.section!)
                                             },
                                             {
@@ -3506,6 +3514,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                       </Dropdown>
                                     </div>
                                   )}
+                                  <FontAwesomeIcon
+                                    icon={faCaretDown}
+                                    className={`checklist-work-section-caret${isExpanded ? ' is-expanded' : ''}`}
+                                  />
                                 </div>
                               )}
                               {isExpanded && (
@@ -3541,7 +3553,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                                         {
                                                           key: 'edit',
                                                           label: 'Edit',
-                                                          icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                                                          icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
                                                           onClick: () => handleOpenEditItemModal(nest.checklist!)
                                                         },
                                                         {
