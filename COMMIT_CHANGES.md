@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 3e6bee2
+**Date:** 2026-09-09 22:18:51 +0530
+**Message:** fix(Settings): move Accepted notification immediately after Assigned notification
+
+**Files Modified:**
+- src/data/notificationCatalog.ts
+
+**Summary:**
+Reordered the notification catalog entries so that the "Accepted status" notification appears immediately after the "Assigned" notification, matching the natural lifecycle progression of works:
+1. **Preventive Maintenance**:
+   - Moved `Preventive Maintenance moved to accepted status` (key: `51`) right after `Preventive Maintenance has been assigned` (key: `31`) and before `Preventive Maintenance moved to working` (key: `32`).
+2. **Reactive Maintenance, Checklists & Milestones**:
+   - Reordered `Work moved to accepted status` (key: `52`) right after `Work has been assigned` (key: `39`).
+   - Reordered `Checklist moved to accepted status` (key: `49`) right after `Checklist has been assigned` (key: `11`).
+   - Reordered `Milestone moved to accepted status` (key: `50`) right after `Milestone has been assigned` (key: `18`).
+3. **Settings Notification View**:
+   - The notification settings accordion panels for Preventive Maintenance, Reactive Maintenance, Checklists, and Milestones now list notifications in chronological lifecycle order: Created -> Assigned -> Accepted -> Working -> Under Review -> Completed -> Timing Deviations / Approaching Deadlines -> Comments.
+
+---
+
 ## Commit: 8ea60c6
 **Date:** 2026-09-09 22:13:12 +0530
 **Message:** feat(ChecklistModal): add 3-dots actions menu with edit and delete options in document view
