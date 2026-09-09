@@ -335,6 +335,97 @@ const getPolicyTemplates = (record: MaintenancePolicy) => {
   return []
 }
 
+const getPolicyWorks = (record: MaintenancePolicy) => {
+  if (Array.isArray(record.assetCarePlan) && record.assetCarePlan.length > 0) {
+    return record.assetCarePlan.map((plan, idx) => {
+      const found = POLICY_TEMPLATE_OPTIONS.find((t) => t.templateId === plan.templateId)
+      return {
+        name: plan.work || (plan as any).name || found?.templateTitle || `Work ${idx + 1}`,
+        templateTitle: found?.templateTitle || (plan as any).templateTitle || record.templateTitle,
+        frequency: plan.frequencyMonths ?? record.frequency,
+        templateId: plan.templateId || record.templateId
+      }
+    })
+  }
+  if (Array.isArray(record.workNames) && record.workNames.length > 0) {
+    return record.workNames.map((name) => ({
+      name,
+      templateTitle: record.templateTitle,
+      frequency: record.frequency,
+      templateId: record.templateId
+    }))
+  }
+  if (record.name) {
+    return [{
+      name: record.name,
+      templateTitle: record.templateTitle,
+      frequency: record.frequency,
+      templateId: record.templateId
+    }]
+  }
+  return []
+}
+
+const renderWorkHoverCard = (works: Array<{ name: string; templateTitle?: string; frequency?: number | string }>) => (
+  <div style={{ minWidth: '260px', maxWidth: '340px' }}>
+    <div
+      style={{
+        color: '#666',
+        fontSize: '13px',
+        padding: '8px',
+        backgroundColor: '#f8f9fa',
+        borderRadius: '4px',
+        border: '1px solid #e9ecef'
+      }}
+    >
+      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+        Works Configuration
+      </div>
+      {works.map((work, index) => (
+        <div
+          key={index}
+          style={{
+            marginBottom: '4px',
+            padding: '6px 8px',
+            backgroundColor: 'white',
+            borderRadius: '3px',
+            border: '1px solid #e9ecef'
+          }}
+        >
+          <div style={{ fontSize: '12px', lineHeight: '1.4', color: '#475569' }}>
+            <div>
+              <strong style={{ color: '#1e293b' }}>Work {index + 1}:</strong>{' '}
+              <span style={{ color: '#1e293b', fontWeight: 500 }}>{work.name}</span>
+            </div>
+            {work.templateTitle && (
+              <div style={{ marginTop: '2px' }}>
+                <strong style={{ color: '#1e293b' }}>Template:</strong> {work.templateTitle}
+              </div>
+            )}
+            {work.frequency !== undefined && (
+              <div style={{ marginTop: '2px' }}>
+                <strong style={{ color: '#1e293b' }}>Frequency:</strong> {formatPmFrequencyMonths(work.frequency)}
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+      <div
+        style={{
+          marginTop: '6px',
+          paddingTop: '4px',
+          borderTop: '1px solid #e9ecef',
+          fontWeight: 'bold',
+          color: '#333',
+          fontSize: '12px'
+        }}
+      >
+        Total: {works.length} {works.length === 1 ? 'work' : 'works'}
+      </div>
+    </div>
+  </div>
+)
+
 const renderTemplateHoverCard = (templates: Array<{ title: string; work?: string; frequency?: number | string }>) => (
   <div style={{ minWidth: '260px', maxWidth: '340px' }}>
     <div
@@ -818,7 +909,20 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     if (needsMigration) {
       setPmPolicies(INITIAL_PM_POLICIES)
     }
-  }, [pmPolicies, setPmPolicies])
+
+    if (!maintenancePolicies || maintenancePolicies.length === 0) {
+      setMaintenancePolicies(INITIAL_MAINTENANCE_POLICIES)
+    } else {
+      const needsMaintenanceMigration =
+        maintenancePolicies.some((p) =>
+          (p.id === 'POL-001' || p.id === 'POL-005' || p.id === 'POL-002') &&
+          (!p.workNames || p.workNames.length === 0)
+        )
+      if (needsMaintenanceMigration) {
+        setMaintenancePolicies(INITIAL_MAINTENANCE_POLICIES)
+      }
+    }
+  }, [pmPolicies, setPmPolicies, maintenancePolicies, setMaintenancePolicies])
 
   const filteredPmPolicies = useMemo(() => {
     if (!searchValue) return pmPolicies
@@ -843,6 +947,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     return maintenancePolicies.filter((policy) =>
       (policy.policyName || '').toLowerCase().includes(term) ||
       policy.name.toLowerCase().includes(term) ||
+      getPolicyWorks(policy).some((w) => w.name.toLowerCase().includes(term)) ||
       (policy.templateTitle || '').toLowerCase().includes(term) ||
       (policy.hierarchyLabel || '').toLowerCase().includes(term) ||
       (policy.workType || '').toLowerCase().includes(term) ||
@@ -1021,11 +1126,17 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     setEditingMaintenancePolicy(policy)
     const initialCarePlan = Array.isArray(policy.assetCarePlan) && policy.assetCarePlan.length > 0
       ? policy.assetCarePlan
-      : [{
-          work: policy.name,
-          frequencyMonths: parsePmFrequencyMonths(policy.frequency as number | string) || 1,
-          templateId: policy.templateId
-        }]
+      : Array.isArray(policy.workNames) && policy.workNames.length > 0
+        ? policy.workNames.map((w) => ({
+            work: w,
+            frequencyMonths: parsePmFrequencyMonths(policy.frequency as number | string) || 1,
+            templateId: policy.templateId
+          }))
+        : [{
+            work: policy.name,
+            frequencyMonths: parsePmFrequencyMonths(policy.frequency as number | string) || 1,
+            templateId: policy.templateId
+          }]
 
     maintenanceForm.setFieldsValue({
       policyName: policy.policyName || policy.name,
@@ -1053,6 +1164,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       ...policy,
       id: `POL-${String(Date.now()).slice(-6)}`,
       name: `${policy.name} (Copy)`,
+      policyName: policy.policyName ? `${policy.policyName} (Copy)` : undefined,
+      workNames: policy.workNames ? [...policy.workNames] : (policy.name ? [`${policy.name} (Copy)`] : []),
+      assetCarePlan: policy.assetCarePlan ? policy.assetCarePlan.map((p) => ({ ...p, work: `${p.work} (Copy)` })) : undefined,
       conditions: getAlignedConditions(policy.conditions),
       createdAt: dayjs().format('YYYY-MM-DD')
     }
@@ -1092,6 +1206,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
               ...policy,
               policyName: values.policyName || primaryItem.work,
               name: primaryItem.work,
+              workNames: carePlanItems.map((item) => item.work).filter(Boolean),
               frequency: Number(primaryItem.frequencyMonths) || 1,
               templateId: primaryItem.templateId,
               templateTitle,
@@ -1115,7 +1230,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         const newPolicy: MaintenancePolicy = {
           id: `POL-${String(Date.now()).slice(-6)}`,
           policyName: values.policyName || primaryItem.work || 'PM Policy',
-          name: values.policyName || primaryItem.work || 'PM Policy',
+          name: primaryItem.work || values.policyName || 'PM Policy',
+          workNames: carePlanItems.map((item) => item.work).filter(Boolean),
           frequency: Number(primaryItem.frequencyMonths) || 1,
           templateId: primaryItem.templateId,
           templateTitle,
@@ -1621,12 +1737,81 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Work Name',
       key: 'name',
       dataIndex: 'name',
-      width: 200,
-      sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => (a.name || '').localeCompare(b.name || ''),
-      ...getCustomTextFilter((record: MaintenancePolicy) => record.name || '', 'Search Work Name'),
-      render: (text: string) => (
-        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{text}</Text>
-      )
+      width: 220,
+      sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => {
+        const nameA = getPolicyWorks(a)[0]?.name || a.name || ''
+        const nameB = getPolicyWorks(b)[0]?.name || b.name || ''
+        return nameA.localeCompare(nameB)
+      },
+      ...getCustomTextFilter(
+        (record: MaintenancePolicy) => {
+          const works = getPolicyWorks(record)
+          return works.map((w) => w.name).join(' ') + ' ' + (record.name || '')
+        },
+        'Search Work Name'
+      ),
+      render: (_: string, record: MaintenancePolicy) => {
+        const works = getPolicyWorks(record)
+        if (!works.length) {
+          return <Text type="secondary">—</Text>
+        }
+
+        const firstWork = works[0]
+        const remainingCount = works.length - 1
+        const hoverContent = renderWorkHoverCard(works)
+
+        return (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%', flexWrap: 'nowrap' }}>
+            <Text
+              style={{
+                fontSize: '13px',
+                color: '#262626',
+                fontWeight: 500,
+                maxWidth: remainingCount > 0 ? '145px' : '200px',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap'
+              }}
+              title={firstWork.name}
+            >
+              {firstWork.name}
+            </Text>
+
+            {remainingCount > 0 && (
+              <Tooltip
+                title={hoverContent}
+                placement="topLeft"
+                color="#ffffff"
+                overlayInnerStyle={{
+                  padding: 0,
+                  backgroundColor: '#ffffff',
+                  borderRadius: '6px',
+                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+                }}
+              >
+                <Tag
+                  style={{
+                    margin: 0,
+                    fontSize: '11px',
+                    padding: '0 5px',
+                    height: '18px',
+                    lineHeight: '16px',
+                    backgroundColor: '#f5f5f5',
+                    color: '#666666',
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '3px',
+                    cursor: 'pointer',
+                    fontWeight: 600,
+                    flexShrink: 0
+                  }}
+                >
+                  +{remainingCount}
+                </Tag>
+              </Tooltip>
+            )}
+          </span>
+        )
+      }
     },
     {
       title: 'Applies to',

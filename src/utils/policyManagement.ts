@@ -60,12 +60,13 @@ export interface PMPolicy {
 }
 
 export const POLICY_STORAGE_KEY = 'approver-policies-v8'
-export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v4'
+export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v5'
 
 export interface MaintenancePolicy {
   id: string
   policyName?: string
   name: string
+  workNames?: string[]
   frequency: number
   templateId: string
   templateTitle: string
@@ -81,6 +82,7 @@ export interface MaintenancePolicy {
     work: string
     frequencyMonths?: number
     templateId?: string
+    templateTitle?: string
   }>
   /** Legacy PM-scope fields kept so older stored rows still type-check. */
   targetType?: 'Station' | 'Asset'
@@ -93,7 +95,9 @@ export interface MaintenancePolicy {
 export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
   {
     id: 'POL-001',
-    name: 'Quarterly AC Station General PM',
+    policyName: 'Quarterly AC Station General PM',
+    name: 'AC Station Routine Inspection',
+    workNames: ['AC Station Routine Inspection', 'Earth Pit & Surge Protection Check'],
     frequency: 3,
     templateId: 'work-template-1',
     templateTitle: 'Standard AC Charger PM Checklist',
@@ -104,11 +108,17 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     hierarchyLevel: 'country',
     hierarchyPath: 'India',
     conditions: [],
+    assetCarePlan: [
+      { work: 'AC Station Routine Inspection', frequencyMonths: 3, templateId: 'work-template-1' },
+      { work: 'Earth Pit & Surge Protection Check', frequencyMonths: 3, templateId: 'work-template-3' }
+    ],
     createdAt: '2026-01-15'
   },
   {
     id: 'POL-005',
-    name: 'Monthly India Charger Fleet PM',
+    policyName: 'Monthly India Charger Fleet PM',
+    name: 'Monthly PM for EV Infra',
+    workNames: ['Monthly PM for EV Infra', 'Transformer & Switchgear Check'],
     frequency: 1,
     templateId: 'TMP010',
     templateTitle: 'Monthly PM for EV Infra',
@@ -127,7 +137,9 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
   },
   {
     id: 'POL-002',
-    name: 'Bi-Annual DC Fast Charger OEM Maintenance',
+    policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+    name: 'DC Fast Charger PM Routine',
+    workNames: ['DC Fast Charger PM Routine', 'Standard AC Charger PM Checklist', 'Cooling System & Filter Cleaning'],
     frequency: 6,
     templateId: 'work-template-2',
     templateTitle: 'DC Fast Charger PM Routine',
@@ -143,13 +155,16 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     ],
     assetCarePlan: [
       { work: 'DC Fast Charger PM Routine', frequencyMonths: 6, templateId: 'work-template-2' },
-      { work: 'Standard AC Charger PM Checklist', frequencyMonths: 6, templateId: 'work-template-1' }
+      { work: 'Standard AC Charger PM Checklist', frequencyMonths: 6, templateId: 'work-template-1' },
+      { work: 'Cooling System & Filter Cleaning', frequencyMonths: 6, templateId: 'work-template-1' }
     ],
     createdAt: '2026-02-01'
   },
   {
     id: 'POL-003',
+    policyName: 'Monthly Spare Parts & Cable Inspection',
     name: 'Monthly Spare Parts & Cable Inspection',
+    workNames: ['Monthly Spare Parts & Cable Inspection'],
     frequency: 1,
     templateId: 'work-template-3',
     templateTitle: 'Transformer & Switchgear Check',
@@ -160,11 +175,16 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     hierarchyLevel: 'state',
     hierarchyPath: 'India → South → Tamil Nadu',
     conditions: [],
+    assetCarePlan: [
+      { work: 'Monthly Spare Parts & Cable Inspection', frequencyMonths: 1, templateId: 'work-template-3' }
+    ],
     createdAt: '2026-02-10'
   },
   {
     id: 'POL-004',
+    policyName: 'Updated Frequency Example PM',
     name: 'Updated Frequency Example PM',
+    workNames: ['Updated Frequency Example PM'],
     frequency: 6,
     templateId: 'work-template-1',
     templateTitle: 'Standard AC Charger PM Checklist',
@@ -175,6 +195,9 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     hierarchyLevel: 'city',
     hierarchyPath: 'India → South → Tamil Nadu → Coimbatore',
     conditions: [],
+    assetCarePlan: [
+      { work: 'Updated Frequency Example PM', frequencyMonths: 6, templateId: 'work-template-1' }
+    ],
     createdAt: '2026-08-20'
   }
 ]
