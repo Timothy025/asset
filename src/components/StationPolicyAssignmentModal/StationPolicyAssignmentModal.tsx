@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import React, { useState, useEffect } from 'react';
-import { Modal, Card, Row, Col, Select, Tag, Button, Space, Table, Tooltip } from 'antd';
+import { Modal, Card, Row, Col, Select, Tag, Button, Space, Table, Tooltip, DatePicker } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUsers, faUserCheck, faArrowLeft, faCheck } from '@fortawesome/free-solid-svg-icons';
 import './StationPolicyAssignmentModal.css';
@@ -26,6 +26,8 @@ export interface StationAssignment {
   secondaryApprover?: string;
   teamLead?: string;
   teamMembers?: string[];
+  priority?: string;
+  dateRange?: [string, string];
 }
 
 export interface StationPolicyConfig {
@@ -149,6 +151,55 @@ export const getStationPolicyConfig = (stationName: string): StationPolicyConfig
   };
 };
 
+export const ALL_TECHNICIAN_OPTIONS = [
+  'Alice Cooper',
+  'Bob Davis',
+  'Carol Evans',
+  'Daniel Brooks',
+  'David Foster',
+  'David Kim',
+  'David Lee',
+  'Elena Rostova',
+  'Emily Davis',
+  'Emma Green',
+  'James Carter',
+  'John Smith',
+  'Lisa Brown',
+  'Lisa Wong',
+  'Manager Craig',
+  'Marcus Hale',
+  'Mike Wilson',
+  'Sarah Johnson',
+  'Tim',
+  'Tom Clark'
+];
+
+const parseDateRange = (val: any): [string, string] => {
+  if (Array.isArray(val) && val.length >= 2 && val[0] && val[1]) {
+    const s = dayjs(val[0]).isValid() ? dayjs(val[0]).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD');
+    const e = dayjs(val[1]).isValid() ? dayjs(val[1]).format('YYYY-MM-DD') : dayjs().add(6, 'day').format('YYYY-MM-DD');
+    return [s, e];
+  }
+  if (typeof val === 'string' && val.trim()) {
+    const s = dayjs(val).isValid() ? dayjs(val).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD');
+    const e = dayjs(s).add(6, 'day').format('YYYY-MM-DD');
+    return [s, e];
+  }
+  const s = dayjs().format('YYYY-MM-DD');
+  const e = dayjs().add(6, 'day').format('YYYY-MM-DD');
+  return [s, e];
+};
+
+const normalizePriority = (p?: string | number): string => {
+  if (!p) return 'Medium';
+  const str = String(p).toLowerCase();
+  if (str === '1' || str === 'urgent' || str === 'highest') return 'Urgent';
+  if (str === '2' || str === 'high') return 'High';
+  if (str === '3' || str === 'medium') return 'Medium';
+  if (str === '4' || str === 'low' || str === 'lowest') return 'Low';
+  return 'Medium';
+};
+
 export interface StationPolicyAssignmentModalProps {
   visible: boolean;
   onCancel: () => void;
@@ -161,6 +212,8 @@ export interface StationPolicyAssignmentModalProps {
     teamMembers?: string[];
     primaryApprover?: string;
     secondaryApprover?: string;
+    priority?: string | number;
+    dateRange?: any;
   };
   linkedWorks: StationWorkSummary[];
   isCreate?: boolean;
@@ -177,41 +230,6 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
   linkedWorks,
   isCreate = false
 }) => {
-  const getPriorityRender = (priority: string | number) => {
-    let p = String(priority).toLowerCase();
-    let text = p;
-    let label = '';
-    let svg = null;
-
-    if (p === '1' || p === 'urgent' || p === 'highest') {
-      label = '1'; text = 'Highest';
-      const color = '#f5222d';
-      svg = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L23 21H1L12 2Z" fill={color} /><text x="12" y="17" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{label}</text></svg>;
-    } else if (p === '2' || p === 'high') {
-      label = '2'; text = 'High';
-      const color = '#ff4d4f';
-      svg = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L23 21H1L12 2Z" fill={color} /><text x="12" y="17" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{label}</text></svg>;
-    } else if (p === '3' || p === 'medium') {
-      label = '3'; text = 'Medium';
-      svg = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M23 12L12 23L1 12L12 1L23 12Z" fill="#faad14" /><text x="12" y="16" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{label}</text></svg>;
-    } else if (p === '4' || p === 'low') {
-      label = '4'; text = 'Low';
-      svg = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22L1 3H23L12 22Z" fill="#52c41a" /><text x="12" y="11" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{label}</text></svg>;
-    }
-
-    if (svg) {
-      return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, width: 90 }}>
-          <div style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            {svg}
-          </div>
-          <span style={{ fontSize: '13px', fontWeight: 500, color: '#262626' }}>{text}</span>
-        </div>
-      );
-    }
-    return <span style={{ fontSize: '13px', fontWeight: 500, color: '#262626', paddingLeft: 8 }}>{text}</span>;
-  };
-
   const [assignments, setAssignments] = useState<Record<string, StationAssignment>>({});
 
   // Group stations when modal becomes visible
@@ -228,27 +246,44 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
       const config = getStationPolicyConfig(stationName);
 
       if (stationName === primaryStationName) {
-        initialMap[stationName] = {
-          stationName,
-          policyId: config.policyId,
-          policyName: config.policyName,
-          teamLead: primaryFormValues.teamLead || config.defaultLead,
-          teamMembers: primaryFormValues.teamMembers?.length ? primaryFormValues.teamMembers : config.defaultMembers,
-          primaryApprover: primaryFormValues.primaryApprover || config.primaryApprover,
-          secondaryApprover: primaryFormValues.secondaryApprover || config.secondaryApprover
-        };
-      } else {
-        const stWorks = linkedWorks.filter((w) => w.stationName === stationName);
-        const existingAssignee = stWorks.find((w) => w.assignee && w.assignee !== 'UnAssigned')?.assignee;
+        const primaryMembers = primaryFormValues.teamMembers?.length
+          ? (Array.isArray(primaryFormValues.teamMembers) ? primaryFormValues.teamMembers : [primaryFormValues.teamMembers])
+          : config.defaultMembers;
 
         initialMap[stationName] = {
           stationName,
           policyId: config.policyId,
           policyName: config.policyName,
-          teamLead: existingAssignee || config.defaultLead,
-          teamMembers: config.defaultMembers,
+          teamLead: primaryFormValues.teamLead || config.defaultLead,
+          teamMembers: primaryMembers,
+          primaryApprover: primaryFormValues.primaryApprover || config.primaryApprover,
+          secondaryApprover: primaryFormValues.secondaryApprover || config.secondaryApprover,
+          priority: normalizePriority(primaryFormValues.priority),
+          dateRange: parseDateRange(primaryFormValues.dateRange)
+        };
+      } else {
+        const stWorks = linkedWorks.filter((w) => w.stationName === stationName);
+        const stAssignees = Array.from(
+          new Set(
+            stWorks
+              .map((w) => w.assignee)
+              .filter((a): a is string => Boolean(a && a !== 'UnAssigned' && a !== 'Unassigned'))
+          )
+        );
+        const stationMembers = stAssignees.length > 0 ? stAssignees : config.defaultMembers;
+        const existingPriority = stWorks.find((w) => w.priority)?.priority;
+        const existingDate = stWorks.find((w) => w.dateRange)?.dateRange;
+
+        initialMap[stationName] = {
+          stationName,
+          policyId: config.policyId,
+          policyName: config.policyName,
+          teamLead: config.defaultLead,
+          teamMembers: stationMembers,
           primaryApprover: config.primaryApprover,
-          secondaryApprover: config.secondaryApprover
+          secondaryApprover: config.secondaryApprover,
+          priority: normalizePriority(existingPriority),
+          dateRange: parseDateRange(existingDate)
         };
       }
     });
@@ -281,7 +316,8 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
       open={visible}
       onCancel={onCancel}
       footer={null}
-      width={1300}
+      width={1400}
+      style={{ maxWidth: '96vw' }}
       className="station-policy-assignment-modal"
       centered
       destroyOnClose
@@ -305,6 +341,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
           dataSource={allStationNames.map(name => ({ key: name, stationName: name }))}
           pagination={false}
           size="small"
+          scroll={{ x: 1350 }}
           columns={[
             {
               title: 'Station',
@@ -325,7 +362,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
             {
               title: 'CPIDs',
               key: 'cpids',
-              width: 200,
+              width: 170,
               render: (_, record) => {
                 const isPrimary = record.stationName === primaryStationName;
                 const stWorks = linkedWorks.filter((w) => w.stationName === record.stationName);
@@ -368,33 +405,80 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
             {
               title: 'Date Range',
               key: 'dateRange',
-              width: 140,
+              width: 250,
               render: (_, record) => {
-                const works = linkedWorks.filter((w) => w.stationName === record.stationName);
-                if (works.length === 0) return <span>-</span>;
-                // If there are multiple, maybe just show the first one or a range
-                const dateRanges = works.map(w => w.dateRange).filter(Boolean);
-                if (dateRanges.length === 0) return <span>-</span>;
-                return <span style={{ fontSize: 13 }}>{dayjs(dateRanges[0]).format('D MMM YYYY')}</span>;
+                const currentAssignment = assignments[record.stationName];
+                const currentRange = currentAssignment?.dateRange;
+                const rangeValue: [dayjs.Dayjs, dayjs.Dayjs] | null = (currentRange && currentRange[0] && currentRange[1])
+                  ? [dayjs(currentRange[0]), dayjs(currentRange[1])]
+                  : null;
+
+                return (
+                  <DatePicker.RangePicker
+                    value={rangeValue}
+                    format="D MMM YYYY"
+                    size="small"
+                    allowClear={false}
+                    style={{ width: '100%', borderRadius: 4 }}
+                    onChange={(dates) => {
+                      if (dates && dates[0] && dates[1]) {
+                        updateStationField(record.stationName, 'dateRange', [
+                          dates[0].format('YYYY-MM-DD'),
+                          dates[1].format('YYYY-MM-DD')
+                        ]);
+                      }
+                    }}
+                  />
+                );
               }
             },
             {
               title: 'Priority',
               key: 'priority',
-              width: 100,
+              width: 140,
               render: (_, record) => {
-                const works = linkedWorks.filter((w) => w.stationName === record.stationName);
-                if (works.length === 0) return <span>-</span>;
-                const priorities = works.map(w => w.priority).filter(Boolean);
-                if (priorities.length === 0) return <span>-</span>;
-                const p = priorities[0];
-                return getPriorityRender(p as string | number);
+                const currentAssignment = assignments[record.stationName];
+                const currentPriority = currentAssignment?.priority || 'Medium';
+
+                return (
+                  <Select
+                    value={currentPriority}
+                    onChange={(val) => updateStationField(record.stationName, 'priority', val)}
+                    style={{ width: '100%' }}
+                    size="small"
+                  >
+                    <Option value="Urgent">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L23 21H1L12 2Z" fill="#f5222d" /><text x="12" y="17" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle">1</text></svg>
+                        <span style={{ fontSize: 13, fontWeight: 500, color: '#f5222d' }}>Urgent</span>
+                      </div>
+                    </Option>
+                    <Option value="High">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L23 21H1L12 2Z" fill="#ff4d4f" /><text x="12" y="17" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle">2</text></svg>
+                        <span style={{ fontSize: 13, fontWeight: 500, color: '#ff4d4f' }}>High</span>
+                      </div>
+                    </Option>
+                    <Option value="Medium">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M23 12L12 23L1 12L12 1L23 12Z" fill="#faad14" /><text x="12" y="16" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle">3</text></svg>
+                        <span style={{ fontSize: 13, fontWeight: 500, color: '#d48806' }}>Medium</span>
+                      </div>
+                    </Option>
+                    <Option value="Low">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 22L1 3H23L12 22Z" fill="#52c41a" /><text x="12" y="11" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle">4</text></svg>
+                        <span style={{ fontSize: 13, fontWeight: 500, color: '#389e0d' }}>Low</span>
+                      </div>
+                    </Option>
+                  </Select>
+                );
               }
             },
             {
               title: 'Primary Approver',
               key: 'primaryApprover',
-              width: 180,
+              width: 170,
               render: (_, record) => {
                 const config = getStationPolicyConfig(record.stationName);
                 const currentAssignment = assignments[record.stationName] || config;
@@ -419,7 +503,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
             {
               title: 'Secondary Approver',
               key: 'secondaryApprover',
-              width: 180,
+              width: 170,
               render: (_, record) => {
                 const config = getStationPolicyConfig(record.stationName);
                 const currentAssignment = assignments[record.stationName] || config;
@@ -444,7 +528,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
             {
               title: 'Team Lead',
               key: 'teamLead',
-              width: 180,
+              width: 170,
               render: (_, record) => {
                 const config = getStationPolicyConfig(record.stationName);
                 const currentAssignment = assignments[record.stationName] || config;
@@ -470,30 +554,41 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
               }
             },
             {
-              title: 'Assignees',
+              title: 'Assignee',
               key: 'teamMembers',
-              width: 250,
+              width: 260,
               render: (_, record) => {
                 const config = getStationPolicyConfig(record.stationName);
                 const currentAssignment = assignments[record.stationName] || config;
+                const memberValues = Array.isArray(currentAssignment.teamMembers)
+                  ? currentAssignment.teamMembers
+                  : currentAssignment.teamMembers
+                    ? [currentAssignment.teamMembers]
+                    : [];
+
+                const allOptions = Array.from(
+                  new Set([
+                    ...ALL_TECHNICIAN_OPTIONS,
+                    ...memberValues,
+                    ...linkedWorks.map((w) => w.assignee).filter((a): a is string => Boolean(a && a !== 'UnAssigned'))
+                  ])
+                ).sort();
+
                 return (
                   <Select
                     mode="multiple"
-                    value={currentAssignment.teamMembers}
+                    value={memberValues}
                     onChange={(val) => updateStationField(record.stationName, 'teamMembers', val)}
-                    placeholder="Select"
+                    placeholder="Select assignee"
                     style={{ width: '100%' }}
                     maxTagCount="responsive"
                     allowClear
                   >
-                    <Option value="Marcus Hale">Marcus Hale</Option>
-                    <Option value="Elena Rostova">Elena Rostova</Option>
-                    <Option value="Tom Clark">Tom Clark</Option>
-                    <Option value="Lisa Wong">Lisa Wong</Option>
-                    <Option value="David Foster">David Foster</Option>
-                    <Option value="Emma Green">Emma Green</Option>
-                    <Option value="Lisa Brown">Lisa Brown</Option>
-                    <Option value="David Kim">David Kim</Option>
+                    {allOptions.map((name) => (
+                      <Option key={name} value={name}>
+                        {name}
+                      </Option>
+                    ))}
                   </Select>
                 );
               }
@@ -512,7 +607,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
           className="station-policy-confirm-btn"
           icon={<FontAwesomeIcon icon={faCheck} />}
         >
-          {isCreate ? `Confirm & Create (${totalWorksCount} Works)` : `Confirm & Issue (${totalWorksCount} Works)`}
+          {isCreate ? `Save & Create (${totalWorksCount} Works)` : `Save & Issue (${totalWorksCount} Works)`}
         </Button>
       </div>
     </Modal>

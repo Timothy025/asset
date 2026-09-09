@@ -1851,8 +1851,8 @@ const ReactiveMaintenancePage: React.FC = () => {
       new Set([stationFromValues, ...selectedLinked.map((w) => w.stationName)].filter(Boolean))
     );
 
-    // If works from different stations or policies are selected
-    if (linkedWorkIds.length > 0 && uniqueStations.length > 1) {
+    // If PM works are included in recommendation
+    if (linkedWorkIds.length > 0) {
       setPendingCreateWorkData(values);
       setIsStationPolicyModalOpen(true);
       return;
@@ -3790,7 +3790,9 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
           teamLead: pendingCreateWorkData?.teamLead || createWorkForm.getFieldValue('teamLead'),
           teamMembers: pendingCreateWorkData?.teamMembers || createWorkForm.getFieldValue('teamMembers'),
           primaryApprover: pendingCreateWorkData?.primaryApprover || createWorkForm.getFieldValue('primaryApprover'),
-          secondaryApprover: pendingCreateWorkData?.secondaryApprover || createWorkForm.getFieldValue('secondaryApprover')
+          secondaryApprover: pendingCreateWorkData?.secondaryApprover || createWorkForm.getFieldValue('secondaryApprover'),
+          priority: pendingCreateWorkData?.priority || createWorkForm.getFieldValue('priority'),
+          dateRange: pendingCreateWorkData?.dateRange || createWorkForm.getFieldValue('dateRange')
         }}
         linkedWorks={linkedWorkSummaries}
         isCreate={!editingWork}

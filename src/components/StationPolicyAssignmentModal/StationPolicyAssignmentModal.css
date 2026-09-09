@@ -163,24 +163,26 @@
 }
 
 .station-policy-confirm-btn,
-.station-policy-confirm-btn:hover,
 .station-policy-confirm-btn:focus,
 .station-policy-confirm-btn:active {
-  background: linear-gradient(180deg, #E23151 0%, #E74803 50%, #CD8603 100%) !important;
-  border: none !important;
+  background: #E23151 !important;
+  border: 1px solid #E23151 !important;
   color: #ffffff !important;
   font-weight: 600 !important;
   height: 38px !important;
   border-radius: 6px !important;
-  box-shadow: 0 4px 10px rgba(226, 49, 81, 0.25) !important;
+  box-shadow: 0 2px 6px rgba(226, 49, 81, 0.2) !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 8px !important;
 }
 
 .station-policy-confirm-btn:hover {
+  background: #d02544 !important;
+  border-color: #d02544 !important;
+  color: #ffffff !important;
   transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(226, 49, 81, 0.3) !important;
+  box-shadow: 0 4px 12px rgba(226, 49, 81, 0.3) !important;
 }
 
 /* PM Table styling ported for Station Policy Assignment */

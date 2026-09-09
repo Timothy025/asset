@@ -983,8 +983,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         new Set([stationFromValues, ...selectedLinked.map((w) => w.stationName)].filter(Boolean))
       );
 
-      // When works from different stations or policies are selected in recommended works
-      if (linkedWorkIds.length > 0 && uniqueStations.length > 1) {
+      // When PM works are included in recommended works
+      if (linkedWorkIds.length > 0) {
         setPendingFormData(values);
         setIsStationPolicyModalOpen(true);
         return;
@@ -1828,7 +1828,9 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         teamLead: pendingFormData?.teamLead || form.getFieldValue('teamLead'),
         teamMembers: pendingFormData?.teamMembers || form.getFieldValue('teamMembers'),
         primaryApprover: pendingFormData?.primaryApprover || form.getFieldValue('primaryApprover'),
-        secondaryApprover: pendingFormData?.secondaryApprover || form.getFieldValue('secondaryApprover')
+        secondaryApprover: pendingFormData?.secondaryApprover || form.getFieldValue('secondaryApprover'),
+        priority: pendingFormData?.priority || form.getFieldValue('priority'),
+        dateRange: pendingFormData?.dateRange || form.getFieldValue('dateRange')
       }}
       linkedWorks={linkedWorkSummaries}
       isCreate={isCreate}
