@@ -59,7 +59,7 @@ export interface PMPolicy {
   oems?: string[]
 }
 
-export const POLICY_STORAGE_KEY = 'approver-policies-v4'
+export const POLICY_STORAGE_KEY = 'approver-policies-v5'
 export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v4'
 
 export interface MaintenancePolicy {
@@ -184,10 +184,33 @@ export const POLICY_APPROVER_OPTIONS = [
   'Andrea Meuschke',
   'Sarah Johnson',
   'Mike Chen',
+  'Emma Davis',
+  'David Wilson',
+  'Lisa Rodriguez',
+  'Alex Thompson',
+  'Maria Garcia',
+  'John Smith',
+  'Anna Lee',
+  'Dr. Michael Chang',
+  'Nurse Sarah Park',
+  'Carlos Mendez',
+  'Sophie Turner',
+  'Ryan Adams',
+  'Tom Anderson',
+  'Jessica Kim',
+  'Amanda Foster',
+  'Daniel Lee',
+  'Rachel Green',
+  'Kevin Martinez',
+  'Lisa Wang',
+  'Mark Johnson',
+  'Patricia Davis',
+  'Steve Wilson',
   'Alex Rodriguez',
   'Emily Davis',
   'David Kim',
   'James Carter',
+  'Marcus Hale',
 ]
 
 export const POLICY_NARROW_FIELDS: { label: string; value: PolicyNarrowField }[] = [
@@ -886,7 +909,8 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Global default',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'J. Carter',
-    assignee: 'James Carter',
+    leadAssignee: 'Sarah Johnson',
+    assignee: ['Mike Chen', 'Emma Davis'],
     hierarchyKey: 'country_India',
     hierarchyKeys: ['country_India'],
     hierarchyLabel: 'India',
@@ -903,7 +927,8 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'S. Hayes',
     approver2: 'A. Brooks',
-    assignee: 'Marcus Hale',
+    leadAssignee: 'David Wilson',
+    assignee: ['Lisa Rodriguez'],
     hierarchyKey: 'region_South',
     hierarchyKeys: ['region_South'],
     hierarchyLabel: 'South',
@@ -918,7 +943,8 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Tamil Nadu default',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'M. Rivera',
-    assignee: 'James Carter',
+    leadAssignee: 'Alex Thompson',
+    assignee: ['Maria Garcia', 'John Smith', 'Anna Lee'],
     hierarchyKey: 'state_Tamil_Nadu',
     hierarchyKeys: ['state_Tamil_Nadu'],
     hierarchyLabel: 'Tamil Nadu',
@@ -933,7 +959,8 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Exicom — Tamil Nadu AMC',
     appliesTo: ['Preventive Maintenance'],
     approver1: 'Emily Davis',
-    assignee: 'David Kim',
+    leadAssignee: 'Dr. Michael Chang',
+    assignee: ['Nurse Sarah Park'],
     hierarchyKey: 'state_Tamil_Nadu',
     hierarchyKeys: ['state_Tamil_Nadu'],
     hierarchyLabel: 'Tamil Nadu',

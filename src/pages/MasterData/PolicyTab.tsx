@@ -976,10 +976,17 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Team Lead',
       key: 'leadAssignee',
       width: 150,
-      sorter: (a: PMPolicy, b: PMPolicy) => (a.leadAssignee || '').localeCompare(b.leadAssignee || ''),
+      sorter: (a: PMPolicy, b: PMPolicy) => {
+        const allA = getPolicyAssignees(a.assignee)
+        const leadA = a.leadAssignee || (allA.length > 0 ? allA[0] : '')
+        const allB = getPolicyAssignees(b.assignee)
+        const leadB = b.leadAssignee || (allB.length > 0 ? allB[0] : '')
+        return leadA.localeCompare(leadB)
+      },
       ...getTextFilter('leadAssignee'),
       render: (_: unknown, record: PMPolicy) => {
-        const lead = record.leadAssignee
+        const allAssignees = getPolicyAssignees(record.assignee)
+        const lead = record.leadAssignee || (allAssignees.length > 0 ? allAssignees[0] : null)
         if (!lead) return <Text type="secondary">—</Text>
         return (
           <Tag
@@ -992,6 +999,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
               backgroundColor: '#1890ff',
               color: '#ffffff',
               border: '1px solid #1890ff',
+              borderRadius: '4px',
               whiteSpace: 'nowrap',
               maxWidth: '120px',
               overflow: 'hidden',
@@ -1009,7 +1017,16 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       width: 220,
       ...getTextFilter('assignee'),
       render: (_: unknown, record: PMPolicy) => {
-        const assignees = getPolicyAssignees(record.assignee)
+        const allAssignees = getPolicyAssignees(record.assignee)
+        let assignees = allAssignees
+        if (record.leadAssignee) {
+          assignees = allAssignees.filter(a => a !== record.leadAssignee)
+        } else if (allAssignees.length > 1) {
+          assignees = allAssignees.slice(1)
+        } else if (allAssignees.length === 1 && !record.leadAssignee) {
+          assignees = []
+        }
+
         if (!assignees.length) return <Text type="secondary">—</Text>
 
         const displayAssignees = assignees.slice(0, 2)
@@ -1029,6 +1046,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                   backgroundColor: '#e6f7ff',
                   color: '#1890ff',
                   border: '1px solid #91d5ff',
+                  borderRadius: '4px',
                   flexShrink: 0,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -1063,6 +1081,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                     backgroundColor: '#f0f0f0',
                     color: '#666666',
                     border: '1px solid #d9d9d9',
+                    borderRadius: '4px',
                     flexShrink: 0,
                     whiteSpace: 'nowrap'
                   }}
