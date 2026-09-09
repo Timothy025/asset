@@ -2168,3 +2168,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
   - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
 - **Summary**: Added an `isPreviewMode` property to `WorkChecklistTaskItem` to distinguish the Template Builder's preview environment from live execution. Passed this prop correctly from `WorkTemplatePreview` to ensure that media slot delete buttons are explicitly hidden in the template preview view, preventing users from inadvertently removing template-mandated slots while trying out the form.
+
+---
+
+### Commit: `7525e1f`
+- **Date**: Wed Sep 9 11:12:05 2026 +0530
+- **Message**: `feat(reactive-maintenance): add description field to Create Service Work modal`
+- **Files Modified**:
+  - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
+- **Summary**: Added the missing Description text area back into the Create Service Work modal form, placed directly below the Work Title field.
