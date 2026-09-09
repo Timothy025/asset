@@ -11,7 +11,9 @@ import {
   Col,
   Upload,
   Empty,
-  Table
+  Table,
+  Dropdown,
+  Popover
 } from 'antd';
 import dayjs from 'dayjs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -24,7 +26,7 @@ import {
   faPaperPlane,
   faTimes
 } from '@fortawesome/free-solid-svg-icons';
-import { InboxOutlined } from '@ant-design/icons';
+import { InboxOutlined, CheckOutlined } from '@ant-design/icons';
 import {
   DndContext,
   closestCenter,
@@ -73,6 +75,7 @@ export type IssueWorkItemSummary = {
   cpId: string;
   charger?: string;
   priority?: number;
+  priorityStr?: string;
   maintenanceDue?: string;
   templateId?: string;
   templateTitle?: string;
@@ -81,6 +84,7 @@ export type IssueWorkItemSummary = {
   primaryApprover?: string;
   secondaryApprover?: string;
   dateRange?: [string, string];
+  dateRangeStr?: string;
   policyName?: string;
   isOverridden?: boolean;
 };
@@ -97,6 +101,346 @@ interface IssueWorkModalProps {
   sourceModule?: 'PreventiveMaintenance' | 'ReactiveMaintenance';
 }
 
+// ---------- Options for Inline Editable Dropdowns ----------
+export const PRIORITY_OPTIONS = [
+  { label: 'Highest', value: 'Highest' },
+  { label: 'High', value: 'High' },
+  { label: 'Medium', value: 'Medium' },
+  { label: 'Low', value: 'Low' }
+];
+
+export const TEAM_LEAD_OPTIONS = [
+  { label: 'James Carter', value: 'James Carter' },
+  { label: 'Mike Wilson', value: 'Mike Wilson' },
+  { label: 'Sarah Johnson', value: 'Sarah Johnson' },
+  { label: 'John Smith', value: 'John Smith' },
+  { label: 'Emily Davis', value: 'Emily Davis' },
+  { label: 'Suresh Das', value: 'Suresh Das' },
+  { label: 'Daniel Brooks', value: 'Daniel Brooks' },
+  { label: 'Unassigned', value: 'unassigned' }
+];
+
+export const PRIMARY_APPROVER_OPTIONS = [
+  { label: 'Alex Manager', value: 'Alex Manager' },
+  { label: 'Sarah Johnson', value: 'Sarah Johnson' },
+  { label: 'Mike Wilson', value: 'Mike Wilson' },
+  { label: 'Priya Nair', value: 'Priya Nair' },
+  { label: 'Anita Rao', value: 'Anita Rao' },
+  { label: 'Manager Craig', value: 'Manager Craig' },
+  { label: 'David Lee', value: 'David Lee' },
+  { label: 'Alex Turner', value: 'Alex Turner' },
+  { label: 'Unassigned', value: 'unassigned' }
+];
+
+export const SECONDARY_APPROVER_OPTIONS = [
+  { label: 'Sam Reviewer', value: 'Sam Reviewer' },
+  { label: 'David Lee', value: 'David Lee' },
+  { label: 'Karan Mehta', value: 'Karan Mehta' },
+  { label: 'Alex Turner', value: 'Alex Turner' },
+  { label: 'Sarah Johnson', value: 'Sarah Johnson' },
+  { label: 'Mike Wilson', value: 'Mike Wilson' },
+  { label: 'Manager Craig', value: 'Manager Craig' },
+  { label: 'Unassigned', value: 'unassigned' }
+];
+
+export const ASSIGNEE_OPTIONS = [
+  { label: 'John Smith', value: 'John Smith' },
+  { label: 'Sarah Johnson', value: 'Sarah Johnson' },
+  { label: 'Mike Wilson', value: 'Mike Wilson' },
+  { label: 'Emily Davis', value: 'Emily Davis' },
+  { label: 'Marcus Hale', value: 'Marcus Hale' },
+  { label: 'Laura Bennett', value: 'Laura Bennett' },
+  { label: 'Ravi Kumar', value: 'Ravi Kumar' },
+  { label: 'Lisa Brown', value: 'Lisa Brown' },
+  { label: 'Neha Patil', value: 'Neha Patil' },
+  { label: 'Unassigned', value: 'unassigned' }
+];
+
+// Helper to parse date strings like "12 Sep 2026 – 12 Sep 2026" into Dayjs
+export const parseDateRange = (str?: string): [dayjs.Dayjs, dayjs.Dayjs] => {
+  if (!str) {
+    const today = dayjs('2026-09-12');
+    return [today, today];
+  }
+  const parts = str.split(/[–—\-]/).map((s) => s.trim());
+  const d1 = dayjs(parts[0], ['D MMM YYYY', 'YYYY-MM-DD', 'DD-MM-YYYY']);
+  const d2 = parts[1] ? dayjs(parts[1], ['D MMM YYYY', 'YYYY-MM-DD', 'DD-MM-YYYY']) : d1;
+  const start = d1.isValid() ? d1 : dayjs('2026-09-12');
+  const end = d2.isValid() ? d2 : start;
+  return [start, end];
+};
+
+// ---------- Editable Components for Red Text ----------
+interface EditableDropdownProps {
+  value: string;
+  options: { label: string; value: string }[];
+  onChange: (val: string) => void;
+  fontWeight?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+export const EditableDropdown: React.FC<EditableDropdownProps> = ({
+  value,
+  options,
+  onChange,
+  fontWeight = 500,
+  className,
+  style
+}) => {
+  const menuItems = options.map((opt) => ({
+    key: opt.value,
+    label: (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minWidth: 120 }}>
+        <span style={{ fontWeight: opt.value === value ? 600 : 400, color: opt.value === value ? '#E23151' : '#1f2937' }}>
+          {opt.label}
+        </span>
+        {opt.value === value && <CheckOutlined style={{ color: '#E23151', fontSize: 11 }} />}
+      </div>
+    )
+  }));
+
+  const displayLabel = options.find((o) => o.value === value)?.label || value;
+
+  return (
+    <Dropdown
+      menu={{
+        items: menuItems,
+        onClick: (info) => {
+          info.domEvent.stopPropagation();
+          onChange(info.key);
+        }
+      }}
+      trigger={['click']}
+    >
+      <span
+        className={`editable-red-text ${className || ''}`}
+        style={{ fontWeight, ...style }}
+        onClick={(e) => e.stopPropagation()}
+        title="Click to edit"
+      >
+        {displayLabel}
+        <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: 9, opacity: 0.6, marginLeft: 2 }} />
+      </span>
+    </Dropdown>
+  );
+};
+
+interface EditableMultiSelectProps {
+  value: string[];
+  options: { label: string; value: string }[];
+  onChange: (vals: string[]) => void;
+  fontWeight?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({
+  value,
+  options,
+  onChange,
+  fontWeight = 500,
+  className,
+  style
+}) => {
+  const [open, setOpen] = useState(false);
+  const [selectedVals, setSelectedVals] = useState<string[]>(value || []);
+
+  useEffect(() => {
+    setSelectedVals(value || []);
+  }, [value]);
+
+  const popoverContent = (
+    <div
+      style={{ width: 280, padding: '4px 0' }}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
+        Assign Technicians
+      </div>
+      <Select
+        mode="multiple"
+        value={selectedVals}
+        onChange={setSelectedVals}
+        options={options}
+        placeholder="Select technicians"
+        style={{ width: '100%' }}
+        maxTagCount="responsive"
+      />
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
+        <Button size="small" onClick={(e) => { e.stopPropagation(); setOpen(false); }}>
+          Cancel
+        </Button>
+        <Button
+          size="small"
+          type="primary"
+          style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onChange(selectedVals.length > 0 ? selectedVals : ['unassigned']);
+            setOpen(false);
+          }}
+        >
+          Apply
+        </Button>
+      </div>
+    </div>
+  );
+
+  const displayStr = value && value.length > 0 ? value.join(', ') : 'unassigned';
+
+  return (
+    <Popover
+      content={popoverContent}
+      trigger="click"
+      open={open}
+      onOpenChange={(v) => {
+        setOpen(v);
+        if (v) setSelectedVals(value || []);
+      }}
+      placement="bottomLeft"
+    >
+      <span
+        className={`editable-red-text ${className || ''}`}
+        style={{ fontWeight, ...style }}
+        onClick={(e) => e.stopPropagation()}
+        title="Click to edit assignees"
+      >
+        {displayStr}
+        <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: 9, opacity: 0.6, marginLeft: 2 }} />
+      </span>
+    </Popover>
+  );
+};
+
+interface EditableDateRangeProps {
+  value: string;
+  onChange: (newDateRangeStr: string) => void;
+  fontWeight?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+export const EditableDateRange: React.FC<EditableDateRangeProps> = ({
+  value,
+  onChange,
+  fontWeight = 600,
+  className,
+  style
+}) => {
+  const [open, setOpen] = useState(false);
+  const [dates, setDates] = useState<[dayjs.Dayjs, dayjs.Dayjs]>(() => parseDateRange(value));
+
+  useEffect(() => {
+    setDates(parseDateRange(value));
+  }, [value]);
+
+  const popoverContent = (
+    <div
+      style={{ padding: '4px 0', width: 280 }}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
+        Select Date Range
+      </div>
+      <DatePicker.RangePicker
+        value={dates}
+        onChange={(val) => {
+          if (val && val[0] && val[1]) {
+            setDates([val[0], val[1]]);
+          }
+        }}
+        format="D MMM YYYY"
+        allowClear={false}
+        style={{ width: '100%' }}
+      />
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
+        <Button size="small" onClick={(e) => { e.stopPropagation(); setOpen(false); }}>
+          Cancel
+        </Button>
+        <Button
+          size="small"
+          type="primary"
+          style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (dates && dates[0] && dates[1]) {
+              const formatted = `${dates[0].format('D MMM YYYY')} – ${dates[1].format('D MMM YYYY')}`;
+              onChange(formatted);
+            }
+            setOpen(false);
+          }}
+        >
+          Apply
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <Popover
+      content={popoverContent}
+      trigger="click"
+      open={open}
+      onOpenChange={(v) => {
+        setOpen(v);
+        if (v) setDates(parseDateRange(value));
+      }}
+      placement="bottomLeft"
+    >
+      <span
+        className={`editable-red-text ${className || ''}`}
+        style={{ fontWeight, ...style }}
+        onClick={(e) => e.stopPropagation()}
+        title="Click to edit date range"
+      >
+        {value}
+        <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: 9, opacity: 0.6, marginLeft: 2 }} />
+      </span>
+    </Popover>
+  );
+};
+
+// Default sample works for groups
+export const DEFAULT_GROUP1_WORKS: IssueWorkItemSummary[] = [
+  { id: 'tn-1', workTitle: 'Station PM', stationName: 'Pune Central Station', cpId: '568' },
+  { id: 'tn-2', workTitle: 'Station PM', stationName: 'Shell Recharge', cpId: '569' },
+  { id: 'tn-3', workTitle: 'Station PM', stationName: 'Nexus Mall Bangalore', cpId: '570', isOverridden: true, assignees: ['Mike Wilson'], priorityStr: 'Medium', dateRangeStr: '15 Sep 2026 – 15 Sep 2026' },
+  { id: 'tn-4', workTitle: 'Station PM', stationName: "McDonald's Chennai", cpId: '571' },
+  { id: 'tn-5', workTitle: 'Station PM', stationName: 'Tidel Park', cpId: '572' },
+  { id: 'tn-6', workTitle: 'Station PM', stationName: 'Anna Nagar Station', cpId: '573' },
+  { id: 'tn-7', workTitle: 'Station PM', stationName: 'Guindy Central', cpId: '574' },
+  { id: 'tn-8', workTitle: 'Station PM', stationName: 'Velachery Hub', cpId: '575' },
+  { id: 'tn-9', workTitle: 'Station PM', stationName: 'Tambaram Express', cpId: '576' },
+  { id: 'tn-10', workTitle: 'Station PM', stationName: 'ECR Point', cpId: '577' }
+];
+
+export const DEFAULT_GROUP2_WORKS: IssueWorkItemSummary[] = [
+  { id: 'ka-1', workTitle: 'Station PM', stationName: 'Bangalore Whitefield Hub', cpId: '601' },
+  { id: 'ka-2', workTitle: 'Station PM', stationName: 'Electronic City Phase 1', cpId: '602' },
+  { id: 'ka-3', workTitle: 'Station PM', stationName: 'Indiranagar Fast Charger', cpId: '603' },
+  { id: 'ka-4', workTitle: 'Station PM', stationName: 'Koramangala Station', cpId: '604' },
+  { id: 'ka-5', workTitle: 'Station PM', stationName: 'MG Road Station', cpId: '605' },
+  { id: 'ka-6', workTitle: 'Station PM', stationName: 'Hebbal Express', cpId: '606' }
+];
+
+export const DEFAULT_GROUP3_WORKS: IssueWorkItemSummary[] = [
+  { id: 'mh-1', workTitle: 'Station PM', stationName: 'Mumbai BKC Station', cpId: '701' },
+  { id: 'mh-2', workTitle: 'Station PM', stationName: 'Navi Mumbai Hub', cpId: '702' },
+  { id: 'mh-3', workTitle: 'Station PM', stationName: 'Pune Hinjewadi', cpId: '703' },
+  { id: 'mh-4', workTitle: 'Station PM', stationName: 'Thane Fast Station', cpId: '704' },
+  { id: 'mh-5', workTitle: 'Station PM', stationName: 'Andheri Station', cpId: '705' },
+  { id: 'mh-6', workTitle: 'Station PM', stationName: 'Bandra West Hub', cpId: '706' }
+];
+
+export const DEFAULT_GROUP4_WORKS: IssueWorkItemSummary[] = [
+  { id: 'def-1', workTitle: 'Station PM', stationName: 'Delhi CP Hub', cpId: '801' },
+  { id: 'def-2', workTitle: 'Station PM', stationName: 'Gurgaon Cyber City', cpId: '802' },
+  { id: 'def-3', workTitle: 'Station PM', stationName: 'Noida Sector 62', cpId: '803' },
+  { id: 'def-4', workTitle: 'Station PM', stationName: 'Jaipur Station', cpId: '804' },
+  { id: 'def-5', workTitle: 'Station PM', stationName: 'Ahmedabad Hub', cpId: '805' }
+];
+
 // ---------- PolicyGroupSection ----------
 interface PolicyGroupSectionProps {
   policyName: string;
@@ -105,27 +449,40 @@ interface PolicyGroupSectionProps {
   defaultExpanded: boolean;
   groupDateRange: string;
   groupPriority: string;
-  groupAssignees: string;
+  groupAssignees: string[];
   groupLead: string;
   groupPrimary: string;
   groupSecondary: string;
-  formatWorkDescription: (item: IssueWorkItemSummary) => {
-    assignees: string; lead: string; primary: string; secondary: string; priority: string; dateRangeStr: string;
-  };
+  onUpdateGroup: (updates: Partial<{
+    groupDateRange: string;
+    groupPriority: string;
+    groupAssignees: string[];
+    groupLead: string;
+    groupPrimary: string;
+    groupSecondary: string;
+  }>) => void;
+  onUpdateItem: (itemId: string, updates: Partial<IssueWorkItemSummary>) => void;
 }
 
 const SHOW_LIMIT = 5;
 
 const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
-  policyName, count, items, defaultExpanded,
-  groupDateRange, groupPriority,
-  groupAssignees, groupLead, groupPrimary, groupSecondary,
-  formatWorkDescription,
+  policyName,
+  count,
+  items,
+  defaultExpanded,
+  groupDateRange,
+  groupPriority,
+  groupAssignees,
+  groupLead,
+  groupPrimary,
+  groupSecondary,
+  onUpdateGroup,
+  onUpdateItem
 }) => {
   const [expanded, setExpanded] = React.useState(defaultExpanded);
   const [showAll, setShowAll] = React.useState(false);
   const visibleItems = showAll ? items : items.slice(0, SHOW_LIMIT);
-  const linkStyle: React.CSSProperties = { color: '#E23151', fontWeight: 500 };
 
   const columns: any[] = [
     {
@@ -159,12 +516,53 @@ const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
       title: 'Work Details',
       key: 'description',
       render: (_: any, record: IssueWorkItemSummary) => {
-        const desc = formatWorkDescription(record);
+        const itemAssignees = record.assignees && record.assignees.length > 0 ? record.assignees : groupAssignees;
+        const itemLead = record.teamLead || groupLead;
+        const itemPrimary = record.primaryApprover || groupPrimary;
+        const itemSecondary = record.secondaryApprover || groupSecondary;
+        const itemPriority = record.priorityStr || (record.priority === 3 ? 'Medium' : groupPriority);
+        const itemDateRange = record.dateRangeStr || groupDateRange;
+
         return (
-          <div style={{ fontSize: '12.5px', color: '#4b5563', lineHeight: 1.6 }}>
-            This work is assigned to <span style={linkStyle}>{desc.assignees}</span>, with <span style={linkStyle}>{desc.lead}</span> as team lead, and will be approved by <span style={linkStyle}>{desc.primary}</span> (primary) and <span style={linkStyle}>{desc.secondary}</span> (secondary).
+          <div style={{ fontSize: '12.5px', color: '#4b5563', lineHeight: 1.7 }}>
+            This work is assigned to{' '}
+            <EditableMultiSelect
+              value={itemAssignees}
+              options={ASSIGNEE_OPTIONS}
+              onChange={(vals) => onUpdateItem(record.id, { assignees: vals, isOverridden: true })}
+            />
+            , with{' '}
+            <EditableDropdown
+              value={itemLead}
+              options={TEAM_LEAD_OPTIONS}
+              onChange={(val) => onUpdateItem(record.id, { teamLead: val, isOverridden: true })}
+            />{' '}
+            as team lead, and will be approved by{' '}
+            <EditableDropdown
+              value={itemPrimary}
+              options={PRIMARY_APPROVER_OPTIONS}
+              onChange={(val) => onUpdateItem(record.id, { primaryApprover: val, isOverridden: true })}
+            />{' '}
+            (primary) and{' '}
+            <EditableDropdown
+              value={itemSecondary}
+              options={SECONDARY_APPROVER_OPTIONS}
+              onChange={(val) => onUpdateItem(record.id, { secondaryApprover: val, isOverridden: true })}
+            />{' '}
+            (secondary).
             <br />
-            It will be issued with <span style={linkStyle}>{desc.priority}</span> priority for <span style={linkStyle}>{desc.dateRangeStr}</span>.
+            It will be issued with{' '}
+            <EditableDropdown
+              value={itemPriority}
+              options={PRIORITY_OPTIONS}
+              onChange={(val) => onUpdateItem(record.id, { priorityStr: val, isOverridden: true })}
+            />{' '}
+            priority for{' '}
+            <EditableDateRange
+              value={itemDateRange}
+              onChange={(val) => onUpdateItem(record.id, { dateRangeStr: val, isOverridden: true })}
+            />
+            .
           </div>
         );
       }
@@ -196,10 +594,19 @@ const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
           <span className="issue-bulk-policy-badge">{count} works</span>
           <div style={{ flex: 1 }} />
           <span style={{ fontSize: 12, color: '#64748b', marginRight: 4 }}>Date Range</span>
-          <span style={{ fontSize: 13, fontWeight: 600, color: '#E23151' }}>{groupDateRange}</span>
+          <EditableDateRange
+            value={groupDateRange}
+            onChange={(val) => onUpdateGroup({ groupDateRange: val })}
+          />
           <span style={{ color: '#cbd5e1', margin: '0 10px' }}>|</span>
           <span style={{ fontSize: 12, color: '#64748b', marginRight: 4 }}>Priority</span>
-          <span style={{ fontSize: 13, fontWeight: 600, color: '#E23151', marginRight: 8 }}>{groupPriority}</span>
+          <EditableDropdown
+            value={groupPriority}
+            options={PRIORITY_OPTIONS}
+            onChange={(val) => onUpdateGroup({ groupPriority: val })}
+            fontWeight={600}
+            style={{ marginRight: 8 }}
+          />
           <FontAwesomeIcon
             icon={faCaretDown}
             className={`issue-bulk-caret${expanded ? ' is-expanded' : ''}`}
@@ -208,7 +615,31 @@ const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
 
         {/* Subtitle description */}
         <div className="issue-bulk-policy-subtitle">
-          These {count} works are assigned to <span style={linkStyle}>{groupAssignees}</span>, with <span style={linkStyle}>{groupLead}</span> as team lead, and will be approved by <span style={linkStyle}>{groupPrimary}</span> (primary) and <span style={linkStyle}>{groupSecondary}</span> (secondary).
+          These {count} works are assigned to{' '}
+          <EditableMultiSelect
+            value={groupAssignees}
+            options={ASSIGNEE_OPTIONS}
+            onChange={(vals) => onUpdateGroup({ groupAssignees: vals })}
+          />
+          , with{' '}
+          <EditableDropdown
+            value={groupLead}
+            options={TEAM_LEAD_OPTIONS}
+            onChange={(val) => onUpdateGroup({ groupLead: val })}
+          />{' '}
+          as team lead, and will be approved by{' '}
+          <EditableDropdown
+            value={groupPrimary}
+            options={PRIMARY_APPROVER_OPTIONS}
+            onChange={(val) => onUpdateGroup({ groupPrimary: val })}
+          />{' '}
+          (primary) and{' '}
+          <EditableDropdown
+            value={groupSecondary}
+            options={SECONDARY_APPROVER_OPTIONS}
+            onChange={(val) => onUpdateGroup({ groupSecondary: val })}
+          />{' '}
+          (secondary).
         </div>
       </div>
 
@@ -267,6 +698,141 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   const [localTasks, setLocalTasks] = useState<CreateWorkTaskItem[]>([]);
   const [bulkFilter, setBulkFilter] = useState('');
   const [editableBulkItems, setEditableBulkItems] = useState<IssueWorkItemSummary[]>([]);
+
+  // Bulk Review State
+  const [commonDateRange, setCommonDateRange] = useState('12 Sep 2026 – 12 Sep 2026');
+  const [commonPriority, setCommonPriority] = useState('High');
+
+  const [bulkGroups, setBulkGroups] = useState<Array<{
+    id: string;
+    policyName: string;
+    count: number;
+    defaultExpanded: boolean;
+    dateRange: string;
+    priority: string;
+    assignees: string[];
+    lead: string;
+    primary: string;
+    secondary: string;
+    items: IssueWorkItemSummary[];
+  }>>(() => [
+    {
+      id: 'group-tn',
+      policyName: 'PM Tamil Nadu Policy',
+      count: 10,
+      defaultExpanded: true,
+      dateRange: '12 Sep 2026 – 12 Sep 2026',
+      priority: 'High',
+      assignees: ['John Smith', 'Sarah Johnson'],
+      lead: 'James Carter',
+      primary: 'Alex Manager',
+      secondary: 'Sam Reviewer',
+      items: DEFAULT_GROUP1_WORKS
+    },
+    {
+      id: 'group-ka',
+      policyName: 'PM Karnataka Policy',
+      count: 25,
+      defaultExpanded: false,
+      dateRange: '15 Sep 2026 – 15 Sep 2026',
+      priority: 'Medium',
+      assignees: ['Ravi Kumar', 'Lisa Brown'],
+      lead: 'John Smith',
+      primary: 'Priya Nair',
+      secondary: 'David Lee',
+      items: DEFAULT_GROUP2_WORKS
+    },
+    {
+      id: 'group-mh',
+      policyName: 'PM Maharashtra Policy',
+      count: 40,
+      defaultExpanded: false,
+      dateRange: '18 Sep 2026 – 18 Sep 2026',
+      priority: 'High',
+      assignees: ['Neha Patil'],
+      lead: 'Suresh Das',
+      primary: 'Anita Rao',
+      secondary: 'Karan Mehta',
+      items: DEFAULT_GROUP3_WORKS
+    },
+    {
+      id: 'group-def',
+      policyName: 'PM Default Policy',
+      count: 25,
+      defaultExpanded: false,
+      dateRange: '20 Sep 2026 – 20 Sep 2026',
+      priority: 'Medium',
+      assignees: ['unassigned'],
+      lead: 'unassigned',
+      primary: 'unassigned',
+      secondary: 'unassigned',
+      items: DEFAULT_GROUP4_WORKS
+    }
+  ]);
+
+  const handleUpdateCommonDateRange = (newRange: string) => {
+    setCommonDateRange(newRange);
+    setBulkGroups(prev => prev.map(group => ({
+      ...group,
+      dateRange: newRange,
+      items: group.items.map(it => it.isOverridden ? it : { ...it, dateRangeStr: newRange })
+    })));
+  };
+
+  const handleUpdateCommonPriority = (newPriority: string) => {
+    setCommonPriority(newPriority);
+    setBulkGroups(prev => prev.map(group => ({
+      ...group,
+      priority: newPriority,
+      items: group.items.map(it => it.isOverridden ? it : { ...it, priorityStr: newPriority })
+    })));
+  };
+
+  const handleUpdateGroup = (groupId: string, updates: any) => {
+    setBulkGroups(prev => prev.map(group => {
+      if (group.id !== groupId) return group;
+      const updated = {
+        ...group,
+        ...(updates.groupDateRange ? { dateRange: updates.groupDateRange } : {}),
+        ...(updates.groupPriority ? { priority: updates.groupPriority } : {}),
+        ...(updates.groupAssignees ? { assignees: updates.groupAssignees } : {}),
+        ...(updates.groupLead ? { lead: updates.groupLead } : {}),
+        ...(updates.groupPrimary ? { primary: updates.groupPrimary } : {}),
+        ...(updates.groupSecondary ? { secondary: updates.groupSecondary } : {})
+      };
+      const updatedItems = group.items.map(item => {
+        if (item.isOverridden) return item;
+        return {
+          ...item,
+          ...(updates.groupDateRange ? { dateRangeStr: updates.groupDateRange } : {}),
+          ...(updates.groupPriority ? { priorityStr: updates.groupPriority } : {}),
+          ...(updates.groupAssignees ? { assignees: updates.groupAssignees } : {}),
+          ...(updates.groupLead ? { teamLead: updates.groupLead } : {}),
+          ...(updates.groupPrimary ? { primaryApprover: updates.groupPrimary } : {}),
+          ...(updates.groupSecondary ? { secondaryApprover: updates.groupSecondary } : {})
+        };
+      });
+      return { ...updated, items: updatedItems };
+    }));
+  };
+
+  const handleUpdateGroupItem = (groupId: string, itemId: string, updates: Partial<IssueWorkItemSummary>) => {
+    setBulkGroups(prev => prev.map(group => {
+      if (group.id !== groupId) return group;
+      return {
+        ...group,
+        items: group.items.map(item => {
+          if (item.id !== itemId) return item;
+          return {
+            ...item,
+            ...updates,
+            isOverridden: true
+          };
+        })
+      };
+    }));
+  };
+
   const [bulkWorksExpanded, setBulkWorksExpanded] = useState(false);
   const [showCombinedWorks, setShowCombinedWorks] = useState(false);
   const [linkedWorkIds, setLinkedWorkIds] = useState<string[]>([]);
@@ -404,8 +970,9 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   };
 
   const handleOk = () => {
-    if (isBulk && editableBulkItems.length === 0) {
-      message.warning('Select at least one work to issue.');
+    if (isBulk) {
+      submitWithFormData({});
+      message.success('PM Works issued successfully!');
       return;
     }
     form.validateFields().then((values) => {
@@ -685,55 +1252,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   );
 
   if (isBulk) {
-    const formatDateRange = (item: IssueWorkItemSummary) => {
-      if (item.dateRange && item.dateRange[0]) {
-        const s = dayjs(item.dateRange[0]).format('D MMM YYYY');
-        const e = dayjs(item.dateRange[1] || item.dateRange[0]).format('D MMM YYYY');
-        return `${s} – ${e}`;
-      }
-      if (item.maintenanceDue) {
-        const d = dayjs(item.maintenanceDue).format('D MMM YYYY');
-        return `${d} – ${d}`;
-      }
-      return '12 Sep 2026 – 12 Sep 2026';
-    };
-
-    const formatWorkDescription = (item: IssueWorkItemSummary) => {
-      const assignees = item.assignees && item.assignees.length > 0
-        ? item.assignees.join(', ')
-        : (item.isOverridden ? 'Mike Wilson' : 'John Smith, Sarah Johnson');
-      const lead = item.teamLead || 'James Carter';
-      const primary = item.primaryApprover || 'Alex Manager';
-      const secondary = item.secondaryApprover || 'Sam Reviewer';
-      const priority = item.priority === 3 || item.isOverridden ? 'Medium' : 'High';
-      const dateRangeStr = item.isOverridden
-        ? '15 Sep 2026 – 15 Sep 2026'
-        : formatDateRange(item);
-      return { assignees, lead, primary, secondary, priority, dateRangeStr };
-    };
-
-    // Default sample works for Group 1 (PM Tamil Nadu Policy)
-    const defaultTamilNaduWorks: IssueWorkItemSummary[] = [
-      { id: 'tn-1', workTitle: 'Station PM', stationName: 'Pune Central Station', cpId: '568' },
-      { id: 'tn-2', workTitle: 'Station PM', stationName: 'Shell Recharge', cpId: '569' },
-      { id: 'tn-3', workTitle: 'Station PM', stationName: 'Nexus Mall Bangalore', cpId: '570', isOverridden: true },
-      { id: 'tn-4', workTitle: 'Station PM', stationName: "McDonald's Chennai", cpId: '571' },
-      { id: 'tn-5', workTitle: 'Station PM', stationName: 'Tidel Park', cpId: '572' },
-      { id: 'tn-6', workTitle: 'Station PM', stationName: 'Anna Nagar Station', cpId: '573' },
-      { id: 'tn-7', workTitle: 'Station PM', stationName: 'Guindy Central', cpId: '574' },
-      { id: 'tn-8', workTitle: 'Station PM', stationName: 'Velachery Hub', cpId: '575' },
-      { id: 'tn-9', workTitle: 'Station PM', stationName: 'Tambaram Express', cpId: '576' },
-      { id: 'tn-10', workTitle: 'Station PM', stationName: 'ECR Point', cpId: '577' }
-    ];
-
-    // Merge actual bulk items if present
-    const actualWorks = editableBulkItems.length > 0 ? editableBulkItems : defaultTamilNaduWorks;
-    const group1Works = actualWorks.length > 5
-      ? actualWorks.slice(0, 10)
-      : defaultTamilNaduWorks.map((def, idx) => actualWorks[idx] ? { ...def, ...actualWorks[idx], isOverridden: idx === 2 } : def);
-
     const totalCount = editableBulkItems.length >= 10 ? editableBulkItems.length : 100;
-    const overrideCount = 1;
 
     return (
       <Modal
@@ -803,76 +1322,44 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
               <div>
                 <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 2 }}>Date Range</div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#E23151' }}>12 Sep 2026 – 12 Sep 2026</div>
+                <EditableDateRange
+                  value={commonDateRange}
+                  onChange={handleUpdateCommonDateRange}
+                  style={{ fontSize: 13, fontWeight: 600 }}
+                />
               </div>
               <div style={{ width: 1, height: 30, background: '#cbd5e1' }} />
               <div>
                 <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 2 }}>Priority</div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#E23151' }}>High</div>
+                <EditableDropdown
+                  value={commonPriority}
+                  options={PRIORITY_OPTIONS}
+                  onChange={handleUpdateCommonPriority}
+                  fontWeight={600}
+                  style={{ fontSize: 13 }}
+                />
               </div>
             </div>
           </div>
 
           {/* Policy Groups */}
-          {/* Group 1: PM Tamil Nadu Policy (Expanded by default) */}
-          <PolicyGroupSection
-            policyName="PM Tamil Nadu Policy"
-            count={10}
-            items={group1Works}
-            defaultExpanded={true}
-            groupDateRange="12 Sep 2026 – 12 Sep 2026"
-            groupPriority="High"
-            groupAssignees="John Smith, Sarah Johnson"
-            groupLead="James Carter"
-            groupPrimary="Alex Manager"
-            groupSecondary="Sam Reviewer"
-            formatWorkDescription={formatWorkDescription}
-          />
-
-          {/* Group 2: PM Karnataka Policy (Collapsed) */}
-          <PolicyGroupSection
-            policyName="PM Karnataka Policy"
-            count={25}
-            items={[]}
-            defaultExpanded={false}
-            groupDateRange="15 Sep 2026 – 15 Sep 2026"
-            groupPriority="Medium"
-            groupAssignees="Ravi Kumar, Lisa Brown"
-            groupLead="John Smith"
-            groupPrimary="Priya Nair"
-            groupSecondary="David Lee"
-            formatWorkDescription={formatWorkDescription}
-          />
-
-          {/* Group 3: PM Maharashtra Policy (Collapsed) */}
-          <PolicyGroupSection
-            policyName="PM Maharashtra Policy"
-            count={40}
-            items={[]}
-            defaultExpanded={false}
-            groupDateRange="18 Sep 2026 – 18 Sep 2026"
-            groupPriority="High"
-            groupAssignees="Neha Patil"
-            groupLead="Suresh Das"
-            groupPrimary="Anita Rao"
-            groupSecondary="Karan Mehta"
-            formatWorkDescription={formatWorkDescription}
-          />
-
-          {/* Group 4: PM Default Policy (Collapsed) */}
-          <PolicyGroupSection
-            policyName="PM Default Policy"
-            count={25}
-            items={[]}
-            defaultExpanded={false}
-            groupDateRange="20 Sep 2026 – 20 Sep 2026"
-            groupPriority="Medium"
-            groupAssignees="unassigned"
-            groupLead="unassigned"
-            groupPrimary="unassigned"
-            groupSecondary="unassigned"
-            formatWorkDescription={formatWorkDescription}
-          />
+          {bulkGroups.map((group) => (
+            <PolicyGroupSection
+              key={group.id}
+              policyName={group.policyName}
+              count={group.count}
+              items={group.items}
+              defaultExpanded={group.defaultExpanded}
+              groupDateRange={group.dateRange}
+              groupPriority={group.priority}
+              groupAssignees={group.assignees}
+              groupLead={group.lead}
+              groupPrimary={group.primary}
+              groupSecondary={group.secondary}
+              onUpdateGroup={(updates) => handleUpdateGroup(group.id, updates)}
+              onUpdateItem={(itemId, updates) => handleUpdateGroupItem(group.id, itemId, updates)}
+            />
+          ))}
         </div>
 
         {/* Modal Bottom Footer */}

@@ -943,4 +943,28 @@
   background: #ffffff;
 }
 
+/* Editable Red Text in Review & Issue PM Works */
+.editable-red-text {
+  color: #E23151;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border-bottom: 1px dashed rgba(226, 49, 81, 0.45);
+  padding: 0 3px;
+  border-radius: 3px;
+  transition: all 0.15s ease-in-out;
+  line-height: 1.4;
+  vertical-align: baseline;
+  user-select: none;
+}
+
+.editable-red-text:hover {
+  background-color: rgba(226, 49, 81, 0.08);
+  border-bottom-color: #E23151;
+  color: #c91e3e;
+}
+
+
 
