@@ -2732,6 +2732,17 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/pages/MasterData/MasterDataPage.css`
 - **Summary**: Aligned the border radius and height of the Min Power (kW) and Max Power (kW) input controls in the Type & Power modal with the application's standard 8px rounded styling. Fixed the outer input number wrapper and inner elements so that the left input field has `border-radius: 8px 0 0 8px` and the "kW" addon has `border-radius: 0 8px 8px 0`, eliminating sharp square corners.
 
+---
+
+### Commit: `9a200b6`
+- **Date**: Wed Sep 9 18:08:54 2026 +0530
+- **Message**: `feat(MasterData): change Charger Type to text input and add overlap warning on save`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.tsx`
+  - `src/pages/MasterData/MasterDataPage.css`
+- **Summary**: Changed the Charger Type field in the Add/Edit Type & Power Configuration modal from a fixed dropdown to an open text input allowing users to enter any custom charger type. Added real-time inline overlap detection and an Overlap Warning confirmation dialog on save when a duplicate charger type or overlapping power range is detected, allowing users to proceed or adjust.
+
+
 
 
 
