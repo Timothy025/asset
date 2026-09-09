@@ -464,6 +464,62 @@ const seedNotifications: NotificationInboxItem[] = [
     isStarred: true,
     tone: 'info',
     path: '/installation/project/102'
+  },
+  {
+    id: '100',
+    module: 'Checklists',
+    event: 'Checklist moved to accepted status',
+    title: 'Checklist moved to accepted status',
+    description: 'Checklist "Annual Maintenance Check" has been accepted.',
+    reference: 'CHK-ACC-001',
+    area: 'Quality Assurance',
+    timestamp: dayjs().subtract(1, 'hour').toISOString(),
+    isRead: false,
+    isStarred: false,
+    tone: 'success',
+    path: '/reactive-maintenance'
+  },
+  {
+    id: '101',
+    module: 'Milestones',
+    event: 'Milestone moved to accepted status',
+    title: 'Milestone moved to accepted status',
+    description: 'Milestone "Site Energization" has been formally accepted by the grid operator.',
+    reference: 'MIL-ACC-002',
+    area: 'Project Controls',
+    timestamp: dayjs().subtract(2, 'hour').toISOString(),
+    isRead: false,
+    isStarred: true,
+    tone: 'success',
+    path: '/installation/project/102'
+  },
+  {
+    id: '102',
+    module: 'Preventive Maintenance',
+    event: 'Preventive Maintenance moved to accepted status',
+    title: 'Preventive Maintenance moved to accepted status',
+    description: 'Preventive Maintenance work for "Shell Recharge" has been accepted.',
+    reference: 'PM-ACC-003',
+    area: 'Service Operations',
+    timestamp: dayjs().subtract(3, 'hour').toISOString(),
+    isRead: false,
+    isStarred: false,
+    tone: 'success',
+    path: '/preventive-maintenance'
+  },
+  {
+    id: '103',
+    module: 'Reactive Maintenance',
+    event: 'Work moved to accepted status',
+    title: 'Work moved to accepted status',
+    description: 'Reactive Maintenance work order "Fix Connector" has been accepted by the assigned technician.',
+    reference: 'RM-ACC-004',
+    area: 'Field Execution',
+    timestamp: dayjs().subtract(4, 'hour').toISOString(),
+    isRead: true,
+    isStarred: false,
+    tone: 'success',
+    path: '/reactive-maintenance'
   }
 ];
 

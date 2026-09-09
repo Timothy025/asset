@@ -16,6 +16,7 @@ export const notificationCatalog = [
   { key: '15', module: 'Checklists', action: 'Checklist deadline approaching', daysParameter: 'Yes', notes: 'Relative to the checklist due date' },
   { key: '16', module: 'Checklists', action: 'Checklist not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the checklist scheduled start date' },
   { key: '17', module: 'Checklists', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a checklist' },
+  { key: '49', module: 'Checklists', action: 'Checklist moved to accepted status', daysParameter: 'No', notes: 'Alert when checklist status changes to accepted' },
   { key: '18', module: 'Milestones', action: 'Milestone has been assigned', daysParameter: 'No', notes: 'Alert when a milestone is assigned' },
   { key: '19', module: 'Milestones', action: 'Milestone moved to working', daysParameter: 'No', notes: 'Alert when milestone status changes to working' },
   { key: '20', module: 'Milestones', action: 'Milestone moved to under review', daysParameter: 'No', notes: 'Alert when milestone status changes to under review' },
@@ -23,6 +24,7 @@ export const notificationCatalog = [
   { key: '22', module: 'Milestones', action: 'Milestone deadline approaching', daysParameter: 'Yes', notes: 'Relative to the milestone due date' },
   { key: '23', module: 'Milestones', action: 'Milestone not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the milestone scheduled start date' },
   { key: '24', module: 'Milestones', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a milestone' },
+  { key: '50', module: 'Milestones', action: 'Milestone moved to accepted status', daysParameter: 'No', notes: 'Alert when milestone status changes to accepted' },
   { key: '25', module: 'KPIs', action: 'KPI target reached but not started', daysParameter: 'Yes', notes: 'Alert when KPI target date is reached but work has not started' },
   { key: '26', module: 'KPIs', action: 'KPI target days exceeded', daysParameter: 'No', notes: 'Alert when KPI target days are exceeded' },
   { key: '27', module: 'KPIs', action: 'KPI has been completed', daysParameter: 'No', notes: 'Alert when a KPI is completed' },
@@ -40,6 +42,7 @@ export const notificationCatalog = [
   { key: '35', module: 'Preventive Maintenance', action: 'Preventive Maintenance deadline approaching', daysParameter: 'Yes', notes: 'Relative to the PM due date' },
   { key: '36', module: 'Preventive Maintenance', action: 'Preventive Maintenance not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the PM scheduled start date' },
   { key: '37', module: 'Preventive Maintenance', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a PM' },
+  { key: '51', module: 'Preventive Maintenance', action: 'Preventive Maintenance moved to accepted status', daysParameter: 'No', notes: 'Alert when PM status changes to accepted' },
   
   { key: '38', module: 'Reactive Maintenance', action: 'Work has been created', daysParameter: 'No', notes: 'Alert when a Work is created' },
   { key: '39', module: 'Reactive Maintenance', action: 'Work has been assigned', daysParameter: 'No', notes: 'Alert when a Work is assigned' },
@@ -48,7 +51,8 @@ export const notificationCatalog = [
   { key: '42', module: 'Reactive Maintenance', action: 'Work has been completed', daysParameter: 'No', notes: 'Alert when a Work is completed' },
   { key: '43', module: 'Reactive Maintenance', action: 'Work deadline approaching', daysParameter: 'Yes', notes: 'Relative to the Work due date' },
   { key: '44', module: 'Reactive Maintenance', action: 'Work not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the Work scheduled start date' },
-  { key: '45', module: 'Reactive Maintenance', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a Service Work' }
+  { key: '45', module: 'Reactive Maintenance', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a Service Work' },
+  { key: '52', module: 'Reactive Maintenance', action: 'Work moved to accepted status', daysParameter: 'No', notes: 'Alert when Work status changes to accepted' }
 ] as const;
 
 export type NotificationCatalogItem = (typeof notificationCatalog)[number];
