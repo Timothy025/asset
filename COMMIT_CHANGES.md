@@ -4,6 +4,27 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 40e4fdf
+**Date:** 2026-09-09 11:03:45 +0530
+**Message:** feat: render Primary Approver as dark blue chip and Secondary Approver as light blue chip in policies table
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+- src/utils/policyManagement.ts
+
+**Summary:**
+1. Updated "Primary / Secondary Approver" column in the Master Data Policies table (Approver and Assignee subtab):
+   - Primary Approver is now rendered as a dark blue solid chip (`#1890ff`, white text, 4px border-radius, `.policy-lead-tag`) with an informative hover tooltip ("Primary: [Name]").
+   - Secondary Approver is now rendered as a light blue chip (`#e6f7ff`, blue text `#1890ff`, 1px solid `#91d5ff`, 4px border-radius, `.policy-assignee-tag`) with an informative hover tooltip ("Secondary: [Name]").
+   - Handled cases where either or both approvers are assigned, falling back to an em dash ('—') if neither is present.
+2. Expanded the column width to 250px to comfortably accommodate both chips.
+3. Enhanced the column filter dropdown to search across both primary and secondary approver names.
+4. Added secondary approver assignments across the `INITIAL_PM_POLICIES` dataset in `src/utils/policyManagement.ts`.
+5. Bumped `POLICY_STORAGE_KEY` to `'approver-policies-v8'` and updated the auto-migration `useEffect` in `PolicyTab.tsx` to automatically sync and upgrade any stored policies that lacked secondary approvers.
+6. TypeScript check (`tsc --noEmit`) passed with zero errors.
+
+---
+
 ## Commit: 1fa0f06
 **Date:** 2026-09-09 11:01:46 +0530
 **Message:** fix: restore dark blue and light blue tag colors in MasterData policy table by overriding table tag reset
