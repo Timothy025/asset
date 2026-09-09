@@ -910,17 +910,13 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
             <Button
               type="primary"
               onClick={handleOk}
-              icon={<FontAwesomeIcon icon={faPaperPlane} />}
               style={{
                 height: 38,
                 padding: '0 20px',
                 fontWeight: 600,
                 borderRadius: 6,
                 backgroundColor: '#E23151',
-                borderColor: '#E23151',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8
+                borderColor: '#E23151'
               }}
             >
               Confirm & Issue ({totalCount} Works)
