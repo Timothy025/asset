@@ -14,6 +14,8 @@ interface WorkDetailsModalProps {
   onClose: () => void;
   work: ServiceWork | null;
   onStatusChange?: (workId: string, stage: WorkStage) => void;
+  onDeleteWork?: (workId: string) => void;
+  onEditWork?: (work: any) => void;
 }
 
 const STATUS_TO_STAGE: Record<string, WorkStage> = {
@@ -137,7 +139,14 @@ const buildWorkChecklist = (work: ServiceWork, templateId?: string): Checklist =
   };
 };
 
-const WorkDetailsModal: React.FC<WorkDetailsModalProps> = ({ isOpen, onClose, work, onStatusChange }) => {
+const WorkDetailsModal: React.FC<WorkDetailsModalProps> = ({
+  isOpen,
+  onClose,
+  work,
+  onStatusChange,
+  onDeleteWork,
+  onEditWork
+}) => {
   const task = useMemo(() => (work ? serviceWorkToTask(work) : null), [work]);
   const [checklist, setChecklist] = useState<Checklist | null>(null);
   const [activeTemplateId, setActiveTemplateId] = useState<string>(DEFAULT_WORK_TEMPLATE.templateId);
@@ -160,6 +169,9 @@ const WorkDetailsModal: React.FC<WorkDetailsModalProps> = ({ isOpen, onClose, wo
 
   const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
     console.log('Update work task:', taskId, updates);
+    if (work && onEditWork) {
+      onEditWork({ id: work.workId || work.id, ...updates });
+    }
   };
 
   const handleWorkStatusChange = (statusLabel: string) => {
@@ -186,6 +198,8 @@ const WorkDetailsModal: React.FC<WorkDetailsModalProps> = ({ isOpen, onClose, wo
       onTaskUpdate={handleTaskUpdate}
       onWorkStatusChange={handleWorkStatusChange}
       onTemplateChange={handleTemplateChange}
+      onDeleteWork={onDeleteWork}
+      onEditWork={onEditWork}
       workMeta={
         work
           ? {

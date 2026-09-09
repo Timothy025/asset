@@ -3820,6 +3820,18 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
         onClose={() => setSelectedWork(null)}
         work={selectedWork}
         onStatusChange={handleWorkStatusChange}
+        onDeleteWork={(workId) => {
+          setWorksData((prev) => prev.filter((w) => (w.workId || w.id) !== workId));
+          setSelectedWork(null);
+        }}
+        onEditWork={(updates) => {
+          setWorksData((prev) =>
+            prev.map((w) => ((w.workId || w.id) === updates.id ? { ...w, ...updates } : w))
+          );
+          if (selectedWork && (selectedWork.workId || selectedWork.id) === updates.id) {
+            setSelectedWork((prev) => (prev ? { ...prev, ...updates } : null));
+          }
+        }}
       />
     </div>
   );

@@ -238,6 +238,8 @@ interface ChecklistModalProps {
   allTasks?: Task[];
   onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
   openFCModalForMilestone?: (milestoneId: string) => void;
+  onDeleteWork?: (workId: string) => void;
+  onEditWork?: (workUpdates: any) => void;
 }
 
 const WORK_STATUS_OPTIONS = [
@@ -481,7 +483,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   project,
   allTasks = [],
   onProjectUpdate,
-  openFCModalForMilestone
+  openFCModalForMilestone,
+  onDeleteWork,
+  onEditWork
 }) => {
   const buildTaskDateRange = (taskData: Task | null): [dayjs.Dayjs | null, dayjs.Dayjs | null] => {
     if (!taskData) {
@@ -676,6 +680,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [sessionActivities, setSessionActivities] = useState<WorkActivityItem[]>([]);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isWorkDetailsModalVisible, setIsWorkDetailsModalVisible] = useState(false);
+  const [isEditWorkModalVisible, setIsEditWorkModalVisible] = useState(false);
+  const [editWorkForm] = Form.useForm();
 
   const checklistAttachments = useMemo(() => {
     const list: any[] = [];
@@ -1713,6 +1719,111 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         const updatedItems = effectiveChecklist.items.filter((it) => it.id !== nestChecklist.id);
         updateChecklist({ ...effectiveChecklist, items: updatedItems });
         message.success('Checklist deleted successfully');
+      }
+    });
+  };
+
+  const handleOpenEditWorkModal = () => {
+    const startVal = localDateRange[0];
+    const endVal = localDateRange[1];
+    editWorkForm.setFieldsValue({
+      title: task?.title || workMeta?.templateTitle || '',
+      description: task?.description || '',
+      priority: task?.priority || 'medium',
+      dateRange: startVal && endVal ? [startVal, endVal] : undefined,
+      stationName: workMeta?.stationName || workMeta?.location || '',
+      teamLead: leads[0] || workMeta?.lead || '',
+      assignee: assignees[0] || (typeof task?.assignee === 'string' ? task.assignee : '') || '',
+      primaryApprover: primaryApprovers[0] || workMeta?.primaryApprover || '',
+      secondaryApprover: secondaryApprovers[0] || workMeta?.secondaryApprover || ''
+    });
+    setIsEditWorkModalVisible(true);
+  };
+
+  const handleSaveEditWork = async () => {
+    try {
+      const values = await editWorkForm.validateFields();
+      const updates: any = {
+        title: values.title,
+        description: values.description,
+        priority: values.priority
+      };
+      if (values.dateRange && values.dateRange.length === 2) {
+        updates.startDate = values.dateRange[0].format('YYYY-MM-DD');
+        updates.dueDate = values.dateRange[1].format('YYYY-MM-DD');
+        updates.dateRange = [updates.startDate, updates.dueDate];
+        setLocalDateRange([values.dateRange[0], values.dateRange[1]]);
+      }
+      if (task) {
+        task.title = values.title;
+        task.description = values.description;
+        task.priority = values.priority;
+        if (updates.dateRange) {
+          (task as any).dateRange = updates.dateRange;
+          task.dueDate = updates.dueDate;
+          task.startDate = updates.startDate;
+        }
+        if (values.assignee) {
+          task.assignee = values.assignee;
+        }
+        if (onTaskUpdate) {
+          onTaskUpdate(task.id, updates);
+        }
+      }
+      if (workMeta) {
+        if (values.stationName) workMeta.stationName = values.stationName;
+        if (values.teamLead) workMeta.lead = values.teamLead;
+        if (values.primaryApprover) workMeta.primaryApprover = values.primaryApprover;
+        if (values.secondaryApprover) workMeta.secondaryApprover = values.secondaryApprover;
+        if (values.dateRange && values.dateRange.length === 2) {
+          workMeta.scheduledDateDisplay = `${values.dateRange[0].format('DD MMM YYYY').toUpperCase()} - ${values.dateRange[1].format('DD MMM YYYY').toUpperCase()}`;
+        }
+      }
+      if (values.teamLead) {
+        setLeads([values.teamLead]);
+      }
+      if (values.assignee) {
+        setAssignees([values.assignee]);
+      }
+      if (values.primaryApprover) {
+        setPrimaryApprovers([values.primaryApprover]);
+      }
+      if (values.secondaryApprover) {
+        setSecondaryApprovers([values.secondaryApprover]);
+      }
+      if (onEditWork) {
+        onEditWork({
+          id: workMeta?.workId || task?.id || '',
+          ...updates,
+          stationName: values.stationName,
+          lead: values.teamLead,
+          assignee: values.assignee
+        });
+      }
+      setIsEditWorkModalVisible(false);
+      message.success('Work details updated successfully');
+    } catch (err) {
+      console.error('Validation failed:', err);
+    }
+  };
+
+  const handleConfirmDeleteWork = () => {
+    const workTitle = task?.title || workMeta?.templateTitle || 'this work';
+    Modal.confirm({
+      title: 'Delete Work',
+      icon: <FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f', marginRight: 8 }} />,
+      content: `Are you sure you want to delete "${workTitle}"? This action cannot be undone.`,
+      okText: 'Delete',
+      okType: 'danger',
+      cancelText: 'Cancel',
+      zIndex: 2200,
+      onOk: () => {
+        message.success(`Work "${workTitle}" deleted successfully`);
+        const workId = workMeta?.workId || task?.id || '';
+        if (onDeleteWork && workId) {
+          onDeleteWork(workId);
+        }
+        onClose();
       }
     });
   };
@@ -2956,6 +3067,47 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   </Select>
                 </>
               )}
+              <Dropdown
+                menu={{
+                  items: [
+                    {
+                      key: 'edit',
+                      label: 'Edit',
+                      icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                      onClick: handleOpenEditWorkModal
+                    },
+                    {
+                      key: 'delete',
+                      label: 'Delete',
+                      icon: <FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />,
+                      danger: true,
+                      onClick: handleConfirmDeleteWork
+                    }
+                  ]
+                }}
+                trigger={['click']}
+                placement="bottomRight"
+              >
+                <Button
+                  type="text"
+                  className="work-header-actions-btn"
+                  icon={<FontAwesomeIcon icon={faEllipsisVertical} style={{ fontSize: '16px' }} />}
+                  aria-label="Work actions"
+                  style={{
+                    width: '32px',
+                    height: '32px',
+                    padding: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: '6px',
+                    color: '#64748b',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #d9d9d9',
+                    cursor: 'pointer'
+                  }}
+                />
+              </Dropdown>
               {!hideFC && !readOnly && !isCompletedState && (
                 <div style={{
                   display: 'flex',
@@ -3372,7 +3524,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                             className={`checklist-work-nest${isDocument ? ' checklist-work-nest--document' : ''}`}
                                           >
                                             <div className="checklist-work-nest-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 0, paddingRight: 8 }}>
                                                 <span className="checklist-work-task-number">{checklistNumber}.</span>
                                                 <span className="checklist-work-nest-title">{nest.checklist.label}</span>
                                                 {!isDocument && (
@@ -3382,7 +3534,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                                 )}
                                               </div>
                                               {!readOnly && (
-                                                <div onClick={(e) => e.stopPropagation()}>
+                                                <div style={{ flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
                                                   <Dropdown
                                                     menu={{
                                                       items: [
@@ -4520,6 +4672,103 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             )}
           </div>
         </div>
+      </Modal>
+
+      {/* Edit Work Modal */}
+      <Modal
+        title="Edit Work"
+        open={isEditWorkModalVisible}
+        onOk={handleSaveEditWork}
+        onCancel={() => {
+          setIsEditWorkModalVisible(false);
+          editWorkForm.resetFields();
+        }}
+        okText="Save Changes"
+        cancelText="Cancel"
+        width={600}
+        zIndex={2100}
+        maskStyle={{ zIndex: 2100 }}
+        destroyOnClose
+      >
+        <Form
+          form={editWorkForm}
+          layout="vertical"
+          onFinish={handleSaveEditWork}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="title"
+            label="Work Title"
+            rules={[{ required: true, message: 'Please enter work title' }]}
+          >
+            <Input placeholder="Enter work title" />
+          </Form.Item>
+
+          <Form.Item name="description" label="Description">
+            <Input.TextArea rows={3} placeholder="Enter description" />
+          </Form.Item>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="priority" label="Priority">
+                <Select>
+                  <Option value="low">Low</Option>
+                  <Option value="medium">Medium</Option>
+                  <Option value="high">High</Option>
+                  <Option value="urgent">Urgent</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="dateRange" label="Date Range">
+                <DatePicker.RangePicker style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="stationName" label="Charge Station Name">
+                <Input placeholder="Station name" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="teamLead" label="Team Lead">
+                <Select allowClear placeholder="Select team lead">
+                  <Option value="John Smith">John Smith</Option>
+                  <Option value="James Carter">James Carter</Option>
+                  <Option value="Andrea Meuschke">Andrea Meuschke</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="assignee" label="Assignee">
+                <Select allowClear placeholder="Select assignee">
+                  <Option value="Sarah Johnson">Sarah Johnson</Option>
+                  <Option value="Alex Turner">Alex Turner</Option>
+                  <Option value="Tim Jerry">Tim Jerry</Option>
+                  <Option value="Ryan Caldwell">Ryan Caldwell</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="primaryApprover" label="Primary Approver">
+                <Input placeholder="Primary approver" />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="secondaryApprover" label="Secondary Approver">
+                <Input placeholder="Secondary approver" />
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
       </Modal>
     </>
   );

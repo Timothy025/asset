@@ -4059,6 +4059,16 @@ const PreventiveMaintenance: React.FC = () => {
         readOnly={false}
         isCompletedState={false}
         onWorkStatusChange={handleWorkStatusChange}
+        onDeleteWork={(workId) => {
+          setIsChecklistModalVisible(false);
+          setSelectedTask(null);
+          setSelectedChecklist(null);
+        }}
+        onEditWork={(updates) => {
+          if (selectedTask && selectedTask.id === updates.id) {
+            setSelectedTask(prev => prev ? { ...prev, ...updates } : null);
+          }
+        }}
       />
 
     </div>

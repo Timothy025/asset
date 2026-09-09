@@ -1299,6 +1299,28 @@
   background-color: #f1f5f9 !important;
 }
 
+.work-header-actions-btn {
+  color: #64748b !important;
+  border-radius: 6px !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s !important;
+  border: 1px solid #d9d9d9 !important;
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+
+.work-header-actions-btn:hover {
+  color: #1e293b !important;
+  background-color: #f8fafc !important;
+  border-color: #b0b9c3 !important;
+}
+
 .checklist-work-task-description {
   font-size: 12px !important;
   display: block !important;
