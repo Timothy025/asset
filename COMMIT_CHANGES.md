@@ -2227,3 +2227,14 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
 - **Summary**: Implemented column customization for the Reactive Maintenance table to match the Preventive Maintenance module. Added a Dropdown config toggle to the table header and managed user preferences using `useLocalStorage` to persist column visibility settings (`rm-visible-columns`).
+
+---
+
+### Commit: `5cfc226`
+- **Date**: Wed Sep 9 11:25:45 2026 +0530
+- **Message**: `feat(issue-work-modal): update review works title and columns`
+- **Files Modified**:
+  - `src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx`
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+  - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
+- **Summary**: Changed the title of the station assignment modal from "Review Station Policy & Assignees" to "Review Works". Removed the "Policy" column entirely. Added "Date Range" (pulling the target dates) and "Priority" (rendered dynamically with colored SVG icons) columns to the table.
