@@ -4,6 +4,35 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 87203ad
+**Date:** 2026-09-09 15:19:48 +0530
+**Message:** feat: add 2 tabs with Charger/Station level switcher and realistic policy names in PolicyPreviewModal
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Updated the **Policy Coverage Preview** modal:
+1. **Tabs Layout**:
+   - Replaced the previous Segmented control with Ant Design `<Tabs>` containing two primary tabs:
+     - `Preventive Maintenance`
+     - `Approver and Assignee`
+2. **Charger Level / Station Level Switch in the Right Corner**:
+   - Added a `Level:` Segmented switcher (`Charger Level` | `Station Level`) in the right corner of the tab bar via `tabBarExtraContent.right`, accessible across both tabs.
+   - For **Preventive Maintenance**:
+     - *Charger Level*: Displays charger metrics (Total Chargers, AC Coverage, DC Fast Coverage) and the OEM \ Charger Type coverage table.
+     - *Station Level*: Displays station metrics (Total Stations, Covered Stations, Station Chargers) and the Charging Station PM policy table.
+   - For **Approver and Assignee**:
+     - *Station Level*: Displays station approver metrics (Total Stations, Active Policies, Covered Stations) and the Hierarchy \ Station approver table.
+     - *Charger Level*: Displays charger approver metrics (Total Chargers, AC Approver Coverage, DC Approver Coverage) and the OEM-level approver table with assigned primary approvers.
+3. **Realistic Policy Names (No generic numbers)**:
+   - Replaced all placeholder names (`Policy 1`, `Policy 2`, etc.) with realistic descriptive policy names (e.g., `Global default PM Policy`, `DC Fast Charger General PM`, `Exicom — Tamil Nadu AMC`, `Tamil Nadu Operations Approver Policy`, `Karnataka Regional Approver Policy`, `Maharashtra Hub Approver Policy`, `National Master Approver Policy`).
+   - Dynamically resolves policy names from `maintenancePolicies` and `pmPolicies` based on condition and hierarchy matching.
+4. TypeScript check (`tsc --noEmit`) verified with zero errors.
+
+---
+
 ## Commit: fe309e9
 **Date:** 2026-09-09 14:24:10 +0530
 **Message:** feat: improve preventive maintenance work actions
