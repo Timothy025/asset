@@ -2666,3 +2666,13 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/pages/MasterData/MasterDataPage.tsx`
 - **Summary**: Introduced nested sub-tabs under Master Data > Chargers ("Charger" and "Type & Power"). Created full management interface for charger types (AC, DC, DC+, HPC) with power range configurations (min/max kW, discrete supported rating chips, descriptions, active/inactive statuses), interactive add/edit modal, delete popconfirm, dynamic header Add button routing, and localStorage persistence with search filtering.
 
+---
+
+### Commit: `d7ec6c9`
+- **Date**: Wed Sep 9 17:43:09 2026 +0530
+- **Message**: `style(MasterData): rename main tab Chargers to Charger Specs`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.tsx`
+- **Summary**: Renamed the primary tab label in Master Data from "Chargers" to "Charger Specs", housing the "Charger" catalog and "Type & Power" sub-tabs.
+
+
