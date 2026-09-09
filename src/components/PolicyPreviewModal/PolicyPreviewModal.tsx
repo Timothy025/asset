@@ -758,8 +758,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       columns={pmColumns}
                       dataSource={pmCoverageRows}
                       pagination={false}
-                      bordered
-                      size="middle"
+                      bordered={false}
+                      size="small"
                       summary={() => (
                         <Table.Summary fixed>
                           <Table.Summary.Row className="policy-preview-footer-row">
@@ -826,8 +826,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       columns={pmStationColumns}
                       dataSource={pmStationRows}
                       pagination={false}
-                      bordered
-                      size="middle"
+                      bordered={false}
+                      size="small"
                       summary={() => (
                         <Table.Summary fixed>
                           <Table.Summary.Row className="policy-preview-footer-row">
@@ -890,8 +890,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       columns={approverColumns}
                       dataSource={approverRows}
                       pagination={false}
-                      bordered
-                      size="middle"
+                      bordered={false}
+                      size="small"
                       summary={() => (
                         <Table.Summary fixed>
                           <Table.Summary.Row className="policy-preview-footer-row">
@@ -947,8 +947,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       columns={approverChargerColumns}
                       dataSource={approverChargerRows}
                       pagination={false}
-                      bordered
-                      size="middle"
+                      bordered={false}
+                      size="small"
                       summary={() => (
                         <Table.Summary fixed>
                           <Table.Summary.Row className="policy-preview-footer-row">

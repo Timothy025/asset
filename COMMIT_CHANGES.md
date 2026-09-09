@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 4eba187
+**Date:** 2026-09-09 15:34:55 +0530
+**Message:** style: align Policy Coverage Preview tables with Master Data table UI styling
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Aligned the UI styling of all tables in the Policy Coverage Preview modal with the Master Data table specifications:
+1. **Table Configuration (`size="small"`, `bordered={false}`)**:
+   - Changed all 4 modal tables from `size="middle"` and `bordered={true}` to `size="small"` and `bordered={false}`, removing vertical column divider lines.
+2. **Typography & Borders**:
+   - Replicated Master Data table CSS: `IBM Plex Sans` font, 40px table headers with `#fafafa` background and `padding: 8px 12px`, `#000000` header text, and light horizontal borders (`#f0f0f0`).
+   - Compact 38px row heights with `padding: 6px 12px` and hover tint (`#fafafa`).
+   - Outer container border radius (6px) with clean `#f0f0f0` border.
+   - Summary footer row styled with `#fafafa` background, 1px top border, and aligned typography.
+
+---
+
 ## Commit: d2b6ec1
 **Date:** 2026-09-09 15:32:11 +0530
 **Message:** feat: render Covered as green chip and Gap as amber chip without icons
