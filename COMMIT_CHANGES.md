@@ -2647,3 +2647,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
 - **Summary**: Increased the bulk "Review & Issue PM Works" modal width from `1100px` to `1350px` (matching the width of the single work issuance modal), providing additional horizontal breathing room for the multi-column table layout and long descriptive work rows.
+
+---
+
+### Commit: `e7ebedd`
+- **Date**: Wed Sep 9 17:30:25 2026 +0530
+- **Message**: `style(MasterData): render Template Type chips in default grey color`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.tsx`
+- **Summary**: Updated the Template Type column renderer in the Master Data Templates tab to display `<Tag>{type}</Tag>` without explicit color props, automatically restoring the application's clean default grey chip styling (`background: #f5f5f5; color: #666666; border: 1px solid #e0e0e0;`) for all template types ("Installation", "Work").
