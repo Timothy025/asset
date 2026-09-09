@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: d2b6ec1
+**Date:** 2026-09-09 15:32:11 +0530
+**Message:** feat: render Covered as green chip and Gap as amber chip without icons
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Converted status indicators to chips across all tables in the Policy Coverage Preview modal:
+1. **Iconless Status Chips**:
+   - Removed `faCircleCheck` and `faTriangleExclamation` icons from the status indicators.
+   - "Covered" is now rendered as a clean green chip (`.policy-status-chip.covered` with `#f6ffed` background, `#b7eb8f` border, `#237804` text).
+   - "Gap" (and "Partially Covered") is rendered as a clean amber chip (`.policy-status-chip.gap` with `#fffbe6` background, `#ffe58f` border, `#d46b08` text).
+2. **Table Cell Formatting**:
+   - Removed full-cell colored backgrounds (`#f6ffed` / `#fffbe6`) in favor of normal clean table cells where the chips stand out prominently.
+   - Updated alignment in charger counts.
+
+---
+
 ## Commit: dba6292
 **Date:** 2026-09-09 15:29:55 +0530
 **Message:** style: set text color to black for all columns except covered status

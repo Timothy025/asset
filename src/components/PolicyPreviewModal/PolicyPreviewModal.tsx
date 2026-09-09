@@ -501,23 +501,15 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       title: 'Total',
       key: 'total',
       width: '25%',
-      onCell: (record) => {
-        const isCovered = !!record.acPolicy && !!record.dcPolicy;
-        return {
-          className: `policy-preview-total-cell ${isCovered ? 'covered' : 'gap'}`
-        };
-      },
       render: (_, record) => {
         const isCovered = !!record.acPolicy && !!record.dcPolicy;
         const oemTotal = record.acChargers + record.dcChargers;
         return (
           <div className="policy-preview-cell-content">
-            <div className={`policy-preview-cell-policy ${isCovered ? 'covered' : 'gap'}`}>
-              <FontAwesomeIcon
-                icon={isCovered ? faCircleCheck : faTriangleExclamation}
-                style={{ color: isCovered ? '#52c41a' : '#fa8c16' }}
-              />
-              <span>{isCovered ? 'Covered' : 'Gap'}</span>
+            <div>
+              <span className={`policy-status-chip ${isCovered ? 'covered' : 'gap'}`}>
+                {isCovered ? 'Covered' : 'Gap'}
+              </span>
             </div>
             <div className="policy-preview-cell-count">
               {isCovered ? `${oemTotal} Chargers` : `${record.acChargers} Chargers`}
@@ -557,17 +549,10 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       title: 'Status',
       key: 'status',
       width: '15%',
-      onCell: (record) => ({
-        className: `policy-preview-total-cell ${record.isCovered ? 'covered' : 'gap'}`
-      }),
       render: (_, record) => (
-        <div className={`policy-preview-cell-policy ${record.isCovered ? 'covered' : 'gap'}`}>
-          <FontAwesomeIcon
-            icon={record.isCovered ? faCircleCheck : faTriangleExclamation}
-            style={{ color: record.isCovered ? '#52c41a' : '#fa8c16' }}
-          />
-          <span>{record.isCovered ? 'Covered' : 'Gap'}</span>
-        </div>
+        <span className={`policy-status-chip ${record.isCovered ? 'covered' : 'gap'}`}>
+          {record.isCovered ? 'Covered' : 'Gap'}
+        </span>
       )
     }
   ], []);
@@ -599,17 +584,10 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       title: 'Status',
       key: 'status',
       width: '15%',
-      onCell: (record) => ({
-        className: `policy-preview-total-cell ${record.isCovered ? 'covered' : 'gap'}`
-      }),
       render: (_, record) => (
-        <div className={`policy-preview-cell-policy ${record.isCovered ? 'covered' : 'gap'}`}>
-          <FontAwesomeIcon
-            icon={record.isCovered ? faCircleCheck : faTriangleExclamation}
-            style={{ color: record.isCovered ? '#52c41a' : '#fa8c16' }}
-          />
-          <span>{record.isCovered ? 'Covered' : 'Gap'}</span>
-        </div>
+        <span className={`policy-status-chip ${record.isCovered ? 'covered' : 'gap'}`}>
+          {record.isCovered ? 'Covered' : 'Gap'}
+        </span>
       )
     }
   ], []);
@@ -666,14 +644,10 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       title: 'Status',
       key: 'status',
       width: '12%',
-      onCell: () => ({
-        className: 'policy-preview-total-cell covered'
-      }),
       render: () => (
-        <div className="policy-preview-cell-policy covered">
-          <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
-          <span>Covered</span>
-        </div>
+        <span className="policy-status-chip covered">
+          Covered
+        </span>
       )
     }
   ], []);
@@ -866,11 +840,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                             <Table.Summary.Cell index={2}>
                               <span style={{ fontWeight: 700, color: '#111827' }}>{pmStationTotals.totalChargers} Chargers</span>
                             </Table.Summary.Cell>
-                            <Table.Summary.Cell index={3} className="policy-preview-total-cell covered">
-                              <div className="policy-preview-cell-policy covered">
-                                <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
-                                <span>Covered</span>
-                              </div>
+                            <Table.Summary.Cell index={3}>
+                              <span className="policy-status-chip covered">Covered</span>
                             </Table.Summary.Cell>
                           </Table.Summary.Row>
                         </Table.Summary>
@@ -933,11 +904,10 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                             <Table.Summary.Cell index={2}>
                               <span style={{ fontWeight: 700, color: '#111827' }}>{approverTotals.totalStations} Stations</span>
                             </Table.Summary.Cell>
-                            <Table.Summary.Cell index={3} className="policy-preview-total-cell covered">
-                              <div className="policy-preview-cell-policy covered">
-                                <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
-                                <span>{approverTotals.allCovered ? 'Covered' : 'Partially Covered'}</span>
-                              </div>
+                            <Table.Summary.Cell index={3}>
+                              <span className={`policy-status-chip ${approverTotals.allCovered ? 'covered' : 'gap'}`}>
+                                {approverTotals.allCovered ? 'Covered' : 'Partially Covered'}
+                              </span>
                             </Table.Summary.Cell>
                           </Table.Summary.Row>
                         </Table.Summary>
@@ -994,11 +964,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                             <Table.Summary.Cell index={3}>
                               <span style={{ fontWeight: 600, color: '#111827' }}>Verified</span>
                             </Table.Summary.Cell>
-                            <Table.Summary.Cell index={4} className="policy-preview-total-cell covered">
-                              <div className="policy-preview-cell-policy covered">
-                                <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
-                                <span>Covered</span>
-                              </div>
+                            <Table.Summary.Cell index={4}>
+                              <span className="policy-status-chip covered">Covered</span>
                             </Table.Summary.Cell>
                           </Table.Summary.Row>
                         </Table.Summary>
