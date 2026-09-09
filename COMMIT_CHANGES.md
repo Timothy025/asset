@@ -4,6 +4,25 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: d3f428b
+**Date:** 2026-09-09 15:25:02 +0530
+**Message:** style: set covered indicators, checkmark icons, and cell backgrounds to green
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Updated color styling in the Policy Coverage Preview modal:
+1. **"Covered" Status & Checkmarks in Green**:
+   - Status text ("Covered"), `faCircleCheck` checkmark icons (`#52c41a`), and status text styling (`#237804`) are set to green.
+   - Restored soft green background tints (`#f6ffed`) on covered total/status table cells and coverage success banners (`#f6ffed`, border `#b7eb8f`, text `#274916`).
+2. **Policy Names in Primary Color**:
+   - Policy names (e.g. AC Policy, DC Policy, Station PM Policy, Approver Policy) remain clearly styled in the application primary color (`#E23151`, font-weight 600).
+3. TypeScript check (`tsc --noEmit`) verified with zero errors.
+
+---
+
 ## Commit: 1826daf
 **Date:** 2026-09-09 15:22:34 +0530
 **Message:** style: replace green accent and status colors with application primary color in PolicyPreviewModal
