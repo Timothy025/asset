@@ -4,6 +4,24 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 825ecf6
+**Date:** 2026-09-09 10:23:35 +0530
+**Message:** feat: update Policy Coverage Preview modal to remove extra metric cards and display items as table
+
+**Files Modified:**
+- 
+- 
+
+**Summary:**
+Updated Policy Coverage Preview modal:
+1. Removed 'Coverage Health' metric card from Preventive Maintenance view (retaining Total Chargers, AC Coverage, DC Fast Coverage).
+2. Removed 'Routing Status' and 'Unassigned Gaps' metric cards from Approver and Assignee view (retaining Total Stations, Active Policies).
+3. Matched top metric cards styling, layout, borders, and hover effects with the application's summary cards.
+4. Converted OEM and Hierarchy views from card grids into clean Ant Design tables with column headers, status/gap indicators, and fixed summary rows with totals.
+5. Production TypeScript type check and Vite build passed cleanly.
+
+---
+
 ## Commit: 376604f
 **Date:** 2026-09-08 12:17:10 +0530
 **Message:** feat: add Policy Name field to PM policy config in modal, table, and work list
