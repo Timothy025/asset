@@ -119,6 +119,10 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     hierarchyLevel: 'country',
     hierarchyPath: 'India',
     conditions: [],
+    assetCarePlan: [
+      { work: 'Monthly PM for EV Infra', frequencyMonths: 1, templateId: 'TMP010' },
+      { work: 'Transformer & Switchgear Check', frequencyMonths: 1, templateId: 'work-template-3' }
+    ],
     createdAt: '2026-03-01'
   },
   {
@@ -136,6 +140,10 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     conditions: [
       { field: 'chargerType', operator: 'is', values: ['DC'] },
       { field: 'oem', operator: 'is', values: ['ABB', 'Delta', 'Tritium'] }
+    ],
+    assetCarePlan: [
+      { work: 'DC Fast Charger PM Routine', frequencyMonths: 6, templateId: 'work-template-2' },
+      { work: 'Standard AC Charger PM Checklist', frequencyMonths: 6, templateId: 'work-template-1' }
     ],
     createdAt: '2026-02-01'
   },

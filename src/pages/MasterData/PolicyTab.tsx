@@ -311,6 +311,89 @@ const POLICY_TEMPLATE_OPTIONS = [
   { templateId: 'work-template-3', templateTitle: 'Transformer & Switchgear Check' }
 ]
 
+const getPolicyTemplates = (record: MaintenancePolicy) => {
+  if (Array.isArray(record.assetCarePlan) && record.assetCarePlan.length > 0) {
+    return record.assetCarePlan.map((plan, idx) => {
+      const found = POLICY_TEMPLATE_OPTIONS.find((t) => t.templateId === plan.templateId)
+      const title = found?.templateTitle || (plan as any).templateTitle || plan.work || record.templateTitle || `Template ${idx + 1}`
+      return {
+        title,
+        work: plan.work || title,
+        frequency: plan.frequencyMonths ?? record.frequency,
+        templateId: plan.templateId || record.templateId
+      }
+    })
+  }
+  if (record.templateTitle) {
+    return [{
+      title: record.templateTitle,
+      work: record.name || record.policyName || record.templateTitle,
+      frequency: record.frequency,
+      templateId: record.templateId
+    }]
+  }
+  return []
+}
+
+const renderTemplateHoverCard = (templates: Array<{ title: string; work?: string; frequency?: number | string }>) => (
+  <div style={{ minWidth: '260px', maxWidth: '340px' }}>
+    <div
+      style={{
+        color: '#666',
+        fontSize: '13px',
+        padding: '8px',
+        backgroundColor: '#f8f9fa',
+        borderRadius: '4px',
+        border: '1px solid #e9ecef'
+      }}
+    >
+      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+        Work Template Details
+      </div>
+      {templates.map((tmpl, index) => (
+        <div
+          key={index}
+          style={{
+            marginBottom: '4px',
+            padding: '6px 8px',
+            backgroundColor: 'white',
+            borderRadius: '3px',
+            border: '1px solid #e9ecef'
+          }}
+        >
+          <div style={{ fontSize: '12px', lineHeight: '1.4', color: '#475569' }}>
+            <div>
+              <strong style={{ color: '#1e293b' }}>Template:</strong> {tmpl.title}
+            </div>
+            {tmpl.work && tmpl.work !== tmpl.title && (
+              <div style={{ marginTop: '2px' }}>
+                <strong style={{ color: '#1e293b' }}>Work:</strong> {tmpl.work}
+              </div>
+            )}
+            {tmpl.frequency !== undefined && (
+              <div style={{ marginTop: '2px' }}>
+                <strong style={{ color: '#1e293b' }}>Frequency:</strong> {formatPmFrequencyMonths(tmpl.frequency)}
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+      <div
+        style={{
+          marginTop: '6px',
+          paddingTop: '4px',
+          borderTop: '1px solid #e9ecef',
+          fontWeight: 'bold',
+          color: '#333',
+          fontSize: '12px'
+        }}
+      >
+        Total: {templates.length} {templates.length === 1 ? 'work template' : 'work templates'}
+      </div>
+    </div>
+  </div>
+)
+
 const PolicyHierarchyField: React.FC<{
   value?: string[]
   onChange?: (value: string[]) => void
@@ -1025,32 +1108,26 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           }
           return policy
         }))
-        message.success('PM Policy updated successfully')
       } else {
-        const newPolicies: MaintenancePolicy[] = carePlanItems.map((item, idx) => {
-          const selectedTemplate = POLICY_TEMPLATE_OPTIONS.find((template) => template.templateId === item.templateId)
-          const templateTitle = selectedTemplate ? selectedTemplate.templateTitle : 'Standard PM Checklist'
-          return {
-            id: `POL-${String(Date.now()).slice(-6)}-${idx + 1}`,
-            policyName: values.policyName || item.work || `PM Work ${idx + 1}`,
-            name: item.work || `PM Work ${idx + 1}`,
-            frequency: Number(item.frequencyMonths) || 1,
-            templateId: item.templateId,
-            templateTitle,
-            workType: values.workType || 'Station',
-            ...hierarchy,
-            conditions,
-            assetCarePlan: carePlanItems,
-            createdAt: dayjs().format('YYYY-MM-DD')
-          }
-        })
-
-        setMaintenancePolicies((prev) => [...newPolicies, ...prev])
-        if (newPolicies.length > 1) {
-          message.success(`${newPolicies.length} PM Policies created successfully`)
-        } else {
-          message.success('New PM Policy created successfully')
+        const primaryItem = carePlanItems[0]
+        const selectedTemplate = POLICY_TEMPLATE_OPTIONS.find((template) => template.templateId === primaryItem.templateId)
+        const templateTitle = selectedTemplate ? selectedTemplate.templateTitle : 'Standard PM Checklist'
+        const newPolicy: MaintenancePolicy = {
+          id: `POL-${String(Date.now()).slice(-6)}`,
+          policyName: values.policyName || primaryItem.work || 'PM Policy',
+          name: values.policyName || primaryItem.work || 'PM Policy',
+          frequency: Number(primaryItem.frequencyMonths) || 1,
+          templateId: primaryItem.templateId,
+          templateTitle,
+          workType: values.workType || 'Station',
+          ...hierarchy,
+          conditions,
+          assetCarePlan: carePlanItems,
+          createdAt: dayjs().format('YYYY-MM-DD')
         }
+
+        setMaintenancePolicies((prev) => [newPolicy, ...prev])
+        message.success('New PM Policy created successfully')
       }
 
       closeMaintenanceEditor()
@@ -1692,19 +1769,105 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Work Template',
       key: 'templateTitle',
       dataIndex: 'templateTitle',
-      width: 220,
-      sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => (a.templateTitle || '').localeCompare(b.templateTitle || ''),
+      width: 230,
+      sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => {
+        const titleA = getPolicyTemplates(a)[0]?.title || a.templateTitle || ''
+        const titleB = getPolicyTemplates(b)[0]?.title || b.templateTitle || ''
+        return titleA.localeCompare(titleB)
+      },
       filters: Array.from(
         new Set([
-          ...maintenancePolicies.map(p => p.templateTitle),
-          ...POLICY_TEMPLATE_OPTIONS.map(t => t.templateTitle)
+          ...maintenancePolicies.flatMap((p) => getPolicyTemplates(p).map((t) => t.title)),
+          ...POLICY_TEMPLATE_OPTIONS.map((t) => t.templateTitle)
         ].filter(Boolean))
-      ).map(title => ({ text: title, value: title })),
+      ).sort().map((title) => ({ text: title, value: title })),
       filterSearch: true,
-      onFilter: (value: any, record: MaintenancePolicy) => record.templateTitle === value,
-      render: (text: string) => (
-        <Text style={{ fontSize: '13px', color: '#374151' }}>{text}</Text>
-      )
+      onFilter: (value: any, record: MaintenancePolicy) => {
+        const templates = getPolicyTemplates(record)
+        return templates.some((t) => t.title === value) || record.templateTitle === value
+      },
+      render: (_: string, record: MaintenancePolicy) => {
+        const templates = getPolicyTemplates(record)
+        if (!templates.length) {
+          return <Text type="secondary">—</Text>
+        }
+
+        const firstTemplate = templates[0]
+        const remainingCount = templates.length - 1
+        const hoverContent = renderTemplateHoverCard(templates)
+
+        return (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', maxWidth: '100%', flexWrap: 'nowrap' }}>
+            <Tooltip
+              title={hoverContent}
+              placement="topLeft"
+              color="#ffffff"
+              overlayInnerStyle={{
+                padding: 0,
+                backgroundColor: '#ffffff',
+                borderRadius: '6px',
+                boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+              }}
+            >
+              <Tag
+                style={{
+                  margin: 0,
+                  fontSize: '12px',
+                  padding: '2px 8px',
+                  height: '22px',
+                  lineHeight: '18px',
+                  backgroundColor: '#f5f5f5',
+                  color: '#374151',
+                  border: '1px solid #d9d9d9',
+                  borderRadius: '4px',
+                  maxWidth: remainingCount > 0 ? '140px' : '200px',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  cursor: 'pointer'
+                }}
+              >
+                {firstTemplate.title}
+              </Tag>
+            </Tooltip>
+
+            {remainingCount > 0 && (
+              <Tooltip
+                title={hoverContent}
+                placement="topLeft"
+                color="#ffffff"
+                overlayInnerStyle={{
+                  padding: 0,
+                  backgroundColor: '#ffffff',
+                  borderRadius: '6px',
+                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+                }}
+              >
+                <Tag
+                  className="policy-more-tag"
+                  style={{
+                    margin: 0,
+                    fontSize: '12px',
+                    padding: '2px 6px',
+                    height: '22px',
+                    lineHeight: '18px',
+                    cursor: 'pointer',
+                    backgroundColor: '#f0f0f0',
+                    color: '#666666',
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '4px',
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap',
+                    fontWeight: 500
+                  }}
+                >
+                  +{remainingCount}
+                </Tag>
+              </Tooltip>
+            )}
+          </span>
+        )
+      }
     },
     {
       title: 'Created Date',
