@@ -4,6 +4,25 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 5361cfd
+**Date:** 2026-09-09 12:50:08 +0530
+**Message:** feat: display actual policy names and format dates in existing policies table
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Updated the Existing Policies table in the Coverage Preview panel:
+1. **Actual Policy Names:**
+   - Dynamically resolves policy names from `existingPolicies` matching the condition criteria (charger type & OEM).
+   - Falls back to realistic descriptive names (`Global default PM Policy`, `DC Fast Charger General PM`, `Exicom — Tamil Nadu AMC`, `AC Charger Fleet Maintenance`) instead of generic placeholder names (`Policy 1`, `Policy 2`, etc.).
+   - Increased the `Policy Name` column width to 170px to comfortably fit descriptive names.
+2. **Standard Application Date Format:**
+   - Formatted the `Created Date` column using `dayjs(text).format('D MMM YYYY')` (e.g., `10 May 2024`, `18 Jun 2024`, `1 Jul 2024`, `12 Aug 2024`) to match the standard date format across the application.
+3. TypeScript check (`tsc --noEmit`) verified with zero errors.
+
+---
+
 ## Commit: dbcfe1a
 **Date:** 2026-09-09 12:47:29 +0530
 **Message:** feat: make Coverage Preview card compact, update label, and style existing policies table
