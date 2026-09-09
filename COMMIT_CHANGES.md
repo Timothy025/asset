@@ -2656,3 +2656,13 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/pages/MasterData/MasterDataPage.tsx`
 - **Summary**: Updated the Template Type column renderer in the Master Data Templates tab to display `<Tag>{type}</Tag>` without explicit color props, automatically restoring the application's clean default grey chip styling (`background: #f5f5f5; color: #666666; border: 1px solid #e0e0e0;`) for all template types ("Installation", "Work").
+
+---
+
+### Commit: `11b08b6`
+- **Date**: Wed Sep 9 17:39:50 2026 +0530
+- **Message**: `feat(MasterData): add Charger and Type & Power sub-tabs with power range configuration`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.tsx`
+- **Summary**: Introduced nested sub-tabs under Master Data > Chargers ("Charger" and "Type & Power"). Created full management interface for charger types (AC, DC, DC+, HPC) with power range configurations (min/max kW, discrete supported rating chips, descriptions, active/inactive statuses), interactive add/edit modal, delete popconfirm, dynamic header Add button routing, and localStorage persistence with search filtering.
+
