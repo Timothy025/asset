@@ -145,11 +145,11 @@ const getCheckboxFilter = (options: { text: string; value: string }[], dataIndex
 })
 
 
-const getCustomTextFilter = (getValue: (record: any) => string) => ({
+const getCustomTextFilter = (getValue: (record: any) => string, placeholder: string = 'Search') => ({
   filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
     <div style={{ padding: 8 }}>
       <Input
-        placeholder={`Search`}
+        placeholder={placeholder}
         value={selectedKeys[0]}
         onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
         onPressEnter={() => confirm()}
@@ -564,6 +564,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     if (!searchValue) return maintenancePolicies
     const term = searchValue.toLowerCase()
     return maintenancePolicies.filter((policy) =>
+      (policy.policyName || '').toLowerCase().includes(term) ||
       policy.name.toLowerCase().includes(term) ||
       (policy.templateTitle || '').toLowerCase().includes(term) ||
       (policy.hierarchyLabel || '').toLowerCase().includes(term) ||
@@ -1279,7 +1280,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       width: 200,
       sorter: (a: MaintenancePolicy, b: MaintenancePolicy) =>
         (a.policyName || a.name || '').localeCompare(b.policyName || b.name || ''),
-      ...getTextFilter('policyName'),
+      ...getCustomTextFilter((record: MaintenancePolicy) => record.policyName || record.name || '', 'Search Policy Name'),
       render: (text: string, record: MaintenancePolicy) => (
         <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 600 }}>
           {text || record.name}
@@ -1290,8 +1291,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Work Name',
       key: 'name',
       dataIndex: 'name',
+      width: 200,
       sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => (a.name || '').localeCompare(b.name || ''),
-      ...getTextFilter('name'),
+      ...getCustomTextFilter((record: MaintenancePolicy) => record.name || '', 'Search Work Name'),
       render: (text: string) => (
         <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{text}</Text>
       )
@@ -1315,14 +1317,19 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'workType',
           width: 130,
           className: 'policy-applies-to-child',
-          ...getCheckboxFilter(
-            [{ text: 'Station', value: 'Station' }, { text: 'Charger', value: 'Charger' }],
-            'workType',
-            (value: any, record: MaintenancePolicy) => {
-               const wt = record.workType || ((record.conditions || []).length ? 'Charger' : 'Station');
-               return wt === value;
-            }
-          ),
+          sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => {
+            const wtA = a.workType || ((a.conditions || []).length ? 'Charger' : 'Station')
+            const wtB = b.workType || ((b.conditions || []).length ? 'Charger' : 'Station')
+            return wtA.localeCompare(wtB)
+          },
+          filters: [
+            { text: 'Station', value: 'Station' },
+            { text: 'Charger', value: 'Charger' }
+          ],
+          onFilter: (value: any, record: MaintenancePolicy) => {
+            const wt = record.workType || ((record.conditions || []).length ? 'Charger' : 'Station')
+            return wt === value
+          },
           render: (_: unknown, record: MaintenancePolicy) => {
             const workType = record.workType
               || ((record.conditions || []).length ? 'Charger' : 'Station')
@@ -1363,11 +1370,18 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'chargerType',
           width: 130,
           className: 'policy-applies-to-child',
-          ...getCheckboxFilter(
-            [{ text: 'AC', value: 'AC' }, { text: 'DC', value: 'DC' }],
-            'chargerType',
-            (value: any, record: MaintenancePolicy) => getPolicyNarrowValues(record as any, 'chargerType').includes(value as string)
-          ),
+          filters: [
+            { text: 'All', value: 'All' },
+            { text: 'AC', value: 'AC' },
+            { text: 'DC', value: 'DC' }
+          ],
+          onFilter: (value: any, record: MaintenancePolicy) => {
+            const types = getPolicyNarrowValues(record as any, 'chargerType')
+            if (value === 'All') {
+              return types.length === 0 || types.includes('All') || (types.includes('AC') && types.includes('DC'))
+            }
+            return types.includes(value as string)
+          },
           render: (_: unknown, record: MaintenancePolicy) =>
             renderPolicyTags(getPolicyNarrowValues(record as any, 'chargerType'))
         },
@@ -1377,9 +1391,32 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           width: 140,
           className: 'policy-applies-to-child',
           ...getTreeFilter(
-            Array.from(new Set(chargerCatalog.map(item => item.oem).filter(Boolean))).map(oem => ({ title: oem, value: oem, key: oem })),
+            [
+              { title: 'All', value: 'All', key: 'All' },
+              ...Array.from(
+                new Set([
+                  ...chargerCatalog.map(item => item.oem).filter(Boolean),
+                  'ABB',
+                  'Exicom',
+                  'TellusPower',
+                  'ADORDigatron',
+                  'Chatura Energies',
+                  'Delta',
+                  'Tritium',
+                  'Schneider Electric',
+                  'Kempower',
+                  'Alpitronic'
+                ])
+              ).map(oem => ({ title: oem, value: oem, key: oem }))
+            ],
             'Search Make',
-            (value: any, record: MaintenancePolicy) => getPolicyNarrowValues(record as any, 'oem').includes(value as string)
+            (value: any, record: MaintenancePolicy) => {
+              const oems = getPolicyNarrowValues(record as any, 'oem')
+              if (value === 'All') {
+                return oems.length === 0 || oems.includes('All') || oems.includes('All OEMs')
+              }
+              return oems.includes(value as string)
+            }
           ),
           render: (_: unknown, record: MaintenancePolicy) =>
             renderPolicyTags(getPolicyNarrowValues(record as any, 'oem'), { maxVisible: 1 })
@@ -1402,12 +1439,16 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Work Template',
       key: 'templateTitle',
       dataIndex: 'templateTitle',
+      width: 220,
       sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => (a.templateTitle || '').localeCompare(b.templateTitle || ''),
-      ...getCheckboxFilter(
-        WORK_MOCK_TEMPLATES.map(t => ({ text: t.templateTitle, value: t.templateTitle })),
-        'templateTitle',
-        (value: any, record: MaintenancePolicy) => record.templateTitle === value
-      ),
+      filters: Array.from(
+        new Set([
+          ...maintenancePolicies.map(p => p.templateTitle),
+          ...POLICY_TEMPLATE_OPTIONS.map(t => t.templateTitle)
+        ].filter(Boolean))
+      ).map(title => ({ text: title, value: title })),
+      filterSearch: true,
+      onFilter: (value: any, record: MaintenancePolicy) => record.templateTitle === value,
       render: (text: string) => (
         <Text style={{ fontSize: '13px', color: '#374151' }}>{text}</Text>
       )
