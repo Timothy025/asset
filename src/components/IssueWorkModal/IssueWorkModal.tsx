@@ -740,7 +740,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         title={null}
         open={visible}
         onCancel={handleCancel}
-        width={1100}
+        width={1350}
         centered
         destroyOnHidden
         className="issue-work-modal issue-bulk-review-modal"
