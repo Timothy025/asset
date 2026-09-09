@@ -2684,5 +2684,16 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/pages/MasterData/MasterDataPage.tsx`
 - **Summary**: Removed Supported Ratings, Description, and Status columns from the Type & Power table under Master Data > Charger Specs, keeping only Type, Power Range (min kW – max kW), and Actions. Also streamlined the Add/Edit Type & Power modal to focus solely on Charger Type and Min/Max Power inputs.
 
+---
+
+### Commit: `c3975d9`
+- **Date**: Wed Sep 9 17:55:28 2026 +0530
+- **Message**: `style(MasterData): apply 8px rounded corners to Min and Max Power inputs in Type & Power modal`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.tsx`
+  - `src/pages/MasterData/MasterDataPage.css`
+- **Summary**: Aligned the border radius and height of the Min Power (kW) and Max Power (kW) input controls in the Type & Power modal with the application's standard 8px rounded styling. Fixed the outer input number wrapper and inner elements so that the left input field has `border-radius: 8px 0 0 8px` and the "kW" addon has `border-radius: 0 8px 8px 0`, eliminating sharp square corners.
+
+
 
 
