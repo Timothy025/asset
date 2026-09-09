@@ -182,6 +182,56 @@ const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields'
 const MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY = 'masterDataProjectDetailsSections'
 const MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY = 'masterDataMilestoneTemplates'
 const MASTER_DATA_CHARGER_CATALOG_STORAGE_KEY = 'masterDataChargerCatalog'
+const MASTER_DATA_TYPE_POWER_STORAGE_KEY = 'masterDataTypeAndPower'
+
+interface ChargerTypePowerConfig {
+  key: string
+  type: string
+  minPowerKw: number
+  maxPowerKw: number
+  standardRatings: number[]
+  description: string
+  status: 'Active' | 'Inactive'
+}
+
+const DEFAULT_TYPE_POWER_CONFIG: ChargerTypePowerConfig[] = [
+  {
+    key: 'type-power-ac',
+    type: 'AC',
+    minPowerKw: 3.3,
+    maxPowerKw: 22,
+    standardRatings: [3.3, 7.4, 11, 22],
+    description: 'Alternating Current (AC) destination & slow charging',
+    status: 'Active'
+  },
+  {
+    key: 'type-power-dc',
+    type: 'DC',
+    minPowerKw: 24,
+    maxPowerKw: 60,
+    standardRatings: [24, 30, 50, 60],
+    description: 'Direct Current (DC) fast charging',
+    status: 'Active'
+  },
+  {
+    key: 'type-power-dc-plus',
+    type: 'DC+',
+    minPowerKw: 60,
+    maxPowerKw: 150,
+    standardRatings: [60, 90, 120, 150],
+    description: 'High-capacity rapid DC charging',
+    status: 'Active'
+  },
+  {
+    key: 'type-power-hpc',
+    type: 'HPC',
+    minPowerKw: 150,
+    maxPowerKw: 360,
+    standardRatings: [180, 240, 300, 360],
+    description: 'High Power Charging (HPC) ultra-fast highway charging',
+    status: 'Active'
+  }
+]
 
 const DEFAULT_PROJECT_DETAIL_SECTIONS = [
   'Project details',
@@ -700,6 +750,30 @@ const MasterDataPage: React.FC = () => {
     DEFAULT_CHARGER_CATALOG.map(normalizeChargerCatalogItem)
   )
   const [hasLoadedChargerCatalog, setHasLoadedChargerCatalog] = useState(false)
+  const [chargersSubTab, setChargersSubTab] = useState<'chargers' | 'type-power'>('chargers')
+  const [typePowerList, setTypePowerList] = useState<ChargerTypePowerConfig[]>(() => {
+    try {
+      const stored = localStorage.getItem(MASTER_DATA_TYPE_POWER_STORAGE_KEY)
+      if (stored) {
+        const parsed = JSON.parse(stored)
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+      }
+    } catch {
+      // ignore
+    }
+    return DEFAULT_TYPE_POWER_CONFIG
+  })
+  const [isTypePowerModalOpen, setIsTypePowerModalOpen] = useState(false)
+  const [editingTypePower, setEditingTypePower] = useState<ChargerTypePowerConfig | null>(null)
+  const [typePowerForm] = Form.useForm()
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MASTER_DATA_TYPE_POWER_STORAGE_KEY, JSON.stringify(typePowerList))
+    } catch {
+      // ignore
+    }
+  }, [typePowerList])
   const [kpiData, setKpiData] = useState<Array<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }>>([
     { key: '1', name: 'Time to ground', startMilestoneId: 'mt-1-m1', endMilestoneId: 'mt-1-m2' },
     { key: '2', name: 'Awaiting connection', startMilestoneId: 'mt-1-m3', endMilestoneId: 'mt-1-m4' },
@@ -1821,6 +1895,130 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
+  const filteredTypePower = useMemo(() => {
+    if (!searchValue) return typePowerList
+    const query = searchValue.toLowerCase().trim()
+    return typePowerList.filter(item =>
+      item.type.toLowerCase().includes(query) ||
+      item.description.toLowerCase().includes(query) ||
+      `${item.minPowerKw}`.includes(query) ||
+      `${item.maxPowerKw}`.includes(query) ||
+      (item.standardRatings && item.standardRatings.some(r => `${r}`.includes(query)))
+    )
+  }, [searchValue, typePowerList])
+
+  const typePowerColumns: ColumnsType<ChargerTypePowerConfig> = [
+    {
+      title: 'Type',
+      dataIndex: 'type',
+      key: 'type',
+      width: 120,
+      sorter: (a, b) => a.type.localeCompare(b.type),
+      render: (type: string) => {
+        let tagColor = 'default'
+        if (type === 'AC') tagColor = 'blue'
+        else if (type === 'DC') tagColor = 'green'
+        else if (type === 'DC+') tagColor = 'purple'
+        else if (type === 'HPC') tagColor = 'magenta'
+        return (
+          <Tag color={tagColor} style={{ fontWeight: 600, fontSize: '12px', padding: '2px 10px', borderRadius: 4 }}>
+            {type}
+          </Tag>
+        )
+      }
+    },
+    {
+      title: 'Power Range',
+      key: 'powerRange',
+      width: 180,
+      sorter: (a, b) => a.minPowerKw - b.minPowerKw,
+      render: (_: unknown, record: ChargerTypePowerConfig) => (
+        <span style={{ fontWeight: 600, color: '#111827', fontSize: '13px' }}>
+          {record.minPowerKw} kW – {record.maxPowerKw} kW
+        </span>
+      )
+    },
+    {
+      title: 'Supported Ratings',
+      key: 'standardRatings',
+      width: 280,
+      render: (_: unknown, record: ChargerTypePowerConfig) => (
+        <Space size={6} wrap>
+          {record.standardRatings && record.standardRatings.length > 0 ? (
+            record.standardRatings.map((rating) => (
+              <Tag
+                key={rating}
+                style={{
+                  margin: 0,
+                  fontSize: '11px',
+                  background: '#f8fafc',
+                  borderColor: '#e2e8f0',
+                  color: '#334155',
+                  borderRadius: 4
+                }}
+              >
+                {rating} kW
+              </Tag>
+            ))
+          ) : (
+            <Text type="secondary">-</Text>
+          )}
+        </Space>
+      )
+    },
+    {
+      title: 'Description',
+      dataIndex: 'description',
+      key: 'description',
+      render: (desc: string) => <Text style={{ color: '#64748b' }}>{desc || '-'}</Text>
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: 110,
+      render: (status: string) => (
+        <Tag color={status === 'Active' ? 'success' : 'default'} style={{ borderRadius: 4 }}>
+          {status}
+        </Tag>
+      )
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      render: (_: unknown, record: ChargerTypePowerConfig) => (
+        <Space size="small">
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditTypePower(record)}
+              size="small"
+              style={{ color: '#000000' }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete">
+            <Popconfirm
+              title={`Delete ${record.type} configuration?`}
+              okText="Yes"
+              cancelText="No"
+              onConfirm={() => handleDeleteTypePower(record.key)}
+            >
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                size="small"
+                style={{ color: '#E23151' }}
+              />
+            </Popconfirm>
+          </Tooltip>
+        </Space>
+      )
+    }
+  ]
+
   const sparePartColumns: ColumnsType<SparePart> = [
     {
       title: 'Part',
@@ -2808,7 +3006,10 @@ const MasterDataPage: React.FC = () => {
   }
 
   const getAddButtonText = () => {
-    if (activeTab === 'chargers') return 'Add Charger'
+    if (activeTab === 'chargers') {
+      if (chargersSubTab === 'type-power') return 'Add Type / Power'
+      return 'Add Charger'
+    }
     if (activeTab === 'templates') return 'Add Template'
     if (activeTab === 'spares') return 'Add Spare Part'
     if (activeTab === 'milestone-templates') return 'Add Milestone Template'
@@ -3407,6 +3608,88 @@ const MasterDataPage: React.FC = () => {
     }
   }
 
+  const handleOpenAddTypePowerModal = () => {
+    setEditingTypePower(null)
+    typePowerForm.resetFields()
+    typePowerForm.setFieldsValue({
+      type: 'AC',
+      minPowerKw: 3.3,
+      maxPowerKw: 22,
+      standardRatings: ['3.3', '7.4', '11', '22'],
+      description: '',
+      status: 'Active'
+    })
+    setIsTypePowerModalOpen(true)
+  }
+
+  const handleEditTypePower = (record: ChargerTypePowerConfig) => {
+    setEditingTypePower(record)
+    typePowerForm.resetFields()
+    typePowerForm.setFieldsValue({
+      type: record.type,
+      minPowerKw: record.minPowerKw,
+      maxPowerKw: record.maxPowerKw,
+      standardRatings: (record.standardRatings || []).map(String),
+      description: record.description || '',
+      status: record.status || 'Active'
+    })
+    setIsTypePowerModalOpen(true)
+  }
+
+  const handleDeleteTypePower = (key: string) => {
+    setTypePowerList(prev => prev.filter(item => item.key !== key))
+    message.success('Type & Power configuration deleted successfully')
+  }
+
+  const handleSaveTypePower = async () => {
+    try {
+      const values = await typePowerForm.validateFields()
+      const minKw = Number(values.minPowerKw)
+      const maxKw = Number(values.maxPowerKw)
+      if (minKw > maxKw) {
+        message.error('Minimum power cannot be greater than maximum power')
+        return
+      }
+      const rawRatings = Array.isArray(values.standardRatings) ? values.standardRatings : []
+      const ratings = rawRatings
+        .map((r: unknown) => Number(r))
+        .filter((r: number) => !isNaN(r) && r > 0)
+        .sort((a: number, b: number) => a - b)
+
+      const payload: Omit<ChargerTypePowerConfig, 'key'> = {
+        type: String(values.type).trim(),
+        minPowerKw: minKw,
+        maxPowerKw: maxKw,
+        standardRatings: ratings,
+        description: String(values.description || '').trim(),
+        status: values.status || 'Active'
+      }
+
+      if (editingTypePower) {
+        setTypePowerList(prev => prev.map(item =>
+          item.key === editingTypePower.key
+            ? { ...item, ...payload }
+            : item
+        ))
+        message.success('Type & Power configuration updated successfully')
+      } else {
+        setTypePowerList(prev => [
+          ...prev,
+          {
+            key: `type-power-${Date.now()}`,
+            ...payload
+          }
+        ])
+        message.success('Type & Power configuration added successfully')
+      }
+      setIsTypePowerModalOpen(false)
+      setEditingTypePower(null)
+      typePowerForm.resetFields()
+    } catch (error) {
+      console.error('Failed to save Type & Power config:', error)
+    }
+  }
+
   const handleDuplicateTemplate = (template: Template) => {
     const newTemplate: Template = {
       ...template,
@@ -3422,7 +3705,11 @@ const MasterDataPage: React.FC = () => {
 
   const handleAddClick = () => {
     if (activeTab === 'chargers') {
-      handleOpenAddChargerModal()
+      if (chargersSubTab === 'type-power') {
+        handleOpenAddTypePowerModal()
+      } else {
+        handleOpenAddChargerModal()
+      }
     } else if (activeTab === 'templates') {
       setIsAddTemplateModalOpen(true)
     } else if (activeTab === 'milestone-templates') {
@@ -3866,25 +4153,65 @@ const MasterDataPage: React.FC = () => {
               key: 'chargers',
               label: 'Chargers',
               children: (
-                <Table
-                  columns={chargerCatalogColumns}
-                  dataSource={filteredChargerCatalog}
-                  rowKey="key"
-                  pagination={{
-                    total: filteredChargerCatalog.length,
-                    pageSize: 10,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                    size: 'small',
-                    showLessItems: true
-                  }}
-                  scroll={{ x: 'max-content' }}
-                  size="small"
-                  bordered={false}
-                  showHeader={true}
-                  locale={{ emptyText: 'No chargers found' }}
-                />
+                <div style={{ marginTop: '-16px' }}>
+                  <Tabs
+                    activeKey={chargersSubTab}
+                    onChange={(key) => setChargersSubTab(key as 'chargers' | 'type-power')}
+                    size="small"
+                    items={[
+                      {
+                        key: 'chargers',
+                        label: 'Charger',
+                        children: (
+                          <Table
+                            columns={chargerCatalogColumns}
+                            dataSource={filteredChargerCatalog}
+                            rowKey="key"
+                            pagination={{
+                              total: filteredChargerCatalog.length,
+                              pageSize: 10,
+                              showSizeChanger: true,
+                              showQuickJumper: true,
+                              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                              size: 'small',
+                              showLessItems: true
+                            }}
+                            scroll={{ x: 'max-content' }}
+                            size="small"
+                            bordered={false}
+                            showHeader={true}
+                            locale={{ emptyText: 'No chargers found' }}
+                          />
+                        )
+                      },
+                      {
+                        key: 'type-power',
+                        label: 'Type & Power',
+                        children: (
+                          <Table
+                            columns={typePowerColumns}
+                            dataSource={filteredTypePower}
+                            rowKey="key"
+                            pagination={{
+                              total: filteredTypePower.length,
+                              pageSize: 10,
+                              showSizeChanger: true,
+                              showQuickJumper: true,
+                              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                              size: 'small',
+                              showLessItems: true
+                            }}
+                            scroll={{ x: 'max-content' }}
+                            size="small"
+                            bordered={false}
+                            showHeader={true}
+                            locale={{ emptyText: 'No type & power configurations found' }}
+                          />
+                        )
+                      }
+                    ]}
+                  />
+                </div>
               )
             },
             {
@@ -4610,8 +4937,148 @@ const MasterDataPage: React.FC = () => {
         </Form>
       </Modal>
 
-      
+      {/* Add / Edit Type & Power Modal */}
+      <Modal
+        title={editingTypePower ? 'Edit Type & Power Configuration' : 'Add Type & Power Configuration'}
+        open={isTypePowerModalOpen}
+        onCancel={() => {
+          setIsTypePowerModalOpen(false)
+          setEditingTypePower(null)
+          typePowerForm.resetFields()
+        }}
+        onOk={handleSaveTypePower}
+        okText="OK"
+        cancelText="Cancel"
+        width={620}
+        destroyOnHidden
+        cancelButtonProps={{
+          style: {
+            height: 36,
+            borderRadius: 8,
+            fontSize: 13,
+            fontWeight: 500,
+            padding: '0 20px'
+          }
+        }}
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main,
+            height: 36,
+            borderRadius: 8,
+            fontSize: 13,
+            fontWeight: 500,
+            padding: '0 24px'
+          }
+        }}
+      >
+        <Form
+          form={typePowerForm}
+          layout="vertical"
+          size="middle"
+          initialValues={{
+            type: 'AC',
+            minPowerKw: 3.3,
+            maxPowerKw: 22,
+            standardRatings: ['3.3', '7.4', '11', '22'],
+            description: '',
+            status: 'Active'
+          }}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="type"
+            label={<span style={{ fontWeight: 500, fontSize: '13px' }}>Charger Type</span>}
+            rules={[{ required: true, message: 'Please select or enter charger type' }]}
+          >
+            <Select
+              placeholder="Select charger type"
+              options={[
+                { value: 'AC', label: 'AC (Alternating Current - Destination & Slow)' },
+                { value: 'DC', label: 'DC (Direct Current - Fast)' },
+                { value: 'DC+', label: 'DC+ (Direct Current High-Capacity - Rapid)' },
+                { value: 'HPC', label: 'HPC (High Power Charging - Ultra Fast)' }
+              ]}
+              allowClear
+            />
+          </Form.Item>
 
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="minPowerKw"
+                label={<span style={{ fontWeight: 500, fontSize: '13px' }}>Min Power (kW)</span>}
+                rules={[
+                  { required: true, message: 'Please enter minimum power' },
+                  { type: 'number', min: 0.1, message: 'Must be greater than 0' }
+                ]}
+              >
+                <InputNumber
+                  style={{ width: '100%' }}
+                  placeholder="e.g. 3.3"
+                  min={0.1}
+                  step={0.1}
+                  addonAfter="kW"
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="maxPowerKw"
+                label={<span style={{ fontWeight: 500, fontSize: '13px' }}>Max Power (kW)</span>}
+                rules={[
+                  { required: true, message: 'Please enter maximum power' },
+                  { type: 'number', min: 0.1, message: 'Must be greater than 0' }
+                ]}
+              >
+                <InputNumber
+                  style={{ width: '100%' }}
+                  placeholder="e.g. 22"
+                  min={0.1}
+                  step={0.1}
+                  addonAfter="kW"
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item
+            name="standardRatings"
+            label={<span style={{ fontWeight: 500, fontSize: '13px' }}>Supported Power Ratings (kW)</span>}
+            tooltip="Press enter or comma after each value to add discrete power ratings"
+          >
+            <Select
+              mode="tags"
+              placeholder="e.g. 3.3, 7.4, 11, 22"
+              tokenSeparators={[',', ' ']}
+              style={{ width: '100%' }}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="description"
+            label={<span style={{ fontWeight: 500, fontSize: '13px' }}>Description</span>}
+          >
+            <TextArea
+              rows={3}
+              placeholder="e.g. Alternating Current destination & slow charging"
+              maxLength={300}
+              showCount
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="status"
+            label={<span style={{ fontWeight: 500, fontSize: '13px' }}>Status</span>}
+            rules={[{ required: true, message: 'Please select status' }]}
+          >
+            <Radio.Group>
+              <Radio value="Active">Active</Radio>
+              <Radio value="Inactive">Inactive</Radio>
+            </Radio.Group>
+          </Form.Item>
+        </Form>
+      </Modal>
 
       {/* Add Spare Part Modal */}
       <Modal
