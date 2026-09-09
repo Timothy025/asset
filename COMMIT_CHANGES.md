@@ -2638,3 +2638,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
 - **Summary**: Updated all highlight elements in the bulk Review & Issue PM Works modal from blue (`#0065FF`) to the application's primary brand color (`#E23151`). This includes the inline highlighted work description text (assignees, team lead, primary/secondary approvers, priority, date range), policy group header metadata (Date Range and Priority values), Common Settings banner values, and the "+ Show more works" button link.
+
+---
+
+### Commit: `2d20d08`
+- **Date**: Wed Sep 9 17:22:30 2026 +0530
+- **Message**: `style(issue-modal): increase bulk review modal width from 1100px to 1350px`
+- **Files Modified**:
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- **Summary**: Increased the bulk "Review & Issue PM Works" modal width from `1100px` to `1350px` (matching the width of the single work issuance modal), providing additional horizontal breathing room for the multi-column table layout and long descriptive work rows.
