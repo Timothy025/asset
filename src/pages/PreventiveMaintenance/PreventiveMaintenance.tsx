@@ -64,7 +64,7 @@ interface MaintenanceTask {
   overdueBy: string;
   scheduledStart?: string;
   sla: string;
-  status: 'Requested' | 'Unassigned' | 'Assigned' | 'Accepted' | 'Working' | 'Under Review' | 'Completed';
+  status: 'Unassigned' | 'Assigned' | 'Accepted' | 'Working' | 'Under Review' | 'Completed';
   state: string;
   lead: string;
   priority: number;
@@ -81,6 +81,7 @@ interface MaintenanceTask {
   skipped?: boolean;
   requestedBy?: string;
   requestedAt?: string;
+  mobileRequest?: boolean;
   secondaryApprover?: string;
   primaryApprover?: string;
   approvers?: string[];
@@ -275,8 +276,6 @@ const getStatusAgeDays = (task: MaintenanceTask, field: string): number => {
   const status = task.status;
 
   // Demo ages: fill stages that have already happened (Unassigned shows prior-cycle ages).
-  // Requested works have not entered the assignment lifecycle yet.
-  if (status === 'Requested') return 0;
 
   if (field === 'assignedWorkAge') {
     return (hash % 8) + 1;
@@ -566,14 +565,14 @@ const PreventiveMaintenance: React.FC = () => {
       'Monthly PM for EV Charger',
       'Half yearly PM for HT Yard',
     ]);
-    const PM_SEED_COUNT = 7;
+    const PM_SEED_COUNT = 12;
 
-    // Drop older persisted seeds so the trimmed 7-row mock always wins
-    ;['pm_tasks_state_v11', 'pm_tasks_state_v12', 'pm_tasks_state_v13', 'pm_tasks_state_v14'].forEach((key) => {
+    // Reset the previous seed so the expanded mobile-request sample is shown.
+    ;['pm_tasks_state_v11', 'pm_tasks_state_v12', 'pm_tasks_state_v13', 'pm_tasks_state_v14', 'pm_tasks_state_v15', 'pm_tasks_state_v16'].forEach((key) => {
       localStorage.removeItem(key);
     });
 
-    const saved = localStorage.getItem('pm_tasks_state_v15');
+    const saved = localStorage.getItem('pm_tasks_state_v17');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -596,16 +595,17 @@ const PreventiveMaintenance: React.FC = () => {
           return {
           ...task,
           workType: task.workType === 'Station' || task.workType === 'Asset' ? task.workType : 'Asset',
-          status: task.status === 'Overdue' ? 'Unassigned' : task.status,
+          status: task.status === 'Overdue' || task.status === 'Requested' ? 'Unassigned' : task.status,
           typePower: task.typePower || 'DC | 50kW',
           templateId: task.templateId || (isPmTemplate ? resolved.templateId : task.templateId),
           templateTitle: task.templateTitle || (isPmTemplate ? resolved.templateTitle : task.templateTitle),
+          mobileRequest: task.mobileRequest || task.status === 'Requested',
           requestedBy: task.requestedBy
-            || (task.status === 'Requested'
+            || ((task.mobileRequest || task.status === 'Requested')
               ? (task.createdBy === 'System' ? 'Field Technician' : task.createdBy)
               : undefined),
           requestedAt: task.requestedAt
-            || (task.status === 'Requested' ? dayjs().subtract(30, 'minute').toISOString() : undefined)
+            || ((task.mobileRequest || task.status === 'Requested') ? dayjs().subtract(30, 'minute').toISOString() : undefined)
         }});
       } catch (e) {
         console.error(e);
@@ -614,7 +614,8 @@ const PreventiveMaintenance: React.FC = () => {
 
     const today = dayjs();
     const taskOffsets: Record<string, number> = {
-      '0': 3, '1': 10, '2': 25, '3': 45, '4': 60, '5': 80, '6': 95
+      '0': 3, '1': 10, '2': 25, '3': 45, '4': 60, '5': 80, '6': 95,
+      '7': 12, '8': 16, '9': 20, '10': 28, '11': 32
     };
 
     const rawMockData: Omit<MaintenanceTask, 'workType'>[] = [
@@ -691,7 +692,8 @@ const PreventiveMaintenance: React.FC = () => {
       workAge: '14 days ago',
       overdueBy: 'N/A',
       sla: 'N/A',
-      status: 'Requested',
+      status: 'Unassigned',
+      mobileRequest: true,
       priority: 3,
       location: 'Vienna',
       make: 'Delta',
@@ -827,12 +829,62 @@ const PreventiveMaintenance: React.FC = () => {
       assignees: ['Sarah Johnson'],
       templateId: 'TMP010',
       templateTitle: 'Monthly PM for EV Infra',
+    },
+    {
+      key: '7', id: 'WID:1653', serialNumber: 'TWBCE-HU1-4622-138',
+      workTitle: 'Monthly PM for EV Charger', stationName: 'McDonald\'s Vienna', cpId: '1096',
+      commissionedOn: '2024-09-01', maintenanceDue: '2024-12-01', lastService: '2024-09-01',
+      workAge: '3 days ago', overdueBy: 'N/A', sla: 'N/A', status: 'Unassigned', mobileRequest: true, priority: 2,
+      location: 'Vienna', make: 'Delta', model: 'ModelZ', charger: 'Delta ModelZ', typePower: 'AC | 22kW',
+      chargerOwnership: 'Client', soldBy: 'Third Party', state: 'Karnataka', lead: 'Sarah Johnson',
+      createdBy: 'Field Technician', assignedBy: 'Marcus Hale', assignees: ['Marcus Hale'],
+      templateId: 'TMP011', templateTitle: 'Monthly PM for EV Charger',
+    },
+    {
+      key: '8', id: 'WID:1654', serialNumber: 'TWBCE-HU1-4622-139',
+      workTitle: 'Monthly PM for EV Infra', stationName: 'McDonald\'s Vienna', cpId: '1102',
+      commissionedOn: '2024-09-01', maintenanceDue: '2024-12-01', lastService: '2024-09-01',
+      workAge: '1 day ago', overdueBy: 'N/A', sla: 'N/A', status: 'Unassigned', mobileRequest: true, priority: 1,
+      location: 'Vienna', make: 'Delta', model: 'ModelZ', charger: 'Delta ModelZ', typePower: 'DC | 50kW',
+      chargerOwnership: 'Client', soldBy: 'Third Party', state: 'Karnataka', lead: 'Sarah Johnson',
+      createdBy: 'Field Technician', assignedBy: 'Marcus Hale', assignees: ['Marcus Hale'],
+      templateId: 'TMP010', templateTitle: 'Monthly PM for EV Infra',
+    },
+    {
+      key: '9', id: 'WID:1655', serialNumber: 'TWBCE-HU1-4622-140',
+      workTitle: 'Half yearly PM for HT Yard', stationName: 'Shell Station Central', cpId: '1103',
+      commissionedOn: '2024-09-01', maintenanceDue: '2024-12-01', lastService: '2024-09-01',
+      workAge: '4 days ago', overdueBy: 'N/A', sla: 'N/A', status: 'Unassigned', mobileRequest: true, priority: 3,
+      location: 'Vienna', make: 'Kempower', model: 'ModelB', charger: 'Kempower ModelB', typePower: 'DC | 150kW',
+      chargerOwnership: 'Client', soldBy: 'Third Party', state: 'Telangana', lead: 'Tom Anderson',
+      createdBy: 'Field Technician', assignedBy: 'Marcus Hale', assignees: ['Sarah Johnson'],
+      templateId: 'TMP012', templateTitle: 'Half yearly PM for HT Yard',
+    },
+    {
+      key: '10', id: 'WID:1656', serialNumber: 'TWBCE-HU1-4622-141',
+      workTitle: 'Monthly PM for EV Charger', stationName: 'Shell Station Central', cpId: '1104',
+      commissionedOn: '2024-09-01', maintenanceDue: '2024-12-01', lastService: '2024-09-01',
+      workAge: 'Today', overdueBy: 'N/A', sla: 'N/A', status: 'Unassigned', mobileRequest: true, priority: 2,
+      location: 'Vienna', make: 'Kempower', model: 'ModelB', charger: 'Kempower ModelB', typePower: 'DC | 150kW',
+      chargerOwnership: 'Client', soldBy: 'Third Party', state: 'Telangana', lead: 'Tom Anderson',
+      createdBy: 'Field Technician', assignedBy: 'Marcus Hale', assignees: ['Sarah Johnson'],
+      templateId: 'TMP011', templateTitle: 'Monthly PM for EV Charger',
+    },
+    {
+      key: '11', id: 'WID:1657', serialNumber: 'TWBCE-HU1-4622-142',
+      workTitle: 'Monthly PM for EV Infra', stationName: 'Nexus Mall Bangalore', cpId: '1105',
+      commissionedOn: '2024-09-01', maintenanceDue: '2024-12-01', lastService: '2024-09-01',
+      workAge: '2 days ago', overdueBy: 'N/A', sla: 'N/A', status: 'Unassigned', mobileRequest: true, priority: 2,
+      location: 'Koramangala', make: 'Delta', model: 'ModelX', charger: 'Delta ModelX', typePower: 'DC | 75kW',
+      chargerOwnership: 'Client', soldBy: 'Company', state: 'Karnataka', lead: 'Sarah Johnson',
+      createdBy: 'Field Technician', assignedBy: 'Andrea Meuschke', assignees: ['Marcus Hale'],
+      templateId: 'TMP010', templateTitle: 'Monthly PM for EV Infra',
     }
     ];
 
     const stationWorkKeys = new Set(['0', '2', '5']);
     const requestTimeOffsets: Record<string, number> = {
-      '2': 45
+      '2': 45, '7': 38, '8': 22, '9': 55, '10': 15, '11': 72
     };
 
     const shifted = rawMockData.map(task => {
@@ -847,7 +899,7 @@ const PreventiveMaintenance: React.FC = () => {
         overdueStr = `${Math.abs(offsetDays)} days`;
       }
 
-      const isRequested = status === 'Requested';
+      const isMobileRequest = task.mobileRequest === true;
 
       return {
         ...task,
@@ -867,16 +919,16 @@ const PreventiveMaintenance: React.FC = () => {
           return `${days} days ago`;
         })(),
         status: status,
-        requestedBy: isRequested
+        requestedBy: isMobileRequest
           ? (task.createdBy === 'System' ? 'Field Technician' : task.createdBy)
           : task.requestedBy,
-        requestedAt: isRequested
+        requestedAt: isMobileRequest
           ? today.subtract(requestTimeOffsets[task.key] || 30, 'minute').toISOString()
           : task.requestedAt,
       };
     });
 
-    localStorage.setItem('pm_tasks_state_v15', JSON.stringify(shifted));
+    localStorage.setItem('pm_tasks_state_v17', JSON.stringify(shifted));
     return shifted;
   });
 
@@ -1012,6 +1064,14 @@ const PreventiveMaintenance: React.FC = () => {
     setIsIssueWorkModalVisible(true);
   };
 
+  const handleApproveRequests = (requests: MaintenanceTask[]) => {
+    if (!requests.length) return;
+    setBulkIssueTaskIds(requests.map((task) => task.id));
+    setSelectedIssueTask(requests[0]);
+    setIssueWorkMode('issue');
+    setIsIssueWorkModalVisible(true);
+  };
+
   const handleIssueWorkConfirm = (formData: any) => {
     const dateRange = formData?.dateRange;
     const startValue = Array.isArray(dateRange) ? dateRange[0] : formData?.startDate;
@@ -1120,7 +1180,7 @@ const PreventiveMaintenance: React.FC = () => {
         const existingIds = new Set(newAdditionalTasks.map((t) => t.id));
         const filteredPrev = prev.filter((t) => !existingIds.has(t.id));
         const updated = [newTask, ...newAdditionalTasks, ...filteredPrev];
-        localStorage.setItem('pm_tasks_state_v15', JSON.stringify(updated));
+        localStorage.setItem('pm_tasks_state_v17', JSON.stringify(updated));
         return updated;
       });
       if (newAdditionalTasks.length > 0) {
@@ -1225,11 +1285,11 @@ const PreventiveMaintenance: React.FC = () => {
           };
         });
         const combined = [...extraTasks, ...updated];
-        localStorage.setItem('pm_tasks_state_v15', JSON.stringify(combined));
+        localStorage.setItem('pm_tasks_state_v17', JSON.stringify(combined));
         return combined;
       }
 
-      localStorage.setItem('pm_tasks_state_v15', JSON.stringify(updated));
+      localStorage.setItem('pm_tasks_state_v17', JSON.stringify(updated));
       return updated;
     });
 
@@ -1270,7 +1330,7 @@ const PreventiveMaintenance: React.FC = () => {
             }
             return task;
           });
-          localStorage.setItem('pm_tasks_state_v15', JSON.stringify(updated));
+          localStorage.setItem('pm_tasks_state_v17', JSON.stringify(updated));
           return updated;
         });
 
@@ -2186,7 +2246,6 @@ const PreventiveMaintenance: React.FC = () => {
         width: 100,
         filteredValue: getControlledFilterValue(tableFilters.status),
         filters: [
-          { text: 'Field Request', value: 'Requested' },
           { text: 'Unassigned', value: 'Unassigned' },
           { text: 'Assigned', value: 'Assigned' },
           { text: 'Accepted', value: 'Accepted' },
@@ -2204,18 +2263,12 @@ const PreventiveMaintenance: React.FC = () => {
           else if (status === 'Assigned') tagColor = 'orange';
           else if (status === 'Under Review') tagColor = 'purple';
           else if (status === 'Unassigned') tagColor = 'red';
-          else if (status === 'Requested') {
-            tagColor = 'warning';
-            displayLabel = 'Field Request';
-          }
           
           return (
             <Tag
               color={tagColor}
               style={{
-                color: status === 'Requested' ? '#d46b08' : getStatusColor(status),
-                backgroundColor: status === 'Requested' ? '#fffbe6' : undefined,
-                borderColor: status === 'Requested' ? '#ffe58f' : undefined,
+                color: getStatusColor(status),
                 fontWeight: 600,
                 borderRadius: '4px'
               }}
@@ -2250,7 +2303,7 @@ const PreventiveMaintenance: React.FC = () => {
 
         return (
           <Space size={8} className="pm-action-cell">
-            {record.status === 'Requested' && !record.skipped ? (
+            {record.mobileRequest && record.status === 'Unassigned' && !record.skipped ? (
               <div className="pm-action-pair">
                 <Tooltip title="Approve">
                   <Button
@@ -2327,16 +2380,40 @@ const PreventiveMaintenance: React.FC = () => {
     setSelectedWorkMeta(null);
   };
 
-  const handleRejectTask = (id: string) => {
+  const handleRejectTasks = (ids: string[]) => {
     setMaintenanceTasks(prev => {
-      const updated = prev.filter(t => t.id !== id);
-      localStorage.setItem('pm_tasks_state_v15', JSON.stringify(updated));
+      const updated = prev.filter(t => !ids.includes(t.id));
+      localStorage.setItem('pm_tasks_state_v17', JSON.stringify(updated));
       return updated;
     });
-    message.success('PM request rejected');
+    setSelectedRowKeys((prev) => prev.filter((key) => !ids.includes(String(key))));
+    message.success(`${ids.length === 1 ? 'PM request' : `${ids.length} PM requests`} rejected`);
+  };
+
+  const handleRejectTask = (id: string) => {
+    handleRejectTasks([id]);
   };
 
   const handleTaskUpdate = (_taskId: string, _updates: Partial<Task>) => {
+  };
+
+  const handleWorkStatusChange = (status: string) => {
+    if (!selectedTask) return;
+
+    setMaintenanceTasks((prev) => {
+      const updated = prev.map((task) =>
+        task.id === selectedTask.id
+          ? {
+              ...task,
+              status: status as MaintenanceTask['status'],
+              lastService: status === 'Completed' ? dayjs().format('YYYY-MM-DD') : task.lastService
+            }
+          : task
+      );
+      localStorage.setItem('pm_tasks_state_v17', JSON.stringify(updated));
+      return updated;
+    });
+    setSelectedWorkMeta((prev: any) => prev ? { ...prev, status } : prev);
   };
 
 
@@ -2816,9 +2893,11 @@ const PreventiveMaintenance: React.FC = () => {
     getCheckboxProps: (record: MaintenanceTask) => {
       const inPolicy = isTaskInPolicy(record);
       const canIssue = record.status === 'Unassigned' && !record.skipped;
-      const disabled = !inPolicy || !canIssue;
+      const isMobileRequest = record.mobileRequest && record.status === 'Unassigned' && !record.skipped;
+      const disabled = !isMobileRequest && (!inPolicy || !canIssue);
       let title: string | undefined;
-      if (!inPolicy) title = 'Not covered by a PM policy';
+      if (isMobileRequest) title = 'Select to accept or reject this mobile request';
+      else if (!inPolicy) title = 'Not covered by a PM policy';
       else if (!canIssue) title = 'Only unassigned works can be issued';
       return {
         disabled,
@@ -2829,6 +2908,18 @@ const PreventiveMaintenance: React.FC = () => {
     columnWidth: 48,
     fixed: true as const
   }), [selectedRowKeys, isTaskSelectable, isTaskInPolicy]);
+
+  const pendingMobileRequestGroups = useMemo(() => {
+    const groups = new Map<string, MaintenanceTask[]>();
+    maintenanceTasks
+      .filter((task) => task.mobileRequest && task.status === 'Unassigned')
+      .forEach((task) => {
+        const stationName = task.stationName || 'Unknown Station';
+        groups.set(stationName, [...(groups.get(stationName) || []), task]);
+      });
+
+    return Array.from(groups, ([stationName, tasks]) => ({ stationName, tasks }));
+  }, [maintenanceTasks]);
 
 
   // Compute PM Work Groups clustered by same station and dates within ±15 days
@@ -3189,63 +3280,56 @@ const PreventiveMaintenance: React.FC = () => {
               content={
                 <List
                   size="small"
-                  dataSource={maintenanceTasks.filter(t => t.status === 'Requested')}
+                  dataSource={pendingMobileRequestGroups}
                   locale={{ emptyText: 'No pending requests' }}
-                  renderItem={item => (
-                    <List.Item
-                      className="pm-request-item"
-                      actions={[
-                        <Button key="accept" size="small" type="primary" className="pm-request-action-btn" style={{ backgroundColor: '#E23151', borderColor: '#E23151' }} icon={<FontAwesomeIcon icon={faCheck} />} onClick={() => handleIssueWorkClick(item)} />,
-                        <Button key="reject" size="small" danger className="pm-request-action-btn" icon={<FontAwesomeIcon icon={faTimes} />} onClick={() => handleRejectTask(item.id)} />
-                      ]}
-                    >
-                      <div className="pm-request-item-body">
-                        <div className="pm-request-item-heading">
-                          <span className="pm-request-item-id">
-                            {(item.id || '').replace(/^WID:?\s*/i, '')}
-                          </span>
-                          <span className="pm-request-item-heading-sep">·</span>
-                          <span className="pm-request-item-title">
-                            {item.workTitle || 'Preventive Maintenance'}
-                            <span className="pm-request-item-title-sep"> | </span>
-                            {item.stationName}
-                          </span>
+                  renderItem={({ stationName, tasks }) => (
+                    <List.Item className="pm-request-station-group">
+                      <div className="pm-request-station-header">
+                        <div>
+                          <strong>{stationName}</strong>
+                          <Tag>{tasks.length} request{tasks.length === 1 ? '' : 's'}</Tag>
                         </div>
-                        <div className="pm-request-item-chips">
-                          {item.charger && (
-                            <Tag className="pm-request-chip">
-                              <span className="pm-request-chip-label">Charger</span>
-                              {item.charger}
-                            </Tag>
-                          )}
-                          {item.cpId && (
-                            <Tag className="pm-request-chip">
-                              <span className="pm-request-chip-label">CPID</span>
-                              {item.cpId}
-                            </Tag>
-                          )}
-                          <Tag className="pm-request-chip">
-                            <span className="pm-request-chip-label">Due</span>
-                            {dayjs(item.maintenanceDue).format('D MMM YYYY')}
-                          </Tag>
-                          <Tag className="pm-request-chip">
-                            <span className="pm-request-chip-label">By</span>
-                            {item.requestedBy || item.createdBy || '-'}
-                          </Tag>
-                          <Tag className="pm-request-chip">
-                            <span className="pm-request-chip-label">Requested</span>
-                            {item.requestedAt ? dayjs(item.requestedAt).format('D MMM YYYY, hh:mm A') : '-'}
-                          </Tag>
-                        </div>
+                        <Space size={4}>
+                          <Button size="small" type="primary" className="pm-request-action-btn" style={{ backgroundColor: '#E23151', borderColor: '#E23151' }} onClick={() => handleApproveRequests(tasks)}>Accept all</Button>
+                          <Button size="small" danger className="pm-request-action-btn" onClick={() => handleRejectTasks(tasks.map((task) => task.id))}>Reject all</Button>
+                        </Space>
                       </div>
+                      <List
+                        size="small"
+                        dataSource={tasks}
+                        renderItem={item => (
+                          <List.Item
+                            className="pm-request-item"
+                            actions={[
+                              <Button key="accept" size="small" type="primary" className="pm-request-action-btn" style={{ backgroundColor: '#E23151', borderColor: '#E23151' }} icon={<FontAwesomeIcon icon={faCheck} />} onClick={() => handleApproveRequests([item])} />,
+                              <Button key="reject" size="small" danger className="pm-request-action-btn" icon={<FontAwesomeIcon icon={faTimes} />} onClick={() => handleRejectTask(item.id)} />
+                            ]}
+                          >
+                            <div className="pm-request-item-body">
+                              <div className="pm-request-item-heading">
+                                <span className="pm-request-item-id">{(item.id || '').replace(/^WID:?\s*/i, '')}</span>
+                                <span className="pm-request-item-heading-sep">·</span>
+                                <span className="pm-request-item-title">{item.workTitle || 'Preventive Maintenance'}</span>
+                              </div>
+                              <div className="pm-request-item-chips">
+                                {item.charger && <Tag className="pm-request-chip"><span className="pm-request-chip-label">Charger</span>{item.charger}</Tag>}
+                                {item.cpId && <Tag className="pm-request-chip"><span className="pm-request-chip-label">CPID</span>{item.cpId}</Tag>}
+                                <Tag className="pm-request-chip"><span className="pm-request-chip-label">Due</span>{dayjs(item.maintenanceDue).format('D MMM YYYY')}</Tag>
+                                <Tag className="pm-request-chip"><span className="pm-request-chip-label">By</span>{item.requestedBy || item.createdBy || '-'}</Tag>
+                                <Tag className="pm-request-chip"><span className="pm-request-chip-label">Requested</span>{item.requestedAt ? dayjs(item.requestedAt).format('D MMM YYYY, hh:mm A') : '-'}</Tag>
+                              </div>
+                            </div>
+                          </List.Item>
+                        )}
+                      />
                     </List.Item>
                   )}
-                  style={{ width: 440, maxHeight: 400, overflow: 'auto', fontFamily: 'sans-serif' }}
+                  style={{ width: 500, maxHeight: 400, overflow: 'auto', fontFamily: 'sans-serif' }}
                 />
               }
               trigger="click"
             >
-              <Badge count={maintenanceTasks.filter(t => t.status === 'Requested').length} size="small" offset={[-2, 2]}>
+              <Badge count={maintenanceTasks.filter(t => t.mobileRequest && t.status === 'Unassigned').length} size="small" offset={[-2, 2]}>
                 <Button
                   type="default"
                   size="large"
@@ -3260,7 +3344,7 @@ const PreventiveMaintenance: React.FC = () => {
                     gap: 6
                   }}
                 >
-                  Field Request
+                  PM Requests
                 </Button>
               </Badge>
             </Popover>
@@ -3560,7 +3644,7 @@ const PreventiveMaintenance: React.FC = () => {
                       className="filter-tag"
                     >
                       <span style={{ fontWeight: 600 }}>Status:</span>{' '}
-                      {value === 'Requested' ? 'Field Request' : value}
+                      {value}
                     </Tag>
                   )) : (
                     <Tag
@@ -3570,7 +3654,7 @@ const PreventiveMaintenance: React.FC = () => {
                       className="filter-tag"
                     >
                       <span style={{ fontWeight: 600 }}>Status:</span>{' '}
-                      {tableFilters.status === 'Requested' ? 'Field Request' : tableFilters.status}
+                      {tableFilters.status}
                     </Tag>
                   )}
                 </>
@@ -3644,20 +3728,34 @@ const PreventiveMaintenance: React.FC = () => {
             </Button> */}
           </div>
 
-          {selectedRowKeys.length > 0 && (
-            <Button
-              type="primary"
-              onClick={handleBulkIssueWork}
-              style={{
-                backgroundColor: '#E23151',
-                borderColor: '#E23151',
-                fontWeight: 600,
-                flexShrink: 0
-              }}
-            >
-              Issue Work ({selectedRowKeys.length})
-            </Button>
-          )}
+          {selectedRowKeys.length > 0 && (() => {
+            const selectedRequests = maintenanceTasks.filter((task) =>
+              selectedRowKeys.includes(task.key) && task.mobileRequest && task.status === 'Unassigned'
+            );
+            const selectedUnassigned = maintenanceTasks.filter((task) =>
+              selectedRowKeys.includes(task.key) && isTaskSelectable(task)
+            );
+
+            return (
+              <Space size={8} wrap>
+                {selectedRequests.length > 0 && (
+                  <>
+                    <Button type="primary" onClick={() => handleApproveRequests(selectedRequests)} style={{ backgroundColor: '#E23151', borderColor: '#E23151', fontWeight: 600 }}>
+                      Accept Work ({selectedRequests.length})
+                    </Button>
+                    <Button danger onClick={() => handleRejectTasks(selectedRequests.map((task) => task.id))} style={{ fontWeight: 600 }}>
+                      Reject Work ({selectedRequests.length})
+                    </Button>
+                  </>
+                )}
+                {selectedUnassigned.length > 0 && (
+                  <Button type="primary" onClick={handleBulkIssueWork} style={{ backgroundColor: '#E23151', borderColor: '#E23151', fontWeight: 600, flexShrink: 0 }}>
+                    Issue Work ({selectedUnassigned.length})
+                  </Button>
+                )}
+              </Space>
+            );
+          })()}
         </div>
 
         {/* Table */}
@@ -3935,6 +4033,7 @@ const PreventiveMaintenance: React.FC = () => {
         allowTemplateEdit={false}
         readOnly={false}
         isCompletedState={false}
+        onWorkStatusChange={handleWorkStatusChange}
       />
 
     </div>

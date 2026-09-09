@@ -1676,3 +1676,20 @@
   background: rgba(226, 49, 81, 0.12) !important;
   color: #E23151 !important;
 }
+
+/* Under-review work actions use the application primary colour on Cancel hover. */
+.under-review-cancel-btn.ant-btn-default:not(:disabled):hover,
+.move-to-working-confirm-modal .ant-btn-default:not(:disabled):hover {
+  color: #E23151 !important;
+  border-color: #E23151 !important;
+}
+
+.move-to-working-confirm-modal .ant-btn-primary:not(:disabled):hover {
+  background-color: #E23151 !important;
+  border-color: #E23151 !important;
+}
+
+.move-to-working-confirm-btn.ant-btn-primary:not(:disabled):hover {
+  background-color: #E23151 !important;
+  border-color: #E23151 !important;
+}

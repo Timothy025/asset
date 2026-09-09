@@ -1067,6 +1067,25 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     message.success(`Status updated to ${status}`);
   };
 
+  const isWorkUnderReview = workMeta && workStatus === 'Under Review' && !readOnly;
+  const isWorkCompleted = workMeta && workStatus === 'Completed';
+
+  const handleMoveWorkToWorking = () => {
+    Modal.confirm({
+      title: 'Move to Working?',
+      content: 'Are you sure you want to move this work back to Working?',
+      okText: 'Move to Working',
+      cancelText: 'Cancel',
+      centered: true,
+      className: 'move-to-working-confirm-modal',
+      okButtonProps: {
+        className: 'move-to-working-confirm-btn',
+        style: { backgroundColor: '#E23151', borderColor: '#E23151' }
+      },
+      onOk: () => handleWorkStatusChange('Working')
+    });
+  };
+
   const handleDateChange = (field: 'start' | 'end' | 'range', date: dayjs.Dayjs | null, range?: [dayjs.Dayjs | null, dayjs.Dayjs | null]) => {
     console.log('handleDateChange called:', {
       field,
@@ -2867,6 +2886,33 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               Approve
             </Button>
           </Tooltip>
+        ] : isWorkUnderReview ? [
+          <Button
+            key="cancel"
+            className="under-review-cancel-btn"
+            onClick={onClose}
+            style={{ margin: '0 8px 0 0' }}
+          >
+            Cancel
+          </Button>,
+          <Button
+            key="moveToWorking"
+            onClick={handleMoveWorkToWorking}
+          >
+            Move to Working
+          </Button>,
+          <Button
+            key="markCompleted"
+            type="primary"
+            onClick={() => handleWorkStatusChange('Completed')}
+            style={{ backgroundColor: '#52c41a', borderColor: '#52c41a' }}
+          >
+            Mark Completed
+          </Button>
+        ] : isWorkCompleted ? [
+          <Button key="close" onClick={onClose}>
+            Close
+          </Button>
         ] : [
           <Button key="cancel" onClick={onClose} style={{ margin: '0 8px 0 0' }}>
             Cancel
