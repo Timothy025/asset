@@ -2571,3 +2571,22 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
   - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
 - **Summary**: Added "Unassigned work age" column to the Reactive Maintenance table (interface field, mock data, column config, column definition). Changed all work age displays from short format (e.g. "2d") to full "X days" format across both PM and RM tables.
+
+---
+
+### Commit: `838d08d`
+- **Date**: Wed Sep 9 16:00:11 2026 +0530
+- **Message**: `feat(issue-modal): redesign bulk 'Review & Issue PM Works' modal with policy groups and work description text`
+- **Files Modified**:
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- **Summary**: Redesigned the bulk "Review & Issue PM Works" modal to group selected works under policy sections. Formatted work rows to show work description text specifying assigned personnel, team lead, primary/secondary approvers, priority, and date range.
+
+---
+
+### Commit: `cf9873d`
+- **Date**: Wed Sep 9 16:09:57 2026 +0530
+- **Message**: `style(issue-modal): polish bulk review works modal layout, cards, and styling to match reference image`
+- **Files Modified**:
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- **Summary**: Aligned the bulk "Review & Issue PM Works" modal design with the reference mockup. Implemented the Common Settings banner, policy group cards with collapsible sections, subtitle description lines visible across states, row numbering, station and CPID labels, clickable blue styles for assignees/dates/priority, "Using policy" and "Overridden" status tags, and bottom summary toolbar with document icon and issue button.
