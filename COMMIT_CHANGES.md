@@ -4,6 +4,22 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 78f7bc9
+**Date:** 2026-09-09 11:13:01 +0530
+**Message:** feat: remove Duplicate action from policy tables
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Removed the Duplicate action button from the Actions column in both policy tables:
+1. Removed `Duplicate Policy` button from `pmPolicyColumns` (Approver and Assignee policy table) and adjusted column width from 130px to 90px.
+2. Removed `Duplicate Policy` button from `maintenancePolicyColumns` (Preventive Maintenance policy table) and adjusted column width from 130px to 90px.
+3. Cleaned up unused `faClone` icon import.
+4. TypeScript check (`tsc --noEmit`) verified with zero errors.
+
+---
+
 ## Commit: 107f540
 **Date:** 2026-09-09 11:11:19 +0530
 **Message:** feat: implement Approver and Assignee policy sort, search, and filter matching specification
