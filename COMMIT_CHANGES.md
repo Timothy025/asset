@@ -1991,3 +1991,13 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/pages/MasterData/PolicyTab.tsx`
   - `src/utils/policyManagement.ts`
 - **Summary**: Updated the Template Builder so that Checklists now behave structurally like Sections. They are rendered as collapsible containers (`SortableChecklistCard`) with a "+ Add Task" option instead of behaving as flat tasks. The `buildTaskNumbers` logic was also updated so tasks inside Checklists get correct sequentially numbered indexing while the Checklist container itself omits the number. Addressed a recent TypeScript issue with `policyName` in the Master Data Policy Tables to ensure a clean build.
+
+---
+
+### Commit: `2c5706f`
+- **Date**: Wed Sep 9 10:27:35 2026 +0530
+- **Message**: `fix(checklist): hide remark field for single media upload`
+- **Files Modified**:
+  - `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+  - `src/utils/checklistDataTypes.ts`
+- **Summary**: Adjusted `showsPerSlotRemarks` logic and applied it within `WorkChecklistTaskItem` to ensure that media fields do not display a per-slot remarks text input when configured for a single upload or when only a single media file is uploaded.
