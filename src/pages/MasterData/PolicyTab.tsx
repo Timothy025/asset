@@ -637,9 +637,6 @@ const PolicyScopeFields: React.FC<{
                   options={getNarrowFieldValues(option.value, chargerCatalog)}
                 />
               </Form.Item>
-              <div style={{ fontSize: 11, color: '#8c8c8c', marginTop: 3 }}>
-                {option.value === 'chargerType' ? 'Options: All, AC, DC' : 'Options: All + OEMs from Master Data'}
-              </div>
             </div>
           </div>
         ))}
