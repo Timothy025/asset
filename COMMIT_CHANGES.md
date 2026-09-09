@@ -4,6 +4,27 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: dbcfe1a
+**Date:** 2026-09-09 12:47:29 +0530
+**Message:** feat: make Coverage Preview card compact, update label, and style existing policies table
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+- src/pages/MasterData/PolicyTab.css
+
+**Summary:**
+Polished the Coverage Preview section and table to match the reference image:
+1. **Compact Metric Card:**
+   - Reduced padding and inner vertical spacing (`padding: '10px 16px'`, `marginBottom: 12px`, `borderRadius: 6px`).
+   - Adjusted metric font size to `20px` with `lineHeight: 1.1` and title margin to `6px`.
+   - Updated the right metric label: removed `(new)` and changed text to `Charger covered by this policy`.
+2. **Existing Policies Table:**
+   - Added `bordered` prop to `<Table>` to include column borders matching the design image.
+   - Styled `.coverage-preview-table` in `PolicyTab.css` with clean border color `#e2e8f0`, subtle row borders `#f1f5f9`, and `#f8fafc` header background.
+3. TypeScript check (`tsc --noEmit`) verified with zero errors.
+
+---
+
 ## Commit: 4e8e721
 **Date:** 2026-09-09 12:44:47 +0530
 **Message:** feat: add Coverage Preview and Existing Policies table below Narrow it further
