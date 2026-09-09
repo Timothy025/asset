@@ -2193,3 +2193,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
 - **Summary**: Added the missing Description text area back into the Create Service Work modal form, placed directly below the Work Title field.
+
+---
+
+### Commit: `e2a5265`
+- **Date**: Wed Sep 9 11:13:17 2026 +0530
+- **Message**: `fix(issue-work-modal): make description field optional in PM work creation`
+- **Files Modified**:
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- **Summary**: Removed the `required` validation rule and the mandatory asterisk `*` from the description field in the PM work creation modal so that adding a description is optional.
