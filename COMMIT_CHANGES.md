@@ -2629,3 +2629,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/components/IssueWorkModal/IssueWorkModal.css`
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
 - **Summary**: Removed the bottom-left issuance summary block (`100 works ready for issuance / 4 policy groups • 1 work overridden` and document icon) from the modal footer. Aligned the footer action buttons (`Cancel` and `Confirm & Issue`) to the right (`justify-content: flex-end`).
+
+---
+
+### Commit: `eadaf2c`
+- **Date**: Wed Sep 9 17:20:02 2026 +0530
+- **Message**: `style(issue-modal): update highlight text and metadata color from blue to application primary (#E23151)`
+- **Files Modified**:
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- **Summary**: Updated all highlight elements in the bulk Review & Issue PM Works modal from blue (`#0065FF`) to the application's primary brand color (`#E23151`). This includes the inline highlighted work description text (assignees, team lead, primary/secondary approvers, priority, date range), policy group header metadata (Date Range and Priority values), Common Settings banner values, and the "+ Show more works" button link.
