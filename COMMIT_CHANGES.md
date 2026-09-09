@@ -4,6 +4,20 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: ead1ff6
+**Date:** 2026-09-09 17:59:43 +0530
+**Message:** fix(IssueWorkModal): remove duplicate close button from Review & Issue PM Works modal
+
+**Files Modified:**
+- src/components/IssueWorkModal/IssueWorkModal.tsx
+
+**Summary:**
+Removed the duplicate close button from the "Review & Issue PM Works" modal:
+- Added `closable={false}` to the `<Modal>` component in the bulk review view.
+- This eliminates the Ant Design default `.ant-modal-close` icon that was overlapping the custom-styled close button in the modal header.
+
+---
+
 ## Commit: 8531379
 **Date:** 2026-09-09 17:58:32 +0530
 **Message:** feat(IssueWorkModal): enable inline editing for all red text values with dropdowns and datepickers
