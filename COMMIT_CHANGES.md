@@ -4,6 +4,27 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 592ecfd
+**Date:** 2026-09-09 15:36:37 +0530
+**Message:** style: increase Policy Coverage Preview modal width to 1140px and compact table rows
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Enhanced modal dimensions and row compactness in the Policy Coverage Preview modal:
+1. **Wider Modal Layout**:
+   - Increased modal width from `960px` to `1140px` to provide ample horizontal spacing for all table columns without crowding.
+2. **Compact Row Heights & Typography**:
+   - Reduced header height to `36px` with `padding: 6px 12px`.
+   - Reduced table body row heights to `32px` with `padding: 4px 12px`, matching the compact row layout of Master Data tables.
+   - Reduced metric stat card padding to `10px 14px` with `margin-bottom: 14px`.
+   - Sized status chips to `padding: 1px 8px`, `font-size: 11px`, and `line-height: 16px`.
+   - Summary footer row padding adjusted to `6px 12px`.
+
+---
+
 ## Commit: 4eba187
 **Date:** 2026-09-09 15:34:55 +0530
 **Message:** style: align Policy Coverage Preview tables with Master Data table UI styling
