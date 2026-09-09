@@ -2001,3 +2001,13 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
   - `src/utils/checklistDataTypes.ts`
 - **Summary**: Adjusted `showsPerSlotRemarks` logic and applied it within `WorkChecklistTaskItem` to ensure that media fields do not display a per-slot remarks text input when configured for a single upload or when only a single media file is uploaded.
+
+---
+
+### Commit: `f88fbdd`
+- **Date**: Wed Sep 9 10:33:04 2026 +0530
+- **Message**: `fix(template-builder): remove delete option in preview view of work template`
+- **Files Modified**:
+  - `src/components/WorkChecklistTaskItem/WorkChecklistTaskItem.tsx`
+  - `src/pages/TemplateBuilder/WorkTemplateCanvas.tsx`
+- **Summary**: Added an `isPreviewMode` property to `WorkChecklistTaskItem` to distinguish the Template Builder's preview environment from live execution. Passed this prop correctly from `WorkTemplatePreview` to ensure that media slot delete buttons are explicitly hidden in the template preview view, preventing users from inadvertently removing template-mandated slots while trying out the form.
