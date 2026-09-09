@@ -2609,3 +2609,13 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
 - **Summary**: Removed the icon from the "Confirm & Issue" button in the bulk Review & Issue PM Works modal to keep buttons clean with text only.
+
+---
+
+### Commit: `b2f27e1`
+- **Date**: Wed Sep 9 16:24:52 2026 +0530
+- **Message**: `style(issue-modal): match collapse and expand card UI with Template Builder`
+- **Files Modified**:
+  - `src/components/IssueWorkModal/IssueWorkModal.css`
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- **Summary**: Redesigned policy group collapse/expand cards in the bulk Review & Issue PM Works modal to match the application's Template Builder card UI pattern. Replaced the custom square chevron box with the standard `faCaretDown` caret icon positioned at the right of the header with smooth 180-degree rotation transition (`transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)`). Aligned card borders (`1px solid #cbd5e1`), subtle background (`#f8fafc`), header padding, and typography with Template Builder's `.work-section-card` styling.
