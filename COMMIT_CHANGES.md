@@ -2238,3 +2238,13 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
   - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
 - **Summary**: Changed the title of the station assignment modal from "Review Station Policy & Assignees" to "Review Works". Removed the "Policy" column entirely. Added "Date Range" (pulling the target dates) and "Priority" (rendered dynamically with colored SVG icons) columns to the table.
+
+---
+
+### Commit: `c944944`
+- **Date**: Wed Sep 9 12:34:56 2026 +0530
+- **Message**: `feat(notifications): add notifications for accepted status across modules`
+- **Files Modified**:
+  - `src/data/notificationCatalog.ts`
+  - `src/hooks/useNotificationInbox.ts`
+- **Summary**: Added "moved to accepted status" notification configurations for Checklists, Milestones, Preventive Maintenance, and Reactive Maintenance in the `notificationCatalog.ts`, dynamically rendering them as options in the Settings UI. Included mock data seed payloads in `useNotificationInbox.ts` to simulate these alerts arriving in the Notifications inbox and top-bar.
