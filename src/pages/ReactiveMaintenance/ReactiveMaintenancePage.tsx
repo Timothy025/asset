@@ -39,10 +39,11 @@ import {
   Tree,
   Empty,
   Slider
-} from 'antd';
+, Checkbox } from 'antd';
 import { colors } from '../../styles/theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperclip, faHome, faPlus, faEye, faTrash, faEllipsisVertical, faInfoCircle, faSearch, faDownload, faAnglesUp, faAngleUp, faEquals, faAngleDown, faAnglesDown, faRightLeft, faGripVertical, faClone } from '@fortawesome/free-solid-svg-icons';
+import { faColumns, faCaretRight } from '@fortawesome/free-solid-svg-icons';
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import IssueWorkModal from '../../components/IssueWorkModal';
 import PriorityDisplay from '../../components/PriorityDisplay';
@@ -1282,8 +1283,145 @@ const CustomTreeFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clea
   );
 };
 
+
+import useLocalStorage from '../../hooks/useLocalStorage';
+
+export type ColumnConfigOption = {
+  key: string;
+  label: string;
+  children?: Array<{
+    key: string;
+    label: string;
+  }>;
+};
+
+const DEFAULT_VISIBLE_COLUMN_KEYS = [
+  'workId',
+  'station',
+  'charger',
+  'typePower',
+  'title',
+  'assigneeCol',
+  'approvers',
+  'priority',
+  'state',
+  'scheduledDate',
+  'scheduledStartDeviation',
+  'workAgeGroup',
+  'workAge',
+  'assignedWorkAge',
+  'acceptedWorkAge',
+  'workingWorkAge',
+  'underReviewApprover1WorkAge',
+  'underReviewApprover2WorkAge',
+  'completedOn',
+  'status'
+];
+
+const BASE_RM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
+  { key: 'workId', label: 'ID' },
+  { key: 'station', label: 'Charging station' },
+  { key: 'charger', label: 'Charger Details' },
+  { key: 'typePower', label: 'Type | Power' },
+  { key: 'title', label: 'Work Name' },
+  { key: 'assigneeCol', label: 'Assignees' },
+  { key: 'approvers', label: 'Approvers' },
+  { key: 'priority', label: 'Priority' },
+  { key: 'state', label: 'State' },
+  { key: 'scheduledDate', label: 'Scheduled date' },
+  { key: 'scheduledStartDeviation', label: 'Schedule start deviation' },
+  {
+    key: 'workAgeGroup',
+    label: 'Work Age Breakdown',
+    children: [
+      { key: 'workAge', label: 'Total work age' },
+      { key: 'assignedWorkAge', label: 'Assigned work age' },
+      { key: 'acceptedWorkAge', label: 'Accepted work age' },
+      { key: 'workingWorkAge', label: 'Working work age' },
+      { key: 'underReviewApprover1WorkAge', label: 'Under review (Pri approver) work age' },
+      { key: 'underReviewApprover2WorkAge', label: 'Under review (Sec approver) work age' }
+    ]
+  },
+  { key: 'completedOn', label: 'Completed On' },
+  { key: 'status', label: 'Status' }
+];
+
 const ReactiveMaintenancePage: React.FC = () => {
   const navigate = useNavigate();
+
+  const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorage<string[]>(
+    'rm-visible-columns',
+    DEFAULT_VISIBLE_COLUMN_KEYS
+  );
+  const [expandedColumnGroup, setExpandedColumnGroup] = useState<string | null>(null);
+
+  const groupedColumnConfigOptions = React.useMemo<ColumnConfigOption[]>(
+    () => BASE_RM_COLUMN_CONFIG_OPTIONS,
+    []
+  );
+
+  const effectiveVisibleColumnKeys = React.useMemo(() => {
+    return Array.from(new Set(visibleColumnKeys));
+  }, [visibleColumnKeys]);
+
+  React.useEffect(() => {
+    if (visibleColumnKeys.length > 0) return;
+
+    const initialKeys: string[] = [];
+    groupedColumnConfigOptions.forEach((option) => {
+      initialKeys.push(option.key);
+      if (option.children) {
+        option.children.forEach((child) => initialKeys.push(child.key));
+      }
+    });
+    setVisibleColumnKeys(initialKeys);
+  }, [groupedColumnConfigOptions, visibleColumnKeys, setVisibleColumnKeys]);
+
+  const availableColumnOptions = React.useMemo<ColumnConfigOption[]>(
+    () => BASE_RM_COLUMN_CONFIG_OPTIONS,
+    []
+  );
+
+  const handleColumnOptionToggle = React.useCallback((option: ColumnConfigOption, checked: boolean) => {
+    setVisibleColumnKeys((prevKeys) => {
+      const childKeys = option.children?.map((child) => child.key) || []
+      const keysToToggle = [option.key, ...childKeys]
+
+      if (!checked) {
+        return prevKeys.filter((key) => !keysToToggle.includes(key))
+      }
+
+      const next = [...prevKeys]
+      keysToToggle.forEach((key) => {
+        if (!next.includes(key)) next.push(key)
+      })
+      return next
+    });
+  }, [setVisibleColumnKeys]);
+
+  const handleNestedColumnOptionToggle = React.useCallback((option: ColumnConfigOption, childKey: string, checked: boolean) => {
+    const siblingKeys = option.children?.map((child) => child.key) || [];
+
+    setVisibleColumnKeys((prevKeys) => {
+      if (!checked) {
+        const next = prevKeys.filter((key) => key !== childKey)
+        const hasRemainingSelectedChildren = siblingKeys.some(
+          (key) => key !== childKey && next.includes(key)
+        )
+        if (!hasRemainingSelectedChildren) {
+          return next.filter((key) => key !== option.key)
+        }
+        return next
+      }
+
+      const next = [...prevKeys]
+      if (!next.includes(option.key)) next.push(option.key)
+      if (!next.includes(childKey)) next.push(childKey)
+      return next
+    });
+  }, [setVisibleColumnKeys]);
+
+
   const [searchValue, setSearchValue] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
   const [selectedWork, setSelectedWork] = useState<ServiceWork | null>(null);
@@ -2329,7 +2467,7 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
   );
 };
 
-  const tableColumns = [
+  const baseColumns: any[] = [
 
     {
       title: 'ID',
@@ -2848,6 +2986,8 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
     },
   ];
 
+  const tableColumns = React.useMemo(() => baseColumns.filter(c => effectiveVisibleColumnKeys.includes(c.key)), [effectiveVisibleColumnKeys]);
+
   return (
     <div className="reactive-maintenance-page">
       <div className="page-header">
@@ -2889,6 +3029,137 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
           </div>
 
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
+            <Dropdown
+              trigger={['click']}
+              dropdownRender={() => (
+                <div
+                  style={{
+                    backgroundColor: '#fff',
+                    borderRadius: 8,
+                    boxShadow: '0 6px 24px rgba(0, 0, 0, 0.12)',
+                    padding: '12px',
+                    minWidth: 220
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
+                    Configure columns
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '350px', overflowY: 'auto', paddingRight: '8px' }}>
+                    {availableColumnOptions.map((option) => {
+                      if (!option.children) {
+                        return (
+                          <div
+                            key={option.key}
+                            style={{ display: 'flex', alignItems: 'center', minHeight: 32 }}
+                          >
+                            <Checkbox
+                              checked={effectiveVisibleColumnKeys.includes(option.key)}
+                              onChange={(e: any) => handleColumnOptionToggle(option, e.target.checked)}
+                            >
+                              {option.label}
+                            </Checkbox>
+                          </div>
+                        );
+                      }
+
+                      const childKeys = option.children.map((child) => child.key);
+                      const selectedChildCount = childKeys.filter((key) => effectiveVisibleColumnKeys.includes(key)).length;
+                      const isChecked = selectedChildCount === childKeys.length && childKeys.length > 0;
+                      const isIndeterminate = selectedChildCount > 0 && selectedChildCount < childKeys.length;
+                      const isExpanded = expandedColumnGroup === option.key;
+                      const hasChildren = childKeys.length > 0;
+
+                      return (
+                        <div
+                          key={option.key}
+                          style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              minHeight: 32
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                              <Checkbox
+                                checked={isChecked}
+                                indeterminate={isIndeterminate}
+                                disabled={!hasChildren}
+                                onChange={(e: any) => handleColumnOptionToggle(option, e.target.checked)}
+                              />
+                              <span style={{ fontSize: 13, fontWeight: 500, color: hasChildren ? '#262626' : '#8c8c8c' }}>
+                                {option.label}
+                              </span>
+                            </div>
+                            {hasChildren && (
+                              <Button
+                                type="text"
+                                size="small"
+                                icon={<FontAwesomeIcon icon={faCaretRight} style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.2s', fontSize: 11 }} />}
+                                onClick={(e: any) => {
+                                  e.stopPropagation();
+                                  setExpandedColumnGroup((prev) => prev === option.key ? null : option.key);
+                                }}
+                                style={{
+                                  color: '#262626',
+                                  width: 20,
+                                  height: 20,
+                                  padding: 0,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center'
+                                }}
+                              />
+                            )}
+                          </div>
+                          {hasChildren && isExpanded && (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingLeft: 28 }}>
+                              {option.children.map((child) => (
+                                <Checkbox
+                                  key={child.key}
+                                  checked={effectiveVisibleColumnKeys.includes(child.key)}
+                                  onChange={(e: any) => handleNestedColumnOptionToggle(option, child.key, e.target.checked)}
+                                >
+                                  {child.label}
+                                </Checkbox>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div style={{ marginTop: 10, display: 'flex', justifyContent: 'flex-end' }}>
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => setVisibleColumnKeys(DEFAULT_VISIBLE_COLUMN_KEYS)}
+                      style={{ padding: 0 }}
+                    >
+                      Reset
+                    </Button>
+                  </div>
+                </div>
+              )}
+            >
+              <Button
+                size="large"
+                icon={<FontAwesomeIcon icon={faColumns} />}
+                style={{
+                  borderColor: '#E23151',
+                  color: '#E23151',
+                  height: 40,
+                  borderRadius: 4,
+                  fontWeight: 600,
+                  borderWidth: '1.5px',
+                  fontSize: 14
+                }}
+              />
+            </Dropdown>
+
             <Button icon={<FontAwesomeIcon icon={faDownload} />} onClick={() => setExportModalVisible(true)}>Export</Button>
             <Button
               type="primary"
