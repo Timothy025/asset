@@ -472,7 +472,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             <div className={`policy-preview-cell-policy ${isCovered ? 'covered' : 'gap'}`}>
               <FontAwesomeIcon
                 icon={isCovered ? faCircleCheck : faTriangleExclamation}
-                style={{ color: isCovered ? '#52c41a' : '#fa8c16' }}
+                style={{ color: isCovered ? '#E23151' : '#fa8c16' }}
               />
               <span>{isCovered ? record.acPolicy : '—'}</span>
             </div>
@@ -494,7 +494,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             <div className={`policy-preview-cell-policy ${isCovered ? 'covered' : 'gap'}`}>
               <FontAwesomeIcon
                 icon={isCovered ? faCircleCheck : faTriangleExclamation}
-                style={{ color: isCovered ? '#52c41a' : '#fa8c16' }}
+                style={{ color: isCovered ? '#E23151' : '#fa8c16' }}
               />
               <span>{isCovered ? record.dcPolicy : '—'}</span>
             </div>
@@ -523,7 +523,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             <div className={`policy-preview-cell-policy ${isCovered ? 'covered' : 'gap'}`}>
               <FontAwesomeIcon
                 icon={isCovered ? faCircleCheck : faTriangleExclamation}
-                style={{ color: isCovered ? '#52c41a' : '#fa8c16' }}
+                style={{ color: isCovered ? '#E23151' : '#fa8c16' }}
               />
               <span>{isCovered ? 'Covered' : 'Gap'}</span>
             </div>
@@ -551,7 +551,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       key: 'policy',
       width: '35%',
       render: (policy: string) => (
-        <span style={{ color: '#237804', fontWeight: 600 }}>{policy}</span>
+        <span style={{ color: '#E23151', fontWeight: 600 }}>{policy}</span>
       )
     },
     {
@@ -572,7 +572,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         <div className={`policy-preview-cell-policy ${record.isCovered ? 'covered' : 'gap'}`}>
           <FontAwesomeIcon
             icon={record.isCovered ? faCircleCheck : faTriangleExclamation}
-            style={{ color: record.isCovered ? '#52c41a' : '#fa8c16' }}
+            style={{ color: record.isCovered ? '#E23151' : '#fa8c16' }}
           />
           <span>{record.isCovered ? 'Covered' : 'Gap'}</span>
         </div>
@@ -594,7 +594,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       dataIndex: 'policy',
       key: 'policy',
       width: '30%',
-      render: (text: string) => <span style={{ color: '#237804', fontWeight: 600 }}>{text}</span>
+      render: (text: string) => <span style={{ color: '#E23151', fontWeight: 600 }}>{text}</span>
     },
     {
       title: 'Stations Covered',
@@ -614,7 +614,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         <div className={`policy-preview-cell-policy ${record.isCovered ? 'covered' : 'gap'}`}>
           <FontAwesomeIcon
             icon={record.isCovered ? faCircleCheck : faTriangleExclamation}
-            style={{ color: record.isCovered ? '#52c41a' : '#fa8c16' }}
+            style={{ color: record.isCovered ? '#E23151' : '#fa8c16' }}
           />
           <span>{record.isCovered ? 'Covered' : 'Gap'}</span>
         </div>
@@ -638,7 +638,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       render: (_, record) => (
         <div className="policy-preview-cell-content">
           <div className="policy-preview-cell-policy covered">
-            <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
+            <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#E23151' }} />
             <span>{record.acPolicy}</span>
           </div>
           <div className="policy-preview-cell-count">
@@ -654,7 +654,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       render: (_, record) => (
         <div className="policy-preview-cell-content">
           <div className="policy-preview-cell-policy covered">
-            <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
+            <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#E23151' }} />
             <span>{record.dcPolicy}</span>
           </div>
           <div className="policy-preview-cell-count">
@@ -681,7 +681,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       }),
       render: () => (
         <div className="policy-preview-cell-policy covered">
-          <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
+          <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#E23151' }} />
           <span>Covered</span>
         </div>
       )
@@ -829,7 +829,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       </div>
                     ) : (
                       <div className="policy-preview-banner success">
-                        <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a', fontSize: '15px' }} />
+                        <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#E23151', fontSize: '15px' }} />
                         <div>
                           <strong>Complete Coverage:</strong> All chargers in this hierarchy are currently covered under active Preventive Maintenance policies.
                         </div>
@@ -878,7 +878,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                             </Table.Summary.Cell>
                             <Table.Summary.Cell index={3} className="policy-preview-total-cell covered">
                               <div className="policy-preview-cell-policy covered">
-                                <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
+                                <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#E23151' }} />
                                 <span>Covered</span>
                               </div>
                             </Table.Summary.Cell>
@@ -888,7 +888,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                     />
 
                     <div className="policy-preview-banner success">
-                      <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a', fontSize: '15px' }} />
+                      <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#E23151', fontSize: '15px' }} />
                       <div>
                         <strong>Station Level Coverage:</strong> All {pmStationTotals.totalStations} charging stations in this hierarchy have active Station PM policies assigned.
                       </div>
@@ -945,7 +945,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                             </Table.Summary.Cell>
                             <Table.Summary.Cell index={3} className="policy-preview-total-cell covered">
                               <div className="policy-preview-cell-policy covered">
-                                <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
+                                <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#E23151' }} />
                                 <span>{approverTotals.allCovered ? 'Covered' : 'Partially Covered'}</span>
                               </div>
                             </Table.Summary.Cell>
@@ -955,7 +955,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                     />
 
                     <div className="policy-preview-banner success">
-                      <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a', fontSize: '15px' }} />
+                      <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#E23151', fontSize: '15px' }} />
                       <div>
                         <strong>Stations Covered:</strong> All {approverTotals.totalStations} charging stations in this hierarchy have verified Approver and Assignee workflow routing.
                       </div>
@@ -1006,7 +1006,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                             </Table.Summary.Cell>
                             <Table.Summary.Cell index={4} className="policy-preview-total-cell covered">
                               <div className="policy-preview-cell-policy covered">
-                                <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
+                                <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#E23151' }} />
                                 <span>Covered</span>
                               </div>
                             </Table.Summary.Cell>
@@ -1016,7 +1016,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                     />
 
                     <div className="policy-preview-banner success">
-                      <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a', fontSize: '15px' }} />
+                      <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#E23151', fontSize: '15px' }} />
                       <div>
                         <strong>Chargers Covered:</strong> All {approverChargerTotals.totalChargers} chargers across all OEMs have verified Approver and Assignee workflow routing.
                       </div>

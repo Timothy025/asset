@@ -121,7 +121,7 @@
 }
 
 .policy-preview-cell-policy.covered {
-  color: #237804;
+  color: #E23151;
 }
 
 .policy-preview-cell-policy.gap {
@@ -136,7 +136,7 @@
 
 /* Row total / status cells */
 .policy-preview-total-cell.covered {
-  background-color: #f6ffed !important;
+  background-color: #fff1f3 !important;
 }
 
 .policy-preview-total-cell.gap {
@@ -181,9 +181,9 @@
 }
 
 .policy-preview-banner.success {
-  background-color: #f6ffed;
-  border: 1px solid #b7eb8f;
-  color: #274916;
+  background-color: #fff1f3;
+  border: 1px solid #fecdd3;
+  color: #9f1239;
 }
 
 /* ── Policy Preview Tabs ── */
