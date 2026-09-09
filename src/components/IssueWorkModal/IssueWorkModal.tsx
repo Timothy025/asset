@@ -22,7 +22,6 @@ import {
   faEye,
   faPlus,
   faPaperPlane,
-  faFileAlt,
   faTimes
 } from '@fortawesome/free-solid-svg-icons';
 import { InboxOutlined } from '@ant-design/icons';
@@ -878,19 +877,6 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
 
         {/* Modal Bottom Footer */}
         <div className="issue-bulk-modal-footer">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div className="issue-bulk-footer-icon">
-              <FontAwesomeIcon icon={faFileAlt} />
-            </div>
-            <div>
-              <div style={{ fontSize: 13.5, fontWeight: 700, color: '#111827' }}>
-                {totalCount} works ready for issuance
-              </div>
-              <div style={{ fontSize: 12, color: '#6b7280' }}>
-                4 policy groups • {overrideCount} work overridden
-              </div>
-            </div>
-          </div>
           <div style={{ display: 'flex', gap: 12 }}>
             <Button
               onClick={handleCancel}

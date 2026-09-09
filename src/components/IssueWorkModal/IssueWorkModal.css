@@ -939,21 +939,8 @@
   padding: 14px 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   background: #ffffff;
-}
-
-.issue-bulk-footer-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  background: #dcfce7;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: #16a34a;
-  font-size: 18px;
 }
 
 
