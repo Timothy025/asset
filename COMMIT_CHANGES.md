@@ -4,6 +4,32 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 107f540
+**Date:** 2026-09-09 11:11:19 +0530
+**Message:** feat: implement Approver and Assignee policy sort, search, and filter matching specification
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Implemented sorting, text search, and multi-select filtering for the Approver and Assignee policy table according to specification:
+1. **Search:**
+   - **Policy Name:** Text search dropdown filter on the column header with partial matching and integrated into global search bar (`filteredPmPolicies`).
+2. **Sort:**
+   - **Work Type:** Ascending / Descending sorter based on appliesTo work types.
+   - **Created Date:** Chronological Ascending / Descending sorter on the newly added Created Date column.
+3. **Filter:**
+   - **Work Type:** Multi-select checkbox filter for 'Preventive Maintenance', 'Reactive Maintenance', and 'Both'.
+   - **Hierarchy:** Multi-select checkable tree filter across hierarchy levels and paths.
+   - **Charger Type:** Multi-select checkbox filter for 'All', 'AC', and 'DC'.
+   - **OEM / Make:** Searchable multi-select filter featuring 'All' + Master Data OEMs ('ABB', 'Exicom', 'TellusPower', 'Delta', 'Tritium', etc.).
+   - **Approver:** Multi-select filter across configured Primary / Secondary Approvers with `filterSearch: true`.
+   - **Team Lead:** Multi-select filter across configured Team Lead users with `filterSearch: true`.
+   - **Assignee:** Multi-select filter across configured Assignee users with `filterSearch: true`.
+4. TypeScript check (`tsc --noEmit`) verified with zero errors.
+
+---
+
 ## Commit: 8cb64d4
 **Date:** 2026-09-09 11:06:34 +0530
 **Message:** feat: implement PM policy sort, search, and filter matching specification
