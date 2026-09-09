@@ -4,6 +4,36 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: d40b0fb
+**Date:** 2026-09-09 10:58:30 +0530
+**Message:** feat: sync and update Approver and Assignee table with complete 11 Installation dataset records and auto-migration
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+- src/utils/policyManagement.ts
+
+**Summary:**
+1. Identified root cause of the table not reflecting the updated Team Lead and Assignee badges: the browser's localStorage previously cached an earlier state before leadAssignee was introduced, causing the fallback logic to render empty assignee dashes ('—') and legacy names.
+2. Bumped `POLICY_STORAGE_KEY` to `'approver-policies-v7'` and added legacy cache cleanup for older storage keys.
+3. Added an automatic migration `useEffect` in `PolicyTab.tsx` that inspects stored policies and immediately syncs / updates them to `INITIAL_PM_POLICIES` if `leadAssignee` is missing or outdated.
+4. Populated all 11 policy rows in `INITIAL_PM_POLICIES` matching the exact sequence and assignments from the user's Installation module screenshot (`media_1788930854838.png`):
+   - Row 1: Lead `Sarah Johnson`, Assignees `Mike Chen`, `Emma Davis`
+   - Row 2: Lead `David Wilson`, Assignees `Lisa Rodriguez`
+   - Row 3: Lead `Alex Thompson`, Assignees `Maria Garcia`, `John Smith` (+1 `Anna Lee` tooltip)
+   - Row 4: Lead `Dr. Michael Chang`, Assignees `Nurse Sarah Park`
+   - Row 5: Lead `Carlos Mendez`, Assignees `Sophie Turner`, `Ryan Adams`
+   - Row 6: Lead `Tom Anderson`, Assignees `Jessica Kim`
+   - Row 7: Lead `Amanda Foster`, Assignees `Daniel Lee`, `Rachel Green`
+   - Row 8: Lead `Kevin Martinez`, Assignees `Lisa Wang`
+   - Row 9: Lead `Mark Johnson`, Assignees `Patricia Davis`, `Steve Wilson` (+1 `Karen Brown` tooltip)
+   - Row 10: Lead `Ivy Nguyen`, Assignees `—`
+   - Row 11: Lead `Zoe Martin`, Assignees `—`
+5. Updated `POLICY_APPROVER_OPTIONS` with missing team members (`Ivy Nguyen`, `Zoe Martin`, `Karen Brown`).
+6. Added explicit `dataIndex: 'leadAssignee'` and `dataIndex: 'assignee'` to table columns with `ellipsis: { showTitle: false }`.
+7. Verified with TypeScript compile check (`tsc --noEmit`) with 0 errors.
+
+---
+
 ## Commit: efc3ec5
 **Date:** 2026-09-09 10:49:43 +0530
 **Message:** feat: ensure dark blue leads are in Team Lead column and assignees in Assignee column
