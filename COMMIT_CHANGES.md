@@ -4,6 +4,30 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 8531379
+**Date:** 2026-09-09 17:58:32 +0530
+**Message:** feat(IssueWorkModal): enable inline editing for all red text values with dropdowns and datepickers
+
+**Files Modified:**
+- src/components/IssueWorkModal/IssueWorkModal.tsx
+- src/components/IssueWorkModal/IssueWorkModal.css
+
+**Summary:**
+Enabled full inline click-to-edit capabilities for all red text values within the "Review & Issue PM Works" modal:
+1. **Interactive Editable Helper Components**:
+   - `EditableDropdown`: Ant Design `<Dropdown>` for single-select values (Priority, Team Lead, Primary Approver, Secondary Approver). Shows checkmark on active value, updates immediately on selection, stops event propagation.
+   - `EditableMultiSelect`: Ant Design `<Popover>` containing a multi-tag `<Select>` for Assignees. Supports searching, tagging multiple technicians, and applying changes.
+   - `EditableDateRange`: Ant Design `<Popover>` containing a `<DatePicker.RangePicker>` configured for `D MMM YYYY` format with Cancel/Apply controls.
+2. **Comprehensive Scopes Supported**:
+   - **Common Settings**: Date Range and Priority are directly editable and cascade changes to all policy groups and non-overridden works.
+   - **Policy Group Header & Subtitle**: Date Range, Priority, Assignees, Team Lead, and Primary/Secondary Approvers are directly editable with immediate group cascade.
+   - **Individual Work Item Rows**: Technician Assignees, Team Lead, Approvers, Priority, and Date Range can be edited per work item; editing automatically marks the work item with the amber "Overridden" chip.
+3. **Styling & Feedback**:
+   - Added `.editable-red-text` CSS class with subtle dashed underline, pointer cursor, and hover background highlight (`rgba(226, 49, 81, 0.08)`).
+   - Added subtle caret icons next to editable fields to clearly communicate interactive dropdown/picker availability.
+
+---
+
 ## Commit: dbbca92
 **Date:** 2026-09-09 15:53:57 +0530
 **Message:** feat(PreventiveMaintenance): remove bulk accept button
