@@ -4,6 +4,24 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: dba6292
+**Date:** 2026-09-09 15:29:55 +0530
+**Message:** style: set text color to black for all columns except covered status
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Updated typography colors in the Policy Coverage Preview modal:
+1. **Black Text Across All Columns**:
+   - Updated policy names (AC, DC, Station PM, Approver policies) to black (`#111827`, font-weight 600).
+   - Updated Primary Approver text from blue to black (`#111827`).
+   - Updated chargers counts and station counts to dark/black text (`#111827`).
+2. **Covered Status Remains in Green**:
+   - "Covered" status badges, checkmarks (`faCircleCheck`), and cell highlight backgrounds remain distinctively green (`#237804`, `#52c41a`, `#f6ffed`).
+
+---
+
 ## Commit: 7ea10c8
 **Date:** 2026-09-09 15:28:31 +0530
 **Message:** style: remove check icons from policy name cells, keeping checks only before Covered status

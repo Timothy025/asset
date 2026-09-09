@@ -469,8 +469,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         const isCovered = !!record.acPolicy;
         return (
           <div className="policy-preview-cell-content">
-            <div className={`policy-preview-cell-policy ${isCovered ? 'covered' : 'gap'}`}>
-              <span style={{ color: isCovered ? '#E23151' : '#6b7280', fontWeight: isCovered ? 600 : 400 }}>{isCovered ? record.acPolicy : '—'}</span>
+            <div className="policy-preview-cell-policy">
+              <span style={{ color: isCovered ? '#111827' : '#6b7280', fontWeight: isCovered ? 600 : 400 }}>{isCovered ? record.acPolicy : '—'}</span>
             </div>
             <div className="policy-preview-cell-count">
               {record.acChargers} Chargers
@@ -487,8 +487,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         const isCovered = !!record.dcPolicy;
         return (
           <div className="policy-preview-cell-content">
-            <div className={`policy-preview-cell-policy ${isCovered ? 'covered' : 'gap'}`}>
-              <span style={{ color: isCovered ? '#E23151' : '#6b7280', fontWeight: isCovered ? 600 : 400 }}>{isCovered ? record.dcPolicy : '—'}</span>
+            <div className="policy-preview-cell-policy">
+              <span style={{ color: isCovered ? '#111827' : '#6b7280', fontWeight: isCovered ? 600 : 400 }}>{isCovered ? record.dcPolicy : '—'}</span>
             </div>
             <div className="policy-preview-cell-count">
               {record.dcChargers} Chargers
@@ -543,7 +543,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       key: 'policy',
       width: '35%',
       render: (policy: string) => (
-        <span style={{ color: '#E23151', fontWeight: 600 }}>{policy}</span>
+        <span style={{ color: '#111827', fontWeight: 600 }}>{policy}</span>
       )
     },
     {
@@ -551,7 +551,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       dataIndex: 'chargers',
       key: 'chargers',
       width: '15%',
-      render: (chargers: number) => <span>{chargers} Chargers</span>
+      render: (chargers: number) => <span style={{ color: '#111827' }}>{chargers} Chargers</span>
     },
     {
       title: 'Status',
@@ -586,14 +586,14 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       dataIndex: 'policy',
       key: 'policy',
       width: '30%',
-      render: (text: string) => <span style={{ color: '#E23151', fontWeight: 600 }}>{text}</span>
+      render: (text: string) => <span style={{ color: '#111827', fontWeight: 600 }}>{text}</span>
     },
     {
       title: 'Stations Covered',
       dataIndex: 'stationsCovered',
       key: 'stationsCovered',
       width: '20%',
-      render: (count: number) => <span style={{ fontWeight: 500 }}>{count} Stations</span>
+      render: (count: number) => <span style={{ fontWeight: 500, color: '#111827' }}>{count} Stations</span>
     },
     {
       title: 'Status',
@@ -629,8 +629,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       width: '25%',
       render: (_, record) => (
         <div className="policy-preview-cell-content">
-          <div className="policy-preview-cell-policy covered">
-            <span style={{ color: '#E23151', fontWeight: 600 }}>{record.acPolicy}</span>
+          <div className="policy-preview-cell-policy">
+            <span style={{ color: '#111827', fontWeight: 600 }}>{record.acPolicy}</span>
           </div>
           <div className="policy-preview-cell-count">
             {record.acChargers} Chargers
@@ -644,8 +644,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       width: '25%',
       render: (_, record) => (
         <div className="policy-preview-cell-content">
-          <div className="policy-preview-cell-policy covered">
-            <span style={{ color: '#E23151', fontWeight: 600 }}>{record.dcPolicy}</span>
+          <div className="policy-preview-cell-policy">
+            <span style={{ color: '#111827', fontWeight: 600 }}>{record.dcPolicy}</span>
           </div>
           <div className="policy-preview-cell-count">
             {record.dcChargers} Chargers
@@ -659,7 +659,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       key: 'approver',
       width: '18%',
       render: (name: string) => (
-        <span style={{ fontWeight: 500, color: '#1890ff' }}>{name}</span>
+        <span style={{ fontWeight: 500, color: '#111827' }}>{name}</span>
       )
     },
     {
