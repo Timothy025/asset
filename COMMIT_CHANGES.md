@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 2e3bb08
+**Date:** 2026-09-09 21:58:53 +0530
+**Message:** fix(StationPolicyAssignmentModal): increase modal width to 98vw for full-width layout without scrolling
+
+**Files Modified:**
+- src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.css
+- src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx
+
+**Summary:**
+Expanded the Review Works (`StationPolicyAssignmentModal`) modal width to span 98vw of viewport width so that all columns display with ample room without horizontal scrolling:
+1. **Full-Viewport Modal Width**:
+   - Set `<Modal width="98vw" style={{ maxWidth: '98vw', top: 20 }}>` in `StationPolicyAssignmentModal.tsx`.
+   - Updated `.station-policy-assignment-modal { width: 98vw !important; max-width: 98vw !important; top: 20px; padding-bottom: 24px; }`.
+   - Increased `.ant-modal-content` horizontal padding to `24px 32px` for balanced breathing room.
+2. **Dynamic 100% Table Layout**:
+   - Removed fixed width on the Assignee column so that it dynamically stretches across the remaining viewport width.
+   - Enforced `width: 100% !important;` on `.station-policy-assignment-table`, `.ant-table`, `.ant-table-container`, `.ant-table-content`, and `table` so table columns take advantage of the entire 98vw surface.
+
+---
+
 ## Commit: b60607a
 **Date:** 2026-09-09 21:57:19 +0530
 **Message:** feat(IssueWorkModal): format policy works as structured table and update policy description dynamically for custom works
