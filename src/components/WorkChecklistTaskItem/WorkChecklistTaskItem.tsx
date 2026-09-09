@@ -19,7 +19,8 @@ import {
   THREE_PHASE_VOLTAGE_FIELDS,
   isMediaAttachmentType,
   isMediaUploadRestricted,
-  mediaUploadSlotLimit
+  mediaUploadSlotLimit,
+  showsPerSlotRemarks
 } from '../../utils/checklistDataTypes'
 import { WorkChecklistItem } from '../../utils/templateChecklistGroups'
 import { conditionsMatch, getYesNoOptionValues, isYesNoField } from '../../utils/workTemplateModel'
@@ -353,14 +354,16 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
                         </Upload>
                       )}
                     </div>
-                    <Input
-                      value={slot.remark}
-                      size="small"
-                      readOnly={isReadOnly}
-                      disabled={isReadOnly}
-                      placeholder={slots.length > 1 ? `Remarks ${optionIndex + 1}` : 'Remarks'}
-                      onChange={(e) => setSlotRemark(optionIndex, e.target.value)}
-                    />
+                    {showsPerSlotRemarks(dataType, slots.length) && (
+                      <Input
+                        value={slot.remark}
+                        size="small"
+                        readOnly={isReadOnly}
+                        disabled={isReadOnly}
+                        placeholder={slots.length > 1 ? `Remarks ${optionIndex + 1}` : 'Remarks'}
+                        onChange={(e) => setSlotRemark(optionIndex, e.target.value)}
+                      />
+                    )}
                     {slots.length > 1 && !isReadOnly && (
                       <Button
                         type="text"

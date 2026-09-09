@@ -81,11 +81,6 @@ export const MEDIA_SLOT_LIMIT_INFO =
 
 /** Media always has per-slot remarks; text/number/date only after + Add Another. */
 export const showsPerSlotRemarks = (dataType?: string, slotCount = 1) =>
-  isMediaAttachmentType(dataType) ||
-  dataType === 'document' ||
-  dataType === 'Document' ||
-  dataType === 'image' ||
-  dataType === 'media' ||
   slotCount > 1
 
 export const usesTaskOptions = (dataType?: string): boolean =>
