@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: efc3ec5
+**Date:** 2026-09-09 10:49:43 +0530
+**Message:** feat: ensure dark blue leads are in Team Lead column and assignees in Assignee column
+
+**Files Modified:**
+- 
+- 
+
+**Summary:**
+1. In Master Data Policies (Approver and Assignee subtab), ensured the dark blue lead badges appear in the Team Lead column, and light blue badges appear in the Assignees column.
+2. If leadAssignee is not explicitly set, the column automatically extracts the first assignee as the lead (dark blue badge) and leaves the rest in the Assignee column (light blue badges), eliminating duplicate tags.
+3. Updated INITIAL_PM_POLICIES mock data to include realistic team leads (Sarah Johnson, David Wilson, Alex Thompson, Dr. Michael Chang) and associated assignees matching the Installation module dataset.
+4. Expanded POLICY_APPROVER_OPTIONS with all team member names and bumped POLICY_STORAGE_KEY to 'approver-policies-v5' for clean cache synchronization.
+5. Added 4px border-radius to match the screenshot tags. TypeScript check and Vite build passed with zero errors.
+
+---
+
 ## Commit: 7961f1e
 **Date:** 2026-09-09 10:38:56 +0530
 **Message:** feat: style Team Lead and Assignee columns in Approver and Assignee table to match Installation module
