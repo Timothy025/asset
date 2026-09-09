@@ -520,7 +520,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         'approver-policies-v3',
         'approver-policies-v4',
         'approver-policies-v5',
-        'approver-policies-v6'
+        'approver-policies-v6',
+        'approver-policies-v7'
       ]
       legacyKeys.forEach((key) => {
         window.localStorage.removeItem(key)
@@ -535,7 +536,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     }
 
     const needsMigration =
-      pmPolicies.some((p) => !p.leadAssignee || typeof p.assignee === 'string' || p.leadAssignee === 'James Carter') ||
+      pmPolicies.some((p) => !p.leadAssignee || typeof p.assignee === 'string' || p.leadAssignee === 'James Carter' || !p.approver2) ||
       pmPolicies.length < INITIAL_PM_POLICIES.length
 
     if (needsMigration) {
@@ -996,14 +997,96 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     {
       title: 'Primary / Secondary Approver',
       key: 'approvers',
-      width: 220,
+      width: 250,
       sorter: (a: PMPolicy, b: PMPolicy) => (a.approver1 || '').localeCompare(b.approver1 || ''),
-      ...getTextFilter('approver1'),
-      render: (_: unknown, record: PMPolicy) => (
-        <Text style={{ fontSize: '13px', color: '#374151' }}>
-          {record.approver1 || '—'} / {record.approver2 || '—'}
-        </Text>
-      )
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search approver"
+            value={selectedKeys[0]}
+            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <Space>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Search
+            </Button>
+            <Button onClick={() => clearFilters && clearFilters()} size="small" style={{ width: 90 }}>
+              Reset
+            </Button>
+          </Space>
+        </div>
+      ),
+      onFilter: (value: any, record: PMPolicy) => {
+        const val1 = record.approver1 || ''
+        const val2 = record.approver2 || ''
+        const term = (value as string).toLowerCase()
+        return val1.toLowerCase().includes(term) || val2.toLowerCase().includes(term)
+      },
+      render: (_: unknown, record: PMPolicy) => {
+        if (!record.approver1 && !record.approver2) {
+          return <Text type="secondary">—</Text>
+        }
+        return (
+          <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+            {record.approver1 && (
+              <Tooltip title={`Primary: ${record.approver1}`} placement="top">
+                <Tag
+                  className="policy-lead-tag"
+                  style={{
+                    margin: 0,
+                    fontSize: '13px',
+                    padding: '2px 6px',
+                    height: '20px',
+                    lineHeight: '16px',
+                    backgroundColor: '#1890ff',
+                    color: '#ffffff',
+                    border: '1px solid #1890ff',
+                    borderRadius: '4px',
+                    whiteSpace: 'nowrap',
+                    maxWidth: '105px',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis'
+                  }}
+                >
+                  {record.approver1}
+                </Tag>
+              </Tooltip>
+            )}
+            {record.approver2 && (
+              <Tooltip title={`Secondary: ${record.approver2}`} placement="top">
+                <Tag
+                  className="policy-assignee-tag"
+                  style={{
+                    margin: 0,
+                    fontSize: '13px',
+                    padding: '2px 6px',
+                    height: '20px',
+                    lineHeight: '16px',
+                    backgroundColor: '#e6f7ff',
+                    color: '#1890ff',
+                    border: '1px solid #91d5ff',
+                    borderRadius: '4px',
+                    whiteSpace: 'nowrap',
+                    maxWidth: '105px',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis'
+                  }}
+                >
+                  {record.approver2}
+                </Tag>
+              </Tooltip>
+            )}
+          </span>
+        )
+      }
     },
     {
       title: 'Team Lead',

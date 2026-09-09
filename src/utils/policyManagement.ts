@@ -59,7 +59,7 @@ export interface PMPolicy {
   oems?: string[]
 }
 
-export const POLICY_STORAGE_KEY = 'approver-policies-v7'
+export const POLICY_STORAGE_KEY = 'approver-policies-v8'
 export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v4'
 
 export interface MaintenancePolicy {
@@ -912,6 +912,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Global default',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'J. Carter',
+    approver2: 'S. Hayes',
     leadAssignee: 'Sarah Johnson',
     assignee: ['Mike Chen', 'Emma Davis'],
     hierarchyKey: 'country_India',
@@ -946,6 +947,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Tamil Nadu default',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'M. Rivera',
+    approver2: 'Andrea Meuschke',
     leadAssignee: 'Alex Thompson',
     assignee: ['Maria Garcia', 'John Smith', 'Anna Lee'],
     hierarchyKey: 'state_Tamil_Nadu',
@@ -962,6 +964,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Exicom — Tamil Nadu AMC',
     appliesTo: ['Preventive Maintenance'],
     approver1: 'Emily Davis',
+    approver2: 'David Kim',
     leadAssignee: 'Dr. Michael Chang',
     assignee: ['Nurse Sarah Park'],
     hierarchyKey: 'state_Tamil_Nadu',
@@ -978,6 +981,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Karnataka Fast Charger Policy',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'Andrea Meuschke',
+    approver2: 'Alex Rodriguez',
     leadAssignee: 'Carlos Mendez',
     assignee: ['Sophie Turner', 'Ryan Adams'],
     hierarchyKey: 'state_Karnataka',
@@ -1011,6 +1015,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'West Region Hub Policy',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'A. Brooks',
+    approver2: 'M. Rivera',
     leadAssignee: 'Amanda Foster',
     assignee: ['Daniel Lee', 'Rachel Green'],
     hierarchyKey: 'region_West',
@@ -1027,6 +1032,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Goa Azora Station Maintenance',
     appliesTo: ['Preventive Maintenance'],
     approver1: 'M. Rivera',
+    approver2: 'Emily Davis',
     leadAssignee: 'Kevin Martinez',
     assignee: ['Lisa Wang'],
     hierarchyKey: 'station_Goa_Azora',
@@ -1043,6 +1049,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Mumbai Central High-Power Policy',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'Alex Rodriguez',
+    approver2: 'David Kim',
     leadAssignee: 'Mark Johnson',
     assignee: ['Patricia Davis', 'Steve Wilson', 'Karen Brown'],
     hierarchyKey: 'station_Mumbai',
@@ -1059,6 +1066,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Kollam Service Co-Op Policy',
     appliesTo: ['Reactive Maintenance'],
     approver1: 'David Kim',
+    approver2: 'J. Carter',
     leadAssignee: 'Ivy Nguyen',
     assignee: [],
     hierarchyKey: 'station_Kollam',
@@ -1075,6 +1083,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     name: 'Coimbatore Airport Fast Charging',
     appliesTo: ['Preventive Maintenance'],
     approver1: 'Emily Davis',
+    approver2: 'A. Brooks',
     leadAssignee: 'Zoe Martin',
     assignee: [],
     hierarchyKey: 'station_CBE_Airport',
