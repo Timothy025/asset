@@ -2232,6 +2232,7 @@ export const WorkTemplatePreview: React.FC<{ tasks: WorkTemplateItem[] }> = ({ t
         onItemPatch={patchItem}
         resolveAnswer={(fieldId) => answerById.get(fieldId)}
         optionReveal={optionReveal}
+        isPreviewMode={true}
       />
     )
   }

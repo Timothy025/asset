@@ -35,6 +35,7 @@ interface WorkChecklistTaskItemProps {
   onItemPatch?: (itemId: string, patch: Partial<WorkChecklistItem>) => void
   resolveAnswer?: (fieldId: string) => unknown
   optionReveal?: { targetIds: Set<string>; revealedIds: Set<string> }
+  isPreviewMode?: boolean
 }
 
 const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
@@ -43,7 +44,8 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
   onValueChange,
   onItemPatch,
   resolveAnswer,
-  optionReveal
+  optionReveal,
+  isPreviewMode
 }) => {
   const dataType = item.dataType || 'none'
   const showCompletionCheckbox = dataType === 'none'
@@ -364,7 +366,7 @@ const WorkChecklistTaskItem: React.FC<WorkChecklistTaskItemProps> = ({
                         onChange={(e) => setSlotRemark(optionIndex, e.target.value)}
                       />
                     )}
-                    {slots.length > 1 && !isReadOnly && (
+                    {slots.length > 1 && !isReadOnly && !isPreviewMode && (
                       <Button
                         type="text"
                         danger
