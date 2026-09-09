@@ -21,8 +21,6 @@ import {
   faTrash,
   faEye,
   faPlus,
-  faChevronDown,
-  faChevronRight,
   faPaperPlane,
   faFileAlt,
   faTimes
@@ -188,36 +186,36 @@ const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
   ];
 
   return (
-    <div className="issue-bulk-policy-card">
-      {/* Group Header */}
+    <div className={`issue-bulk-policy-card${expanded ? '' : ' is-collapsed'}`}>
+      {/* Group Header Area */}
       <div
-        className="issue-bulk-policy-header"
+        className="issue-bulk-policy-header-area"
         onClick={() => setExpanded(v => !v)}
       >
-        <div className="issue-bulk-chevron-box">
-          <FontAwesomeIcon icon={expanded ? faChevronDown : faChevronRight} />
+        <div className="issue-bulk-policy-header">
+          <span className="issue-bulk-policy-title">{policyName}</span>
+          <span className="issue-bulk-policy-badge">{count} works</span>
+          <div style={{ flex: 1 }} />
+          <span style={{ fontSize: 12, color: '#64748b', marginRight: 4 }}>Date Range</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: '#0065FF' }}>{groupDateRange}</span>
+          <span style={{ color: '#cbd5e1', margin: '0 10px' }}>|</span>
+          <span style={{ fontSize: 12, color: '#64748b', marginRight: 4 }}>Priority</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: '#0065FF', marginRight: 8 }}>{groupPriority}</span>
+          <FontAwesomeIcon
+            icon={faCaretDown}
+            className={`issue-bulk-caret${expanded ? ' is-expanded' : ''}`}
+          />
         </div>
-        <span className="issue-bulk-policy-title">{policyName}</span>
-        <span className="issue-bulk-policy-badge">{count} works</span>
-        <div style={{ flex: 1 }} />
-        <span style={{ fontSize: 12, color: '#6b7280', marginRight: 4 }}>Date Range</span>
-        <span style={{ fontSize: 13, fontWeight: 600, color: '#0065FF' }}>{groupDateRange}</span>
-        <span style={{ color: '#d1d5db', margin: '0 12px' }}>|</span>
-        <span style={{ fontSize: 12, color: '#6b7280', marginRight: 4 }}>Priority</span>
-        <span style={{ fontSize: 13, fontWeight: 600, color: '#0065FF' }}>{groupPriority}</span>
-      </div>
 
-      {/* Subtitle description */}
-      <div
-        className="issue-bulk-policy-subtitle"
-        onClick={() => setExpanded(v => !v)}
-      >
-        These {count} works are assigned to <span style={linkStyle}>{groupAssignees}</span>, with <span style={linkStyle}>{groupLead}</span> as team lead, and will be approved by <span style={linkStyle}>{groupPrimary}</span> (primary) and <span style={linkStyle}>{groupSecondary}</span> (secondary).
+        {/* Subtitle description */}
+        <div className="issue-bulk-policy-subtitle">
+          These {count} works are assigned to <span style={linkStyle}>{groupAssignees}</span>, with <span style={linkStyle}>{groupLead}</span> as team lead, and will be approved by <span style={linkStyle}>{groupPrimary}</span> (primary) and <span style={linkStyle}>{groupSecondary}</span> (secondary).
+        </div>
       </div>
 
       {/* Expanded Work Items Table */}
       {expanded && items.length > 0 && (
-        <div style={{ borderTop: '1px solid #f1f5f9', background: '#ffffff' }}>
+        <div className="issue-bulk-policy-body">
           <Table
             columns={columns}
             dataSource={visibleItems}
