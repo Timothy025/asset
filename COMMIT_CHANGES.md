@@ -4,6 +4,22 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 321f878
+**Date:** 2026-09-09 11:14:56 +0530
+**Message:** feat: format Created At date in policy tables
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Formatted the 'Created At' / 'Created Date' columns across policy tables:
+1. Updated Approver and Assignee policy table column header to `Created At` and formatted date values using `dayjs(val).format('D MMM YYYY')` (e.g. `15 Jan 2026`).
+2. Updated Preventive Maintenance policy table column to format dates with `dayjs(val).format('D MMM YYYY')`.
+3. Adjusted column width to 130px to cleanly accommodate formatted dates.
+4. TypeScript check (`tsc --noEmit`) verified with zero errors.
+
+---
+
 ## Commit: 78f7bc9
 **Date:** 2026-09-09 11:13:01 +0530
 **Message:** feat: remove Duplicate action from policy tables
