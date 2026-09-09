@@ -1618,7 +1618,9 @@ const ReactiveMaintenancePage: React.FC = () => {
         stationName: w.stationName,
         title: w.workTitle,
         cpId: w.cpId,
-        assignee: w.assignee
+        assignee: w.assignee,
+        priority: w.priority,
+        dateRange: w.maintenanceDue
       }));
   }, [stationPmWorks, linkedWorkIds]);
 

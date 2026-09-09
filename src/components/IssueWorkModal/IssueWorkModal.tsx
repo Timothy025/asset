@@ -127,7 +127,9 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         cpId: w.cpId,
         charger: w.charger,
         stationName: w.stationName,
-        assignee: w.assignee
+        assignee: w.assignee,
+        priority: w.priority,
+        dateRange: w.maintenanceDue
       }));
   }, [stationPmWorks, linkedWorkIds]);
 

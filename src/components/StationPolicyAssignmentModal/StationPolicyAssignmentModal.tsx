@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import React, { useState, useEffect } from 'react';
 import { Modal, Card, Row, Col, Select, Tag, Button, Space, Table, Tooltip } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -13,6 +14,8 @@ export interface StationWorkSummary {
   charger?: string;
   stationName: string;
   assignee?: string;
+  priority?: string | number;
+  dateRange?: string;
 }
 
 export interface StationAssignment {
@@ -174,6 +177,41 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
   linkedWorks,
   isCreate = false
 }) => {
+  const getPriorityRender = (priority: string | number) => {
+    let p = String(priority).toLowerCase();
+    let text = p;
+    let label = '';
+    let svg = null;
+
+    if (p === '1' || p === 'urgent' || p === 'highest') {
+      label = '1'; text = 'Highest';
+      const color = '#f5222d';
+      svg = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L23 21H1L12 2Z" fill={color} /><text x="12" y="17" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{label}</text></svg>;
+    } else if (p === '2' || p === 'high') {
+      label = '2'; text = 'High';
+      const color = '#ff4d4f';
+      svg = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L23 21H1L12 2Z" fill={color} /><text x="12" y="17" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{label}</text></svg>;
+    } else if (p === '3' || p === 'medium') {
+      label = '3'; text = 'Medium';
+      svg = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M23 12L12 23L1 12L12 1L23 12Z" fill="#faad14" /><text x="12" y="16" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{label}</text></svg>;
+    } else if (p === '4' || p === 'low') {
+      label = '4'; text = 'Low';
+      svg = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22L1 3H23L12 22Z" fill="#52c41a" /><text x="12" y="11" fill="white" fontSize="12" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{label}</text></svg>;
+    }
+
+    if (svg) {
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, width: 90 }}>
+          <div style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            {svg}
+          </div>
+          <span style={{ fontSize: '13px', fontWeight: 500, color: '#262626' }}>{text}</span>
+        </div>
+      );
+    }
+    return <span style={{ fontSize: '13px', fontWeight: 500, color: '#262626', paddingLeft: 8 }}>{text}</span>;
+  };
+
   const [assignments, setAssignments] = useState<Record<string, StationAssignment>>({});
 
   // Group stations when modal becomes visible
@@ -257,7 +295,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
           title="Back to Work Details"
         />
         <div style={{ flex: 1 }}>
-          <h3 className="station-policy-modal-title">Review Station Policy & Assignees</h3>
+          <h3 className="station-policy-modal-title">Review Works</h3>
         </div>
       </div>
 
@@ -328,13 +366,29 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
               }
             },
             {
-              title: 'Policy',
-              key: 'policy',
-              width: 150,
+              title: 'Date Range',
+              key: 'dateRange',
+              width: 140,
               render: (_, record) => {
-                const config = getStationPolicyConfig(record.stationName);
-                const currentAssignment = assignments[record.stationName] || config;
-                return <span className="policy-info-name" style={{ fontSize: 13, fontWeight: 500 }}>{currentAssignment.policyName}</span>;
+                const works = linkedWorks.filter((w) => w.stationName === record.stationName);
+                if (works.length === 0) return <span>-</span>;
+                // If there are multiple, maybe just show the first one or a range
+                const dateRanges = works.map(w => w.dateRange).filter(Boolean);
+                if (dateRanges.length === 0) return <span>-</span>;
+                return <span style={{ fontSize: 13 }}>{dayjs(dateRanges[0]).format('D MMM YYYY')}</span>;
+              }
+            },
+            {
+              title: 'Priority',
+              key: 'priority',
+              width: 100,
+              render: (_, record) => {
+                const works = linkedWorks.filter((w) => w.stationName === record.stationName);
+                if (works.length === 0) return <span>-</span>;
+                const priorities = works.map(w => w.priority).filter(Boolean);
+                if (priorities.length === 0) return <span>-</span>;
+                const p = priorities[0];
+                return getPriorityRender(p as string | number);
               }
             },
             {
