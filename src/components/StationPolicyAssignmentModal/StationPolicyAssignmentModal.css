@@ -53,9 +53,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-height: 55vh;
-  overflow-y: auto;
-  padding-right: 4px;
+  overflow: visible;
+  padding-right: 0;
   margin-bottom: 20px;
 }
 
@@ -221,8 +220,23 @@
   padding-right: 24px !important;
 }
 
-/* Override Select dropdown in the table to be slightly denser like PM table controls */
+/* Consistent 6px border radius matching other input components in the app */
+.station-policy-assignment-modal .ant-select-selector,
+.station-policy-assignment-modal .ant-picker,
+.station-policy-assignment-modal .ant-input,
+.station-policy-assignment-modal .ant-input-affix-wrapper {
+  border-radius: 6px !important;
+}
+
 .station-policy-assignment-table .ant-select-selector {
   font-size: 13px !important;
-  border-radius: 4px !important;
+  border-radius: 6px !important;
+}
+
+.station-policy-assignment-table .ant-picker {
+  border-radius: 6px !important;
+}
+
+.station-policy-modal-footer .ant-btn {
+  border-radius: 6px !important;
 }

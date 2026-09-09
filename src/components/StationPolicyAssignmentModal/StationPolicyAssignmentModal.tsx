@@ -315,8 +315,8 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
       open={visible}
       onCancel={onCancel}
       footer={null}
-      width={1400}
-      style={{ maxWidth: '96vw' }}
+      width={1560}
+      style={{ maxWidth: '98vw' }}
       className="station-policy-assignment-modal"
       centered
       destroyOnClose
@@ -334,13 +334,12 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
         </div>
       </div>
 
-      <div className="station-cards-container" style={{ padding: '0 24px', overflowX: 'auto' }}>
+      <div className="station-cards-container" style={{ padding: 0, overflow: 'visible' }}>
         <Table
           className="station-policy-assignment-table"
           dataSource={allStationNames.map(name => ({ key: name, stationName: name }))}
           pagination={false}
-          size="small"
-          scroll={{ x: 1350 }}
+          size="middle"
           columns={[
             {
               title: 'Station',
@@ -416,9 +415,8 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                   <DatePicker.RangePicker
                     value={rangeValue}
                     format="D MMM YYYY"
-                    size="small"
                     allowClear={false}
-                    style={{ width: '100%', borderRadius: 4 }}
+                    style={{ width: '100%', borderRadius: 6 }}
                     onChange={(dates) => {
                       if (dates && dates[0] && dates[1]) {
                         updateStationField(record.stationName, 'dateRange', [
@@ -443,8 +441,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                   <Select
                     value={currentPriority}
                     onChange={(val) => updateStationField(record.stationName, 'priority', val)}
-                    style={{ width: '100%' }}
-                    size="small"
+                    style={{ width: '100%', borderRadius: 6 }}
                   >
                     <Option value="High">High</Option>
                     <Option value="Medium">Medium</Option>
@@ -465,7 +462,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                     value={currentAssignment.primaryApprover}
                     onChange={(val) => updateStationField(record.stationName, 'primaryApprover', val)}
                     placeholder="Select"
-                    style={{ width: '100%' }}
+                    style={{ width: '100%', borderRadius: 6 }}
                     allowClear
                   >
                     <Option value="Sarah Johnson">Sarah Johnson</Option>
@@ -490,7 +487,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                     value={currentAssignment.secondaryApprover}
                     onChange={(val) => updateStationField(record.stationName, 'secondaryApprover', val)}
                     placeholder="Select"
-                    style={{ width: '100%' }}
+                    style={{ width: '100%', borderRadius: 6 }}
                     allowClear
                   >
                     <Option value="Alex Turner">Alex Turner</Option>
@@ -515,7 +512,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                     value={currentAssignment.teamLead}
                     onChange={(val) => updateStationField(record.stationName, 'teamLead', val)}
                     placeholder="Select"
-                    style={{ width: '100%' }}
+                    style={{ width: '100%', borderRadius: 6 }}
                     allowClear
                   >
                     <Option value="John Smith">John Smith</Option>
@@ -558,7 +555,7 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
                     value={memberValues}
                     onChange={(val) => updateStationField(record.stationName, 'teamMembers', val)}
                     placeholder="Select assignee"
-                    style={{ width: '100%' }}
+                    style={{ width: '100%', borderRadius: 6 }}
                     maxTagCount="responsive"
                     allowClear
                   >
