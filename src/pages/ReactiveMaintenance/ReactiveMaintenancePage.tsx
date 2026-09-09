@@ -125,6 +125,7 @@ export interface ServiceWork {
   workingWorkAge?: string | number;
   underReviewApprover1WorkAge?: string | number;
   underReviewApprover2WorkAge?: string | number;
+  unassignedWorkAge?: string | number;
   completedOn?: string;
 }
 
@@ -158,12 +159,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: dayjs().add(3, 'day').format('YYYY-MM-DD'),
     charger: 'Kempower Satellite',
     typePower: 'AC | 22kW',
-    workAge: '18d',
-    assignedWorkAge: '17d',
-    acceptedWorkAge: '14d',
-    workingWorkAge: '13d',
-    underReviewApprover1WorkAge: '12d',
-    underReviewApprover2WorkAge: '11d'
+    workAge: '18 days',
+    unassignedWorkAge: '17 days',
+    assignedWorkAge: '17 days',
+    acceptedWorkAge: '14 days',
+    workingWorkAge: '13 days',
+    underReviewApprover1WorkAge: '12 days',
+    underReviewApprover2WorkAge: '11 days'
   },
   {
     key: '1',
@@ -194,12 +196,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: dayjs().add(7, 'day').format('YYYY-MM-DD'),
     charger: 'Kempower Satellite',
     typePower: 'DC | 150kW',
-    workAge: '9d',
-    assignedWorkAge: '7d',
-    acceptedWorkAge: '6d',
-    workingWorkAge: '4d',
-    underReviewApprover1WorkAge: '3d',
-    underReviewApprover2WorkAge: '2d'
+    workAge: '9 days',
+    unassignedWorkAge: '8 days',
+    assignedWorkAge: '7 days',
+    acceptedWorkAge: '6 days',
+    workingWorkAge: '4 days',
+    underReviewApprover1WorkAge: '3 days',
+    underReviewApprover2WorkAge: '2 days'
   },
   {
     key: '2',
@@ -230,12 +233,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: dayjs().add(20, 'day').format('YYYY-MM-DD'),
     charger: 'Tritium RTM75',
     typePower: 'DC | 200kW',
-    workAge: '29d',
-    assignedWorkAge: '25d',
-    acceptedWorkAge: '22d',
-    workingWorkAge: '20d',
-    underReviewApprover1WorkAge: '19d',
-    underReviewApprover2WorkAge: '18d'
+    workAge: '29 days',
+    unassignedWorkAge: '28 days',
+    assignedWorkAge: '25 days',
+    acceptedWorkAge: '22 days',
+    workingWorkAge: '20 days',
+    underReviewApprover1WorkAge: '19 days',
+    underReviewApprover2WorkAge: '18 days'
   },
   {
     key: '3',
@@ -265,12 +269,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-25',
     charger: 'ABB Terra 54',
     typePower: 'DC | 200kW',
-    workAge: '13d',
-    assignedWorkAge: '10d',
-    acceptedWorkAge: '9d',
-    workingWorkAge: '8d',
-    underReviewApprover1WorkAge: '7d',
-    underReviewApprover2WorkAge: '6d'
+    workAge: '13 days',
+    unassignedWorkAge: '12 days',
+    assignedWorkAge: '10 days',
+    acceptedWorkAge: '9 days',
+    workingWorkAge: '8 days',
+    underReviewApprover1WorkAge: '7 days',
+    underReviewApprover2WorkAge: '6 days'
   },
   {
     key: '4',
@@ -302,12 +307,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-17',
     charger: 'ChargePoint Express',
     typePower: 'DC | 75kW',
-    workAge: '6d',
-    assignedWorkAge: '2d',
-    acceptedWorkAge: '1d',
-    workingWorkAge: '0d',
-    underReviewApprover1WorkAge: '0d',
-    underReviewApprover2WorkAge: '0d'
+    workAge: '6 days',
+    unassignedWorkAge: '5 days',
+    assignedWorkAge: '2 days',
+    acceptedWorkAge: '1 days',
+    workingWorkAge: '0 days',
+    underReviewApprover1WorkAge: '0 days',
+    underReviewApprover2WorkAge: '0 days'
   },
   // Additional Unassigned Work Items
   {
@@ -338,12 +344,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-22',
     charger: 'ABB Terra 54',
     typePower: 'DC | 50kW',
-    workAge: '9d',
-    assignedWorkAge: '5d',
-    acceptedWorkAge: '2d',
-    workingWorkAge: '0d',
-    underReviewApprover1WorkAge: '0d',
-    underReviewApprover2WorkAge: '0d'
+    workAge: '9 days',
+    unassignedWorkAge: '8 days',
+    assignedWorkAge: '5 days',
+    acceptedWorkAge: '2 days',
+    workingWorkAge: '0 days',
+    underReviewApprover1WorkAge: '0 days',
+    underReviewApprover2WorkAge: '0 days'
   },
   {
     key: '6',
@@ -373,12 +380,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-24',
     charger: 'Kempower Satellite',
     typePower: 'DC | 75kW',
-    workAge: '21d',
-    assignedWorkAge: '19d',
-    acceptedWorkAge: '18d',
-    workingWorkAge: '16d',
-    underReviewApprover1WorkAge: '15d',
-    underReviewApprover2WorkAge: '14d'
+    workAge: '21 days',
+    unassignedWorkAge: '20 days',
+    assignedWorkAge: '19 days',
+    acceptedWorkAge: '18 days',
+    workingWorkAge: '16 days',
+    underReviewApprover1WorkAge: '15 days',
+    underReviewApprover2WorkAge: '14 days'
   },
   {
     key: '7',
@@ -408,12 +416,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-26',
     charger: 'Kempower Satellite',
     typePower: 'DC | 50kW',
-    workAge: '24d',
-    assignedWorkAge: '20d',
-    acceptedWorkAge: '17d',
-    workingWorkAge: '15d',
-    underReviewApprover1WorkAge: '14d',
-    underReviewApprover2WorkAge: '13d'
+    workAge: '24 days',
+    unassignedWorkAge: '23 days',
+    assignedWorkAge: '20 days',
+    acceptedWorkAge: '17 days',
+    workingWorkAge: '15 days',
+    underReviewApprover1WorkAge: '14 days',
+    underReviewApprover2WorkAge: '13 days'
   },
   // Additional Assigned Work Items
   {
@@ -445,12 +454,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-21',
     charger: 'Kempower Satellite',
     typePower: 'DC | 150kW',
-    workAge: '5d',
-    assignedWorkAge: '3d',
-    acceptedWorkAge: '1d',
-    workingWorkAge: '0d',
-    underReviewApprover1WorkAge: '0d',
-    underReviewApprover2WorkAge: '0d'
+    workAge: '5 days',
+    unassignedWorkAge: '4 days',
+    assignedWorkAge: '3 days',
+    acceptedWorkAge: '1 days',
+    workingWorkAge: '0 days',
+    underReviewApprover1WorkAge: '0 days',
+    underReviewApprover2WorkAge: '0 days'
   },
   {
     key: '9',
@@ -481,12 +491,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-23',
     charger: 'ABB Terra 54',
     typePower: 'DC | 75kW',
-    workAge: '12d',
-    assignedWorkAge: '8d',
-    acceptedWorkAge: '6d',
-    workingWorkAge: '4d',
-    underReviewApprover1WorkAge: '3d',
-    underReviewApprover2WorkAge: '2d'
+    workAge: '12 days',
+    unassignedWorkAge: '11 days',
+    assignedWorkAge: '8 days',
+    acceptedWorkAge: '6 days',
+    workingWorkAge: '4 days',
+    underReviewApprover1WorkAge: '3 days',
+    underReviewApprover2WorkAge: '2 days'
   },
   // Additional Working Work Items
   {
@@ -518,12 +529,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-19',
     charger: 'Kempower Satellite',
     typePower: 'AC | 22kW',
-    workAge: '24d',
-    assignedWorkAge: '22d',
-    acceptedWorkAge: '21d',
-    workingWorkAge: '19d',
-    underReviewApprover1WorkAge: '18d',
-    underReviewApprover2WorkAge: '17d'
+    workAge: '24 days',
+    unassignedWorkAge: '23 days',
+    assignedWorkAge: '22 days',
+    acceptedWorkAge: '21 days',
+    workingWorkAge: '19 days',
+    underReviewApprover1WorkAge: '18 days',
+    underReviewApprover2WorkAge: '17 days'
   },
   {
     key: '11',
@@ -554,12 +566,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-20',
     charger: 'Delta UFC 200',
     typePower: 'DC | 75kW',
-    workAge: '17d',
-    assignedWorkAge: '14d',
-    acceptedWorkAge: '12d',
-    workingWorkAge: '11d',
-    underReviewApprover1WorkAge: '10d',
-    underReviewApprover2WorkAge: '9d'
+    workAge: '17 days',
+    unassignedWorkAge: '16 days',
+    assignedWorkAge: '14 days',
+    acceptedWorkAge: '12 days',
+    workingWorkAge: '11 days',
+    underReviewApprover1WorkAge: '10 days',
+    underReviewApprover2WorkAge: '9 days'
   },
   {
     key: '12',
@@ -590,12 +603,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-18',
     charger: 'ABB Terra 54',
     typePower: 'AC | 22kW',
-    workAge: '17d',
-    assignedWorkAge: '13d',
-    acceptedWorkAge: '10d',
-    workingWorkAge: '8d',
-    underReviewApprover1WorkAge: '7d',
-    underReviewApprover2WorkAge: '6d'
+    workAge: '17 days',
+    unassignedWorkAge: '16 days',
+    assignedWorkAge: '13 days',
+    acceptedWorkAge: '10 days',
+    workingWorkAge: '8 days',
+    underReviewApprover1WorkAge: '7 days',
+    underReviewApprover2WorkAge: '6 days'
   },
   // Additional Completed Work Items
   {
@@ -628,12 +642,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-16',
     charger: 'Tesla Supercharger V3',
     typePower: 'DC | 75kW',
-    workAge: '5d',
-    assignedWorkAge: '2d',
-    acceptedWorkAge: '1d',
-    workingWorkAge: '0d',
-    underReviewApprover1WorkAge: '0d',
-    underReviewApprover2WorkAge: '0d'
+    workAge: '5 days',
+    unassignedWorkAge: '4 days',
+    assignedWorkAge: '2 days',
+    acceptedWorkAge: '1 days',
+    workingWorkAge: '0 days',
+    underReviewApprover1WorkAge: '0 days',
+    underReviewApprover2WorkAge: '0 days'
   },
   {
     key: '14',
@@ -665,12 +680,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-15',
     charger: 'ChargePoint Express',
     typePower: 'DC | 75kW',
-    workAge: '29d',
-    assignedWorkAge: '26d',
-    acceptedWorkAge: '25d',
-    workingWorkAge: '24d',
-    underReviewApprover1WorkAge: '23d',
-    underReviewApprover2WorkAge: '22d'
+    workAge: '29 days',
+    unassignedWorkAge: '28 days',
+    assignedWorkAge: '26 days',
+    acceptedWorkAge: '25 days',
+    workingWorkAge: '24 days',
+    underReviewApprover1WorkAge: '23 days',
+    underReviewApprover2WorkAge: '22 days'
   },
   {
     key: '15',
@@ -702,12 +718,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-14',
     charger: 'ChargePoint Express',
     typePower: 'DC | 150kW',
-    workAge: '12d',
-    assignedWorkAge: '8d',
-    acceptedWorkAge: '6d',
-    workingWorkAge: '5d',
-    underReviewApprover1WorkAge: '4d',
-    underReviewApprover2WorkAge: '3d'
+    workAge: '12 days',
+    unassignedWorkAge: '11 days',
+    assignedWorkAge: '8 days',
+    acceptedWorkAge: '6 days',
+    workingWorkAge: '5 days',
+    underReviewApprover1WorkAge: '4 days',
+    underReviewApprover2WorkAge: '3 days'
   },
   // Additional work items for better container population
   {
@@ -739,12 +756,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-25',
     charger: 'ChargePoint Express',
     typePower: 'DC | 200kW',
-    workAge: '17d',
-    assignedWorkAge: '13d',
-    acceptedWorkAge: '12d',
-    workingWorkAge: '10d',
-    underReviewApprover1WorkAge: '9d',
-    underReviewApprover2WorkAge: '8d'
+    workAge: '17 days',
+    unassignedWorkAge: '16 days',
+    assignedWorkAge: '13 days',
+    acceptedWorkAge: '12 days',
+    workingWorkAge: '10 days',
+    underReviewApprover1WorkAge: '9 days',
+    underReviewApprover2WorkAge: '8 days'
   },
   {
     key: '17',
@@ -775,12 +793,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-22',
     charger: 'ChargePoint Express',
     typePower: 'AC | 22kW',
-    workAge: '27d',
-    assignedWorkAge: '24d',
-    acceptedWorkAge: '21d',
-    workingWorkAge: '19d',
-    underReviewApprover1WorkAge: '18d',
-    underReviewApprover2WorkAge: '17d'
+    workAge: '27 days',
+    unassignedWorkAge: '26 days',
+    assignedWorkAge: '24 days',
+    acceptedWorkAge: '21 days',
+    workingWorkAge: '19 days',
+    underReviewApprover1WorkAge: '18 days',
+    underReviewApprover2WorkAge: '17 days'
   },
   {
     key: '18',
@@ -811,12 +830,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-21',
     charger: 'ChargePoint Express',
     typePower: 'DC | 50kW',
-    workAge: '26d',
-    assignedWorkAge: '22d',
-    acceptedWorkAge: '20d',
-    workingWorkAge: '19d',
-    underReviewApprover1WorkAge: '18d',
-    underReviewApprover2WorkAge: '17d'
+    workAge: '26 days',
+    unassignedWorkAge: '25 days',
+    assignedWorkAge: '22 days',
+    acceptedWorkAge: '20 days',
+    workingWorkAge: '19 days',
+    underReviewApprover1WorkAge: '18 days',
+    underReviewApprover2WorkAge: '17 days'
   },
   {
     key: '19',
@@ -847,12 +867,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-23',
     charger: 'ABB Terra 54',
     typePower: 'DC | 75kW',
-    workAge: '9d',
-    assignedWorkAge: '5d',
-    acceptedWorkAge: '2d',
-    workingWorkAge: '1d',
-    underReviewApprover1WorkAge: '0d',
-    underReviewApprover2WorkAge: '0d'
+    workAge: '9 days',
+    unassignedWorkAge: '8 days',
+    assignedWorkAge: '5 days',
+    acceptedWorkAge: '2 days',
+    workingWorkAge: '1 days',
+    underReviewApprover1WorkAge: '0 days',
+    underReviewApprover2WorkAge: '0 days'
   },
   {
     key: '20',
@@ -883,12 +904,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-19',
     charger: 'Delta UFC 200',
     typePower: 'DC | 350kW',
-    workAge: '6d',
-    assignedWorkAge: '3d',
-    acceptedWorkAge: '2d',
-    workingWorkAge: '0d',
-    underReviewApprover1WorkAge: '0d',
-    underReviewApprover2WorkAge: '0d'
+    workAge: '6 days',
+    unassignedWorkAge: '5 days',
+    assignedWorkAge: '3 days',
+    acceptedWorkAge: '2 days',
+    workingWorkAge: '0 days',
+    underReviewApprover1WorkAge: '0 days',
+    underReviewApprover2WorkAge: '0 days'
   },
   {
     key: '21',
@@ -919,12 +941,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-20',
     charger: 'Kempower Satellite',
     typePower: 'AC | 22kW',
-    workAge: '15d',
-    assignedWorkAge: '12d',
-    acceptedWorkAge: '11d',
-    workingWorkAge: '10d',
-    underReviewApprover1WorkAge: '9d',
-    underReviewApprover2WorkAge: '8d'
+    workAge: '15 days',
+    unassignedWorkAge: '14 days',
+    assignedWorkAge: '12 days',
+    acceptedWorkAge: '11 days',
+    workingWorkAge: '10 days',
+    underReviewApprover1WorkAge: '9 days',
+    underReviewApprover2WorkAge: '8 days'
   },
   {
     key: '22',
@@ -956,12 +979,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-15',
     charger: 'Delta UFC 200',
     typePower: 'DC | 150kW',
-    workAge: '30d',
-    assignedWorkAge: '29d',
-    acceptedWorkAge: '27d',
-    workingWorkAge: '26d',
-    underReviewApprover1WorkAge: '25d',
-    underReviewApprover2WorkAge: '24d'
+    workAge: '30 days',
+    unassignedWorkAge: '29 days',
+    assignedWorkAge: '29 days',
+    acceptedWorkAge: '27 days',
+    workingWorkAge: '26 days',
+    underReviewApprover1WorkAge: '25 days',
+    underReviewApprover2WorkAge: '24 days'
   },
   {
     key: '23',
@@ -993,12 +1017,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-14',
     charger: 'ABB Terra 54',
     typePower: 'DC | 350kW',
-    workAge: '25d',
-    assignedWorkAge: '23d',
-    acceptedWorkAge: '20d',
-    workingWorkAge: '19d',
-    underReviewApprover1WorkAge: '18d',
-    underReviewApprover2WorkAge: '17d'
+    workAge: '25 days',
+    unassignedWorkAge: '24 days',
+    assignedWorkAge: '23 days',
+    acceptedWorkAge: '20 days',
+    workingWorkAge: '19 days',
+    underReviewApprover1WorkAge: '18 days',
+    underReviewApprover2WorkAge: '17 days'
   },
   {
     key: '24',
@@ -1029,12 +1054,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-24',
     charger: 'Tesla Supercharger V3',
     typePower: 'DC | 200kW',
-    workAge: '10d',
-    assignedWorkAge: '9d',
-    acceptedWorkAge: '7d',
-    workingWorkAge: '5d',
-    underReviewApprover1WorkAge: '4d',
-    underReviewApprover2WorkAge: '3d'
+    workAge: '10 days',
+    unassignedWorkAge: '9 days',
+    assignedWorkAge: '9 days',
+    acceptedWorkAge: '7 days',
+    workingWorkAge: '5 days',
+    underReviewApprover1WorkAge: '4 days',
+    underReviewApprover2WorkAge: '3 days'
   },
   {
     key: '25',
@@ -1065,12 +1091,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-26',
     charger: 'Kempower Satellite',
     typePower: 'AC | 22kW',
-    workAge: '6d',
-    assignedWorkAge: '5d',
-    acceptedWorkAge: '4d',
-    workingWorkAge: '3d',
-    underReviewApprover1WorkAge: '2d',
-    underReviewApprover2WorkAge: '1d'
+    workAge: '6 days',
+    unassignedWorkAge: '5 days',
+    assignedWorkAge: '5 days',
+    acceptedWorkAge: '4 days',
+    workingWorkAge: '3 days',
+    underReviewApprover1WorkAge: '2 days',
+    underReviewApprover2WorkAge: '1 days'
   },
   // In-Review status mock data
   {
@@ -1102,12 +1129,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-21',
     charger: 'ABB Terra 54',
     typePower: 'DC | 350kW',
-    workAge: '24d',
-    assignedWorkAge: '20d',
-    acceptedWorkAge: '18d',
-    workingWorkAge: '16d',
-    underReviewApprover1WorkAge: '15d',
-    underReviewApprover2WorkAge: '14d'
+    workAge: '24 days',
+    unassignedWorkAge: '23 days',
+    assignedWorkAge: '20 days',
+    acceptedWorkAge: '18 days',
+    workingWorkAge: '16 days',
+    underReviewApprover1WorkAge: '15 days',
+    underReviewApprover2WorkAge: '14 days'
   },
   {
     key: '27',
@@ -1138,12 +1166,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-23',
     charger: 'ABB Terra 54',
     typePower: 'DC | 50kW',
-    workAge: '29d',
-    assignedWorkAge: '26d',
-    acceptedWorkAge: '24d',
-    workingWorkAge: '22d',
-    underReviewApprover1WorkAge: '21d',
-    underReviewApprover2WorkAge: '20d'
+    workAge: '29 days',
+    unassignedWorkAge: '28 days',
+    assignedWorkAge: '26 days',
+    acceptedWorkAge: '24 days',
+    workingWorkAge: '22 days',
+    underReviewApprover1WorkAge: '21 days',
+    underReviewApprover2WorkAge: '20 days'
   },
   {
     key: '28',
@@ -1174,12 +1203,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-22',
     charger: 'ChargePoint Express',
     typePower: 'DC | 50kW',
-    workAge: '9d',
-    assignedWorkAge: '6d',
-    acceptedWorkAge: '3d',
-    workingWorkAge: '2d',
-    underReviewApprover1WorkAge: '1d',
-    underReviewApprover2WorkAge: '0d'
+    workAge: '9 days',
+    unassignedWorkAge: '8 days',
+    assignedWorkAge: '6 days',
+    acceptedWorkAge: '3 days',
+    workingWorkAge: '2 days',
+    underReviewApprover1WorkAge: '1 days',
+    underReviewApprover2WorkAge: '0 days'
   },
   {
     key: '29',
@@ -1210,12 +1240,13 @@ const serviceWorksData: ServiceWork[] = [
     dueDate: '2024-01-24',
     charger: 'Tritium RTM75',
     typePower: 'DC | 200kW',
-    workAge: '21d',
-    assignedWorkAge: '17d',
-    acceptedWorkAge: '14d',
-    workingWorkAge: '13d',
-    underReviewApprover1WorkAge: '12d',
-    underReviewApprover2WorkAge: '11d'
+    workAge: '21 days',
+    unassignedWorkAge: '20 days',
+    assignedWorkAge: '17 days',
+    acceptedWorkAge: '14 days',
+    workingWorkAge: '13 days',
+    underReviewApprover1WorkAge: '12 days',
+    underReviewApprover2WorkAge: '11 days'
   }
 ];
 
@@ -1309,6 +1340,7 @@ const DEFAULT_VISIBLE_COLUMN_KEYS = [
   'scheduledStartDeviation',
   'workAgeGroup',
   'workAge',
+  'unassignedWorkAge',
   'assignedWorkAge',
   'acceptedWorkAge',
   'workingWorkAge',
@@ -1335,6 +1367,7 @@ const BASE_RM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     label: 'Work Age Breakdown',
     children: [
       { key: 'workAge', label: 'Total work age' },
+      { key: 'unassignedWorkAge', label: 'Unassigned work age' },
       { key: 'assignedWorkAge', label: 'Assigned work age' },
       { key: 'acceptedWorkAge', label: 'Accepted work age' },
       { key: 'workingWorkAge', label: 'Working work age' },
@@ -2318,7 +2351,7 @@ const ReactiveMaintenancePage: React.FC = () => {
 
   const getAge = (createdDate: string) => {
     const diff = Math.max(0, dayjs().diff(dayjs(createdDate), 'day'));
-    return `${diff}d`;
+    return `${diff} days`;
   };
 
   const getScheduledRange = (start: string, end?: string) => {
@@ -2860,6 +2893,19 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       },
       width: 120,
       render: (text: string | number, record: ServiceWork) => <span style={{ fontSize: '13px' }}>{text || getAge(record.createdDate)}</span>
+    },
+    {
+      title: 'Unassigned work age',
+      dataIndex: 'unassignedWorkAge',
+      key: 'unassignedWorkAge',
+      sorter: (a: ServiceWork, b: ServiceWork) => parseInt(String(a.unassignedWorkAge || '0')) - parseInt(String(b.unassignedWorkAge || '0')),
+      filterDropdown: (props: any) => <NumberFilterDropdown {...props} title="Unassigned Work Age" />,
+      onFilter: (value: any, record: ServiceWork) => {
+        const days = parseInt(String(record.unassignedWorkAge || '0'));
+        return matchesWorkAgeRange(days, value);
+      },
+      width: 155,
+      render: (text: string | number) => <span style={{ fontSize: '13px' }}>{text || '-'}</span>
     },
     {
       title: 'Assigned work age',

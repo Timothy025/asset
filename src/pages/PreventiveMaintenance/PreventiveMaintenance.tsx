@@ -277,6 +277,10 @@ const getStatusAgeDays = (task: MaintenanceTask, field: string): number => {
 
   // Demo ages: fill stages that have already happened (Unassigned shows prior-cycle ages).
 
+  if (field === 'unassignedWorkAge') {
+    return status === 'Unassigned' ? (hash % 7) + 1 : 0;
+  }
+
   if (field === 'assignedWorkAge') {
     return (hash % 8) + 1;
   }
@@ -323,6 +327,7 @@ const DEFAULT_VISIBLE_COLUMN_KEYS = [
   'scheduledStartDeviation',
   'workAgeGroup',
   'workAge',
+  'unassignedWorkAge',
   'assignedWorkAge',
   'acceptedWorkAge',
   'workingWorkAge',
@@ -359,6 +364,7 @@ const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     label: 'Work Age Breakdown',
     children: [
       { key: 'workAge', label: 'Total work age' },
+      { key: 'unassignedWorkAge', label: 'Unassigned work age' },
       { key: 'assignedWorkAge', label: 'Assigned work age' },
       { key: 'acceptedWorkAge', label: 'Accepted work age' },
       { key: 'workingWorkAge', label: 'Working work age' },
@@ -1764,6 +1770,23 @@ const PreventiveMaintenance: React.FC = () => {
         render: (date: string) => dayjs(date).format('D MMM YYYY')
       },
       {
+        title: 'Unassigned Work Age',
+        key: 'unassignedWorkAge',
+        width: 165,
+        filterDropdown: (props: any) => (
+          <NumberFilterDropdown {...props} title="Unassigned Work Age" />
+        ),
+        onFilter: (value: any, record: MaintenanceTask) =>
+          matchesWorkAgeRange(getStatusAgeDays(record, 'unassignedWorkAge'), value),
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
+          getStatusAgeDays(a, 'unassignedWorkAge') - getStatusAgeDays(b, 'unassignedWorkAge'),
+        sortDirections: ['ascend', 'descend'] as SortOrder[],
+        render: (_: any, record: MaintenanceTask) => {
+          const days = Math.max(0, getStatusAgeDays(record, 'unassignedWorkAge'));
+          return days === 0 ? <span style={{ color: '#8c8c8c' }}>-</span> : <span>{days} days</span>;
+        }
+      },
+      {
         title: (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             Maintenance Due
@@ -1989,8 +2012,8 @@ const PreventiveMaintenance: React.FC = () => {
         sortDirections: ['ascend', 'descend'] as SortOrder[],
         render: (_val: string, record: MaintenanceTask) => {
           const days = Math.max(0, getStatusAgeDays(record, 'workAge'));
-          if (days === 0) return '0d';
-          return `${days}d`;
+          if (days === 0) return '0 days';
+          return `${days} days`;
         }
       },
       {
@@ -2033,7 +2056,7 @@ const PreventiveMaintenance: React.FC = () => {
         render: (_: any, record: MaintenanceTask) => {
           const days = Math.max(0, getStatusAgeDays(record, 'assignedWorkAge'));
           if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days}d</span>;
+          return <span>{days} days</span>;
         }
       },
       {
@@ -2076,7 +2099,7 @@ const PreventiveMaintenance: React.FC = () => {
         render: (_: any, record: MaintenanceTask) => {
           const days = Math.max(0, getStatusAgeDays(record, 'acceptedWorkAge'));
           if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days}d</span>;
+          return <span>{days} days</span>;
         }
       },
       {
@@ -2119,7 +2142,7 @@ const PreventiveMaintenance: React.FC = () => {
         render: (_: any, record: MaintenanceTask) => {
           const days = Math.max(0, getStatusAgeDays(record, 'workingWorkAge'));
           if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days}d</span>;
+          return <span>{days} days</span>;
         }
       },
       {
@@ -2162,7 +2185,7 @@ const PreventiveMaintenance: React.FC = () => {
         render: (_: any, record: MaintenanceTask) => {
           const days = Math.max(0, getStatusAgeDays(record, 'underReviewApprover1WorkAge'));
           if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days}d</span>;
+          return <span>{days} days</span>;
         }
       },
       {
@@ -2205,7 +2228,7 @@ const PreventiveMaintenance: React.FC = () => {
         render: (_: any, record: MaintenanceTask) => {
           const days = Math.max(0, getStatusAgeDays(record, 'underReviewApprover2WorkAge'));
           if (days === 0) return <span style={{ color: '#8c8c8c' }}>-</span>;
-          return <span>{days}d</span>;
+          return <span>{days} days</span>;
         }
       },
       {
@@ -2594,8 +2617,8 @@ const PreventiveMaintenance: React.FC = () => {
         sla: 'NA',
         workAge: (() => {
           const days = Math.max(dayjs().diff(dayjs(maintenanceTask.commissionedOn || maintenanceTask.lastService || '2024-01-20'), 'day'), 0);
-          if (days === 0) return '0d';
-          return `${days}d`;
+          if (days === 0) return '0 days';
+          return `${days} days`;
         })(),
         stationName: maintenanceTask.stationName,
         chargePoint: maintenanceTask.cpId || '-',
