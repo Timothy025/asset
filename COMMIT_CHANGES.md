@@ -2619,3 +2619,13 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/components/IssueWorkModal/IssueWorkModal.css`
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
 - **Summary**: Redesigned policy group collapse/expand cards in the bulk Review & Issue PM Works modal to match the application's Template Builder card UI pattern. Replaced the custom square chevron box with the standard `faCaretDown` caret icon positioned at the right of the header with smooth 180-degree rotation transition (`transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)`). Aligned card borders (`1px solid #cbd5e1`), subtle background (`#f8fafc`), header padding, and typography with Template Builder's `.work-section-card` styling.
+
+---
+
+### Commit: `607afa4`
+- **Date**: Wed Sep 9 16:27:14 2026 +0530
+- **Message**: `style(issue-modal): remove issuance summary badge from modal footer`
+- **Files Modified**:
+  - `src/components/IssueWorkModal/IssueWorkModal.css`
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- **Summary**: Removed the bottom-left issuance summary block (`100 works ready for issuance / 4 policy groups • 1 work overridden` and document icon) from the modal footer. Aligned the footer action buttons (`Cancel` and `Confirm & Issue`) to the right (`justify-content: flex-end`).
