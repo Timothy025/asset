@@ -4,6 +4,30 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: f599986
+**Date:** 2026-09-09 18:17:26 +0530
+**Message:** feat(PolicyTab): support multiple works per policy with +N badge and Installation hover card
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+- src/utils/policyManagement.ts
+
+**Summary:**
+Added support for multiple works per policy in Preventive Maintenance Policy Master Data:
+1. **Data Model Updates**:
+   - Extended `MaintenancePolicy` interface in `src/utils/policyManagement.ts` with `workNames?: string[]`.
+   - Updated `INITIAL_MAINTENANCE_POLICIES` so policies like `POL-001`, `POL-005`, and `POL-002` have multiple works defined in `assetCarePlan` and `workNames` (e.g. `+1` or `+2`), while leaving others as single-work policies.
+   - Bumped `MAINTENANCE_POLICY_STORAGE_KEY` to `pm-policies-list-v5` and added auto-migration check to ensure stored policies sync with multiple works.
+2. **Work Name Column UI**:
+   - Renders the primary work name followed by a `+{count - 1}` tag (e.g., `+1`) if more than 1 work is configured for the policy.
+   - Hovering over the `+{count}` tag displays a styled card identical to the Installation module Charger info hover: gray bordered outer card, bold "Works Configuration" header, white inner cards for each work with work number/name, template, frequency, and a bottom summary line ("Total: X works").
+3. **Search & Filter**:
+   - Extended Work Name column filter and global search in `PolicyTab.tsx` to search across all work names in `assetCarePlan` / `workNames`.
+4. **Policy Create, Edit & Duplicate**:
+   - Updated policy submission and duplication handlers to preserve and populate `workNames` array alongside `assetCarePlan`.
+
+---
+
 ## Commit: ead1ff6
 **Date:** 2026-09-09 17:59:43 +0530
 **Message:** fix(IssueWorkModal): remove duplicate close button from Review & Issue PM Works modal
