@@ -2600,3 +2600,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/components/IssueWorkModal/IssueWorkModal.css`
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
 - **Summary**: Refactored the work item rows inside each policy group to use Ant Design's `<Table>` component, ensuring full visual and behavioral alignment with application table standards (hover states, padding, column alignments). Replaced inline SVGs with standard FontAwesome icons (`faChevronDown`, `faChevronRight`, `faFileAlt`, `faPaperPlane`, `faTimes`). Applied application design tokens for typography (`IBM Plex Sans`), brand colors (`#E23151`, `#0065FF`), and standard status chips (`.policy-status-chip.covered` and `.policy-status-chip.gap`).
+
+---
+
+### Commit: `7f27c2d`
+- **Date**: Wed Sep 9 16:16:31 2026 +0530
+- **Message**: `style(issue-modal): remove icon from Confirm & Issue button`
+- **Files Modified**:
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- **Summary**: Removed the icon from the "Confirm & Issue" button in the bulk Review & Issue PM Works modal to keep buttons clean with text only.
