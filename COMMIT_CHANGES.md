@@ -4,6 +4,21 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 37fedea
+**Date:** 2026-09-09 12:40:25 +0530
+**Message:** fix: align Work, Frequency, and Template fields on same row in Create PM Policy modal
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Fixed alignment in the "Add work to policy" table inside the Create / Edit PM Policy modal:
+1. Removed the redundant `Policy Name` header and column cell (which previously showed a dash `—`), ensuring the 3-column grid directly maps to `Work`, `Frequency`, and `Template`.
+2. Restored `Select Work Template` onto the same row alongside `Work` descriptions and `Frequency in months`.
+3. TypeScript check (`tsc --noEmit`) verified with zero errors.
+
+---
+
 ## Commit: 321f878
 **Date:** 2026-09-09 11:14:56 +0530
 **Message:** feat: format Created At date in policy tables
