@@ -978,28 +978,100 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       width: 150,
       sorter: (a: PMPolicy, b: PMPolicy) => (a.leadAssignee || '').localeCompare(b.leadAssignee || ''),
       ...getTextFilter('leadAssignee'),
-      render: (_: unknown, record: PMPolicy) => (
-        <Text style={{ fontSize: '13px', color: '#374151' }}>
-          {record.leadAssignee || '—'}
-        </Text>
-      )
+      render: (_: unknown, record: PMPolicy) => {
+        const lead = record.leadAssignee
+        if (!lead) return <Text type="secondary">—</Text>
+        return (
+          <Tag
+            style={{
+              margin: 0,
+              fontSize: '13px',
+              padding: '2px 6px',
+              height: '20px',
+              lineHeight: '16px',
+              backgroundColor: '#1890ff',
+              color: '#ffffff',
+              border: '1px solid #1890ff',
+              whiteSpace: 'nowrap',
+              maxWidth: '120px',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}
+          >
+            {lead}
+          </Tag>
+        )
+      }
     },
     {
       title: 'Assignee',
       key: 'assignee',
-      width: 180,
+      width: 220,
       ...getTextFilter('assignee'),
       render: (_: unknown, record: PMPolicy) => {
         const assignees = getPolicyAssignees(record.assignee)
         if (!assignees.length) return <Text type="secondary">—</Text>
+
+        const displayAssignees = assignees.slice(0, 2)
+        const remainingCount = assignees.length - displayAssignees.length
+
         return (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-            {assignees.map((name) => (
-              <Tag key={name} style={{ margin: 0, borderRadius: 4 }}>
+          <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+            {displayAssignees.map((name, index) => (
+              <Tag
+                key={index}
+                style={{
+                  margin: 0,
+                  fontSize: '13px',
+                  padding: '2px 6px',
+                  height: '20px',
+                  lineHeight: '16px',
+                  backgroundColor: '#e6f7ff',
+                  color: '#1890ff',
+                  border: '1px solid #91d5ff',
+                  flexShrink: 0,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  maxWidth: '85px'
+                }}
+              >
                 {name}
               </Tag>
             ))}
-          </div>
+            {remainingCount > 0 && (
+              <Tooltip
+                title={
+                  <div>
+                    {assignees.slice(2).map((name, index) => (
+                      <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
+                        {name}
+                      </div>
+                    ))}
+                  </div>
+                }
+                placement="top"
+              >
+                <Tag
+                  style={{
+                    margin: 0,
+                    fontSize: '13px',
+                    padding: '2px 6px',
+                    height: '20px',
+                    lineHeight: '16px',
+                    cursor: 'pointer',
+                    backgroundColor: '#f0f0f0',
+                    color: '#666666',
+                    border: '1px solid #d9d9d9',
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  +{remainingCount}
+                </Tag>
+              </Tooltip>
+            )}
+          </span>
         )
       }
     },
