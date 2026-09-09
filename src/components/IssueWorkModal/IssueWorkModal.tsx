@@ -827,9 +827,8 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
             </Form.Item>
 
             <Form.Item
-              label={<span>Description <span style={{ color: '#ff4d4f' }}>*</span></span>}
+              label="Description"
               name="description"
-              rules={[{ required: true, message: 'Please enter a description' }]}
             >
               <TextArea
                 placeholder="Enter work description"
