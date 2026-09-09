@@ -4,6 +4,32 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 8cb64d4
+**Date:** 2026-09-09 11:06:34 +0530
+**Message:** feat: implement PM policy sort, search, and filter matching specification
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Implemented sorting, text search, and multi-select filtering for the Preventive Maintenance (PM) policy table according to specifications:
+1. **Search:**
+   - **Policy Name:** Text search dropdown filter on the column header and integrated into the global search bar.
+   - **Work Name:** Text search dropdown filter on the column header and integrated into the global search bar.
+2. **Sort:**
+   - **Work Type:** Ascending / Descending sorter.
+   - **Frequency:** Numeric month-based Ascending / Descending sorter.
+   - **Created Date:** Chronological Ascending / Descending sorter.
+3. **Filter:**
+   - **Work Type:** Multi-select checkbox filter for 'Station' and 'Charger'.
+   - **Hierarchy:** Multi-select checkable tree filter across hierarchy levels and paths.
+   - **Charger Type:** Multi-select checkbox filter for 'All', 'AC', and 'DC'.
+   - **OEM / Make:** Searchable multi-select filter featuring 'All' + Master Data OEMs ('ABB', 'Exicom', 'TellusPower', 'Delta', 'Tritium', etc.).
+   - **Work Template:** Searchable multi-select checkbox filter across all active PM policy and system templates.
+4. TypeScript check (`tsc --noEmit`) passed with zero errors.
+
+---
+
 ## Commit: 40e4fdf
 **Date:** 2026-09-09 11:03:45 +0530
 **Message:** feat: render Primary Approver as dark blue chip and Secondary Approver as light blue chip in policies table
