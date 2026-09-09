@@ -2590,3 +2590,13 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
 - **Summary**: Aligned the bulk "Review & Issue PM Works" modal design with the reference mockup. Implemented the Common Settings banner, policy group cards with collapsible sections, subtitle description lines visible across states, row numbering, station and CPID labels, clickable blue styles for assignees/dates/priority, "Using policy" and "Overridden" status tags, and bottom summary toolbar with document icon and issue button.
+
+---
+
+### Commit: `ab7897b`
+- **Date**: Wed Sep 9 16:15:10 2026 +0530
+- **Message**: `feat(issue-modal): align bulk review works modal with application UI standards (Ant Design Table, IBM Plex Sans, FontAwesome icons, status chips)`
+- **Files Modified**:
+  - `src/components/IssueWorkModal/IssueWorkModal.css`
+  - `src/components/IssueWorkModal/IssueWorkModal.tsx`
+- **Summary**: Refactored the work item rows inside each policy group to use Ant Design's `<Table>` component, ensuring full visual and behavioral alignment with application table standards (hover states, padding, column alignments). Replaced inline SVGs with standard FontAwesome icons (`faChevronDown`, `faChevronRight`, `faFileAlt`, `faPaperPlane`, `faTimes`). Applied application design tokens for typography (`IBM Plex Sans`), brand colors (`#E23151`, `#0065FF`), and standard status chips (`.policy-status-chip.covered` and `.policy-status-chip.gap`).
