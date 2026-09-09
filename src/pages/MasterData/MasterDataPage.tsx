@@ -4873,6 +4873,7 @@ const MasterDataPage: React.FC = () => {
         okText="OK"
         cancelText="Cancel"
         width={500}
+        className="charger-catalog-modal type-power-modal"
         destroyOnHidden
         cancelButtonProps={{
           style: {
@@ -4904,6 +4905,7 @@ const MasterDataPage: React.FC = () => {
             minPowerKw: 3.3,
             maxPowerKw: 22
           }}
+          className="charger-catalog-form type-power-form"
           style={{ marginTop: 16 }}
         >
           <Form.Item
@@ -4934,10 +4936,12 @@ const MasterDataPage: React.FC = () => {
                 ]}
               >
                 <InputNumber
+                  className="rounded-power-input"
                   style={{ width: '100%' }}
                   placeholder="e.g. 3.3"
                   min={0.1}
                   step={0.1}
+                  controls={false}
                   addonAfter="kW"
                 />
               </Form.Item>
@@ -4952,10 +4956,12 @@ const MasterDataPage: React.FC = () => {
                 ]}
               >
                 <InputNumber
+                  className="rounded-power-input"
                   style={{ width: '100%' }}
                   placeholder="e.g. 22"
                   min={0.1}
                   step={0.1}
+                  controls={false}
                   addonAfter="kW"
                 />
               </Form.Item>
