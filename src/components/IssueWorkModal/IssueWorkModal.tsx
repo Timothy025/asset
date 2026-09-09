@@ -405,14 +405,19 @@ export const EditableDateRange: React.FC<EditableDateRangeProps> = ({
 export const DEFAULT_GROUP1_WORKS: IssueWorkItemSummary[] = [
   { id: 'tn-1', workTitle: 'Station PM', stationName: 'Pune Central Station', cpId: '568' },
   { id: 'tn-2', workTitle: 'Station PM', stationName: 'Shell Recharge', cpId: '569' },
-  { id: 'tn-3', workTitle: 'Station PM', stationName: 'Nexus Mall Bangalore', cpId: '570', isOverridden: true, assignees: ['Mike Wilson'], priorityStr: 'Medium', dateRangeStr: '15 Sep 2026 – 15 Sep 2026' },
-  { id: 'tn-4', workTitle: 'Station PM', stationName: "McDonald's Chennai", cpId: '571' },
-  { id: 'tn-5', workTitle: 'Station PM', stationName: 'Tidel Park', cpId: '572' },
-  { id: 'tn-6', workTitle: 'Station PM', stationName: 'Anna Nagar Station', cpId: '573' },
-  { id: 'tn-7', workTitle: 'Station PM', stationName: 'Guindy Central', cpId: '574' },
-  { id: 'tn-8', workTitle: 'Station PM', stationName: 'Velachery Hub', cpId: '575' },
-  { id: 'tn-9', workTitle: 'Station PM', stationName: 'Tambaram Express', cpId: '576' },
-  { id: 'tn-10', workTitle: 'Station PM', stationName: 'ECR Point', cpId: '577' }
+  {
+    id: 'tn-3',
+    workTitle: 'Station PM',
+    stationName: 'Nexus Mall Bangalore',
+    cpId: '1288',
+    isOverridden: true,
+    assignees: ['John Smith', 'Sarah Johnson'],
+    teamLead: 'James Carter',
+    primaryApprover: 'Alex Manager',
+    secondaryApprover: 'Sam Reviewer',
+    priorityStr: 'High',
+    dateRangeStr: '12 Sep 2026 – 12 Sep 2026'
+  }
 ];
 
 export const DEFAULT_GROUP2_WORKS: IssueWorkItemSummary[] = [
@@ -484,14 +489,18 @@ const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
   const [showAll, setShowAll] = React.useState(false);
   const visibleItems = showAll ? items : items.slice(0, SHOW_LIMIT);
 
+  const customWorks = items.filter((item) => item.isOverridden);
+  const policyWorksCount = Math.max(0, count - customWorks.length);
+
   const columns: any[] = [
     {
       title: '#',
       dataIndex: 'index',
       key: 'index',
-      width: 32,
+      width: 36,
+      align: 'center' as const,
       render: (_: any, __: any, index: number) => (
-        <span style={{ fontWeight: 700, color: '#111827', fontSize: 13 }}>
+        <span style={{ fontWeight: 600, color: '#64748b', fontSize: 12 }}>
           {index + 1}
         </span>
       )
@@ -501,80 +510,137 @@ const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
       key: 'station',
       width: 220,
       render: (_: any, record: IssueWorkItemSummary) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
-          <span style={{ fontWeight: 700, color: '#111827' }}>{record.stationName}</span>
-          {record.cpId && (
-            <>
-              <span style={{ color: '#cbd5e1' }}>|</span>
-              <span style={{ color: '#6b7280', fontSize: 12 }}>CPID-{record.cpId}</span>
-            </>
-          )}
+        <div>
+          <div style={{ fontWeight: 600, color: '#111827', fontSize: 13 }}>
+            {record.stationName}
+          </div>
+          <div style={{ fontSize: 11.5, color: '#64748b', display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
+            <span>{record.workTitle || 'Station PM'}</span>
+            {record.cpId && (
+              <>
+                <span style={{ color: '#cbd5e1' }}>•</span>
+                <span style={{ color: '#0369a1', fontWeight: 600 }}>Work {record.cpId}</span>
+              </>
+            )}
+          </div>
         </div>
       )
     },
     {
-      title: 'Work Details',
-      key: 'description',
+      title: 'Assignees',
+      key: 'assignees',
+      width: 190,
       render: (_: any, record: IssueWorkItemSummary) => {
         const itemAssignees = record.assignees && record.assignees.length > 0 ? record.assignees : groupAssignees;
-        const itemLead = record.teamLead || groupLead;
-        const itemPrimary = record.primaryApprover || groupPrimary;
-        const itemSecondary = record.secondaryApprover || groupSecondary;
-        const itemPriority = record.priorityStr || (record.priority === 3 ? 'Medium' : groupPriority);
-        const itemDateRange = record.dateRangeStr || groupDateRange;
-
         return (
-          <div style={{ fontSize: '12.5px', color: '#4b5563', lineHeight: 1.7 }}>
-            This work is assigned to{' '}
-            <EditableMultiSelect
-              value={itemAssignees}
-              options={ASSIGNEE_OPTIONS}
-              onChange={(vals) => onUpdateItem(record.id, { assignees: vals, isOverridden: true })}
-            />
-            , with{' '}
-            <EditableDropdown
-              value={itemLead}
-              options={TEAM_LEAD_OPTIONS}
-              onChange={(val) => onUpdateItem(record.id, { teamLead: val, isOverridden: true })}
-            />{' '}
-            as team lead, and will be approved by{' '}
-            <EditableDropdown
-              value={itemPrimary}
-              options={PRIMARY_APPROVER_OPTIONS}
-              onChange={(val) => onUpdateItem(record.id, { primaryApprover: val, isOverridden: true })}
-            />{' '}
-            (primary) and{' '}
-            <EditableDropdown
-              value={itemSecondary}
-              options={SECONDARY_APPROVER_OPTIONS}
-              onChange={(val) => onUpdateItem(record.id, { secondaryApprover: val, isOverridden: true })}
-            />{' '}
-            (secondary).
-            <br />
-            It will be issued with{' '}
-            <EditableDropdown
-              value={itemPriority}
-              options={PRIORITY_OPTIONS}
-              onChange={(val) => onUpdateItem(record.id, { priorityStr: val, isOverridden: true })}
-            />{' '}
-            priority for{' '}
-            <EditableDateRange
-              value={itemDateRange}
-              onChange={(val) => onUpdateItem(record.id, { dateRangeStr: val, isOverridden: true })}
-            />
-            .
-          </div>
+          <EditableMultiSelect
+            value={itemAssignees}
+            options={ASSIGNEE_OPTIONS}
+            onChange={(vals) => onUpdateItem(record.id, { assignees: vals, isOverridden: true })}
+          />
+        );
+      }
+    },
+    {
+      title: 'Team Lead',
+      key: 'teamLead',
+      width: 140,
+      render: (_: any, record: IssueWorkItemSummary) => {
+        const itemLead = record.teamLead || groupLead;
+        return (
+          <EditableDropdown
+            value={itemLead}
+            options={TEAM_LEAD_OPTIONS}
+            onChange={(val) => onUpdateItem(record.id, { teamLead: val, isOverridden: true })}
+          />
+        );
+      }
+    },
+    {
+      title: 'Primary Approver',
+      key: 'primaryApprover',
+      width: 140,
+      render: (_: any, record: IssueWorkItemSummary) => {
+        const itemPrimary = record.primaryApprover || groupPrimary;
+        return (
+          <EditableDropdown
+            value={itemPrimary}
+            options={PRIMARY_APPROVER_OPTIONS}
+            onChange={(val) => onUpdateItem(record.id, { primaryApprover: val, isOverridden: true })}
+          />
+        );
+      }
+    },
+    {
+      title: 'Secondary Approver',
+      key: 'secondaryApprover',
+      width: 140,
+      render: (_: any, record: IssueWorkItemSummary) => {
+        const itemSecondary = record.secondaryApprover || groupSecondary;
+        return (
+          <EditableDropdown
+            value={itemSecondary}
+            options={SECONDARY_APPROVER_OPTIONS}
+            onChange={(val) => onUpdateItem(record.id, { secondaryApprover: val, isOverridden: true })}
+          />
+        );
+      }
+    },
+    {
+      title: 'Priority',
+      key: 'priority',
+      width: 100,
+      render: (_: any, record: IssueWorkItemSummary) => {
+        const itemPriority = record.priorityStr || (record.priority === 3 ? 'Medium' : groupPriority);
+        return (
+          <EditableDropdown
+            value={itemPriority}
+            options={PRIORITY_OPTIONS}
+            onChange={(val) => onUpdateItem(record.id, { priorityStr: val, isOverridden: true })}
+          />
+        );
+      }
+    },
+    {
+      title: 'Date Range',
+      key: 'dateRange',
+      width: 195,
+      render: (_: any, record: IssueWorkItemSummary) => {
+        const itemDateRange = record.dateRangeStr || groupDateRange;
+        return (
+          <EditableDateRange
+            value={itemDateRange}
+            onChange={(val) => onUpdateItem(record.id, { dateRangeStr: val, isOverridden: true })}
+          />
         );
       }
     },
     {
       title: 'Status',
       key: 'status',
-      width: 120,
-      align: 'right' as const,
+      width: 110,
+      align: 'center' as const,
       render: (_: any, record: IssueWorkItemSummary) => (
         record.isOverridden ? (
-          <span className="policy-status-chip gap">Overridden</span>
+          <span
+            className="policy-status-chip gap"
+            title="Click to reset to policy"
+            style={{ cursor: 'pointer' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onUpdateItem(record.id, {
+                isOverridden: false,
+                assignees: undefined,
+                teamLead: undefined,
+                primaryApprover: undefined,
+                secondaryApprover: undefined,
+                priorityStr: undefined,
+                dateRangeStr: undefined
+              });
+            }}
+          >
+            Overridden ↺
+          </span>
         ) : (
           <span className="policy-status-chip covered">Using policy</span>
         )
@@ -615,31 +681,107 @@ const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
 
         {/* Subtitle description */}
         <div className="issue-bulk-policy-subtitle">
-          These {count} works are assigned to{' '}
-          <EditableMultiSelect
-            value={groupAssignees}
-            options={ASSIGNEE_OPTIONS}
-            onChange={(vals) => onUpdateGroup({ groupAssignees: vals })}
-          />
-          , with{' '}
-          <EditableDropdown
-            value={groupLead}
-            options={TEAM_LEAD_OPTIONS}
-            onChange={(val) => onUpdateGroup({ groupLead: val })}
-          />{' '}
-          as team lead, and will be approved by{' '}
-          <EditableDropdown
-            value={groupPrimary}
-            options={PRIMARY_APPROVER_OPTIONS}
-            onChange={(val) => onUpdateGroup({ groupPrimary: val })}
-          />{' '}
-          (primary) and{' '}
-          <EditableDropdown
-            value={groupSecondary}
-            options={SECONDARY_APPROVER_OPTIONS}
-            onChange={(val) => onUpdateGroup({ groupSecondary: val })}
-          />{' '}
-          (secondary).
+          {policyWorksCount > 0 && (
+            <div>
+              {policyWorksCount === 1
+                ? 'This 1 work is'
+                : `These ${policyWorksCount} work${policyWorksCount > 1 ? 's are' : ' is'}`}{' '}
+              assigned to{' '}
+              <EditableMultiSelect
+                value={groupAssignees}
+                options={ASSIGNEE_OPTIONS}
+                onChange={(vals) => onUpdateGroup({ groupAssignees: vals })}
+              />
+              , with{' '}
+              <EditableDropdown
+                value={groupLead}
+                options={TEAM_LEAD_OPTIONS}
+                onChange={(val) => onUpdateGroup({ groupLead: val })}
+              />{' '}
+              as team lead, and will be approved by{' '}
+              <EditableDropdown
+                value={groupPrimary}
+                options={PRIMARY_APPROVER_OPTIONS}
+                onChange={(val) => onUpdateGroup({ groupPrimary: val })}
+              />{' '}
+              (primary) and{' '}
+              <EditableDropdown
+                value={groupSecondary}
+                options={SECONDARY_APPROVER_OPTIONS}
+                onChange={(val) => onUpdateGroup({ groupSecondary: val })}
+              />{' '}
+              (secondary).
+              <br />
+              It will be issued with{' '}
+              <EditableDropdown
+                value={groupPriority}
+                options={PRIORITY_OPTIONS}
+                onChange={(val) => onUpdateGroup({ groupPriority: val })}
+              />{' '}
+              priority for{' '}
+              <EditableDateRange
+                value={groupDateRange}
+                onChange={(val) => onUpdateGroup({ groupDateRange: val })}
+              />
+              .
+            </div>
+          )}
+
+          {customWorks.map((work) => {
+            const workLabel = work.cpId ? `Work ${work.cpId}` : (work.serialNumber || `Work ${work.id}`);
+            const itemAssignees = work.assignees && work.assignees.length > 0 ? work.assignees : groupAssignees;
+            const itemLead = work.teamLead || groupLead;
+            const itemPrimary = work.primaryApprover || groupPrimary;
+            const itemSecondary = work.secondaryApprover || groupSecondary;
+            const itemPriority = work.priorityStr || (work.priority === 3 ? 'Medium' : groupPriority);
+            const itemDateRange = work.dateRangeStr || groupDateRange;
+
+            return (
+              <div
+                key={work.id}
+                className="issue-bulk-policy-custom-entry"
+              >
+                <span style={{ fontWeight: 600, color: '#b45309' }}>Custom - {workLabel}</span> is assigned to{' '}
+                <EditableMultiSelect
+                  value={itemAssignees}
+                  options={ASSIGNEE_OPTIONS}
+                  onChange={(vals) => onUpdateItem(work.id, { assignees: vals, isOverridden: true })}
+                />
+                , with{' '}
+                <EditableDropdown
+                  value={itemLead}
+                  options={TEAM_LEAD_OPTIONS}
+                  onChange={(val) => onUpdateItem(work.id, { teamLead: val, isOverridden: true })}
+                />{' '}
+                as team lead, and will be approved by{' '}
+                <EditableDropdown
+                  value={itemPrimary}
+                  options={PRIMARY_APPROVER_OPTIONS}
+                  onChange={(val) => onUpdateItem(work.id, { primaryApprover: val, isOverridden: true })}
+                />{' '}
+                (primary) and{' '}
+                <EditableDropdown
+                  value={itemSecondary}
+                  options={SECONDARY_APPROVER_OPTIONS}
+                  onChange={(val) => onUpdateItem(work.id, { secondaryApprover: val, isOverridden: true })}
+                />{' '}
+                (secondary).
+                <br />
+                It will be issued with{' '}
+                <EditableDropdown
+                  value={itemPriority}
+                  options={PRIORITY_OPTIONS}
+                  onChange={(val) => onUpdateItem(work.id, { priorityStr: val, isOverridden: true })}
+                />{' '}
+                priority for{' '}
+                <EditableDateRange
+                  value={itemDateRange}
+                  onChange={(val) => onUpdateItem(work.id, { dateRangeStr: val, isOverridden: true })}
+                />
+                .
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -651,7 +793,7 @@ const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
             dataSource={visibleItems}
             rowKey={(item, idx) => item.id || String(idx)}
             pagination={false}
-            showHeader={false}
+            showHeader={true}
             size="small"
             className="issue-bulk-policy-table"
           />
@@ -719,7 +861,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
     {
       id: 'group-tn',
       policyName: 'PM Tamil Nadu Policy',
-      count: 10,
+      count: 3,
       defaultExpanded: true,
       dateRange: '12 Sep 2026 – 12 Sep 2026',
       priority: 'High',
@@ -758,7 +900,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
     {
       id: 'group-def',
       policyName: 'PM Default Policy',
-      count: 25,
+      count: 32,
       defaultExpanded: false,
       dateRange: '20 Sep 2026 – 20 Sep 2026',
       priority: 'Medium',
