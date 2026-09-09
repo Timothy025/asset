@@ -1045,7 +1045,8 @@
   border-left: 1px solid #d9d9d9 !important;
 }
 
-.type-power-form .ant-select-selector {
+.type-power-form .ant-select-selector,
+.type-power-form .ant-input {
   height: 32px !important;
   border-radius: 8px !important;
   display: flex !important;
