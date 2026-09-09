@@ -4,6 +4,24 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 7ea10c8
+**Date:** 2026-09-09 15:28:31 +0530
+**Message:** style: remove check icons from policy name cells, keeping checks only before Covered status
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Updated icon display in the Policy Coverage Preview modal:
+1. **Check Icon Exclusivity**:
+   - Removed `faCircleCheck` and warning icons from the AC and DC policy cells (in both PM and Approver tables), ensuring that checkmark icons only appear before the status label "Covered".
+   - Policy names now display cleanly in primary color without leading icons.
+2. **Indentation Alignment**:
+   - Updated `.policy-preview-cell-count` CSS so policy cells without icons align neatly with the left margin, while retaining 22px padding on status cells to align charger counts under the "Covered" / "Gap" text.
+
+---
+
 ## Commit: d3f428b
 **Date:** 2026-09-09 15:25:02 +0530
 **Message:** style: set covered indicators, checkmark icons, and cell backgrounds to green

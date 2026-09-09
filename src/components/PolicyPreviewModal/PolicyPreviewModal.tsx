@@ -470,10 +470,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         return (
           <div className="policy-preview-cell-content">
             <div className={`policy-preview-cell-policy ${isCovered ? 'covered' : 'gap'}`}>
-              <FontAwesomeIcon
-                icon={isCovered ? faCircleCheck : faTriangleExclamation}
-                style={{ color: isCovered ? '#52c41a' : '#fa8c16' }}
-              />
               <span style={{ color: isCovered ? '#E23151' : '#6b7280', fontWeight: isCovered ? 600 : 400 }}>{isCovered ? record.acPolicy : '—'}</span>
             </div>
             <div className="policy-preview-cell-count">
@@ -492,10 +488,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         return (
           <div className="policy-preview-cell-content">
             <div className={`policy-preview-cell-policy ${isCovered ? 'covered' : 'gap'}`}>
-              <FontAwesomeIcon
-                icon={isCovered ? faCircleCheck : faTriangleExclamation}
-                style={{ color: isCovered ? '#52c41a' : '#fa8c16' }}
-              />
               <span style={{ color: isCovered ? '#E23151' : '#6b7280', fontWeight: isCovered ? 600 : 400 }}>{isCovered ? record.dcPolicy : '—'}</span>
             </div>
             <div className="policy-preview-cell-count">
@@ -638,7 +630,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       render: (_, record) => (
         <div className="policy-preview-cell-content">
           <div className="policy-preview-cell-policy covered">
-            <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
             <span style={{ color: '#E23151', fontWeight: 600 }}>{record.acPolicy}</span>
           </div>
           <div className="policy-preview-cell-count">
@@ -654,7 +645,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       render: (_, record) => (
         <div className="policy-preview-cell-content">
           <div className="policy-preview-cell-policy covered">
-            <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
             <span style={{ color: '#E23151', fontWeight: 600 }}>{record.dcPolicy}</span>
           </div>
           <div className="policy-preview-cell-count">
