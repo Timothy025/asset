@@ -4,6 +4,18 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: c090138
+**Date:** 2026-09-09 12:50:53 +0530
+**Message:** style: remove helper descriptions under narrow fields
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Removed the helper/hint text (`Options: All, AC, DC` and `Options: All + OEMs from Master Data`) from beneath the Select dropdown fields in the "Narrow it further" section of the policy modal.
+
+---
+
 ## Commit: 5361cfd
 **Date:** 2026-09-09 12:50:08 +0530
 **Message:** feat: display actual policy names and format dates in existing policies table
