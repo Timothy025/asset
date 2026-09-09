@@ -3018,6 +3018,19 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
                 </Form.Item>
 
                 <Form.Item
+                  name="description"
+                  label="Description"
+                  style={{ marginBottom: 8 }}
+                >
+                  <Input.TextArea
+                    rows={3}
+                    placeholder="Enter work description"
+                    maxLength={500}
+                    showCount
+                  />
+                </Form.Item>
+
+                <Form.Item
                   name="priority"
                   label={<span>Priority <span style={{ color: '#ff4d4f' }}>*</span></span>}
                   rules={[
