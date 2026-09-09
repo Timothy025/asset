@@ -24,7 +24,7 @@ import type { ColumnsType } from 'antd/es/table'
 import type { FormInstance } from 'antd/es/form'
 import { SearchOutlined } from '@ant-design/icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faClone, faEdit, faPlus, faCircleCheck, faCircleInfo, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faEdit, faPlus, faCircleCheck, faCircleInfo, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs'
 import useLocalStorage from '../../hooks/useLocalStorage'
 import HierarchyLevelsField from '../../components/HierarchyLevelsField/HierarchyLevelsField'
@@ -1284,7 +1284,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     {
       title: 'Actions',
       key: 'actions',
-      width: 130,
+      width: 90,
       fixed: 'right',
       render: (_: unknown, record: PMPolicy) => (
         <Space size="small">
@@ -1293,14 +1293,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
               type="text"
               icon={<FontAwesomeIcon icon={faEdit} />}
               onClick={() => handleEditPolicy(record)}
-              style={{ color: '#000000' }}
-            />
-          </Tooltip>
-          <Tooltip title="Duplicate Policy">
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faClone} />}
-              onClick={() => handleDuplicatePolicy(record)}
               style={{ color: '#000000' }}
             />
           </Tooltip>
@@ -1529,7 +1521,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     {
       title: 'Actions',
       key: 'actions',
-      width: 130,
+      width: 90,
       fixed: 'right',
       render: (_: unknown, record: MaintenancePolicy) => (
         <Space size="small">
@@ -1538,14 +1530,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
               type="text"
               icon={<FontAwesomeIcon icon={faEdit} />}
               onClick={() => handleEditMaintenancePolicy(record)}
-              style={{ color: '#000000' }}
-            />
-          </Tooltip>
-          <Tooltip title="Duplicate Policy">
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faClone} />}
-              onClick={() => handleDuplicateMaintenancePolicy(record)}
               style={{ color: '#000000' }}
             />
           </Tooltip>
