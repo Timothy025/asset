@@ -1,13 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Modal, Cascader, Segmented, Button, Tag } from 'antd';
+import { Modal, Cascader, Segmented, Button, Table } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCircleCheck,
-  faTriangleExclamation,
-  faBolt,
-  faChargingStation,
-  faShieldHalved,
-  faLayerGroup
+  faTriangleExclamation
 } from '@fortawesome/free-solid-svg-icons';
 import {
   MaintenancePolicy,
@@ -266,9 +263,11 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   const approverTotals = useMemo(() => {
     const totalPolicies = new Set(approverRows.map((r) => r.policy)).size;
     const totalStations = approverRows.reduce((acc, r) => acc + r.stationsCovered, 0);
+    const allCovered = approverRows.every((r) => r.isCovered);
     return {
       totalPolicies,
-      totalStations
+      totalStations,
+      allCovered
     };
   }, [approverRows]);
 
@@ -286,6 +285,132 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     return gaps;
   }, [pmCoverageRows]);
 
+  // Ant Design Table Columns for Preventive Maintenance view
+  const pmColumns: ColumnsType<PmOemCoverage> = useMemo(() => [
+    {
+      title: 'OEM \\ Charger Type',
+      dataIndex: 'oem',
+      key: 'oem',
+      width: '25%',
+      render: (oem: string) => <span className="policy-preview-oem-name">{oem}</span>
+    },
+    {
+      title: 'AC',
+      key: 'ac',
+      width: '25%',
+      render: (_, record) => {
+        const isCovered = !!record.acPolicy;
+        return (
+          <div className="policy-preview-cell-content">
+            <div className={`policy-preview-cell-policy ${isCovered ? 'covered' : 'gap'}`}>
+              <FontAwesomeIcon
+                icon={isCovered ? faCircleCheck : faTriangleExclamation}
+                style={{ color: isCovered ? '#52c41a' : '#fa8c16' }}
+              />
+              <span>{isCovered ? record.acPolicy : '—'}</span>
+            </div>
+            <div className="policy-preview-cell-count">
+              {record.acChargers} Chargers
+            </div>
+          </div>
+        );
+      }
+    },
+    {
+      title: 'DC',
+      key: 'dc',
+      width: '25%',
+      render: (_, record) => {
+        const isCovered = !!record.dcPolicy;
+        return (
+          <div className="policy-preview-cell-content">
+            <div className={`policy-preview-cell-policy ${isCovered ? 'covered' : 'gap'}`}>
+              <FontAwesomeIcon
+                icon={isCovered ? faCircleCheck : faTriangleExclamation}
+                style={{ color: isCovered ? '#52c41a' : '#fa8c16' }}
+              />
+              <span>{isCovered ? record.dcPolicy : '—'}</span>
+            </div>
+            <div className="policy-preview-cell-count">
+              {record.dcChargers} Chargers
+            </div>
+          </div>
+        );
+      }
+    },
+    {
+      title: 'Total',
+      key: 'total',
+      width: '25%',
+      onCell: (record) => {
+        const isCovered = !!record.acPolicy && !!record.dcPolicy;
+        return {
+          className: `policy-preview-total-cell ${isCovered ? 'covered' : 'gap'}`
+        };
+      },
+      render: (_, record) => {
+        const isCovered = !!record.acPolicy && !!record.dcPolicy;
+        const oemTotal = record.acChargers + record.dcChargers;
+        return (
+          <div className="policy-preview-cell-content">
+            <div className={`policy-preview-cell-policy ${isCovered ? 'covered' : 'gap'}`}>
+              <FontAwesomeIcon
+                icon={isCovered ? faCircleCheck : faTriangleExclamation}
+                style={{ color: isCovered ? '#52c41a' : '#fa8c16' }}
+              />
+              <span>{isCovered ? 'Covered' : 'Gap'}</span>
+            </div>
+            <div className="policy-preview-cell-count">
+              {isCovered ? `${oemTotal} Chargers` : `${record.acChargers} Chargers`}
+            </div>
+          </div>
+        );
+      }
+    }
+  ], []);
+
+  // Ant Design Table Columns for Approver and Assignee view
+  const approverColumns: ColumnsType<ApproverHierarchyCoverage> = useMemo(() => [
+    {
+      title: 'Hierarchy',
+      dataIndex: 'hierarchy',
+      key: 'hierarchy',
+      width: '35%',
+      render: (text: string) => <span style={{ fontWeight: 600, color: '#111827' }}>{text}</span>
+    },
+    {
+      title: 'Policy',
+      dataIndex: 'policy',
+      key: 'policy',
+      width: '25%',
+      render: (text: string) => <span style={{ color: '#237804', fontWeight: 600 }}>{text}</span>
+    },
+    {
+      title: 'Stations Covered',
+      dataIndex: 'stationsCovered',
+      key: 'stationsCovered',
+      width: '20%',
+      render: (count: number) => <span style={{ fontWeight: 500 }}>{count}</span>
+    },
+    {
+      title: 'Status',
+      key: 'status',
+      width: '20%',
+      onCell: (record) => ({
+        className: `policy-preview-total-cell ${record.isCovered ? 'covered' : 'gap'}`
+      }),
+      render: (_, record) => (
+        <div className={`policy-preview-cell-policy ${record.isCovered ? 'covered' : 'gap'}`}>
+          <FontAwesomeIcon
+            icon={record.isCovered ? faCircleCheck : faTriangleExclamation}
+            style={{ color: record.isCovered ? '#52c41a' : '#fa8c16' }}
+          />
+          <span>{record.isCovered ? 'Covered' : 'Gap'}</span>
+        </div>
+      )
+    }
+  ], []);
+
   return (
     <Modal
       className="policy-preview-modal"
@@ -302,7 +427,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
           Close
         </Button>
       ]}
-      width={1050}
+      width={900}
       centered
       destroyOnClose
     >
@@ -360,85 +485,38 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               <span className="summary-card-title">DC Fast Coverage</span>
               <span className="summary-card-count">{pmTotals.totalDcChargers}</span>
             </div>
-
-            <div className="policy-preview-stat-card">
-              <span className="summary-card-title">Coverage Health</span>
-              <span className="summary-card-count">
-                {pmTotals.coveredSlots} / {pmTotals.totalSlots}
-              </span>
-            </div>
           </div>
 
-          {/* OEM Metric Cards Grid */}
-          <div className="policy-preview-oem-cards-grid">
-            {pmCoverageRows.map((row) => {
-              const isAcCovered = !!row.acPolicy;
-              const isDcCovered = !!row.dcPolicy;
-              const isFullyCovered = isAcCovered && isDcCovered;
-              const totalChargers = row.acChargers + row.dcChargers;
-
-              return (
-                <div
-                  key={row.oem}
-                  className={`policy-preview-oem-metric-card ${isFullyCovered ? 'covered' : 'has-gap'}`}
-                >
-                  <div className="policy-preview-oem-card-header">
-                    <div>
-                      <div className="policy-preview-oem-title">{row.oem}</div>
-                      <div className="policy-preview-oem-subtitle">{totalChargers} Total Chargers</div>
-                    </div>
-                    {isFullyCovered ? (
-                      <Tag color="success" style={{ display: 'flex', alignItems: 'center', gap: 4, margin: 0 }}>
-                        <FontAwesomeIcon icon={faCircleCheck} />
-                        <span>Covered</span>
-                      </Tag>
-                    ) : (
-                      <Tag color="warning" style={{ display: 'flex', alignItems: 'center', gap: 4, margin: 0 }}>
-                        <FontAwesomeIcon icon={faTriangleExclamation} />
-                        <span>Gap Detected</span>
-                      </Tag>
-                    )}
-                  </div>
-
-                  <div className="policy-preview-oem-card-body">
-                    {/* AC Charger Metric Block */}
-                    <div className={`policy-preview-type-metric-block ${isAcCovered ? 'covered' : 'gap'}`}>
-                      <div className="policy-preview-type-metric-header">
-                        <span className="type-badge ac">AC</span>
-                        <span className="type-count">{row.acChargers} Chargers</span>
-                      </div>
-                      <div className="policy-preview-type-metric-content">
-                        <div className="policy-name">
-                          {isAcCovered ? row.acPolicy : 'No Policy Assigned'}
-                        </div>
-                        <div className={`policy-status-indicator ${isAcCovered ? 'covered' : 'gap'}`}>
-                          <FontAwesomeIcon icon={isAcCovered ? faCircleCheck : faTriangleExclamation} />
-                          <span>{isAcCovered ? 'Active Policy' : 'Needs Policy'}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* DC Charger Metric Block */}
-                    <div className={`policy-preview-type-metric-block ${isDcCovered ? 'covered' : 'gap'}`}>
-                      <div className="policy-preview-type-metric-header">
-                        <span className="type-badge dc">DC</span>
-                        <span className="type-count">{row.dcChargers} Chargers</span>
-                      </div>
-                      <div className="policy-preview-type-metric-content">
-                        <div className="policy-name">
-                          {isDcCovered ? row.dcPolicy : 'No Policy Assigned'}
-                        </div>
-                        <div className={`policy-status-indicator ${isDcCovered ? 'covered' : 'gap'}`}>
-                          <FontAwesomeIcon icon={isDcCovered ? faCircleCheck : faTriangleExclamation} />
-                          <span>{isDcCovered ? 'Active Policy' : 'Needs Policy'}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          {/* OEM Table View */}
+          <Table
+            className="policy-preview-antd-table"
+            columns={pmColumns}
+            dataSource={pmCoverageRows}
+            pagination={false}
+            bordered
+            size="middle"
+            summary={() => (
+              <Table.Summary fixed>
+                <Table.Summary.Row className="policy-preview-footer-row">
+                  <Table.Summary.Cell index={0}>
+                    <span className="policy-preview-oem-name">Total</span>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={1}>
+                    <div className="policy-preview-footer-val">{pmTotals.totalAcPolicies}</div>
+                    <div className="policy-preview-footer-count">{pmTotals.totalAcChargers} Chargers</div>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={2}>
+                    <div className="policy-preview-footer-val">{pmTotals.totalDcPolicies}</div>
+                    <div className="policy-preview-footer-count">{pmTotals.totalDcChargers} Chargers</div>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={3}>
+                    <div className="policy-preview-footer-val">{pmTotals.coveredSlots} / {pmTotals.totalSlots}</div>
+                    <div className="policy-preview-footer-count">{pmTotals.totalChargers} Chargers</div>
+                  </Table.Summary.Cell>
+                </Table.Summary.Row>
+              </Table.Summary>
+            )}
+          />
 
           {/* Gap / Complete Coverage Banner */}
           {pmTotals.hasGap ? (
@@ -470,52 +548,38 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               <span className="summary-card-title">Active Policies</span>
               <span className="summary-card-count">{approverTotals.totalPolicies}</span>
             </div>
-
-            <div className="policy-preview-stat-card">
-              <span className="summary-card-title">Routing Status</span>
-              <span className="summary-card-count">100% Covered</span>
-            </div>
-
-            <div className="policy-preview-stat-card">
-              <span className="summary-card-title">Unassigned Gaps</span>
-              <span className="summary-card-count">0</span>
-            </div>
           </div>
 
-          <div className="policy-preview-oem-cards-grid">
-            {approverRows.map((row) => (
-              <div key={row.hierarchy} className="policy-preview-oem-metric-card covered">
-                <div className="policy-preview-oem-card-header">
-                  <div>
-                    <div className="policy-preview-oem-title">{row.hierarchy}</div>
-                    <div className="policy-preview-oem-subtitle">{row.stationsCovered} Charging Stations</div>
-                  </div>
-                  <Tag color="success" style={{ display: 'flex', alignItems: 'center', gap: 4, margin: 0 }}>
-                    <FontAwesomeIcon icon={faCircleCheck} />
-                    <span>Covered</span>
-                  </Tag>
-                </div>
-
-                <div className="policy-preview-oem-card-body" style={{ gridTemplateColumns: '1fr' }}>
-                  <div className="policy-preview-type-metric-block covered">
-                    <div className="policy-preview-type-metric-header">
-                      <span className="type-badge ac">Assigned Policy</span>
-                      <span className="type-count">{row.stationsCovered} Stations</span>
+          {/* Approver Table View */}
+          <Table
+            className="policy-preview-antd-table"
+            columns={approverColumns}
+            dataSource={approverRows}
+            pagination={false}
+            bordered
+            size="middle"
+            summary={() => (
+              <Table.Summary fixed>
+                <Table.Summary.Row className="policy-preview-footer-row">
+                  <Table.Summary.Cell index={0}>
+                    <span style={{ fontWeight: 700, color: '#111827' }}>Total</span>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={1}>
+                    <span style={{ fontWeight: 700, color: '#111827' }}>{approverTotals.totalPolicies}</span>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={2}>
+                    <span style={{ fontWeight: 700, color: '#111827' }}>{approverTotals.totalStations}</span>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={3} className="policy-preview-total-cell covered">
+                    <div className="policy-preview-cell-policy covered">
+                      <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
+                      <span>{approverTotals.allCovered ? 'Covered' : 'Partially Covered'}</span>
                     </div>
-                    <div className="policy-preview-type-metric-content">
-                      <div className="policy-name" style={{ color: '#237804', fontWeight: 600 }}>
-                        {row.policy}
-                      </div>
-                      <div className="policy-status-indicator covered">
-                        <FontAwesomeIcon icon={faCircleCheck} />
-                        <span>Approver & Assignee routing verified</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+                  </Table.Summary.Cell>
+                </Table.Summary.Row>
+              </Table.Summary>
+            )}
+          />
 
           <div className="policy-preview-banner success">
             <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a', fontSize: '15px' }} />
