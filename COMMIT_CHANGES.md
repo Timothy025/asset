@@ -2675,4 +2675,14 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/pages/MasterData/MasterDataPage.tsx`
 - **Summary**: Renamed the primary tab label in Master Data from "Chargers" to "Charger Specs", housing the "Charger" catalog and "Type & Power" sub-tabs.
 
+---
+
+### Commit: `db9ce89`
+- **Date**: Wed Sep 9 17:49:49 2026 +0530
+- **Message**: `feat(MasterData): remove Supported Ratings, Description, and Status from Type & Power tab`
+- **Files Modified**:
+  - `src/pages/MasterData/MasterDataPage.tsx`
+- **Summary**: Removed Supported Ratings, Description, and Status columns from the Type & Power table under Master Data > Charger Specs, keeping only Type, Power Range (min kW – max kW), and Actions. Also streamlined the Add/Edit Type & Power modal to focus solely on Charger Type and Min/Max Power inputs.
+
+
 
