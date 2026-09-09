@@ -15,7 +15,18 @@ import {
 } from 'antd';
 import dayjs from 'dayjs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faCaretDown, faTrash, faEye, faPlus } from '@fortawesome/free-solid-svg-icons';
+import {
+  faCalendar,
+  faCaretDown,
+  faTrash,
+  faEye,
+  faPlus,
+  faChevronDown,
+  faChevronRight,
+  faPaperPlane,
+  faFileAlt,
+  faTimes
+} from '@fortawesome/free-solid-svg-icons';
 import { InboxOutlined } from '@ant-design/icons';
 import {
   DndContext,
@@ -117,197 +128,123 @@ const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
   const [expanded, setExpanded] = React.useState(defaultExpanded);
   const [showAll, setShowAll] = React.useState(false);
   const visibleItems = showAll ? items : items.slice(0, SHOW_LIMIT);
-  const linkStyle: React.CSSProperties = { color: '#1677ff', fontWeight: 500 };
+  const linkStyle: React.CSSProperties = { color: '#0065FF', fontWeight: 500 };
+
+  const columns: any[] = [
+    {
+      title: '#',
+      dataIndex: 'index',
+      key: 'index',
+      width: 32,
+      render: (_: any, __: any, index: number) => (
+        <span style={{ fontWeight: 700, color: '#111827', fontSize: 13 }}>
+          {index + 1}
+        </span>
+      )
+    },
+    {
+      title: 'Charging Station',
+      key: 'station',
+      width: 220,
+      render: (_: any, record: IssueWorkItemSummary) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+          <span style={{ fontWeight: 700, color: '#111827' }}>{record.stationName}</span>
+          {record.cpId && (
+            <>
+              <span style={{ color: '#cbd5e1' }}>|</span>
+              <span style={{ color: '#6b7280', fontSize: 12 }}>CPID-{record.cpId}</span>
+            </>
+          )}
+        </div>
+      )
+    },
+    {
+      title: 'Work Details',
+      key: 'description',
+      render: (_: any, record: IssueWorkItemSummary) => {
+        const desc = formatWorkDescription(record);
+        return (
+          <div style={{ fontSize: '12.5px', color: '#4b5563', lineHeight: 1.6 }}>
+            This work is assigned to <span style={linkStyle}>{desc.assignees}</span>, with <span style={linkStyle}>{desc.lead}</span> as team lead, and will be approved by <span style={linkStyle}>{desc.primary}</span> (primary) and <span style={linkStyle}>{desc.secondary}</span> (secondary).
+            <br />
+            It will be issued with <span style={linkStyle}>{desc.priority}</span> priority for <span style={linkStyle}>{desc.dateRangeStr}</span>.
+          </div>
+        );
+      }
+    },
+    {
+      title: 'Status',
+      key: 'status',
+      width: 120,
+      align: 'right' as const,
+      render: (_: any, record: IssueWorkItemSummary) => (
+        record.isOverridden ? (
+          <span className="policy-status-chip gap">Overridden</span>
+        ) : (
+          <span className="policy-status-chip covered">Using policy</span>
+        )
+      )
+    }
+  ];
 
   return (
-    <div style={{
-      margin: '0 24px 12px 24px',
-      background: '#fff',
-      border: '1px solid #e5e7eb',
-      borderRadius: 8,
-      overflow: 'hidden'
-    }}>
+    <div className="issue-bulk-policy-card">
       {/* Group Header */}
       <div
-        style={{
-          padding: '12px 16px 6px 16px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          cursor: 'pointer',
-          background: '#fff',
-          userSelect: 'none'
-        }}
+        className="issue-bulk-policy-header"
         onClick={() => setExpanded(v => !v)}
       >
-        <div style={{
-          width: 24,
-          height: 24,
-          borderRadius: 4,
-          background: '#f8fafc',
-          border: '1px solid #e2e8f0',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: '#475569',
-          fontSize: 12,
-          flexShrink: 0
-        }}>
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{
-              transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)',
-              transition: 'transform 0.2s ease'
-            }}
-          >
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
+        <div className="issue-bulk-chevron-box">
+          <FontAwesomeIcon icon={expanded ? faChevronDown : faChevronRight} />
         </div>
-        <span style={{ fontSize: 14.5, fontWeight: 700, color: '#111827' }}>{policyName}</span>
-        <span style={{
-          background: '#f1f5f9',
-          color: '#475569',
-          borderRadius: 12,
-          padding: '1px 8px',
-          fontSize: 11.5,
-          fontWeight: 500
-        }}>
-          {count} works
-        </span>
+        <span className="issue-bulk-policy-title">{policyName}</span>
+        <span className="issue-bulk-policy-badge">{count} works</span>
         <div style={{ flex: 1 }} />
         <span style={{ fontSize: 12, color: '#6b7280', marginRight: 4 }}>Date Range</span>
-        <span style={{ fontSize: 13, fontWeight: 600, color: '#1677ff' }}>{groupDateRange}</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: '#0065FF' }}>{groupDateRange}</span>
         <span style={{ color: '#d1d5db', margin: '0 12px' }}>|</span>
         <span style={{ fontSize: 12, color: '#6b7280', marginRight: 4 }}>Priority</span>
-        <span style={{ fontSize: 13, fontWeight: 600, color: '#1677ff' }}>{groupPriority}</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: '#0065FF' }}>{groupPriority}</span>
       </div>
 
       {/* Subtitle description */}
       <div
-        style={{
-          padding: '0 16px 12px 50px',
-          fontSize: 13,
-          color: '#475569',
-          lineHeight: 1.5,
-          cursor: 'pointer'
-        }}
+        className="issue-bulk-policy-subtitle"
         onClick={() => setExpanded(v => !v)}
       >
         These {count} works are assigned to <span style={linkStyle}>{groupAssignees}</span>, with <span style={linkStyle}>{groupLead}</span> as team lead, and will be approved by <span style={linkStyle}>{groupPrimary}</span> (primary) and <span style={linkStyle}>{groupSecondary}</span> (secondary).
       </div>
 
-      {/* Expanded Work Items List */}
+      {/* Expanded Work Items Table */}
       {expanded && items.length > 0 && (
-        <div style={{
-          borderTop: '1px solid #f1f5f9',
-          padding: '4px 16px 12px 16px',
-          background: '#fff'
-        }}>
-          {visibleItems.map((item, idx) => {
-            const desc = formatWorkDescription(item);
-            return (
-              <div
-                key={item.id || idx}
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 16,
-                  padding: '12px 0',
-                  borderBottom: idx < visibleItems.length - 1 ? '1px solid #f1f5f9' : 'none'
-                }}
-              >
-                {/* Number */}
-                <span style={{
-                  fontSize: 13,
-                  fontWeight: 700,
-                  color: '#111827',
-                  width: 20,
-                  paddingTop: 1,
-                  flexShrink: 0
-                }}>
-                  {idx + 1}
-                </span>
-
-                {/* Station & CPID */}
-                <div style={{ width: 220, flexShrink: 0, paddingTop: 1 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#111827' }}>
-                    {item.stationName}
-                  </span>
-                  <span style={{ color: '#cbd5e1', margin: '0 6px' }}>|</span>
-                  <span style={{ fontSize: 12, color: '#64748b' }}>
-                    CPID-{item.cpId}
-                  </span>
-                </div>
-
-                {/* Description column */}
-                <div style={{ flex: 1, fontSize: 12.5, color: '#475569', lineHeight: 1.6 }}>
-                  This work is assigned to <span style={linkStyle}>{desc.assignees}</span>, with <span style={linkStyle}>{desc.lead}</span> as team lead, and will be approved by <span style={linkStyle}>{desc.primary}</span> (primary) and <span style={linkStyle}>{desc.secondary}</span> (secondary).
-                  <br />
-                  It will be issued with <span style={linkStyle}>{desc.priority}</span> priority for <span style={linkStyle}>{desc.dateRangeStr}</span>.
-                </div>
-
-                {/* Status chip */}
-                <div style={{ flexShrink: 0, paddingTop: 2 }}>
-                  {item.isOverridden ? (
-                    <span style={{
-                      background: '#fffbeb',
-                      color: '#d97706',
-                      border: '1px solid #fde68a',
-                      borderRadius: 4,
-                      padding: '3px 10px',
-                      fontSize: 11.5,
-                      fontWeight: 600,
-                      display: 'inline-block'
-                    }}>
-                      Overridden
-                    </span>
-                  ) : (
-                    <span style={{
-                      background: '#f0fdf4',
-                      color: '#16a34a',
-                      border: '1px solid #bbf7d0',
-                      borderRadius: 4,
-                      padding: '3px 10px',
-                      fontSize: 11.5,
-                      fontWeight: 600,
-                      display: 'inline-block'
-                    }}>
-                      Using policy
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-
-          {/* Show more button */}
+        <div style={{ borderTop: '1px solid #f1f5f9', background: '#ffffff' }}>
+          <Table
+            columns={columns}
+            dataSource={visibleItems}
+            rowKey={(item, idx) => item.id || String(idx)}
+            pagination={false}
+            showHeader={false}
+            size="small"
+            className="issue-bulk-policy-table"
+          />
           {items.length > SHOW_LIMIT && (
-            <div style={{ paddingTop: 8, paddingBottom: 4 }}>
-              <button
-                type="button"
+            <div style={{ padding: '8px 16px 12px 16px' }}>
+              <Button
+                type="link"
                 onClick={(e) => { e.stopPropagation(); setShowAll(v => !v); }}
                 style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: '#1677ff',
+                  padding: 0,
                   fontSize: 13,
                   fontWeight: 500,
-                  padding: 0,
-                  display: 'flex',
+                  color: '#0065FF',
+                  height: 'auto',
+                  display: 'inline-flex',
                   alignItems: 'center',
                   gap: 4
                 }}
               >
                 {showAll ? '− Show less' : `+ Show ${items.length - SHOW_LIMIT} more works ∨`}
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -809,6 +746,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         width={1100}
         centered
         destroyOnHidden
+        className="issue-work-modal issue-bulk-review-modal"
         styles={{
           content: { padding: 0, borderRadius: 10, overflow: 'hidden' },
           body: { padding: 0 },
@@ -819,14 +757,14 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         {/* Modal Top Header */}
         <div style={{
           padding: '20px 24px 16px 24px',
-          background: '#fff',
+          background: '#ffffff',
           borderBottom: '1px solid #f1f5f9',
           display: 'flex',
           alignItems: 'flex-start',
           justifyContent: 'space-between'
         }}>
           <div>
-            <div style={{ fontSize: 19, fontWeight: 700, color: '#111827', marginBottom: 2 }}>
+            <div style={{ fontSize: 18, fontWeight: 700, color: '#111827', marginBottom: 2 }}>
               Review & Issue PM Works
             </div>
             <div style={{ fontSize: 13, color: '#6b7280' }}>
@@ -836,46 +774,44 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
           <button
             type="button"
             onClick={handleCancel}
+            aria-label="Close modal"
             style={{
-              background: 'none',
+              width: 32,
+              height: 32,
+              borderRadius: 6,
+              background: 'transparent',
               border: 'none',
               cursor: 'pointer',
               color: '#9ca3af',
-              fontSize: 18,
-              padding: '4px 8px',
-              marginTop: -4
+              fontSize: 16,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginTop: -4,
+              transition: 'all 0.2s ease'
             }}
           >
-            ✕
+            <FontAwesomeIcon icon={faTimes} />
           </button>
         </div>
 
         {/* Modal Content Scroll Area */}
-        <div style={{ maxHeight: '68vh', overflowY: 'auto', background: '#fff', paddingBottom: 8 }}>
+        <div style={{ maxHeight: '68vh', overflowY: 'auto', background: '#ffffff', paddingBottom: 8 }}>
           {/* Common Settings Card */}
-          <div style={{
-            margin: '16px 24px 16px 24px',
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
-            borderRadius: 8,
-            padding: '12px 20px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between'
-          }}>
+          <div className="issue-bulk-common-settings">
             <div>
-              <span style={{ fontSize: 13.5, fontWeight: 700, color: '#1e293b' }}>Common Settings</span>{' '}
-              <span style={{ fontSize: 13, color: '#64748b' }}>(applied to all {totalCount} works)</span>
+              <span className="issue-bulk-common-settings-title">Common Settings</span>{' '}
+              <span className="issue-bulk-common-settings-sub">(applied to all {totalCount} works)</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
               <div>
-                <div style={{ fontSize: 11, color: '#64748b', marginBottom: 2 }}>Date Range</div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#1677ff' }}>12 Sep 2026 – 12 Sep 2026</div>
+                <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 2 }}>Date Range</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#0065FF' }}>12 Sep 2026 – 12 Sep 2026</div>
               </div>
               <div style={{ width: 1, height: 30, background: '#cbd5e1' }} />
               <div>
-                <div style={{ fontSize: 11, color: '#64748b', marginBottom: 2 }}>Priority</div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#1677ff' }}>High</div>
+                <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 2 }}>Priority</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#0065FF' }}>High</div>
               </div>
             </div>
           </div>
@@ -943,38 +879,16 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         </div>
 
         {/* Modal Bottom Footer */}
-        <div style={{
-          borderTop: '1px solid #e2e8f0',
-          padding: '14px 24px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          background: '#fff'
-        }}>
+        <div className="issue-bulk-modal-footer">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{
-              width: 38,
-              height: 38,
-              borderRadius: 8,
-              background: '#dcfce7',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0
-            }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-                <polyline points="10 9 9 9 8 9" />
-              </svg>
+            <div className="issue-bulk-footer-icon">
+              <FontAwesomeIcon icon={faFileAlt} />
             </div>
             <div>
               <div style={{ fontSize: 13.5, fontWeight: 700, color: '#111827' }}>
                 {totalCount} works ready for issuance
               </div>
-              <div style={{ fontSize: 12, color: '#64748b' }}>
+              <div style={{ fontSize: 12, color: '#6b7280' }}>
                 4 policy groups • {overrideCount} work overridden
               </div>
             </div>
@@ -996,6 +910,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
             <Button
               type="primary"
               onClick={handleOk}
+              icon={<FontAwesomeIcon icon={faPaperPlane} />}
               style={{
                 height: 38,
                 padding: '0 20px',
@@ -1008,10 +923,6 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                 gap: 8
               }}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13" />
-                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-              </svg>
               Confirm & Issue ({totalCount} Works)
             </Button>
           </div>

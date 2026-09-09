@@ -760,3 +760,179 @@
   font-size: 13px;
 }
 
+/* ── Bulk Review & Issue PM Works Modal Styling ── */
+.issue-bulk-review-modal .ant-modal-content {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16) !important;
+}
+
+.issue-bulk-review-modal .ant-modal-body {
+  padding: 0 !important;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+/* Common Settings Card */
+.issue-bulk-common-settings {
+  margin: 16px 24px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.issue-bulk-common-settings-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.issue-bulk-common-settings-sub {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+/* Policy Group Card */
+.issue-bulk-policy-card {
+  margin: 0 24px 12px 24px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.issue-bulk-policy-card:hover {
+  border-color: #d1d5db;
+}
+
+.issue-bulk-policy-header {
+  padding: 12px 16px 6px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  background: #ffffff;
+  user-select: none;
+}
+
+.issue-bulk-chevron-box {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  font-size: 11px;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.issue-bulk-policy-header:hover .issue-bulk-chevron-box {
+  background: #f1f5f9;
+}
+
+.issue-bulk-policy-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.issue-bulk-policy-badge {
+  background: #f1f5f9;
+  color: #475569;
+  border-radius: 12px;
+  padding: 1px 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.issue-bulk-policy-subtitle {
+  padding: 0 16px 12px 50px;
+  font-size: 13px;
+  color: #4b5563;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+/* Bulk Table Inside Policy Group */
+.issue-bulk-policy-table .ant-table {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: 13px !important;
+  background: #ffffff !important;
+}
+
+.issue-bulk-policy-table .ant-table-tbody > tr > td {
+  padding: 10px 16px !important;
+  vertical-align: top !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  color: #111827 !important;
+  font-size: 13px !important;
+}
+
+.issue-bulk-policy-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+}
+
+.issue-bulk-policy-table .ant-table-tbody > tr:hover > td {
+  background: #fafafa !important;
+}
+
+/* Status Chips Matching Application Standards */
+.issue-bulk-policy-table .policy-status-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.issue-bulk-policy-table .policy-status-chip.covered {
+  background-color: #f6ffed;
+  border: 1px solid #b7eb8f;
+  color: #237804;
+}
+
+.issue-bulk-policy-table .policy-status-chip.gap {
+  background-color: #fffbe6;
+  border: 1px solid #ffe58f;
+  color: #d46b08;
+}
+
+/* Footer Toolbar */
+.issue-bulk-modal-footer {
+  border-top: 1px solid #e5e7eb;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+}
+
+.issue-bulk-footer-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #dcfce7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #16a34a;
+  font-size: 18px;
+}
+
+
