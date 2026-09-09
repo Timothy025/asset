@@ -125,7 +125,7 @@ const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
   const [expanded, setExpanded] = React.useState(defaultExpanded);
   const [showAll, setShowAll] = React.useState(false);
   const visibleItems = showAll ? items : items.slice(0, SHOW_LIMIT);
-  const linkStyle: React.CSSProperties = { color: '#0065FF', fontWeight: 500 };
+  const linkStyle: React.CSSProperties = { color: '#E23151', fontWeight: 500 };
 
   const columns: any[] = [
     {
@@ -196,10 +196,10 @@ const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
           <span className="issue-bulk-policy-badge">{count} works</span>
           <div style={{ flex: 1 }} />
           <span style={{ fontSize: 12, color: '#64748b', marginRight: 4 }}>Date Range</span>
-          <span style={{ fontSize: 13, fontWeight: 600, color: '#0065FF' }}>{groupDateRange}</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: '#E23151' }}>{groupDateRange}</span>
           <span style={{ color: '#cbd5e1', margin: '0 10px' }}>|</span>
           <span style={{ fontSize: 12, color: '#64748b', marginRight: 4 }}>Priority</span>
-          <span style={{ fontSize: 13, fontWeight: 600, color: '#0065FF', marginRight: 8 }}>{groupPriority}</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: '#E23151', marginRight: 8 }}>{groupPriority}</span>
           <FontAwesomeIcon
             icon={faCaretDown}
             className={`issue-bulk-caret${expanded ? ' is-expanded' : ''}`}
@@ -233,7 +233,7 @@ const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
                   padding: 0,
                   fontSize: 13,
                   fontWeight: 500,
-                  color: '#0065FF',
+                  color: '#E23151',
                   height: 'auto',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -803,12 +803,12 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
               <div>
                 <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 2 }}>Date Range</div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#0065FF' }}>12 Sep 2026 – 12 Sep 2026</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#E23151' }}>12 Sep 2026 – 12 Sep 2026</div>
               </div>
               <div style={{ width: 1, height: 30, background: '#cbd5e1' }} />
               <div>
                 <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 2 }}>Priority</div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#0065FF' }}>High</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#E23151' }}>High</div>
               </div>
             </div>
           </div>
