@@ -189,9 +189,9 @@ interface ChargerTypePowerConfig {
   type: string
   minPowerKw: number
   maxPowerKw: number
-  standardRatings: number[]
-  description: string
-  status: 'Active' | 'Inactive'
+  standardRatings?: number[]
+  description?: string
+  status?: 'Active' | 'Inactive'
 }
 
 const DEFAULT_TYPE_POWER_CONFIG: ChargerTypePowerConfig[] = [
@@ -199,37 +199,25 @@ const DEFAULT_TYPE_POWER_CONFIG: ChargerTypePowerConfig[] = [
     key: 'type-power-ac',
     type: 'AC',
     minPowerKw: 3.3,
-    maxPowerKw: 22,
-    standardRatings: [3.3, 7.4, 11, 22],
-    description: 'Alternating Current (AC) destination & slow charging',
-    status: 'Active'
+    maxPowerKw: 22
   },
   {
     key: 'type-power-dc',
     type: 'DC',
     minPowerKw: 24,
-    maxPowerKw: 60,
-    standardRatings: [24, 30, 50, 60],
-    description: 'Direct Current (DC) fast charging',
-    status: 'Active'
+    maxPowerKw: 60
   },
   {
     key: 'type-power-dc-plus',
     type: 'DC+',
     minPowerKw: 60,
-    maxPowerKw: 150,
-    standardRatings: [60, 90, 120, 150],
-    description: 'High-capacity rapid DC charging',
-    status: 'Active'
+    maxPowerKw: 150
   },
   {
     key: 'type-power-hpc',
     type: 'HPC',
     minPowerKw: 150,
-    maxPowerKw: 360,
-    standardRatings: [180, 240, 300, 360],
-    description: 'High Power Charging (HPC) ultra-fast highway charging',
-    status: 'Active'
+    maxPowerKw: 360
   }
 ]
 
@@ -1900,10 +1888,9 @@ const MasterDataPage: React.FC = () => {
     const query = searchValue.toLowerCase().trim()
     return typePowerList.filter(item =>
       item.type.toLowerCase().includes(query) ||
-      item.description.toLowerCase().includes(query) ||
       `${item.minPowerKw}`.includes(query) ||
       `${item.maxPowerKw}`.includes(query) ||
-      (item.standardRatings && item.standardRatings.some(r => `${r}`.includes(query)))
+      `${item.minPowerKw} kW – ${item.maxPowerKw} kW`.toLowerCase().includes(query)
     )
   }, [searchValue, typePowerList])
 
@@ -1912,7 +1899,7 @@ const MasterDataPage: React.FC = () => {
       title: 'Type',
       dataIndex: 'type',
       key: 'type',
-      width: 120,
+      width: 140,
       sorter: (a, b) => a.type.localeCompare(b.type),
       render: (type: string) => {
         let tagColor = 'default'
@@ -1930,7 +1917,6 @@ const MasterDataPage: React.FC = () => {
     {
       title: 'Power Range',
       key: 'powerRange',
-      width: 180,
       sorter: (a, b) => a.minPowerKw - b.minPowerKw,
       render: (_: unknown, record: ChargerTypePowerConfig) => (
         <span style={{ fontWeight: 600, color: '#111827', fontSize: '13px' }}>
@@ -1939,54 +1925,9 @@ const MasterDataPage: React.FC = () => {
       )
     },
     {
-      title: 'Supported Ratings',
-      key: 'standardRatings',
-      width: 280,
-      render: (_: unknown, record: ChargerTypePowerConfig) => (
-        <Space size={6} wrap>
-          {record.standardRatings && record.standardRatings.length > 0 ? (
-            record.standardRatings.map((rating) => (
-              <Tag
-                key={rating}
-                style={{
-                  margin: 0,
-                  fontSize: '11px',
-                  background: '#f8fafc',
-                  borderColor: '#e2e8f0',
-                  color: '#334155',
-                  borderRadius: 4
-                }}
-              >
-                {rating} kW
-              </Tag>
-            ))
-          ) : (
-            <Text type="secondary">-</Text>
-          )}
-        </Space>
-      )
-    },
-    {
-      title: 'Description',
-      dataIndex: 'description',
-      key: 'description',
-      render: (desc: string) => <Text style={{ color: '#64748b' }}>{desc || '-'}</Text>
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: 110,
-      render: (status: string) => (
-        <Tag color={status === 'Active' ? 'success' : 'default'} style={{ borderRadius: 4 }}>
-          {status}
-        </Tag>
-      )
-    },
-    {
       title: 'Actions',
       key: 'actions',
-      width: 100,
+      width: 110,
       render: (_: unknown, record: ChargerTypePowerConfig) => (
         <Space size="small">
           <Tooltip title="Edit">
@@ -3614,10 +3555,7 @@ const MasterDataPage: React.FC = () => {
     typePowerForm.setFieldsValue({
       type: 'AC',
       minPowerKw: 3.3,
-      maxPowerKw: 22,
-      standardRatings: ['3.3', '7.4', '11', '22'],
-      description: '',
-      status: 'Active'
+      maxPowerKw: 22
     })
     setIsTypePowerModalOpen(true)
   }
@@ -3628,10 +3566,7 @@ const MasterDataPage: React.FC = () => {
     typePowerForm.setFieldsValue({
       type: record.type,
       minPowerKw: record.minPowerKw,
-      maxPowerKw: record.maxPowerKw,
-      standardRatings: (record.standardRatings || []).map(String),
-      description: record.description || '',
-      status: record.status || 'Active'
+      maxPowerKw: record.maxPowerKw
     })
     setIsTypePowerModalOpen(true)
   }
@@ -3650,25 +3585,11 @@ const MasterDataPage: React.FC = () => {
         message.error('Minimum power cannot be greater than maximum power')
         return
       }
-      const rawRatings = Array.isArray(values.standardRatings) ? values.standardRatings : []
-      const ratings = rawRatings
-        .map((r: unknown) => Number(r))
-        .filter((r: number) => !isNaN(r) && r > 0)
-        .sort((a: number, b: number) => a - b)
-
-      const payload: Omit<ChargerTypePowerConfig, 'key'> = {
-        type: String(values.type).trim(),
-        minPowerKw: minKw,
-        maxPowerKw: maxKw,
-        standardRatings: ratings,
-        description: String(values.description || '').trim(),
-        status: values.status || 'Active'
-      }
 
       if (editingTypePower) {
         setTypePowerList(prev => prev.map(item =>
           item.key === editingTypePower.key
-            ? { ...item, ...payload }
+            ? { ...item, type: String(values.type).trim(), minPowerKw: minKw, maxPowerKw: maxKw }
             : item
         ))
         message.success('Type & Power configuration updated successfully')
@@ -3677,7 +3598,9 @@ const MasterDataPage: React.FC = () => {
           ...prev,
           {
             key: `type-power-${Date.now()}`,
-            ...payload
+            type: String(values.type).trim(),
+            minPowerKw: minKw,
+            maxPowerKw: maxKw
           }
         ])
         message.success('Type & Power configuration added successfully')
@@ -4949,7 +4872,7 @@ const MasterDataPage: React.FC = () => {
         onOk={handleSaveTypePower}
         okText="OK"
         cancelText="Cancel"
-        width={620}
+        width={500}
         destroyOnHidden
         cancelButtonProps={{
           style: {
@@ -4979,10 +4902,7 @@ const MasterDataPage: React.FC = () => {
           initialValues={{
             type: 'AC',
             minPowerKw: 3.3,
-            maxPowerKw: 22,
-            standardRatings: ['3.3', '7.4', '11', '22'],
-            description: '',
-            status: 'Active'
+            maxPowerKw: 22
           }}
           style={{ marginTop: 16 }}
         >
@@ -5041,42 +4961,6 @@ const MasterDataPage: React.FC = () => {
               </Form.Item>
             </Col>
           </Row>
-
-          <Form.Item
-            name="standardRatings"
-            label={<span style={{ fontWeight: 500, fontSize: '13px' }}>Supported Power Ratings (kW)</span>}
-            tooltip="Press enter or comma after each value to add discrete power ratings"
-          >
-            <Select
-              mode="tags"
-              placeholder="e.g. 3.3, 7.4, 11, 22"
-              tokenSeparators={[',', ' ']}
-              style={{ width: '100%' }}
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="description"
-            label={<span style={{ fontWeight: 500, fontSize: '13px' }}>Description</span>}
-          >
-            <TextArea
-              rows={3}
-              placeholder="e.g. Alternating Current destination & slow charging"
-              maxLength={300}
-              showCount
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="status"
-            label={<span style={{ fontWeight: 500, fontSize: '13px' }}>Status</span>}
-            rules={[{ required: true, message: 'Please select status' }]}
-          >
-            <Radio.Group>
-              <Radio value="Active">Active</Radio>
-              <Radio value="Inactive">Inactive</Radio>
-            </Radio.Group>
-          </Form.Item>
         </Form>
       </Modal>
 
