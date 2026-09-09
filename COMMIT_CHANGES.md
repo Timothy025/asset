@@ -2218,3 +2218,12 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**:
   - `src/components/IssueWorkModal/IssueWorkModal.tsx`
 - **Summary**: Removed the `required` validation rule and the mandatory asterisk `*` from the description field in the PM work creation modal so that adding a description is optional.
+
+---
+
+### Commit: `3afb9fe`
+- **Date**: Wed Sep 9 11:21:46 2026 +0530
+- **Message**: `feat(reactive-maintenance): implement column customization for reactive maintenance table`
+- **Files Modified**:
+  - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
+- **Summary**: Implemented column customization for the Reactive Maintenance table to match the Preventive Maintenance module. Added a Dropdown config toggle to the table header and managed user preferences using `useLocalStorage` to persist column visibility settings (`rm-visible-columns`).
