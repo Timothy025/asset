@@ -218,6 +218,69 @@
   max-width: 100%;
 }
 
+/* Team Lead tag styling matching Installation module */
+.master-data-page .ant-table .ant-tag.policy-lead-tag,
+.master-data-policy-tab .ant-tag.policy-lead-tag,
+.policy-lead-tag {
+  background-color: #1890ff !important;
+  background: #1890ff !important;
+  color: #ffffff !important;
+  border: 1px solid #1890ff !important;
+  border-radius: 4px !important;
+  margin: 0 !important;
+  font-size: 13px !important;
+  padding: 2px 6px !important;
+  height: 20px !important;
+  line-height: 16px !important;
+  white-space: nowrap !important;
+  max-width: 120px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+}
+
+/* Assignee tag styling matching Installation module */
+.master-data-page .ant-table .ant-tag.policy-assignee-tag,
+.master-data-policy-tab .ant-tag.policy-assignee-tag,
+.policy-assignee-tag {
+  background-color: #e6f7ff !important;
+  background: #e6f7ff !important;
+  color: #1890ff !important;
+  border: 1px solid #91d5ff !important;
+  border-radius: 4px !important;
+  margin: 0 !important;
+  font-size: 13px !important;
+  padding: 2px 6px !important;
+  height: 20px !important;
+  line-height: 16px !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 85px !important;
+  box-sizing: border-box !important;
+}
+
+/* +N counter tag styling matching Installation module */
+.master-data-page .ant-table .ant-tag.policy-more-tag,
+.master-data-policy-tab .ant-tag.policy-more-tag,
+.policy-more-tag {
+  background-color: #f0f0f0 !important;
+  background: #f0f0f0 !important;
+  color: #666666 !important;
+  border: 1px solid #d9d9d9 !important;
+  border-radius: 4px !important;
+  margin: 0 !important;
+  font-size: 13px !important;
+  padding: 2px 6px !important;
+  height: 20px !important;
+  line-height: 16px !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
 /* Matches template-builder + Add Item / + Add Option (modals portal outside tab) */
 .master-data-policy-tab .add-option-button.ant-btn,
 .add-option-button.ant-btn {

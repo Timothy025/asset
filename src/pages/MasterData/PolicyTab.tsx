@@ -229,6 +229,7 @@ const renderPolicyTags = (
         {displayValues.map((value, index) => (
           <Tag
             key={value}
+            className={index === 0 ? 'policy-lead-tag' : 'policy-assignee-tag'}
             style={{
               margin: 0,
               fontSize: 13,
@@ -263,6 +264,7 @@ const renderPolicyTags = (
             placement="top"
           >
             <Tag
+              className="policy-more-tag"
               style={{
                 margin: 0,
                 fontSize: 13,
@@ -1023,6 +1025,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         if (!lead) return <Text type="secondary">—</Text>
         return (
           <Tag
+            className="policy-lead-tag"
             style={{
               margin: 0,
               fontSize: '13px',
@@ -1072,6 +1075,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             {displayAssignees.map((name, index) => (
               <Tag
                 key={index}
+                className="policy-assignee-tag"
                 style={{
                   margin: 0,
                   fontSize: '13px',
@@ -1106,6 +1110,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                 placement="top"
               >
                 <Tag
+                  className="policy-more-tag"
                   style={{
                     margin: 0,
                     fontSize: '13px',
