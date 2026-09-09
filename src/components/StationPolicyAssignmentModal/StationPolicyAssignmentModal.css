@@ -1,5 +1,12 @@
+.station-policy-assignment-modal {
+  width: 98vw !important;
+  max-width: 98vw !important;
+  top: 20px;
+  padding-bottom: 24px;
+}
+
 .station-policy-assignment-modal .ant-modal-content {
-  padding: 24px;
+  padding: 24px 32px;
   border-radius: 12px;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
 }
@@ -185,8 +192,19 @@
 }
 
 /* PM Table styling ported for Station Policy Assignment */
+.station-policy-assignment-table {
+  width: 100% !important;
+}
+
 .station-policy-assignment-table .ant-table {
   background: transparent !important;
+  width: 100% !important;
+}
+
+.station-policy-assignment-table .ant-table-container,
+.station-policy-assignment-table .ant-table-content,
+.station-policy-assignment-table table {
+  width: 100% !important;
 }
 
 .station-policy-assignment-table .ant-table-thead > tr > th {

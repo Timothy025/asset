@@ -315,8 +315,8 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
       open={visible}
       onCancel={onCancel}
       footer={null}
-      width={1560}
-      style={{ maxWidth: '98vw' }}
+      width="98vw"
+      style={{ maxWidth: '98vw', top: 20 }}
       className="station-policy-assignment-modal"
       centered
       destroyOnClose
@@ -531,7 +531,6 @@ export const StationPolicyAssignmentModal: React.FC<StationPolicyAssignmentModal
             {
               title: 'Assignee',
               key: 'teamMembers',
-              width: 260,
               render: (_, record) => {
                 const config = getStationPolicyConfig(record.stationName);
                 const currentAssignment = assignments[record.stationName] || config;
