@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 6ecdd73
+**Date:** 2026-09-09 22:46:47 +0530
+**Message:** feat(ChecklistModal): place 3-dots menu before section caret and set edit icon color to black
+
+**Files Modified:**
+- src/components/ChecklistModal/ChecklistModal.tsx
+
+**Summary:**
+Updated the 3-dots menu position and styling across the Work Details / Checklist modal:
+1. **Section Header Layout**:
+   - Repositioned the section 3-dots actions menu directly before the expand/collapse caret icon (`faCaretDown`), ensuring the layout order is: Section Title (flex 1) -> 3-dots menu button -> expand/collapse caret icon.
+   - Refactored `.checklist-work-section-header` to enclose both the 3-dots menu and caret while retaining full accessibility and stopPropagation on 3-dots clicks to prevent unintentional collapse/expansion.
+2. **Edit Icon Color**:
+   - Changed all edit icons (`faEdit`) across all 3-dots action dropdown menus (Work header, Section header, Checklist nest header, Task items, and Document badges) from `#1890ff` (blue) to `#000000` (black) as requested.
+
+---
+
 ## Commit: 33812cd
 **Date:** 2026-09-09 22:25:43 +0530
 **Message:** feat(WorkDetails): add 3-dots action menu with edit and delete options in header and document view
