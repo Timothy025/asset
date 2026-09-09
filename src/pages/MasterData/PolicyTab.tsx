@@ -1272,14 +1272,19 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       }
     },
     {
-      title: 'Created Date',
+      title: 'Created At',
       key: 'createdAt',
       dataIndex: 'createdAt',
-      width: 120,
+      width: 130,
       sorter: (a: PMPolicy, b: PMPolicy) => (a.createdAt || '').localeCompare(b.createdAt || ''),
-      render: (text: string) => (
-        <Text style={{ fontSize: '12px', color: '#6b7280' }}>{text || '2026-01-15'}</Text>
-      )
+      render: (text: string) => {
+        const val = text || '2026-01-15'
+        return (
+          <Text style={{ fontSize: '13px', color: '#374151' }}>
+            {dayjs(val).isValid() ? dayjs(val).format('D MMM YYYY') : val}
+          </Text>
+        )
+      }
     },
     {
       title: 'Actions',
@@ -1512,11 +1517,16 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Created Date',
       key: 'createdAt',
       dataIndex: 'createdAt',
-      width: 120,
+      width: 130,
       sorter: (a: MaintenancePolicy, b: MaintenancePolicy) => (a.createdAt || '').localeCompare(b.createdAt || ''),
-      render: (text: string) => (
-        <Text style={{ fontSize: '12px', color: '#6b7280' }}>{text || '2026-01-15'}</Text>
-      )
+      render: (text: string) => {
+        const val = text || '2026-01-15'
+        return (
+          <Text style={{ fontSize: '13px', color: '#374151' }}>
+            {dayjs(val).isValid() ? dayjs(val).format('D MMM YYYY') : val}
+          </Text>
+        )
+      }
     },
     {
       title: 'Actions',
