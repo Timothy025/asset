@@ -4,6 +4,24 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: fe309e9
+**Date:** 2026-09-09 14:24:10 +0530
+**Message:** feat: improve preventive maintenance work actions
+
+**Files Modified:**
+- src/components/ChecklistModal/ChecklistModal.tsx
+- src/components/ChecklistModal/ChecklistModal.css
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.css
+
+**Summary:**
+- Added bottom-of-work actions for Under Review maintenance work: Move to Working (with confirmation) and Mark Completed.
+- Styled the confirmation and Cancel controls with the application primary colour.
+- Grouped PM requests from mobile by station, including station-level Accept all / Reject all actions and table bulk actions.
+- Expanded the PM request mock data and retained mobile-request metadata while displaying its work status as Unassigned.
+
+---
+
 ## Commit: 0e1bfae
 **Date:** 2026-09-09 12:54:49 +0530
 **Message:** feat: render Work Template as chip with +N counter and installation hover card
