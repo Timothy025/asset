@@ -4,6 +4,27 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 1fa0f06
+**Date:** 2026-09-09 11:01:46 +0530
+**Message:** fix: restore dark blue and light blue tag colors in MasterData policy table by overriding table tag reset
+
+**Files Modified:**
+- src/pages/MasterData/MasterDataPage.css
+- src/pages/MasterData/PolicyTab.css
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+1. Identified root cause of tag colors not appearing in the table: `.master-data-page .ant-table .ant-tag` in `MasterDataPage.css` was resetting all table tag backgrounds to grey (`#f5f5f5 !important`) and text to (`#666666 !important`), overriding inline styles.
+2. Updated `MasterDataPage.css` selector to exclude policy lead tags, assignee tags, more counter tags, and colored tags (`:not(.policy-lead-tag):not(.policy-assignee-tag):not(.policy-more-tag):not([color]):not(.ant-tag-blue)`).
+3. Added dedicated high-specificity CSS classes in `PolicyTab.css` with `!important` rules:
+   - `.policy-lead-tag`: Solid dark blue background (`#1890ff`), white text (`#ffffff`), 1px solid `#1890ff`, 4px border-radius.
+   - `.policy-assignee-tag`: Light blue background (`#e6f7ff`), blue text (`#1890ff`), 1px solid `#91d5ff`, 4px border-radius.
+   - `.policy-more-tag`: Subtle grey background (`#f0f0f0`), grey text (`#666666`), 1px solid `#d9d9d9`, 4px border-radius.
+4. Added `className="policy-lead-tag"`, `className="policy-assignee-tag"`, and `className="policy-more-tag"` to the `<Tag>` components in `PolicyTab.tsx` (Team Lead column, Assignee column, and `renderPolicyTags`).
+5. Verified clean TypeScript compile check (`tsc --noEmit`) with 0 errors.
+
+---
+
 ## Commit: d40b0fb
 **Date:** 2026-09-09 10:58:30 +0530
 **Message:** feat: sync and update Approver and Assignee table with complete 11 Installation dataset records and auto-migration
