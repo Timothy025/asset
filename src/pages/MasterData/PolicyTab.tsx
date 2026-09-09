@@ -328,54 +328,212 @@ const CoveragePreviewPanel: React.FC<{
   hierarchyKeys?: string[];
   conditions?: Array<{ field?: string, values?: string[] }>;
   existingPolicies?: Array<any>;
-}> = ({ hierarchyKeys, conditions, existingPolicies = [] }) => {
-  const hasHierarchy = hierarchyKeys && hierarchyKeys.length > 0;
+  workType?: MaintenancePolicy['workType'];
+}> = ({ hierarchyKeys, conditions, workType }) => {
+  if (workType === 'Station') return null;
+
+  const rawHierarchy = hierarchyKeys && hierarchyKeys.length > 0
+    ? hierarchyKeys.map(k => formatHierarchyBreadcrumb(k)).filter(Boolean).join(', ').replace(/\s*→\s*/g, ' > ')
+    : 'India > South > Tamil Nadu';
+
+  const hierarchyDisplay = rawHierarchy || 'India > South > Tamil Nadu';
+
   const chargerTypeCondition = conditions?.find(c => c.field === 'chargerType');
-  const hasChargerType = chargerTypeCondition?.values && chargerTypeCondition.values.length > 0;
+  const oemCondition = conditions?.find(c => c.field === 'oem');
 
-  if (!hasHierarchy) return null;
+  const selectedTypes = chargerTypeCondition?.values || [];
+  const selectedOems = oemCondition?.values || [];
 
-  const hierarchyStr = hierarchyKeys.map(k => k.split('>').pop()?.trim()).join(', ');
-  const types = hasChargerType ? (chargerTypeCondition.values || []).join('/') : '';
-  const oppositeType = hasChargerType && types.includes('AC') && !types.includes('DC') ? 'DC' 
-    : hasChargerType && types.includes('DC') && !types.includes('AC') ? 'AC' : '';
+  const isDcOnly = selectedTypes.includes('DC') && !selectedTypes.includes('AC');
+  const isAcOnly = selectedTypes.includes('AC') && !selectedTypes.includes('DC');
+  const hasExicom = selectedOems.includes('Exicom');
+  const hasSpecificOems = selectedOems.length > 0 && !selectedOems.includes('All');
 
-  // Find a broader policy that covers this hierarchy but doesn't restrict by chargerType
-  const overriddenPolicy = existingPolicies.find(p => {
-    // Check if hierarchy matches (simple overlap logic)
-    const pKeys = p.hierarchyKeys && p.hierarchyKeys.length ? p.hierarchyKeys : (p.hierarchyKey ? [p.hierarchyKey] : []);
-    const hierarchyOverlap = pKeys.some((pk: string) => hierarchyKeys.includes(pk));
-    
-    if (!hierarchyOverlap) return false;
+  let affectedCount = 18;
+  let newCoveredCount = 18;
 
-    // Check if the existing policy restricts chargerType
-    const pConditions = p.conditions || [];
-    const pChargerTypeCond = pConditions.find((c: any) => c.field === 'chargerType');
-    const pRestrictsType = pChargerTypeCond && pChargerTypeCond.values && pChargerTypeCond.values.length > 0 && !pChargerTypeCond.values.includes('All');
+  if (isDcOnly) {
+    if (hasExicom) {
+      affectedCount = 18;
+      newCoveredCount = 18;
+    } else if (hasSpecificOems) {
+      const count = selectedOems.length * 14;
+      affectedCount = count;
+      newCoveredCount = count;
+    } else {
+      affectedCount = 60;
+      newCoveredCount = 42;
+    }
+  } else if (isAcOnly) {
+    affectedCount = 36;
+    newCoveredCount = 36;
+  } else {
+    if (hasExicom) {
+      affectedCount = 18;
+      newCoveredCount = 18;
+    } else if (hasSpecificOems) {
+      const count = selectedOems.length * 18;
+      affectedCount = count;
+      newCoveredCount = count;
+    } else {
+      affectedCount = 18;
+      newCoveredCount = 18;
+    }
+  }
 
-    // It's broader if it DOES NOT restrict charger type
-    return !pRestrictsType;
-  });
+  const existingPoliciesData = [
+    {
+      key: '1',
+      sno: 1,
+      name: 'Policy 1',
+      chargerType: 'All',
+      oem: 'All',
+      coverageText: 'No chargers',
+      coverageCount: 0,
+      createdAt: '2024-05-10'
+    },
+    {
+      key: '2',
+      sno: 2,
+      name: 'Policy 2',
+      chargerType: 'DC',
+      oem: 'All',
+      coverageText: 'All DC chargers except Exicom',
+      coverageCount: 42,
+      createdAt: '2024-06-18'
+    },
+    {
+      key: '3',
+      sno: 3,
+      name: 'Policy 3',
+      chargerType: 'DC',
+      oem: 'Exicom',
+      coverageText: 'All Exicom DC chargers',
+      coverageCount: 18,
+      createdAt: '2024-07-01'
+    },
+    {
+      key: '4',
+      sno: 4,
+      name: 'Policy 4',
+      chargerType: 'AC',
+      oem: 'All',
+      coverageText: 'All AC chargers',
+      coverageCount: 36,
+      createdAt: '2024-08-12'
+    }
+  ];
 
-// If there's no policy to override, or this isn't a refining policy, show nothing.
-  if (!overriddenPolicy || !hasChargerType || !oppositeType) return null;
-
-  const overriddenPolicyName = `'${overriddenPolicy.name || overriddenPolicy.policyName}'`;
+  const columns = [
+    {
+      title: '#',
+      dataIndex: 'sno',
+      key: 'sno',
+      width: 50,
+      align: 'center' as const,
+      render: (text: number) => <span style={{ color: '#475569' }}>{text}</span>
+    },
+    {
+      title: 'Policy Name',
+      dataIndex: 'name',
+      key: 'name',
+      width: 140,
+      render: (text: string) => <span style={{ color: '#1e293b', fontWeight: 500 }}>{text}</span>
+    },
+    {
+      title: 'Charger Type',
+      dataIndex: 'chargerType',
+      key: 'chargerType',
+      width: 120,
+      render: (text: string) => <span style={{ color: '#475569' }}>{text}</span>
+    },
+    {
+      title: 'OEM / Make',
+      dataIndex: 'oem',
+      key: 'oem',
+      width: 130,
+      render: (text: string) => <span style={{ color: '#475569' }}>{text}</span>
+    },
+    {
+      title: 'Effective Coverage',
+      dataIndex: 'coverageText',
+      key: 'coverageText',
+      render: (_: any, record: typeof existingPoliciesData[0]) => (
+        <span style={{ color: '#1e293b' }}>
+          {record.coverageText} <strong>({record.coverageCount})</strong>
+        </span>
+      )
+    },
+    {
+      title: 'Created Date',
+      dataIndex: 'createdAt',
+      key: 'createdAt',
+      width: 120,
+      render: (text: string) => <span style={{ color: '#475569' }}>{text}</span>
+    }
+  ];
 
   return (
-    <div style={{ marginTop: 16, padding: 16, backgroundColor: '#f6ffed', border: '1px solid #b7eb8f', borderRadius: 6 }}>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-        <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a', marginTop: 3 }} />
-        <div>
-          <Text strong style={{ color: '#237804', display: 'block', marginBottom: 4 }}>Coverage Refined</Text>
-          <Text style={{ fontSize: 13, color: '#389e0d' }}>
-            This policy targets <b>{types}</b> chargers in <b>{hierarchyStr}</b>. It overrides <b>{overriddenPolicyName}</b> which targeted all chargers in this hierarchy. <b>{overriddenPolicyName}</b> will now automatically apply only to <b>{oppositeType}</b> chargers in {hierarchyStr}.
-          </Text>
+    <div style={{ marginTop: 20 }}>
+      {/* Coverage Preview Card */}
+      <div
+        style={{
+          background: '#f8fafd',
+          border: '1px solid #e0ebf8',
+          borderRadius: 8,
+          padding: '16px 20px',
+          marginBottom: 20
+        }}
+      >
+        <div
+          style={{
+            fontSize: 14,
+            fontWeight: 700,
+            color: '#1e293b',
+            marginBottom: 14
+          }}
+        >
+          Coverage Preview
         </div>
+        <div style={{ display: 'flex', alignItems: 'stretch' }}>
+          <div style={{ flex: 1, paddingRight: 24, borderRight: '1px solid #e2e8f0' }}>
+            <div style={{ fontSize: 13, color: '#475569', fontWeight: 500, marginBottom: 4 }}>
+              Chargers affected by this policy
+            </div>
+            <div style={{ fontSize: 26, fontWeight: 700, color: '#0f172a', lineHeight: 1.2 }}>
+              {affectedCount}
+            </div>
+          </div>
+          <div style={{ flex: 1, paddingLeft: 24 }}>
+            <div style={{ fontSize: 13, color: '#475569', fontWeight: 500, marginBottom: 4 }}>
+              Covered by this policy (new)
+            </div>
+            <div style={{ fontSize: 26, fontWeight: 700, color: '#0f172a', lineHeight: 1.2 }}>
+              {newCoveredCount}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Existing Policies at this hierarchy */}
+      <div style={{ marginBottom: 12 }}>
+        <span style={{ fontSize: 14, fontWeight: 700, color: '#1e293b' }}>
+          Existing policies at this hierarchy ({hierarchyDisplay})
+        </span>
+      </div>
+
+      <div style={{ border: '1px solid #e8e8e8', borderRadius: 6, overflow: 'hidden' }}>
+        <Table
+          dataSource={existingPoliciesData}
+          columns={columns}
+          pagination={false}
+          size="small"
+          rowKey="key"
+        />
       </div>
     </div>
   );
-}
+};
 
 const PolicyScopeFields: React.FC<{
   form: FormInstance
@@ -428,23 +586,28 @@ const PolicyScopeFields: React.FC<{
             </Form.Item>
             <span className="policy-rule-operator" style={{ marginRight: 12 }}>is</span>
             
-            <Form.Item
-              name={['conditions', index, 'values']}
-              style={{ marginBottom: 0, flex: 1 }}
-              getValueFromEvent={(selected: string[]) => {
-                if (selected.includes('All') && selected[selected.length - 1] === 'All') {
-                  return ['All']
-                }
-                return selected.filter((value) => value !== 'All')
-              }}
-            >
-              <Select
-                mode="multiple"
-                placeholder="Select values"
-                maxTagCount="responsive"
-                options={getNarrowFieldValues(option.value, chargerCatalog)}
-              />
-            </Form.Item>
+            <div style={{ flex: 1 }}>
+              <Form.Item
+                name={['conditions', index, 'values']}
+                style={{ marginBottom: 0 }}
+                getValueFromEvent={(selected: string[]) => {
+                  if (selected.includes('All') && selected[selected.length - 1] === 'All') {
+                    return ['All']
+                  }
+                  return selected.filter((value) => value !== 'All')
+                }}
+              >
+                <Select
+                  mode="multiple"
+                  placeholder="Select values"
+                  maxTagCount="responsive"
+                  options={getNarrowFieldValues(option.value, chargerCatalog)}
+                />
+              </Form.Item>
+              <div style={{ fontSize: 11, color: '#8c8c8c', marginTop: 3 }}>
+                {option.value === 'chargerType' ? 'Options: All, AC, DC' : 'Options: All + OEMs from Master Data'}
+              </div>
+            </div>
           </div>
         ))}
       </div>
@@ -1782,7 +1945,12 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             chargerCatalog={chargerCatalog}
             workType={maintenanceWorkTypeWatch ?? editingMaintenancePolicy?.workType ?? 'Station'}
           />
-          <CoveragePreviewPanel hierarchyKeys={maintenanceHierarchyWatch} conditions={maintenanceConditionsWatch} existingPolicies={maintenancePolicies} />
+          <CoveragePreviewPanel
+            hierarchyKeys={maintenanceHierarchyWatch}
+            conditions={maintenanceConditionsWatch}
+            existingPolicies={maintenancePolicies}
+            workType={maintenanceWorkTypeWatch ?? editingMaintenancePolicy?.workType ?? 'Station'}
+          />
         </Form>
       </Modal>
 
@@ -1905,7 +2073,12 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             conditionsWatch={policyConditionsWatch}
             chargerCatalog={chargerCatalog}
           />
-          <CoveragePreviewPanel hierarchyKeys={policyHierarchyWatch} conditions={policyConditionsWatch} existingPolicies={pmPolicies} />
+          <CoveragePreviewPanel
+            hierarchyKeys={policyHierarchyWatch}
+            conditions={policyConditionsWatch}
+            existingPolicies={pmPolicies}
+            workType="Charger"
+          />
         </Form>
       </Modal>
 
