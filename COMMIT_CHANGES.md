@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 1826daf
+**Date:** 2026-09-09 15:22:34 +0530
+**Message:** style: replace green accent and status colors with application primary color in PolicyPreviewModal
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Replaced all green colors (`#237804`, `#52c41a`, `#f6ffed`, `#b7eb8f`, `#274916`) in the Policy Coverage Preview modal with the application primary color (`#E23151` and its subtle tints `#fff1f3` / `#fecdd3` / `#9f1239`):
+1. **Policy Names & Text**:
+   - Approver, PM, and OEM policy names are now rendered in primary color `#E23151` instead of `#237804`.
+2. **Status Badges & Icons**:
+   - All `faCircleCheck` icons, "Covered" status badges, and table cell statuses now use primary color `#E23151` instead of `#52c41a`.
+3. **Table Cells & Banners**:
+   - `.policy-preview-total-cell.covered` and success banners now use light primary tint backgrounds (`#fff1f3`) and primary border accents (`#fecdd3`), keeping the design coherent with the brand palette.
+4. TypeScript check (`tsc --noEmit`) verified with zero errors.
+
+---
+
 ## Commit: 87203ad
 **Date:** 2026-09-09 15:19:48 +0530
 **Message:** feat: add 2 tabs with Charger/Station level switcher and realistic policy names in PolicyPreviewModal
