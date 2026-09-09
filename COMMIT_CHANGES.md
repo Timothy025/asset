@@ -4,6 +4,30 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 0e1bfae
+**Date:** 2026-09-09 12:54:49 +0530
+**Message:** feat: render Work Template as chip with +N counter and installation hover card
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+- src/utils/policyManagement.ts
+
+**Summary:**
+Updated the "Work Template" column in the Preventive Maintenance policies table:
+1. **Chip Display & Multi-Template Support:**
+   - Rendered the primary work template title in a styled tag chip (`#f5f5f5` background, `#374151` text, `#d9d9d9` border).
+   - If a policy has multiple work templates (e.g. from `assetCarePlan`), displays a `+1` (or `+N`) count tag next to the primary template chip.
+2. **Installation Module Hover Card:**
+   - On hover over either the template chip or the `+N` badge, displays a styled card matching the installation module table's charger details hover design (`#f8f9fa` panel, `#333` bold header, individual white sub-cards with template title, work description, and frequency, and total footer count).
+3. **Multi-Template Policy Creation:**
+   - Updated policy save logic so adding multiple work rows in the PM Policy modal creates a single unified policy storing all items in `assetCarePlan`.
+   - Added sample multiple work items to initial mock policies (`POL-002` with 2 templates and `POL-005` with 2 templates) to demonstrate the feature out of the box.
+4. **Filtering & Sorting:**
+   - Updated the column filter and sorter to evaluate all associated templates on each policy.
+5. TypeScript check (`tsc --noEmit`) verified with zero errors.
+
+---
+
 ## Commit: c090138
 **Date:** 2026-09-09 12:50:53 +0530
 **Message:** style: remove helper descriptions under narrow fields
