@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: dbbca92
+**Date:** 2026-09-09 15:53:57 +0530
+**Message:** feat(PreventiveMaintenance): remove bulk accept button
+
+**Files Modified:**
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+
+**Summary:**
+Removed bulk accept functionality in Preventive Maintenance:
+1. **Bulk Selection Toolbar**:
+   - Removed the "Accept Work ({selectedRequests.length})" button from the table multi-select actions bar so users cannot bulk accept requests from the table selection.
+2. **Mobile Requests Popover**:
+   - Removed the station-level "Accept all" button from the mobile requests list header.
+   - Individual requests can still be accepted and rejected one by one.
+
+---
+
 ## Commit: 592ecfd
 **Date:** 2026-09-09 15:36:37 +0530
 **Message:** style: increase Policy Coverage Preview modal width to 1140px and compact table rows

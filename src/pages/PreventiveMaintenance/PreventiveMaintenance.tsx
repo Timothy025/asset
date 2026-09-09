@@ -3313,7 +3313,6 @@ const PreventiveMaintenance: React.FC = () => {
                           <Tag>{tasks.length} request{tasks.length === 1 ? '' : 's'}</Tag>
                         </div>
                         <Space size={4}>
-                          <Button size="small" type="primary" className="pm-request-action-btn" style={{ backgroundColor: '#E23151', borderColor: '#E23151' }} onClick={() => handleApproveRequests(tasks)}>Accept all</Button>
                           <Button size="small" danger className="pm-request-action-btn" onClick={() => handleRejectTasks(tasks.map((task) => task.id))}>Reject all</Button>
                         </Space>
                       </div>
@@ -3762,14 +3761,9 @@ const PreventiveMaintenance: React.FC = () => {
             return (
               <Space size={8} wrap>
                 {selectedRequests.length > 0 && (
-                  <>
-                    <Button type="primary" onClick={() => handleApproveRequests(selectedRequests)} style={{ backgroundColor: '#E23151', borderColor: '#E23151', fontWeight: 600 }}>
-                      Accept Work ({selectedRequests.length})
-                    </Button>
-                    <Button danger onClick={() => handleRejectTasks(selectedRequests.map((task) => task.id))} style={{ fontWeight: 600 }}>
-                      Reject Work ({selectedRequests.length})
-                    </Button>
-                  </>
+                  <Button danger onClick={() => handleRejectTasks(selectedRequests.map((task) => task.id))} style={{ fontWeight: 600 }}>
+                    Reject Work ({selectedRequests.length})
+                  </Button>
                 )}
                 {selectedUnassigned.length > 0 && (
                   <Button type="primary" onClick={handleBulkIssueWork} style={{ backgroundColor: '#E23151', borderColor: '#E23151', fontWeight: 600, flexShrink: 0 }}>
