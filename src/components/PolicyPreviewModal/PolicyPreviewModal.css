@@ -185,3 +185,24 @@
   border: 1px solid #b7eb8f;
   color: #274916;
 }
+
+/* ── Policy Preview Tabs ── */
+.policy-preview-tabs .ant-tabs-nav {
+  margin-bottom: 16px !important;
+}
+
+.policy-preview-tabs .ant-tabs-tab {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  padding: 8px 16px !important;
+}
+
+.policy-preview-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #e23151 !important;
+  font-weight: 600 !important;
+}
+
+.policy-preview-tabs .ant-tabs-ink-bar {
+  background: #e23151 !important;
+}
+
