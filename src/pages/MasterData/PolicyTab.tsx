@@ -474,41 +474,41 @@ const CoveragePreviewPanel: React.FC<{
   ];
 
   return (
-    <div style={{ marginTop: 20 }}>
+    <div style={{ marginTop: 14 }}>
       {/* Coverage Preview Card */}
       <div
         style={{
           background: '#f8fafd',
           border: '1px solid #e0ebf8',
-          borderRadius: 8,
-          padding: '16px 20px',
-          marginBottom: 20
+          borderRadius: 6,
+          padding: '10px 16px',
+          marginBottom: 12
         }}
       >
         <div
           style={{
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: 700,
             color: '#1e293b',
-            marginBottom: 14
+            marginBottom: 6
           }}
         >
           Coverage Preview
         </div>
         <div style={{ display: 'flex', alignItems: 'stretch' }}>
-          <div style={{ flex: 1, paddingRight: 24, borderRight: '1px solid #e2e8f0' }}>
-            <div style={{ fontSize: 13, color: '#475569', fontWeight: 500, marginBottom: 4 }}>
+          <div style={{ flex: 1, paddingRight: 16, borderRight: '1px solid #e2e8f0' }}>
+            <div style={{ fontSize: 12, color: '#475569', fontWeight: 500, marginBottom: 2 }}>
               Chargers affected by this policy
             </div>
-            <div style={{ fontSize: 26, fontWeight: 700, color: '#0f172a', lineHeight: 1.2 }}>
+            <div style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', lineHeight: 1.1 }}>
               {affectedCount}
             </div>
           </div>
-          <div style={{ flex: 1, paddingLeft: 24 }}>
-            <div style={{ fontSize: 13, color: '#475569', fontWeight: 500, marginBottom: 4 }}>
-              Covered by this policy (new)
+          <div style={{ flex: 1, paddingLeft: 16 }}>
+            <div style={{ fontSize: 12, color: '#475569', fontWeight: 500, marginBottom: 2 }}>
+              Charger covered by this policy
             </div>
-            <div style={{ fontSize: 26, fontWeight: 700, color: '#0f172a', lineHeight: 1.2 }}>
+            <div style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', lineHeight: 1.1 }}>
               {newCoveredCount}
             </div>
           </div>
@@ -516,18 +516,19 @@ const CoveragePreviewPanel: React.FC<{
       </div>
 
       {/* Existing Policies at this hierarchy */}
-      <div style={{ marginBottom: 12 }}>
-        <span style={{ fontSize: 14, fontWeight: 700, color: '#1e293b' }}>
+      <div style={{ marginBottom: 8, marginTop: 14 }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: '#1e293b' }}>
           Existing policies at this hierarchy ({hierarchyDisplay})
         </span>
       </div>
 
-      <div style={{ border: '1px solid #e8e8e8', borderRadius: 6, overflow: 'hidden' }}>
+      <div className="coverage-preview-table">
         <Table
           dataSource={existingPoliciesData}
           columns={columns}
           pagination={false}
           size="small"
+          bordered
           rowKey="key"
         />
       </div>
