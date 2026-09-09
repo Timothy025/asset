@@ -329,7 +329,7 @@ const CoveragePreviewPanel: React.FC<{
   conditions?: Array<{ field?: string, values?: string[] }>;
   existingPolicies?: Array<any>;
   workType?: MaintenancePolicy['workType'];
-}> = ({ hierarchyKeys, conditions, workType }) => {
+}> = ({ hierarchyKeys, conditions, existingPolicies = [], workType }) => {
   if (workType === 'Station') return null;
 
   const rawHierarchy = hierarchyKeys && hierarchyKeys.length > 0
@@ -381,46 +381,74 @@ const CoveragePreviewPanel: React.FC<{
     }
   }
 
+  const findPolicy = (type: string, oem: string, fallbackName: string, fallbackDate: string) => {
+    const found = existingPolicies.find((p: any) => {
+      const pConditions = p.conditions || [];
+      const typeCond = pConditions.find((c: any) => c.field === 'chargerType');
+      const oemCond = pConditions.find((c: any) => c.field === 'oem');
+
+      const matchesType = type === 'All'
+        ? (!typeCond || !typeCond.values?.length || typeCond.values.includes('All'))
+        : (typeCond?.values?.includes(type));
+
+      const matchesOem = oem === 'All'
+        ? (!oemCond || !oemCond.values?.length || oemCond.values.includes('All'))
+        : (oemCond?.values?.includes(oem));
+
+      return matchesType && matchesOem;
+    });
+
+    return {
+      name: found ? (found.policyName || found.name) : fallbackName,
+      createdAt: found?.createdAt || fallbackDate
+    };
+  };
+
+  const pol1 = findPolicy('All', 'All', 'Global default PM Policy', '2024-05-10');
+  const pol2 = findPolicy('DC', 'All', 'DC Fast Charger General PM', '2024-06-18');
+  const pol3 = findPolicy('DC', 'Exicom', 'Exicom — Tamil Nadu AMC', '2024-07-01');
+  const pol4 = findPolicy('AC', 'All', 'AC Charger Fleet Maintenance', '2024-08-12');
+
   const existingPoliciesData = [
     {
       key: '1',
       sno: 1,
-      name: 'Policy 1',
+      name: pol1.name,
       chargerType: 'All',
       oem: 'All',
       coverageText: 'No chargers',
       coverageCount: 0,
-      createdAt: '2024-05-10'
+      createdAt: pol1.createdAt
     },
     {
       key: '2',
       sno: 2,
-      name: 'Policy 2',
+      name: pol2.name,
       chargerType: 'DC',
       oem: 'All',
       coverageText: 'All DC chargers except Exicom',
       coverageCount: 42,
-      createdAt: '2024-06-18'
+      createdAt: pol2.createdAt
     },
     {
       key: '3',
       sno: 3,
-      name: 'Policy 3',
+      name: pol3.name,
       chargerType: 'DC',
       oem: 'Exicom',
       coverageText: 'All Exicom DC chargers',
       coverageCount: 18,
-      createdAt: '2024-07-01'
+      createdAt: pol3.createdAt
     },
     {
       key: '4',
       sno: 4,
-      name: 'Policy 4',
+      name: pol4.name,
       chargerType: 'AC',
       oem: 'All',
       coverageText: 'All AC chargers',
       coverageCount: 36,
-      createdAt: '2024-08-12'
+      createdAt: pol4.createdAt
     }
   ];
 
@@ -437,21 +465,21 @@ const CoveragePreviewPanel: React.FC<{
       title: 'Policy Name',
       dataIndex: 'name',
       key: 'name',
-      width: 140,
+      width: 170,
       render: (text: string) => <span style={{ color: '#1e293b', fontWeight: 500 }}>{text}</span>
     },
     {
       title: 'Charger Type',
       dataIndex: 'chargerType',
       key: 'chargerType',
-      width: 120,
+      width: 110,
       render: (text: string) => <span style={{ color: '#475569' }}>{text}</span>
     },
     {
       title: 'OEM / Make',
       dataIndex: 'oem',
       key: 'oem',
-      width: 130,
+      width: 110,
       render: (text: string) => <span style={{ color: '#475569' }}>{text}</span>
     },
     {
@@ -469,7 +497,11 @@ const CoveragePreviewPanel: React.FC<{
       dataIndex: 'createdAt',
       key: 'createdAt',
       width: 120,
-      render: (text: string) => <span style={{ color: '#475569' }}>{text}</span>
+      render: (text: string) => {
+        if (!text) return <span style={{ color: '#475569' }}>—</span>;
+        const formatted = dayjs(text).isValid() ? dayjs(text).format('D MMM YYYY') : text;
+        return <span style={{ color: '#475569' }}>{formatted}</span>;
+      }
     }
   ];
 
