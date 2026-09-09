@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 9631e31
+**Date:** 2026-09-09 21:50:55 +0530
+**Message:** fix(StationPolicyAssignmentModal): match CPID chip styling, remove urgent priority and icons from dropdown
+
+**Files Modified:**
+- src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx
+
+**Summary:**
+Adjusted CPID tags and Priority dropdown styling in the Review Works modal:
+1. **CPID Chip Styling**:
+   - Replaced custom pill shape (`borderRadius: '12px'`) and non-standard background with standard Ant Design tag styling (`borderRadius: 4`) for both CPID tags and the `+N` overflow tag.
+   - Now matches other tags across the table and application (such as the Primary Station tag).
+2. **Remove Urgent Priority**:
+   - Removed `Urgent` priority option from the dropdown, limiting options strictly to `High`, `Medium`, and `Low`.
+   - Updated `normalizePriority` helper to map any incoming `urgent`, `critical`, or `highest` priorities to `High`.
+3. **Clean Priority Dropdown**:
+   - Removed geometric SVG icons and badge styling from the Priority `<Select>` options, presenting clean standard text options (`High`, `Medium`, `Low`).
+
+---
+
 ## Commit: e8fe67e
 **Date:** 2026-09-09 21:47:00 +0530
 **Message:** feat(ReactiveMaintenance): update Review Works modal with primary save button, editable date range and priority, and display assignees
