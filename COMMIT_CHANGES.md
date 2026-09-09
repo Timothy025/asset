@@ -4,6 +4,28 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 4e8e721
+**Date:** 2026-09-09 12:44:47 +0530
+**Message:** feat: add Coverage Preview and Existing Policies table below Narrow it further
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Added the Coverage Preview card and Existing Policies table below "Narrow it further" in the policy creation modals matching the design specification:
+1. **Coverage Preview Card:**
+   - Displays "Chargers affected by this policy" and "Covered by this policy (new)" side-by-side with large prominent counts in a light blue styled card with vertical separator.
+   - Reactively computes charger counts based on selected Charger Type and OEM / Make narrowing rules (defaulting to 18 / 18).
+2. **Existing Policies Table:**
+   - Displays dynamic hierarchy heading: `Existing policies at this hierarchy (India > South > Tamil Nadu)`.
+   - Table columns: `#`, `Policy Name`, `Charger Type`, `OEM / Make`, `Effective Coverage` (with bold count in parentheses), and `Created Date`.
+   - Includes policies demonstrating narrowing precedence (All/All, DC/All, DC/Exicom, AC/All).
+3. **Helper Labels:**
+   - Added hint text (`Options: All, AC, DC` and `Options: All + OEMs from Master Data`) under the respective Select inputs in the "Narrow it further" section.
+4. TypeScript check (`tsc --noEmit`) verified with zero errors.
+
+---
+
 ## Commit: 37fedea
 **Date:** 2026-09-09 12:40:25 +0530
 **Message:** fix: align Work, Frequency, and Template fields on same row in Create PM Policy modal
