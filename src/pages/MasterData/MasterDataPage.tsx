@@ -27,13 +27,12 @@ import {
   AutoComplete,
   Input as AntInput,
   Row,
-  Col,
-  Alert
+  Col
 } from 'antd'
 import CommonSearchInput from '../../components/CommonSearchInput/CommonSearchInput';
 import { buildMockTemplateData } from '../../data/mockTemplateData';
 import PolicyTab, { PolicyTabHandle } from './PolicyTab'
-import { FilterFilled, DownOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
+import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faClone, faEye } from '@fortawesome/free-solid-svg-icons';
@@ -183,44 +182,6 @@ const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields'
 const MASTER_DATA_PROJECT_DETAILS_SECTIONS_STORAGE_KEY = 'masterDataProjectDetailsSections'
 const MASTER_DATA_MILESTONE_TEMPLATES_STORAGE_KEY = 'masterDataMilestoneTemplates'
 const MASTER_DATA_CHARGER_CATALOG_STORAGE_KEY = 'masterDataChargerCatalog'
-const MASTER_DATA_TYPE_POWER_STORAGE_KEY = 'masterDataTypeAndPower'
-
-interface ChargerTypePowerConfig {
-  key: string
-  type: string
-  minPowerKw: number
-  maxPowerKw: number
-  standardRatings?: number[]
-  description?: string
-  status?: 'Active' | 'Inactive'
-}
-
-const DEFAULT_TYPE_POWER_CONFIG: ChargerTypePowerConfig[] = [
-  {
-    key: 'type-power-ac',
-    type: 'AC',
-    minPowerKw: 3.3,
-    maxPowerKw: 22
-  },
-  {
-    key: 'type-power-dc',
-    type: 'DC',
-    minPowerKw: 24,
-    maxPowerKw: 60
-  },
-  {
-    key: 'type-power-dc-plus',
-    type: 'DC+',
-    minPowerKw: 60,
-    maxPowerKw: 150
-  },
-  {
-    key: 'type-power-hpc',
-    type: 'HPC',
-    minPowerKw: 150,
-    maxPowerKw: 360
-  }
-]
 
 const DEFAULT_PROJECT_DETAIL_SECTIONS = [
   'Project details',
@@ -739,67 +700,6 @@ const MasterDataPage: React.FC = () => {
     DEFAULT_CHARGER_CATALOG.map(normalizeChargerCatalogItem)
   )
   const [hasLoadedChargerCatalog, setHasLoadedChargerCatalog] = useState(false)
-  const [chargersSubTab, setChargersSubTab] = useState<'chargers' | 'type-power'>('chargers')
-  const [typePowerList, setTypePowerList] = useState<ChargerTypePowerConfig[]>(() => {
-    try {
-      const stored = localStorage.getItem(MASTER_DATA_TYPE_POWER_STORAGE_KEY)
-      if (stored) {
-        const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
-      }
-    } catch {
-      // ignore
-    }
-    return DEFAULT_TYPE_POWER_CONFIG
-  })
-  const [isTypePowerModalOpen, setIsTypePowerModalOpen] = useState(false)
-  const [editingTypePower, setEditingTypePower] = useState<ChargerTypePowerConfig | null>(null)
-  const [typePowerForm] = Form.useForm()
-
-  const watchedTypePowerType = Form.useWatch('type', typePowerForm)
-  const watchedMinPowerKw = Form.useWatch('minPowerKw', typePowerForm)
-  const watchedMaxPowerKw = Form.useWatch('maxPowerKw', typePowerForm)
-
-  const liveOverlapWarnings = useMemo(() => {
-    if (!isTypePowerModalOpen) return []
-    const inputType = String(watchedTypePowerType || '').trim()
-    const minKw = Number(watchedMinPowerKw)
-    const maxKw = Number(watchedMaxPowerKw)
-
-    const otherConfigs = typePowerList.filter(item => !editingTypePower || item.key !== editingTypePower.key)
-    const warnings: string[] = []
-
-    if (inputType) {
-      const typeOverlap = otherConfigs.find(
-        item => item.type.trim().toLowerCase() === inputType.toLowerCase()
-      )
-      if (typeOverlap) {
-        warnings.push(`Type "${typeOverlap.type}" is already configured (${typeOverlap.minPowerKw} kW – ${typeOverlap.maxPowerKw} kW).`)
-      }
-    }
-
-    if (!isNaN(minKw) && !isNaN(maxKw) && minKw > 0 && maxKw >= minKw) {
-      const rangeOverlaps = otherConfigs.filter(
-        item => minKw < item.maxPowerKw && maxKw > item.minPowerKw
-      )
-      if (rangeOverlaps.length > 0) {
-        const overlapList = rangeOverlaps
-          .map(item => `"${item.type}" (${item.minPowerKw} kW – ${item.maxPowerKw} kW)`)
-          .join(', ')
-        warnings.push(`Power range (${minKw} kW – ${maxKw} kW) overlaps with ${overlapList}.`)
-      }
-    }
-
-    return warnings
-  }, [watchedTypePowerType, watchedMinPowerKw, watchedMaxPowerKw, isTypePowerModalOpen, typePowerList, editingTypePower])
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(MASTER_DATA_TYPE_POWER_STORAGE_KEY, JSON.stringify(typePowerList))
-    } catch {
-      // ignore
-    }
-  }, [typePowerList])
   const [kpiData, setKpiData] = useState<Array<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }>>([
     { key: '1', name: 'Time to ground', startMilestoneId: 'mt-1-m1', endMilestoneId: 'mt-1-m2' },
     { key: '2', name: 'Awaiting connection', startMilestoneId: 'mt-1-m3', endMilestoneId: 'mt-1-m4' },
@@ -1921,83 +1821,6 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
-  const filteredTypePower = useMemo(() => {
-    if (!searchValue) return typePowerList
-    const query = searchValue.toLowerCase().trim()
-    return typePowerList.filter(item =>
-      item.type.toLowerCase().includes(query) ||
-      `${item.minPowerKw}`.includes(query) ||
-      `${item.maxPowerKw}`.includes(query) ||
-      `${item.minPowerKw} kW – ${item.maxPowerKw} kW`.toLowerCase().includes(query)
-    )
-  }, [searchValue, typePowerList])
-
-  const typePowerColumns: ColumnsType<ChargerTypePowerConfig> = [
-    {
-      title: 'Type',
-      dataIndex: 'type',
-      key: 'type',
-      width: 140,
-      sorter: (a, b) => a.type.localeCompare(b.type),
-      render: (type: string) => {
-        let tagColor = 'default'
-        if (type === 'AC') tagColor = 'blue'
-        else if (type === 'DC') tagColor = 'green'
-        else if (type === 'DC+') tagColor = 'purple'
-        else if (type === 'HPC') tagColor = 'magenta'
-        return (
-          <Tag color={tagColor} style={{ fontWeight: 600, fontSize: '12px', padding: '2px 10px', borderRadius: 4 }}>
-            {type}
-          </Tag>
-        )
-      }
-    },
-    {
-      title: 'Power Range',
-      key: 'powerRange',
-      sorter: (a, b) => a.minPowerKw - b.minPowerKw,
-      render: (_: unknown, record: ChargerTypePowerConfig) => (
-        <span style={{ fontWeight: 600, color: '#111827', fontSize: '13px' }}>
-          {record.minPowerKw} kW – {record.maxPowerKw} kW
-        </span>
-      )
-    },
-    {
-      title: 'Actions',
-      key: 'actions',
-      width: 110,
-      render: (_: unknown, record: ChargerTypePowerConfig) => (
-        <Space size="small">
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faEdit} />}
-              onClick={() => handleEditTypePower(record)}
-              size="small"
-              style={{ color: '#000000' }}
-            />
-          </Tooltip>
-          <Tooltip title="Delete">
-            <Popconfirm
-              title={`Delete ${record.type} configuration?`}
-              okText="Yes"
-              cancelText="No"
-              onConfirm={() => handleDeleteTypePower(record.key)}
-            >
-              <Button
-                type="text"
-                danger
-                icon={<FontAwesomeIcon icon={faTrash} />}
-                size="small"
-                style={{ color: '#E23151' }}
-              />
-            </Popconfirm>
-          </Tooltip>
-        </Space>
-      )
-    }
-  ]
-
   const sparePartColumns: ColumnsType<SparePart> = [
     {
       title: 'Part',
@@ -2985,10 +2808,7 @@ const MasterDataPage: React.FC = () => {
   }
 
   const getAddButtonText = () => {
-    if (activeTab === 'chargers') {
-      if (chargersSubTab === 'type-power') return 'Add Type / Power'
-      return 'Add Charger'
-    }
+    if (activeTab === 'chargers') return 'Add Charger'
     if (activeTab === 'templates') return 'Add Template'
     if (activeTab === 'spares') return 'Add Spare Part'
     if (activeTab === 'milestone-templates') return 'Add Milestone Template'
@@ -3587,126 +3407,6 @@ const MasterDataPage: React.FC = () => {
     }
   }
 
-  const handleOpenAddTypePowerModal = () => {
-    setEditingTypePower(null)
-    typePowerForm.resetFields()
-    typePowerForm.setFieldsValue({
-      type: '',
-      minPowerKw: undefined,
-      maxPowerKw: undefined
-    })
-    setIsTypePowerModalOpen(true)
-  }
-
-  const handleEditTypePower = (record: ChargerTypePowerConfig) => {
-    setEditingTypePower(record)
-    typePowerForm.resetFields()
-    typePowerForm.setFieldsValue({
-      type: record.type,
-      minPowerKw: record.minPowerKw,
-      maxPowerKw: record.maxPowerKw
-    })
-    setIsTypePowerModalOpen(true)
-  }
-
-  const handleDeleteTypePower = (key: string) => {
-    setTypePowerList(prev => prev.filter(item => item.key !== key))
-    message.success('Type & Power configuration deleted successfully')
-  }
-
-  const handleSaveTypePower = async () => {
-    try {
-      const values = await typePowerForm.validateFields()
-      const minKw = Number(values.minPowerKw)
-      const maxKw = Number(values.maxPowerKw)
-      if (minKw > maxKw) {
-        message.error('Minimum power cannot be greater than maximum power')
-        return
-      }
-
-      const inputType = String(values.type).trim()
-      const otherConfigs = typePowerList.filter(item => !editingTypePower || item.key !== editingTypePower.key)
-
-      // 1. Check for duplicate type name overlap
-      const typeOverlap = otherConfigs.find(
-        item => item.type.trim().toLowerCase() === inputType.toLowerCase()
-      )
-
-      // 2. Check for power range overlap: min1 < max2 && max1 > min2
-      const rangeOverlaps = otherConfigs.filter(
-        item => minKw < item.maxPowerKw && maxKw > item.minPowerKw
-      )
-
-      const warnings: string[] = []
-      if (typeOverlap) {
-        warnings.push(`Charger type "${typeOverlap.type}" already exists (${typeOverlap.minPowerKw} kW – ${typeOverlap.maxPowerKw} kW).`)
-      }
-      if (rangeOverlaps.length > 0) {
-        const overlapList = rangeOverlaps
-          .map(item => `"${item.type}" (${item.minPowerKw} kW – ${item.maxPowerKw} kW)`)
-          .join(', ')
-        warnings.push(`Power range (${minKw} kW – ${maxKw} kW) overlaps with ${overlapList}.`)
-      }
-
-      const executeSave = () => {
-        if (editingTypePower) {
-          setTypePowerList(prev => prev.map(item =>
-            item.key === editingTypePower.key
-              ? { ...item, type: inputType, minPowerKw: minKw, maxPowerKw: maxKw }
-              : item
-          ))
-          message.success('Type & Power configuration updated successfully')
-        } else {
-          setTypePowerList(prev => [
-            ...prev,
-            {
-              key: `type-power-${Date.now()}`,
-              type: inputType,
-              minPowerKw: minKw,
-              maxPowerKw: maxKw
-            }
-          ])
-          message.success('Type & Power configuration added successfully')
-        }
-        setIsTypePowerModalOpen(false)
-        setEditingTypePower(null)
-        typePowerForm.resetFields()
-      }
-
-      if (warnings.length > 0) {
-        Modal.confirm({
-          title: 'Overlap Warning',
-          icon: <ExclamationCircleOutlined style={{ color: '#faad14' }} />,
-          content: (
-            <div style={{ marginTop: 8 }}>
-              {warnings.map((w, idx) => (
-                <div key={idx} style={{ marginBottom: 6, color: '#374151', fontSize: '13px' }}>
-                  • {w}
-                </div>
-              ))}
-              <div style={{ marginTop: 12, fontWeight: 500, color: '#111827', fontSize: '13px' }}>
-                Do you still want to proceed and save this configuration?
-              </div>
-            </div>
-          ),
-          okText: 'Proceed & Save',
-          okButtonProps: {
-            style: { backgroundColor: colors.primary.main, borderColor: colors.primary.main }
-          },
-          cancelText: 'Cancel',
-          onOk: () => {
-            executeSave()
-          }
-        })
-        return
-      }
-
-      executeSave()
-    } catch (error) {
-      console.error('Failed to save Type & Power config:', error)
-    }
-  }
-
   const handleDuplicateTemplate = (template: Template) => {
     const newTemplate: Template = {
       ...template,
@@ -3722,11 +3422,7 @@ const MasterDataPage: React.FC = () => {
 
   const handleAddClick = () => {
     if (activeTab === 'chargers') {
-      if (chargersSubTab === 'type-power') {
-        handleOpenAddTypePowerModal()
-      } else {
-        handleOpenAddChargerModal()
-      }
+      handleOpenAddChargerModal()
     } else if (activeTab === 'templates') {
       setIsAddTemplateModalOpen(true)
     } else if (activeTab === 'milestone-templates') {
@@ -4168,67 +3864,27 @@ const MasterDataPage: React.FC = () => {
           items={[
             {
               key: 'chargers',
-              label: 'Charger Specs',
+              label: 'Chargers',
               children: (
-                <div style={{ marginTop: '-16px' }}>
-                  <Tabs
-                    activeKey={chargersSubTab}
-                    onChange={(key) => setChargersSubTab(key as 'chargers' | 'type-power')}
-                    size="small"
-                    items={[
-                      {
-                        key: 'chargers',
-                        label: 'Charger',
-                        children: (
-                          <Table
-                            columns={chargerCatalogColumns}
-                            dataSource={filteredChargerCatalog}
-                            rowKey="key"
-                            pagination={{
-                              total: filteredChargerCatalog.length,
-                              pageSize: 10,
-                              showSizeChanger: true,
-                              showQuickJumper: true,
-                              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                              size: 'small',
-                              showLessItems: true
-                            }}
-                            scroll={{ x: 'max-content' }}
-                            size="small"
-                            bordered={false}
-                            showHeader={true}
-                            locale={{ emptyText: 'No chargers found' }}
-                          />
-                        )
-                      },
-                      {
-                        key: 'type-power',
-                        label: 'Type & Power',
-                        children: (
-                          <Table
-                            columns={typePowerColumns}
-                            dataSource={filteredTypePower}
-                            rowKey="key"
-                            pagination={{
-                              total: filteredTypePower.length,
-                              pageSize: 10,
-                              showSizeChanger: true,
-                              showQuickJumper: true,
-                              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                              size: 'small',
-                              showLessItems: true
-                            }}
-                            scroll={{ x: 'max-content' }}
-                            size="small"
-                            bordered={false}
-                            showHeader={true}
-                            locale={{ emptyText: 'No type & power configurations found' }}
-                          />
-                        )
-                      }
-                    ]}
-                  />
-                </div>
+                <Table
+                  columns={chargerCatalogColumns}
+                  dataSource={filteredChargerCatalog}
+                  rowKey="key"
+                  pagination={{
+                    total: filteredChargerCatalog.length,
+                    pageSize: 10,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
+                    showLessItems: true
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                  locale={{ emptyText: 'No chargers found' }}
+                />
               )
             },
             {
@@ -4954,125 +4610,8 @@ const MasterDataPage: React.FC = () => {
         </Form>
       </Modal>
 
-      {/* Add / Edit Type & Power Modal */}
-      <Modal
-        title={editingTypePower ? 'Edit Type & Power Configuration' : 'Add Type & Power Configuration'}
-        open={isTypePowerModalOpen}
-        onCancel={() => {
-          setIsTypePowerModalOpen(false)
-          setEditingTypePower(null)
-          typePowerForm.resetFields()
-        }}
-        onOk={handleSaveTypePower}
-        okText="OK"
-        cancelText="Cancel"
-        width={500}
-        className="charger-catalog-modal type-power-modal"
-        destroyOnHidden
-        cancelButtonProps={{
-          style: {
-            height: 36,
-            borderRadius: 8,
-            fontSize: 13,
-            fontWeight: 500,
-            padding: '0 20px'
-          }
-        }}
-        okButtonProps={{
-          style: {
-            backgroundColor: colors.primary.main,
-            borderColor: colors.primary.main,
-            height: 36,
-            borderRadius: 8,
-            fontSize: 13,
-            fontWeight: 500,
-            padding: '0 24px'
-          }
-        }}
-      >
-        <Form
-          form={typePowerForm}
-          layout="vertical"
-          size="middle"
-          initialValues={{
-            type: '',
-            minPowerKw: undefined,
-            maxPowerKw: undefined
-          }}
-          className="charger-catalog-form type-power-form"
-          style={{ marginTop: 16 }}
-        >
-          <Form.Item
-            name="type"
-            label={<span style={{ fontWeight: 500, fontSize: '13px' }}>Charger Type</span>}
-            rules={[{ required: true, message: 'Please enter charger type' }]}
-          >
-            <Input
-              placeholder="Enter charger type (e.g. AC, DC, DC+, HPC)"
-              style={{ borderRadius: 8, height: 32 }}
-            />
-          </Form.Item>
+      
 
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="minPowerKw"
-                label={<span style={{ fontWeight: 500, fontSize: '13px' }}>Min Power (kW)</span>}
-                rules={[
-                  { required: true, message: 'Please enter minimum power' },
-                  { type: 'number', min: 0.1, message: 'Must be greater than 0' }
-                ]}
-              >
-                <InputNumber
-                  className="rounded-power-input"
-                  style={{ width: '100%' }}
-                  placeholder="e.g. 3.3"
-                  min={0.1}
-                  step={0.1}
-                  controls={false}
-                  addonAfter="kW"
-                />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                name="maxPowerKw"
-                label={<span style={{ fontWeight: 500, fontSize: '13px' }}>Max Power (kW)</span>}
-                rules={[
-                  { required: true, message: 'Please enter maximum power' },
-                  { type: 'number', min: 0.1, message: 'Must be greater than 0' }
-                ]}
-              >
-                <InputNumber
-                  className="rounded-power-input"
-                  style={{ width: '100%' }}
-                  placeholder="e.g. 22"
-                  min={0.1}
-                  step={0.1}
-                  controls={false}
-                  addonAfter="kW"
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          {liveOverlapWarnings.length > 0 && (
-            <Alert
-              type="warning"
-              showIcon
-              style={{ marginTop: 8, borderRadius: 8, fontSize: '12px' }}
-              message={
-                <div>
-                  <div style={{ fontWeight: 600, marginBottom: 2 }}>Overlap Warning:</div>
-                  {liveOverlapWarnings.map((w, idx) => (
-                    <div key={idx}>• {w}</div>
-                  ))}
-                </div>
-              }
-            />
-          )}
-        </Form>
-      </Modal>
 
       {/* Add Spare Part Modal */}
       <Modal

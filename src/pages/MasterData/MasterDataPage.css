@@ -947,8 +947,7 @@
 .charger-catalog-form .ant-input-group > *:first-child .ant-input,
 .charger-catalog-form .ant-input-group > *:first-child .ant-select-selector,
 .charger-catalog-form .ant-input-number-group > *:first-child,
-.charger-catalog-form .ant-input-number-group > *:first-child .ant-input-number,
-.charger-catalog-form .ant-input-number-group .ant-input-number:first-child {
+.charger-catalog-form .ant-input-number-group > *:first-child .ant-input-number {
   border-top-left-radius: 8px !important;
   border-bottom-left-radius: 8px !important;
 }
@@ -957,8 +956,7 @@
 .charger-catalog-form .ant-input-group > *:last-child .ant-input,
 .charger-catalog-form .ant-input-group > *:last-child .ant-select-selector,
 .charger-catalog-form .ant-input-number-group > *:last-child,
-.charger-catalog-form .ant-input-number-group > *:last-child .ant-input-number,
-.charger-catalog-form .ant-input-number-group .ant-input-number-group-addon:last-child {
+.charger-catalog-form .ant-input-number-group > *:last-child .ant-input-number {
   border-top-right-radius: 8px !important;
   border-bottom-right-radius: 8px !important;
 }
@@ -995,63 +993,6 @@
 .charger-catalog-form .ant-input-number-input,
 .charger-catalog-form .ant-select-selector {
   font-size: 13px;
-}
-
-/* ── Type & Power Modal & Rounded Power Inputs ── */
-
-.type-power-form .ant-input-number-group-wrapper,
-.type-power-form .ant-input-number-wrapper,
-.type-power-form .ant-input-number-group,
-.rounded-power-input.ant-input-number-group-wrapper,
-.rounded-power-input .ant-input-number-wrapper,
-.rounded-power-input .ant-input-number-group {
-  width: 100% !important;
-  height: 32px !important;
-  border-radius: 8px !important;
-}
-
-.type-power-form .ant-input-number-group .ant-input-number,
-.type-power-form .ant-input-number,
-.rounded-power-input .ant-input-number-group .ant-input-number,
-.rounded-power-input .ant-input-number,
-.rounded-power-input.ant-input-number {
-  height: 32px !important;
-  min-height: 32px !important;
-  border-radius: 8px 0 0 8px !important;
-  border: 1px solid #d9d9d9 !important;
-  border-right: 0 !important;
-  background: #fff !important;
-}
-
-.type-power-form .ant-input-number-input,
-.rounded-power-input .ant-input-number-input {
-  height: 30px !important;
-  line-height: 30px !important;
-  font-size: 13px !important;
-}
-
-.type-power-form .ant-input-number-group-addon,
-.rounded-power-input .ant-input-number-group-addon {
-  height: 32px !important;
-  min-height: 32px !important;
-  line-height: 30px !important;
-  padding: 0 12px !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
-  color: #595959 !important;
-  background: #f5f5f5 !important;
-  border-radius: 0 8px 8px 0 !important;
-  border: 1px solid #d9d9d9 !important;
-  border-left: 1px solid #d9d9d9 !important;
-}
-
-.type-power-form .ant-select-selector,
-.type-power-form .ant-input {
-  height: 32px !important;
-  border-radius: 8px !important;
-  display: flex !important;
-  align-items: center !important;
-  font-size: 13px !important;
 }
 
 /* ── Section cards ── */
