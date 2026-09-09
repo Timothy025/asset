@@ -2085,13 +2085,7 @@ const MasterDataPage: React.FC = () => {
         );
       },
       onFilter: (value: any, record: Template) => record.templateType === value,
-      render: (type: string) => {
-        const colors = {
-          'Installation': 'blue',
-          'Work': 'green'
-        }
-        return <Tag color={colors[type as keyof typeof colors]}>{type}</Tag>
-      }
+      render: (type: string) => <Tag>{type}</Tag>
     },
     {
       title: 'No of Checklist',
