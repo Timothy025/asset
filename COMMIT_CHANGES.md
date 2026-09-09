@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: b6bce6e
+**Date:** 2026-09-09 21:33:52 +0530
+**Message:** revert(MasterData): revert Charger Master to original single table view without Type & Power
+
+**Files Modified:**
+- src/pages/MasterData/MasterDataPage.tsx
+- src/pages/MasterData/MasterDataPage.css
+
+**Summary:**
+Reverted the Charger Master under Master Data back to its original layout before the "Type & Power" sub-tab and configuration were added:
+1. Restored the primary tab title from "Charger Specs" back to "Chargers".
+2. Removed the nested sub-tabs ("Charger" and "Type & Power"), directly rendering the single Charger catalog table.
+3. Reverted the header action button to "Add Charger" to directly launch the Add Charger Make/Model modal.
+4. Cleaned up Type & Power configuration state, table definitions, modal forms, overlap warning alerts, and related CSS styles.
+
+---
+
 ## Commit: f599986
 **Date:** 2026-09-09 18:17:26 +0530
 **Message:** feat(PolicyTab): support multiple works per policy with +N badge and Installation hover card
