@@ -638,6 +638,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
+  const [isEditItemModalVisible, setIsEditItemModalVisible] = useState(false);
+  const [editingItem, setEditingItem] = useState<ChecklistItem | null>(null);
+  const [editItemForm] = Form.useForm();
   const [commentText, setCommentText] = useState('');
   
   const currentUserName = project?.manager || 'Sarah Johnson';
@@ -1609,6 +1612,111 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     });
   };
 
+  const handleOpenEditItemModal = (item: ChecklistItem) => {
+    setEditingItem(item);
+    editItemForm.setFieldsValue({
+      label: item.label || '',
+      description: item.description || '',
+      type: item.choiceStyle === 'radio' ? 'radio' : item.type,
+      assignee: item.assignee,
+      options: item.options ? item.options.join(', ') : ''
+    });
+    setIsEditItemModalVisible(true);
+  };
+
+  const handleSaveEditItem = () => {
+    editItemForm.validateFields().then(values => {
+      if (!effectiveChecklist || !editingItem) return;
+      const isRadio = values.type === 'radio';
+      const finalType: ChecklistItem['type'] = isRadio ? 'select' : values.type;
+      const rawOptions = values.options
+        ? values.options.split(',').map((s: string) => s.trim()).filter(Boolean)
+        : undefined;
+
+      const updatedItems = effectiveChecklist.items.map((it) => {
+        if (it.id !== editingItem.id) return it;
+        return {
+          ...it,
+          label: values.label,
+          description: values.description,
+          type: finalType,
+          choiceStyle: isRadio ? ('radio' as const) : undefined,
+          options: rawOptions ?? (finalType === 'select' ? ['Yes', 'No'] : it.options),
+          assignee: values.assignee
+        };
+      });
+
+      updateChecklist({ ...effectiveChecklist, items: updatedItems });
+      message.success(
+        editingItem.itemKind === 'section'
+          ? 'Section updated successfully'
+          : editingItem.itemKind === 'checklist'
+            ? 'Checklist updated successfully'
+            : 'Task updated successfully'
+      );
+      setIsEditItemModalVisible(false);
+      setEditingItem(null);
+      editItemForm.resetFields();
+    }).catch(err => {
+      console.error('Validation failed:', err);
+    });
+  };
+
+  const handleConfirmDeleteItem = (item: ChecklistItem) => {
+    Modal.confirm({
+      title: 'Delete Task',
+      content: `Are you sure you want to delete "${item.label || 'this task'}"?`,
+      okText: 'Delete',
+      okType: 'danger',
+      cancelText: 'Cancel',
+      onOk: () => {
+        if (!effectiveChecklist) return;
+        const updatedItems = effectiveChecklist.items.filter((it) => it.id !== item.id);
+        updateChecklist({ ...effectiveChecklist, items: updatedItems });
+        message.success('Task deleted successfully');
+      }
+    });
+  };
+
+  const handleConfirmDeleteSection = (section: ChecklistItem) => {
+    Modal.confirm({
+      title: 'Delete Section',
+      content: `Are you sure you want to delete section "${section.label || 'this section'}"?`,
+      okText: 'Delete',
+      okType: 'danger',
+      cancelText: 'Cancel',
+      onOk: () => {
+        if (!effectiveChecklist) return;
+        const sectionGroups = groupChecklistItemsBySection(effectiveChecklist.items);
+        const targetGroup = sectionGroups.find((g) => g.section?.id === section.id);
+        const itemIdsToRemove = new Set<string>();
+        itemIdsToRemove.add(section.id);
+        if (targetGroup) {
+          targetGroup.items.forEach((it) => itemIdsToRemove.add(it.id));
+        }
+        const updatedItems = effectiveChecklist.items.filter((it) => !itemIdsToRemove.has(it.id));
+        updateChecklist({ ...effectiveChecklist, items: updatedItems });
+        message.success('Section deleted successfully');
+      }
+    });
+  };
+
+  const handleConfirmDeleteNest = (nestChecklist: ChecklistItem) => {
+    Modal.confirm({
+      title: 'Delete Checklist',
+      content: `Are you sure you want to delete checklist "${nestChecklist.label || 'this checklist'}"?`,
+      okText: 'Delete',
+      okType: 'danger',
+      cancelText: 'Cancel',
+      onOk: () => {
+        if (!effectiveChecklist) return;
+        const updatedItems = effectiveChecklist.items.filter((it) => it.id !== nestChecklist.id);
+        updateChecklist({ ...effectiveChecklist, items: updatedItems });
+        message.success('Checklist deleted successfully');
+      }
+    });
+  };
+
   const isMultiEntryType = (type: ChecklistItem['type']) => (
     type === 'string' || type === 'number' || type === 'date' || type === 'image' || type === 'document'
   );
@@ -1884,7 +1992,41 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           id={`checklist-item-${item.id}`}
           className={`checklist-work-task checklist-work-task--section${allowTemplateEdit ? '' : ' checklist-work-task--no-check'}`}
         >
-          <Text strong style={{ fontSize: 14, color: '#1e293b' }}>{label}</Text>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+            <Text strong style={{ fontSize: 14, color: '#1e293b' }}>{label}</Text>
+            {!readOnly && (
+              <Dropdown
+                menu={{
+                  items: [
+                    {
+                      key: 'edit',
+                      label: 'Edit',
+                      icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                      onClick: () => handleOpenEditItemModal(item)
+                    },
+                    {
+                      key: 'delete',
+                      label: 'Delete',
+                      icon: <FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />,
+                      danger: true,
+                      onClick: () => handleConfirmDeleteItem(item)
+                    }
+                  ]
+                }}
+                trigger={['click']}
+                placement="bottomRight"
+              >
+                <Button
+                  type="text"
+                  size="small"
+                  className="checklist-work-task-more-btn"
+                  icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+                  aria-label="Section options"
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </Dropdown>
+            )}
+          </div>
         </div>
       );
     }
@@ -1895,10 +2037,46 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           id={`checklist-item-${item.id}`}
           className={`checklist-work-task checklist-work-task--checklist${allowTemplateEdit ? '' : ' checklist-work-task--no-check'}`}
         >
-          {allowTemplateEdit && (displayNumber || taskNumbers.get(item.id)) ? (
-            <span className="checklist-work-task-number">{displayNumber || taskNumbers.get(item.id)}.</span>
-          ) : null}
-          <Text strong style={{ fontSize: 13, color: '#334155' }}>{label}</Text>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              {allowTemplateEdit && (displayNumber || taskNumbers.get(item.id)) ? (
+                <span className="checklist-work-task-number">{displayNumber || taskNumbers.get(item.id)}.</span>
+              ) : null}
+              <Text strong style={{ fontSize: 13, color: '#334155' }}>{label}</Text>
+            </div>
+            {!readOnly && (
+              <Dropdown
+                menu={{
+                  items: [
+                    {
+                      key: 'edit',
+                      label: 'Edit',
+                      icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                      onClick: () => handleOpenEditItemModal(item)
+                    },
+                    {
+                      key: 'delete',
+                      label: 'Delete',
+                      icon: <FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />,
+                      danger: true,
+                      onClick: () => handleConfirmDeleteItem(item)
+                    }
+                  ]
+                }}
+                trigger={['click']}
+                placement="bottomRight"
+              >
+                <Button
+                  type="text"
+                  size="small"
+                  className="checklist-work-task-more-btn"
+                  icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+                  aria-label="Checklist options"
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </Dropdown>
+            )}
+          </div>
         </div>
       );
     }
@@ -1949,17 +2127,17 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               {taskNumber ? (
                 <span className="checklist-work-task-number">{taskNumber}.</span>
               ) : null}
-              {readOnly || !allowTemplateEdit || editingLabelId !== item.id ? (
+              {readOnly || editingLabelId !== item.id ? (
                 <span
                   onClick={() => {
-                    if (!readOnly && allowTemplateEdit) {
+                    if (!readOnly) {
                       setEditingLabelId(item.id);
                     }
                   }}
                   className="checklist-work-task-heading"
                   style={{
                     color: isNACard ? '#8c8c8c' : '#262626',
-                    cursor: readOnly || !allowTemplateEdit ? 'default' : 'pointer'
+                    cursor: readOnly ? 'default' : 'pointer'
                   }}
                 >
                   {label || 'Untitled task'}
@@ -1987,7 +2165,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               )}
             </div>
 
-            {(isCompactFill && yesNoControl) || (allowTemplateEdit && !readOnly) || (!readOnly && !hideNotApplicable) ? (
             <div className="checklist-work-task-header-actions">
               {isCompactFill && yesNoControl}
               {allowTemplateEdit && !readOnly && (
@@ -2045,8 +2222,40 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   </Tooltip>
                 )
               )}
+
+              {!readOnly && (
+                <Dropdown
+                  menu={{
+                    items: [
+                      {
+                        key: 'edit',
+                        label: 'Edit',
+                        icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                        onClick: () => handleOpenEditItemModal(item)
+                      },
+                      {
+                        key: 'delete',
+                        label: 'Delete',
+                        icon: <FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />,
+                        danger: true,
+                        onClick: () => handleConfirmDeleteItem(item)
+                      }
+                    ]
+                  }}
+                  trigger={['click']}
+                  placement="bottomRight"
+                >
+                  <Button
+                    type="text"
+                    size="small"
+                    className="checklist-work-task-more-btn"
+                    icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+                    aria-label="More actions"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                </Dropdown>
+              )}
             </div>
-            ) : null}
           </div>
 
           {!isNACard && description && (
@@ -2175,11 +2384,60 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                             const fileLabel = src.split(/[/\\]/).pop() || src
                             if (src) {
                               return (
-                                <span className="checklist-attachment-file">
-                                  <FontAwesomeIcon icon={faFile} />
-                                  <span className="checklist-attachment-file-name">{fileLabel}</span>
-                                </span>
-                              )
+                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                                  <span className="checklist-attachment-file">
+                                    <FontAwesomeIcon icon={faFile} />
+                                    <span className="checklist-attachment-file-name">{fileLabel}</span>
+                                  </span>
+                                  {!readOnly && (
+                                    <Dropdown
+                                      menu={{
+                                        items: [
+                                          {
+                                            key: 'replace',
+                                            label: 'Replace Document',
+                                            icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                                            onClick: () => {
+                                              const input = document.createElement('input');
+                                              input.type = 'file';
+                                              input.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png';
+                                              input.onchange = (e: any) => {
+                                                const file = e.target.files?.[0];
+                                                if (file) {
+                                                  handleChecklistItemSlotMedia(item.id, optionIndex, file.name);
+                                                  message.success('Document updated');
+                                                }
+                                              };
+                                              input.click();
+                                            }
+                                          },
+                                          {
+                                            key: 'delete',
+                                            label: 'Delete Document',
+                                            icon: <FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />,
+                                            danger: true,
+                                            onClick: () => {
+                                              handleChecklistItemSlotMedia(item.id, optionIndex, '');
+                                              message.success('Document deleted');
+                                            }
+                                          }
+                                        ]
+                                      }}
+                                      trigger={['click']}
+                                      placement="bottomRight"
+                                    >
+                                      <Button
+                                        type="text"
+                                        size="small"
+                                        className="checklist-work-task-more-btn"
+                                        icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+                                        aria-label="Document options"
+                                        onClick={(e) => e.stopPropagation()}
+                                      />
+                                    </Dropdown>
+                                  )}
+                                </div>
+                              );
                             }
                             return (
                               <Upload
@@ -3044,23 +3302,59 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                               className={`checklist-work-section${isExpanded ? '' : ' is-collapsed'}${isDocument ? ' checklist-work-section--document' : ''}`}
                             >
                               {group.section && (
-                                <button
-                                  type="button"
-                                  className="checklist-work-section-header"
-                                  onClick={() => toggleChecklistSection(group.section!.id)}
-                                  aria-expanded={isExpanded}
-                                >
-                                  <span className="checklist-work-section-title">{group.section.label}</span>
-                                  {!isDocument && (
-                                    <span className="checklist-work-section-count">
-                                      ({taskCount} {countNoun})
-                                    </span>
+                                <div style={{ display: 'flex', alignItems: 'center', width: '100%', position: 'relative' }}>
+                                  <button
+                                    type="button"
+                                    className="checklist-work-section-header"
+                                    onClick={() => toggleChecklistSection(group.section!.id)}
+                                    aria-expanded={isExpanded}
+                                    style={{ flex: 1 }}
+                                  >
+                                    <span className="checklist-work-section-title">{group.section.label}</span>
+                                    {!isDocument && (
+                                      <span className="checklist-work-section-count">
+                                        ({taskCount} {countNoun})
+                                      </span>
+                                    )}
+                                    <FontAwesomeIcon
+                                      icon={faCaretDown}
+                                      className={`checklist-work-section-caret${isExpanded ? ' is-expanded' : ''}`}
+                                    />
+                                  </button>
+                                  {!readOnly && (
+                                    <div style={{ paddingRight: 8 }} onClick={(e) => e.stopPropagation()}>
+                                      <Dropdown
+                                        menu={{
+                                          items: [
+                                            {
+                                              key: 'edit',
+                                              label: 'Edit',
+                                              icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                                              onClick: () => handleOpenEditItemModal(group.section!)
+                                            },
+                                            {
+                                              key: 'delete',
+                                              label: 'Delete',
+                                              icon: <FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />,
+                                              danger: true,
+                                              onClick: () => handleConfirmDeleteSection(group.section!)
+                                            }
+                                          ]
+                                        }}
+                                        trigger={['click']}
+                                        placement="bottomRight"
+                                      >
+                                        <Button
+                                          type="text"
+                                          size="small"
+                                          className="checklist-work-task-more-btn"
+                                          icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+                                          aria-label="Section options"
+                                        />
+                                      </Dropdown>
+                                    </div>
                                   )}
-                                  <FontAwesomeIcon
-                                    icon={faCaretDown}
-                                    className={`checklist-work-section-caret${isExpanded ? ' is-expanded' : ''}`}
-                                  />
-                                </button>
+                                </div>
                               )}
                               {isExpanded && (
                                 <div className="checklist-work-section-body">
@@ -3077,13 +3371,48 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                             key={nest.checklist.id || `nest-${nestIndex}`}
                                             className={`checklist-work-nest${isDocument ? ' checklist-work-nest--document' : ''}`}
                                           >
-                                            <div className="checklist-work-nest-header">
-                                              <span className="checklist-work-task-number">{checklistNumber}.</span>
-                                              <span className="checklist-work-nest-title">{nest.checklist.label}</span>
-                                              {!isDocument && (
-                                                <span className="checklist-work-section-count">
-                                                  ({nestTaskCount} {nestTaskCount === 1 ? 'task' : 'tasks'})
-                                                </span>
+                                            <div className="checklist-work-nest-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                                <span className="checklist-work-task-number">{checklistNumber}.</span>
+                                                <span className="checklist-work-nest-title">{nest.checklist.label}</span>
+                                                {!isDocument && (
+                                                  <span className="checklist-work-section-count">
+                                                    ({nestTaskCount} {nestTaskCount === 1 ? 'task' : 'tasks'})
+                                                  </span>
+                                                )}
+                                              </div>
+                                              {!readOnly && (
+                                                <div onClick={(e) => e.stopPropagation()}>
+                                                  <Dropdown
+                                                    menu={{
+                                                      items: [
+                                                        {
+                                                          key: 'edit',
+                                                          label: 'Edit',
+                                                          icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />,
+                                                          onClick: () => handleOpenEditItemModal(nest.checklist!)
+                                                        },
+                                                        {
+                                                          key: 'delete',
+                                                          label: 'Delete',
+                                                          icon: <FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />,
+                                                          danger: true,
+                                                          onClick: () => handleConfirmDeleteNest(nest.checklist!)
+                                                        }
+                                                      ]
+                                                    }}
+                                                    trigger={['click']}
+                                                    placement="bottomRight"
+                                                  >
+                                                    <Button
+                                                      type="text"
+                                                      size="small"
+                                                      className="checklist-work-task-more-btn"
+                                                      icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+                                                      aria-label="Checklist options"
+                                                    />
+                                                  </Dropdown>
+                                                </div>
                                               )}
                                             </div>
                                             <div className="checklist-work-nest-body">
@@ -3825,6 +4154,111 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           </Form.Item>
         </Form>
       </Modal >
+
+      {/* Edit Item Modal */}
+      <Modal
+        title={
+          editingItem?.itemKind === 'section'
+            ? 'Edit Section'
+            : editingItem?.itemKind === 'checklist'
+              ? 'Edit Checklist'
+              : 'Edit Task'
+        }
+        open={isEditItemModalVisible}
+        onOk={handleSaveEditItem}
+        onCancel={() => {
+          setIsEditItemModalVisible(false);
+          setEditingItem(null);
+          editItemForm.resetFields();
+        }}
+        width={500}
+        destroyOnClose
+      >
+        <Form
+          form={editItemForm}
+          layout="vertical"
+          onFinish={handleSaveEditItem}
+        >
+          <Form.Item
+            name="label"
+            label={
+              editingItem?.itemKind === 'section'
+                ? 'Section Title'
+                : editingItem?.itemKind === 'checklist'
+                  ? 'Checklist Title'
+                  : 'Task Title'
+            }
+            rules={[{ required: true, message: 'Please enter title' }]}
+          >
+            <Input placeholder="Enter title" />
+          </Form.Item>
+
+          {editingItem?.itemKind !== 'section' && editingItem?.itemKind !== 'checklist' && (
+            <>
+              <Form.Item
+                name="description"
+                label="Description"
+              >
+                <TextArea rows={2} placeholder="Enter task description or instructions" />
+              </Form.Item>
+
+              <Form.Item
+                name="assignee"
+                label="Assignee"
+              >
+                <Select placeholder="Select assignee" allowClear>
+                  <Option value="Sarah Johnson">Sarah Johnson</Option>
+                  <Option value="Mike Chen">Mike Chen</Option>
+                  <Option value="Alex Rodriguez">Alex Rodriguez</Option>
+                  <Option value="Emily Davis">Emily Davis</Option>
+                  <Option value="David Kim">David Kim</Option>
+                  <Option value="James Carter">James Carter</Option>
+                  <Option value="Marcus Hale">Marcus Hale</Option>
+                  <Option value="Andrea Meuschke">Andrea Meuschke</Option>
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="type"
+                label="Data Type"
+                rules={[{ required: true, message: 'Please select data type' }]}
+              >
+                <Select placeholder="Select data type">
+                  <Option value="string">Text</Option>
+                  <Option value="number">Number</Option>
+                  <Option value="textarea">Long Text</Option>
+                  <Option value="date">Date</Option>
+                  <Option value="select">Dropdown</Option>
+                  <Option value="radio">Radio</Option>
+                  <Option value="image">Image</Option>
+                  <Option value="video">Video</Option>
+                  <Option value="document">Document</Option>
+                  <Option value="email">Email</Option>
+                  <Option value="none">None</Option>
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="options"
+                label="Dropdown / Radio Options"
+                dependencies={['type']}
+                style={{
+                  display:
+                    editItemForm.getFieldValue('type') === 'select' ||
+                    editItemForm.getFieldValue('type') === 'radio'
+                      ? 'block'
+                      : 'none'
+                }}
+              >
+                <TextArea
+                  rows={3}
+                  placeholder="Enter options separated by commas (e.g., Option 1, Option 2, Option 3)"
+                />
+              </Form.Item>
+            </>
+          )}
+        </Form>
+      </Modal>
 
       {/* Attachment Modal */}
       < AttachmentModal
