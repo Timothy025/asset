@@ -4,6 +4,27 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 624c16e
+**Date:** 2026-09-09 21:53:56 +0530
+**Message:** fix(StationPolicyAssignmentModal): increase modal width to eliminate scrolling and standardize input border radius to 6px
+
+**Files Modified:**
+- src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.css
+- src/components/StationPolicyAssignmentModal/StationPolicyAssignmentModal.tsx
+
+**Summary:**
+Expanded the Review Works modal width to eliminate horizontal and vertical scrolling, and standardized input field border radius:
+1. **Modal Width & No Scrolling**:
+   - Increased modal width from `1400` to `1560` (`maxWidth: '98vw'`).
+   - Removed `scroll={{ x: 1350 }}` from the table to prevent the Ant Design internal horizontal scroll container.
+   - Removed `padding: '0 24px'` and `overflowX: 'auto'` from `.station-cards-container`.
+   - Removed `max-height: 55vh` and `overflow-y: auto` in CSS, allowing the table rows to render fully without scrollbars.
+2. **Consistent 6px Input Border Radius**:
+   - Enforced `border-radius: 6px !important;` on `.ant-select-selector`, `.ant-picker`, `.ant-input`, and `.ant-input-affix-wrapper` inside the modal and table.
+   - Standardized all input and select components (`DatePicker.RangePicker`, Priority, Approvers, Team Lead, and Assignees) to `borderRadius: 6` and consistent default height (32px), matching other modal form components in the application.
+
+---
+
 ## Commit: 9631e31
 **Date:** 2026-09-09 21:50:55 +0530
 **Message:** fix(StationPolicyAssignmentModal): match CPID chip styling, remove urgent priority and icons from dropdown
