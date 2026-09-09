@@ -2379,3 +2379,13 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/data/notificationCatalog.ts`
   - `src/hooks/useNotificationInbox.ts`
 - **Summary**: Added "moved to accepted status" notification configurations for Checklists, Milestones, Preventive Maintenance, and Reactive Maintenance in the `notificationCatalog.ts`, dynamically rendering them as options in the Settings UI. Included mock data seed payloads in `useNotificationInbox.ts` to simulate these alerts arriving in the Notifications inbox and top-bar.
+
+---
+
+### Commit: `16e035c`
+- **Date**: Wed Sep 9 15:07:53 2026 +0530
+- **Message**: `feat(tables): add unassigned work age column to RM and change work age format to X days`
+- **Files Modified**:
+  - `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+  - `src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx`
+- **Summary**: Added "Unassigned work age" column to the Reactive Maintenance table (interface field, mock data, column config, column definition). Changed all work age displays from short format (e.g. "2d") to full "X days" format across both PM and RM tables.
