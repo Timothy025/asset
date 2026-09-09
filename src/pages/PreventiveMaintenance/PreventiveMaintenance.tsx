@@ -4007,7 +4007,15 @@ const PreventiveMaintenance: React.FC = () => {
                   priority: task.priority,
                   maintenanceDue: task.maintenanceDue,
                   templateId: task.templateId,
-                  templateTitle: task.templateTitle || task.workTitle
+                  templateTitle: task.templateTitle || task.workTitle,
+                  assignees: task.assignees || [],
+                  teamLead: task.lead || (task.assignees?.[0] ?? undefined),
+                  primaryApprover: task.primaryApprover,
+                  secondaryApprover: task.secondaryApprover,
+                  policyName: task.workType || 'PM Default Policy',
+                  dateRange: task.maintenanceDue
+                    ? [task.maintenanceDue, task.maintenanceDue] as [string, string]
+                    : undefined
                 }))
             : undefined
         }

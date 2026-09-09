@@ -68,6 +68,13 @@ export type IssueWorkItemSummary = {
   maintenanceDue?: string;
   templateId?: string;
   templateTitle?: string;
+  assignees?: string[];
+  teamLead?: string;
+  primaryApprover?: string;
+  secondaryApprover?: string;
+  dateRange?: [string, string];
+  policyName?: string;
+  isOverridden?: boolean;
 };
 
 interface IssueWorkModalProps {
@@ -81,6 +88,103 @@ interface IssueWorkModalProps {
   mode?: 'issue' | 'create';
   sourceModule?: 'PreventiveMaintenance' | 'ReactiveMaintenance';
 }
+
+// ---------- PolicyGroupSection ----------
+interface PolicyGroupSectionProps {
+  policyName: string;
+  items: IssueWorkItemSummary[];
+  defaultExpanded: boolean;
+  groupDateRange: string;
+  groupPriority: string;
+  groupPriorityColor: string;
+  groupAssignees: string;
+  groupLead: string;
+  groupPrimary: string;
+  groupSecondary: string;
+  priorityLabel: (p?: number) => string;
+  formatWorkDescription: (item: IssueWorkItemSummary) => {
+    assignees: string; lead: string; primary: string; secondary: string; priority: string; dateRangeStr: string;
+  };
+}
+
+const SHOW_LIMIT = 5;
+
+const PolicyGroupSection: React.FC<PolicyGroupSectionProps> = ({
+  policyName, items, defaultExpanded,
+  groupDateRange, groupPriority, groupPriorityColor,
+  groupAssignees, groupLead, groupPrimary, groupSecondary,
+  formatWorkDescription,
+}) => {
+  const [expanded, setExpanded] = React.useState(defaultExpanded);
+  const [showAll, setShowAll] = React.useState(false);
+  const visibleItems = showAll ? items : items.slice(0, SHOW_LIMIT);
+  const nameStyle: React.CSSProperties = { color: '#1677ff', fontWeight: 500 };
+  const boldStyle: React.CSSProperties = { fontWeight: 600, color: '#262626' };
+
+  return (
+    <div style={{ borderBottom: '1px solid #f0f0f0' }}>
+      <div
+        style={{ padding: '12px 24px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', background: '#fff' }}
+        onClick={() => setExpanded(v => !v)}
+      >
+        <span style={{ fontSize: 12, color: '#8c8c8c', display: 'inline-block', transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}>▶</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: '#1a1a2e' }}>{policyName}</span>
+        <span style={{ background: '#f0f0f0', borderRadius: 20, padding: '1px 10px', fontSize: 12, fontWeight: 600, color: '#595959', marginLeft: 4 }}>{items.length} works</span>
+        <div style={{ flex: 1 }} />
+        <span style={{ fontSize: 12, color: '#8c8c8c', marginRight: 4 }}>Date Range</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: '#1677ff', marginRight: 16 }}>{groupDateRange}</span>
+        <span style={{ width: 1, height: 20, background: '#e8e8e8', marginRight: 16, display: 'inline-block' }} />
+        <span style={{ fontSize: 12, color: '#8c8c8c', marginRight: 4 }}>Priority</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: groupPriorityColor }}>{groupPriority}</span>
+      </div>
+
+      {expanded && (
+        <div style={{ padding: '0 24px 6px 52px', fontSize: 13, color: '#595959' }}>
+          These {items.length} works are assigned to{' '}
+          <span style={nameStyle}>{groupAssignees}</span>, with{' '}
+          <span style={nameStyle}>{groupLead}</span> as team lead, and will be approved by{' '}
+          <span style={nameStyle}>{groupPrimary}</span> (primary) and{' '}
+          <span style={nameStyle}>{groupSecondary}</span> (secondary).
+        </div>
+      )}
+
+      {expanded && (
+        <div style={{ padding: '0 24px 8px 24px' }}>
+          {visibleItems.map((item, idx) => {
+            const { assignees, lead, primary, secondary, priority, dateRangeStr } = formatWorkDescription(item);
+            return (
+              <div key={item.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '10px 0', borderBottom: idx < visibleItems.length - 1 ? '1px solid #f5f5f5' : 'none' }}>
+                <div style={{ minWidth: 24, height: 24, borderRadius: '50%', background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600, color: '#595959', flexShrink: 0, marginTop: 2 }}>{idx + 1}</div>
+                <div style={{ minWidth: 180, flexShrink: 0 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: '#262626' }}>{item.stationName}</div>
+                  {item.cpId && <div style={{ fontSize: 12, color: '#8c8c8c' }}>CPID-{item.cpId}</div>}
+                </div>
+                <div style={{ flex: 1, fontSize: 12.5, color: '#595959', lineHeight: 1.6 }}>
+                  This work is assigned to <span style={nameStyle}>{assignees}</span>, with <span style={nameStyle}>{lead}</span> as team lead, and will be approved by <span style={nameStyle}>{primary}</span> (primary) and <span style={nameStyle}>{secondary}</span> (secondary).
+                  <br />
+                  It will be issued with <span style={boldStyle}>{priority}</span> priority for <span style={{ color: '#1677ff', fontWeight: 500 }}>{dateRangeStr}</span>.
+                </div>
+                <div style={{ flexShrink: 0 }}>
+                  {item.isOverridden ? (
+                    <span style={{ background: '#fff7e6', color: '#d48806', border: '1px solid #ffd591', borderRadius: 4, padding: '2px 10px', fontSize: 12, fontWeight: 600 }}>Overridden</span>
+                  ) : (
+                    <span style={{ background: '#f6ffed', color: '#52c41a', border: '1px solid #b7eb8f', borderRadius: 4, padding: '2px 10px', fontSize: 12, fontWeight: 600 }}>Using policy</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          {items.length > SHOW_LIMIT && (
+            <button type="button" onClick={e => { e.stopPropagation(); setShowAll(v => !v); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#1677ff', fontSize: 13, fontWeight: 500, padding: '6px 0', marginLeft: 36 }}>
+              {showAll ? '- Show less' : `+ Show ${items.length - SHOW_LIMIT} more works ▾`}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+// ---------- END PolicyGroupSection ----------
 
 const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   visible,
@@ -516,257 +620,177 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
   );
 
   if (isBulk) {
+    // Group items by policy
+    const priorityLabel = (p?: number) => {
+      if (p === 1) return 'Highest';
+      if (p === 2) return 'High';
+      if (p === 3) return 'Medium';
+      if (p === 4) return 'Low';
+      return 'High';
+    };
+    const priorityColor = (p?: number) => {
+      if (p === 1) return '#cf1322';
+      if (p === 2) return '#E23151';
+      if (p === 3) return '#d48806';
+      return '#52c41a';
+    };
+    const formatDateRange = (item: IssueWorkItemSummary) => {
+      if (item.dateRange && item.dateRange[0]) {
+        const s = dayjs(item.dateRange[0]).format('D MMM YYYY');
+        const e = dayjs(item.dateRange[1] || item.dateRange[0]).format('D MMM YYYY');
+        return `${s} – ${e}`;
+      }
+      if (item.maintenanceDue) {
+        const d = dayjs(item.maintenanceDue).format('D MMM YYYY');
+        return `${d} – ${d}`;
+      }
+      return '–';
+    };
+    const formatWorkDescription = (item: IssueWorkItemSummary) => {
+      const assignees = item.assignees && item.assignees.length > 0 ? item.assignees.join(', ') : 'unassigned';
+      const lead = item.teamLead || 'unassigned';
+      const primary = item.primaryApprover || 'unassigned';
+      const secondary = item.secondaryApprover || 'unassigned';
+      const priority = priorityLabel(item.priority);
+      const dateRangeStr = formatDateRange(item);
+      return { assignees, lead, primary, secondary, priority, dateRangeStr };
+    };
+
+    // Group by policyName
+    const policyGroups: Record<string, IssueWorkItemSummary[]> = {};
+    editableBulkItems.forEach(item => {
+      const key = item.policyName || 'PM Default Policy';
+      if (!policyGroups[key]) policyGroups[key] = [];
+      policyGroups[key].push(item);
+    });
+
+    // Common settings (derived from first item)
+    const firstItem = editableBulkItems[0];
+    const commonDateRange = firstItem ? formatDateRange(firstItem) : '–';
+    const commonPriority = firstItem ? priorityLabel(firstItem.priority) : 'High';
+    const commonPriorityColor = firstItem ? priorityColor(firstItem.priority) : '#E23151';
+
+    // Count overrides
+    const overrideCount = editableBulkItems.filter(i => i.isOverridden).length;
+
     return (
       <Modal
-        title="Issue Selected Works"
+        title={null}
         open={visible}
         onCancel={handleCancel}
-        width={1120}
-        className="issue-work-modal issue-work-modal--bulk"
-        rootClassName="issue-work-modal-root--bulk"
+        width={1000}
         centered
         destroyOnHidden
         styles={{
-          content: { padding: 24 },
-          header: { padding: 0, marginBottom: 16, borderBottom: 'none' },
+          content: { padding: 0, borderRadius: 12, overflow: 'hidden' },
           body: { padding: 0 },
-          footer: { padding: 0, marginTop: 16, borderTop: 'none' }
+          footer: { display: 'none' }
         }}
-        footer={[
-          <Button key="cancel" onClick={handleCancel}>
-            Cancel
-          </Button>,
-          <Button
-            key="ok"
-            type="primary"
-            onClick={handleOk}
-            disabled={bulkSummary.workCount === 0}
-            style={{
-              backgroundColor: '#E23151',
-              borderColor: '#E23151'
-            }}
-          >
-            Issue {bulkSummary.workCount} {bulkSummary.workCount === 1 ? 'Work' : 'Works'}
-          </Button>
-        ]}
+        footer={null}
       >
-        <Form form={form} layout="vertical" className="issue-work-form issue-bulk-form" requiredMark={false}>
-          <div className="issue-bulk-layout">
-            <div className="issue-bulk-stats" aria-label="Selection summary">
-              <div className="issue-bulk-stat">
-                <span className="issue-bulk-stat-value">{bulkSummary.workCount}</span>
-                <span className="issue-bulk-stat-label">{bulkSummary.workCount === 1 ? 'Work' : 'Works'}</span>
-              </div>
-              <div className="issue-bulk-stat">
-                <span className="issue-bulk-stat-value">{bulkSummary.stationCount}</span>
-                <span className="issue-bulk-stat-label">{bulkSummary.stationCount === 1 ? 'Station' : 'Stations'}</span>
-              </div>
-              <div className="issue-bulk-stat">
-                <span className="issue-bulk-stat-value">{bulkSummary.chargerCount}</span>
-                <span className="issue-bulk-stat-label">{bulkSummary.chargerCount === 1 ? 'Charger' : 'Chargers'}</span>
-              </div>
-              <div className="issue-bulk-stat">
-                <span className="issue-bulk-stat-value">{bulkSummary.cpCount}</span>
-                <span className="issue-bulk-stat-label">{bulkSummary.cpCount === 1 ? 'CP ID' : 'CP IDs'}</span>
-              </div>
+        {/* Header */}
+        <div style={{ padding: '20px 24px 0 24px', background: '#fff', borderBottom: '1px solid #f0f0f0', paddingBottom: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: '#1a1a2e', marginBottom: 2 }}>Review & Issue PM Works</div>
+              <div style={{ fontSize: 13, color: '#8c8c8c' }}>{editableBulkItems.length} PM Works selected for issuance</div>
             </div>
+            <Button type="text" icon={<span style={{ fontSize: 16, color: '#8c8c8c' }}>✕</span>} onClick={handleCancel} style={{ marginTop: -4 }} />
+          </div>
+        </div>
 
-            <div className={`issue-bulk-assets${bulkWorksExpanded ? ' is-expanded' : ' is-collapsed'}`}>
-              <div className="issue-bulk-assets-toolbar">
-                <div className="issue-bulk-assets-heading">
-                  <span className="issue-bulk-assets-title">Selected works</span>
-                  <span className="issue-bulk-assets-count">{bulkSummary.workCount}</span>
-                </div>
-                {bulkWorksExpanded ? (
-                  <Input
-                    allowClear
-                    size="small"
-                    className="issue-bulk-assets-filter"
-                    placeholder="Filter by work, station, charger, or CP…"
-                    value={bulkFilter}
-                    onChange={(e) => setBulkFilter(e.target.value)}
-                  />
-                ) : (
-                  <span className="issue-bulk-assets-toolbar-spacer" />
-                )}
-                <button
-                  type="button"
-                  className="issue-bulk-assets-toggle"
-                  aria-expanded={bulkWorksExpanded}
-                  aria-label={bulkWorksExpanded ? 'Collapse selected works' : 'Expand selected works'}
-                  onClick={() => setBulkWorksExpanded((prev) => !prev)}
-                >
-                  <FontAwesomeIcon
-                    icon={faCaretDown}
-                    className={`issue-bulk-assets-caret${bulkWorksExpanded ? ' is-expanded' : ''}`}
-                  />
-                </button>
-              </div>
-
-              {bulkWorksExpanded ? (
-                <>
-                  <div className="issue-bulk-assets-table" role="table" aria-label="Selected works">
-                    <div className="issue-bulk-assets-head" role="row">
-                      <span role="columnheader">Work</span>
-                      <span role="columnheader">Station</span>
-                      <span role="columnheader">Charger</span>
-                      <span role="columnheader">CP ID</span>
-                      <span role="columnheader">Template</span>
-                      <span role="columnheader" className="issue-bulk-col-action" aria-label="Remove" />
-                    </div>
-                    <div className="issue-bulk-assets-body">
-                      {editableBulkItems.length === 0 ? (
-                        <div className="issue-bulk-assets-empty">All selected works were removed.</div>
-                      ) : filteredBulkItems.length === 0 ? (
-                        <div className="issue-bulk-assets-empty">No works match this filter.</div>
-                      ) : (
-                        filteredBulkItems.map((item) => (
-                          <div key={item.id} className="issue-bulk-assets-row" role="row">
-                            <span className="issue-bulk-cell issue-bulk-cell--work" role="cell" title={item.workTitle}>
-                              {item.workTitle}
-                            </span>
-                            <span className="issue-bulk-cell" role="cell" title={item.stationName}>
-                              {item.stationName}
-                            </span>
-                            <span className="issue-bulk-cell" role="cell" title={item.charger || item.serialNumber || '—'}>
-                              {item.charger || item.serialNumber || '—'}
-                            </span>
-                            <span className="issue-bulk-cell issue-bulk-cell--cp" role="cell" title={item.cpId}>
-                              {item.cpId || '—'}
-                            </span>
-                            <span className="issue-bulk-cell issue-bulk-cell--template" role="cell">
-                              <Select
-                                size="small"
-                                className="issue-bulk-template-select"
-                                value={resolveBulkItemTemplateId(item)}
-                                onChange={(templateId) => handleBulkTemplateChange(item.id, templateId)}
-                                optionFilterProp="children"
-                                showSearch
-                                popupMatchSelectWidth={280}
-                              >
-                                {WORK_MOCK_TEMPLATES.map((template) => (
-                                  <Option key={template.templateId} value={template.templateId}>
-                                    {template.templateTitle}
-                                  </Option>
-                                ))}
-                              </Select>
-                            </span>
-                            <span className="issue-bulk-cell issue-bulk-cell--action" role="cell">
-                              <Button
-                                type="text"
-                                size="small"
-                                className="issue-bulk-remove-btn"
-                                icon={<FontAwesomeIcon icon={faTrash} />}
-                                aria-label={`Remove ${item.workTitle}`}
-                                onClick={() => handleRemoveBulkItem(item.id)}
-                              />
-                            </span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-
-                  {bulkFilter.trim() ? (
-                    <div className="issue-bulk-assets-footer">
-                      Showing {filteredBulkItems.length} of {bulkSummary.workCount}
-                    </div>
-                  ) : null}
-                </>
-              ) : null}
+        {/* Common Settings bar */}
+        <div style={{ background: '#fafafa', borderBottom: '1px solid #f0f0f0', padding: '10px 24px', display: 'flex', alignItems: 'center', gap: 0 }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: '#262626', flex: 1 }}>
+            Common Settings <span style={{ fontWeight: 400, color: '#8c8c8c' }}>(applied to all {editableBulkItems.length} works)</span>
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24, borderLeft: '1px solid #e8e8e8', paddingLeft: 24 }}>
+            <div>
+              <div style={{ fontSize: 11, color: '#8c8c8c', marginBottom: 2 }}>Date Range</div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#1677ff' }}>{commonDateRange}</div>
             </div>
-
-            <div className="issue-bulk-assign">
-              <div className="issue-bulk-assign-title">Assignment</div>
-
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item
-                    label={<span>Priority <span style={{ color: '#E23151' }}>*</span></span>}
-                    name="priority"
-                    rules={[{ required: true, message: 'Please select priority' }]}
-                  >
-                    <Select placeholder="Select priority">
-                      <Option value="Highest">Highest</Option>
-                      <Option value="High">High</Option>
-                      <Option value="Medium">Medium</Option>
-                      <Option value="Low">Low</Option>
-                    </Select>
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    label={<span>Date Range <span style={{ color: '#E23151' }}>*</span></span>}
-                    name="dateRange"
-                    rules={[{ required: true, message: 'Please select date range' }]}
-                  >
-                    <RangePicker
-                      style={{ width: '100%' }}
-                      suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
-                      placeholder={['Start date', 'End date']}
-                    />
-                  </Form.Item>
-                </Col>
-              </Row>
-
-              <Form.Item name="serviceType" hidden>
-                <Input />
-              </Form.Item>
-
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item label="Primary Approver" name="primaryApprover">
-                    <Select placeholder="Choose primary approver" allowClear>
-                      <Option value="Alex Turner">Alex Turner</Option>
-                      <Option value="Sarah Johnson">Sarah Johnson</Option>
-                      <Option value="Mike Wilson">Mike Wilson</Option>
-                      <Option value="Manager Craig">Manager Craig</Option>
-                      <Option value="David Lee">David Lee</Option>
-                    </Select>
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item label="Secondary Approver" name="secondaryApprover">
-                    <Select placeholder="Choose secondary approver" allowClear>
-                      <Option value="Alex Turner">Alex Turner</Option>
-                      <Option value="Sarah Johnson">Sarah Johnson</Option>
-                      <Option value="Mike Wilson">Mike Wilson</Option>
-                      <Option value="Manager Craig">Manager Craig</Option>
-                      <Option value="David Lee">David Lee</Option>
-                    </Select>
-                  </Form.Item>
-                </Col>
-              </Row>
-
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item label="Team Lead" name="teamLead">
-                    <Select placeholder="Choose lead" allowClear>
-                      <Option value="Mike Wilson">Mike Wilson</Option>
-                      <Option value="Sarah Johnson">Sarah Johnson</Option>
-                      <Option value="John Smith">John Smith</Option>
-                      <Option value="Emily Davis">Emily Davis</Option>
-                      <Option value="James Carter">James Carter</Option>
-                      <Option value="Daniel Brooks">Daniel Brooks</Option>
-                    </Select>
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item label="Assignee" name="teamMembers">
-                    <Select mode="multiple" placeholder="Choose assignees" maxTagCount="responsive" allowClear>
-                      <Option value="Mike Wilson">Mike Wilson</Option>
-                      <Option value="Sarah Johnson">Sarah Johnson</Option>
-                      <Option value="John Smith">John Smith</Option>
-                      <Option value="Emily Davis">Emily Davis</Option>
-                      <Option value="Marcus Hale">Marcus Hale</Option>
-                      <Option value="Laura Bennett">Laura Bennett</Option>
-                    </Select>
-                  </Form.Item>
-                </Col>
-              </Row>
+            <div style={{ width: 1, height: 32, background: '#e8e8e8' }} />
+            <div>
+              <div style={{ fontSize: 11, color: '#8c8c8c', marginBottom: 2 }}>Priority</div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: commonPriorityColor }}>{commonPriority}</div>
             </div>
           </div>
-        </Form>
+        </div>
+
+        {/* Policy groups */}
+        <div style={{ maxHeight: '60vh', overflowY: 'auto', padding: '0 0 8px 0' }}>
+          {Object.entries(policyGroups).map(([policyName, items], groupIdx) => {
+            const isExpanded = groupIdx === 0; // first group expanded by default
+            const groupPriority = priorityLabel(items[0]?.priority);
+            const groupPriorityColor = priorityColor(items[0]?.priority);
+            const groupDateRange = formatDateRange(items[0]);
+            const groupAssignees = items[0]?.assignees?.join(', ') || 'unassigned';
+            const groupLead = items[0]?.teamLead || 'unassigned';
+            const groupPrimary = items[0]?.primaryApprover || 'unassigned';
+            const groupSecondary = items[0]?.secondaryApprover || 'unassigned';
+            return (
+              <PolicyGroupSection
+                key={policyName}
+                policyName={policyName}
+                items={items}
+                defaultExpanded={isExpanded}
+                groupDateRange={groupDateRange}
+                groupPriority={groupPriority}
+                groupPriorityColor={groupPriorityColor}
+                groupAssignees={groupAssignees}
+                groupLead={groupLead}
+                groupPrimary={groupPrimary}
+                groupSecondary={groupSecondary}
+                priorityLabel={priorityLabel}
+                formatWorkDescription={formatWorkDescription}
+              />
+            );
+          })}
+        </div>
+
+        {/* Footer */}
+        <div style={{
+          borderTop: '1px solid #f0f0f0',
+          padding: '14px 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          background: '#fff'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{
+              width: 36, height: 36, borderRadius: '50%', background: '#E9F5ED',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+            }}>
+              <span style={{ fontSize: 16 }}>📋</span>
+            </div>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: '#262626' }}>
+                {editableBulkItems.length} works ready for issuance
+              </div>
+              <div style={{ fontSize: 12, color: '#8c8c8c' }}>
+                {Object.keys(policyGroups).length} policy group{Object.keys(policyGroups).length !== 1 ? 's' : ''}{overrideCount > 0 ? ` • ${overrideCount} work${overrideCount !== 1 ? 's' : ''} overridden` : ''}
+              </div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 12 }}>
+            <Button onClick={handleCancel} style={{ height: 40, padding: '0 24px', fontWeight: 500 }}>
+              Cancel
+            </Button>
+            <Button
+              type="primary"
+              disabled={editableBulkItems.length === 0}
+              onClick={handleOk}
+              icon={<span>✓</span>}
+              style={{
+                height: 40, padding: '0 24px', fontWeight: 600,
+                backgroundColor: '#E23151', borderColor: '#E23151', borderRadius: 6
+              }}
+            >
+              Confirm & Issue ({editableBulkItems.length} Works)
+            </Button>
+          </div>
+        </div>
       </Modal>
     );
   }
