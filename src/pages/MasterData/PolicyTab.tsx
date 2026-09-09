@@ -548,6 +548,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     if (!searchValue) return pmPolicies
     const term = searchValue.toLowerCase()
     return pmPolicies.filter((policy) =>
+      (policy.policyName || '').toLowerCase().includes(term) ||
       policy.name.toLowerCase().includes(term) ||
       (policy.approver1 || '').toLowerCase().includes(term) ||
       (policy.approver2 || '').toLowerCase().includes(term) ||
@@ -907,13 +908,16 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       )
     },
     {
-      title: 'Work Name',
+      title: 'Policy Name',
       key: 'name',
       dataIndex: 'name',
-      sorter: (a: PMPolicy, b: PMPolicy) => (a.name || '').localeCompare(b.name || ''),
-      ...getTextFilter('name'),
-      render: (text: string) => (
-        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{text}</Text>
+      width: 200,
+      sorter: (a: PMPolicy, b: PMPolicy) => (a.policyName || a.name || '').localeCompare(b.policyName || b.name || ''),
+      ...getCustomTextFilter((record: PMPolicy) => record.policyName || record.name || '', 'Search Policy Name'),
+      render: (text: string, record: PMPolicy) => (
+        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+          {record.policyName || text}
+        </Text>
       )
     },
     {
@@ -935,11 +939,19 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'appliesTo',
           width: 200,
           className: 'policy-applies-to-child',
-          ...getCheckboxFilter(
-            POLICY_WORK_TYPE_OPTIONS.map(opt => ({ text: opt.label, value: opt.value })),
-            'appliesTo',
-            (value: any, record: PMPolicy) => (record.appliesTo || []).includes(value as any)
-          ),
+          sorter: (a: PMPolicy, b: PMPolicy) => (a.appliesTo || []).join(', ').localeCompare((b.appliesTo || []).join(', ')),
+          filters: [
+            { text: 'Preventive Maintenance', value: 'Preventive Maintenance' },
+            { text: 'Reactive Maintenance', value: 'Reactive Maintenance' },
+            { text: 'Both', value: 'Both' }
+          ],
+          onFilter: (value: any, record: PMPolicy) => {
+            const applies = record.appliesTo || []
+            if (value === 'Both') {
+              return applies.includes('Preventive Maintenance') && applies.includes('Reactive Maintenance')
+            }
+            return applies.includes(value as any)
+          },
           render: (_: unknown, record: PMPolicy) => renderPolicyTags(record.appliesTo || [])
         },
         {
@@ -950,7 +962,10 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           ...getTreeFilter(
             POLICY_HIERARCHY_TREE,
             'Search Hierarchy',
-            (value: any, record: PMPolicy) => getPolicyHierarchyKeys(record).some(k => k === value || k.startsWith(String(value)))
+            (value: any, record: PMPolicy) => {
+              const keys = getPolicyHierarchyKeys(record)
+              return keys.some(k => k === value || k.startsWith(String(value)) || String(value).startsWith(k))
+            }
           ),
           render: (_: unknown, record: PMPolicy) => {
             const paths = getPolicyHierarchyKeys(record)
@@ -973,11 +988,18 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           key: 'chargerType',
           width: 130,
           className: 'policy-applies-to-child',
-          ...getCheckboxFilter(
-            [{ text: 'AC', value: 'AC' }, { text: 'DC', value: 'DC' }],
-            'chargerType',
-            (value: any, record: PMPolicy) => getPolicyNarrowValues(record, 'chargerType').includes(value as string)
-          ),
+          filters: [
+            { text: 'All', value: 'All' },
+            { text: 'AC', value: 'AC' },
+            { text: 'DC', value: 'DC' }
+          ],
+          onFilter: (value: any, record: PMPolicy) => {
+            const types = getPolicyNarrowValues(record, 'chargerType')
+            if (value === 'All') {
+              return types.length === 0 || types.includes('All') || (types.includes('AC') && types.includes('DC'))
+            }
+            return types.includes(value as string)
+          },
           render: (_: unknown, record: PMPolicy) => renderPolicyTags(getPolicyNarrowValues(record, 'chargerType'))
         },
         {
@@ -986,9 +1008,32 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           width: 140,
           className: 'policy-applies-to-child',
           ...getTreeFilter(
-            Array.from(new Set(chargerCatalog.map(item => item.oem).filter(Boolean))).map(oem => ({ title: oem, value: oem, key: oem })),
+            [
+              { title: 'All', value: 'All', key: 'All' },
+              ...Array.from(
+                new Set([
+                  ...chargerCatalog.map(item => item.oem).filter(Boolean),
+                  'ABB',
+                  'Exicom',
+                  'TellusPower',
+                  'ADORDigatron',
+                  'Chatura Energies',
+                  'Delta',
+                  'Tritium',
+                  'Schneider Electric',
+                  'Kempower',
+                  'Alpitronic'
+                ])
+              ).map(oem => ({ title: oem, value: oem, key: oem }))
+            ],
             'Search Make',
-            (value: any, record: PMPolicy) => getPolicyNarrowValues(record, 'oem').includes(value as string)
+            (value: any, record: PMPolicy) => {
+              const oems = getPolicyNarrowValues(record, 'oem')
+              if (value === 'All') {
+                return oems.length === 0 || oems.includes('All') || oems.includes('All OEMs')
+              }
+              return oems.includes(value as string)
+            }
           ),
           render: (_: unknown, record: PMPolicy) =>
             renderPolicyTags(getPolicyNarrowValues(record, 'oem'), { maxVisible: 1 })
@@ -1000,37 +1045,15 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       key: 'approvers',
       width: 250,
       sorter: (a: PMPolicy, b: PMPolicy) => (a.approver1 || '').localeCompare(b.approver1 || ''),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <Input
-            placeholder="Search approver"
-            value={selectedKeys[0]}
-            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-            onPressEnter={() => confirm()}
-            style={{ width: 188, marginBottom: 8, display: 'block' }}
-          />
-          <Space>
-            <Button
-              type="primary"
-              onClick={() => confirm()}
-              icon={<SearchOutlined />}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Search
-            </Button>
-            <Button onClick={() => clearFilters && clearFilters()} size="small" style={{ width: 90 }}>
-              Reset
-            </Button>
-          </Space>
-        </div>
-      ),
-      onFilter: (value: any, record: PMPolicy) => {
-        const val1 = record.approver1 || ''
-        const val2 = record.approver2 || ''
-        const term = (value as string).toLowerCase()
-        return val1.toLowerCase().includes(term) || val2.toLowerCase().includes(term)
-      },
+      filters: Array.from(
+        new Set([
+          ...pmPolicies.flatMap(p => [p.approver1, p.approver2]).filter(Boolean) as string[],
+          ...POLICY_APPROVER_OPTIONS
+        ])
+      ).sort().map(name => ({ text: name, value: name })),
+      filterSearch: true,
+      onFilter: (value: any, record: PMPolicy) =>
+        record.approver1 === value || record.approver2 === value,
       render: (_: unknown, record: PMPolicy) => {
         if (!record.approver1 && !record.approver2) {
           return <Text type="secondary">—</Text>
@@ -1102,7 +1125,20 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         const leadB = b.leadAssignee || (allB.length > 0 ? allB[0] : '')
         return leadA.localeCompare(leadB)
       },
-      ...getTextFilter('leadAssignee'),
+      filters: Array.from(
+        new Set(
+          pmPolicies.map(p => {
+            const allAssignees = getPolicyAssignees(p.assignee)
+            return p.leadAssignee || (allAssignees.length > 0 ? allAssignees[0] : '')
+          }).filter(Boolean)
+        )
+      ).sort().map(name => ({ text: name, value: name })),
+      filterSearch: true,
+      onFilter: (value: any, record: PMPolicy) => {
+        const allAssignees = getPolicyAssignees(record.assignee)
+        const lead = record.leadAssignee || (allAssignees.length > 0 ? allAssignees[0] : '')
+        return lead === value
+      },
       render: (_: unknown, record: PMPolicy) => {
         const allAssignees = getPolicyAssignees(record.assignee)
         const lead = record.leadAssignee || (allAssignees.length > 0 ? allAssignees[0] : null)
@@ -1137,7 +1173,24 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       key: 'assignee',
       width: 250,
       ellipsis: { showTitle: false },
-      ...getTextFilter('assignee'),
+      filters: Array.from(
+        new Set(
+          pmPolicies.flatMap(p => {
+            const allAssignees = getPolicyAssignees(p.assignee)
+            if (p.leadAssignee) return allAssignees.filter(a => a !== p.leadAssignee)
+            if (allAssignees.length > 1) return allAssignees.slice(1)
+            return []
+          }).filter(Boolean)
+        )
+      ).sort().map(name => ({ text: name, value: name })),
+      filterSearch: true,
+      onFilter: (value: any, record: PMPolicy) => {
+        const allAssignees = getPolicyAssignees(record.assignee)
+        const assignees = record.leadAssignee
+          ? allAssignees.filter(a => a !== record.leadAssignee)
+          : (allAssignees.length > 1 ? allAssignees.slice(1) : [])
+        return assignees.includes(value as string)
+      },
       render: (_: unknown, record: PMPolicy) => {
         const allAssignees = getPolicyAssignees(record.assignee)
         let assignees = allAssignees
@@ -1217,6 +1270,16 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           </span>
         )
       }
+    },
+    {
+      title: 'Created Date',
+      key: 'createdAt',
+      dataIndex: 'createdAt',
+      width: 120,
+      sorter: (a: PMPolicy, b: PMPolicy) => (a.createdAt || '').localeCompare(b.createdAt || ''),
+      render: (text: string) => (
+        <Text style={{ fontSize: '12px', color: '#6b7280' }}>{text || '2026-01-15'}</Text>
+      )
     },
     {
       title: 'Actions',
