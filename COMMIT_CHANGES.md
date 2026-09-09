@@ -4,6 +4,29 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: b60607a
+**Date:** 2026-09-09 21:57:19 +0530
+**Message:** feat(IssueWorkModal): format policy works as structured table and update policy description dynamically for custom works
+
+**Files Modified:**
+- src/components/IssueWorkModal/IssueWorkModal.tsx
+- src/components/IssueWorkModal/IssueWorkModal.css
+
+**Summary:**
+Formatted works listed under each policy into a structured table and made the policy description dynamically update when works are customized:
+1. **Tabular Works Layout under Policy Groups**:
+   - Replaced paragraph sentence layout with a structured table featuring explicit column headers: `#`, `Charging Station`, `Assignees`, `Team Lead`, `Primary Approver`, `Secondary Approver`, `Priority`, `Date Range`, and `Status`.
+   - Enabled `showHeader={true}` and added custom header styling (`#f8fafc` background, 11.5px bold font, `#475569` text).
+   - Each table cell contains inline editable controls (`EditableMultiSelect`, `EditableDropdown`, `EditableDateRange`).
+   - Added `Overridden ↺` interactive chip that allows clicking to revert custom works back to using policy.
+2. **Dynamic Policy Description Updating**:
+   - Standard works block automatically counts non-overridden works (`These {policyWorksCount} works are assigned to... It will be issued with...`).
+   - Any customized or overridden work dynamically renders below it as a dedicated entry (`Custom - Work {id} is assigned to... It will be issued with...`).
+   - Editing any work row in the table automatically updates the policy card description in real-time, and vice-versa.
+   - Initialized Group 1 (PM Tamil Nadu Policy) with 3 works (2 standard policy works and Work 1288 custom).
+
+---
+
 ## Commit: 624c16e
 **Date:** 2026-09-09 21:53:56 +0530
 **Message:** fix(StationPolicyAssignmentModal): increase modal width to eliminate scrolling and standardize input border radius to 6px
