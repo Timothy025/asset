@@ -1736,3 +1736,20 @@
   background-color: #E23151 !important;
   border-color: #E23151 !important;
 }
+
+/* Inline editing card styles */
+.checklist-work-task--inline-editing {
+  border: 1.5px solid #1677ff !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(22, 119, 255, 0.1) !important;
+  border-radius: 8px !important;
+  padding: 12px 14px !important;
+  transition: all 0.2s ease !important;
+}
+
+.checklist-work-task--inline-editing .work-choice-option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}

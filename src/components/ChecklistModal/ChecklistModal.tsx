@@ -640,11 +640,18 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     return [];
   }, [linkedMilestone]);
 
-  const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
-  const [addItemForm] = Form.useForm();
-  const [isEditItemModalVisible, setIsEditItemModalVisible] = useState(false);
-  const [editingItem, setEditingItem] = useState<ChecklistItem | null>(null);
-  const [editItemForm] = Form.useForm();
+  interface InlineEditDraft {
+    id: string;
+    label: string;
+    description: string;
+    type: ChecklistItem['type'] | 'radio';
+    choiceStyle?: 'radio' | 'dropdown';
+    options: string[];
+    assignee?: string;
+    itemKind?: string;
+  }
+  const [inlineEditingItemId, setInlineEditingItemId] = useState<string | null>(null);
+  const [inlineEditDraft, setInlineEditDraft] = useState<InlineEditDraft | null>(null);
   const [commentText, setCommentText] = useState('');
   
   const currentUserName = project?.manager || 'Sarah Johnson';
@@ -1565,6 +1572,69 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     });
   };
 
+  const handleStartInlineEdit = (item: ChecklistItem) => {
+    setInlineEditingItemId(item.id);
+    const isRadio = item.choiceStyle === 'radio';
+    const draftType: ChecklistItem['type'] | 'radio' = isRadio ? 'radio' : item.type;
+    const initialOptions = item.options && item.options.length > 0
+      ? [...item.options]
+      : (draftType === 'select' || draftType === 'radio' ? ['Yes', 'No'] : ['Option 1', 'Option 2']);
+
+    setInlineEditDraft({
+      id: item.id,
+      label: item.label || '',
+      description: item.description || '',
+      type: draftType,
+      choiceStyle: item.choiceStyle,
+      options: initialOptions,
+      assignee: item.assignee || '',
+      itemKind: item.itemKind
+    });
+  };
+
+  const handleCancelInlineEdit = () => {
+    setInlineEditingItemId(null);
+    setInlineEditDraft(null);
+  };
+
+  const handleSaveInlineEdit = () => {
+    if (!effectiveChecklist || !inlineEditDraft) return;
+    const trimmedLabel = inlineEditDraft.label.trim();
+    if (!trimmedLabel) {
+      message.warning('Please enter a title');
+      return;
+    }
+    const isRadio = inlineEditDraft.type === 'radio';
+    const finalType: ChecklistItem['type'] = isRadio ? 'select' : (inlineEditDraft.type as ChecklistItem['type']);
+    const cleanOptions = (inlineEditDraft.options || []).map(o => o.trim()).filter(Boolean);
+
+    const updatedItems = effectiveChecklist.items.map((it) => {
+      if (it.id !== inlineEditDraft.id) return it;
+      return {
+        ...it,
+        label: trimmedLabel,
+        description: inlineEditDraft.description.trim() || undefined,
+        type: finalType,
+        choiceStyle: isRadio ? ('radio' as const) : undefined,
+        options: (finalType === 'select' || isRadio)
+          ? (cleanOptions.length > 0 ? cleanOptions : ['Yes', 'No'])
+          : it.options,
+        assignee: inlineEditDraft.assignee || undefined
+      };
+    });
+
+    updateChecklist({ ...effectiveChecklist, items: updatedItems });
+    message.success(
+      inlineEditDraft.itemKind === 'section'
+        ? 'Section updated successfully'
+        : inlineEditDraft.itemKind === 'checklist'
+          ? 'Checklist updated successfully'
+          : 'Task updated successfully'
+    );
+    setInlineEditingItemId(null);
+    setInlineEditDraft(null);
+  };
+
   const handleAddNewItem = () => {
     if (!effectiveChecklist || !task) {
       return;
@@ -1584,87 +1654,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       ...effectiveChecklist,
       items: [...effectiveChecklist.items, newItem]
     });
-    setEditingLabelId(newItem.id);
+    handleStartInlineEdit(newItem);
 
     // Scroll new task into view after render
     requestAnimationFrame(() => {
       const el = document.getElementById(`checklist-item-${newItem.id}`);
       el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
-  };
-
-  const handleSaveNewItem = () => {
-    addItemForm.validateFields().then(values => {
-      if (task && effectiveChecklist) {
-        const newItem: ChecklistItem = {
-          id: `item-${Date.now()}`,
-          label: values.label,
-          type: values.type,
-          required: true,
-          assignee: values.assignee,
-          value: ''
-        };
-
-        updateChecklist({
-          ...effectiveChecklist,
-          items: [...effectiveChecklist.items, newItem]
-        });
-        message.success('New task added successfully');
-        setIsAddItemModalVisible(false);
-        addItemForm.resetFields();
-      }
-    }).catch(err => {
-      console.error('Validation failed:', err);
-    });
-  };
-
-  const handleOpenEditItemModal = (item: ChecklistItem) => {
-    setEditingItem(item);
-    editItemForm.setFieldsValue({
-      label: item.label || '',
-      description: item.description || '',
-      type: item.choiceStyle === 'radio' ? 'radio' : item.type,
-      assignee: item.assignee,
-      options: item.options ? item.options.join(', ') : ''
-    });
-    setIsEditItemModalVisible(true);
-  };
-
-  const handleSaveEditItem = () => {
-    editItemForm.validateFields().then(values => {
-      if (!effectiveChecklist || !editingItem) return;
-      const isRadio = values.type === 'radio';
-      const finalType: ChecklistItem['type'] = isRadio ? 'select' : values.type;
-      const rawOptions = values.options
-        ? values.options.split(',').map((s: string) => s.trim()).filter(Boolean)
-        : undefined;
-
-      const updatedItems = effectiveChecklist.items.map((it) => {
-        if (it.id !== editingItem.id) return it;
-        return {
-          ...it,
-          label: values.label,
-          description: values.description,
-          type: finalType,
-          choiceStyle: isRadio ? ('radio' as const) : undefined,
-          options: rawOptions ?? (finalType === 'select' ? ['Yes', 'No'] : it.options),
-          assignee: values.assignee
-        };
-      });
-
-      updateChecklist({ ...effectiveChecklist, items: updatedItems });
-      message.success(
-        editingItem.itemKind === 'section'
-          ? 'Section updated successfully'
-          : editingItem.itemKind === 'checklist'
-            ? 'Checklist updated successfully'
-            : 'Task updated successfully'
-      );
-      setIsEditItemModalVisible(false);
-      setEditingItem(null);
-      editItemForm.resetFields();
-    }).catch(err => {
-      console.error('Validation failed:', err);
     });
   };
 
@@ -2104,7 +2099,34 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           className={`checklist-work-task checklist-work-task--section${allowTemplateEdit ? '' : ' checklist-work-task--no-check'}`}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-            <Text strong style={{ fontSize: 14, color: '#1e293b' }}>{label}</Text>
+            {inlineEditingItemId === item.id && inlineEditDraft ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, marginRight: 8 }} onClick={(e) => e.stopPropagation()}>
+                <Input
+                  size="small"
+                  value={inlineEditDraft.label}
+                  autoFocus
+                  onChange={(e) => setInlineEditDraft(prev => prev ? { ...prev, label: e.target.value } : null)}
+                  onPressEnter={handleSaveInlineEdit}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') handleCancelInlineEdit();
+                  }}
+                  style={{ maxWidth: 360, fontWeight: 600, fontSize: 14 }}
+                  placeholder="Section title"
+                />
+                <Button size="small" type="primary" icon={<FontAwesomeIcon icon={faCheck} />} onClick={handleSaveInlineEdit} />
+                <Button size="small" icon={<FontAwesomeIcon icon={faXmark} />} onClick={handleCancelInlineEdit} />
+              </div>
+            ) : (
+              <Text
+                strong
+                style={{ fontSize: 14, color: '#1e293b', cursor: !readOnly ? 'pointer' : 'default' }}
+                onClick={() => {
+                  if (!readOnly) handleStartInlineEdit(item);
+                }}
+              >
+                {label}
+              </Text>
+            )}
             {!readOnly && (
               <Dropdown
                 menu={{
@@ -2113,7 +2135,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       key: 'edit',
                       label: 'Edit',
                       icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
-                      onClick: () => handleOpenEditItemModal(item)
+                      onClick: () => handleStartInlineEdit(item)
                     },
                     {
                       key: 'delete',
@@ -2149,11 +2171,38 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           className={`checklist-work-task checklist-work-task--checklist${allowTemplateEdit ? '' : ' checklist-work-task--no-check'}`}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 0, marginRight: 8 }}>
               {allowTemplateEdit && (displayNumber || taskNumbers.get(item.id)) ? (
                 <span className="checklist-work-task-number">{displayNumber || taskNumbers.get(item.id)}.</span>
               ) : null}
-              <Text strong style={{ fontSize: 13, color: '#334155' }}>{label}</Text>
+              {inlineEditingItemId === item.id && inlineEditDraft ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }} onClick={(e) => e.stopPropagation()}>
+                  <Input
+                    size="small"
+                    value={inlineEditDraft.label}
+                    autoFocus
+                    onChange={(e) => setInlineEditDraft(prev => prev ? { ...prev, label: e.target.value } : null)}
+                    onPressEnter={handleSaveInlineEdit}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') handleCancelInlineEdit();
+                    }}
+                    style={{ maxWidth: 360, fontWeight: 600, fontSize: 13 }}
+                    placeholder="Checklist title"
+                  />
+                  <Button size="small" type="primary" icon={<FontAwesomeIcon icon={faCheck} />} onClick={handleSaveInlineEdit} />
+                  <Button size="small" icon={<FontAwesomeIcon icon={faXmark} />} onClick={handleCancelInlineEdit} />
+                </div>
+              ) : (
+                <Text
+                  strong
+                  style={{ fontSize: 13, color: '#334155', cursor: !readOnly ? 'pointer' : 'default' }}
+                  onClick={() => {
+                    if (!readOnly) handleStartInlineEdit(item);
+                  }}
+                >
+                  {label}
+                </Text>
+              )}
             </div>
             {!readOnly && (
               <Dropdown
@@ -2163,7 +2212,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       key: 'edit',
                       label: 'Edit',
                       icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
-                      onClick: () => handleOpenEditItemModal(item)
+                      onClick: () => handleStartInlineEdit(item)
                     },
                     {
                       key: 'delete',
@@ -2214,6 +2263,175 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       </Radio.Group>
     ) : null;
 
+    if (inlineEditingItemId === item.id && inlineEditDraft) {
+      return (
+        <div
+          key={item.id}
+          id={`checklist-item-${item.id}`}
+          className="checklist-work-task checklist-work-task--inline-editing"
+          style={{
+            border: '1.5px solid #1677ff',
+            borderRadius: 8,
+            padding: '12px 14px',
+            background: '#ffffff',
+            boxShadow: '0 2px 8px rgba(22, 119, 255, 0.12)',
+            marginBottom: 10
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Row 1: Task Number + Title + Data Type + Assignee */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+            {taskNumber && (
+              <span className="checklist-work-task-number" style={{ fontWeight: 700, fontSize: 13, color: '#1677ff' }}>
+                {taskNumber}.
+              </span>
+            )}
+            <Input
+              size="small"
+              value={inlineEditDraft.label}
+              onChange={(e) => setInlineEditDraft(prev => prev ? { ...prev, label: e.target.value } : null)}
+              placeholder="Task title *"
+              style={{ flex: '1 1 200px', fontWeight: 600, fontSize: 13 }}
+              autoFocus
+              onPressEnter={handleSaveInlineEdit}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') handleCancelInlineEdit();
+              }}
+            />
+            <Select
+              size="small"
+              value={inlineEditDraft.type}
+              onChange={(val) => {
+                setInlineEditDraft(prev => {
+                  if (!prev) return null;
+                  const isRadio = val === 'radio';
+                  const nextOptions = (val === 'select' || isRadio) && (!prev.options || prev.options.length === 0)
+                    ? ['Yes', 'No']
+                    : prev.options;
+                  return {
+                    ...prev,
+                    type: val as ChecklistItem['type'] | 'radio',
+                    choiceStyle: isRadio ? 'radio' : undefined,
+                    options: nextOptions
+                  };
+                });
+              }}
+              style={{ width: 120 }}
+              options={[
+                { value: 'string', label: 'Text' },
+                { value: 'number', label: 'Number' },
+                { value: 'textarea', label: 'Long Text' },
+                { value: 'date', label: 'Date' },
+                { value: 'select', label: 'Dropdown' },
+                { value: 'radio', label: 'Radio' },
+                { value: 'image', label: 'Image' },
+                { value: 'video', label: 'Video' },
+                { value: 'document', label: 'Document' },
+                { value: 'email', label: 'Email' },
+                { value: 'none', label: 'None' }
+              ]}
+            />
+            <Select
+              size="small"
+              value={inlineEditDraft.assignee || undefined}
+              placeholder="Select assignee"
+              allowClear
+              onChange={(val) => setInlineEditDraft(prev => prev ? { ...prev, assignee: val } : null)}
+              style={{ width: 140 }}
+              options={[
+                { value: 'Sarah Johnson', label: 'Sarah Johnson' },
+                { value: 'Mike Chen', label: 'Mike Chen' },
+                { value: 'Alex Rodriguez', label: 'Alex Rodriguez' },
+                { value: 'Emily Davis', label: 'Emily Davis' },
+                { value: 'David Kim', label: 'David Kim' },
+                { value: 'James Carter', label: 'James Carter' },
+                { value: 'Marcus Hale', label: 'Marcus Hale' },
+                { value: 'Andrea Meuschke', label: 'Andrea Meuschke' }
+              ]}
+            />
+          </div>
+
+          {/* Row 2: Description */}
+          <div style={{ marginBottom: 8 }}>
+            <Input.TextArea
+              size="small"
+              rows={2}
+              value={inlineEditDraft.description}
+              onChange={(e) => setInlineEditDraft(prev => prev ? { ...prev, description: e.target.value } : null)}
+              placeholder="Enter task description or instructions (optional)"
+              style={{ fontSize: 12 }}
+            />
+          </div>
+
+          {/* Dropdown / Radio Choices Editor */}
+          {(inlineEditDraft.type === 'select' || inlineEditDraft.type === 'radio') && (
+            <div style={{ background: '#f8fafc', padding: '8px 10px', borderRadius: 6, marginBottom: 10, border: '1px solid #e2e8f0' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: '#64748b', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                {inlineEditDraft.type === 'radio' ? 'Radio Choices' : 'Dropdown Choices'}
+              </div>
+              <Space direction="vertical" style={{ width: '100%' }} size={6}>
+                {(inlineEditDraft.options || []).map((opt, optIdx) => (
+                  <div key={optIdx} className="work-choice-option-row" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <input
+                      type="radio"
+                      disabled
+                      className="work-choice-option-indicator"
+                      style={{ margin: 0, opacity: 0.5 }}
+                    />
+                    <Input
+                      size="small"
+                      value={opt}
+                      placeholder={`Option ${optIdx + 1}`}
+                      onChange={(e) => {
+                        const next = [...(inlineEditDraft.options || [])];
+                        next[optIdx] = e.target.value;
+                        setInlineEditDraft(prev => prev ? { ...prev, options: next } : null);
+                      }}
+                      style={{ flex: 1, fontSize: 12 }}
+                    />
+                    {(inlineEditDraft.options || []).length > 1 && (
+                      <Button
+                        type="text"
+                        size="small"
+                        danger
+                        icon={<FontAwesomeIcon icon={faTrash} style={{ fontSize: 11 }} />}
+                        onClick={() => {
+                          const next = (inlineEditDraft.options || []).filter((_, idx) => idx !== optIdx);
+                          setInlineEditDraft(prev => prev ? { ...prev, options: next } : null);
+                        }}
+                      />
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="dashed"
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faPlus} style={{ fontSize: 11 }} />}
+                  onClick={() => {
+                    const next = [...(inlineEditDraft.options || []), `Option ${(inlineEditDraft.options || []).length + 1}`];
+                    setInlineEditDraft(prev => prev ? { ...prev, options: next } : null);
+                  }}
+                  style={{ width: '100%', fontSize: 12, marginTop: 2 }}
+                >
+                  Add Option
+                </Button>
+              </Space>
+            </div>
+          )}
+
+          {/* Footer buttons */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, paddingTop: 6, borderTop: '1px solid #f1f5f9' }}>
+            <Button size="small" onClick={handleCancelInlineEdit}>
+              Cancel
+            </Button>
+            <Button size="small" type="primary" onClick={handleSaveInlineEdit}>
+              Save
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div
         key={item.id}
@@ -2238,42 +2456,20 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               {taskNumber ? (
                 <span className="checklist-work-task-number">{taskNumber}.</span>
               ) : null}
-              {readOnly || editingLabelId !== item.id ? (
-                <span
-                  onClick={() => {
-                    if (!readOnly) {
-                      setEditingLabelId(item.id);
-                    }
-                  }}
-                  className="checklist-work-task-heading"
-                  style={{
-                    color: isNACard ? '#8c8c8c' : '#262626',
-                    cursor: readOnly ? 'default' : 'pointer'
-                  }}
-                >
-                  {label || 'Untitled task'}
-                </span>
-              ) : (
-                <Input
-                  value={label}
-                  onChange={(e) => handleChecklistItemLabelChange(item.id, e.target.value)}
-                  onBlur={() => setEditingLabelId(null)}
-                  onPressEnter={(e) => {
-                    (e.target as HTMLInputElement).blur();
-                  }}
-                  autoFocus
-                  size="small"
-                  placeholder="Task heading"
-                  prefix={taskNumber ? `${taskNumber}.` : undefined}
-                  style={{
-                    fontWeight: 600,
-                    fontSize: '13px',
-                    color: isNACard ? '#8c8c8c' : '#262626',
-                    maxWidth: 420,
-                    flex: '1 1 220px'
-                  }}
-                />
-              )}
+              <span
+                onClick={() => {
+                  if (!readOnly) {
+                    handleStartInlineEdit(item);
+                  }
+                }}
+                className="checklist-work-task-heading"
+                style={{
+                  color: isNACard ? '#8c8c8c' : '#262626',
+                  cursor: readOnly ? 'default' : 'pointer'
+                }}
+              >
+                {label || 'Untitled task'}
+              </span>
             </div>
 
             <div className="checklist-work-task-header-actions">
@@ -2342,7 +2538,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         key: 'edit',
                         label: 'Edit',
                         icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
-                        onClick: () => handleOpenEditItemModal(item)
+                        onClick: () => handleStartInlineEdit(item)
                       },
                       {
                         key: 'delete',
@@ -3473,9 +3669,31 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                     cursor: 'pointer'
                                   }}
                                 >
-                                  <span className="checklist-work-section-title" style={{ flex: 1 }}>
-                                    {group.section.label}
-                                  </span>
+                                  {inlineEditingItemId === group.section.id && inlineEditDraft ? (
+                                    <div
+                                      style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, marginRight: 8 }}
+                                      onClick={(e) => e.stopPropagation()}
+                                    >
+                                      <Input
+                                        size="small"
+                                        value={inlineEditDraft.label}
+                                        autoFocus
+                                        onChange={(e) => setInlineEditDraft(prev => prev ? { ...prev, label: e.target.value } : null)}
+                                        onPressEnter={handleSaveInlineEdit}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Escape') handleCancelInlineEdit();
+                                        }}
+                                        style={{ maxWidth: 360, fontWeight: 600, fontSize: 14 }}
+                                        placeholder="Section name"
+                                      />
+                                      <Button size="small" type="primary" icon={<FontAwesomeIcon icon={faCheck} />} onClick={handleSaveInlineEdit} />
+                                      <Button size="small" icon={<FontAwesomeIcon icon={faXmark} />} onClick={handleCancelInlineEdit} />
+                                    </div>
+                                  ) : (
+                                    <span className="checklist-work-section-title" style={{ flex: 1 }}>
+                                      {group.section.label}
+                                    </span>
+                                  )}
                                   {!isDocument && (
                                     <span className="checklist-work-section-count" style={{ marginRight: 8 }}>
                                       ({taskCount} {countNoun})
@@ -3490,7 +3708,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                               key: 'edit',
                                               label: 'Edit',
                                               icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
-                                              onClick: () => handleOpenEditItemModal(group.section!)
+                                              onClick: () => handleStartInlineEdit(group.section!)
                                             },
                                             {
                                               key: 'delete',
@@ -3538,7 +3756,29 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                             <div className="checklist-work-nest-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 0, paddingRight: 8 }}>
                                                 <span className="checklist-work-task-number">{checklistNumber}.</span>
-                                                <span className="checklist-work-nest-title">{nest.checklist.label}</span>
+                                                {inlineEditingItemId === nest.checklist.id && inlineEditDraft ? (
+                                                  <div
+                                                    style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                  >
+                                                    <Input
+                                                      size="small"
+                                                      value={inlineEditDraft.label}
+                                                      autoFocus
+                                                      onChange={(e) => setInlineEditDraft(prev => prev ? { ...prev, label: e.target.value } : null)}
+                                                      onPressEnter={handleSaveInlineEdit}
+                                                      onKeyDown={(e) => {
+                                                        if (e.key === 'Escape') handleCancelInlineEdit();
+                                                      }}
+                                                      style={{ maxWidth: 360, fontWeight: 600, fontSize: 13 }}
+                                                      placeholder="Checklist name"
+                                                    />
+                                                    <Button size="small" type="primary" icon={<FontAwesomeIcon icon={faCheck} />} onClick={handleSaveInlineEdit} />
+                                                    <Button size="small" icon={<FontAwesomeIcon icon={faXmark} />} onClick={handleCancelInlineEdit} />
+                                                  </div>
+                                                ) : (
+                                                  <span className="checklist-work-nest-title">{nest.checklist.label}</span>
+                                                )}
                                                 {!isDocument && (
                                                   <span className="checklist-work-section-count">
                                                     ({nestTaskCount} {nestTaskCount === 1 ? 'task' : 'tasks'})
@@ -3554,7 +3794,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                                           key: 'edit',
                                                           label: 'Edit',
                                                           icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
-                                                          onClick: () => handleOpenEditItemModal(nest.checklist!)
+                                                          onClick: () => handleStartInlineEdit(nest.checklist!)
                                                         },
                                                         {
                                                           key: 'delete',
@@ -4248,181 +4488,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           </div>
         </div>
       </Modal >
-
-      {/* Add New Item Modal */}
-      < Modal
-        title="Add New Task"
-        open={isAddItemModalVisible}
-        onOk={handleSaveNewItem}
-        onCancel={() => setIsAddItemModalVisible(false)}
-        width={500}
-        destroyOnClose
-      >
-        <Form
-          form={addItemForm}
-          layout="vertical"
-          onFinish={handleSaveNewItem}
-        >
-          <Form.Item
-            name="label"
-            label="Item Label"
-            rules={[{ required: true, message: 'Please enter item label' }]}
-          >
-            <Input placeholder="Enter item label" />
-          </Form.Item>
-
-          <Form.Item
-            name="assignee"
-            label="Assignee"
-          >
-            <Select placeholder="Select assignee" allowClear>
-              <Option value="Sarah Johnson">Sarah Johnson</Option>
-              <Option value="Mike Chen">Mike Chen</Option>
-              <Option value="Alex Rodriguez">Alex Rodriguez</Option>
-              <Option value="Emily Davis">Emily Davis</Option>
-              <Option value="David Kim">David Kim</Option>
-              <Option value="James Carter">James Carter</Option>
-              <Option value="Marcus Hale">Marcus Hale</Option>
-              <Option value="Andrea Meuschke">Andrea Meuschke</Option>
-            </Select>
-          </Form.Item>
-
-          <Form.Item
-            name="type"
-            label="Data Type"
-            rules={[{ required: true, message: 'Please select data type' }]}
-          >
-            <Select placeholder="Select data type">
-              <Option value="string">Text</Option>
-              <Option value="number">Number</Option>
-              <Option value="textarea">Long Text</Option>
-              <Option value="date">Date</Option>
-              <Option value="select">Dropdown</Option>
-              <Option value="image">Image</Option>
-              <Option value="video">Video</Option>
-              <Option value="document">Document</Option>
-              <Option value="email">Email</Option>
-            </Select>
-          </Form.Item>
-
-          <Form.Item
-            name="options"
-            label="Dropdown Options"
-            dependencies={['type']}
-            style={{ display: addItemForm.getFieldValue('type') === 'select' ? 'block' : 'none' }}
-          >
-            <TextArea
-              rows={3}
-              placeholder="Enter options separated by commas (e.g., Option 1, Option 2, Option 3)"
-            />
-          </Form.Item>
-        </Form>
-      </Modal >
-
-      {/* Edit Item Modal */}
-      <Modal
-        title={
-          editingItem?.itemKind === 'section'
-            ? 'Edit Section'
-            : editingItem?.itemKind === 'checklist'
-              ? 'Edit Checklist'
-              : 'Edit Task'
-        }
-        open={isEditItemModalVisible}
-        onOk={handleSaveEditItem}
-        onCancel={() => {
-          setIsEditItemModalVisible(false);
-          setEditingItem(null);
-          editItemForm.resetFields();
-        }}
-        width={500}
-        destroyOnClose
-      >
-        <Form
-          form={editItemForm}
-          layout="vertical"
-          onFinish={handleSaveEditItem}
-        >
-          <Form.Item
-            name="label"
-            label={
-              editingItem?.itemKind === 'section'
-                ? 'Section Title'
-                : editingItem?.itemKind === 'checklist'
-                  ? 'Checklist Title'
-                  : 'Task Title'
-            }
-            rules={[{ required: true, message: 'Please enter title' }]}
-          >
-            <Input placeholder="Enter title" />
-          </Form.Item>
-
-          {editingItem?.itemKind !== 'section' && editingItem?.itemKind !== 'checklist' && (
-            <>
-              <Form.Item
-                name="description"
-                label="Description"
-              >
-                <TextArea rows={2} placeholder="Enter task description or instructions" />
-              </Form.Item>
-
-              <Form.Item
-                name="assignee"
-                label="Assignee"
-              >
-                <Select placeholder="Select assignee" allowClear>
-                  <Option value="Sarah Johnson">Sarah Johnson</Option>
-                  <Option value="Mike Chen">Mike Chen</Option>
-                  <Option value="Alex Rodriguez">Alex Rodriguez</Option>
-                  <Option value="Emily Davis">Emily Davis</Option>
-                  <Option value="David Kim">David Kim</Option>
-                  <Option value="James Carter">James Carter</Option>
-                  <Option value="Marcus Hale">Marcus Hale</Option>
-                  <Option value="Andrea Meuschke">Andrea Meuschke</Option>
-                </Select>
-              </Form.Item>
-
-              <Form.Item
-                name="type"
-                label="Data Type"
-                rules={[{ required: true, message: 'Please select data type' }]}
-              >
-                <Select placeholder="Select data type">
-                  <Option value="string">Text</Option>
-                  <Option value="number">Number</Option>
-                  <Option value="textarea">Long Text</Option>
-                  <Option value="date">Date</Option>
-                  <Option value="select">Dropdown</Option>
-                  <Option value="radio">Radio</Option>
-                  <Option value="image">Image</Option>
-                  <Option value="video">Video</Option>
-                  <Option value="document">Document</Option>
-                  <Option value="email">Email</Option>
-                  <Option value="none">None</Option>
-                </Select>
-              </Form.Item>
-
-              <Form.Item
-                name="options"
-                label="Dropdown / Radio Options"
-                dependencies={['type']}
-                style={{
-                  display:
-                    editItemForm.getFieldValue('type') === 'select' ||
-                    editItemForm.getFieldValue('type') === 'radio'
-                      ? 'block'
-                      : 'none'
-                }}
-              >
-                <TextArea
-                  rows={3}
-                  placeholder="Enter options separated by commas (e.g., Option 1, Option 2, Option 3)"
-                />
-              </Form.Item>
-            </>
-          )}
-        </Form>
-      </Modal>
 
       {/* Attachment Modal */}
       < AttachmentModal
