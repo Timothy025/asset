@@ -1039,15 +1039,15 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
   }
 ];
 
-const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
+const APPROVER_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
   {
     id: 'country_India',
     name: 'India',
     level: 'country',
     policyName: undefined,
     isCovered: false,
-    coveredCount: 15,
-    totalCount: 16,
+    coveredCount: 10,
+    totalCount: 11,
     uncoveredCount: 1,
     children: [
       {
@@ -1056,8 +1056,8 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
         level: 'region',
         policyName: 'South default',
         isCovered: true,
-        coveredCount: 7,
-        totalCount: 7,
+        coveredCount: 6,
+        totalCount: 6,
         uncoveredCount: 0,
         children: [
           {
@@ -1066,15 +1066,82 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
             level: 'state',
             policyName: 'Tamil Nadu default',
             isCovered: true,
-            coveredCount: 5,
-            totalCount: 5,
+            coveredCount: 4,
+            totalCount: 4,
             uncoveredCount: 0,
             children: [
-              { id: 'ap_1', name: 'Exicom AC Routing (Chennai)', level: 'route', policyName: 'Exicom — Tamil Nadu AMC', approver: 'Emily Davis / David Kim', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_2', name: 'Tamil Nadu State Escalation', level: 'route', policyName: 'Tamil Nadu default', approver: 'M. Rivera / Andrea Meuschke', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_3', name: 'Coimbatore Airport Field Route', level: 'route', policyName: 'South default', approver: 'S. Hayes / A. Brooks', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_4', name: 'Madurai General Maintenance Team', level: 'route', policyName: 'Global default', approver: 'J. Carter / S. Hayes', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_5', name: 'OMR Express Dedicated Lead', level: 'route', policyName: 'Tamil Nadu default', approver: 'Alex Thompson (Lead)', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
+              {
+                id: 'ct_ac_tn',
+                name: 'AC Charger',
+                level: 'chargerType',
+                policyName: 'Tamil Nadu default',
+                isCovered: true,
+                coveredCount: 2,
+                totalCount: 2,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'ap_tn_exicom',
+                    name: 'Exicom',
+                    level: 'oem',
+                    policyName: 'Exicom — Tamil Nadu AMC',
+                    approver: 'Emily Davis / David Kim',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 18
+                  },
+                  {
+                    id: 'ap_tn_schneider',
+                    name: 'Schneider Electric',
+                    level: 'oem',
+                    policyName: 'Tamil Nadu default',
+                    approver: 'M. Rivera / Andrea Meuschke',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 8
+                  }
+                ]
+              },
+              {
+                id: 'ct_dc_tn',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Tamil Nadu default',
+                isCovered: true,
+                coveredCount: 2,
+                totalCount: 2,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'ap_tn_tellus',
+                    name: 'TellusPower',
+                    level: 'oem',
+                    policyName: 'South default',
+                    approver: 'S. Hayes / A. Brooks',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 12
+                  },
+                  {
+                    id: 'ap_tn_delta',
+                    name: 'Delta',
+                    level: 'oem',
+                    policyName: 'Tamil Nadu default',
+                    approver: 'M. Rivera / Andrea Meuschke',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 6
+                  }
+                ]
+              }
             ]
           },
           {
@@ -1087,8 +1154,42 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
             totalCount: 2,
             uncoveredCount: 0,
             children: [
-              { id: 'ap_6', name: 'Bangalore Tech Park Route', level: 'route', policyName: 'Bangalore Tech Park Dedicated', approver: 'J. Carter / S. Hayes', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_7', name: 'Karnataka DC Fast Regional Route', level: 'route', policyName: 'Karnataka Fast Charger Policy', approver: 'Andrea Meuschke / Alex Rodriguez', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
+              {
+                id: 'ct_dc_kar',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Karnataka Fast Charger Policy',
+                isCovered: true,
+                coveredCount: 2,
+                totalCount: 2,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'ap_kar_kempower',
+                    name: 'Kempower',
+                    level: 'oem',
+                    policyName: 'Karnataka Fast Charger Policy',
+                    approver: 'Andrea Meuschke / Alex Rodriguez',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 10
+                  },
+                  {
+                    id: 'ap_kar_delta',
+                    name: 'Delta',
+                    level: 'oem',
+                    policyName: 'Karnataka Fast Charger Policy',
+                    approver: 'Andrea Meuschke / Alex Rodriguez',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 8
+                  }
+                ]
+              }
             ]
           }
         ]
@@ -1099,24 +1200,92 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
         level: 'region',
         policyName: 'West Region Hub Policy',
         isCovered: true,
-        coveredCount: 4,
-        totalCount: 4,
+        coveredCount: 3,
+        totalCount: 3,
         uncoveredCount: 0,
         children: [
           {
             id: 'state_Maharashtra',
             name: 'Maharashtra',
             level: 'state',
-            policyName: 'Mumbai Central High-Power Policy',
+            policyName: 'West Region Hub Policy',
             isCovered: true,
-            coveredCount: 4,
-            totalCount: 4,
+            coveredCount: 2,
+            totalCount: 2,
             uncoveredCount: 0,
             children: [
-              { id: 'ap_8', name: 'Mumbai Central High-Power Route', level: 'route', policyName: 'Mumbai Central High-Power Policy', approver: 'Alex Rodriguez / David Kim', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_9', name: 'West Territory Dispatch Hub', level: 'route', policyName: 'West Region Hub Policy', approver: 'A. Brooks / M. Rivera', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_10', name: 'Pune Tech Zone Approver', level: 'route', policyName: 'Global default', approver: 'J. Carter', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_11', name: 'Goa Azora Dedicated Route', level: 'route', policyName: 'Goa Azora Station Maintenance', approver: 'M. Rivera / Emily Davis', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
+              {
+                id: 'ct_dc_mh',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'West Region Hub Policy',
+                isCovered: true,
+                coveredCount: 2,
+                totalCount: 2,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'ap_mh_alpitronic',
+                    name: 'Alpitronic',
+                    level: 'oem',
+                    policyName: 'Mumbai Central High-Power Policy',
+                    approver: 'Alex Rodriguez / David Kim',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 14
+                  },
+                  {
+                    id: 'ap_mh_abb',
+                    name: 'ABB',
+                    level: 'oem',
+                    policyName: 'West Region Hub Policy',
+                    approver: 'A. Brooks / M. Rivera',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 8
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'state_Goa',
+            name: 'Goa',
+            level: 'state',
+            policyName: 'Goa Azora Station Maintenance',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: [
+              {
+                id: 'ct_dc_goa',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Goa Azora Station Maintenance',
+                isCovered: true,
+                coveredCount: 1,
+                totalCount: 1,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'ap_goa_delta',
+                    name: 'Delta',
+                    level: 'oem',
+                    policyName: 'Goa Azora Station Maintenance',
+                    approver: 'M. Rivera / Emily Davis',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 4
+                  }
+                ]
+              }
             ]
           }
         ]
@@ -1127,8 +1296,8 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
         level: 'region',
         policyName: 'Global default',
         isCovered: true,
-        coveredCount: 4,
-        totalCount: 4,
+        coveredCount: 1,
+        totalCount: 1,
         uncoveredCount: 0,
         children: [
           {
@@ -1137,11 +1306,34 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
             level: 'state',
             policyName: 'Global default',
             isCovered: true,
-            coveredCount: 4,
-            totalCount: 4,
+            coveredCount: 1,
+            totalCount: 1,
             uncoveredCount: 0,
             children: [
-              { id: 'ap_12', name: 'Delhi NCR High-Power Route', level: 'route', policyName: 'Global default', approver: 'J. Carter / S. Hayes', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
+              {
+                id: 'ct_dc_del',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Global default',
+                isCovered: true,
+                coveredCount: 1,
+                totalCount: 1,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'ap_del_abb',
+                    name: 'ABB',
+                    level: 'oem',
+                    policyName: 'Global default',
+                    approver: 'J. Carter / S. Hayes',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 12
+                  }
+                ]
+              }
             ]
           }
         ]
@@ -1166,7 +1358,30 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
             totalCount: 1,
             uncoveredCount: 1,
             children: [
-              { id: 'ap_15', name: 'Delta East Routing (Kolkata)', level: 'route', policyName: undefined, approver: 'Unassigned', isCovered: false, coveredCount: 0, totalCount: 1, uncoveredCount: 1 }
+              {
+                id: 'ct_dc_wb',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: undefined,
+                isCovered: false,
+                coveredCount: 0,
+                totalCount: 1,
+                uncoveredCount: 1,
+                children: [
+                  {
+                    id: 'ap_east_delta',
+                    name: 'Delta',
+                    level: 'oem',
+                    policyName: undefined,
+                    approver: 'Unassigned',
+                    isCovered: false,
+                    coveredCount: 0,
+                    totalCount: 1,
+                    uncoveredCount: 1,
+                    chargers: 1
+                  }
+                ]
+              }
             ]
           }
         ]
@@ -1179,11 +1394,58 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Global default',
     isCovered: true,
-    coveredCount: 4,
-    totalCount: 4,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
     children: [
-      { id: 'ap_us_1', name: 'US National Escalation Route', level: 'region', policyName: 'Global default', approver: 'J. Carter / S. Hayes', isCovered: true, coveredCount: 4, totalCount: 4, uncoveredCount: 0 }
+      {
+        id: 'r_us_nat',
+        name: 'National Route',
+        level: 'region',
+        policyName: 'Global default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_us_east',
+            name: 'East Coast Corridor',
+            level: 'state',
+            policyName: 'Global default',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: [
+              {
+                id: 'ct_us_dc',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Global default',
+                isCovered: true,
+                coveredCount: 1,
+                totalCount: 1,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'ap_us_tritium',
+                    name: 'Tritium',
+                    level: 'oem',
+                    policyName: 'Global default',
+                    approver: 'J. Carter / S. Hayes',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 20
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     ]
   },
   {
@@ -1192,11 +1454,58 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Global default',
     isCovered: true,
-    coveredCount: 3,
-    totalCount: 3,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
     children: [
-      { id: 'ap_uk_1', name: 'UK Field Operations Routing', level: 'region', policyName: 'Global default', approver: 'J. Carter', isCovered: true, coveredCount: 3, totalCount: 3, uncoveredCount: 0 }
+      {
+        id: 'r_uk_eng',
+        name: 'England',
+        level: 'region',
+        policyName: 'Global default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_uk_ldn',
+            name: 'Greater London',
+            level: 'state',
+            policyName: 'Global default',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: [
+              {
+                id: 'ct_uk_dc',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Global default',
+                isCovered: true,
+                coveredCount: 1,
+                totalCount: 1,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'ap_uk_abb',
+                    name: 'ABB',
+                    level: 'oem',
+                    policyName: 'Global default',
+                    approver: 'J. Carter',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 18
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     ]
   },
   {
@@ -1205,11 +1514,58 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Global default',
     isCovered: true,
-    coveredCount: 4,
-    totalCount: 4,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
     children: [
-      { id: 'ap_ger_1', name: 'Germany Operations Dispatch', level: 'region', policyName: 'Global default', approver: 'S. Hayes', isCovered: true, coveredCount: 4, totalCount: 4, uncoveredCount: 0 }
+      {
+        id: 'r_ger_bav',
+        name: 'Bavaria',
+        level: 'region',
+        policyName: 'Global default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_ger_mun',
+            name: 'Munich',
+            level: 'state',
+            policyName: 'Global default',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: [
+              {
+                id: 'ct_ger_dc',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Global default',
+                isCovered: true,
+                coveredCount: 1,
+                totalCount: 1,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'ap_ger_alpi',
+                    name: 'Alpitronic',
+                    level: 'oem',
+                    policyName: 'Global default',
+                    approver: 'S. Hayes',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 15
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     ]
   },
   {
@@ -1218,11 +1574,58 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Global default',
     isCovered: true,
-    coveredCount: 3,
-    totalCount: 3,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
     children: [
-      { id: 'ap_fra_1', name: 'France Field Lead Routing', level: 'region', policyName: 'Global default', approver: 'A. Brooks', isCovered: true, coveredCount: 3, totalCount: 3, uncoveredCount: 0 }
+      {
+        id: 'r_fra_idf',
+        name: 'Île-de-France',
+        level: 'region',
+        policyName: 'Global default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_fra_par',
+            name: 'Paris',
+            level: 'state',
+            policyName: 'Global default',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: [
+              {
+                id: 'ct_fra_dc',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Global default',
+                isCovered: true,
+                coveredCount: 1,
+                totalCount: 1,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'ap_fra_sch',
+                    name: 'Schneider Electric',
+                    level: 'oem',
+                    policyName: 'Global default',
+                    approver: 'A. Brooks',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 12
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     ]
   },
   {
@@ -1231,34 +1634,375 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Global default',
     isCovered: true,
-    coveredCount: 3,
-    totalCount: 3,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
     children: [
-      { id: 'ap_nor_1', name: 'Nordic Technical Approver', level: 'region', policyName: 'Global default', approver: 'M. Rivera', isCovered: true, coveredCount: 3, totalCount: 3, uncoveredCount: 0 }
+      {
+        id: 'r_nor_oslo',
+        name: 'Oslo Region',
+        level: 'region',
+        policyName: 'Global default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_nor_osl',
+            name: 'Oslo',
+            level: 'state',
+            policyName: 'Global default',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: [
+              {
+                id: 'ct_nor_dc',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Global default',
+                isCovered: true,
+                coveredCount: 1,
+                totalCount: 1,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'ap_nor_kemp',
+                    name: 'Kempower',
+                    level: 'oem',
+                    policyName: 'Global default',
+                    approver: 'M. Rivera',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 20
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+];
+
+// ── Multi-level Cascader Hierarchy Data for Approver & Assignee Station Level (till States, NO Chargers) ──
+const APPROVER_STATION_CASCADER_DATA: CascaderLevelNode[] = [
+  {
+    id: 'country_India',
+    name: 'India',
+    level: 'country',
+    policyName: undefined,
+    isCovered: false,
+    coveredCount: 5,
+    totalCount: 6,
+    uncoveredCount: 1,
+    children: [
+      {
+        id: 'region_South',
+        name: 'South',
+        level: 'region',
+        policyName: 'South default',
+        isCovered: true,
+        coveredCount: 2,
+        totalCount: 2,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'state_Tamil_Nadu',
+            name: 'Tamil Nadu',
+            level: 'state',
+            policyName: 'Tamil Nadu default',
+            approver: 'M. Rivera / Andrea Meuschke',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          },
+          {
+            id: 'state_Karnataka',
+            name: 'Karnataka',
+            level: 'state',
+            policyName: 'Karnataka Fast Charger Policy',
+            approver: 'Andrea Meuschke / Alex Rodriguez',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      },
+      {
+        id: 'region_West',
+        name: 'West',
+        level: 'region',
+        policyName: 'West Region Hub Policy',
+        isCovered: true,
+        coveredCount: 2,
+        totalCount: 2,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'state_Maharashtra',
+            name: 'Maharashtra',
+            level: 'state',
+            policyName: 'West Region Hub Policy',
+            approver: 'A. Brooks / M. Rivera',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          },
+          {
+            id: 'state_Goa',
+            name: 'Goa',
+            level: 'state',
+            policyName: 'Goa Azora Station Maintenance',
+            approver: 'M. Rivera / Emily Davis',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      },
+      {
+        id: 'region_North',
+        name: 'North',
+        level: 'region',
+        policyName: 'Global default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'state_Delhi',
+            name: 'Delhi',
+            level: 'state',
+            policyName: 'Global default',
+            approver: 'J. Carter / S. Hayes',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      },
+      {
+        id: 'region_East',
+        name: 'East',
+        level: 'region',
+        policyName: undefined,
+        isCovered: false,
+        coveredCount: 0,
+        totalCount: 1,
+        uncoveredCount: 1,
+        children: [
+          {
+            id: 'state_West_Bengal',
+            name: 'West Bengal',
+            level: 'state',
+            policyName: undefined,
+            approver: 'Unassigned',
+            isCovered: false,
+            coveredCount: 0,
+            totalCount: 1,
+            uncoveredCount: 1,
+            children: []
+          }
+        ]
+      }
     ]
   },
   {
-    id: 'country_Spain',
-    name: 'Spain',
+    id: 'country_US',
+    name: 'United States',
     level: 'country',
-    policyName: 'European Fleet Standard Policy',
+    policyName: 'Global default',
     isCovered: true,
-    coveredCount: 2,
-    totalCount: 2,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
-    children: []
+    children: [
+      {
+        id: 'r_us_nat',
+        name: 'National Route',
+        level: 'region',
+        policyName: 'Global default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_us_east',
+            name: 'East Coast Corridor',
+            level: 'state',
+            policyName: 'Global default',
+            approver: 'J. Carter / S. Hayes',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
+    ]
   },
   {
-    id: 'country_Japan',
-    name: 'Japan',
+    id: 'country_UK',
+    name: 'United Kingdom',
     level: 'country',
-    policyName: 'Asia-Pacific Regional Policy',
+    policyName: 'Global default',
     isCovered: true,
-    coveredCount: 2,
-    totalCount: 2,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
-    children: []
+    children: [
+      {
+        id: 'r_uk_eng',
+        name: 'England',
+        level: 'region',
+        policyName: 'Global default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_uk_ldn',
+            name: 'Greater London',
+            level: 'state',
+            policyName: 'Global default',
+            approver: 'J. Carter',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'country_Germany',
+    name: 'Germany',
+    level: 'country',
+    policyName: 'Global default',
+    isCovered: true,
+    coveredCount: 1,
+    totalCount: 1,
+    uncoveredCount: 0,
+    children: [
+      {
+        id: 'r_ger_bav',
+        name: 'Bavaria',
+        level: 'region',
+        policyName: 'Global default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_ger_mun',
+            name: 'Munich',
+            level: 'state',
+            policyName: 'Global default',
+            approver: 'S. Hayes',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'country_France',
+    name: 'France',
+    level: 'country',
+    policyName: 'Global default',
+    isCovered: true,
+    coveredCount: 1,
+    totalCount: 1,
+    uncoveredCount: 0,
+    children: [
+      {
+        id: 'r_fra_idf',
+        name: 'Île-de-France',
+        level: 'region',
+        policyName: 'Global default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_fra_par',
+            name: 'Paris',
+            level: 'state',
+            policyName: 'Global default',
+            approver: 'A. Brooks',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'country_Norway',
+    name: 'Norway',
+    level: 'country',
+    policyName: 'Global default',
+    isCovered: true,
+    coveredCount: 1,
+    totalCount: 1,
+    uncoveredCount: 0,
+    children: [
+      {
+        id: 'r_nor_oslo',
+        name: 'Oslo Region',
+        level: 'region',
+        policyName: 'Global default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_nor_osl',
+            name: 'Oslo',
+            level: 'state',
+            policyName: 'Global default',
+            approver: 'M. Rivera',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
+    ]
   }
 ];
 
@@ -1422,7 +2166,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   // Active Cascader Dataset based on view and level
   const activeCascaderData = useMemo(() => {
     if (selectedView === 'approver-assignee') {
-      return APPROVER_CASCADER_DATA;
+      return pmLevel === 'charger' ? APPROVER_CHARGER_CASCADER_DATA : APPROVER_STATION_CASCADER_DATA;
     }
     return pmLevel === 'charger' ? PM_CHARGER_CASCADER_DATA : PM_STATION_CASCADER_DATA;
   }, [selectedView, pmLevel]);
@@ -1470,7 +2214,9 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       setSelectedView(activeSubTab);
       const dataset =
         activeSubTab === 'approver-assignee'
-          ? APPROVER_CASCADER_DATA
+          ? pmLevel === 'charger'
+            ? APPROVER_CHARGER_CASCADER_DATA
+            : APPROVER_STATION_CASCADER_DATA
           : pmLevel === 'charger'
           ? PM_CHARGER_CASCADER_DATA
           : PM_STATION_CASCADER_DATA;
@@ -1627,15 +2373,10 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               });
             }
           } else {
-            // Column 4 for Stations or Approver Routing
-            let level4Title = 'Stations';
-            if (selectedView === 'approver-assignee') {
-              level4Title = 'Approver Routing';
-            }
-
+            // Column 4 for Stations (PM station level)
             const rawLeaves = selectedStateNode.children;
             cols.push({
-              levelTitle: level4Title,
+              levelTitle: 'Stations',
               levelKey: 'col_detail',
               items: filterNodes(rawLeaves),
               gapCount: rawLeaves.filter(itemHasGap).length,
@@ -1795,12 +2536,12 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               <span>Select a region to view states</span>
             </div>
           )}
-          {cascaderColumns.length === 3 && (
+          {cascaderColumns.length === 3 && (pmLevel === 'charger' || (pmLevel === 'station' && selectedView === 'preventive-maintenance')) && (
             <div className="cascader-next-level-placeholder">
-              <span>Select a state to view {pmLevel === 'station' ? 'stations' : selectedView === 'approver-assignee' ? 'routes' : 'charger types'}</span>
+              <span>Select a state to view {pmLevel === 'station' ? 'stations' : 'charger types'}</span>
             </div>
           )}
-          {cascaderColumns.length === 4 && pmLevel === 'charger' && selectedView === 'preventive-maintenance' && (
+          {cascaderColumns.length === 4 && pmLevel === 'charger' && (
             <div className="cascader-next-level-placeholder">
               <span>Select a charger type to view OEMs</span>
             </div>
@@ -1874,11 +2615,26 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             label: (
               <span className="policy-tab-label-wrap">
                 Approver and Assignee
-                <span className="policy-tab-chip">1/16</span>
+                <span className="policy-tab-chip">
+                  {pmLevel === 'charger' ? '1/16' : '1/6'}
+                </span>
               </span>
             ),
             children: (
               <>
+                {/* Switcher placed BELOW tabs */}
+                <div className="pm-level-subbar">
+                  <Segmented
+                    size="small"
+                    value={pmLevel}
+                    onChange={(val) => setPmLevel(val as 'charger' | 'station')}
+                    options={[
+                      { label: 'Charger', value: 'charger' },
+                      { label: 'Station', value: 'station' }
+                    ]}
+                  />
+                </div>
+
                 {/* Compact Cascader View for Approver */}
                 {renderCascaderView()}
               </>
