@@ -4,6 +4,25 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: e3b3ad0
+**Date:** 2026-09-10 15:36:23 +0530
+**Message:** style(CoverageReport): fit cascader columns to 100% width and remove extra empty gap
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Eliminated the extra blank gap on the right side of the cascader by dynamically fitting columns to 100% width:
+1. **Edge-to-Edge Column Fit**:
+   - Replaced fixed column pixel widths with proportional flex sizing (`flex: 1 1 0; min-width: 180px` for standard columns, and `flex: 1.25 1 0; min-width: 220px` for the leaf column).
+   - Removed the right border on the last column (`border-right: none`) so it smoothly touches the right edge of the wrapper.
+   - The cascader columns now automatically stretch to fill exactly 100% of the container width without any trailing dead space.
+2. **Compact Modal Width**:
+   - Normalized modal width cleanly to `1320px` with `max-width: 96vw`.
+
+---
+
 ## Commit: b9f8003
 **Date:** 2026-09-10 15:33:34 +0530
 **Message:** style(CoverageReport): remove gap text and count from cascader column headers
