@@ -4,6 +4,31 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 9a07447
+**Date:** 2026-09-10 18:00:54 +0530
+**Message:** feat(maintenance): replace edit task modal with inline editing in RM and PM
+
+**Files Modified:**
+- src/components/ChecklistModal/ChecklistModal.css
+- src/components/ChecklistModal/ChecklistModal.tsx
+
+**Summary:**
+Replaced the secondary "Edit Task" popup modal in both Reactive Maintenance (RM) and Preventive Maintenance (PM) modules with direct inline editing within the work cards and section/checklist headers, matching the UX of the Work Template Builder page:
+1. **Task Card Inline Editing (`ChecklistModal.tsx`)**:
+   - Replaced modal-based editing state with inline editing state (`inlineEditingItemId`, `inlineEditDraft`).
+   - When clicking "Edit" in the three-dots menu or clicking the task heading, the card enters inline editing mode right in place.
+   - Inline edit controls include: editable task title, data type select dropdown, assignee select dropdown, task description textarea, and choices editor (for dropdown/radio types) with add/delete option controls.
+   - Action buttons: "Save" (commits updates to the checklist with success notification) and "Cancel".
+2. **Section & Checklist Header Inline Editing (`ChecklistModal.tsx`)**:
+   - Both flat and grouped section/checklist headers can be edited inline by clicking "Edit" from their three-dots menu (or clicking the heading).
+   - Shows an inline input with Save (checkmark) and Cancel (cross) buttons right in the header row.
+3. **Removed Secondary Modals (`ChecklistModal.tsx`)**:
+   - Removed `<Modal title="Edit Task" ...>` and `<Modal title="Add New Task" ...>`.
+4. **Styling Support (`ChecklistModal.css`)**:
+   - Added styles for `.checklist-work-task--inline-editing` with border highlight and padding.
+
+---
+
 ## Commit: 541c202
 **Date:** 2026-09-10 17:49:44 +0530
 **Message:** feat(Settings): update Reactive and Preventive maintenance notification action names
