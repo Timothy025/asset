@@ -4,6 +4,24 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 976c69f
+**Date:** 2026-09-10 16:12:08 +0530
+**Message:** style(CoverageReport): further lighten selection grey and border accents
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Further lightened the selection grey and border accents in the Policy Coverage Report modal:
+1. **Ultra-Delicate Selection Background**:
+   - Softened `.cascader-item-row.selected` and `.cascader-item-row.has-gap.selected` background to `#f8fafd`.
+   - Lightened selection left border accent from `#94a3b8` to `#cbd5e1` (`3px solid #cbd5e1`).
+2. **Softened Component Accents & Chips**:
+   - Lightened `.cascader-item-row.selected .cascader-chevron` color from `#64748b` to `#94a3b8`.
+   - Softened `.policy-tab-chip` and `.cascader-column-chip` backgrounds and borders to `#f9fafb` and `#e5e7eb`.
+
+---
+
 ## Commit: 424abd5
 **Date:** 2026-09-10 16:06:26 +0530
 **Message:** style(CoverageReport): lighten selection grey to slate-50
