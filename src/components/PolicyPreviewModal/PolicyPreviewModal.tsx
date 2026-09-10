@@ -1,9 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Modal, Segmented, Button, Tabs, Select, Input, Tooltip } from 'antd';
+import { Modal, Segmented, Button, Tabs, Select, Input, Tooltip, Popover } from 'antd';
+import { SearchOutlined, FilterFilled } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faTriangleExclamation,
-  faSearch
+  faTriangleExclamation
 } from '@fortawesome/free-solid-svg-icons';
 import {
   MaintenancePolicy,
@@ -1276,9 +1276,13 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const [selectedStateId, setSelectedStateId] = useState<string | null>(null);
 
-  // Policy filter and search at the Country level rows
-  const [countrySearchText, setCountrySearchText] = useState<string>('');
-  const [countryPolicyFilter, setCountryPolicyFilter] = useState<string>('ALL');
+  // Per-column search and policy filter states
+  const [colSearch, setColSearch] = useState<Record<string, string>>({});
+  const [colPolicy, setColPolicy] = useState<Record<string, string>>({});
+  const [tempColSearch, setTempColSearch] = useState<Record<string, string>>({});
+  const [tempColPolicy, setTempColPolicy] = useState<Record<string, string>>({});
+  const [searchPopoverOpen, setSearchPopoverOpen] = useState<Record<string, boolean>>({});
+  const [filterPopoverOpen, setFilterPopoverOpen] = useState<Record<string, boolean>>({});
 
   // Synchronize when modal is opened
   useEffect(() => {
@@ -1287,8 +1291,12 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       setSelectedCountryId(null);
       setSelectedRegionId(null);
       setSelectedStateId(null);
-      setCountrySearchText('');
-      setCountryPolicyFilter('ALL');
+      setColSearch({});
+      setColPolicy({});
+      setTempColSearch({});
+      setTempColPolicy({});
+      setSearchPopoverOpen({});
+      setFilterPopoverOpen({});
     }
   }, [open, activeSubTab]);
 
@@ -1297,6 +1305,12 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     setSelectedCountryId(null);
     setSelectedRegionId(null);
     setSelectedStateId(null);
+    setColSearch({});
+    setColPolicy({});
+    setTempColSearch({});
+    setTempColPolicy({});
+    setSearchPopoverOpen({});
+    setFilterPopoverOpen({});
   }, [selectedView, pmLevel]);
 
   // Active Cascader Dataset based on view and level
@@ -1330,32 +1344,56 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     return Array.from(policySet).sort();
   }, [activeCascaderData, selectedView, maintenancePolicies, pmPolicies]);
 
-  // Filter countries according to search query, policy dropdown, and gap toggle
-  const filteredCountries = useMemo(() => {
-    return activeCascaderData.filter((country) => {
+  // Helper to extract distinct policies across an array of nodes
+  const extractPolicies = (nodes: CascaderLevelNode[] | undefined): string[] => {
+    if (!nodes || nodes.length === 0) return [];
+    const set = new Set<string>();
+    nodes.forEach((n) => {
+      getAllPoliciesInNode(n).forEach((p) => set.add(p));
+    });
+    return Array.from(set).sort();
+  };
+
+  // Helper to filter nodes in any cascader column
+  const filterNodes = (
+    nodes: CascaderLevelNode[] | undefined,
+    levelKey: string,
+    isLeaf: boolean = false
+  ): CascaderLevelNode[] => {
+    if (!nodes || nodes.length === 0) return [];
+    const search = (colSearch[levelKey] || '').trim().toLowerCase();
+    const policy = colPolicy[levelKey] || 'ALL';
+
+    return nodes.filter((item) => {
       // 1. Global Gap Toggle
-      if (filterGapsOnly) {
-        const hasGap = !country.isCovered || (country.uncoveredCount && country.uncoveredCount > 0);
+      const hasGap = !item.isCovered || (item.uncoveredCount !== undefined && item.uncoveredCount > 0);
+      if (filterGapsOnly && !hasGap) return false;
+
+      // 2. Column Policy Filter
+      if (policy === 'UNCOVERED') {
         if (!hasGap) return false;
+      } else if (policy !== 'ALL') {
+        if (isLeaf) {
+          if (item.policyName !== policy) return false;
+        } else {
+          const itemPolicies = getAllPoliciesInNode(item);
+          if (!itemPolicies.includes(policy)) return false;
+        }
       }
-      // 2. Policy filter at Country row level
-      if (countryPolicyFilter === 'UNCOVERED') {
-        const hasGap = !country.isCovered || (country.uncoveredCount && country.uncoveredCount > 0);
-        if (!hasGap) return false;
-      } else if (countryPolicyFilter !== 'ALL') {
-        const policies = getAllPoliciesInNode(country);
-        if (!policies.includes(countryPolicyFilter)) return false;
+
+      // 3. Column Search Query
+      if (search) {
+        const nameMatches = item.name.toLowerCase().includes(search);
+        const policyMatches = isLeaf
+          ? (item.policyName ? item.policyName.toLowerCase().includes(search) : false)
+          : getAllPoliciesInNode(item).some((p) => p.toLowerCase().includes(search));
+        const approverMatches = item.approver ? item.approver.toLowerCase().includes(search) : false;
+        if (!nameMatches && !policyMatches && !approverMatches) return false;
       }
-      // 3. Search query
-      if (countrySearchText.trim()) {
-        const q = countrySearchText.toLowerCase();
-        const nameMatches = country.name.toLowerCase().includes(q);
-        const policyMatches = getAllPoliciesInNode(country).some((p) => p.toLowerCase().includes(q));
-        if (!nameMatches && !policyMatches) return false;
-      }
+
       return true;
     });
-  }, [activeCascaderData, filterGapsOnly, countryPolicyFilter, countrySearchText]);
+  };
 
   // Progressive Cascader Columns:
   // Starts with Country column; choosing a country shows the next level!
@@ -1365,7 +1403,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       levelKey: string;
       items: CascaderLevelNode[];
       selectedId: string | null;
-      isCountryLevel?: boolean;
+      policies: string[];
       onSelect: (item: CascaderLevelNode) => void;
     }[] = [];
 
@@ -1373,13 +1411,15 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     cols.push({
       levelTitle: 'Countries',
       levelKey: 'col_country',
-      items: filteredCountries,
+      items: filterNodes(activeCascaderData, 'col_country', false),
       selectedId: selectedCountryId,
-      isCountryLevel: true,
+      policies: availableCountryPolicies,
       onSelect: (item: CascaderLevelNode) => {
         setSelectedCountryId(item.id);
         setSelectedRegionId(null);
         setSelectedStateId(null);
+        setColSearch((prev) => ({ ...prev, col_region: '', col_state: '', col_detail: '' }));
+        setColPolicy((prev) => ({ ...prev, col_region: 'ALL', col_state: 'ALL', col_detail: 'ALL' }));
       }
     });
 
@@ -1388,20 +1428,21 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
     // ── Column 2: Regions / Next Level (Only when country chosen and has children) ──
     if (selectedCountryNode && selectedCountryNode.children && selectedCountryNode.children.length > 0) {
-      const regionItems = filterGapsOnly
-        ? selectedCountryNode.children.filter((item) => !item.isCovered || (item.uncoveredCount && item.uncoveredCount > 0))
-        : selectedCountryNode.children;
-
       const level2Title = selectedCountryNode.children[0]?.level === 'station' ? 'Stations' : 'Regions';
+      const rawChildren = selectedCountryNode.children;
+      const isLeaf2 = selectedCountryNode.children[0]?.level === 'station' && (!selectedCountryNode.children[0]?.children || selectedCountryNode.children[0]?.children.length === 0);
 
       cols.push({
         levelTitle: level2Title,
         levelKey: 'col_region',
-        items: regionItems,
+        items: filterNodes(rawChildren, 'col_region', isLeaf2),
         selectedId: selectedRegionId,
+        policies: extractPolicies(rawChildren),
         onSelect: (item: CascaderLevelNode) => {
           setSelectedRegionId(item.id);
           setSelectedStateId(null);
+          setColSearch((prev) => ({ ...prev, col_state: '', col_detail: '' }));
+          setColPolicy((prev) => ({ ...prev, col_state: 'ALL', col_detail: 'ALL' }));
         }
       });
 
@@ -1410,17 +1451,17 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
       // ── Column 3: States (Only when region chosen and has children) ──
       if (selectedRegionNode && selectedRegionNode.children && selectedRegionNode.children.length > 0) {
-        const stateItems = filterGapsOnly
-          ? selectedRegionNode.children.filter((item) => !item.isCovered || (item.uncoveredCount && item.uncoveredCount > 0))
-          : selectedRegionNode.children;
-
+        const rawStates = selectedRegionNode.children;
         cols.push({
           levelTitle: 'States',
           levelKey: 'col_state',
-          items: stateItems,
+          items: filterNodes(rawStates, 'col_state', false),
           selectedId: selectedStateId,
+          policies: extractPolicies(rawStates),
           onSelect: (item: CascaderLevelNode) => {
             setSelectedStateId(item.id);
+            setColSearch((prev) => ({ ...prev, col_detail: '' }));
+            setColPolicy((prev) => ({ ...prev, col_detail: 'ALL' }));
           }
         });
 
@@ -1436,15 +1477,13 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             level4Title = 'Stations';
           }
 
-          const leafItems = filterGapsOnly
-            ? selectedStateNode.children.filter((item) => !item.isCovered || (item.uncoveredCount && item.uncoveredCount > 0))
-            : selectedStateNode.children;
-
+          const rawLeaves = selectedStateNode.children;
           cols.push({
             levelTitle: level4Title,
             levelKey: 'col_detail',
-            items: leafItems,
+            items: filterNodes(rawLeaves, 'col_detail', true),
             selectedId: null,
+            policies: extractPolicies(rawLeaves),
             onSelect: () => {}
           });
         }
@@ -1454,14 +1493,126 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     return cols;
   }, [
     activeCascaderData,
-    filteredCountries,
     selectedCountryId,
     selectedRegionId,
     selectedStateId,
     selectedView,
     pmLevel,
-    filterGapsOnly
+    filterGapsOnly,
+    colSearch,
+    colPolicy,
+    availableCountryPolicies
   ]);
+
+  // Render search popover dropdown for a specific cascader header
+  const renderSearchPopover = (levelKey: string, levelTitle: string) => {
+    const currentSearch = colSearch[levelKey] || '';
+    const tempVal = tempColSearch[levelKey] ?? currentSearch;
+
+    return (
+      <div style={{ padding: '8px 4px', width: 220 }}>
+        <div style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
+          Search {levelTitle}
+        </div>
+        <Input
+          size="small"
+          placeholder={`Search ${levelTitle.toLowerCase()}...`}
+          prefix={<SearchOutlined style={{ color: '#9ca3af' }} />}
+          value={tempVal}
+          onChange={(e) => {
+            const val = e.target.value;
+            setTempColSearch((prev) => ({ ...prev, [levelKey]: val }));
+            setColSearch((prev) => ({ ...prev, [levelKey]: val }));
+          }}
+          onPressEnter={() => {
+            setColSearch((prev) => ({ ...prev, [levelKey]: tempVal }));
+            setSearchPopoverOpen((prev) => ({ ...prev, [levelKey]: false }));
+          }}
+          allowClear
+          style={{ marginBottom: 10, display: 'block' }}
+          autoFocus
+        />
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+          <Button
+            size="small"
+            onClick={() => {
+              setTempColSearch((prev) => ({ ...prev, [levelKey]: '' }));
+              setColSearch((prev) => ({ ...prev, [levelKey]: '' }));
+              setSearchPopoverOpen((prev) => ({ ...prev, [levelKey]: false }));
+            }}
+            style={{ width: 90 }}
+          >
+            Reset
+          </Button>
+          <Button
+            type="primary"
+            size="small"
+            icon={<SearchOutlined />}
+            onClick={() => {
+              setColSearch((prev) => ({ ...prev, [levelKey]: tempVal }));
+              setSearchPopoverOpen((prev) => ({ ...prev, [levelKey]: false }));
+            }}
+            style={{ width: 90, backgroundColor: '#e23151', borderColor: '#e23151' }}
+          >
+            Search
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  // Render policy filter popover dropdown for a specific cascader header
+  const renderFilterPopover = (levelKey: string, levelTitle: string, policies: string[]) => {
+    const currentPolicy = colPolicy[levelKey] || 'ALL';
+    const tempVal = tempColPolicy[levelKey] ?? currentPolicy;
+
+    return (
+      <div style={{ padding: '8px 4px', width: 240 }}>
+        <div style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
+          Filter {levelTitle} by Policy
+        </div>
+        <Select
+          size="small"
+          value={tempVal}
+          onChange={(val) => {
+            setTempColPolicy((prev) => ({ ...prev, [levelKey]: val }));
+            setColPolicy((prev) => ({ ...prev, [levelKey]: val }));
+          }}
+          style={{ width: '100%', marginBottom: 10 }}
+          placeholder="Filter by policy"
+          options={[
+            { label: `All Policies (${policies.length})`, value: 'ALL' },
+            { label: '⚠️ Uncovered / No Policy', value: 'UNCOVERED' },
+            ...policies.map((p) => ({ label: p, value: p }))
+          ]}
+        />
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+          <Button
+            size="small"
+            onClick={() => {
+              setTempColPolicy((prev) => ({ ...prev, [levelKey]: 'ALL' }));
+              setColPolicy((prev) => ({ ...prev, [levelKey]: 'ALL' }));
+              setFilterPopoverOpen((prev) => ({ ...prev, [levelKey]: false }));
+            }}
+            style={{ width: 100 }}
+          >
+            Reset
+          </Button>
+          <Button
+            type="primary"
+            size="small"
+            onClick={() => {
+              setColPolicy((prev) => ({ ...prev, [levelKey]: tempVal }));
+              setFilterPopoverOpen((prev) => ({ ...prev, [levelKey]: false }));
+            }}
+            style={{ width: 100, backgroundColor: '#e23151', borderColor: '#e23151' }}
+          >
+            OK
+          </Button>
+        </div>
+      </div>
+    );
+  };
 
   // Render the Progressive Miller Columns Cascader View
   const renderCascaderView = () => {
@@ -1471,52 +1622,71 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
           {cascaderColumns.map((col) => {
             const coveredCount = col.items.filter((item) => item.isCovered).length;
             const totalCount = col.items.length;
+            const isSearchActive = Boolean(colSearch[col.levelKey]);
+            const isFilterActive = Boolean(colPolicy[col.levelKey] && colPolicy[col.levelKey] !== 'ALL');
+            const isColumnFiltered = filterGapsOnly || isSearchActive || isFilterActive;
 
             return (
               <div className="cascader-column" key={col.levelKey}>
                 <div className="cascader-level-header">
-                  <div className="cascader-level-title">
-                    <span>{col.levelTitle}</span>
+                  <div className="cascader-level-title-wrap">
+                    <span className="cascader-level-title-text">{col.levelTitle}</span>
+                    <span className="cascader-level-stats">
+                      Covered: <strong style={{ color: coveredCount === totalCount ? '#e23151' : '#cf1322' }}>{coveredCount}/{totalCount}</strong>
+                    </span>
                   </div>
-                  <div className="cascader-level-stats">
-                    Covered: <strong style={{ color: coveredCount === totalCount ? '#e23151' : '#cf1322' }}>{coveredCount}/{totalCount}</strong>
+
+                  <div className="cascader-header-actions">
+                    {/* Search Popover in Table Header */}
+                    <Popover
+                      content={renderSearchPopover(col.levelKey, col.levelTitle)}
+                      title={null}
+                      trigger="click"
+                      placement="bottomRight"
+                      open={searchPopoverOpen[col.levelKey] || false}
+                      onOpenChange={(open) => {
+                        setSearchPopoverOpen((prev) => ({ ...prev, [col.levelKey]: open }));
+                        if (open) {
+                          setTempColSearch((prev) => ({ ...prev, [col.levelKey]: colSearch[col.levelKey] || '' }));
+                        }
+                      }}
+                    >
+                      <span
+                        className={`cascader-header-btn ${isSearchActive ? 'active' : ''}`}
+                        title={`Search ${col.levelTitle}`}
+                      >
+                        <SearchOutlined />
+                      </span>
+                    </Popover>
+
+                    {/* Filter Popover in Table Header */}
+                    <Popover
+                      content={renderFilterPopover(col.levelKey, col.levelTitle, col.policies)}
+                      title={null}
+                      trigger="click"
+                      placement="bottomRight"
+                      open={filterPopoverOpen[col.levelKey] || false}
+                      onOpenChange={(open) => {
+                        setFilterPopoverOpen((prev) => ({ ...prev, [col.levelKey]: open }));
+                        if (open) {
+                          setTempColPolicy((prev) => ({ ...prev, [col.levelKey]: colPolicy[col.levelKey] || 'ALL' }));
+                        }
+                      }}
+                    >
+                      <span
+                        className={`cascader-header-btn ${isFilterActive ? 'active' : ''}`}
+                        title={`Filter ${col.levelTitle} by policy`}
+                      >
+                        <FilterFilled />
+                      </span>
+                    </Popover>
                   </div>
                 </div>
-
-                {/* Country level row filter & search bar */}
-                {col.isCountryLevel && (
-                  <div className="cascader-column-filter">
-                    <Input
-                      size="small"
-                      placeholder="Search country or policy..."
-                      prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#9ca3af', fontSize: 11 }} />}
-                      value={countrySearchText}
-                      onChange={(e) => setCountrySearchText(e.target.value)}
-                      allowClear
-                      className="cascader-search-input"
-                    />
-                    <Select
-                      size="small"
-                      placeholder="Filter by policy"
-                      value={countryPolicyFilter}
-                      onChange={(val) => setCountryPolicyFilter(val)}
-                      className="cascader-policy-select"
-                      options={[
-                        { label: `All Policies (${availableCountryPolicies.length})`, value: 'ALL' },
-                        { label: '⚠️ Uncovered / No Policy', value: 'UNCOVERED' },
-                        ...availableCountryPolicies.map((p) => ({
-                          label: p,
-                          value: p
-                        }))
-                      ]}
-                    />
-                  </div>
-                )}
 
                 <div className="cascader-column-list">
                   {col.items.length === 0 ? (
                     <div className="cascader-empty-column">
-                      {filterGapsOnly || countryPolicyFilter !== 'ALL' || countrySearchText ? 'No matching items' : 'No items found'}
+                      {isColumnFiltered ? 'No matching items' : 'No items found'}
                     </div>
                   ) : (
                     col.items.map((item) => {
