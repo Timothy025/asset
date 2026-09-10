@@ -471,13 +471,13 @@
 }
 
 .cascader-item-row:hover {
-  background-color: #fafafa;
+  background-color: #f8fafc;
 }
 
-/* Selection uses light-grey */
+/* Selection uses soft light bluish-grey */
 .cascader-item-row.selected {
-  background-color: #f1f3f5;
-  border-left: 3px solid #9ca3af;
+  background-color: #f1f5f9;
+  border-left: 3px solid #94a3b8;
 }
 
 .cascader-item-row.has-gap {
@@ -485,8 +485,8 @@
 }
 
 .cascader-item-row.has-gap.selected {
-  background-color: #f1f3f5;
-  border-left: 3px solid #9ca3af;
+  background-color: #f1f5f9;
+  border-left: 3px solid #94a3b8;
 }
 
 .cascader-item-left {
@@ -522,7 +522,7 @@
 
 .cascader-item-row.selected .cascader-item-name {
   font-weight: 600;
-  color: #111827;
+  color: #0f172a;
 }
 
 .cascader-item-right {
@@ -634,7 +634,7 @@
 }
 
 .cascader-item-row.selected .cascader-chevron {
-  color: #6b7280;
+  color: #64748b;
   font-weight: bold;
 }
 
