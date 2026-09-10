@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Modal, Segmented, Button, Tabs } from 'antd';
+import { Modal, Segmented, Button, Tabs, Select } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faTriangleExclamation
@@ -1402,6 +1402,58 @@ export const findAllGaps = (nodes: CascaderLevelNode[]): GapItem[] => {
   return gaps;
 };
 
+export const CHARGER_TYPE_OPTIONS = [
+  { label: 'AC Charger', value: 'AC Charger' },
+  { label: 'DC Fast Charger', value: 'DC Fast Charger' },
+  { label: 'HPC Charger', value: 'HPC Charger' }
+];
+
+export const CHARGER_OEM_OPTIONS = [
+  { label: 'ABB', value: 'ABB' },
+  { label: 'Alpitronic', value: 'Alpitronic' },
+  { label: 'Delta', value: 'Delta' },
+  { label: 'Exicom', value: 'Exicom' },
+  { label: 'Kempower', value: 'Kempower' },
+  { label: 'Schneider Electric', value: 'Schneider Electric' },
+  { label: 'TellusPower', value: 'TellusPower' }
+];
+
+export const matchesCombinationFilter = (
+  chargerTypeName: string | undefined,
+  oemName: string | undefined,
+  selectedTypes: string[],
+  selectedOems: string[]
+): boolean => {
+  if (selectedTypes.length > 0) {
+    if (!chargerTypeName) return false;
+    const typeLower = chargerTypeName.toLowerCase();
+    const typeMatched = selectedTypes.some((t) => {
+      const tLower = t.toLowerCase();
+      if (tLower === 'ac' || tLower.includes('ac')) {
+        return typeLower.includes('ac');
+      }
+      if (tLower === 'hpc' || tLower.includes('hpc')) {
+        return typeLower.includes('hpc');
+      }
+      if (tLower === 'dc' || tLower.includes('dc')) {
+        return typeLower.includes('dc') && !typeLower.includes('hpc');
+      }
+      return typeLower.includes(tLower);
+    });
+    if (!typeMatched) return false;
+  }
+
+  if (selectedOems.length > 0) {
+    if (!oemName) return false;
+    const oemMatched = selectedOems.some(
+      (oem) => oem.trim().toLowerCase() === oemName.trim().toLowerCase()
+    );
+    if (!oemMatched) return false;
+  }
+
+  return true;
+};
+
 const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   open,
   onClose,
@@ -1419,6 +1471,10 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   const [selectedChargerTypeId, setSelectedChargerTypeId] = useState<string | null>(null);
   const [selectedOemId, setSelectedOemId] = useState<string | null>(null);
 
+  // Combination Multi-select Filters for PM Charger Level
+  const [selectedChargerTypes, setSelectedChargerTypes] = useState<string[]>([]);
+  const [selectedOems, setSelectedOems] = useState<string[]>([]);
+
   // Active Cascader Dataset based on view and level
   const activeCascaderData = useMemo(() => {
     if (selectedView === 'approver-assignee') {
@@ -1432,6 +1488,19 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     return findAllGaps(activeCascaderData);
   }, [activeCascaderData]);
 
+  // Filter gaps based on active combination filters
+  const filteredGaps = useMemo(() => {
+    if (selectedView !== 'preventive-maintenance' || pmLevel !== 'charger') {
+      return allGaps;
+    }
+    if (selectedChargerTypes.length === 0 && selectedOems.length === 0) {
+      return allGaps;
+    }
+    return allGaps.filter((g) =>
+      matchesCombinationFilter(g.chargerTypeName, g.oemName || g.name, selectedChargerTypes, selectedOems)
+    );
+  }, [allGaps, selectedView, pmLevel, selectedChargerTypes, selectedOems]);
+
   // Navigate directly to a specific gap
   const navigateToGap = (gap: GapItem) => {
     setTargetedGapId(gap.id);
@@ -1444,7 +1513,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
   // Helper to find and navigate to the gap belonging to a node
   const navigateToNodeGap = (node: CascaderLevelNode) => {
-    const match = allGaps.find(
+    const match = filteredGaps.find(
       (g) =>
         g.id === node.id ||
         g.oemId === node.id ||
@@ -1464,14 +1533,14 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     }
   };
 
-  // Metric card click: cycle through gaps
+  // Metric card click: cycle through filtered gaps
   const [activeGapIdx, setActiveGapIdx] = useState(0);
 
   const handleMetricCardClick = () => {
-    if (allGaps.length > 0) {
-      const nextIdx = (activeGapIdx + 1) % allGaps.length;
+    if (filteredGaps.length > 0) {
+      const nextIdx = (activeGapIdx + 1) % filteredGaps.length;
       setActiveGapIdx(nextIdx);
-      navigateToGap(allGaps[nextIdx]);
+      navigateToGap(filteredGaps[nextIdx]);
     }
   };
 
@@ -1480,6 +1549,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     if (open) {
       setSelectedView(activeSubTab);
       setTargetedGapId(null);
+      setSelectedChargerTypes([]);
+      setSelectedOems([]);
       const dataset =
         activeSubTab === 'approver-assignee'
           ? APPROVER_CASCADER_DATA
@@ -1496,19 +1567,77 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   // Auto-navigate to first gap when switching subtabs or level
   useEffect(() => {
     setTargetedGapId(null);
+    setSelectedChargerTypes([]);
+    setSelectedOems([]);
     const gaps = findAllGaps(activeCascaderData);
     if (gaps.length > 0) {
       navigateToGap(gaps[0]);
     }
   }, [selectedView, pmLevel, activeCascaderData]);
 
-  // Helper to filter nodes in any cascader column: ONLY show gap nodes
+  // Auto-navigate to first filtered gap when combination filters change
+  useEffect(() => {
+    if (selectedChargerTypes.length > 0 || selectedOems.length > 0) {
+      if (filteredGaps.length > 0) {
+        setActiveGapIdx(0);
+        navigateToGap(filteredGaps[0]);
+      } else {
+        setSelectedChargerTypeId(null);
+        setSelectedOemId(null);
+        setTargetedGapId(null);
+      }
+    }
+  }, [filteredGaps]);
+
+  // Compute total and uncovered chargers matching active combination filters
+  const chargerMetricCounts = useMemo(() => {
+    if (selectedChargerTypes.length === 0 && selectedOems.length === 0) {
+      return { uncovered: 3, total: 52 };
+    }
+
+    let uncovered = 0;
+    let total = 0;
+
+    const traverse = (node: CascaderLevelNode, currentChargerType?: string) => {
+      let ct = currentChargerType;
+      if (node.level === 'chargerType') {
+        ct = node.name;
+      }
+
+      if (!node.children || node.children.length === 0) {
+        const oem = node.level === 'oem' ? node.name : undefined;
+        if (matchesCombinationFilter(ct, oem, selectedChargerTypes, selectedOems)) {
+          const count = node.chargers ?? node.totalCount ?? 0;
+          total += count;
+          if (!node.isCovered) {
+            uncovered += node.uncoveredCount ?? count;
+          }
+        }
+        return;
+      }
+
+      node.children.forEach((c) => traverse(c, ct));
+    };
+
+    activeCascaderData.forEach((node) => traverse(node));
+    return { uncovered, total };
+  }, [activeCascaderData, selectedChargerTypes, selectedOems]);
+
+  // Helper to filter nodes in any cascader column: ONLY show gap nodes leading to filtered gaps
   const filterNodes = (nodes: CascaderLevelNode[] | undefined): CascaderLevelNode[] => {
     if (!nodes || nodes.length === 0) return [];
 
     return nodes.filter((item) => {
-      const hasGap = !item.isCovered || (item.uncoveredCount !== undefined && item.uncoveredCount > 0);
-      return hasGap;
+      const leadsToFilteredGap = filteredGaps.some(
+        (g) =>
+          g.id === item.id ||
+          g.oemId === item.id ||
+          g.chargerTypeId === item.id ||
+          g.stateId === item.id ||
+          g.regionId === item.id ||
+          g.countryId === item.id
+      );
+      return leadsToFilteredGap;
     });
   };
 
@@ -1643,12 +1772,39 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     selectedChargerTypeId,
     selectedOemId,
     selectedView,
-    pmLevel
+    pmLevel,
+    filteredGaps
   ]);
 
 
   // Render the Progressive Miller Columns Cascader View
   const renderCascaderView = () => {
+    if (filteredGaps.length === 0) {
+      return (
+        <div className="cascader-report-wrapper">
+          <div className="cascader-empty-state-full">
+            <FontAwesomeIcon icon={faTriangleExclamation} style={{ fontSize: 28, color: '#faad14', marginBottom: 12 }} />
+            <span style={{ fontSize: 14, fontWeight: 600, color: '#1f2937' }}>
+              No gaps match the selected filters
+            </span>
+            <span style={{ fontSize: 12, color: '#6b7280', marginTop: 4, maxWidth: 420 }}>
+              Try selecting different Charger Type or OEM filters, or reset filters to view all detected gaps.
+            </span>
+            <Button
+              size="small"
+              style={{ marginTop: 14 }}
+              onClick={() => {
+                setSelectedChargerTypes([]);
+                setSelectedOems([]);
+              }}
+            >
+              Reset Filters
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="cascader-report-wrapper">
         <div className="cascader-report-columns">
@@ -1793,7 +1949,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             label: 'Preventive Maintenance',
             children: (
               <>
-                {/* Switcher placed BELOW tabs without text "Level" and without View toggle */}
+                {/* Switcher placed BELOW tabs with Combination Filters when level is Charger */}
                 <div className="pm-level-subbar">
                   <Segmented
                     size="small"
@@ -1804,6 +1960,50 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       { label: 'Station', value: 'station' }
                     ]}
                   />
+
+                  {pmLevel === 'charger' && (
+                    <div className="pm-charger-filters-row">
+                      <Select
+                        mode="multiple"
+                        allowClear
+                        showSearch
+                        optionFilterProp="label"
+                        placeholder="Filter Charger Type"
+                        value={selectedChargerTypes}
+                        onChange={setSelectedChargerTypes}
+                        options={CHARGER_TYPE_OPTIONS}
+                        style={{ minWidth: 175 }}
+                        size="small"
+                        maxTagCount="responsive"
+                      />
+                      <Select
+                        mode="multiple"
+                        allowClear
+                        showSearch
+                        optionFilterProp="label"
+                        placeholder="Filter Charger OEM"
+                        value={selectedOems}
+                        onChange={setSelectedOems}
+                        options={CHARGER_OEM_OPTIONS}
+                        style={{ minWidth: 185 }}
+                        size="small"
+                        maxTagCount="responsive"
+                      />
+                      {(selectedChargerTypes.length > 0 || selectedOems.length > 0) && (
+                        <Button
+                          type="link"
+                          size="small"
+                          onClick={() => {
+                            setSelectedChargerTypes([]);
+                            setSelectedOems([]);
+                          }}
+                          style={{ padding: '0 4px', fontSize: 12, color: '#e23151' }}
+                        >
+                          Reset
+                        </Button>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Top Summary Metric Card: Not Covered / Total */}
@@ -1822,7 +2022,9 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                           Not Covered Chargers
                         </span>
                       </div>
-                      <span className="summary-card-count">3/52</span>
+                      <span className="summary-card-count">
+                        {chargerMetricCounts.uncovered}/{chargerMetricCounts.total}
+                      </span>
                     </div>
                   </div>
                 ) : (
