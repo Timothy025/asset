@@ -4,6 +4,28 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: e4d24b3
+**Date:** 2026-09-10 13:15:16 +0530
+**Message:** feat(CoverageReport): replace filter gaps button with take action to open prefilled policy editor
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Replaced the "Filter Gaps Only" toggle button in the Policy Coverage Report header with a prominent "Take Action" primary button that opens the policy editor with pre-filled fields to resolve coverage gaps:
+1. **Take Action Header Button (`PolicyPreviewModal.tsx`)**:
+   - Replaced `{filterGapsOnly ? ... : 'Filter Gaps Only ⚠️'}` with `<Button type="primary" icon={<FormOutlined />}>Take Action</Button>`.
+   - On click, passes the current gap context (active subtab, level, selected country, region, state, charger type, and OEM) via `onTakeAction` and closes the coverage modal.
+2. **Pre-filled Policy Editor (`PolicyTab.tsx`)**:
+   - **Charger Coverage Gaps**: Opens the PM Policy Editor with `workType: 'Charger'`, pre-filled policy name, hierarchy (`Tamil Nadu`), narrow conditions (`chargerType: AC/DC`, `oem: Delta/Kempower`), and linked monthly asset care plan templates.
+   - **Station Coverage Gaps**: Opens the PM Policy Editor with `workType: 'Station'`, hierarchy (`Tamil Nadu`), and station inspection care plan.
+   - **Approver Routing Gaps**: Opens the Approver & Assignee Policy Editor with territory hierarchy (`West Bengal`), pre-assigned approvers (`Emily Davis`, `David Kim`), lead assignee (`M. Rivera`), and field assignees.
+3. **User Feedback**:
+   - Dispatches informative notification prompts guiding the user to review the pre-filled fields and save the policy.
+
+---
+
 ## Commit: 6984348
 **Date:** 2026-09-10 13:11:07 +0530
 **Message:** feat(CoverageReport): structure charger cascader by charger type then OEM
