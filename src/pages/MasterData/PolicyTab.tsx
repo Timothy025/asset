@@ -944,13 +944,15 @@ const getAlignedConditions = (conditions?: any[]) => {
 export interface PolicyTabHandle {
   createPolicy: () => void
   openPreview: () => void
+  hasWarning?: boolean
 }
 
 interface PolicyTabProps {
   searchValue: string
+  onWarningStatusChange?: (hasWarning: boolean) => void
 }
 
-const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab({ searchValue }, ref) {
+const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab({ searchValue, onWarningStatusChange }, ref) {
   const [policySubTab, setPolicySubTab] = useState('preventive-maintenance')
   const [chargerCatalog, setChargerCatalog] = useState<Array<{ oem?: string; model?: string; type?: string }>>([])
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false)
@@ -978,6 +980,47 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const maintenanceWorkTypeWatch = Form.useWatch('workType', maintenanceForm)
   const maintenanceHierarchyWatch = Form.useWatch('hierarchyKeys', maintenanceForm)
   const policyHierarchyWatch = Form.useWatch('hierarchyKeys', policyForm)
+
+  // Check if there are PM coverage gaps (Tech City Hub Hosur station, Kempower/Delta OEMs)
+  const hasPmGaps = useMemo(() => {
+    const hasHosurCoverage = maintenancePolicies.some(p =>
+      p.workType === 'Station' && (
+        p.hierarchyKeys?.some(k => k.includes('Tamil_Nadu') || k.includes('Hosur') || k.includes('Tech City')) ||
+        p.conditions?.some(c => c.values?.some(v => typeof v === 'string' && (v.includes('Hosur') || v.includes('Tech City'))))
+      )
+    )
+    const hasDeltaCoverage = maintenancePolicies.some(p =>
+      p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Delta') || c.values.includes('All')))
+    )
+    const hasKempowerCoverage = maintenancePolicies.some(p =>
+      p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Kempower') || c.values.includes('All')))
+    )
+    return !(hasHosurCoverage && hasDeltaCoverage && hasKempowerCoverage)
+  }, [maintenancePolicies])
+
+  // Check if there are Approver coverage gaps (East territory / Delta OEM)
+  const hasApproverGaps = useMemo(() => {
+    const hasEastDeltaCoverage = pmPolicies.some(p =>
+      p.name?.toLowerCase().includes('delta east') ||
+      p.name?.toLowerCase().includes('east territory') ||
+      (p.conditions?.some(c => c.field === 'oem' && c.values.includes('Delta')) &&
+       p.hierarchyKeys?.some(k => k.toLowerCase().includes('east')))
+    )
+    return !hasEastDeltaCoverage
+  }, [pmPolicies])
+
+  // Active subtab warning status (true when gaps exist and warning banner not dismissed)
+  const currentSubTabHasWarning = useMemo(() => {
+    if (policySubTab === 'preventive-maintenance') {
+      return hasPmGaps && !hidePmWarning
+    } else {
+      return hasApproverGaps && !hideApproverWarning
+    }
+  }, [policySubTab, hasPmGaps, hidePmWarning, hasApproverGaps, hideApproverWarning])
+
+  useEffect(() => {
+    onWarningStatusChange?.(currentSubTabHasWarning)
+  }, [currentSubTabHasWarning, onWarningStatusChange])
 
   useEffect(() => {
     try {
@@ -1395,8 +1438,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     openPreview: () => {
       setPreviewFilterGaps(false)
       setIsPreviewModalOpen(true)
-    }
-  }), [policySubTab])
+    },
+    hasWarning: currentSubTabHasWarning
+  }), [policySubTab, currentSubTabHasWarning])
 
   const pmPolicyColumns: ColumnsType<PMPolicy> = [
     {

@@ -35,7 +35,7 @@ import PolicyTab, { PolicyTabHandle } from './PolicyTab'
 import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faClone, faEye } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFlag, faCheck, faXmark, faGripVertical, faClone, faFileLines, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
@@ -677,6 +677,7 @@ const MasterDataPage: React.FC = () => {
   const [searchValue, setSearchValue] = useState<string>('')
   const [activeTab, setActiveTab] = useState<string>('chargers')
   const policyTabRef = useRef<PolicyTabHandle>(null)
+  const [policyHasWarning, setPolicyHasWarning] = useState<boolean>(true)
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
 
@@ -3829,13 +3830,15 @@ const MasterDataPage: React.FC = () => {
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             {activeTab === 'policy' && (
               <Button
-                icon={<FontAwesomeIcon icon={faEye} />}
+                className={`coverage-report-btn ${policyHasWarning ? 'has-warning' : 'normal'}`}
+                icon={
+                  <FontAwesomeIcon
+                    icon={policyHasWarning ? faTriangleExclamation : faFileLines}
+                    style={{ color: policyHasWarning ? '#d46b08' : '#595959', fontSize: '13px' }}
+                  />
+                }
                 onClick={() => policyTabRef.current?.openPreview()}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6
-                }}
+                title={policyHasWarning ? 'Coverage gaps detected — click to view Coverage Report' : 'Click to view Policy Coverage Report'}
               >
                 Coverage Report
               </Button>
@@ -3929,7 +3932,11 @@ const MasterDataPage: React.FC = () => {
               label: 'Policies',
               children: (
                 <div style={{ marginTop: '-16px' }}>
-                  <PolicyTab ref={policyTabRef} searchValue={searchValue} />
+                  <PolicyTab
+                    ref={policyTabRef}
+                    searchValue={searchValue}
+                    onWarningStatusChange={setPolicyHasWarning}
+                  />
                 </div>
               )
             },
