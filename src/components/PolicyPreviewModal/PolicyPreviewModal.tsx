@@ -1403,9 +1403,9 @@ export const findAllGaps = (nodes: CascaderLevelNode[]): GapItem[] => {
 };
 
 export const CHARGER_TYPE_OPTIONS = [
-  { label: 'AC Charger', value: 'AC Charger' },
-  { label: 'DC Fast Charger', value: 'DC Fast Charger' },
-  { label: 'HPC Charger', value: 'HPC Charger' }
+  { label: 'AC', value: 'AC' },
+  { label: 'DC', value: 'DC' },
+  { label: 'HPC', value: 'HPC' }
 ];
 
 export const CHARGER_OEM_OPTIONS = [
@@ -1960,8 +1960,29 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       { label: 'Station', value: 'station' }
                     ]}
                   />
+                </div>
 
-                  {pmLevel === 'charger' && (
+                {/* Top Summary Metric Card: Not Covered / Total & Filters in line */}
+                {pmLevel === 'charger' ? (
+                  <div className="policy-preview-metrics-row">
+                    <div
+                      className="policy-preview-stat-card gap-stat"
+                      onClick={handleMetricCardClick}
+                      role="button"
+                      tabIndex={0}
+                      title="Click to jump between detected gaps"
+                    >
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span className="summary-card-title">
+                          <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', marginRight: 6 }} />
+                          Not Covered Chargers
+                        </span>
+                      </div>
+                      <span className="summary-card-count">
+                        {chargerMetricCounts.uncovered}/{chargerMetricCounts.total}
+                      </span>
+                    </div>
+
                     <div className="pm-charger-filters-row">
                       <Select
                         mode="multiple"
@@ -1972,7 +1993,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                         value={selectedChargerTypes}
                         onChange={setSelectedChargerTypes}
                         options={CHARGER_TYPE_OPTIONS}
-                        style={{ minWidth: 175 }}
+                        style={{ minWidth: 155 }}
                         size="small"
                         maxTagCount="responsive"
                       />
@@ -2002,29 +2023,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                           Reset
                         </Button>
                       )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Top Summary Metric Card: Not Covered / Total */}
-                {pmLevel === 'charger' ? (
-                  <div className="policy-preview-metrics-row">
-                    <div
-                      className="policy-preview-stat-card gap-stat"
-                      onClick={handleMetricCardClick}
-                      role="button"
-                      tabIndex={0}
-                      title="Click to jump between detected gaps"
-                    >
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span className="summary-card-title">
-                          <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', marginRight: 6 }} />
-                          Not Covered Chargers
-                        </span>
-                      </div>
-                      <span className="summary-card-count">
-                        {chargerMetricCounts.uncovered}/{chargerMetricCounts.total}
-                      </span>
                     </div>
                   </div>
                 ) : (
