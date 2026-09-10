@@ -4,6 +4,28 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 2e035a7
+**Date:** 2026-09-10 18:05:55 +0530
+**Message:** style(ChecklistModal): use application primary color #E23151 for inline edit primary buttons and card accents
+
+**Files Modified:**
+- src/components/ChecklistModal/ChecklistModal.css
+- src/components/ChecklistModal/ChecklistModal.tsx
+
+**Summary:**
+Updated inline editing UI elements in `ChecklistModal` to use the application's primary color (`#E23151`) instead of Ant Design's default blue:
+1. **Primary Save Buttons**:
+   - Styled the task inline edit Save button with `#E23151` and class `.checklist-work-inline-save-btn`.
+   - Styled section and checklist header checkmark Save buttons with `#E23151`.
+2. **Inline Edit Card Accents**:
+   - Changed task active editing border to `#E23151` and box shadow to `rgba(226, 49, 81, 0.12)`.
+   - Updated task number badge color in edit mode to `#E23151`.
+3. **CSS Enhancements (`ChecklistModal.css`)**:
+   - Added `.checklist-work-inline-save-btn` styling with hover state `#c91e3a`.
+   - Updated `.checklist-work-task--inline-editing` border and shadow to `#E23151`.
+
+---
+
 ## Commit: 9a07447
 **Date:** 2026-09-10 18:00:54 +0530
 **Message:** feat(maintenance): replace edit task modal with inline editing in RM and PM
