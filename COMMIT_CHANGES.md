@@ -4,6 +4,28 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: fdcb83b
+**Date:** 2026-09-10 15:08:27 +0530
+**Message:** feat(CoverageReport): combine total and uncovered into single metric card like 3/52 and remove covered card
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Consolidated the summary metrics row in the Policy Coverage Report modal into a single focused card combining uncovered count and total count:
+1. **Single Metric Card Layout**:
+   - Removed the separate "Total" and "Covered" cards across all views.
+   - Replaced them with a single interactive warning/gap metric card displaying `[Uncovered]/[Total]`:
+     - *Charger view*: `Not Covered Chargers: 3/52`
+     - *Station view*: `Not Covered Stations: 1/14`
+     - *Approver view*: `Unassigned Routes: 1/16`
+2. **Styling & Alignment**:
+   - Constrained single stat card to `max-width: 280px` to maintain balanced proportions without stretching across the wide modal.
+   - Enhanced count font size to 15px with bold amber styling.
+
+---
+
 ## Commit: cb21378
 **Date:** 2026-09-10 15:05:20 +0530
 **Message:** feat(CoverageReport): remove policy pills in cascader and add interactive gap navigation
