@@ -1731,16 +1731,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       <span className="summary-card-title">⚠️ Not Covered Chargers</span>
                       <span className="summary-card-count">3 Gaps</span>
                     </div>
-
-                    <div className="policy-preview-stat-card">
-                      <span className="summary-card-title">Active Policies</span>
-                      <span className="summary-card-count">{availableCountryPolicies.length}</span>
-                    </div>
-
-                    <div className="policy-preview-stat-card health-stat">
-                      <span className="summary-card-title">Coverage Health</span>
-                      <span className="summary-card-count">94.2%</span>
-                    </div>
                   </div>
                 ) : (
                   <div className="policy-preview-metrics-row">
@@ -1757,16 +1747,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                     <div className="policy-preview-stat-card gap-stat">
                       <span className="summary-card-title">⚠️ Not Covered Stations</span>
                       <span className="summary-card-count">1 Gap</span>
-                    </div>
-
-                    <div className="policy-preview-stat-card">
-                      <span className="summary-card-title">Station Chargers</span>
-                      <span className="summary-card-count">128</span>
-                    </div>
-
-                    <div className="policy-preview-stat-card health-stat">
-                      <span className="summary-card-title">Station Coverage</span>
-                      <span className="summary-card-count">92.9%</span>
                     </div>
                   </div>
                 )}
@@ -1796,16 +1776,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                   <div className="policy-preview-stat-card gap-stat">
                     <span className="summary-card-title">⚠️ Unassigned Routes</span>
                     <span className="summary-card-count">1 Gap</span>
-                  </div>
-
-                  <div className="policy-preview-stat-card">
-                    <span className="summary-card-title">Approver Policies</span>
-                    <span className="summary-card-count">{availableCountryPolicies.length}</span>
-                  </div>
-
-                  <div className="policy-preview-stat-card health-stat">
-                    <span className="summary-card-title">Routing Health</span>
-                    <span className="summary-card-count">93.8%</span>
                   </div>
                 </div>
 
