@@ -2166,7 +2166,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   // Active Cascader Dataset based on view and level
   const activeCascaderData = useMemo(() => {
     if (selectedView === 'approver-assignee') {
-      return pmLevel === 'charger' ? APPROVER_CHARGER_CASCADER_DATA : APPROVER_STATION_CASCADER_DATA;
+      return APPROVER_STATION_CASCADER_DATA;
     }
     return pmLevel === 'charger' ? PM_CHARGER_CASCADER_DATA : PM_STATION_CASCADER_DATA;
   }, [selectedView, pmLevel]);
@@ -2214,9 +2214,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       setSelectedView(activeSubTab);
       const dataset =
         activeSubTab === 'approver-assignee'
-          ? pmLevel === 'charger'
-            ? APPROVER_CHARGER_CASCADER_DATA
-            : APPROVER_STATION_CASCADER_DATA
+          ? APPROVER_STATION_CASCADER_DATA
           : pmLevel === 'charger'
           ? PM_CHARGER_CASCADER_DATA
           : PM_STATION_CASCADER_DATA;
@@ -2536,12 +2534,12 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               <span>Select a region to view states</span>
             </div>
           )}
-          {cascaderColumns.length === 3 && (pmLevel === 'charger' || (pmLevel === 'station' && selectedView === 'preventive-maintenance')) && (
+          {cascaderColumns.length === 3 && selectedView === 'preventive-maintenance' && (
             <div className="cascader-next-level-placeholder">
               <span>Select a state to view {pmLevel === 'station' ? 'stations' : 'charger types'}</span>
             </div>
           )}
-          {cascaderColumns.length === 4 && pmLevel === 'charger' && (
+          {cascaderColumns.length === 4 && selectedView === 'preventive-maintenance' && pmLevel === 'charger' && (
             <div className="cascader-next-level-placeholder">
               <span>Select a charger type to view OEMs</span>
             </div>
@@ -2615,26 +2613,11 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             label: (
               <span className="policy-tab-label-wrap">
                 Approver and Assignee
-                <span className="policy-tab-chip">
-                  {pmLevel === 'charger' ? '1/16' : '1/6'}
-                </span>
+                <span className="policy-tab-chip">1/6</span>
               </span>
             ),
             children: (
               <>
-                {/* Switcher placed BELOW tabs */}
-                <div className="pm-level-subbar">
-                  <Segmented
-                    size="small"
-                    value={pmLevel}
-                    onChange={(val) => setPmLevel(val as 'charger' | 'station')}
-                    options={[
-                      { label: 'Charger', value: 'charger' },
-                      { label: 'Station', value: 'station' }
-                    ]}
-                  />
-                </div>
-
                 {/* Compact Cascader View for Approver */}
                 {renderCascaderView()}
               </>
