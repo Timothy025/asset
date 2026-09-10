@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 351a076
+**Date:** 2026-09-10 16:28:28 +0530
+**Message:** feat(CoverageReport): add Charger/Station switcher to Approver tab with state-level hierarchy for stations
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Configured the Approver and Assignee tab to mirror Preventive Maintenance with Charger and Station view modes:
+1. **Charger & Station Segmented Switcher**:
+   - Added the `.pm-level-subbar` Segmented control (`Charger` | `Station`) directly beneath the tabs in the Approver and Assignee tab.
+   - Dynamic tab chip counts: `1/16` for Charger level and `1/6` for Station level.
+2. **Station Level Hierarchy (Till States, No Chargers)**:
+   - Created `APPROVER_STATION_CASCADER_DATA` where hierarchy stops at State (Country → Region → State, 3 columns).
+   - Removed chargers, OEMs, and individual charger models from the Station level. Each state acts as a leaf node displaying its active policy coverage, assigned approvers, and coverage tag.
+3. **Charger Level Hierarchy**:
+   - Created `APPROVER_CHARGER_CASCADER_DATA` providing full 5-column breakdown (Country → Region → State → Charger Type → OEM) with assigned workflow approvers and the single unassigned Delta OEM routing gap in East Territory (West Bengal).
+
+---
+
 ## Commit: 159a527
 **Date:** 2026-09-10 16:18:11 +0530
 **Message:** fix(CoverageReport): resolve View all button overlap with modal close button
