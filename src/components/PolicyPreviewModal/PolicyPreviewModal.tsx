@@ -2016,30 +2016,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                   </div>
 
                   <div className="cascader-header-actions">
-                    {/* Search Popover in Table Header (omitted for Countries column) */}
-                    {col.levelKey !== 'col_country' && (
-                      <Popover
-                        content={renderSearchPopover(col.levelKey, col.levelTitle)}
-                        title={null}
-                        trigger="click"
-                        placement="bottomRight"
-                        open={searchPopoverOpen[col.levelKey] || false}
-                        onOpenChange={(open) => {
-                          setSearchPopoverOpen((prev) => ({ ...prev, [col.levelKey]: open }));
-                          if (open) {
-                            setTempColSearch((prev) => ({ ...prev, [col.levelKey]: colSearch[col.levelKey] || '' }));
-                          }
-                        }}
-                      >
-                        <span
-                          className={`cascader-header-btn ${isSearchActive ? 'active' : ''}`}
-                          title={`Search ${col.levelTitle}`}
-                        >
-                          <SearchOutlined />
-                        </span>
-                      </Popover>
-                    )}
-
                     {/* Filter Popover in Table Header */}
                     <Popover
                       content={renderFilterPopover(col.levelKey, col.levelTitle, col.policies)}
