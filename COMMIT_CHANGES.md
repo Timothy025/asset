@@ -4,6 +4,22 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 8b00e30
+**Date:** 2026-09-10 14:55:14 +0530
+**Message:** feat(CoverageReport): remove top uncovered assets warning banner
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Removed the top uncovered assets warning banner from the Policy Coverage Report modal:
+1. **Removed Top Banner**:
+   - Deleted the `.policy-coverage-top-warning` banner containing "Action Required: Uncovered Assets Detected — 1 Station (Tech City Hub - Hosur Road) and 3 Chargers (Kempower DC Supercharge, Delta AC Wallbox, Kolkata Central DC) have no active policy applied." and the "Take Action" button.
+2. **Cleaned Up Unused Handlers & Icons**:
+   - Removed unused `handleTakeActionClick` handler and `FormOutlined` icon import from `@ant-design/icons`.
+
+---
+
 ## Commit: cee83e3
 **Date:** 2026-09-10 14:18:36 +0530
 **Message:** style(CoverageReport): match button height and border-radius with create policy button
