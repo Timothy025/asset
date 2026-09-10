@@ -366,6 +366,65 @@ const getPolicyWorks = (record: MaintenancePolicy) => {
   return []
 }
 
+const renderPolicyHoverCard = (policyNames: string[] | string) => {
+  const list = Array.isArray(policyNames) ? policyNames.filter(Boolean) : (policyNames ? [policyNames] : [])
+  if (list.length === 0) return null
+
+  if (list.length === 1) {
+    return (
+      <div
+        style={{
+          padding: '6px 10px',
+          fontSize: '12px',
+          fontWeight: 600,
+          color: '#1f2937',
+          maxWidth: '320px',
+          textAlign: 'left',
+          lineHeight: '1.4'
+        }}
+      >
+        {list[0]}
+      </div>
+    )
+  }
+
+  return (
+    <div style={{ minWidth: '180px', maxWidth: '320px', padding: '8px 10px', textAlign: 'left' }}>
+      <div
+        style={{
+          fontSize: '11px',
+          fontWeight: 600,
+          color: '#6b7280',
+          textTransform: 'uppercase',
+          marginBottom: '6px',
+          letterSpacing: '0.4px'
+        }}
+      >
+        Applied Policies ({list.length})
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        {list.map((polName, idx) => (
+          <div
+            key={idx}
+            style={{
+              fontSize: '12px',
+              fontWeight: 500,
+              color: '#1f2937',
+              backgroundColor: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              borderRadius: '4px',
+              padding: '4px 8px',
+              lineHeight: '1.4'
+            }}
+          >
+            {polName}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 const renderWorkHoverCard = (works: Array<{ name: string; templateTitle?: string; frequency?: number | string }>) => (
   <div style={{ minWidth: '260px', maxWidth: '340px' }}>
     <div
@@ -666,13 +725,13 @@ const CoveragePreviewPanel: React.FC<{
         const matchedPolicy = existingPolicies.find(
           (mp: any) => (mp.policyName && mp.policyName === text) || (mp.name && mp.name === text)
         )
-        const works = matchedPolicy ? getPolicyWorks(matchedPolicy) : []
-        const hoverContent = works.length > 0 ? renderWorkHoverCard(works) : null
+        const policyName = text || matchedPolicy?.policyName || matchedPolicy?.name || ''
+        const hoverContent = policyName ? renderPolicyHoverCard([policyName]) : null
 
         return (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
             <span style={{ color: '#1e293b', fontWeight: 500 }}>{text}</span>
-            {works.length > 0 && (
+            {policyName && (
               <Tooltip
                 title={hoverContent}
                 placement="topLeft"
@@ -1354,25 +1413,15 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       sorter: (a: PMPolicy, b: PMPolicy) => (a.policyName || a.name || '').localeCompare(b.policyName || b.name || ''),
       ...getCustomTextFilter((record: PMPolicy) => record.policyName || record.name || '', 'Search Policy Name'),
       render: (text: string, record: PMPolicy) => {
-        const matchedPolicy = maintenancePolicies.find(
-          (mp) => (mp.policyName && mp.policyName === (record.policyName || record.name)) ||
-                  (mp.name && mp.name === (record.name || record.policyName))
-        )
-        const works = matchedPolicy ? getPolicyWorks(matchedPolicy) : (
-          record.templateTitle ? [{
-            name: record.name || record.policyName || record.templateTitle,
-            templateTitle: record.templateTitle,
-            frequency: record.frequency
-          }] : []
-        )
-        const hoverContent = works.length > 0 ? renderWorkHoverCard(works) : null
+        const policyName = record.policyName || text || record.name || ''
+        const hoverContent = policyName ? renderPolicyHoverCard([policyName]) : null
 
         return (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%' }}>
             <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-              {record.policyName || text}
+              {policyName}
             </Text>
-            {works.length > 0 && (
+            {policyName && (
               <Tooltip
                 title={hoverContent}
                 placement="topLeft"
@@ -1813,15 +1862,15 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         (a.policyName || a.name || '').localeCompare(b.policyName || b.name || ''),
       ...getCustomTextFilter((record: MaintenancePolicy) => record.policyName || record.name || '', 'Search Policy Name'),
       render: (text: string, record: MaintenancePolicy) => {
-        const works = getPolicyWorks(record)
-        const hoverContent = works.length > 0 ? renderWorkHoverCard(works) : null
+        const policyName = text || record.policyName || record.name || ''
+        const hoverContent = policyName ? renderPolicyHoverCard([policyName]) : null
 
         return (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%' }}>
             <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 600 }}>
-              {text || record.name}
+              {policyName}
             </Text>
-            {works.length > 0 && (
+            {policyName && (
               <Tooltip
                 title={hoverContent}
                 placement="topLeft"

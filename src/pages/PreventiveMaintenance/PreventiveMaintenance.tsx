@@ -382,6 +382,65 @@ const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
   { key: 'status', label: 'Status' }
 ];
 
+const renderPolicyHoverCard = (policyNames: string[] | string) => {
+  const list = Array.isArray(policyNames) ? policyNames.filter(Boolean) : (policyNames ? [policyNames] : []);
+  if (list.length === 0) return null;
+
+  if (list.length === 1) {
+    return (
+      <div
+        style={{
+          padding: '6px 10px',
+          fontSize: '12px',
+          fontWeight: 600,
+          color: '#1f2937',
+          maxWidth: '320px',
+          textAlign: 'left',
+          lineHeight: '1.4'
+        }}
+      >
+        {list[0]}
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ minWidth: '180px', maxWidth: '320px', padding: '8px 10px', textAlign: 'left' }}>
+      <div
+        style={{
+          fontSize: '11px',
+          fontWeight: 600,
+          color: '#6b7280',
+          textTransform: 'uppercase',
+          marginBottom: '6px',
+          letterSpacing: '0.4px'
+        }}
+      >
+        Applied Policies ({list.length})
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        {list.map((polName, idx) => (
+          <div
+            key={idx}
+            style={{
+              fontSize: '12px',
+              fontWeight: 500,
+              color: '#1f2937',
+              backgroundColor: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              borderRadius: '4px',
+              padding: '4px 8px',
+              lineHeight: '1.4'
+            }}
+          >
+            {polName}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const renderPmWorkHoverCard = (works: Array<{ name: string; templateTitle?: string; frequency?: number | string }>) => (
   <div style={{ minWidth: '260px', maxWidth: '340px' }}>
     <div
@@ -1688,16 +1747,16 @@ const PreventiveMaintenance: React.FC = () => {
         render: (_: any, record: MaintenanceTask) => {
           const policy = getTaskCoveringPolicy(record, maintenancePolicies);
           const policyName = policy?.policyName || policy?.name || (record.workType === 'Station' ? 'Quarterly AC Station General PM' : 'Monthly India Charger Fleet PM');
-          const works = getWorksForTaskPolicy(policy, record);
+          const hoverContent = policyName ? renderPolicyHoverCard([policyName]) : null;
 
           return (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%' }}>
               <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={policyName}>
                 {policyName}
               </span>
-              {works.length > 0 && (
+              {policyName && (
                 <Tooltip
-                  title={renderPmWorkHoverCard(works)}
+                  title={hoverContent}
                   placement="topLeft"
                   color="#ffffff"
                   overlayInnerStyle={{
