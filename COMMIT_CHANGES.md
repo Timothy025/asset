@@ -4,6 +4,28 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 294588b
+**Date:** 2026-09-10 16:00:04 +0530
+**Message:** feat(CoverageReport): add View all button in heading and show out of counts in column headers
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Added a "View all" toggle button in the modal header and displayed "out of" ratio counts in each cascader column header:
+1. **"View all" Button in Modal Header**:
+   - Added a button on the right end of the "Policy Coverage Report" modal title to seamlessly toggle between "View all" (showing all countries, regions, states, chargers, and routes) and "View gaps only" (focused exclusively on uncovered gaps).
+   - Styled `.policy-view-mode-btn` with clean outline, hover transitions, and comfortable padding before the close icon.
+2. **"Out Of" Counts in Column Headers**:
+   - Added `.cascader-column-chip` to every column header displaying `{gapCount}/{totalCount}` (e.g. `1/3` for Countries, `1/4` for Regions, `1/3` for States, etc.).
+   - Added `itemHasGap` helper to accurately evaluate gaps and totals across any hierarchy node and its descendants.
+3. **Full Hierarchy Browsing**:
+   - In "View all" mode, all covered and uncovered assets are visible.
+   - Leaf items display a clean green `Covered` tag if covered, or `Gap` tag if uncovered.
+
+---
+
 ## Commit: 46f4d13
 **Date:** 2026-09-10 15:55:58 +0530
 **Message:** style(CoverageReport): remove targeted gap blink and highlight from last column
