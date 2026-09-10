@@ -4,6 +4,31 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: f759d02
+**Date:** 2026-09-10 13:05:03 +0530
+**Message:** feat(CoverageReport): enable warning metric card click to filter table and show uncovered gaps
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Enabled interactive filtering from the warning metric cards to immediately filter the coverage table/cascader and reveal uncovered assets:
+1. **Interactive Warning Metric Cards**:
+   - Made the warning stat cards (`⚠️ Not Covered Chargers`, `⚠️ Not Covered Stations`, `⚠️ Unassigned Routes`) clickable with pointer cursor, subtle hover elevation, and an `.active` badge indicating "Active Filter".
+   - Toggling the card filters nodes down to those containing coverage gaps or unassigned policies.
+2. **Automated Progressive Drilldown**:
+   - Implemented `findFirstGapPath()`: clicking the warning card not only filters the country list but automatically expands the full hierarchy chain (`selectedCountryId`, `selectedRegionId`, `selectedStateId`) to directly reveal the leaf assets lacking coverage (`No Policy Applied` / `Unassigned`).
+3. **Filter Reset Behavior**:
+   - Clicking the warning card again deactivates the filter and restores full country view.
+   - Clicking either the "Total" or "Covered" metric cards while gap filter is active clears the filter.
+   - Retained the top-right `Filter Gaps Only ⚠️` action button in the modal header for convenient switching.
+4. **Seamless Gap Warning Banner Linkage**:
+   - Connected "View Coverage Report" buttons in `PolicyTab.tsx` gap warning banners to pass `initialFilterGapsOnly={true}`, ensuring users are instantly presented with the filtered gap drilldown when clicking from the main policy table.
+
+---
+
 ## Commit: 78f35d6
 **Date:** 2026-09-10 12:58:37 +0530
 **Message:** docs: update COMMIT_CHANGES.md for commit c5df527
