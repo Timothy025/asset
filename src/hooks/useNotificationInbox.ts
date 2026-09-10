@@ -496,8 +496,8 @@ const seedNotifications: NotificationInboxItem[] = [
   {
     id: '102',
     module: 'Preventive Maintenance',
-    event: 'Preventive Maintenance moved to accepted status',
-    title: 'Preventive Maintenance moved to accepted status',
+    event: 'Preventive Maintenance has been accepted',
+    title: 'Preventive Maintenance has been accepted',
     description: 'Preventive Maintenance work for "Shell Recharge" has been accepted.',
     reference: 'PM-ACC-003',
     area: 'Service Operations',
@@ -510,8 +510,8 @@ const seedNotifications: NotificationInboxItem[] = [
   {
     id: '103',
     module: 'Reactive Maintenance',
-    event: 'Work moved to accepted status',
-    title: 'Work moved to accepted status',
+    event: 'Work has been accepted',
+    title: 'Work has been accepted',
     description: 'Reactive Maintenance work order "Fix Connector" has been accepted by the assigned technician.',
     reference: 'RM-ACC-004',
     area: 'Field Execution',
@@ -524,8 +524,8 @@ const seedNotifications: NotificationInboxItem[] = [
   {
     id: '104',
     module: 'Preventive Maintenance',
-    event: 'PM work has been rejected by the users',
-    title: 'PM work has been rejected by the users',
+    event: 'Preventive Maintenance has been rejected',
+    title: 'Preventive Maintenance has been rejected',
     description: 'PM work for "Delta Fast Charger - Station 4" has been rejected by technician.',
     reference: 'PM-REJ-005',
     area: 'Service Operations',
@@ -538,8 +538,8 @@ const seedNotifications: NotificationInboxItem[] = [
   {
     id: '105',
     module: 'Reactive Maintenance',
-    event: 'Reactive work has been rejected by the users',
-    title: 'Reactive work has been rejected by the users',
+    event: 'Work has been rejected',
+    title: 'Work has been rejected',
     description: 'Reactive work "Fix Cable Holster" has been rejected by technician.',
     reference: 'RM-REJ-006',
     area: 'Field Execution',
