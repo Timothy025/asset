@@ -1747,28 +1747,12 @@ const PreventiveMaintenance: React.FC = () => {
         render: (_: any, record: MaintenanceTask) => {
           const policy = getTaskCoveringPolicy(record, maintenancePolicies);
           const policyName = policy?.policyName || policy?.name || (record.workType === 'Station' ? 'Quarterly AC Station General PM' : 'Monthly India Charger Fleet PM');
-          const hoverContent = policyName ? renderPolicyHoverCard([policyName]) : null;
 
           return (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%' }}>
               <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={policyName}>
                 {policyName}
               </span>
-              {policyName && (
-                <Tooltip
-                  title={hoverContent}
-                  placement="topLeft"
-                  color="#ffffff"
-                  overlayInnerStyle={{
-                    padding: 0,
-                    backgroundColor: '#ffffff',
-                    borderRadius: '6px',
-                    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
-                  }}
-                >
-                  {renderInstallationInfoIcon()}
-                </Tooltip>
-              )}
             </span>
           );
         }

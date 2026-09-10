@@ -2078,24 +2078,9 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
                             {isLeaf ? (
                               item.policyName ? (
-                                <Tooltip
-                                  title={renderPolicyHoverCard([item.policyName])}
-                                  placement="topLeft"
-                                  color="#ffffff"
-                                  overlayInnerStyle={{
-                                    padding: 0,
-                                    backgroundColor: '#ffffff',
-                                    borderRadius: '6px',
-                                    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
-                                  }}
-                                >
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>
-                                    <span className="policy-applied-pill" title={item.policyName}>
-                                      {item.policyName}
-                                    </span>
-                                    {renderInstallationInfoIcon()}
-                                  </span>
-                                </Tooltip>
+                                <span className="policy-applied-pill" title={item.policyName}>
+                                  {item.policyName}
+                                </span>
                               ) : (
                                 <span className="policy-uncovered-pill">
                                   No Policy Applied
@@ -2104,24 +2089,9 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                             ) : (
                               <>
                                 {policies.length === 1 ? (
-                                  <Tooltip
-                                    title={renderPolicyHoverCard([policies[0]])}
-                                    placement="topLeft"
-                                    color="#ffffff"
-                                    overlayInnerStyle={{
-                                      padding: 0,
-                                      backgroundColor: '#ffffff',
-                                      borderRadius: '6px',
-                                      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
-                                    }}
-                                  >
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>
-                                      <span className="policy-applied-pill" title={policies[0]}>
-                                        {policies[0]}
-                                      </span>
-                                      {renderInstallationInfoIcon()}
-                                    </span>
-                                  </Tooltip>
+                                  <span className="policy-applied-pill" title={policies[0]}>
+                                    {policies[0]}
+                                  </span>
                                 ) : policies.length > 1 ? (
                                   <Tooltip
                                     title={renderPolicyHoverCard(policies)}

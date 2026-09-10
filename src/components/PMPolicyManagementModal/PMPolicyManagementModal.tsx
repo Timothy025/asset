@@ -387,25 +387,9 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
       width: 220,
       render: (text: string, record: PMPolicy) => {
         const policyName = text || record.policyName || record.name || '';
-        const hoverContent = policyName ? renderPolicyHoverCard([policyName]) : null;
         return (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
             <span style={{ fontWeight: 600, color: '#111827' }}>{policyName}</span>
-            {policyName && (
-              <Tooltip
-                title={hoverContent}
-                placement="topLeft"
-                color="#ffffff"
-                overlayInnerStyle={{
-                  padding: 0,
-                  backgroundColor: '#ffffff',
-                  borderRadius: '6px',
-                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
-                }}
-              >
-                {renderInstallationInfoIcon()}
-              </Tooltip>
-            )}
           </span>
         );
       }

@@ -722,31 +722,8 @@ const CoveragePreviewPanel: React.FC<{
       key: 'name',
       width: 190,
       render: (text: string) => {
-        const matchedPolicy = existingPolicies.find(
-          (mp: any) => (mp.policyName && mp.policyName === text) || (mp.name && mp.name === text)
-        )
-        const policyName = text || matchedPolicy?.policyName || matchedPolicy?.name || ''
-        const hoverContent = policyName ? renderPolicyHoverCard([policyName]) : null
-
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ color: '#1e293b', fontWeight: 500 }}>{text}</span>
-            {policyName && (
-              <Tooltip
-                title={hoverContent}
-                placement="topLeft"
-                color="#ffffff"
-                overlayInnerStyle={{
-                  padding: 0,
-                  backgroundColor: '#ffffff',
-                  borderRadius: '6px',
-                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
-                }}
-              >
-                {renderInstallationInfoIcon()}
-              </Tooltip>
-            )}
-          </span>
+          <span style={{ color: '#1e293b', fontWeight: 500 }}>{text}</span>
         )
       }
     },
@@ -1460,28 +1437,12 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       ...getCustomTextFilter((record: PMPolicy) => record.policyName || record.name || '', 'Search Policy Name'),
       render: (text: string, record: PMPolicy) => {
         const policyName = record.policyName || text || record.name || ''
-        const hoverContent = policyName ? renderPolicyHoverCard([policyName]) : null
 
         return (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%' }}>
             <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
               {policyName}
             </Text>
-            {policyName && (
-              <Tooltip
-                title={hoverContent}
-                placement="topLeft"
-                color="#ffffff"
-                overlayInnerStyle={{
-                  padding: 0,
-                  backgroundColor: '#ffffff',
-                  borderRadius: '6px',
-                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
-                }}
-              >
-                {renderInstallationInfoIcon()}
-              </Tooltip>
-            )}
           </span>
         )
       }
@@ -1909,28 +1870,12 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       ...getCustomTextFilter((record: MaintenancePolicy) => record.policyName || record.name || '', 'Search Policy Name'),
       render: (text: string, record: MaintenancePolicy) => {
         const policyName = text || record.policyName || record.name || ''
-        const hoverContent = policyName ? renderPolicyHoverCard([policyName]) : null
 
         return (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%' }}>
             <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 600 }}>
               {policyName}
             </Text>
-            {policyName && (
-              <Tooltip
-                title={hoverContent}
-                placement="topLeft"
-                color="#ffffff"
-                overlayInnerStyle={{
-                  padding: 0,
-                  backgroundColor: '#ffffff',
-                  borderRadius: '6px',
-                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
-                }}
-              >
-                {renderInstallationInfoIcon()}
-              </Tooltip>
-            )}
           </span>
         )
       }
