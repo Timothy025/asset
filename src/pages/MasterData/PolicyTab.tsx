@@ -955,6 +955,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const [chargerCatalog, setChargerCatalog] = useState<Array<{ oem?: string; model?: string; type?: string }>>([])
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false)
   const [previewFilterGaps, setPreviewFilterGaps] = useState(false)
+  const [hidePmWarning, setHidePmWarning] = useState(false)
+  const [hideApproverWarning, setHideApproverWarning] = useState(false)
 
   const [pmPolicies, setPmPolicies] = useLocalStorage<PMPolicy[]>(POLICY_STORAGE_KEY, INITIAL_PM_POLICIES)
   const [isPolicyEditorOpen, setIsPolicyEditorOpen] = useState(false)
@@ -2270,29 +2272,38 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             label: 'Preventive Maintenance',
             children: (
               <>
-                <div className="policy-table-gap-warning">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
-                    <div>
-                      <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
-                      <span className="gap-warning-desc">
-                        <strong>1 Station</strong> (Tech City Hub - Hosur Road) and{' '}
-                        <strong>2 Charger OEMs</strong> (Kempower, Delta) are currently not covered under any active policy.
-                      </span>
+                {!hidePmWarning && (
+                  <div className="policy-table-gap-warning">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
+                      <div>
+                        <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
+                        <span className="gap-warning-desc">
+                          <strong>1 Station</strong> (Tech City Hub - Hosur Road) and{' '}
+                          <strong>2 Charger OEMs</strong> (Kempower, Delta) are currently not covered under any active policy.
+                        </span>
+                      </div>
                     </div>
+                    <Button
+                      size="small"
+                      onClick={() => setHidePmWarning(true)}
+                      icon={<FontAwesomeIcon icon={faXmark} style={{ fontSize: 11 }} />}
+                      style={{
+                        borderColor: '#d9d9d9',
+                        color: '#595959',
+                        fontSize: '12px',
+                        borderRadius: '4px',
+                        height: '24px',
+                        padding: '0 8px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                      }}
+                    >
+                      Cancel
+                    </Button>
                   </div>
-                  <Button
-                    type="primary"
-                    size="small"
-                    onClick={() => {
-                      setPreviewFilterGaps(true)
-                      setIsPreviewModalOpen(true)
-                    }}
-                    style={{ backgroundColor: '#d46b08', borderColor: '#d46b08', fontWeight: 500 }}
-                  >
-                    View Coverage Report
-                  </Button>
-                </div>
+                )}
                 <Table
                   className="policy-nested-table"
                   columns={maintenancePolicyColumns}
@@ -2321,28 +2332,37 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             label: 'Approver and Assignee',
             children: (
               <>
-                <div className="policy-table-gap-warning">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
-                    <div>
-                      <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
-                      <span className="gap-warning-desc">
-                        <strong>1 Routing Territory</strong> (East Territory / Delta OEM Routing) has unassigned workflow approvers.
-                      </span>
+                {!hideApproverWarning && (
+                  <div className="policy-table-gap-warning">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
+                      <div>
+                        <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
+                        <span className="gap-warning-desc">
+                          <strong>1 Routing Territory</strong> (East Territory / Delta OEM Routing) has unassigned workflow approvers.
+                        </span>
+                      </div>
                     </div>
+                    <Button
+                      size="small"
+                      onClick={() => setHideApproverWarning(true)}
+                      icon={<FontAwesomeIcon icon={faXmark} style={{ fontSize: 11 }} />}
+                      style={{
+                        borderColor: '#d9d9d9',
+                        color: '#595959',
+                        fontSize: '12px',
+                        borderRadius: '4px',
+                        height: '24px',
+                        padding: '0 8px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                      }}
+                    >
+                      Cancel
+                    </Button>
                   </div>
-                  <Button
-                    type="primary"
-                    size="small"
-                    onClick={() => {
-                      setPreviewFilterGaps(true)
-                      setIsPreviewModalOpen(true)
-                    }}
-                    style={{ backgroundColor: '#d46b08', borderColor: '#d46b08', fontWeight: 500 }}
-                  >
-                    View Coverage Report
-                  </Button>
-                </div>
+                )}
                 <Table
                   className="policy-nested-table"
                   columns={pmPolicyColumns}
