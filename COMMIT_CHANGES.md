@@ -4,6 +4,24 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 94d69d6
+**Date:** 2026-09-10 15:10:37 +0530
+**Message:** feat(CoverageReport): remove gap navigator bar
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Removed the Gap Navigator Bar from the Policy Coverage Report modal:
+1. **Removed Gap Navigator Bar**:
+   - Deleted the `renderGapNavigatorBar()` function and removed its rendering from both Preventive Maintenance and Approver tabs.
+   - Cleaned up `.cascader-gap-navigator-bar`, `.gap-nav-title`, and `.gap-jump-pill` CSS styles.
+2. **Maintained Core Gap Navigation**:
+   - Kept the single metric card gap filter toggle (`handleToggleGapFilter`) and cascader column item click-to-gap drilldown and target animation intact.
+
+---
+
 ## Commit: fdcb83b
 **Date:** 2026-09-10 15:08:27 +0530
 **Message:** feat(CoverageReport): combine total and uncovered into single metric card like 3/52 and remove covered card
