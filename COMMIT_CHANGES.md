@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 8ca5276
+**Date:** 2026-09-10 13:36:00 +0530
+**Message:** feat(PolicyTab): replace view coverage report with cancel button to dismiss warning banner
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Updated the coverage gap warning alert banners above the master data policy tables:
+1. **Removed "View Coverage Report" Button**:
+   - Eliminated the orange "View Coverage Report" action button from the warning banners in both the "Preventive Maintenance" and "Approver and Assignee" table views.
+2. **Added Cancel Dismiss Button**:
+   - Added a compact "Cancel" button with an `xmark` icon (`faXmark`) to the right side of the warning banners.
+   - Handled via component React state (`hidePmWarning` and `hideApproverWarning`).
+   - Clicking "Cancel" immediately dismisses and hides the warning banner for the session.
+3. **Restoration on Refresh**:
+   - State is stored strictly in component memory without `localStorage` persistence, ensuring that upon page refresh the warning banners are automatically restored and visible again.
+
+---
+
 ## Commit: fe15871
 **Date:** 2026-09-10 13:32:13 +0530
 **Message:** feat(CoverageReport): use amber warning theme for metric cards and remove active filter badge
