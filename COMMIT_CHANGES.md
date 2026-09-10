@@ -4,6 +4,33 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 907dd55
+**Date:** 2026-09-10 11:36:44 +0530
+**Message:** feat(CoverageReport): progressive cascader drilldown, primary brand color, and country policy filter
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Implemented progressive disclosure, brand primary styling, and country row policy filtering in the Policy Coverage Report modal:
+1. **Progressive Cascader Drilldown**:
+   - Initial state displays only the top-level Country column (`Countries`).
+   - Selecting a country progressively expands the next level (`Regions`).
+   - Selecting a region progressively expands the next level (`States`).
+   - Selecting a state expands the leaf assets (`Chargers`, `Stations`, or `Approver Routing`).
+   - Clean prompt placeholders guide the user as subsequent levels are uncovered.
+2. **Replaced Green with Application Primary Color (`#E23151`)**:
+   - Policy badges (`.policy-applied-pill`) now render in the application brand primary color `#E23151` with crisp white text.
+   - Selected rows highlight with `#E23151` active indicator border and soft pink tint (`#FFF5F6`).
+   - Active chevrons, header stats, and summary cards use the application primary color instead of green.
+3. **Country Level Policy Filter & Search at the Rows**:
+   - Integrated a search input and policy select dropdown (`.cascader-column-filter`) right at the top of the Country column.
+   - Allows instant filtering of country rows by specific policy (e.g. `Country_Level_EBAD_Policy`, `First Staging Policy`, `Global default PM Policy`, etc.) or `⚠️ Uncovered / No Policy`.
+   - Country rows dynamically display their applied policies or aggregate count (e.g., `18 Policies` with an interactive hover tooltip detailing all active policies).
+
+---
+
 ## Commit: 6a8a7a6
 **Date:** 2026-09-10 11:33:02 +0530
 **Message:** style(CoverageReport): compact cascader layout, remove view toggle and level text
