@@ -986,18 +986,14 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     return !hasEastDeltaCoverage
   }, [pmPolicies])
 
-  // Active subtab warning status (true when gaps exist and warning banner not dismissed)
-  const currentSubTabHasWarning = useMemo(() => {
-    if (policySubTab === 'preventive-maintenance') {
-      return hasPmGaps && !hidePmWarning
-    } else {
-      return hasApproverGaps && !hideApproverWarning
-    }
-  }, [policySubTab, hasPmGaps, hidePmWarning, hasApproverGaps, hideApproverWarning])
+  // Active coverage gaps status (true when gaps exist, independent of in-page warning banner dismissal)
+  const hasCoverageGaps = useMemo(() => {
+    return hasPmGaps || hasApproverGaps
+  }, [hasPmGaps, hasApproverGaps])
 
   useEffect(() => {
-    onWarningStatusChange?.(currentSubTabHasWarning)
-  }, [currentSubTabHasWarning, onWarningStatusChange])
+    onWarningStatusChange?.(hasCoverageGaps)
+  }, [hasCoverageGaps, onWarningStatusChange])
 
   useEffect(() => {
     try {
@@ -1416,8 +1412,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       setPreviewFilterGaps(false)
       setIsPreviewModalOpen(true)
     },
-    hasWarning: currentSubTabHasWarning
-  }), [policySubTab, currentSubTabHasWarning])
+    hasWarning: hasCoverageGaps
+  }), [policySubTab, hasCoverageGaps])
 
   const pmPolicyColumns: ColumnsType<PMPolicy> = [
     {
