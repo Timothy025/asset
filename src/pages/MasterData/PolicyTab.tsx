@@ -24,7 +24,7 @@ import type { ColumnsType } from 'antd/es/table'
 import type { FormInstance } from 'antd/es/form'
 import { SearchOutlined } from '@ant-design/icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faEdit, faPlus, faCircleCheck, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faEdit, faPlus, faCircleCheck, faTrash, faXmark, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs'
 import useLocalStorage from '../../hooks/useLocalStorage'
 import HierarchyLevelsField from '../../components/HierarchyLevelsField/HierarchyLevelsField'
@@ -2216,52 +2216,95 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             key: 'preventive-maintenance',
             label: 'Preventive Maintenance',
             children: (
-              <Table
-                className="policy-nested-table"
-                columns={maintenancePolicyColumns}
-                dataSource={filteredMaintenancePolicies}
-                rowKey="id"
-                pagination={{
-                  total: filteredMaintenancePolicies.length,
-                  pageSize: 15,
-                  showSizeChanger: true,
-                  showQuickJumper: true,
-                  showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                  size: 'small',
-                  showLessItems: true
-                }}
-                scroll={{ x: 'max-content' }}
-                size="small"
-                bordered={false}
-                showHeader
-                locale={{ emptyText: 'No PM policies found' }}
-              />
+              <>
+                <div className="policy-table-gap-warning">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
+                    <div>
+                      <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
+                      <span className="gap-warning-desc">
+                        <strong>1 Station</strong> (Tech City Hub - Hosur Road) and{' '}
+                        <strong>2 Charger Models</strong> (Kempower DC Supercharge, Delta AC Wallbox) are currently not covered under any active policy.
+                      </span>
+                    </div>
+                  </div>
+                  <Button
+                    type="primary"
+                    size="small"
+                    onClick={() => setIsPreviewModalOpen(true)}
+                    style={{ backgroundColor: '#d46b08', borderColor: '#d46b08', fontWeight: 500 }}
+                  >
+                    View Coverage Report
+                  </Button>
+                </div>
+                <Table
+                  className="policy-nested-table"
+                  columns={maintenancePolicyColumns}
+                  dataSource={filteredMaintenancePolicies}
+                  rowKey="id"
+                  pagination={{
+                    total: filteredMaintenancePolicies.length,
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
+                    showLessItems: true
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader
+                  locale={{ emptyText: 'No PM policies found' }}
+                />
+              </>
             )
           },
           {
             key: 'approver-assignee',
             label: 'Approver and Assignee',
             children: (
-              <Table
-                className="policy-nested-table"
-                columns={pmPolicyColumns}
-                dataSource={filteredPmPolicies}
-                rowKey="id"
-                pagination={{
-                  total: filteredPmPolicies.length,
-                  pageSize: 15,
-                  showSizeChanger: true,
-                  showQuickJumper: true,
-                  showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                  size: 'small',
-                  showLessItems: true
-                }}
-                scroll={{ x: 'max-content' }}
-                size="small"
-                bordered={false}
-                showHeader
-                locale={{ emptyText: 'No policies found' }}
-              />
+              <>
+                <div className="policy-table-gap-warning">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
+                    <div>
+                      <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
+                      <span className="gap-warning-desc">
+                        <strong>1 Routing Territory</strong> (East Territory / Delta OEM Routing) has unassigned workflow approvers.
+                      </span>
+                    </div>
+                  </div>
+                  <Button
+                    type="primary"
+                    size="small"
+                    onClick={() => setIsPreviewModalOpen(true)}
+                    style={{ backgroundColor: '#d46b08', borderColor: '#d46b08', fontWeight: 500 }}
+                  >
+                    View Coverage Report
+                  </Button>
+                </div>
+                <Table
+                  className="policy-nested-table"
+                  columns={pmPolicyColumns}
+                  dataSource={filteredPmPolicies}
+                  rowKey="id"
+                  pagination={{
+                    total: filteredPmPolicies.length,
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
+                    showLessItems: true
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader
+                  locale={{ emptyText: 'No policies found' }}
+                />
+              </>
             )
           }
         ]}

@@ -253,3 +253,270 @@
   background: #e23151 !important;
 }
 
+/* ── Coverage Gap Top Warning in Modal ── */
+.policy-coverage-top-warning {
+  margin-bottom: 16px;
+  padding: 10px 16px;
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.policy-coverage-top-warning .warning-title {
+  font-weight: 600;
+  color: #873800;
+  font-size: 13px;
+}
+
+.policy-coverage-top-warning .warning-desc {
+  color: #612500;
+  font-size: 13px;
+}
+
+/* ── Gap-Centric Metric Cards ── */
+.policy-preview-stat-card.gap-stat {
+  background-color: #fff2f0 !important;
+  border: 1px solid #ffccc7 !important;
+}
+
+.policy-preview-stat-card.gap-stat:hover {
+  border-color: #cf1322 !important;
+  box-shadow: 0 2px 8px rgba(207, 19, 34, 0.15) !important;
+}
+
+.policy-preview-stat-card.gap-stat .summary-card-title {
+  color: #a8071a !important;
+  font-weight: 600 !important;
+}
+
+.policy-preview-stat-card.gap-stat .summary-card-count {
+  color: #cf1322 !important;
+  font-weight: 700 !important;
+}
+
+.policy-preview-stat-card.health-stat {
+  background-color: #f6ffed !important;
+  border: 1px solid #d9f7be !important;
+}
+
+.policy-preview-stat-card.health-stat .summary-card-title {
+  color: #389e0d !important;
+  font-weight: 600 !important;
+}
+
+.policy-preview-stat-card.health-stat .summary-card-count {
+  color: #237804 !important;
+}
+
+/* ── Level & View Sub-bar (Placed below tabs in Preventive Maintenance) ── */
+.pm-level-subbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0 12px 0;
+  gap: 12px;
+}
+
+/* ── Cascader Multi-Column Browser (Miller Columns Layout) ── */
+.cascader-report-wrapper {
+  margin-top: 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.cascader-report-columns {
+  display: flex;
+  overflow-x: auto;
+  min-height: 400px;
+  max-height: 480px;
+  background: #f9fafb;
+}
+
+.cascader-column {
+  flex: 1 0 270px;
+  min-width: 250px;
+  max-width: 330px;
+  border-right: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+}
+
+.cascader-column:last-child {
+  border-right: none;
+}
+
+.cascader-level-header {
+  height: 42px;
+  background: #f3f4f6;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e5e7eb;
+  user-select: none;
+}
+
+.cascader-level-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.cascader-level-stats {
+  font-size: 11px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.cascader-column-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.cascader-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  gap: 8px;
+  cursor: pointer;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background-color 0.15s ease;
+}
+
+.cascader-item-row:hover {
+  background-color: #f8fafc;
+}
+
+.cascader-item-row.selected {
+  background-color: #f0f7ff;
+  border-left: 3px solid #1890ff;
+}
+
+.cascader-item-row.has-gap {
+  background-color: #fffdf5;
+}
+
+.cascader-item-row.has-gap.selected {
+  background-color: #fff7e6;
+  border-left: 3px solid #fa8c16;
+}
+
+.cascader-item-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cascader-item-name {
+  font-size: 13px;
+  color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cascader-item-row.selected .cascader-item-name {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.cascader-item-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.cascader-item-sub .sub-covered {
+  color: #389e0d;
+  font-weight: 500;
+}
+
+.cascader-item-sub .sub-uncovered {
+  color: #cf1322;
+  font-weight: 600;
+}
+
+.cascader-item-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* ── Green Policy Applied Pill (Exact Reference Image Match) ── */
+.policy-applied-pill {
+  background-color: #389e0d;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 3px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Not Applied / Uncovered Warning Pill ── */
+.policy-uncovered-pill {
+  background-color: #fff2f0;
+  border: 1px solid #ffccc7;
+  color: #cf1322;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cascader-chevron {
+  font-size: 10px;
+  color: #9ca3af;
+  margin-left: 2px;
+}
+
+.cascader-item-row.selected .cascader-chevron {
+  color: #1890ff;
+  font-weight: bold;
+}
+
+.cascader-empty-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: #9ca3af;
+  font-size: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+
