@@ -4,6 +4,25 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 460b325
+**Date:** 2026-09-10 07:02:11 +0530
+**Message:** feat(Settings): add rejected by users notification to PM and Reactive Maintenance settings
+
+**Files Modified:**
+- src/data/notificationCatalog.ts
+- src/hooks/useNotificationInbox.ts
+
+**Summary:**
+Added notifications for work rejection by users in both Preventive Maintenance and Reactive Maintenance notification settings:
+1. **Preventive Maintenance**:
+   - Added `PM work has been rejected by the users` (key: `53`) directly following `Preventive Maintenance moved to accepted status` (key: `51`).
+2. **Reactive Maintenance**:
+   - Added `Reactive work has been rejected by the users` (key: `54`) directly following `Work moved to accepted status` (key: `52`).
+3. **Mock Notification Seed**:
+   - Added seed notification entries in `useNotificationInbox.ts` with `tone: 'critical'`, appropriate references (`PM-REJ-005` and `RM-REJ-006`), and links to their respective management views.
+
+---
+
 ## Commit: 6ecdd73
 **Date:** 2026-09-09 22:46:47 +0530
 **Message:** feat(ChecklistModal): place 3-dots menu before section caret and set edit icon color to black
