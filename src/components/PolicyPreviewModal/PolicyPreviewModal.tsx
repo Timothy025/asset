@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Modal, Segmented, Button, Tabs, Select, Input, Tooltip, Popover } from 'antd';
-import { SearchOutlined, FilterFilled } from '@ant-design/icons';
+import { Modal, Segmented, Button, Tabs } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faTriangleExclamation
@@ -60,89 +59,6 @@ export const getAllPoliciesInNode = (node: CascaderLevelNode): string[] => {
   return Array.from(policies);
 };
 
-
-// Installation Info Icon matching PolicyTab.tsx table
-const renderInstallationInfoIcon = () => (
-  <span
-    style={{
-      display: 'inline-block',
-      width: '14px',
-      height: '14px',
-      borderRadius: '50%',
-      border: '1px solid #d9d9d9',
-      backgroundColor: '#f5f5f5',
-      fontSize: '9px',
-      color: '#666666',
-      cursor: 'pointer',
-      textAlign: 'center',
-      lineHeight: '14px',
-      fontWeight: 'bold',
-      flexShrink: 0,
-      marginLeft: '4px'
-    }}
-  >
-    i
-  </span>
-);
-
-// Hover Popover showing only the policy name(s) per user instruction
-const renderPolicyHoverCard = (policyNames: string[]) => {
-  if (!policyNames || policyNames.length === 0) return null;
-
-  if (policyNames.length === 1) {
-    return (
-      <div
-        style={{
-          padding: '6px 10px',
-          fontSize: '12px',
-          fontWeight: 600,
-          color: '#1f2937',
-          maxWidth: '320px',
-          textAlign: 'left',
-          lineHeight: '1.4'
-        }}
-      >
-        {policyNames[0]}
-      </div>
-    );
-  }
-
-  return (
-    <div style={{ minWidth: '180px', maxWidth: '320px', padding: '8px 10px', textAlign: 'left' }}>
-      <div
-        style={{
-          fontSize: '11px',
-          fontWeight: 600,
-          color: '#6b7280',
-          textTransform: 'uppercase',
-          marginBottom: '6px',
-          letterSpacing: '0.4px'
-        }}
-      >
-        Applied Policies ({policyNames.length})
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-        {policyNames.map((polName, idx) => (
-          <div
-            key={idx}
-            style={{
-              fontSize: '12px',
-              fontWeight: 500,
-              color: '#1f2937',
-              backgroundColor: '#f8fafc',
-              border: '1px solid #e2e8f0',
-              borderRadius: '4px',
-              padding: '4px 8px',
-              lineHeight: '1.4'
-            }}
-          >
-            {polName}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
 
 // ── Multi-level Cascader Hierarchy Data using REAL Country Names and REAL Application Policies ──
 const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
@@ -449,41 +365,41 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
         id: 'region_East',
         name: 'East',
         level: 'region',
-        policyName: undefined,
-        isCovered: false,
-        coveredCount: 0,
+        policyName: 'Monthly India Charger Fleet PM',
+        isCovered: true,
+        coveredCount: 4,
         totalCount: 4,
-        uncoveredCount: 4,
+        uncoveredCount: 0,
         children: [
           {
             id: 'state_West_Bengal',
             name: 'West Bengal',
             level: 'state',
-            policyName: undefined,
-            isCovered: false,
-            coveredCount: 0,
+            policyName: 'Monthly India Charger Fleet PM',
+            isCovered: true,
+            coveredCount: 4,
             totalCount: 4,
-            uncoveredCount: 4,
+            uncoveredCount: 0,
             children: [
               {
                 id: 'ct_dc_wb',
                 name: 'DC Fast Charger',
                 level: 'chargerType',
-                policyName: undefined,
-                isCovered: false,
-                coveredCount: 0,
+                policyName: 'Monthly India Charger Fleet PM',
+                isCovered: true,
+                coveredCount: 4,
                 totalCount: 4,
-                uncoveredCount: 4,
+                uncoveredCount: 0,
                 children: [
                   {
                     id: 'oem_delta_wb',
                     name: 'Delta',
                     level: 'oem',
-                    policyName: undefined,
-                    isCovered: false,
-                    coveredCount: 0,
+                    policyName: 'Monthly India Charger Fleet PM',
+                    isCovered: true,
+                    coveredCount: 4,
                     totalCount: 4,
-                    uncoveredCount: 4,
+                    uncoveredCount: 0,
                     chargers: 4
                   }
                 ]
@@ -840,119 +756,23 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
     id: 'country_Spain',
     name: 'Spain',
     level: 'country',
-    policyName: undefined,
-    isCovered: false,
-    coveredCount: 0,
+    policyName: 'European Fleet Standard Policy',
+    isCovered: true,
+    coveredCount: 3,
     totalCount: 3,
-    uncoveredCount: 3,
-    children: [
-      {
-        id: 'r_esp_mad',
-        name: 'Madrid',
-        level: 'region',
-        policyName: undefined,
-        isCovered: false,
-        coveredCount: 0,
-        totalCount: 3,
-        uncoveredCount: 3,
-        children: [
-          {
-            id: 'st_esp_mad',
-            name: 'Madrid',
-            level: 'state',
-            policyName: undefined,
-            isCovered: false,
-            coveredCount: 0,
-            totalCount: 3,
-            uncoveredCount: 3,
-            children: [
-              {
-                id: 'ct_esp_dc',
-                name: 'DC Fast Charger',
-                level: 'chargerType',
-                policyName: undefined,
-                isCovered: false,
-                coveredCount: 0,
-                totalCount: 3,
-                uncoveredCount: 3,
-                children: [
-                  {
-                    id: 'oem_esp_delta',
-                    name: 'Delta',
-                    level: 'oem',
-                    policyName: undefined,
-                    isCovered: false,
-                    coveredCount: 0,
-                    totalCount: 3,
-                    uncoveredCount: 3,
-                    chargers: 3
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ]
+    uncoveredCount: 0,
+    children: []
   },
   {
     id: 'country_Japan',
     name: 'Japan',
     level: 'country',
-    policyName: undefined,
-    isCovered: false,
-    coveredCount: 0,
+    policyName: 'Asia-Pacific Regional Policy',
+    isCovered: true,
+    coveredCount: 4,
     totalCount: 4,
-    uncoveredCount: 4,
-    children: [
-      {
-        id: 'r_jp_tok',
-        name: 'Kanto',
-        level: 'region',
-        policyName: undefined,
-        isCovered: false,
-        coveredCount: 0,
-        totalCount: 4,
-        uncoveredCount: 4,
-        children: [
-          {
-            id: 'st_jp_tok',
-            name: 'Tokyo',
-            level: 'state',
-            policyName: undefined,
-            isCovered: false,
-            coveredCount: 0,
-            totalCount: 4,
-            uncoveredCount: 4,
-            children: [
-              {
-                id: 'ct_jp_dc',
-                name: 'DC Fast Charger',
-                level: 'chargerType',
-                policyName: undefined,
-                isCovered: false,
-                coveredCount: 0,
-                totalCount: 4,
-                uncoveredCount: 4,
-                children: [
-                  {
-                    id: 'oem_jp_abb',
-                    name: 'ABB',
-                    level: 'oem',
-                    policyName: undefined,
-                    isCovered: false,
-                    coveredCount: 0,
-                    totalCount: 4,
-                    uncoveredCount: 4,
-                    chargers: 4
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ]
+    uncoveredCount: 0,
+    children: []
   }
 ];
 
@@ -1199,22 +1019,22 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     id: 'country_Spain',
     name: 'Spain',
     level: 'country',
-    policyName: undefined,
-    isCovered: false,
-    coveredCount: 0,
+    policyName: 'European Fleet Standard Policy',
+    isCovered: true,
+    coveredCount: 3,
     totalCount: 3,
-    uncoveredCount: 3,
+    uncoveredCount: 0,
     children: []
   },
   {
     id: 'country_Japan',
     name: 'Japan',
     level: 'country',
-    policyName: undefined,
-    isCovered: false,
-    coveredCount: 0,
+    policyName: 'Asia-Pacific Regional Policy',
+    isCovered: true,
+    coveredCount: 4,
     totalCount: 4,
-    uncoveredCount: 4,
+    uncoveredCount: 0,
     children: []
   }
 ];
@@ -1422,133 +1242,183 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
     id: 'country_Spain',
     name: 'Spain',
     level: 'country',
-    policyName: undefined,
-    isCovered: false,
-    coveredCount: 0,
+    policyName: 'European Fleet Standard Policy',
+    isCovered: true,
+    coveredCount: 2,
     totalCount: 2,
-    uncoveredCount: 2,
+    uncoveredCount: 0,
     children: []
   },
   {
     id: 'country_Japan',
     name: 'Japan',
     level: 'country',
-    policyName: undefined,
-    isCovered: false,
-    coveredCount: 0,
+    policyName: 'Asia-Pacific Regional Policy',
+    isCovered: true,
+    coveredCount: 2,
     totalCount: 2,
-    uncoveredCount: 2,
+    uncoveredCount: 0,
     children: []
   }
 ];
+
+export interface GapItem {
+  id: string;
+  name: string;
+  count?: number;
+  countryId: string;
+  countryName: string;
+  regionId: string;
+  regionName: string;
+  stateId: string;
+  stateName: string;
+  chargerTypeId?: string;
+  chargerTypeName?: string;
+  oemId?: string;
+  oemName?: string;
+  breadcrumb: string;
+  shortPath: string;
+}
+
+export const findAllGaps = (nodes: CascaderLevelNode[]): GapItem[] => {
+  const gaps: GapItem[] = [];
+
+  for (const country of nodes) {
+    if (country.isCovered && (!country.uncoveredCount || country.uncoveredCount === 0)) {
+      continue;
+    }
+    if (!country.children || country.children.length === 0) {
+      if (!country.isCovered) {
+        gaps.push({
+          id: country.id,
+          name: country.name,
+          countryId: country.id,
+          countryName: country.name,
+          regionId: '',
+          regionName: '',
+          stateId: '',
+          stateName: '',
+          breadcrumb: country.name,
+          shortPath: country.name
+        });
+      }
+      continue;
+    }
+
+    for (const region of country.children) {
+      if (region.isCovered && (!region.uncoveredCount || region.uncoveredCount === 0)) {
+        continue;
+      }
+      if (!region.children || region.children.length === 0) {
+        if (!region.isCovered) {
+          gaps.push({
+            id: region.id,
+            name: region.name,
+            countryId: country.id,
+            countryName: country.name,
+            regionId: region.id,
+            regionName: region.name,
+            stateId: '',
+            stateName: '',
+            breadcrumb: `${country.name} > ${region.name}`,
+            shortPath: `${region.name} (${country.name})`
+          });
+        }
+        continue;
+      }
+
+      for (const state of region.children) {
+        if (state.isCovered && (!state.uncoveredCount || state.uncoveredCount === 0)) {
+          continue;
+        }
+        if (!state.children || state.children.length === 0) {
+          if (!state.isCovered) {
+            gaps.push({
+              id: state.id,
+              name: state.name,
+              countryId: country.id,
+              countryName: country.name,
+              regionId: region.id,
+              regionName: region.name,
+              stateId: state.id,
+              stateName: state.name,
+              breadcrumb: `${country.name} > ${region.name} > ${state.name}`,
+              shortPath: `${state.name} (${region.name})`
+            });
+          }
+          continue;
+        }
+
+        for (const l4 of state.children) {
+          if (l4.isCovered && (!l4.uncoveredCount || l4.uncoveredCount === 0)) {
+            continue;
+          }
+          if (!l4.children || l4.children.length === 0) {
+            if (!l4.isCovered) {
+              gaps.push({
+                id: l4.id,
+                name: l4.name,
+                count: l4.chargers || l4.totalCount,
+                countryId: country.id,
+                countryName: country.name,
+                regionId: region.id,
+                regionName: region.name,
+                stateId: state.id,
+                stateName: state.name,
+                chargerTypeId: l4.id,
+                breadcrumb: `${country.name} > ${region.name} > ${state.name} > ${l4.name}`,
+                shortPath: `${l4.name} (${state.name})`
+              });
+            }
+            continue;
+          }
+
+          for (const l5 of l4.children) {
+            if (!l5.isCovered) {
+              gaps.push({
+                id: l5.id,
+                name: l5.name,
+                count: l5.chargers || l5.totalCount,
+                countryId: country.id,
+                countryName: country.name,
+                regionId: region.id,
+                regionName: region.name,
+                stateId: state.id,
+                stateName: state.name,
+                chargerTypeId: l4.id,
+                chargerTypeName: l4.name,
+                oemId: l5.id,
+                oemName: l5.name,
+                breadcrumb: `${country.name} > ${region.name} > ${state.name} > ${l4.name} > ${l5.name}`,
+                shortPath: `${l5.name} (${l4.name} · ${state.name})`
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return gaps;
+};
 
 const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   open,
   onClose,
   activeSubTab = 'preventive-maintenance',
-  maintenancePolicies,
-  pmPolicies,
-  initialFilterGapsOnly = false,
-  onTakeAction
+  initialFilterGapsOnly = false
 }) => {
   const [selectedView, setSelectedView] = useState<'preventive-maintenance' | 'approver-assignee'>(activeSubTab);
   const [pmLevel, setPmLevel] = useState<'charger' | 'station'>('charger');
   const [filterGapsOnly, setFilterGapsOnly] = useState(false);
+  const [targetedGapId, setTargetedGapId] = useState<string | null>(null);
 
   // Progressive Cascader Column selections:
-  // Starts with null so initially only the Country column is visible!
   const [selectedCountryId, setSelectedCountryId] = useState<string | null>(null);
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const [selectedStateId, setSelectedStateId] = useState<string | null>(null);
   const [selectedChargerTypeId, setSelectedChargerTypeId] = useState<string | null>(null);
   const [selectedOemId, setSelectedOemId] = useState<string | null>(null);
-
-  // Per-column search and policy filter states
-  const [colSearch, setColSearch] = useState<Record<string, string>>({});
-  const [colPolicy, setColPolicy] = useState<Record<string, string>>({});
-  const [tempColSearch, setTempColSearch] = useState<Record<string, string>>({});
-  const [tempColPolicy, setTempColPolicy] = useState<Record<string, string>>({});
-  const [searchPopoverOpen, setSearchPopoverOpen] = useState<Record<string, boolean>>({});
-  const [filterPopoverOpen, setFilterPopoverOpen] = useState<Record<string, boolean>>({});
-
-  // Helper to find progressive drilldown path to first gap/uncovered node
-  const findFirstGapPath = (
-    nodes: CascaderLevelNode[]
-  ): {
-    countryId: string | null;
-    regionId: string | null;
-    stateId: string | null;
-    chargerTypeId: string | null;
-    oemId: string | null;
-  } => {
-    for (const country of nodes) {
-      const countryHasGap = !country.isCovered || (country.uncoveredCount !== undefined && country.uncoveredCount > 0);
-      if (countryHasGap) {
-        if (country.children && country.children.length > 0) {
-          for (const region of country.children) {
-            const regionHasGap = !region.isCovered || (region.uncoveredCount !== undefined && region.uncoveredCount > 0);
-            if (regionHasGap) {
-              if (region.children && region.children.length > 0) {
-                for (const state of region.children) {
-                  const stateHasGap = !state.isCovered || (state.uncoveredCount !== undefined && state.uncoveredCount > 0);
-                  if (stateHasGap) {
-                    if (state.children && state.children.length > 0) {
-                      for (const l4 of state.children) {
-                        const l4HasGap = !l4.isCovered || (l4.uncoveredCount !== undefined && l4.uncoveredCount > 0);
-                        if (l4HasGap) {
-                          if (l4.children && l4.children.length > 0) {
-                            for (const l5 of l4.children) {
-                              const l5HasGap = !l5.isCovered || (l5.uncoveredCount !== undefined && l5.uncoveredCount > 0);
-                              if (l5HasGap) {
-                                return {
-                                  countryId: country.id,
-                                  regionId: region.id,
-                                  stateId: state.id,
-                                  chargerTypeId: l4.id,
-                                  oemId: l5.id
-                                };
-                              }
-                            }
-                            return {
-                              countryId: country.id,
-                              regionId: region.id,
-                              stateId: state.id,
-                              chargerTypeId: l4.id,
-                              oemId: l4.children[0].id
-                            };
-                          }
-                          return {
-                            countryId: country.id,
-                            regionId: region.id,
-                            stateId: state.id,
-                            chargerTypeId: l4.id,
-                            oemId: null
-                          };
-                        }
-                      }
-                      return {
-                        countryId: country.id,
-                        regionId: region.id,
-                        stateId: state.id,
-                        chargerTypeId: state.children[0].id,
-                        oemId: null
-                      };
-                    }
-                    return { countryId: country.id, regionId: region.id, stateId: state.id, chargerTypeId: null, oemId: null };
-                  }
-                }
-                return { countryId: country.id, regionId: region.id, stateId: region.children[0].id, chargerTypeId: null, oemId: null };
-              }
-              return { countryId: country.id, regionId: region.id, stateId: null, chargerTypeId: null, oemId: null };
-            }
-          }
-          return { countryId: country.id, regionId: country.children[0].id, stateId: null, chargerTypeId: null, oemId: null };
-        }
-        return { countryId: country.id, regionId: null, stateId: null, chargerTypeId: null, oemId: null };
-      }
-    }
-    return { countryId: null, regionId: null, stateId: null, chargerTypeId: null, oemId: null };
-  };
 
   // Active Cascader Dataset based on view and level
   const activeCascaderData = useMemo(() => {
@@ -1558,10 +1428,48 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     return pmLevel === 'charger' ? PM_CHARGER_CASCADER_DATA : PM_STATION_CASCADER_DATA;
   }, [selectedView, pmLevel]);
 
-  // Handler to toggle gap filtering and auto-drilldown to uncover gaps
+  // Compute all leaf gaps across the active cascader dataset
+  const allGaps = useMemo(() => {
+    return findAllGaps(activeCascaderData);
+  }, [activeCascaderData]);
+
+  // Navigate directly to a specific gap
+  const navigateToGap = (gap: GapItem) => {
+    setTargetedGapId(gap.id);
+    setSelectedCountryId(gap.countryId || null);
+    setSelectedRegionId(gap.regionId || null);
+    setSelectedStateId(gap.stateId || null);
+    setSelectedChargerTypeId(gap.chargerTypeId || null);
+    setSelectedOemId(gap.oemId || gap.id);
+  };
+
+  // Helper to find and navigate to the gap belonging to a node
+  const navigateToNodeGap = (node: CascaderLevelNode) => {
+    const match = allGaps.find(
+      (g) =>
+        g.id === node.id ||
+        g.oemId === node.id ||
+        g.chargerTypeId === node.id ||
+        g.stateId === node.id ||
+        g.regionId === node.id ||
+        g.countryId === node.id
+    );
+    if (match) {
+      navigateToGap(match);
+    } else {
+      if (node.level === 'country') setSelectedCountryId(node.id);
+      else if (node.level === 'region') setSelectedRegionId(node.id);
+      else if (node.level === 'state') setSelectedStateId(node.id);
+      else if (node.level === 'chargerType') setSelectedChargerTypeId(node.id);
+      else if (node.level === 'oem') setSelectedOemId(node.id);
+    }
+  };
+
+  // Handler to toggle gap filtering
   const handleToggleGapFilter = () => {
     if (filterGapsOnly) {
       setFilterGapsOnly(false);
+      setTargetedGapId(null);
       setSelectedCountryId(null);
       setSelectedRegionId(null);
       setSelectedStateId(null);
@@ -1569,17 +1477,11 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       setSelectedOemId(null);
     } else {
       setFilterGapsOnly(true);
-      const path = findFirstGapPath(activeCascaderData);
-      if (path.countryId) {
-        setSelectedCountryId(path.countryId);
-        setSelectedRegionId(path.regionId);
-        setSelectedStateId(path.stateId);
-        setSelectedChargerTypeId(path.chargerTypeId);
-        setSelectedOemId(path.oemId);
+      if (allGaps.length > 0) {
+        navigateToGap(allGaps[0]);
       }
     }
   };
-
 
   // Synchronize when modal is opened
   useEffect(() => {
@@ -1587,14 +1489,18 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       setSelectedView(activeSubTab);
       const shouldFilterGaps = Boolean(initialFilterGapsOnly);
       setFilterGapsOnly(shouldFilterGaps);
+      setTargetedGapId(null);
       if (shouldFilterGaps) {
-        const dataset = activeSubTab === 'approver-assignee' ? APPROVER_CASCADER_DATA : (pmLevel === 'charger' ? PM_CHARGER_CASCADER_DATA : PM_STATION_CASCADER_DATA);
-        const path = findFirstGapPath(dataset);
-        setSelectedCountryId(path.countryId);
-        setSelectedRegionId(path.regionId);
-        setSelectedStateId(path.stateId);
-        setSelectedChargerTypeId(path.chargerTypeId);
-        setSelectedOemId(path.oemId);
+        const dataset =
+          activeSubTab === 'approver-assignee'
+            ? APPROVER_CASCADER_DATA
+            : pmLevel === 'charger'
+            ? PM_CHARGER_CASCADER_DATA
+            : PM_STATION_CASCADER_DATA;
+        const gaps = findAllGaps(dataset);
+        if (gaps.length > 0) {
+          navigateToGap(gaps[0]);
+        }
       } else {
         setSelectedCountryId(null);
         setSelectedRegionId(null);
@@ -1602,25 +1508,23 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         setSelectedChargerTypeId(null);
         setSelectedOemId(null);
       }
-      setColSearch({});
-      setColPolicy({});
-      setTempColSearch({});
-      setTempColPolicy({});
-      setSearchPopoverOpen({});
-      setFilterPopoverOpen({});
     }
   }, [open, activeSubTab, initialFilterGapsOnly]);
 
   // Reset drilldown selections when switching subtabs or level
   useEffect(() => {
+    setTargetedGapId(null);
     if (filterGapsOnly) {
-      const dataset = selectedView === 'approver-assignee' ? APPROVER_CASCADER_DATA : (pmLevel === 'charger' ? PM_CHARGER_CASCADER_DATA : PM_STATION_CASCADER_DATA);
-      const path = findFirstGapPath(dataset);
-      setSelectedCountryId(path.countryId);
-      setSelectedRegionId(path.regionId);
-      setSelectedStateId(path.stateId);
-      setSelectedChargerTypeId(path.chargerTypeId);
-      setSelectedOemId(path.oemId);
+      const dataset =
+        selectedView === 'approver-assignee'
+          ? APPROVER_CASCADER_DATA
+          : pmLevel === 'charger'
+          ? PM_CHARGER_CASCADER_DATA
+          : PM_STATION_CASCADER_DATA;
+      const gaps = findAllGaps(dataset);
+      if (gaps.length > 0) {
+        navigateToGap(gaps[0]);
+      }
     } else {
       setSelectedCountryId(null);
       setSelectedRegionId(null);
@@ -1628,161 +1532,80 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       setSelectedChargerTypeId(null);
       setSelectedOemId(null);
     }
-    setColSearch({});
-    setColPolicy({});
-    setTempColSearch({});
-    setTempColPolicy({});
-    setSearchPopoverOpen({});
-    setFilterPopoverOpen({});
   }, [selectedView, pmLevel]);
 
-  // Collect all distinct policies present across all countries in the dataset
-  // and merge with real configured policies from props
-  const availableCountryPolicies = useMemo(() => {
-    const policySet = new Set<string>();
-    activeCascaderData.forEach((countryNode) => {
-      getAllPoliciesInNode(countryNode).forEach((p) => policySet.add(p));
-    });
-
-    if (selectedView === 'preventive-maintenance' && maintenancePolicies && maintenancePolicies.length > 0) {
-      maintenancePolicies.forEach((p) => {
-        const name = p.policyName || p.name;
-        if (name && name.trim()) policySet.add(name);
-      });
-    } else if (selectedView === 'approver-assignee' && pmPolicies && pmPolicies.length > 0) {
-      pmPolicies.forEach((p) => {
-        const name = p.name || p.policyName;
-        if (name && name.trim()) policySet.add(name);
-      });
-    }
-
-    return Array.from(policySet).sort();
-  }, [activeCascaderData, selectedView, maintenancePolicies, pmPolicies]);
-
-  // Helper to extract distinct policies across an array of nodes
-  const extractPolicies = (nodes: CascaderLevelNode[] | undefined): string[] => {
+  // Helper to filter nodes in any cascader column by gap
+  const filterNodes = (nodes: CascaderLevelNode[] | undefined): CascaderLevelNode[] => {
     if (!nodes || nodes.length === 0) return [];
-    const set = new Set<string>();
-    nodes.forEach((n) => {
-      getAllPoliciesInNode(n).forEach((p) => set.add(p));
-    });
-    return Array.from(set).sort();
-  };
-
-  // Helper to filter nodes in any cascader column
-  const filterNodes = (
-    nodes: CascaderLevelNode[] | undefined,
-    levelKey: string,
-    isLeaf: boolean = false
-  ): CascaderLevelNode[] => {
-    if (!nodes || nodes.length === 0) return [];
-    const search = (colSearch[levelKey] || '').trim().toLowerCase();
-    const policy = colPolicy[levelKey] || 'ALL';
+    if (!filterGapsOnly) return nodes;
 
     return nodes.filter((item) => {
-      // 1. Global Gap Toggle
       const hasGap = !item.isCovered || (item.uncoveredCount !== undefined && item.uncoveredCount > 0);
-      if (filterGapsOnly && !hasGap) return false;
-
-      // 2. Column Policy Filter
-      if (policy === 'UNCOVERED') {
-        if (!hasGap) return false;
-      } else if (policy !== 'ALL') {
-        if (isLeaf) {
-          if (item.policyName !== policy) return false;
-        } else {
-          const itemPolicies = getAllPoliciesInNode(item);
-          if (!itemPolicies.includes(policy)) return false;
-        }
-      }
-
-      // 3. Column Search Query
-      if (search) {
-        const nameMatches = item.name.toLowerCase().includes(search);
-        const policyMatches = isLeaf
-          ? (item.policyName ? item.policyName.toLowerCase().includes(search) : false)
-          : getAllPoliciesInNode(item).some((p) => p.toLowerCase().includes(search));
-        const approverMatches = item.approver ? item.approver.toLowerCase().includes(search) : false;
-        if (!nameMatches && !policyMatches && !approverMatches) return false;
-      }
-
-      return true;
+      return hasGap;
     });
   };
 
-  // Progressive Cascader Columns:
-  // Starts with Country column; choosing a country shows the next level!
+  // Progressive Cascader Columns
   const cascaderColumns = useMemo(() => {
     const cols: {
       levelTitle: string;
       levelKey: string;
       items: CascaderLevelNode[];
       selectedId: string | null;
-      policies: string[];
       onSelect: (item: CascaderLevelNode) => void;
     }[] = [];
 
-    // ── Column 1: Countries (Always visible) ──
+    // Column 1: Countries (Always visible)
     cols.push({
       levelTitle: 'Countries',
       levelKey: 'col_country',
-      items: filterNodes(activeCascaderData, 'col_country', false),
+      items: filterNodes(activeCascaderData),
       selectedId: selectedCountryId,
-      policies: availableCountryPolicies,
       onSelect: (item: CascaderLevelNode) => {
         setSelectedCountryId(item.id);
         setSelectedRegionId(null);
         setSelectedStateId(null);
         setSelectedChargerTypeId(null);
         setSelectedOemId(null);
-        setColSearch((prev) => ({ ...prev, col_region: '', col_state: '', col_charger_type: '', col_oem: '', col_detail: '' }));
-        setColPolicy((prev) => ({ ...prev, col_region: 'ALL', col_state: 'ALL', col_charger_type: 'ALL', col_oem: 'ALL', col_detail: 'ALL' }));
       }
     });
 
     // Find the selected Country node
     const selectedCountryNode = activeCascaderData.find((c) => c.id === selectedCountryId);
 
-    // ── Column 2: Regions / Next Level (Only when country chosen and has children) ──
+    // Column 2: Regions / Next Level (Only when country chosen and has children)
     if (selectedCountryNode && selectedCountryNode.children && selectedCountryNode.children.length > 0) {
       const level2Title = selectedCountryNode.children[0]?.level === 'station' ? 'Stations' : 'Regions';
       const rawChildren = selectedCountryNode.children;
-      const isLeaf2 = selectedCountryNode.children[0]?.level === 'station' && (!selectedCountryNode.children[0]?.children || selectedCountryNode.children[0]?.children.length === 0);
 
       cols.push({
         levelTitle: level2Title,
         levelKey: 'col_region',
-        items: filterNodes(rawChildren, 'col_region', isLeaf2),
+        items: filterNodes(rawChildren),
         selectedId: selectedRegionId,
-        policies: extractPolicies(rawChildren),
         onSelect: (item: CascaderLevelNode) => {
           setSelectedRegionId(item.id);
           setSelectedStateId(null);
           setSelectedChargerTypeId(null);
           setSelectedOemId(null);
-          setColSearch((prev) => ({ ...prev, col_state: '', col_charger_type: '', col_oem: '', col_detail: '' }));
-          setColPolicy((prev) => ({ ...prev, col_state: 'ALL', col_charger_type: 'ALL', col_oem: 'ALL', col_detail: 'ALL' }));
         }
       });
 
       // Find selected Region node
       const selectedRegionNode = selectedCountryNode.children.find((r) => r.id === selectedRegionId);
 
-      // ── Column 3: States (Only when region chosen and has children) ──
+      // Column 3: States (Only when region chosen and has children)
       if (selectedRegionNode && selectedRegionNode.children && selectedRegionNode.children.length > 0) {
         const rawStates = selectedRegionNode.children;
         cols.push({
           levelTitle: 'States',
           levelKey: 'col_state',
-          items: filterNodes(rawStates, 'col_state', false),
+          items: filterNodes(rawStates),
           selectedId: selectedStateId,
-          policies: extractPolicies(rawStates),
           onSelect: (item: CascaderLevelNode) => {
             setSelectedStateId(item.id);
             setSelectedChargerTypeId(null);
             setSelectedOemId(null);
-            setColSearch((prev) => ({ ...prev, col_charger_type: '', col_oem: '', col_detail: '' }));
-            setColPolicy((prev) => ({ ...prev, col_charger_type: 'ALL', col_oem: 'ALL', col_detail: 'ALL' }));
           }
         });
 
@@ -1791,35 +1614,34 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
         if (selectedStateNode && selectedStateNode.children && selectedStateNode.children.length > 0) {
           if (selectedView === 'preventive-maintenance' && pmLevel === 'charger') {
-            // ── Column 4: Charger Type (AC / DC) ──
+            // Column 4: Charger Type (AC / DC)
             const rawChargerTypes = selectedStateNode.children;
             cols.push({
               levelTitle: 'Charger Type',
               levelKey: 'col_charger_type',
-              items: filterNodes(rawChargerTypes, 'col_charger_type', false),
+              items: filterNodes(rawChargerTypes),
               selectedId: selectedChargerTypeId,
-              policies: extractPolicies(rawChargerTypes),
               onSelect: (item: CascaderLevelNode) => {
                 setSelectedChargerTypeId(item.id);
                 setSelectedOemId(null);
-                setColSearch((prev) => ({ ...prev, col_oem: '' }));
-                setColPolicy((prev) => ({ ...prev, col_oem: 'ALL' }));
               }
             });
 
             // Find selected Charger Type node
             const selectedChargerTypeNode = selectedStateNode.children.find((ct) => ct.id === selectedChargerTypeId);
             if (selectedChargerTypeNode && selectedChargerTypeNode.children && selectedChargerTypeNode.children.length > 0) {
-              // ── Column 5: OEM / Make (Leaf Level) ──
+              // Column 5: OEM / Make (Leaf Level)
               const rawOems = selectedChargerTypeNode.children;
 
               cols.push({
                 levelTitle: 'OEM / Make',
                 levelKey: 'col_oem',
-                items: filterNodes(rawOems, 'col_oem', true),
-                selectedId: null,
-                policies: extractPolicies(rawOems),
-                onSelect: () => {}
+                items: filterNodes(rawOems),
+                selectedId: selectedOemId,
+                onSelect: (item: CascaderLevelNode) => {
+                  setSelectedOemId(item.id);
+                  setTargetedGapId(item.id);
+                }
               });
             }
           } else {
@@ -1833,10 +1655,12 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             cols.push({
               levelTitle: level4Title,
               levelKey: 'col_detail',
-              items: filterNodes(rawLeaves, 'col_detail', true),
-              selectedId: null,
-              policies: extractPolicies(rawLeaves),
-              onSelect: () => {}
+              items: filterNodes(rawLeaves),
+              selectedId: selectedOemId,
+              onSelect: (item: CascaderLevelNode) => {
+                setSelectedOemId(item.id);
+                setTargetedGapId(item.id);
+              }
             });
           }
         }
@@ -1853,127 +1677,49 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     selectedOemId,
     selectedView,
     pmLevel,
-    filterGapsOnly,
-    colSearch,
-    colPolicy,
-    availableCountryPolicies
+    filterGapsOnly
   ]);
 
-  // Render search popover dropdown for a specific cascader header
-  const renderSearchPopover = (levelKey: string, levelTitle: string) => {
-    const currentSearch = colSearch[levelKey] || '';
-    const tempVal = tempColSearch[levelKey] ?? currentSearch;
+  // Gap Navigator Bar rendered below summary cards
+  const renderGapNavigatorBar = () => {
+    if (allGaps.length === 0) return null;
 
     return (
-      <div style={{ padding: '8px 4px', width: 220 }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-          Search {levelTitle}
-        </div>
-        <Input
-          size="small"
-          placeholder={`Search ${levelTitle.toLowerCase()}...`}
-          prefix={<SearchOutlined style={{ color: '#9ca3af' }} />}
-          value={tempVal}
-          onChange={(e) => {
-            const val = e.target.value;
-            setTempColSearch((prev) => ({ ...prev, [levelKey]: val }));
-            setColSearch((prev) => ({ ...prev, [levelKey]: val }));
-          }}
-          onPressEnter={() => {
-            setColSearch((prev) => ({ ...prev, [levelKey]: tempVal }));
-            setSearchPopoverOpen((prev) => ({ ...prev, [levelKey]: false }));
-          }}
-          allowClear
-          style={{ marginBottom: 10, display: 'block' }}
-          autoFocus
-        />
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-          <Button
-            size="small"
-            onClick={() => {
-              setTempColSearch((prev) => ({ ...prev, [levelKey]: '' }));
-              setColSearch((prev) => ({ ...prev, [levelKey]: '' }));
-              setSearchPopoverOpen((prev) => ({ ...prev, [levelKey]: false }));
-            }}
-            style={{ width: 90 }}
-          >
-            Reset
-          </Button>
-          <Button
-            type="primary"
-            size="small"
-            icon={<SearchOutlined />}
-            onClick={() => {
-              setColSearch((prev) => ({ ...prev, [levelKey]: tempVal }));
-              setSearchPopoverOpen((prev) => ({ ...prev, [levelKey]: false }));
-            }}
-            style={{ width: 90, backgroundColor: '#e23151', borderColor: '#e23151' }}
-          >
-            Search
-          </Button>
-        </div>
-      </div>
-    );
-  };
+      <div className="cascader-gap-navigator-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <span className="gap-nav-title">
+            <FontAwesomeIcon icon={faTriangleExclamation} style={{ marginRight: 6 }} />
+            {filterGapsOnly ? 'Viewing Gaps Only' : 'Detected Gaps'} ({allGaps.length}):
+          </span>
 
-  // Render policy filter popover dropdown for a specific cascader header
-  const renderFilterPopover = (levelKey: string, levelTitle: string, policies: string[]) => {
-    const currentPolicy = colPolicy[levelKey] || 'ALL';
-    const tempVal = tempColPolicy[levelKey] ?? currentPolicy;
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            {allGaps.map((gap, index) => {
+              const isTargeted = targetedGapId === gap.id;
+              return (
+                <button
+                  key={gap.id}
+                  type="button"
+                  className={`gap-jump-pill ${isTargeted ? 'active' : ''}`}
+                  onClick={() => navigateToGap(gap)}
+                  title={`Jump to ${gap.breadcrumb}`}
+                >
+                  <span>Gap {index + 1}:</span>
+                  <strong>{gap.shortPath}</strong>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-    return (
-      <div style={{ padding: '8px 4px', width: 260 }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-          Filter {levelTitle} by Policy
-        </div>
-        <Select
-          showSearch
-          allowClear
-          optionFilterProp="label"
-          filterOption={(input, option) =>
-            String(option?.label ?? '')
-              .toLowerCase()
-              .includes(input.toLowerCase())
-          }
+        <Button
           size="small"
-          value={tempVal}
-          onChange={(val) => {
-            const nextVal = val || 'ALL';
-            setTempColPolicy((prev) => ({ ...prev, [levelKey]: nextVal }));
-            setColPolicy((prev) => ({ ...prev, [levelKey]: nextVal }));
-          }}
-          style={{ width: '100%', marginBottom: 10 }}
-          placeholder="Search or filter by policy..."
-          options={[
-            { label: `All Policies (${policies.length})`, value: 'ALL' },
-            { label: '⚠️ Uncovered / No Policy', value: 'UNCOVERED' },
-            ...policies.map((p) => ({ label: p, value: p }))
-          ]}
-        />
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-          <Button
-            size="small"
-            onClick={() => {
-              setTempColPolicy((prev) => ({ ...prev, [levelKey]: 'ALL' }));
-              setColPolicy((prev) => ({ ...prev, [levelKey]: 'ALL' }));
-              setFilterPopoverOpen((prev) => ({ ...prev, [levelKey]: false }));
-            }}
-            style={{ width: 100 }}
-          >
-            Reset
-          </Button>
-          <Button
-            type="primary"
-            size="small"
-            onClick={() => {
-              setColPolicy((prev) => ({ ...prev, [levelKey]: tempVal }));
-              setFilterPopoverOpen((prev) => ({ ...prev, [levelKey]: false }));
-            }}
-            style={{ width: 100, backgroundColor: '#e23151', borderColor: '#e23151' }}
-          >
-            OK
-          </Button>
-        </div>
+          type={filterGapsOnly ? 'primary' : 'default'}
+          danger={filterGapsOnly}
+          onClick={handleToggleGapFilter}
+          style={{ fontSize: 12, height: 26, borderRadius: 4 }}
+        >
+          {filterGapsOnly ? 'Show All Items' : 'Filter Gaps Only'}
+        </Button>
       </div>
     );
   };
@@ -1986,9 +1732,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
           {cascaderColumns.map((col) => {
             const coveredCount = col.items.filter((item) => item.isCovered).length;
             const totalCount = col.items.length;
-            const isSearchActive = Boolean(colSearch[col.levelKey]);
-            const isFilterActive = Boolean(colPolicy[col.levelKey] && colPolicy[col.levelKey] !== 'ALL');
-            const isColumnFiltered = filterGapsOnly || isSearchActive || isFilterActive;
+            const colGapsCount = col.items.filter((item) => !item.isCovered || (item.uncoveredCount && item.uncoveredCount > 0)).length;
 
             return (
               <div className="cascader-column" key={col.levelKey}>
@@ -1997,50 +1741,31 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                     <span className="cascader-level-title-text">{col.levelTitle}</span>
                     <span className="cascader-level-stats">
                       Covered: <strong style={{ color: coveredCount === totalCount ? '#e23151' : '#cf1322' }}>{coveredCount}/{totalCount}</strong>
+                      {colGapsCount > 0 && (
+                        <span style={{ marginLeft: 6, color: '#cf1322', fontWeight: 600 }}>
+                          · {colGapsCount} {colGapsCount === 1 ? 'Gap' : 'Gaps'}
+                        </span>
+                      )}
                     </span>
-                  </div>
-
-                  <div className="cascader-header-actions">
-                    {/* Filter Popover in Table Header */}
-                    <Popover
-                      content={renderFilterPopover(col.levelKey, col.levelTitle, col.policies)}
-                      title={null}
-                      trigger="click"
-                      placement="bottomRight"
-                      open={filterPopoverOpen[col.levelKey] || false}
-                      onOpenChange={(open) => {
-                        setFilterPopoverOpen((prev) => ({ ...prev, [col.levelKey]: open }));
-                        if (open) {
-                          setTempColPolicy((prev) => ({ ...prev, [col.levelKey]: colPolicy[col.levelKey] || 'ALL' }));
-                        }
-                      }}
-                    >
-                      <span
-                        className={`cascader-header-btn ${isFilterActive ? 'active' : ''}`}
-                        title={`Filter ${col.levelTitle} by policy`}
-                      >
-                        <FilterFilled />
-                      </span>
-                    </Popover>
                   </div>
                 </div>
 
                 <div className="cascader-column-list">
                   {col.items.length === 0 ? (
                     <div className="cascader-empty-column">
-                      {isColumnFiltered ? 'No matching items' : 'No items found'}
+                      {filterGapsOnly ? 'No gaps in this section' : 'No items found'}
                     </div>
                   ) : (
                     col.items.map((item) => {
                       const isSelected = item.id === col.selectedId;
-                      const hasGap = !item.isCovered || (item.uncoveredCount && item.uncoveredCount > 0);
-                      const policies = getAllPoliciesInNode(item);
+                      const hasGap = !item.isCovered || (item.uncoveredCount !== undefined && item.uncoveredCount > 0);
                       const isLeaf = !item.children || item.children.length === 0;
+                      const isTargeted = targetedGapId === item.id;
 
                       return (
                         <div
                           key={item.id}
-                          className={`cascader-item-row ${isSelected ? 'selected' : ''} ${hasGap ? 'has-gap' : ''}`}
+                          className={`cascader-item-row ${isSelected ? 'selected' : ''} ${hasGap ? 'has-gap' : ''} ${isTargeted ? 'targeted-gap' : ''}`}
                           onClick={() => col.onSelect(item)}
                         >
                           <div className="cascader-item-left">
@@ -2062,51 +1787,37 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                             )}
 
                             {isLeaf ? (
-                              item.policyName ? (
-                                <span className="policy-applied-pill" title={item.policyName}>
-                                  {item.policyName}
+                              !item.isCovered ? (
+                                <span
+                                  className="cascader-count-pill gap leaf-gap clickable-gap"
+                                  title="Uncovered Gap - Click to target"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setTargetedGapId(item.id);
+                                    col.onSelect(item);
+                                  }}
+                                >
+                                  Gap
                                 </span>
                               ) : (
-                                <span className="policy-uncovered-pill">
-                                  No Policy Applied
-                                </span>
+                                <span className="cascader-covered-tag">Covered</span>
                               )
                             ) : (
                               <>
-                                {policies.length === 1 ? (
-                                  <span className="policy-applied-pill" title={policies[0]}>
-                                    {policies[0]}
-                                  </span>
-                                ) : policies.length > 1 ? (
-                                  <Tooltip
-                                    title={renderPolicyHoverCard(policies)}
-                                    placement="topLeft"
-                                    color="#ffffff"
-                                    overlayInnerStyle={{
-                                      padding: 0,
-                                      backgroundColor: '#ffffff',
-                                      borderRadius: '6px',
-                                      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+                                {item.uncoveredCount && item.uncoveredCount > 0 ? (
+                                  <span
+                                    className="cascader-count-pill gap clickable-gap"
+                                    title={`Click to navigate to gaps in ${item.name}`}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      navigateToNodeGap(item);
                                     }}
                                   >
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>
-                                      <span className="policy-applied-pill">
-                                        {policies.length} Policies
-                                      </span>
-                                      {renderInstallationInfoIcon()}
-                                    </span>
-                                  </Tooltip>
+                                    {item.uncoveredCount} {item.uncoveredCount === 1 ? 'Gap' : 'Gaps'}
+                                  </span>
                                 ) : (
-                                  <span className="policy-uncovered-pill">
-                                    No Policy Applied
-                                  </span>
+                                  <span className="cascader-covered-tag">Covered</span>
                                 )}
-
-                                {item.uncoveredCount && item.uncoveredCount > 0 ? (
-                                  <span className="cascader-count-pill gap" title={`${item.uncoveredCount} uncovered items`}>
-                                    {item.uncoveredCount} Gap
-                                  </span>
-                                ) : null}
 
                                 <span className="cascader-chevron">›</span>
                               </>
@@ -2124,7 +1835,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
           {/* Prompt guide when drilldown is still in progress */}
           {cascaderColumns.length === 1 && (
             <div className="cascader-next-level-placeholder">
-              <span>Select a country to view its hierarchy and policies</span>
+              <span>Select a country to view its hierarchy</span>
             </div>
           )}
           {cascaderColumns.length === 2 && (
@@ -2159,7 +1870,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       centered
       destroyOnClose
     >
-
       {/* Tabs */}
       <Tabs
         className="policy-preview-tabs"
@@ -2216,7 +1926,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       onClick={handleToggleGapFilter}
                       role="button"
                       tabIndex={0}
-                      title={filterGapsOnly ? 'Active gap filter — click to show all chargers' : 'Click to filter table and show uncovered chargers'}
+                      title={filterGapsOnly ? 'Active gap filter — click to show all chargers' : 'Click to filter table and jump to uncovered chargers'}
                     >
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
                         <span className="summary-card-title">
@@ -2258,7 +1968,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       onClick={handleToggleGapFilter}
                       role="button"
                       tabIndex={0}
-                      title={filterGapsOnly ? 'Active gap filter — click to show all stations' : 'Click to filter table and show uncovered stations'}
+                      title={filterGapsOnly ? 'Active gap filter — click to show all stations' : 'Click to filter table and jump to uncovered stations'}
                     >
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
                         <span className="summary-card-title">
@@ -2270,6 +1980,9 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                     </div>
                   </div>
                 )}
+
+                {/* Gap Navigator Bar */}
+                {renderGapNavigatorBar()}
 
                 {/* Compact Cascader View */}
                 {renderCascaderView()}
@@ -2312,7 +2025,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                     onClick={handleToggleGapFilter}
                     role="button"
                     tabIndex={0}
-                    title={filterGapsOnly ? 'Active gap filter — click to show all routes' : 'Click to filter table and show unassigned routes'}
+                    title={filterGapsOnly ? 'Active gap filter — click to show all routes' : 'Click to filter table and jump to unassigned routes'}
                   >
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span className="summary-card-title">
@@ -2323,6 +2036,9 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                     <span className="summary-card-count">1 Gap</span>
                   </div>
                 </div>
+
+                {/* Gap Navigator Bar */}
+                {renderGapNavigatorBar()}
 
                 {/* Compact Cascader View for Approver */}
                 {renderCascaderView()}
