@@ -4,6 +4,40 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 2aca9ca
+**Date:** 2026-09-10 12:55:31 +0530
+**Message:** docs: update COMMIT_CHANGES.md for commit 7ae8a5c
+
+**Files Modified:**
+- COMMIT_CHANGES.md
+
+**Summary:**
+Documented commit 7ae8a5c details.
+
+---
+
+## Commit: 7ae8a5c
+**Date:** 2026-09-10 12:55:15 +0530
+**Message:** feat(CoverageReport): add search and policy filter popovers in each cascader header
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Moved search and filter controls directly into the top header of each Cascader column matching the table header popover pattern:
+1. **Header Action Icons (`cascader-header-btn`)**:
+   - Integrated `<SearchOutlined />` and `<FilterFilled />` trigger icon buttons in the top header bar (`.cascader-level-header`) of each active column (`Countries`, `Regions`/`Stations`, `States`, `Chargers`/`Stations`/`Approver Routing`).
+   - Highlighted in primary brand color `#e23151` with light tint background (`#fff1f3`) and border (`#ffccc7`) when an active search query or filter is applied to that column.
+2. **Search Popover (`renderSearchPopover`)**:
+   - Clicking `<SearchOutlined />` opens a compact popover with search input (auto-focus, clearable), live filtering by entity name, policy name, or approver, and `Reset` / `Search` buttons matching `PolicyTab.tsx`'s text search pattern.
+3. **Policy Filter Popover (`renderFilterPopover`)**:
+   - Clicking `<FilterFilled />` opens a policy filter popover with a Select dropdown listing `All Policies`, `⚠️ Uncovered / No Policy`, and all policies present at that hierarchy level, with `Reset` and `OK` buttons matching `MasterDataPage.tsx`'s header filter pattern.
+4. **Clean Column Layout**:
+   - Completely removed the stacked `.cascader-column-filter` bar sitting between the header and list on the Country column, keeping the cascader streamlined and compact across all levels.
+
+---
+
 ## Commit: e80e658
 **Date:** 2026-09-10 12:49:19 +0530
 **Message:** refactor(CoverageReport): remove Coverage Health and Active Policies metric cards
