@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: b176444
+**Date:** 2026-09-10 16:15:59 +0530
+**Message:** style(CoverageReport): align cascader table header styling with standard table header
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Aligned cascader column header styling with the application's standard table header design:
+1. **Matching Table Header Background & Borders**:
+   - Set `.cascader-level-header` background to `#fafafa` with a `1px solid #f0f0f0` bottom border, matching the standard Ant Design and Policy tab table headers (`.ant-table-thead > tr > th`).
+   - Updated `.cascader-column` divider borders and outer wrapper border to `#f0f0f0`.
+2. **Typography Consistency**:
+   - Updated `.cascader-level-header` and `.cascader-level-title-text` font color to `#000` for consistent contrast with the primary table headers.
+
+---
+
 ## Commit: f8844a2
 **Date:** 2026-09-10 16:13:20 +0530
 **Message:** style(CoverageReport): revert header chip colors to previous state
