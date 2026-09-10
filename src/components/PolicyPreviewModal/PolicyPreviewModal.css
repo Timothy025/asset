@@ -295,16 +295,16 @@
   font-size: 11px;
   font-weight: 600;
   line-height: 16px;
-  background-color: #f3f4f6;
-  color: #4b5563;
+  background-color: #f9fafb;
+  color: #6b7280;
   border: 1px solid #e5e7eb;
   transition: all 0.2s ease;
 }
 
 .ant-tabs-tab.ant-tabs-tab-active .policy-tab-chip {
-  background-color: #e5e7eb;
-  color: #1f2937;
-  border-color: #d1d5db;
+  background-color: #f1f5f9;
+  color: #334155;
+  border-color: #e2e8f0;
 }
 
 /* ── Sub-bar Placed below tabs in Preventive Maintenance ── */
@@ -411,8 +411,8 @@
   font-size: 11px;
   font-weight: 600;
   line-height: 14px;
-  background-color: #f3f4f6;
-  color: #4b5563;
+  background-color: #f9fafb;
+  color: #6b7280;
   border: 1px solid #e5e7eb;
   flex-shrink: 0;
 }
@@ -474,10 +474,10 @@
   background-color: #fafbfc;
 }
 
-/* Selection uses even lighter soft bluish-grey (slate-50) */
+/* Selection uses ultra-light delicate soft grey */
 .cascader-item-row.selected {
-  background-color: #f8fafc;
-  border-left: 3px solid #94a3b8;
+  background-color: #f8fafd;
+  border-left: 3px solid #cbd5e1;
 }
 
 .cascader-item-row.has-gap {
@@ -485,8 +485,8 @@
 }
 
 .cascader-item-row.has-gap.selected {
-  background-color: #f8fafc;
-  border-left: 3px solid #94a3b8;
+  background-color: #f8fafd;
+  border-left: 3px solid #cbd5e1;
 }
 
 .cascader-item-row.selected:hover {
@@ -638,8 +638,8 @@
 }
 
 .cascader-item-row.selected .cascader-chevron {
-  color: #64748b;
-  font-weight: bold;
+  color: #94a3b8;
+  font-weight: 600;
 }
 
 .cascader-empty-column {
