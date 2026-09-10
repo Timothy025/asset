@@ -18,6 +18,7 @@ export interface PolicyPreviewModalProps {
   activeSubTab?: 'preventive-maintenance' | 'approver-assignee';
   maintenancePolicies?: MaintenancePolicy[];
   pmPolicies?: PMPolicy[];
+  initialFilterGapsOnly?: boolean;
 }
 
 export interface CascaderLevelNode {
@@ -1018,7 +1019,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   onClose,
   activeSubTab = 'preventive-maintenance',
   maintenancePolicies,
-  pmPolicies
+  pmPolicies,
+  initialFilterGapsOnly = false
 }) => {
   const [selectedView, setSelectedView] = useState<'preventive-maintenance' | 'approver-assignee'>(activeSubTab);
   const [pmLevel, setPmLevel] = useState<'charger' | 'station'>('charger');
@@ -1038,34 +1040,36 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   const [searchPopoverOpen, setSearchPopoverOpen] = useState<Record<string, boolean>>({});
   const [filterPopoverOpen, setFilterPopoverOpen] = useState<Record<string, boolean>>({});
 
-  // Synchronize when modal is opened
-  useEffect(() => {
-    if (open) {
-      setSelectedView(activeSubTab);
-      setSelectedCountryId(null);
-      setSelectedRegionId(null);
-      setSelectedStateId(null);
-      setColSearch({});
-      setColPolicy({});
-      setTempColSearch({});
-      setTempColPolicy({});
-      setSearchPopoverOpen({});
-      setFilterPopoverOpen({});
+  // Helper to find progressive drilldown path to first gap/uncovered node
+  const findFirstGapPath = (
+    nodes: CascaderLevelNode[]
+  ): { countryId: string | null; regionId: string | null; stateId: string | null } => {
+    for (const country of nodes) {
+      const countryHasGap = !country.isCovered || (country.uncoveredCount !== undefined && country.uncoveredCount > 0);
+      if (countryHasGap) {
+        if (country.children && country.children.length > 0) {
+          for (const region of country.children) {
+            const regionHasGap = !region.isCovered || (region.uncoveredCount !== undefined && region.uncoveredCount > 0);
+            if (regionHasGap) {
+              if (region.children && region.children.length > 0) {
+                for (const state of region.children) {
+                  const stateHasGap = !state.isCovered || (state.uncoveredCount !== undefined && state.uncoveredCount > 0);
+                  if (stateHasGap) {
+                    return { countryId: country.id, regionId: region.id, stateId: state.id };
+                  }
+                }
+                return { countryId: country.id, regionId: region.id, stateId: region.children[0].id };
+              }
+              return { countryId: country.id, regionId: region.id, stateId: null };
+            }
+          }
+          return { countryId: country.id, regionId: country.children[0].id, stateId: null };
+        }
+        return { countryId: country.id, regionId: null, stateId: null };
+      }
     }
-  }, [open, activeSubTab]);
-
-  // Reset drilldown selections when switching subtabs or level
-  useEffect(() => {
-    setSelectedCountryId(null);
-    setSelectedRegionId(null);
-    setSelectedStateId(null);
-    setColSearch({});
-    setColPolicy({});
-    setTempColSearch({});
-    setTempColPolicy({});
-    setSearchPopoverOpen({});
-    setFilterPopoverOpen({});
-  }, [selectedView, pmLevel]);
+    return { countryId: null, regionId: null, stateId: null };
+  };
 
   // Active Cascader Dataset based on view and level
   const activeCascaderData = useMemo(() => {
@@ -1073,6 +1077,71 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       return APPROVER_CASCADER_DATA;
     }
     return pmLevel === 'charger' ? PM_CHARGER_CASCADER_DATA : PM_STATION_CASCADER_DATA;
+  }, [selectedView, pmLevel]);
+
+  // Handler to toggle gap filtering and auto-drilldown to uncover gaps
+  const handleToggleGapFilter = () => {
+    if (filterGapsOnly) {
+      setFilterGapsOnly(false);
+      setSelectedCountryId(null);
+      setSelectedRegionId(null);
+      setSelectedStateId(null);
+    } else {
+      setFilterGapsOnly(true);
+      const path = findFirstGapPath(activeCascaderData);
+      if (path.countryId) {
+        setSelectedCountryId(path.countryId);
+        setSelectedRegionId(path.regionId);
+        setSelectedStateId(path.stateId);
+      }
+    }
+  };
+
+  // Synchronize when modal is opened
+  useEffect(() => {
+    if (open) {
+      setSelectedView(activeSubTab);
+      const shouldFilterGaps = Boolean(initialFilterGapsOnly);
+      setFilterGapsOnly(shouldFilterGaps);
+      if (shouldFilterGaps) {
+        const dataset = activeSubTab === 'approver-assignee' ? APPROVER_CASCADER_DATA : (pmLevel === 'charger' ? PM_CHARGER_CASCADER_DATA : PM_STATION_CASCADER_DATA);
+        const path = findFirstGapPath(dataset);
+        setSelectedCountryId(path.countryId);
+        setSelectedRegionId(path.regionId);
+        setSelectedStateId(path.stateId);
+      } else {
+        setSelectedCountryId(null);
+        setSelectedRegionId(null);
+        setSelectedStateId(null);
+      }
+      setColSearch({});
+      setColPolicy({});
+      setTempColSearch({});
+      setTempColPolicy({});
+      setSearchPopoverOpen({});
+      setFilterPopoverOpen({});
+    }
+  }, [open, activeSubTab, initialFilterGapsOnly]);
+
+  // Reset drilldown selections when switching subtabs or level
+  useEffect(() => {
+    if (filterGapsOnly) {
+      const dataset = selectedView === 'approver-assignee' ? APPROVER_CASCADER_DATA : (pmLevel === 'charger' ? PM_CHARGER_CASCADER_DATA : PM_STATION_CASCADER_DATA);
+      const path = findFirstGapPath(dataset);
+      setSelectedCountryId(path.countryId);
+      setSelectedRegionId(path.regionId);
+      setSelectedStateId(path.stateId);
+    } else {
+      setSelectedCountryId(null);
+      setSelectedRegionId(null);
+      setSelectedStateId(null);
+    }
+    setColSearch({});
+    setColPolicy({});
+    setTempColSearch({});
+    setTempColPolicy({});
+    setSearchPopoverOpen({});
+    setFilterPopoverOpen({});
   }, [selectedView, pmLevel]);
 
   // Collect all distinct policies present across all countries in the dataset
@@ -1606,10 +1675,10 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             size="small"
             type={filterGapsOnly ? 'primary' : 'default'}
             danger={filterGapsOnly}
-            onClick={() => setFilterGapsOnly(!filterGapsOnly)}
+            onClick={handleToggleGapFilter}
             style={{ fontSize: 12, height: 26 }}
           >
-            {filterGapsOnly ? 'Showing Gaps Only (3)' : 'Filter Gaps Only ⚠️'}
+            {filterGapsOnly ? 'Showing Gaps Only (Click to Show All)' : 'Filter Gaps Only ⚠️'}
           </Button>
         </div>
       </div>
@@ -1641,35 +1710,81 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                 {/* Top Summary Metric Cards focusing on Uncovered Metrics */}
                 {pmLevel === 'charger' ? (
                   <div className="policy-preview-metrics-row">
-                    <div className="policy-preview-stat-card">
+                    <div
+                      className="policy-preview-stat-card"
+                      onClick={() => {
+                        if (filterGapsOnly) handleToggleGapFilter();
+                      }}
+                      style={{ cursor: filterGapsOnly ? 'pointer' : 'default' }}
+                      title={filterGapsOnly ? 'Click to show all chargers' : undefined}
+                    >
                       <span className="summary-card-title">Total Chargers</span>
                       <span className="summary-card-count">52</span>
                     </div>
 
-                    <div className="policy-preview-stat-card">
+                    <div
+                      className="policy-preview-stat-card"
+                      onClick={() => {
+                        if (filterGapsOnly) handleToggleGapFilter();
+                      }}
+                      style={{ cursor: filterGapsOnly ? 'pointer' : 'default' }}
+                      title={filterGapsOnly ? 'Click to show all chargers' : undefined}
+                    >
                       <span className="summary-card-title">Covered Chargers</span>
                       <span className="summary-card-count" style={{ color: '#e23151' }}>49</span>
                     </div>
 
-                    <div className="policy-preview-stat-card gap-stat">
-                      <span className="summary-card-title">⚠️ Not Covered Chargers</span>
+                    <div
+                      className={`policy-preview-stat-card gap-stat ${filterGapsOnly ? 'active' : ''}`}
+                      onClick={handleToggleGapFilter}
+                      role="button"
+                      tabIndex={0}
+                      title={filterGapsOnly ? 'Active gap filter — click to show all chargers' : 'Click to filter table and show uncovered chargers'}
+                    >
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span className="summary-card-title">⚠️ Not Covered Chargers</span>
+                        {filterGapsOnly && <span className="gap-filter-badge">Active Filter</span>}
+                      </div>
                       <span className="summary-card-count">3 Gaps</span>
                     </div>
                   </div>
                 ) : (
                   <div className="policy-preview-metrics-row">
-                    <div className="policy-preview-stat-card">
+                    <div
+                      className="policy-preview-stat-card"
+                      onClick={() => {
+                        if (filterGapsOnly) handleToggleGapFilter();
+                      }}
+                      style={{ cursor: filterGapsOnly ? 'pointer' : 'default' }}
+                      title={filterGapsOnly ? 'Click to show all stations' : undefined}
+                    >
                       <span className="summary-card-title">Total Stations</span>
                       <span className="summary-card-count">14</span>
                     </div>
 
-                    <div className="policy-preview-stat-card">
+                    <div
+                      className="policy-preview-stat-card"
+                      onClick={() => {
+                        if (filterGapsOnly) handleToggleGapFilter();
+                      }}
+                      style={{ cursor: filterGapsOnly ? 'pointer' : 'default' }}
+                      title={filterGapsOnly ? 'Click to show all stations' : undefined}
+                    >
                       <span className="summary-card-title">Covered Stations</span>
                       <span className="summary-card-count" style={{ color: '#e23151' }}>13</span>
                     </div>
 
-                    <div className="policy-preview-stat-card gap-stat">
-                      <span className="summary-card-title">⚠️ Not Covered Stations</span>
+                    <div
+                      className={`policy-preview-stat-card gap-stat ${filterGapsOnly ? 'active' : ''}`}
+                      onClick={handleToggleGapFilter}
+                      role="button"
+                      tabIndex={0}
+                      title={filterGapsOnly ? 'Active gap filter — click to show all stations' : 'Click to filter table and show uncovered stations'}
+                    >
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span className="summary-card-title">⚠️ Not Covered Stations</span>
+                        {filterGapsOnly && <span className="gap-filter-badge">Active Filter</span>}
+                      </div>
                       <span className="summary-card-count">1 Gap</span>
                     </div>
                   </div>
@@ -1687,18 +1802,41 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               <>
                 {/* Top Summary Metric Cards for Approver View */}
                 <div className="policy-preview-metrics-row" style={{ marginTop: 6 }}>
-                  <div className="policy-preview-stat-card">
+                  <div
+                    className="policy-preview-stat-card"
+                    onClick={() => {
+                      if (filterGapsOnly) handleToggleGapFilter();
+                    }}
+                    style={{ cursor: filterGapsOnly ? 'pointer' : 'default' }}
+                    title={filterGapsOnly ? 'Click to show all routing territories' : undefined}
+                  >
                     <span className="summary-card-title">Total Routing Territories</span>
                     <span className="summary-card-count">16</span>
                   </div>
 
-                  <div className="policy-preview-stat-card">
+                  <div
+                    className="policy-preview-stat-card"
+                    onClick={() => {
+                      if (filterGapsOnly) handleToggleGapFilter();
+                    }}
+                    style={{ cursor: filterGapsOnly ? 'pointer' : 'default' }}
+                    title={filterGapsOnly ? 'Click to show all routing territories' : undefined}
+                  >
                     <span className="summary-card-title">Covered Routes</span>
                     <span className="summary-card-count" style={{ color: '#e23151' }}>15</span>
                   </div>
 
-                  <div className="policy-preview-stat-card gap-stat">
-                    <span className="summary-card-title">⚠️ Unassigned Routes</span>
+                  <div
+                    className={`policy-preview-stat-card gap-stat ${filterGapsOnly ? 'active' : ''}`}
+                    onClick={handleToggleGapFilter}
+                    role="button"
+                    tabIndex={0}
+                    title={filterGapsOnly ? 'Active gap filter — click to show all routes' : 'Click to filter table and show unassigned routes'}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span className="summary-card-title">⚠️ Unassigned Routes</span>
+                      {filterGapsOnly && <span className="gap-filter-badge">Active Filter</span>}
+                    </div>
                     <span className="summary-card-count">1 Gap</span>
                   </div>
                 </div>

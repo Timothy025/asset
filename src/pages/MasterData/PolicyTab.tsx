@@ -895,6 +895,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const [policySubTab, setPolicySubTab] = useState('preventive-maintenance')
   const [chargerCatalog, setChargerCatalog] = useState<Array<{ oem?: string; model?: string; type?: string }>>([])
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false)
+  const [previewFilterGaps, setPreviewFilterGaps] = useState(false)
 
   const [pmPolicies, setPmPolicies] = useLocalStorage<PMPolicy[]>(POLICY_STORAGE_KEY, INITIAL_PM_POLICIES)
   const [isPolicyEditorOpen, setIsPolicyEditorOpen] = useState(false)
@@ -1330,7 +1331,10 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
 
   useImperativeHandle(ref, () => ({
     createPolicy: handleCreatePolicy,
-    openPreview: () => setIsPreviewModalOpen(true)
+    openPreview: () => {
+      setPreviewFilterGaps(false)
+      setIsPreviewModalOpen(true)
+    }
   }), [policySubTab])
 
   const pmPolicyColumns: ColumnsType<PMPolicy> = [
@@ -2231,7 +2235,10 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                   <Button
                     type="primary"
                     size="small"
-                    onClick={() => setIsPreviewModalOpen(true)}
+                    onClick={() => {
+                      setPreviewFilterGaps(true)
+                      setIsPreviewModalOpen(true)
+                    }}
                     style={{ backgroundColor: '#d46b08', borderColor: '#d46b08', fontWeight: 500 }}
                   >
                     View Coverage Report
@@ -2278,7 +2285,10 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                   <Button
                     type="primary"
                     size="small"
-                    onClick={() => setIsPreviewModalOpen(true)}
+                    onClick={() => {
+                      setPreviewFilterGaps(true)
+                      setIsPreviewModalOpen(true)
+                    }}
                     style={{ backgroundColor: '#d46b08', borderColor: '#d46b08', fontWeight: 500 }}
                   >
                     View Coverage Report
@@ -2651,10 +2661,14 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
 
       <PolicyPreviewModal
         open={isPreviewModalOpen}
-        onClose={() => setIsPreviewModalOpen(false)}
+        onClose={() => {
+          setIsPreviewModalOpen(false)
+          setPreviewFilterGaps(false)
+        }}
         activeSubTab={policySubTab as any}
         maintenancePolicies={maintenancePolicies}
         pmPolicies={pmPolicies}
+        initialFilterGapsOnly={previewFilterGaps}
       />
     </div>
   )

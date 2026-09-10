@@ -176,11 +176,22 @@
 .policy-preview-stat-card.gap-stat {
   background-color: #fff2f0 !important;
   border: 1px solid #ffccc7 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  user-select: none;
 }
 
 .policy-preview-stat-card.gap-stat:hover {
   border-color: #cf1322 !important;
-  box-shadow: 0 2px 8px rgba(207, 19, 34, 0.15) !important;
+  background-color: #ffe8e6 !important;
+  box-shadow: 0 2px 8px rgba(207, 19, 34, 0.2) !important;
+  transform: translateY(-1px);
+}
+
+.policy-preview-stat-card.gap-stat.active {
+  background-color: #ffe6e4 !important;
+  border: 2px solid #cf1322 !important;
+  box-shadow: 0 0 0 3px rgba(207, 19, 34, 0.15) !important;
 }
 
 .policy-preview-stat-card.gap-stat .summary-card-title {
@@ -191,6 +202,20 @@
 .policy-preview-stat-card.gap-stat .summary-card-count {
   color: #cf1322 !important;
   font-weight: 700 !important;
+}
+
+.gap-filter-badge {
+  display: inline-block;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #cf1322;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-top: 3px;
+  width: fit-content;
+  letter-spacing: 0.2px;
 }
 
 .policy-preview-stat-card.health-stat {
