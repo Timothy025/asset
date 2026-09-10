@@ -2113,7 +2113,14 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   style={{ maxWidth: 360, fontWeight: 600, fontSize: 14 }}
                   placeholder="Section title"
                 />
-                <Button size="small" type="primary" icon={<FontAwesomeIcon icon={faCheck} />} onClick={handleSaveInlineEdit} />
+                <Button
+                  size="small"
+                  type="primary"
+                  className="checklist-work-inline-save-btn"
+                  style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+                  icon={<FontAwesomeIcon icon={faCheck} />}
+                  onClick={handleSaveInlineEdit}
+                />
                 <Button size="small" icon={<FontAwesomeIcon icon={faXmark} />} onClick={handleCancelInlineEdit} />
               </div>
             ) : (
@@ -2189,7 +2196,14 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     style={{ maxWidth: 360, fontWeight: 600, fontSize: 13 }}
                     placeholder="Checklist title"
                   />
-                  <Button size="small" type="primary" icon={<FontAwesomeIcon icon={faCheck} />} onClick={handleSaveInlineEdit} />
+                  <Button
+                    size="small"
+                    type="primary"
+                    className="checklist-work-inline-save-btn"
+                    style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+                    icon={<FontAwesomeIcon icon={faCheck} />}
+                    onClick={handleSaveInlineEdit}
+                  />
                   <Button size="small" icon={<FontAwesomeIcon icon={faXmark} />} onClick={handleCancelInlineEdit} />
                 </div>
               ) : (
@@ -2270,11 +2284,11 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           id={`checklist-item-${item.id}`}
           className="checklist-work-task checklist-work-task--inline-editing"
           style={{
-            border: '1.5px solid #1677ff',
+            border: '1.5px solid #E23151',
             borderRadius: 8,
             padding: '12px 14px',
             background: '#ffffff',
-            boxShadow: '0 2px 8px rgba(22, 119, 255, 0.12)',
+            boxShadow: '0 2px 8px rgba(226, 49, 81, 0.12)',
             marginBottom: 10
           }}
           onClick={(e) => e.stopPropagation()}
@@ -2282,7 +2296,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           {/* Row 1: Task Number + Title + Data Type + Assignee */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
             {taskNumber && (
-              <span className="checklist-work-task-number" style={{ fontWeight: 700, fontSize: 13, color: '#1677ff' }}>
+              <span className="checklist-work-task-number" style={{ fontWeight: 700, fontSize: 13, color: '#E23151' }}>
                 {taskNumber}.
               </span>
             )}
@@ -2424,7 +2438,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <Button size="small" onClick={handleCancelInlineEdit}>
               Cancel
             </Button>
-            <Button size="small" type="primary" onClick={handleSaveInlineEdit}>
+            <Button
+              size="small"
+              type="primary"
+              className="checklist-work-inline-save-btn"
+              style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+              onClick={handleSaveInlineEdit}
+            >
               Save
             </Button>
           </div>
@@ -2504,7 +2524,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     type="link"
                     size="small"
                     onClick={() => handleChecklistItemNotApplicable(item.id, false)}
-                    style={{ fontSize: '11px', padding: '0 4px', color: '#1677ff' }}
+                    style={{ fontSize: '11px', padding: '0 4px', color: '#E23151' }}
                   >
                     Mark as applicable
                   </Button>
@@ -3686,7 +3706,14 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                         style={{ maxWidth: 360, fontWeight: 600, fontSize: 14 }}
                                         placeholder="Section name"
                                       />
-                                      <Button size="small" type="primary" icon={<FontAwesomeIcon icon={faCheck} />} onClick={handleSaveInlineEdit} />
+                                      <Button
+                                        size="small"
+                                        type="primary"
+                                        className="checklist-work-inline-save-btn"
+                                        style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+                                        icon={<FontAwesomeIcon icon={faCheck} />}
+                                        onClick={handleSaveInlineEdit}
+                                      />
                                       <Button size="small" icon={<FontAwesomeIcon icon={faXmark} />} onClick={handleCancelInlineEdit} />
                                     </div>
                                   ) : (
@@ -3773,7 +3800,14 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                                       style={{ maxWidth: 360, fontWeight: 600, fontSize: 13 }}
                                                       placeholder="Checklist name"
                                                     />
-                                                    <Button size="small" type="primary" icon={<FontAwesomeIcon icon={faCheck} />} onClick={handleSaveInlineEdit} />
+                                                    <Button
+                                        size="small"
+                                        type="primary"
+                                        className="checklist-work-inline-save-btn"
+                                        style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+                                        icon={<FontAwesomeIcon icon={faCheck} />}
+                                        onClick={handleSaveInlineEdit}
+                                      />
                                                     <Button size="small" icon={<FontAwesomeIcon icon={faXmark} />} onClick={handleCancelInlineEdit} />
                                                   </div>
                                                 ) : (
