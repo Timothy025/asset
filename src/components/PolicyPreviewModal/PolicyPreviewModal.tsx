@@ -2168,19 +2168,28 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     const tempVal = tempColPolicy[levelKey] ?? currentPolicy;
 
     return (
-      <div style={{ padding: '8px 4px', width: 240 }}>
+      <div style={{ padding: '8px 4px', width: 260 }}>
         <div style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
           Filter {levelTitle} by Policy
         </div>
         <Select
+          showSearch
+          allowClear
+          optionFilterProp="label"
+          filterOption={(input, option) =>
+            String(option?.label ?? '')
+              .toLowerCase()
+              .includes(input.toLowerCase())
+          }
           size="small"
           value={tempVal}
           onChange={(val) => {
-            setTempColPolicy((prev) => ({ ...prev, [levelKey]: val }));
-            setColPolicy((prev) => ({ ...prev, [levelKey]: val }));
+            const nextVal = val || 'ALL';
+            setTempColPolicy((prev) => ({ ...prev, [levelKey]: nextVal }));
+            setColPolicy((prev) => ({ ...prev, [levelKey]: nextVal }));
           }}
           style={{ width: '100%', marginBottom: 10 }}
-          placeholder="Filter by policy"
+          placeholder="Search or filter by policy..."
           options={[
             { label: `All Policies (${policies.length})`, value: 'ALL' },
             { label: '⚠️ Uncovered / No Policy', value: 'UNCOVERED' },
@@ -2238,27 +2247,29 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                   </div>
 
                   <div className="cascader-header-actions">
-                    {/* Search Popover in Table Header */}
-                    <Popover
-                      content={renderSearchPopover(col.levelKey, col.levelTitle)}
-                      title={null}
-                      trigger="click"
-                      placement="bottomRight"
-                      open={searchPopoverOpen[col.levelKey] || false}
-                      onOpenChange={(open) => {
-                        setSearchPopoverOpen((prev) => ({ ...prev, [col.levelKey]: open }));
-                        if (open) {
-                          setTempColSearch((prev) => ({ ...prev, [col.levelKey]: colSearch[col.levelKey] || '' }));
-                        }
-                      }}
-                    >
-                      <span
-                        className={`cascader-header-btn ${isSearchActive ? 'active' : ''}`}
-                        title={`Search ${col.levelTitle}`}
+                    {/* Search Popover in Table Header (omitted for Countries column) */}
+                    {col.levelKey !== 'col_country' && (
+                      <Popover
+                        content={renderSearchPopover(col.levelKey, col.levelTitle)}
+                        title={null}
+                        trigger="click"
+                        placement="bottomRight"
+                        open={searchPopoverOpen[col.levelKey] || false}
+                        onOpenChange={(open) => {
+                          setSearchPopoverOpen((prev) => ({ ...prev, [col.levelKey]: open }));
+                          if (open) {
+                            setTempColSearch((prev) => ({ ...prev, [col.levelKey]: colSearch[col.levelKey] || '' }));
+                          }
+                        }}
                       >
-                        <SearchOutlined />
-                      </span>
-                    </Popover>
+                        <span
+                          className={`cascader-header-btn ${isSearchActive ? 'active' : ''}`}
+                          title={`Search ${col.levelTitle}`}
+                        >
+                          <SearchOutlined />
+                        </span>
+                      </Popover>
+                    )}
 
                     {/* Filter Popover in Table Header */}
                     <Popover
