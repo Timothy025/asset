@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: fb334e4
+**Date:** 2026-09-10 16:04:25 +0530
+**Message:** feat(PolicyTab): add View button to coverage gap warning banner
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Added a "View" button immediately to the left of the "Cancel" button in the coverage gap warning banner:
+1. **Action Buttons Container**:
+   - Wrapped the action buttons in a flex container (`display: flex`, `gap: 8px`) on both Preventive Maintenance and Approver & Assignee warning banners.
+2. **View Action**:
+   - Added a compact secondary button styled with amber/orange branding (`#d46b08` border and text) on white background.
+   - Configured `onClick` handler to set `previewFilterGaps(true)` and `isPreviewModalOpen(true)`, seamlessly opening the Coverage Report modal focused on coverage gaps.
+
+---
+
 ## Commit: 6afa8e2
 **Date:** 2026-09-10 16:01:33 +0530
 **Message:** style(CoverageReport): update row selection to lighter bluish-grey
