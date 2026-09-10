@@ -4,6 +4,39 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: d44d4a8
+**Date:** 2026-09-10 11:28:26 +0530
+**Message:** feat(MasterData): redesign Policy Coverage Report with cascader browser, gap warnings, and uncovered metrics
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/pages/MasterData/PolicyTab.css
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Redesigned the Policy Coverage Report and policy management experience to highlight coverage gaps and present an interactive multi-level hierarchy cascader browser matching the reference image layout:
+1. **Master Data Policy Tab Warning Banner (`PolicyTab.tsx`, `PolicyTab.css`)**:
+   - Added a prominent amber warning alert banner above the tables in both the Preventive Maintenance and Approver & Assignee subtabs.
+   - Specifically displays which stations (Tech City Hub - Hosur Road) and chargers (Kempower DC Supercharge, Delta AC Wallbox) are currently uncovered by any active policy.
+   - Includes a quick action button to directly open the Policy Coverage Report modal.
+2. **Policy Coverage Report Modal Warning Banner (`PolicyPreviewModal.tsx`, `PolicyPreviewModal.css`)**:
+   - Added a top warning banner detailing uncovered stations and charger models with a quick filter toggle ("Filter Gaps Only ⚠️").
+3. **Gap-Centric Metric Cards (`PolicyPreviewModal.tsx`, `PolicyPreviewModal.css`)**:
+   - Redesigned top metric cards to focus specifically on uncovered counts in dedicated warning cards (`.gap-stat` in red/amber alert styling) along with health percentage (`.health-stat`).
+4. **Sub-Tab Level Switcher Reorganization (`PolicyPreviewModal.tsx`, `PolicyPreviewModal.css`)**:
+   - Removed the level switcher from the global modal tab bar extra content.
+   - Relocated the `[Charger Level | Station Level]` switcher directly below the tab header in Preventive Maintenance.
+   - Completely omitted the station-level switch from the Approver & Assignee subtab as requested.
+5. **Interactive Cascader Miller Columns Hierarchy Browser (`PolicyPreviewModal.tsx`, `PolicyPreviewModal.css`)**:
+   - Implemented a 4-column cascader layout (`Level 1 : Countries`, `Level 2 : Regions`, `Level 3 : States`, `Level 4 : Stations / Chargers / Routes`).
+   - Styled applied policies with green rounded pill badges with white text matching the reference image design.
+   - Prominently styled uncovered items with `No Policy Applied` warning badges.
+   - Displayed node coverage counts (e.g. `24/27 covered • 3 gaps`) and selection highlights with interactive drill-down navigation.
+   - Provided view mode toggle between the primary Cascader Hierarchy View and the compact Table Summary view.
+
+---
+
 ## Commit: 3c626a0
 **Date:** 2026-09-10 11:09:49 +0530
 **Message:** feat(MasterData): rename Preview to Coverage Report in Master Data Policy tab
