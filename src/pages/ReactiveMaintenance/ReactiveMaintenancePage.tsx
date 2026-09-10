@@ -129,6 +129,35 @@ export interface ServiceWork {
   completedOn?: string;
 }
 
+export const formatScheduledDateRange = (scheduledDate?: string, dueDate?: string): string => {
+  if (!scheduledDate && !dueDate) return '-';
+
+  if (scheduledDate && (scheduledDate.includes(' - ') || scheduledDate.includes(' – '))) {
+    const parts = scheduledDate.split(/ - | – /);
+    const s = dayjs(parts[0]);
+    const e = dayjs(parts[1]);
+    if (s.isValid() && e.isValid()) {
+      return `${s.format('D MMM YYYY')} - ${e.format('D MMM YYYY')}`;
+    }
+    return scheduledDate;
+  }
+
+  const start = scheduledDate && dayjs(scheduledDate).isValid() ? dayjs(scheduledDate) : null;
+  const end = dueDate && dayjs(dueDate).isValid() ? dayjs(dueDate) : start;
+
+  if (start && end) {
+    return `${start.format('D MMM YYYY')} - ${end.format('D MMM YYYY')}`;
+  }
+  if (start) {
+    return `${start.format('D MMM YYYY')} - ${start.format('D MMM YYYY')}`;
+  }
+  if (end) {
+    return `${end.format('D MMM YYYY')} - ${end.format('D MMM YYYY')}`;
+  }
+
+  return '-';
+};
+
 const serviceWorksData: ServiceWork[] = [
   {
     key: '0',
@@ -156,7 +185,7 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'Admin User',
     assignedBy: 'Andrea Meuschke',
     assignee: 'Tim',
-    dueDate: dayjs().add(3, 'day').format('YYYY-MM-DD'),
+    dueDate: dayjs().add(5, 'day').format('YYYY-MM-DD'),
     charger: 'Kempower Satellite',
     typePower: 'AC | 22kW',
     workAge: '18 days',
@@ -230,7 +259,7 @@ const serviceWorksData: ServiceWork[] = [
     createdBy: 'System',
     assignedBy: 'Marcus Hale',
     assignee: 'Mike Wilson',
-    dueDate: dayjs().add(20, 'day').format('YYYY-MM-DD'),
+    dueDate: dayjs().add(22, 'day').format('YYYY-MM-DD'),
     charger: 'Tritium RTM75',
     typePower: 'DC | 200kW',
     workAge: '29 days',
@@ -266,7 +295,7 @@ const serviceWorksData: ServiceWork[] = [
     lead: 'Mike Wilson',
     createdBy: 'James Carter',
     assignedBy: 'Daniel Brooks',
-    dueDate: '2024-01-25',
+    dueDate: '2024-01-27',
     charger: 'ABB Terra 54',
     typePower: 'DC | 200kW',
     workAge: '13 days',
@@ -1362,7 +1391,7 @@ const BASE_RM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
   { key: 'approvers', label: 'Approvers' },
   { key: 'priority', label: 'Priority' },
   { key: 'state', label: 'State' },
-  { key: 'scheduledDate', label: 'Scheduled date' },
+  { key: 'scheduledDate', label: 'Scheduled date range' },
   { key: 'scheduledStartDeviation', label: 'Schedule start deviation' },
   {
     key: 'workAgeGroup',
@@ -1846,11 +1875,69 @@ const ReactiveMaintenancePage: React.FC = () => {
     } else {
       message.success(editingWork ? 'Service work updated successfully.' : 'Service work created successfully.');
     }
-    handleCloseCreateWorkModal();
 
-    // Generate a new work ID
-    const newWorkId = `SW${String(serviceWorksData.length + 1).padStart(3, '0')} `;
-    console.log('Created service work:', newWorkId, values);
+    const dateRange = values?.dateRange;
+    const startDate = dateRange && dateRange[0] ? dayjs(dateRange[0]).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD');
+    const endDate = dateRange && dateRange[1] ? dayjs(dateRange[1]).format('YYYY-MM-DD') : startDate;
+
+    if (editingWork) {
+      setWorksData((prev) =>
+        prev.map((w) => {
+          if ((w.workId || w.id) === (editingWork.workId || editingWork.id)) {
+            return {
+              ...w,
+              title: values.title || w.title,
+              description: values.description !== undefined ? values.description : w.description,
+              scheduledDate: startDate,
+              dueDate: endDate,
+              lead: values.teamLead !== undefined ? values.teamLead : w.lead,
+              members: values.teamMembers || w.members,
+              priority: (values.priority || w.priority).toLowerCase(),
+              charger: values.chargePoint || w.charger,
+              location: values.chargingStation ? String(values.chargingStation).split('|')[0].trim() : w.location,
+            };
+          }
+          return w;
+        })
+      );
+    } else {
+      const newWorkId = `SW${String(serviceWorksData.length + 1).padStart(3, '0')}`;
+      const newWork: ServiceWork = {
+        key: String(Date.now()),
+        id: newWorkId,
+        workId: newWorkId,
+        title: values.title || 'New Reactive Work',
+        description: values.description || '',
+        template: 'Reactive Maintenance Template',
+        stage: 'unassigned',
+        state: 'Maharashtra',
+        lead: values.teamLead || '',
+        priority: (values.priority || 'medium').toLowerCase(),
+        status: 'not-started',
+        owner: values.teamLead || '',
+        members: values.teamMembers || [],
+        scheduledDate: startDate,
+        dueDate: endDate,
+        createdDate: dayjs().format('YYYY-MM-DD'),
+        location: values.chargingStation ? String(values.chargingStation).split('|')[0].trim() : 'Pune Central Station',
+        progress: 0,
+        estimatedHours: 4,
+        actualHours: 0,
+        completed: false,
+        createdAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+        updatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+        createdBy: 'Admin User',
+        assignedBy: '',
+        charger: values.chargePoint || 'Kempower Satellite',
+        typePower: 'DC | 150kW',
+        approvers: [values.primaryApprover, values.secondaryApprover].filter(Boolean),
+        workAge: '0 days',
+        unassignedWorkAge: '0 days',
+      };
+      setWorksData((prev) => [newWork, ...prev]);
+    }
+
+    handleCloseCreateWorkModal();
   };
 
   // Handle create work
@@ -2214,38 +2301,20 @@ const ReactiveMaintenancePage: React.FC = () => {
       },
     },
     {
-      title: 'Scheduled Date',
+      title: 'Scheduled Date Range',
       dataIndex: 'scheduledDate',
       key: 'scheduledDate',
-      width: 120,
-      sorter: (a: ServiceWork, b: ServiceWork) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime(),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <DatePicker
-            value={selectedKeys[0] ? dayjs(selectedKeys[0]) : null}
-            onChange={(date) => setSelectedKeys(date ? [date.format('YYYY-MM-DD')] : [])}
-            style={{ width: 188, marginBottom: 8, display: 'block' }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button
-              type="primary"
-              onClick={() => confirm()}
-              size="small"
-              style={{
-                width: 90,
-                backgroundColor: colors.primary.main,
-                borderColor: colors.primary.main
-              }}
-            >
-              Search
-            </Button>
-            <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
-          </div>
-        </div>
-      ),
-      onFilter: (value: any, record: ServiceWork) => record.scheduledDate === value,
-      render: (date: string) => (
-        <span>{dayjs(date).format('D MMM YYYY')}</span>
+      width: 210,
+      sorter: (a: ServiceWork, b: ServiceWork) => {
+        const aStart = a.scheduledDate ? new Date(a.scheduledDate).getTime() : 0;
+        const bStart = b.scheduledDate ? new Date(b.scheduledDate).getTime() : 0;
+        if (aStart !== bStart) return aStart - bStart;
+        const aEnd = a.dueDate ? new Date(a.dueDate).getTime() : aStart;
+        const bEnd = b.dueDate ? new Date(b.dueDate).getTime() : bStart;
+        return aEnd - bEnd;
+      },
+      render: (_: any, record: ServiceWork) => (
+        <span>{formatScheduledDateRange(record.scheduledDate, record.dueDate)}</span>
       ),
     },
     {
@@ -2881,37 +2950,55 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       render: (state: string) => <span style={{ fontSize: '13px' }}>{state || '-'}</span>,
     },
     {
-      title: 'Scheduled date',
+      title: 'Scheduled Date Range',
       dataIndex: 'scheduledDate',
       key: 'scheduledDate',
-      width: 120,
-      sorter: (a: ServiceWork, b: ServiceWork) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime(),
+      width: 210,
+      sorter: (a: ServiceWork, b: ServiceWork) => {
+        const aStart = a.scheduledDate ? new Date(a.scheduledDate).getTime() : 0;
+        const bStart = b.scheduledDate ? new Date(b.scheduledDate).getTime() : 0;
+        if (aStart !== bStart) return aStart - bStart;
+        const aEnd = a.dueDate ? new Date(a.dueDate).getTime() : aStart;
+        const bEnd = b.dueDate ? new Date(b.dueDate).getTime() : bStart;
+        return aEnd - bEnd;
+      },
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
         <div style={{ padding: 8 }}>
           <DatePicker.RangePicker
             onChange={(dates) => {
               if (dates && dates[0] && dates[1]) {
-                setSelectedKeys([`${dates[0].format('YYYY-MM-DD')},${dates[1].format('YYYY-MM-DD')}`])
+                setSelectedKeys([`${dates[0].format('YYYY-MM-DD')},${dates[1].format('YYYY-MM-DD')}`]);
               } else {
-                setSelectedKeys([])
+                setSelectedKeys([]);
               }
             }}
             style={{ marginBottom: 8, display: 'flex' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
-            <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
+            <Button onClick={() => { clearFilters(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button>
           </div>
         </div>
       ),
       onFilter: (value: any, record: ServiceWork) => {
-        if (!record.scheduledDate) return false;
-        const [start, end] = String(value).split(',');
-        const recordDate = dayjs(record.scheduledDate);
-        return recordDate.isAfter(dayjs(start).startOf('day')) && recordDate.isBefore(dayjs(end).endOf('day'));
+        if (!record.scheduledDate && !record.dueDate) return false;
+        const [startStr, endStr] = String(value).split(',');
+        const filterStart = dayjs(startStr).startOf('day');
+        const filterEnd = dayjs(endStr).endOf('day');
+
+        const workStart = record.scheduledDate ? dayjs(record.scheduledDate).startOf('day') : null;
+        const workEnd = record.dueDate ? dayjs(record.dueDate).endOf('day') : workStart?.endOf('day');
+
+        if (!workStart && !workEnd) return false;
+        const effectiveStart = workStart || workEnd!;
+        const effectiveEnd = workEnd || workStart!;
+
+        return !effectiveStart.isAfter(filterEnd) && !effectiveEnd.isBefore(filterStart);
       },
-      render: (date: string) => (
-        <span style={{ fontSize: '13px' }}>{date ? dayjs(date).format('D MMM YYYY') : '-'}</span>
+      render: (_: any, record: ServiceWork) => (
+        <span style={{ fontSize: '13px', whiteSpace: 'nowrap' }}>
+          {formatScheduledDateRange(record.scheduledDate, record.dueDate)}
+        </span>
       ),
     },
     {
