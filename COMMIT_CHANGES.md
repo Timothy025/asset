@@ -4,6 +4,24 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: aa27131
+**Date:** 2026-09-10 16:30:31 +0530
+**Message:** feat(CoverageReport): use dedicated state-level station view for Approver tab without switcher
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Removed the switcher from the Approver and Assignee tab and locked it to the station-level view:
+1. **Removed Segmented Switcher**:
+   - Removed the `.pm-level-subbar` Segmented control from the Approver and Assignee tab so only the cascader hierarchy is displayed.
+   - Set the tab header chip to `1/6` to reflect the 1 uncovered gap out of 6 states.
+2. **Locked to Station Hierarchy (Till States, No Chargers)**:
+   - Configured `activeCascaderData` for `selectedView === 'approver-assignee'` to directly and exclusively use `APPROVER_STATION_CASCADER_DATA`.
+   - The hierarchy stops at State (Country → Region → State, 3 columns) without charger types or OEMs.
+
+---
+
 ## Commit: 351a076
 **Date:** 2026-09-10 16:28:28 +0530
 **Message:** feat(CoverageReport): add Charger/Station switcher to Approver tab with state-level hierarchy for stations
