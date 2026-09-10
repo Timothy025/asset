@@ -4,7 +4,37 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
-## Commit: 2aca9ca
+## Commit: 78f35d6
+**Date:** 2026-09-10 12:58:37 +0530
+**Message:** docs: update COMMIT_CHANGES.md for commit c5df527
+
+**Files Modified:**
+- COMMIT_CHANGES.md
+
+**Summary:**
+Documented commit c5df527 details.
+
+---
+
+## Commit: c5df527
+**Date:** 2026-09-10 12:58:11 +0530
+**Message:** feat(CoverageReport): display only policy names in info hover popover
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Simplified the policy info popover card per user instructions to show only the policy names and omit any ancillary details:
+1. **Single Policy Display**:
+   - When hovering over an item with a single policy applied (or its `i` info icon), a clean tooltip card displays solely the policy name in 12px semi-bold text.
+2. **Multiple Policies Display**:
+   - For aggregate parent nodes with multiple applied policies, a structured popup card cleanly lists the policy names under an `APPLIED POLICIES (X)` header without checklist, template, frequency, approver, or assignee details.
+3. **Clean Codebase**:
+   - Removed verbose static lookup dictionaries (`POLICY_WORKS_LOOKUP`, `APPROVER_DETAILS_LOOKUP`) that are no longer needed.
+
+---
+
+## Commit: cb1354d
 **Date:** 2026-09-10 12:55:31 +0530
 **Message:** docs: update COMMIT_CHANGES.md for commit 7ae8a5c
 
