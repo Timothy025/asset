@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 46f4d13
+**Date:** 2026-09-10 15:55:58 +0530
+**Message:** style(CoverageReport): remove targeted gap blink and highlight from last column
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Removed targeted gap blinking and special highlight from the cascader rows:
+1. **Removed Targeted Gap State and Styling**:
+   - Removed `targetedGapId` and `setTargetedGapId` from `PolicyPreviewModal.tsx`.
+   - Removed `targeted-gap` CSS class and rule entirely.
+   - The selected gap item in the last column now uses standard row selection without extra highlight borders or animations.
+2. **Simplified Leaf Gap Pill**:
+   - Made the leaf `Gap` pill a clean, static tag without blinking, transform scaling, or glow effects.
+   - Cleaned up `.cascader-count-pill.gap.clickable-gap:hover` to avoid jarring jumps or box shadows.
+
+---
+
 ## Commit: 427a49b
 **Date:** 2026-09-10 15:53:20 +0530
 **Message:** feat(CoverageReport): remove charger type and OEM filters from modal
