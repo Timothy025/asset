@@ -4,6 +4,27 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 61944eb
+**Date:** 2026-09-10 13:51:22 +0530
+**Message:** style: match margins and gaps across metric cards and tables
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/pages/MasterData/PolicyTab.css
+
+**Summary:**
+Standardized and matched the spacing and gaps across metric cards and tables:
+1. **Coverage Report Modal Spacing Alignment**:
+   - Updated `.policy-preview-metrics-row` with matched `margin-top: 14px`, `margin-bottom: 14px`, and `gap: 14px`.
+   - Removed `.cascader-report-wrapper` extra top margin (`margin-top: 0`) so the distance between the metric cards and the cascader table is consistently 14px.
+   - Removed ad-hoc inline `style={{ marginTop: 6 }}` on the Approver view metric cards row so all views share identical vertical rhythm.
+   - Adjusted `.pm-level-subbar` margins to ensure a balanced 14px gap between the segmented switcher and the metric cards.
+2. **Master Data Policy Tab Alignment**:
+   - Added `margin-top: 14px` to `.policy-nested-table` so that when the warning banner is dismissed or on subtabs without warnings, the table maintains a matched 14px gap below the subtab navigation bar.
+
+---
+
 ## Commit: 4f24153
 **Date:** 2026-09-10 13:47:21 +0530
 **Message:** docs: record commit 17a64c5 in COMMIT_CHANGES.md
