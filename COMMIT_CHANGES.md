@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: f8844a2
+**Date:** 2026-09-10 16:13:20 +0530
+**Message:** style(CoverageReport): revert header chip colors to previous state
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Reverted header chip colors back to their original appearance:
+1. **Preserved Header Colors**:
+   - Reverted `.cascader-column-chip` background and text colors to `#f3f4f6` and `#4b5563`.
+   - Reverted `.policy-tab-chip` and active tab chip `.ant-tabs-tab.ant-tabs-tab-active .policy-tab-chip` back to `#f3f4f6` / `#4b5563` and `#e5e7eb` / `#1f2937`.
+2. **Maintained Row Selection Lightening**:
+   - Left the lightened cascader row selection background (`#f8fafd`) and softer border (`#cbd5e1`) intact.
+
+---
+
 ## Commit: 976c69f
 **Date:** 2026-09-10 16:12:08 +0530
 **Message:** style(CoverageReport): further lighten selection grey and border accents
