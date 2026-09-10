@@ -4,6 +4,24 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: ae45ee1
+**Date:** 2026-09-10 15:26:56 +0530
+**Message:** feat(CoverageReport): display AC, DC, and HPC in charger type filter and align filters straight to metric cards
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Streamlined Charger Type options and aligned the combination filters straight with the metric cards row:
+1. **Simplified Charger Type Options**:
+   - Updated `CHARGER_TYPE_OPTIONS` labels and values from `AC Charger`, `DC Fast Charger`, `HPC Charger` to concise `AC`, `DC`, and `HPC`.
+2. **Aligned Straight to Metric Cards**:
+   - Moved `.pm-charger-filters-row` from `.pm-level-subbar` directly into `.policy-preview-metrics-row`.
+   - Placed the single metric card on the left and the filters directly on the right in the same horizontal row with `justify-content: space-between; align-items: center;`.
+
+---
+
 ## Commit: bbaa963
 **Date:** 2026-09-10 15:25:04 +0530
 **Message:** style(CoverageReport): make cascader height compact and auto-increasing based on content
