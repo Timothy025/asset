@@ -4,6 +4,27 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 541c202
+**Date:** 2026-09-10 17:49:44 +0530
+**Message:** feat(Settings): update Reactive and Preventive maintenance notification action names
+
+**Files Modified:**
+- src/data/notificationCatalog.ts
+- src/hooks/useNotificationInbox.ts
+
+**Summary:**
+Updated notification action item titles in Settings -> Notifications catalog to match standardized format:
+1. **Reactive Maintenance Module (`notificationCatalog.ts`)**:
+   - Renamed `Work moved to accepted status` -> `Work has been accepted`.
+   - Renamed `Reactive work has been rejected by the users` -> `Work has been rejected`.
+2. **Preventive Maintenance Module (`notificationCatalog.ts`)**:
+   - Renamed `Preventive Maintenance moved to accepted status` -> `Preventive Maintenance has been accepted`.
+   - Renamed `PM work has been rejected by the users` -> `Preventive Maintenance has been rejected`.
+3. **Notification Inbox Alignment (`useNotificationInbox.ts`)**:
+   - Updated seed notification event types and titles to match the catalog action names.
+
+---
+
 ## Commit: aa27131
 **Date:** 2026-09-10 16:30:31 +0530
 **Message:** feat(CoverageReport): use dedicated state-level station view for Approver tab without switcher
