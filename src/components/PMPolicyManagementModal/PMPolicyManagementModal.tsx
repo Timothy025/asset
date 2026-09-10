@@ -298,6 +298,28 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
     </div>
   );
 
+  const renderInstallationInfoIcon = () => (
+    <span
+      style={{
+        display: 'inline-block',
+        width: '14px',
+        height: '14px',
+        borderRadius: '50%',
+        border: '1px solid #d9d9d9',
+        backgroundColor: '#f5f5f5',
+        fontSize: '9px',
+        color: '#666666',
+        cursor: 'pointer',
+        textAlign: 'center',
+        lineHeight: '14px',
+        fontWeight: 'bold',
+        flexShrink: 0
+      }}
+    >
+      i
+    </span>
+  );
+
   const columns = [
     {
       title: 'Policy Name',
@@ -325,10 +347,7 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
                   boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
                 }}
               >
-                <FontAwesomeIcon
-                  icon={faInfoCircle}
-                  style={{ color: '#1890ff', cursor: 'pointer', fontSize: '13px', flexShrink: 0 }}
-                />
+                {renderInstallationInfoIcon()}
               </Tooltip>
             )}
           </span>

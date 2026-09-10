@@ -28,7 +28,7 @@ import {
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward, faBell, faCheck, faTimes, faColumns, faCaretRight, faSliders, faPlus, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward, faBell, faCheck, faTimes, faColumns, faCaretRight, faSliders, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import ChecklistModal from '../../components/ChecklistModal';
 import IssueWorkModal from '../../components/IssueWorkModal';
@@ -440,6 +440,28 @@ const renderPmWorkHoverCard = (works: Array<{ name: string; templateTitle?: stri
       </div>
     </div>
   </div>
+);
+
+const renderInstallationInfoIcon = () => (
+  <span
+    style={{
+      display: 'inline-block',
+      width: '14px',
+      height: '14px',
+      borderRadius: '50%',
+      border: '1px solid #d9d9d9',
+      backgroundColor: '#f5f5f5',
+      fontSize: '9px',
+      color: '#666666',
+      cursor: 'pointer',
+      textAlign: 'center',
+      lineHeight: '14px',
+      fontWeight: 'bold',
+      flexShrink: 0
+    }}
+  >
+    i
+  </span>
 );
 
 const getTaskCoveringPolicy = (task: MaintenanceTask, policies: MaintenancePolicy[]): MaintenancePolicy | undefined => {
@@ -1685,10 +1707,7 @@ const PreventiveMaintenance: React.FC = () => {
                     boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
                   }}
                 >
-                  <FontAwesomeIcon
-                    icon={faCircleInfo}
-                    style={{ color: '#1890ff', cursor: 'pointer', fontSize: '13px', flexShrink: 0 }}
-                  />
+                  {renderInstallationInfoIcon()}
                 </Tooltip>
               )}
             </span>

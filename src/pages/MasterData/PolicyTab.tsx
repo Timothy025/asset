@@ -24,7 +24,7 @@ import type { ColumnsType } from 'antd/es/table'
 import type { FormInstance } from 'antd/es/form'
 import { SearchOutlined } from '@ant-design/icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faEdit, faPlus, faCircleCheck, faCircleInfo, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faEdit, faPlus, faCircleCheck, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs'
 import useLocalStorage from '../../hooks/useLocalStorage'
 import HierarchyLevelsField from '../../components/HierarchyLevelsField/HierarchyLevelsField'
@@ -426,6 +426,28 @@ const renderWorkHoverCard = (works: Array<{ name: string; templateTitle?: string
   </div>
 )
 
+const renderInstallationInfoIcon = () => (
+  <span
+    style={{
+      display: 'inline-block',
+      width: '14px',
+      height: '14px',
+      borderRadius: '50%',
+      border: '1px solid #d9d9d9',
+      backgroundColor: '#f5f5f5',
+      fontSize: '9px',
+      color: '#666666',
+      cursor: 'pointer',
+      textAlign: 'center',
+      lineHeight: '14px',
+      fontWeight: 'bold',
+      flexShrink: 0
+    }}
+  >
+    i
+  </span>
+)
+
 const renderTemplateHoverCard = (templates: Array<{ title: string; work?: string; frequency?: number | string }>) => (
   <div style={{ minWidth: '260px', maxWidth: '340px' }}>
     <div
@@ -662,10 +684,7 @@ const CoveragePreviewPanel: React.FC<{
                   boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
                 }}
               >
-                <FontAwesomeIcon
-                  icon={faCircleInfo}
-                  style={{ color: '#1890ff', cursor: 'pointer', fontSize: '13px', flexShrink: 0 }}
-                />
+                {renderInstallationInfoIcon()}
               </Tooltip>
             )}
           </span>
@@ -1361,10 +1380,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                   boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
                 }}
               >
-                <FontAwesomeIcon
-                  icon={faCircleInfo}
-                  style={{ color: '#1890ff', cursor: 'pointer', fontSize: '13px', flexShrink: 0 }}
-                />
+                {renderInstallationInfoIcon()}
               </Tooltip>
             )}
           </span>
@@ -1813,10 +1829,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                   boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
                 }}
               >
-                <FontAwesomeIcon
-                  icon={faCircleInfo}
-                  style={{ color: '#1890ff', cursor: 'pointer', fontSize: '13px', flexShrink: 0 }}
-                />
+                {renderInstallationInfoIcon()}
               </Tooltip>
             )}
           </span>
