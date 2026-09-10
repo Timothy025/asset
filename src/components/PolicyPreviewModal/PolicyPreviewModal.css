@@ -264,9 +264,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 380px;
+  min-height: 160px;
   background: #f8fafc;
-  padding: 40px 20px;
+  padding: 28px 20px;
   text-align: center;
 }
 
@@ -283,7 +283,7 @@
 .cascader-report-columns {
   display: flex;
   overflow-x: auto;
-  min-height: 380px;
+  min-height: 76px;
   max-height: 480px;
   background: #f8fafc;
 }
@@ -570,10 +570,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 200px;
+  min-height: 70px;
+  height: 100%;
   color: #9ca3af;
   font-size: 12px;
-  padding: 16px;
+  padding: 12px 16px;
   text-align: center;
 }
 
@@ -585,9 +586,9 @@
   align-items: center;
   justify-content: center;
   color: #9ca3af;
-  font-size: 13px;
+  font-size: 12px;
   background: #fafbfc;
-  padding: 24px;
+  padding: 12px 16px;
   text-align: center;
   border-left: 1px dashed #e5e7eb;
 }
