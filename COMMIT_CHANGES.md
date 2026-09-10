@@ -4,6 +4,29 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 2d61ad6
+**Date:** 2026-09-10 08:06:40 +0530
+**Message:** fix(ReactiveMaintenance): increase Create Reactive Maintenance button size and remove truncation
+
+**Files Modified:**
+- src/pages/MasterData/MasterDataPage.css
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.css
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+Increased the size of the "Create Reactive Maintenance" button and eliminated text truncation:
+1. **Button Sizing & Layout (`ReactiveMaintenancePage.tsx`)**:
+   - Set button `size="large"` with `height: 40px`, `minHeight: 40px`, `fontSize: 14px`, and `fontWeight: 600` matching the header actions bar.
+   - Expanded padding to `padding: '0 20px'` with `gap: 8px` between the plus icon and text.
+   - Applied `maxWidth: 'none'`, `width: 'auto'`, `minWidth: 'max-content'`, `whiteSpace: 'nowrap'`, and `overflow: 'visible'` so the full label renders without truncation.
+   - Matched `Export` button height to `40px` and `size="large"` for visual consistency.
+2. **CSS Specificity & Styling (`ReactiveMaintenancePage.css`)**:
+   - Added `.create-rm-btn` styling and ensured `.reactive-maintenance-page .page-header > div:last-child > div:last-child button` has `max-width: none !important` and `overflow: visible !important`.
+3. **CSS Leak Prevention (`MasterDataPage.css`)**:
+   - Scoped global `.page-header` rules and responsive media queries to `.master-data-page .page-header` so their `max-width: 200px` limitation does not bleed into other pages.
+
+---
+
 ## Commit: 49f237a
 **Date:** 2026-09-10 08:02:39 +0530
 **Message:** feat(ReactiveMaintenance): rename Service Work and Service Maintenance to Reactive Maintenance
