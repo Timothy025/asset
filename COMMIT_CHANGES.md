@@ -4,6 +4,29 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: fe15871
+**Date:** 2026-09-10 13:32:13 +0530
+**Message:** feat(CoverageReport): use amber warning theme for metric cards and remove active filter badge
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Updated the warning metric cards in the Policy Coverage Report modal:
+1. **Removed "Active Filter" Badge**:
+   - Removed `<span className="gap-filter-badge">Active Filter</span>` across all views (Charger PM, Station PM, and Approver & Assignee), eliminating unnecessary visual noise when the warning card is clicked to filter gaps.
+2. **Amber Warning Theme (`.gap-stat`)**:
+   - Switched the warning metric card colors from red (`#cf1322`) to the standard warning amber palette:
+     - Background: `#fffbe6` (warm amber tint), border: `#ffe58f`
+     - Hover: background `#fff7d6`, border `#fa8c16`
+     - Active selected state: background `#fff1b8`, border `#d46b08`
+     - Title: `#ad4e00` with amber warning triangle icon (`#d46b08`)
+     - Count: `#d46b08` (rich amber)
+   - Consistent with the amber warning alert banner (`.policy-coverage-top-warning`) and app-wide warning standards.
+
+---
+
 ## Commit: 58fd8e0
 **Date:** 2026-09-10 13:27:09 +0530
 **Message:** feat(CoverageReport): remove charger models column and make OEM terminal leaf level
