@@ -4,6 +4,29 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 4ac23e9
+**Date:** 2026-09-10 15:50:15 +0530
+**Message:** feat(CoverageReport): remove metric cards, add tab count chips, and use light-grey selection
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Removed summary metric cards, moved gap count numbers to tab chips, and replaced red selection with clean light-grey:
+1. **Removed Metric Cards**:
+   - Completely removed `.policy-preview-metrics-row` and stat cards from both Preventive Maintenance and Approver & Assignee views.
+   - Relocated combination filters (`Filter Charger Type`, `Filter Charger OEM`, and `Reset`) directly into the `.pm-level-subbar` inline beside the `Charger | Station` segmented control.
+2. **Tab Header Chips**:
+   - Added `.policy-tab-chip` indicators beside tab headers displaying dynamic gap-to-total counts (e.g. `3/52` on Charger PM, `1/14` on Station PM, and `1/16` on Approver & Assignee).
+   - Styled tab chips with light-grey background (`#f3f4f6`), dark-grey border (`#e5e7eb`), and smooth hover/active transitions without red colors.
+3. **Light-Grey Selection**:
+   - Changed `.cascader-item-row.selected` and `.cascader-item-row.has-gap.selected` to clean light-grey background (`#f1f3f5`) and muted grey left border (`3px solid #9ca3af`) instead of application red.
+   - Updated selected row text color to dark charcoal (`#111827`) and chevron to `#6b7280`.
+   - Updated targeted gap highlight to light-grey and removed red pulse animation.
+
+---
+
 ## Commit: e3b3ad0
 **Date:** 2026-09-10 15:36:23 +0530
 **Message:** style(CoverageReport): fit cascader columns to 100% width and remove extra empty gap
