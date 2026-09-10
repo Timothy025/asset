@@ -2277,7 +2277,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                       <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
                       <span className="gap-warning-desc">
                         <strong>1 Station</strong> (Tech City Hub - Hosur Road) and{' '}
-                        <strong>2 Charger Models</strong> (Kempower DC Supercharge, Delta AC Wallbox) are currently not covered under any active policy.
+                        <strong>2 Charger OEMs</strong> (Kempower, Delta) are currently not covered under any active policy.
                       </span>
                     </div>
                   </div>

@@ -190,76 +190,34 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_delta_ac',
                     name: 'Delta',
                     level: 'oem',
-                    model: 'Delta AC Wallbox (1 unit)',
                     policyName: undefined,
                     isCovered: false,
                     coveredCount: 0,
                     totalCount: 1,
                     uncoveredCount: 1,
-                    chargers: 1,
-                    children: [
-                      {
-                        id: 'm_delta_1',
-                        name: 'Delta AC Wallbox (1)',
-                        level: 'model',
-                        policyName: undefined,
-                        isCovered: false,
-                        coveredCount: 0,
-                        totalCount: 1,
-                        uncoveredCount: 1,
-                        chargers: 1
-                      }
-                    ]
+                    chargers: 1
                   },
                   {
                     id: 'oem_abb_ac',
                     name: 'ABB',
                     level: 'oem',
-                    model: 'TerraACWallbox22KW (15 units)',
                     policyName: 'Quarterly AC Station General PM',
                     isCovered: true,
                     coveredCount: 15,
                     totalCount: 15,
                     uncoveredCount: 0,
-                    chargers: 15,
-                    children: [
-                      {
-                        id: 'm_abb_ac_1',
-                        name: 'TerraACWallbox22KW (15)',
-                        level: 'model',
-                        policyName: 'Quarterly AC Station General PM',
-                        isCovered: true,
-                        coveredCount: 15,
-                        totalCount: 15,
-                        uncoveredCount: 0,
-                        chargers: 15
-                      }
-                    ]
+                    chargers: 15
                   },
                   {
                     id: 'oem_schneider_ac',
                     name: 'Schneider Electric',
                     level: 'oem',
-                    model: 'EVlink Pro AC (8 units)',
                     policyName: 'AC Charger Fleet Maintenance',
                     isCovered: true,
                     coveredCount: 8,
                     totalCount: 8,
                     uncoveredCount: 0,
-                    chargers: 8,
-                    children: [
-                      {
-                        id: 'm_schneider_1',
-                        name: 'EVlink Pro AC (8)',
-                        level: 'model',
-                        policyName: 'AC Charger Fleet Maintenance',
-                        isCovered: true,
-                        coveredCount: 8,
-                        totalCount: 8,
-                        uncoveredCount: 0,
-                        chargers: 8
-                      }
-                    ]
+                    chargers: 8
                   }
                 ]
               },
@@ -277,112 +235,45 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_kempower_dc',
                     name: 'Kempower',
                     level: 'oem',
-                    model: 'Kempower DC Supercharge (2 units)',
                     policyName: undefined,
                     isCovered: false,
                     coveredCount: 0,
                     totalCount: 2,
                     uncoveredCount: 2,
-                    chargers: 2,
-                    children: [
-                      {
-                        id: 'm_kempower_1',
-                        name: 'Kempower DC Supercharge (2)',
-                        level: 'model',
-                        policyName: undefined,
-                        isCovered: false,
-                        coveredCount: 0,
-                        totalCount: 2,
-                        uncoveredCount: 2,
-                        chargers: 2
-                      }
-                    ]
+                    chargers: 2
                   },
                   {
                     id: 'oem_exicom_dc',
                     name: 'Exicom',
                     level: 'oem',
-                    model: 'EVDC Harmony 60kW (18 units)',
                     policyName: 'Exicom — Tamil Nadu AMC',
                     isCovered: true,
                     coveredCount: 18,
                     totalCount: 18,
                     uncoveredCount: 0,
-                    chargers: 18,
-                    children: [
-                      {
-                        id: 'm_exicom_1',
-                        name: 'EVDC Harmony 60kW (18)',
-                        level: 'model',
-                        policyName: 'Exicom — Tamil Nadu AMC',
-                        isCovered: true,
-                        coveredCount: 18,
-                        totalCount: 18,
-                        uncoveredCount: 0,
-                        chargers: 18
-                      }
-                    ]
+                    chargers: 18
                   },
                   {
                     id: 'oem_abb_dc',
                     name: 'ABB',
                     level: 'oem',
-                    model: 'Terra 54 / TerraDCWallBox (14 units)',
                     policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
                     isCovered: true,
                     coveredCount: 14,
                     totalCount: 14,
                     uncoveredCount: 0,
-                    chargers: 14,
-                    children: [
-                      {
-                        id: 'm_abb_dc_1',
-                        name: 'Terra 54 (7)',
-                        level: 'model',
-                        policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-                        isCovered: true,
-                        coveredCount: 7,
-                        totalCount: 7,
-                        uncoveredCount: 0,
-                        chargers: 7
-                      },
-                      {
-                        id: 'm_abb_dc_2',
-                        name: 'TerraDCWallBox24KW (7)',
-                        level: 'model',
-                        policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-                        isCovered: true,
-                        coveredCount: 7,
-                        totalCount: 7,
-                        uncoveredCount: 0,
-                        chargers: 7
-                      }
-                    ]
+                    chargers: 14
                   },
                   {
                     id: 'oem_tellus_dc',
                     name: 'TellusPower',
                     level: 'oem',
-                    model: 'Green Fast Charger TP (12 units)',
                     policyName: 'DC Fast Charger General PM',
                     isCovered: true,
                     coveredCount: 12,
                     totalCount: 12,
                     uncoveredCount: 0,
-                    chargers: 12,
-                    children: [
-                      {
-                        id: 'm_tellus_1',
-                        name: 'Green Fast Charger TP (12)',
-                        level: 'model',
-                        policyName: 'DC Fast Charger General PM',
-                        isCovered: true,
-                        coveredCount: 12,
-                        totalCount: 12,
-                        uncoveredCount: 0,
-                        chargers: 12
-                      }
-                    ]
+                    chargers: 12
                   }
                 ]
               }
@@ -412,26 +303,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_abb_ka',
                     name: 'ABB',
                     level: 'oem',
-                    model: 'Terra 54 (10 units)',
                     policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
                     isCovered: true,
                     coveredCount: 10,
                     totalCount: 10,
                     uncoveredCount: 0,
-                    chargers: 10,
-                    children: [
-                      {
-                        id: 'm_abb_ka_1',
-                        name: 'Terra 54 (10)',
-                        level: 'model',
-                        policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-                        isCovered: true,
-                        coveredCount: 10,
-                        totalCount: 10,
-                        uncoveredCount: 0,
-                        chargers: 10
-                      }
-                    ]
+                    chargers: 10
                   }
                 ]
               }
@@ -461,26 +338,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_schneider_kl',
                     name: 'Schneider Electric',
                     level: 'oem',
-                    model: 'EVlink AC (8 units)',
                     policyName: 'Quarterly AC Station General PM',
                     isCovered: true,
                     coveredCount: 8,
                     totalCount: 8,
                     uncoveredCount: 0,
-                    chargers: 8,
-                    children: [
-                      {
-                        id: 'm_schneider_kl_1',
-                        name: 'EVlink AC (8)',
-                        level: 'model',
-                        policyName: 'Quarterly AC Station General PM',
-                        isCovered: true,
-                        coveredCount: 8,
-                        totalCount: 8,
-                        uncoveredCount: 0,
-                        chargers: 8
-                      }
-                    ]
+                    chargers: 8
                   }
                 ]
               }
@@ -522,26 +385,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_abb_mh',
                     name: 'ABB',
                     level: 'oem',
-                    model: 'Terra 54 (15 units)',
                     policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
                     isCovered: true,
                     coveredCount: 15,
                     totalCount: 15,
                     uncoveredCount: 0,
-                    chargers: 15,
-                    children: [
-                      {
-                        id: 'm_abb_mh_1',
-                        name: 'Terra 54 (15)',
-                        level: 'model',
-                        policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-                        isCovered: true,
-                        coveredCount: 15,
-                        totalCount: 15,
-                        uncoveredCount: 0,
-                        chargers: 15
-                      }
-                    ]
+                    chargers: 15
                   }
                 ]
               }
@@ -583,26 +432,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_exicom_dl',
                     name: 'Exicom',
                     level: 'oem',
-                    model: 'EVDC Harmony 60kW (12 units)',
                     policyName: 'Monthly India Charger Fleet PM',
                     isCovered: true,
                     coveredCount: 12,
                     totalCount: 12,
                     uncoveredCount: 0,
-                    chargers: 12,
-                    children: [
-                      {
-                        id: 'm_exicom_dl_1',
-                        name: 'EVDC Harmony 60kW (12)',
-                        level: 'model',
-                        policyName: 'Monthly India Charger Fleet PM',
-                        isCovered: true,
-                        coveredCount: 12,
-                        totalCount: 12,
-                        uncoveredCount: 0,
-                        chargers: 12
-                      }
-                    ]
+                    chargers: 12
                   }
                 ]
               }
@@ -644,26 +479,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_delta_wb',
                     name: 'Delta',
                     level: 'oem',
-                    model: 'Delta DC Fast (4 units)',
                     policyName: undefined,
                     isCovered: false,
                     coveredCount: 0,
                     totalCount: 4,
                     uncoveredCount: 4,
-                    chargers: 4,
-                    children: [
-                      {
-                        id: 'm_delta_wb_1',
-                        name: 'Delta DC Fast (4)',
-                        level: 'model',
-                        policyName: undefined,
-                        isCovered: false,
-                        coveredCount: 0,
-                        totalCount: 4,
-                        uncoveredCount: 4,
-                        chargers: 4
-                      }
-                    ]
+                    chargers: 4
                   }
                 ]
               }
@@ -717,16 +538,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_us_abb',
                     name: 'ABB',
                     level: 'oem',
-                    model: 'Terra 54 (26 units)',
                     policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
                     isCovered: true,
                     coveredCount: 26,
                     totalCount: 26,
                     uncoveredCount: 0,
-                    chargers: 26,
-                    children: [
-                      { id: 'm_us_abb_1', name: 'Terra 54 (26)', level: 'model', policyName: 'Bi-Annual DC Fast Charger OEM Maintenance', isCovered: true, coveredCount: 26, totalCount: 26, uncoveredCount: 0, chargers: 26 }
-                    ]
+                    chargers: 26
                   }
                 ]
               }
@@ -768,16 +585,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_us_tellus',
                     name: 'TellusPower',
                     level: 'oem',
-                    model: 'Green Fast Charger TP (16 units)',
                     policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
                     isCovered: true,
                     coveredCount: 16,
                     totalCount: 16,
                     uncoveredCount: 0,
-                    chargers: 16,
-                    children: [
-                      { id: 'm_us_tellus_1', name: 'Green Fast Charger TP (16)', level: 'model', policyName: 'Bi-Annual DC Fast Charger OEM Maintenance', isCovered: true, coveredCount: 16, totalCount: 16, uncoveredCount: 0, chargers: 16 }
-                    ]
+                    chargers: 16
                   }
                 ]
               }
@@ -831,16 +644,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_uk_abb',
                     name: 'ABB',
                     level: 'oem',
-                    model: 'Terra 54 (18 units)',
                     policyName: 'Monthly India Charger Fleet PM',
                     isCovered: true,
                     coveredCount: 18,
                     totalCount: 18,
                     uncoveredCount: 0,
-                    chargers: 18,
-                    children: [
-                      { id: 'm_uk_1', name: 'Terra 54 (18)', level: 'model', policyName: 'Monthly India Charger Fleet PM', isCovered: true, coveredCount: 18, totalCount: 18, uncoveredCount: 0, chargers: 18 }
-                    ]
+                    chargers: 18
                   }
                 ]
               }
@@ -894,16 +703,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_ger_abb',
                     name: 'ABB',
                     level: 'oem',
-                    model: 'TerraACWallbox22KW (30 units)',
                     policyName: 'Quarterly AC Station General PM',
                     isCovered: true,
                     coveredCount: 30,
                     totalCount: 30,
                     uncoveredCount: 0,
-                    chargers: 30,
-                    children: [
-                      { id: 'm_ger_1', name: 'TerraACWallbox22KW (30)', level: 'model', policyName: 'Quarterly AC Station General PM', isCovered: true, coveredCount: 30, totalCount: 30, uncoveredCount: 0, chargers: 30 }
-                    ]
+                    chargers: 30
                   }
                 ]
               }
@@ -957,16 +762,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_fra_alp',
                     name: 'Alpitronic',
                     level: 'oem',
-                    model: 'Hypercharger HYC300 (24 units)',
                     policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
                     isCovered: true,
                     coveredCount: 24,
                     totalCount: 24,
                     uncoveredCount: 0,
-                    chargers: 24,
-                    children: [
-                      { id: 'm_fra_1', name: 'Hypercharger HYC300 (24)', level: 'model', policyName: 'Bi-Annual DC Fast Charger OEM Maintenance', isCovered: true, coveredCount: 24, totalCount: 24, uncoveredCount: 0, chargers: 24 }
-                    ]
+                    chargers: 24
                   }
                 ]
               }
@@ -1020,16 +821,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_nor_kemp',
                     name: 'Kempower',
                     level: 'oem',
-                    model: 'Kempower T-Series (20 units)',
                     policyName: 'DC Fast Charger General PM',
                     isCovered: true,
                     coveredCount: 20,
                     totalCount: 20,
                     uncoveredCount: 0,
-                    chargers: 20,
-                    children: [
-                      { id: 'm_nor_1', name: 'Kempower T-Series (20)', level: 'model', policyName: 'DC Fast Charger General PM', isCovered: true, coveredCount: 20, totalCount: 20, uncoveredCount: 0, chargers: 20 }
-                    ]
+                    chargers: 20
                   }
                 ]
               }
@@ -1083,16 +880,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_esp_delta',
                     name: 'Delta',
                     level: 'oem',
-                    model: 'Delta DC Fast (3 units)',
                     policyName: undefined,
                     isCovered: false,
                     coveredCount: 0,
                     totalCount: 3,
                     uncoveredCount: 3,
-                    chargers: 3,
-                    children: [
-                      { id: 'm_esp_1', name: 'Delta DC Fast (3)', level: 'model', policyName: undefined, isCovered: false, coveredCount: 0, totalCount: 3, uncoveredCount: 3, chargers: 3 }
-                    ]
+                    chargers: 3
                   }
                 ]
               }
@@ -1146,16 +939,12 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_jp_abb',
                     name: 'ABB',
                     level: 'oem',
-                    model: 'Terra 54 (4 units)',
                     policyName: undefined,
                     isCovered: false,
                     coveredCount: 0,
                     totalCount: 4,
                     uncoveredCount: 4,
-                    chargers: 4,
-                    children: [
-                      { id: 'm_jp_1', name: 'Terra 54 (4)', level: 'model', policyName: undefined, isCovered: false, coveredCount: 0, totalCount: 4, uncoveredCount: 4, chargers: 4 }
-                    ]
+                    chargers: 4
                   }
                 ]
               }
@@ -1961,8 +1750,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         setSelectedStateId(null);
         setSelectedChargerTypeId(null);
         setSelectedOemId(null);
-        setColSearch((prev) => ({ ...prev, col_region: '', col_state: '', col_charger_type: '', col_oem: '', col_model: '', col_detail: '' }));
-        setColPolicy((prev) => ({ ...prev, col_region: 'ALL', col_state: 'ALL', col_charger_type: 'ALL', col_oem: 'ALL', col_model: 'ALL', col_detail: 'ALL' }));
+        setColSearch((prev) => ({ ...prev, col_region: '', col_state: '', col_charger_type: '', col_oem: '', col_detail: '' }));
+        setColPolicy((prev) => ({ ...prev, col_region: 'ALL', col_state: 'ALL', col_charger_type: 'ALL', col_oem: 'ALL', col_detail: 'ALL' }));
       }
     });
 
@@ -1986,8 +1775,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
           setSelectedStateId(null);
           setSelectedChargerTypeId(null);
           setSelectedOemId(null);
-          setColSearch((prev) => ({ ...prev, col_state: '', col_charger_type: '', col_oem: '', col_model: '', col_detail: '' }));
-          setColPolicy((prev) => ({ ...prev, col_state: 'ALL', col_charger_type: 'ALL', col_oem: 'ALL', col_model: 'ALL', col_detail: 'ALL' }));
+          setColSearch((prev) => ({ ...prev, col_state: '', col_charger_type: '', col_oem: '', col_detail: '' }));
+          setColPolicy((prev) => ({ ...prev, col_state: 'ALL', col_charger_type: 'ALL', col_oem: 'ALL', col_detail: 'ALL' }));
         }
       });
 
@@ -2007,8 +1796,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             setSelectedStateId(item.id);
             setSelectedChargerTypeId(null);
             setSelectedOemId(null);
-            setColSearch((prev) => ({ ...prev, col_charger_type: '', col_oem: '', col_model: '', col_detail: '' }));
-            setColPolicy((prev) => ({ ...prev, col_charger_type: 'ALL', col_oem: 'ALL', col_model: 'ALL', col_detail: 'ALL' }));
+            setColSearch((prev) => ({ ...prev, col_charger_type: '', col_oem: '', col_detail: '' }));
+            setColPolicy((prev) => ({ ...prev, col_charger_type: 'ALL', col_oem: 'ALL', col_detail: 'ALL' }));
           }
         });
 
@@ -2028,45 +1817,25 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               onSelect: (item: CascaderLevelNode) => {
                 setSelectedChargerTypeId(item.id);
                 setSelectedOemId(null);
-                setColSearch((prev) => ({ ...prev, col_oem: '', col_model: '' }));
-                setColPolicy((prev) => ({ ...prev, col_oem: 'ALL', col_model: 'ALL' }));
+                setColSearch((prev) => ({ ...prev, col_oem: '' }));
+                setColPolicy((prev) => ({ ...prev, col_oem: 'ALL' }));
               }
             });
 
             // Find selected Charger Type node
             const selectedChargerTypeNode = selectedStateNode.children.find((ct) => ct.id === selectedChargerTypeId);
             if (selectedChargerTypeNode && selectedChargerTypeNode.children && selectedChargerTypeNode.children.length > 0) {
-              // ── Column 5: OEM / Make ──
+              // ── Column 5: OEM / Make (Leaf Level) ──
               const rawOems = selectedChargerTypeNode.children;
-              const isLeafOem = !rawOems[0]?.children || rawOems[0]?.children.length === 0;
 
               cols.push({
                 levelTitle: 'OEM / Make',
                 levelKey: 'col_oem',
-                items: filterNodes(rawOems, 'col_oem', isLeafOem),
-                selectedId: selectedOemId,
+                items: filterNodes(rawOems, 'col_oem', true),
+                selectedId: null,
                 policies: extractPolicies(rawOems),
-                onSelect: (item: CascaderLevelNode) => {
-                  setSelectedOemId(item.id);
-                  setColSearch((prev) => ({ ...prev, col_model: '' }));
-                  setColPolicy((prev) => ({ ...prev, col_model: 'ALL' }));
-                }
+                onSelect: () => {}
               });
-
-              // Find selected OEM node
-              const selectedOemNode = selectedChargerTypeNode.children.find((o) => o.id === selectedOemId);
-              if (selectedOemNode && selectedOemNode.children && selectedOemNode.children.length > 0) {
-                // ── Column 6: Charger Models ──
-                const rawModels = selectedOemNode.children;
-                cols.push({
-                  levelTitle: 'Charger Models',
-                  levelKey: 'col_model',
-                  items: filterNodes(rawModels, 'col_model', true),
-                  selectedId: null,
-                  policies: extractPolicies(rawModels),
-                  onSelect: () => {}
-                });
-              }
             }
           } else {
             // Column 4 for Stations or Approver Routing
@@ -2317,9 +2086,9 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                             <span className="cascader-item-name" title={item.name}>
                               {item.name}
                             </span>
-                            {item.model && (
-                              <span className="cascader-item-subtext" title={item.model}>
-                                {item.model}
+                            {item.chargers !== undefined && item.level === 'oem' && (
+                              <span className="cascader-item-subtext">
+                                {item.chargers} {item.chargers === 1 ? 'charger' : 'chargers'}
                               </span>
                             )}
                           </div>
@@ -2442,11 +2211,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               <span>Select a charger type to view OEMs</span>
             </div>
           )}
-          {cascaderColumns.length === 5 && pmLevel === 'charger' && selectedView === 'preventive-maintenance' && (
-            <div className="cascader-next-level-placeholder">
-              <span>Select an OEM to view charger models</span>
-            </div>
-          )}
+
         </div>
       </div>
     );
