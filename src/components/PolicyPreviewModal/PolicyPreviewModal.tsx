@@ -2383,7 +2383,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             children: (
               <>
                 {/* Top Summary Metric Cards for Approver View */}
-                <div className="policy-preview-metrics-row" style={{ marginTop: 6 }}>
+                <div className="policy-preview-metrics-row">
                   <div
                     className="policy-preview-stat-card"
                     onClick={() => {

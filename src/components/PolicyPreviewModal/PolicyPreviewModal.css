@@ -42,7 +42,8 @@
 /* ── Top Summary Metric Cards Row ── */
 .policy-preview-metrics-row {
   display: flex;
-  gap: 12px;
+  gap: 14px;
+  margin-top: 14px;
   margin-bottom: 14px;
 }
 
@@ -226,13 +227,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 4px 0 10px 0;
+  margin-top: 10px;
+  margin-bottom: 0;
+  padding: 0;
   gap: 12px;
 }
 
 /* ── Cascader Multi-Column Browser (Progressive Miller Columns Layout) ── */
 .cascader-report-wrapper {
-  margin-top: 4px;
+  margin-top: 0;
   border: 1px solid #e5e7eb;
   border-radius: 6px;
   background: #ffffff;
