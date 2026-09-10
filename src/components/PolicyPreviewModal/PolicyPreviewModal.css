@@ -1,3 +1,12 @@
+.policy-preview-modal {
+  max-width: 96vw !important;
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.policy-preview-modal.is-wider-modal {
+  max-width: 96vw !important;
+}
+
 .policy-preview-modal .ant-modal-content {
   padding: 24px !important;
   border-radius: 8px !important;
@@ -293,18 +302,35 @@
 }
 
 .cascader-column {
-  flex: 0 0 260px;
-  width: 260px;
-  min-width: 240px;
-  max-width: 300px;
+  flex: 0 0 240px;
+  width: 240px;
+  min-width: 220px;
+  max-width: 280px;
   border-right: 1px solid #e5e7eb;
   display: flex;
   flex-direction: column;
   background: #ffffff;
+  transition: width 0.2s ease, flex 0.2s ease;
 }
 
-.cascader-column:last-child {
+.cascader-column:last-child,
+.cascader-column.is-last-column {
   border-right: 1px solid #e5e7eb;
+  flex: 0 0 280px;
+  width: 280px;
+  min-width: 260px;
+  max-width: 380px;
+}
+
+.cascader-column.is-last-column.wider-column {
+  flex: 0 0 350px;
+  width: 350px;
+  min-width: 320px;
+  max-width: 440px;
+}
+
+.cascader-column.is-last-column.wider-column .cascader-approver-text {
+  max-width: 190px;
 }
 
 .cascader-level-header {
