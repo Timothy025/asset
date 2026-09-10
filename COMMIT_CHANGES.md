@@ -4,6 +4,40 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: a3e23b6
+**Date:** 2026-09-10 13:44:21 +0530
+**Message:** feat(MasterData): replace eye icon with report icon and show amber warning button when gaps exist
+
+**Files Modified:**
+- src/pages/MasterData/MasterDataPage.css
+- src/pages/MasterData/MasterDataPage.tsx
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Updated the "Coverage Report" button in the Master Data top action bar:
+1. **Removed Eye Icon & Added Report Icon**:
+   - Replaced `<FontAwesomeIcon icon={faEye} />` with report icon `<FontAwesomeIcon icon={faFileLines} />` for the normal state.
+2. **Amber Warning State & Warning Icon**:
+   - When coverage gaps exist or warning is active (`policyHasWarning = true`), the button switches to an alert amber style:
+     - Icon: `<FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08' }} />`
+     - Background: `#fffbe6` (light amber)
+     - Border: `1px solid #ffe58f` (amber border, `#fa8c16` on hover)
+     - Text color: `#d46b08` (amber text, `#ad4e00` on hover)
+     - Font weight: `600`
+     - Tooltip: `Coverage gaps detected — click to view Coverage Report`
+3. **Normal State ("if not make it normal")**:
+   - When no warnings are active (`policyHasWarning = false`):
+     - Icon: `<FontAwesomeIcon icon={faFileLines} />`
+     - Clean standard secondary button styling with white background, subtle border `#d9d9d9`, and neutral text `#262626`.
+     - Tooltip: `Click to view Policy Coverage Report`
+4. **Dynamic Warning Synchronization**:
+   - Added `onWarningStatusChange` prop to `PolicyTab` and `hasWarning` property to `PolicyTabHandle`.
+   - `PolicyTab` dynamically tracks PM and Approver coverage gaps as well as the active table warning banner state.
+   - Clicking "Cancel" to dismiss the warning banner on the active table updates `policyHasWarning` to false and turns the button into the normal report button.
+   - Refreshing the page restores both the warning banner and the amber warning button.
+
+---
+
 ## Commit: 8ca5276
 **Date:** 2026-09-10 13:36:00 +0530
 **Message:** feat(PolicyTab): replace view coverage report with cancel button to dismiss warning banner
