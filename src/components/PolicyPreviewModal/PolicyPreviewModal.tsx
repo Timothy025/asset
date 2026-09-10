@@ -1776,22 +1776,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     filteredGaps
   ]);
 
-  // Dynamically calculate if last column width is larger and adjust modal width
-  const isLastColumnLarger = useMemo(() => {
-    if (cascaderColumns.length === 0) return false;
-    const lastCol = cascaderColumns[cascaderColumns.length - 1];
-    const hasLongLeaves = lastCol.items.some(
-      (item) =>
-        (item.name && item.name.length > 20) ||
-        (item.approver && item.approver.length > 12)
-    );
-    return hasLongLeaves || cascaderColumns.length >= 5 || lastCol.levelKey === 'col_detail' || lastCol.levelKey === 'col_oem';
-  }, [cascaderColumns]);
-
-  const modalWidth = useMemo(() => {
-    return isLastColumnLarger ? 1440 : 1320;
-  }, [isLastColumnLarger]);
-
   // Render the Progressive Miller Columns Cascader View
   const renderCascaderView = () => {
     if (filteredGaps.length === 0) {
@@ -1825,16 +1809,10 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         <div className="cascader-report-columns">
           {cascaderColumns.map((col, colIdx) => {
             const isLastColumn = colIdx === cascaderColumns.length - 1;
-            const isWiderColumn = isLastColumn && (
-              isLastColumnLarger ||
-              col.items.some(
-                (item) => (item.name && item.name.length > 20) || (item.approver && item.approver.length > 12)
-              )
-            );
 
             return (
               <div
-                className={`cascader-column ${isLastColumn ? 'is-last-column' : ''} ${isWiderColumn ? 'wider-column' : ''}`}
+                className={`cascader-column ${isLastColumn ? 'is-last-column' : ''}`}
                 key={col.levelKey}
               >
                 <div className="cascader-level-header">
@@ -1953,8 +1931,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       open={open}
       onCancel={onClose}
       footer={null}
-      width={modalWidth}
-      className={`policy-preview-modal ${isLastColumnLarger ? 'is-wider-modal' : ''}`}
+      width={1320}
+      className="policy-preview-modal"
       title="Policy Coverage Report"
       centered
       destroyOnClose
