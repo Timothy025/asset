@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 910e0f3
+**Date:** 2026-09-10 12:48:00 +0530
+**Message:** feat(CoverageReport): match policy hover popover card and info icon with table design
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Updated the policy hover popover in the Cascader coverage report to match the exact hover card design of the Master Data policy table:
+1. **Identical Hover Popover Card Structure (`renderPolicyHoverCard`)**:
+   - Styled with white tooltip wrapper (`color="#ffffff"`), rounded border radius (`6px`), and soft elevation shadow (`0 4px 16px rgba(0, 0, 0, 0.15)`).
+   - Inner card with light gray background (`#f8f9fa`), border (`#e9ecef`), and section header (`Works Configuration` / `Approver & Assignee Configuration`).
+   - White policy item cards detailing Work names, Templates, PM frequencies (or Approvers, Lead Assignees, Assignees).
+   - Total summary count footer (`Total: X policies / works`) matching the table card.
+2. **Circular Info Icon (`renderInstallationInfoIcon`)**:
+   - Added the matching 14px circular gray info badge `i` next to all policy badges in the Cascader rows.
+   - Hovering over either the policy pill or the info icon reveals the full configuration card.
+
+---
+
 ## Commit: 2dff370
 **Date:** 2026-09-10 12:44:53 +0530
 **Message:** feat(CoverageReport): use real country names and real application policies
