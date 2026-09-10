@@ -4,6 +4,24 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: e0db0a1
+**Date:** 2026-09-10 13:17:30 +0530
+**Message:** feat(CoverageReport): make policy filter dropdown searchable and remove country search icon
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Enhanced the policy filter popovers in the Coverage Report cascader headers:
+1. **Searchable Policy Filter Dropdown**:
+   - Enabled `showSearch`, `optionFilterProp="label"`, and custom `filterOption` on the `<Select>` dropdown inside `renderFilterPopover`.
+   - Users can now type to quickly search and filter policy names directly within the dropdown.
+   - Added `allowClear` and updated placeholder to `"Search or filter by policy..."`.
+2. **Removed "Search Countries" Icon**:
+   - Removed the `<SearchOutlined />` button from the Countries column header, keeping only the `<FilterFilled />` icon to eliminate clutter.
+
+---
+
 ## Commit: e4d24b3
 **Date:** 2026-09-10 13:15:16 +0530
 **Message:** feat(CoverageReport): replace filter gaps button with take action to open prefilled policy editor
