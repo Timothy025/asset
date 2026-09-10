@@ -47,6 +47,10 @@
   margin-bottom: 14px;
 }
 
+.policy-preview-metrics-row .policy-preview-stat-card {
+  max-width: 280px;
+}
+
 .policy-preview-stat-card {
   flex: 1;
   min-width: 120px;
@@ -205,6 +209,7 @@
 .policy-preview-stat-card.gap-stat .summary-card-count {
   color: #d46b08 !important;
   font-weight: 700 !important;
+  font-size: 15px;
 }
 
 .policy-preview-stat-card.health-stat {

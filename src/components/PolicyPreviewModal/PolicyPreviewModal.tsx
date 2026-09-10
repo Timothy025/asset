@@ -1894,39 +1894,15 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                   />
                 </div>
 
-                {/* Top Summary Metric Cards focusing on Uncovered Metrics */}
+                {/* Top Summary Metric Card: Not Covered / Total */}
                 {pmLevel === 'charger' ? (
                   <div className="policy-preview-metrics-row">
-                    <div
-                      className="policy-preview-stat-card"
-                      onClick={() => {
-                        if (filterGapsOnly) handleToggleGapFilter();
-                      }}
-                      style={{ cursor: filterGapsOnly ? 'pointer' : 'default' }}
-                      title={filterGapsOnly ? 'Click to show all chargers' : undefined}
-                    >
-                      <span className="summary-card-title">Total Chargers</span>
-                      <span className="summary-card-count">52</span>
-                    </div>
-
-                    <div
-                      className="policy-preview-stat-card"
-                      onClick={() => {
-                        if (filterGapsOnly) handleToggleGapFilter();
-                      }}
-                      style={{ cursor: filterGapsOnly ? 'pointer' : 'default' }}
-                      title={filterGapsOnly ? 'Click to show all chargers' : undefined}
-                    >
-                      <span className="summary-card-title">Covered Chargers</span>
-                      <span className="summary-card-count" style={{ color: '#e23151' }}>49</span>
-                    </div>
-
                     <div
                       className={`policy-preview-stat-card gap-stat ${filterGapsOnly ? 'active' : ''}`}
                       onClick={handleToggleGapFilter}
                       role="button"
                       tabIndex={0}
-                      title={filterGapsOnly ? 'Active gap filter — click to show all chargers' : 'Click to filter table and jump to uncovered chargers'}
+                      title={filterGapsOnly ? 'Active gap filter — click to show all chargers' : 'Click to filter cascader and jump to uncovered chargers'}
                     >
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
                         <span className="summary-card-title">
@@ -1934,41 +1910,17 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                           Not Covered Chargers
                         </span>
                       </div>
-                      <span className="summary-card-count">3 Gaps</span>
+                      <span className="summary-card-count">3/52</span>
                     </div>
                   </div>
                 ) : (
                   <div className="policy-preview-metrics-row">
                     <div
-                      className="policy-preview-stat-card"
-                      onClick={() => {
-                        if (filterGapsOnly) handleToggleGapFilter();
-                      }}
-                      style={{ cursor: filterGapsOnly ? 'pointer' : 'default' }}
-                      title={filterGapsOnly ? 'Click to show all stations' : undefined}
-                    >
-                      <span className="summary-card-title">Total Stations</span>
-                      <span className="summary-card-count">14</span>
-                    </div>
-
-                    <div
-                      className="policy-preview-stat-card"
-                      onClick={() => {
-                        if (filterGapsOnly) handleToggleGapFilter();
-                      }}
-                      style={{ cursor: filterGapsOnly ? 'pointer' : 'default' }}
-                      title={filterGapsOnly ? 'Click to show all stations' : undefined}
-                    >
-                      <span className="summary-card-title">Covered Stations</span>
-                      <span className="summary-card-count" style={{ color: '#e23151' }}>13</span>
-                    </div>
-
-                    <div
                       className={`policy-preview-stat-card gap-stat ${filterGapsOnly ? 'active' : ''}`}
                       onClick={handleToggleGapFilter}
                       role="button"
                       tabIndex={0}
-                      title={filterGapsOnly ? 'Active gap filter — click to show all stations' : 'Click to filter table and jump to uncovered stations'}
+                      title={filterGapsOnly ? 'Active gap filter — click to show all stations' : 'Click to filter cascader and jump to uncovered stations'}
                     >
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
                         <span className="summary-card-title">
@@ -1976,7 +1928,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                           Not Covered Stations
                         </span>
                       </div>
-                      <span className="summary-card-count">1 Gap</span>
+                      <span className="summary-card-count">1/14</span>
                     </div>
                   </div>
                 )}
@@ -1994,38 +1946,14 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             label: 'Approver and Assignee',
             children: (
               <>
-                {/* Top Summary Metric Cards for Approver View */}
+                {/* Top Summary Metric Card for Approver View */}
                 <div className="policy-preview-metrics-row">
-                  <div
-                    className="policy-preview-stat-card"
-                    onClick={() => {
-                      if (filterGapsOnly) handleToggleGapFilter();
-                    }}
-                    style={{ cursor: filterGapsOnly ? 'pointer' : 'default' }}
-                    title={filterGapsOnly ? 'Click to show all routing territories' : undefined}
-                  >
-                    <span className="summary-card-title">Total Routing Territories</span>
-                    <span className="summary-card-count">16</span>
-                  </div>
-
-                  <div
-                    className="policy-preview-stat-card"
-                    onClick={() => {
-                      if (filterGapsOnly) handleToggleGapFilter();
-                    }}
-                    style={{ cursor: filterGapsOnly ? 'pointer' : 'default' }}
-                    title={filterGapsOnly ? 'Click to show all routing territories' : undefined}
-                  >
-                    <span className="summary-card-title">Covered Routes</span>
-                    <span className="summary-card-count" style={{ color: '#e23151' }}>15</span>
-                  </div>
-
                   <div
                     className={`policy-preview-stat-card gap-stat ${filterGapsOnly ? 'active' : ''}`}
                     onClick={handleToggleGapFilter}
                     role="button"
                     tabIndex={0}
-                    title={filterGapsOnly ? 'Active gap filter — click to show all routes' : 'Click to filter table and jump to unassigned routes'}
+                    title={filterGapsOnly ? 'Active gap filter — click to show all routes' : 'Click to filter cascader and jump to unassigned routes'}
                   >
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span className="summary-card-title">
@@ -2033,7 +1961,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                         Unassigned Routes
                       </span>
                     </div>
-                    <span className="summary-card-count">1 Gap</span>
+                    <span className="summary-card-count">1/16</span>
                   </div>
                 </div>
 
