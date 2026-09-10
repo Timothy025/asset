@@ -1332,6 +1332,7 @@ const DEFAULT_VISIBLE_COLUMN_KEYS = [
   'charger',
   'typePower',
   'title',
+  'lead',
   'assigneeCol',
   'approvers',
   'priority',
@@ -1356,6 +1357,7 @@ const BASE_RM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
   { key: 'charger', label: 'Charger Details' },
   { key: 'typePower', label: 'Type | Power' },
   { key: 'title', label: 'Work Name' },
+  { key: 'lead', label: 'Team Lead' },
   { key: 'assigneeCol', label: 'Assignees' },
   { key: 'approvers', label: 'Approvers' },
   { key: 'priority', label: 'Priority' },
@@ -1383,7 +1385,7 @@ const ReactiveMaintenancePage: React.FC = () => {
   const navigate = useNavigate();
 
   const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorage<string[]>(
-    'rm-visible-columns',
+    'rm-visible-columns-v2',
     DEFAULT_VISIBLE_COLUMN_KEYS
   );
   const [expandedColumnGroup, setExpandedColumnGroup] = useState<string | null>(null);
@@ -1398,6 +1400,14 @@ const ReactiveMaintenancePage: React.FC = () => {
   }, [visibleColumnKeys]);
 
   React.useEffect(() => {
+    if (visibleColumnKeys.length > 0 && !visibleColumnKeys.includes('lead') && visibleColumnKeys.includes('assigneeCol')) {
+      const idx = visibleColumnKeys.indexOf('assigneeCol');
+      const next = [...visibleColumnKeys];
+      next.splice(idx, 0, 'lead');
+      setVisibleColumnKeys(next);
+      return;
+    }
+
     if (visibleColumnKeys.length > 0) return;
 
     const initialKeys: string[] = [];
@@ -2618,57 +2628,111 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
       )
     },
     {
-      title: 'Assignees',
-
-      sorter: (a: ServiceWork, b: ServiceWork) => (a.lead || '').localeCompare(b.lead || ''),
-      key: 'assigneeCol',
-      width: 350,
+      title: 'Team Lead',
+      dataIndex: 'lead',
+      key: 'lead',
+      width: 150,
       ellipsis: true,
-      filters: Array.from(new Set(serviceWorksData.flatMap(w => [w.lead, ...(w.members || [])]).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+      sorter: (a: ServiceWork, b: ServiceWork) => (a.lead || '').localeCompare(b.lead || ''),
+      filters: Array.from(new Set(serviceWorksData.map(w => w.lead).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
       filterMultiple: true,
-      onFilter: (value: any, record: ServiceWork) => record.lead === value || (record.members || []).includes(String(value)),
+      onFilter: (value: any, record: ServiceWork) => record.lead === value,
+      render: (lead: string) => {
+        if (!lead) return <span>-</span>;
+        return (
+          <Tag
+            style={{
+              margin: 0,
+              fontSize: '13px',
+              padding: '2px 6px',
+              height: '20px',
+              lineHeight: '16px',
+              backgroundColor: '#1890ff',
+              color: '#ffffff',
+              border: '1px solid #1890ff',
+              borderRadius: '4px',
+              whiteSpace: 'nowrap',
+              maxWidth: '130px',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}
+          >
+            {lead}
+          </Tag>
+        );
+      }
+    },
+    {
+      title: 'Assignees',
+      key: 'assigneeCol',
+      width: 250,
+      ellipsis: true,
+      sorter: (a: ServiceWork, b: ServiceWork) => {
+        const aAssignees = (a.members || []).filter(m => m !== a.lead);
+        const bAssignees = (b.members || []).filter(m => m !== b.lead);
+        const aFirst = aAssignees[0] || (a.assignee !== a.lead ? a.assignee : '') || '';
+        const bFirst = bAssignees[0] || (b.assignee !== b.lead ? b.assignee : '') || '';
+        return aFirst.localeCompare(bFirst);
+      },
+      filters: Array.from(
+        new Set(
+          serviceWorksData.flatMap(w => {
+            const assignees = (w.members || []).filter(m => m !== w.lead);
+            if (assignees.length > 0) return assignees;
+            if (w.assignee && w.assignee !== w.lead) return [w.assignee];
+            return [];
+          }).filter(Boolean)
+        )
+      ).sort().map(name => ({ text: name, value: name })),
+      filterMultiple: true,
+      onFilter: (value: any, record: ServiceWork) => {
+        const assignees = (record.members || []).filter(m => m !== record.lead);
+        if (assignees.length > 0) return assignees.includes(String(value));
+        if (record.assignee && record.assignee !== record.lead) return record.assignee === value;
+        return false;
+      },
       render: (_: any, record: ServiceWork) => {
         const lead = record.lead;
-        const members = record.members || [];
-        const allAssignees = lead ? [lead, ...members.filter(m => m !== lead)] : members;
+        let assignees = (record.members || []).filter(m => m !== lead);
+        if (assignees.length === 0 && record.assignee && record.assignee !== lead) {
+          assignees = [record.assignee];
+        }
         
-        if (allAssignees.length === 0) return <span>-</span>;
+        if (assignees.length === 0) return <span>-</span>;
 
-        const displayMembers = allAssignees.slice(0, 2);
-        const remainingCount = allAssignees.length - displayMembers.length;
+        const displayMembers = assignees.slice(0, 2);
+        const remainingCount = assignees.length - displayMembers.length;
 
         return (
           <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
-            {displayMembers.map((member, index) => {
-              const isLead = lead && member === lead;
-              return (
-                <Tag
-                  key={index}
-                  style={{
-                    margin: 0,
-                    fontSize: '13px',
-                    padding: '2px 6px',
-                    height: '20px',
-                    lineHeight: '16px',
-                    backgroundColor: isLead ? '#1890ff' : '#e6f7ff',
-                    color: isLead ? '#ffffff' : '#1890ff',
-                    border: isLead ? '1px solid #1890ff' : '1px solid #91d5ff',
-                    flexShrink: 0,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    maxWidth: isLead ? '120px' : '80px'
-                  }}
-                >
-                  {member}
-                </Tag>
-              );
-            })}
+            {displayMembers.map((member, index) => (
+              <Tag
+                key={index}
+                style={{
+                  margin: 0,
+                  fontSize: '13px',
+                  padding: '2px 6px',
+                  height: '20px',
+                  lineHeight: '16px',
+                  backgroundColor: '#e6f7ff',
+                  color: '#1890ff',
+                  border: '1px solid #91d5ff',
+                  borderRadius: '4px',
+                  flexShrink: 0,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  maxWidth: '90px'
+                }}
+              >
+                {member}
+              </Tag>
+            ))}
             {remainingCount > 0 && (
               <Tooltip
                 title={
                   <div>
-                    {allAssignees.slice(2).map((member, index) => (
+                    {assignees.slice(2).map((member, index) => (
                       <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
                          {member}
                       </div>
@@ -2688,6 +2752,7 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
                     backgroundColor: '#f0f0f0',
                     color: '#666666',
                     border: '1px solid #d9d9d9',
+                    borderRadius: '4px',
                     flexShrink: 0,
                     whiteSpace: 'nowrap'
                   }}
