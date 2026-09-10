@@ -1,15 +1,14 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Modal, Cascader, Segmented, Button, Tabs } from 'antd';
+import { Modal, Segmented, Button, Tabs, Select, Input, Tooltip } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faTriangleExclamation
+  faTriangleExclamation,
+  faSearch
 } from '@fortawesome/free-solid-svg-icons';
 import {
   MaintenancePolicy,
   PMPolicy,
-  HIERARCHY_CASCADER_OPTIONS,
-  parseHierarchyDisplayPath,
-  findHierarchyNode
+  parseHierarchyDisplayPath
 } from '../../utils/policyManagement';
 import './PolicyPreviewModal.css';
 
@@ -42,14 +41,181 @@ const DEFAULT_HIERARCHY_PATH =
     'state_Tamil_Nadu'
   ];
 
+// Helper to collect all distinct policies in a node and its descendants
+export const getAllPoliciesInNode = (node: CascaderLevelNode): string[] => {
+  const policies = new Set<string>();
+  const traverse = (n: CascaderLevelNode) => {
+    if (n.policyName && n.policyName.trim() !== '') {
+      policies.add(n.policyName);
+    }
+    if (n.children && n.children.length > 0) {
+      n.children.forEach(traverse);
+    }
+  };
+  traverse(node);
+  return Array.from(policies);
+};
+
 // ── Multi-level Cascader Hierarchy Data matching Reference Image ──
 const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
+  {
+    id: 'country_26Feb',
+    name: '26Feb25-T1 India',
+    level: 'country',
+    policyName: 'First Staging Policy',
+    isCovered: true,
+    coveredCount: 8,
+    totalCount: 8,
+    uncoveredCount: 0,
+    children: [
+      { id: 'r_26f_1', name: 'West Region Hub', level: 'region', policyName: 'First Staging Policy', isCovered: true, coveredCount: 8, totalCount: 8, uncoveredCount: 0 }
+    ]
+  },
+  {
+    id: 'country_Austria',
+    name: 'Austria',
+    level: 'country',
+    policyName: 'Country_Level_EBAD_Policy',
+    isCovered: true,
+    coveredCount: 18,
+    totalCount: 18,
+    uncoveredCount: 0,
+    children: [
+      { id: 'r_aut_1', name: 'Vienna Metro', level: 'region', policyName: 'Country_Level_EBAD_Policy', isCovered: true, coveredCount: 18, totalCount: 18, uncoveredCount: 0 }
+    ]
+  },
+  {
+    id: 'country_Automation',
+    name: 'Automation',
+    level: 'country',
+    policyName: 'First Staging Policy',
+    isCovered: true,
+    coveredCount: 12,
+    totalCount: 12,
+    uncoveredCount: 0,
+    children: [
+      { id: 'r_auto_1', name: 'Test Cluster Alpha', level: 'region', policyName: 'First Staging Policy', isCovered: true, coveredCount: 12, totalCount: 12, uncoveredCount: 0 }
+    ]
+  },
+  {
+    id: 'country_AutomationMobile',
+    name: 'Automation Mobile',
+    level: 'country',
+    policyName: 'First Staging Policy',
+    isCovered: true,
+    coveredCount: 6,
+    totalCount: 6,
+    uncoveredCount: 0,
+    children: [
+      { id: 'r_autom_1', name: 'Mobile Station Lab', level: 'region', policyName: 'First Staging Policy', isCovered: true, coveredCount: 6, totalCount: 6, uncoveredCount: 0 }
+    ]
+  },
+  {
+    id: 'country_Canada',
+    name: 'CANADA',
+    level: 'country',
+    policyName: 'Country_Level_EBAD_Policy',
+    isCovered: true,
+    coveredCount: 14,
+    totalCount: 14,
+    uncoveredCount: 0,
+    children: [
+      { id: 'r_can_1', name: 'Ontario Grid', level: 'region', policyName: 'Country_Level_EBAD_Policy', isCovered: true, coveredCount: 14, totalCount: 14, uncoveredCount: 0 }
+    ]
+  },
+  {
+    id: 'country_China',
+    name: 'CHINA',
+    level: 'country',
+    policyName: 'Country_Level_DBTF_Policy',
+    isCovered: true,
+    coveredCount: 20,
+    totalCount: 20,
+    uncoveredCount: 0,
+    children: [
+      { id: 'r_chn_1', name: 'Shanghai Fast Network', level: 'region', policyName: 'Country_Level_DBTF_Policy', isCovered: true, coveredCount: 20, totalCount: 20, uncoveredCount: 0 }
+    ]
+  },
+  {
+    id: 'country_France',
+    name: 'Country France',
+    level: 'country',
+    policyName: 'First Staging Policy',
+    isCovered: true,
+    coveredCount: 24,
+    totalCount: 24,
+    uncoveredCount: 0,
+    children: [
+      { id: 'r_fra_1', name: 'Paris Île-de-France', level: 'region', policyName: 'First Staging Policy', isCovered: true, coveredCount: 24, totalCount: 24, uncoveredCount: 0 }
+    ]
+  },
+  {
+    id: 'country_Demo',
+    name: 'Dec 8 demo',
+    level: 'country',
+    policyName: undefined,
+    isCovered: false,
+    coveredCount: 0,
+    totalCount: 6,
+    uncoveredCount: 6,
+    children: []
+  },
+  {
+    id: 'country_DevIndia',
+    name: 'DEV INDIA',
+    level: 'country',
+    policyName: 'Central India Fleet Policy',
+    isCovered: true,
+    coveredCount: 10,
+    totalCount: 10,
+    uncoveredCount: 0,
+    children: [
+      { id: 'r_devi_1', name: 'Indore Fleet', level: 'region', policyName: 'Central India Fleet Policy', isCovered: true, coveredCount: 10, totalCount: 10, uncoveredCount: 0 }
+    ]
+  },
+  {
+    id: 'country_Europe',
+    name: 'EUROPE',
+    level: 'country',
+    policyName: 'Country_Level_EBAD_Policy',
+    isCovered: true,
+    coveredCount: 32,
+    totalCount: 32,
+    uncoveredCount: 0,
+    children: [
+      { id: 'r_eur_1', name: 'Central Transit Corridor', level: 'region', policyName: 'Country_Level_EBAD_Policy', isCovered: true, coveredCount: 32, totalCount: 32, uncoveredCount: 0 }
+    ]
+  },
+  {
+    id: 'country_Germany',
+    name: 'Germany',
+    level: 'country',
+    policyName: 'Country_Level_EBAD_Policy',
+    isCovered: true,
+    coveredCount: 30,
+    totalCount: 30,
+    uncoveredCount: 0,
+    children: [
+      { id: 'r_ger_1', name: 'Bavaria Region', level: 'region', policyName: 'Country_Level_EBAD_Policy', isCovered: true, coveredCount: 30, totalCount: 30, uncoveredCount: 0 }
+    ]
+  },
+  {
+    id: 'country_HierarchyTest',
+    name: 'Hierarchy create Test',
+    level: 'country',
+    policyName: undefined,
+    isCovered: false,
+    coveredCount: 0,
+    totalCount: 4,
+    uncoveredCount: 4,
+    children: []
+  },
   {
     id: 'country_India',
     name: 'India',
     level: 'country',
-    policyName: 'Global default PM Policy',
-    isCovered: true,
+    policyName: undefined,
+    isCovered: false,
     coveredCount: 49,
     totalCount: 52,
     uncoveredCount: 3,
@@ -263,6 +429,22 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
         ]
       }
     ]
+  }
+];
+
+const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
+  {
+    id: 'country_26Feb',
+    name: '26Feb25-T1 India',
+    level: 'country',
+    policyName: 'First Staging Policy',
+    isCovered: true,
+    coveredCount: 2,
+    totalCount: 2,
+    uncoveredCount: 0,
+    children: [
+      { id: 'st_26f', name: 'West Staging Depot', level: 'station', policyName: 'First Staging Policy', isCovered: true, coveredCount: 2, totalCount: 2, uncoveredCount: 0, chargers: 8 }
+    ]
   },
   {
     id: 'country_Austria',
@@ -270,11 +452,11 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Country_Level_EBAD_Policy',
     isCovered: true,
-    coveredCount: 18,
-    totalCount: 18,
+    coveredCount: 4,
+    totalCount: 4,
     uncoveredCount: 0,
     children: [
-      { id: 'r_aut_1', name: 'Vienna Metro', level: 'region', policyName: 'Country_Level_EBAD_Policy', isCovered: true, coveredCount: 18, totalCount: 18, uncoveredCount: 0 }
+      { id: 'st_aut', name: 'Vienna Hauptbahnhof Hub', level: 'station', policyName: 'Country_Level_EBAD_Policy', isCovered: true, coveredCount: 4, totalCount: 4, uncoveredCount: 0, chargers: 18 }
     ]
   },
   {
@@ -283,11 +465,11 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'First Staging Policy',
     isCovered: true,
-    coveredCount: 24,
-    totalCount: 24,
+    coveredCount: 6,
+    totalCount: 6,
     uncoveredCount: 0,
     children: [
-      { id: 'r_fra_1', name: 'Paris Île-de-France', level: 'region', policyName: 'First Staging Policy', isCovered: true, coveredCount: 24, totalCount: 24, uncoveredCount: 0 }
+      { id: 'st_fra', name: 'Paris Nord EV Terminal', level: 'station', policyName: 'First Staging Policy', isCovered: true, coveredCount: 6, totalCount: 6, uncoveredCount: 0, chargers: 24 }
     ]
   },
   {
@@ -296,11 +478,24 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Country_Level_EBAD_Policy',
     isCovered: true,
-    coveredCount: 30,
-    totalCount: 30,
+    coveredCount: 5,
+    totalCount: 5,
     uncoveredCount: 0,
     children: [
-      { id: 'r_ger_1', name: 'Bavaria Region', level: 'region', policyName: 'Country_Level_EBAD_Policy', isCovered: true, coveredCount: 30, totalCount: 30, uncoveredCount: 0 }
+      { id: 'st_ger', name: 'Munich Central Superstation', level: 'station', policyName: 'Country_Level_EBAD_Policy', isCovered: true, coveredCount: 5, totalCount: 5, uncoveredCount: 0, chargers: 30 }
+    ]
+  },
+  {
+    id: 'country_Canada',
+    name: 'CANADA',
+    level: 'country',
+    policyName: 'Country_Level_EBAD_Policy',
+    isCovered: true,
+    coveredCount: 3,
+    totalCount: 3,
+    uncoveredCount: 0,
+    children: [
+      { id: 'st_can', name: 'Toronto Downtown Fleet', level: 'station', policyName: 'Country_Level_EBAD_Policy', isCovered: true, coveredCount: 3, totalCount: 3, uncoveredCount: 0, chargers: 14 }
     ]
   },
   {
@@ -310,19 +505,16 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
     policyName: undefined,
     isCovered: false,
     coveredCount: 0,
-    totalCount: 6,
-    uncoveredCount: 6,
+    totalCount: 2,
+    uncoveredCount: 2,
     children: []
-  }
-];
-
-const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
+  },
   {
     id: 'country_India',
     name: 'India',
     level: 'country',
-    policyName: 'National Station Master Policy',
-    isCovered: true,
+    policyName: undefined,
+    isCovered: false,
     coveredCount: 13,
     totalCount: 14,
     uncoveredCount: 1,
@@ -360,9 +552,9 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
               },
               {
                 id: 'st_2',
-                name: 'Coimbatore Airport Fast Charging Station',
+                name: 'OMR Express Fastway Station',
                 level: 'station',
-                policyName: 'Quarterly AC Station General PM',
+                policyName: 'National Station Master Policy',
                 isCovered: true,
                 coveredCount: 8,
                 totalCount: 8,
@@ -371,9 +563,9 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
               },
               {
                 id: 'st_3',
-                name: 'Madurai Ring Road EV Station',
+                name: 'Coimbatore Airport Charging Bay',
                 level: 'station',
-                policyName: 'Annual Station Civil & Safety Audit',
+                policyName: 'AC Charger Fleet Maintenance',
                 isCovered: true,
                 coveredCount: 6,
                 totalCount: 6,
@@ -382,14 +574,14 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
               },
               {
                 id: 'st_4',
-                name: 'Salem Bypass Express Charging',
+                name: 'Madurai Ring Road Hub',
                 level: 'station',
-                policyName: 'Transformer & Switchgear Check',
+                policyName: 'National Station Master Policy',
                 isCovered: true,
-                coveredCount: 10,
-                totalCount: 10,
+                coveredCount: 4,
+                totalCount: 4,
                 uncoveredCount: 0,
-                chargers: 10
+                chargers: 4
               },
               {
                 id: 'st_5',
@@ -398,9 +590,9 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
                 policyName: undefined,
                 isCovered: false,
                 coveredCount: 0,
-                totalCount: 4,
-                uncoveredCount: 4,
-                chargers: 4
+                totalCount: 2,
+                uncoveredCount: 2,
+                chargers: 2
               }
             ]
           },
@@ -408,28 +600,15 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             id: 'state_Karnataka',
             name: 'Karnataka',
             level: 'state',
-            policyName: 'Karnataka Grid Maintenance',
+            policyName: 'Karnataka Station PM Routine',
             isCovered: true,
-            coveredCount: 2,
-            totalCount: 2,
+            coveredCount: 3,
+            totalCount: 3,
             uncoveredCount: 0,
             children: [
-              { id: 'st_6', name: 'Bengaluru Electronic City Hub', level: 'station', policyName: 'Transformer & Switchgear Check', isCovered: true, coveredCount: 16, totalCount: 16, uncoveredCount: 0, chargers: 16 },
-              { id: 'st_7', name: 'Mysuru Ring Road Station', level: 'station', policyName: 'Quarterly AC Station General PM', isCovered: true, coveredCount: 8, totalCount: 8, uncoveredCount: 0, chargers: 8 }
-            ]
-          },
-          {
-            id: 'state_Kerala',
-            name: 'Kerala',
-            level: 'state',
-            policyName: 'Kerala Fleet Routine Check',
-            isCovered: true,
-            coveredCount: 2,
-            totalCount: 2,
-            uncoveredCount: 0,
-            children: [
-              { id: 'st_8', name: 'Kochi Marine Drive EV Plaza', level: 'station', policyName: 'Quarterly AC Station General PM', isCovered: true, coveredCount: 10, totalCount: 10, uncoveredCount: 0, chargers: 10 },
-              { id: 'st_9', name: 'Thiruvananthapuram Central Hub', level: 'station', policyName: 'Transformer & Switchgear Check', isCovered: true, coveredCount: 6, totalCount: 6, uncoveredCount: 0, chargers: 6 }
+              { id: 'st_6', name: 'Bengaluru MG Road Metro Station', level: 'station', policyName: 'National Station Master Policy', isCovered: true, coveredCount: 14, totalCount: 14, uncoveredCount: 0, chargers: 14 },
+              { id: 'st_7', name: 'Whitefield IT Park Bay', level: 'station', policyName: 'National Station Master Policy', isCovered: true, coveredCount: 10, totalCount: 10, uncoveredCount: 0, chargers: 10 },
+              { id: 'st_8', name: 'Electronic City Phase 1 Hub', level: 'station', policyName: 'Transformer & Switchgear Check', isCovered: true, coveredCount: 8, totalCount: 8, uncoveredCount: 0, chargers: 8 }
             ]
           }
         ]
@@ -438,7 +617,7 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
         id: 'region_West',
         name: 'West',
         level: 'region',
-        policyName: 'Western Grid Routine PM',
+        policyName: 'Western Station Network PM',
         isCovered: true,
         coveredCount: 4,
         totalCount: 4,
@@ -448,28 +627,16 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             id: 'state_Maharashtra',
             name: 'Maharashtra',
             level: 'state',
-            policyName: 'Maharashtra State EV Care',
+            policyName: 'National Station Master Policy',
             isCovered: true,
-            coveredCount: 2,
-            totalCount: 2,
+            coveredCount: 4,
+            totalCount: 4,
             uncoveredCount: 0,
             children: [
-              { id: 'st_10', name: 'Mumbai BKC Fast Hub', level: 'station', policyName: 'Transformer & Switchgear Check', isCovered: true, coveredCount: 24, totalCount: 24, uncoveredCount: 0, chargers: 24 },
-              { id: 'st_11', name: 'Pune Hinjewadi Tech Park', level: 'station', policyName: 'Quarterly AC Station General PM', isCovered: true, coveredCount: 14, totalCount: 14, uncoveredCount: 0, chargers: 14 }
-            ]
-          },
-          {
-            id: 'state_Goa',
-            name: 'Goa',
-            level: 'state',
-            policyName: 'Goa Coastal Station Routine PM',
-            isCovered: true,
-            coveredCount: 2,
-            totalCount: 2,
-            uncoveredCount: 0,
-            children: [
-              { id: 'st_12', name: 'Panaji Coastal Express Station', level: 'station', policyName: 'Quarterly AC Station General PM', isCovered: true, coveredCount: 8, totalCount: 8, uncoveredCount: 0, chargers: 8 },
-              { id: 'st_13', name: 'Margao Transit EV Plaza', level: 'station', policyName: 'Transformer & Switchgear Check', isCovered: true, coveredCount: 6, totalCount: 6, uncoveredCount: 0, chargers: 6 }
+              { id: 'st_9', name: 'BKC Business Plaza Station', level: 'station', policyName: 'National Station Master Policy', isCovered: true, coveredCount: 16, totalCount: 16, uncoveredCount: 0, chargers: 16 },
+              { id: 'st_10', name: 'Navi Mumbai Expressway Stop', level: 'station', policyName: 'Transformer & Switchgear Check', isCovered: true, coveredCount: 12, totalCount: 12, uncoveredCount: 0, chargers: 12 },
+              { id: 'st_11', name: 'Pune Hinjewadi Tech Park', level: 'station', policyName: 'National Station Master Policy', isCovered: true, coveredCount: 10, totalCount: 10, uncoveredCount: 0, chargers: 10 },
+              { id: 'st_12', name: 'Thane Highway Fast Hub', level: 'station', policyName: 'National Station Master Policy', isCovered: true, coveredCount: 6, totalCount: 6, uncoveredCount: 0, chargers: 6 }
             ]
           }
         ]
@@ -478,7 +645,7 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
         id: 'region_North',
         name: 'North',
         level: 'region',
-        policyName: 'North Territory Fleet Maintenance',
+        policyName: 'Northern Corridor Station PM',
         isCovered: true,
         coveredCount: 2,
         totalCount: 2,
@@ -488,18 +655,34 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             id: 'state_Delhi',
             name: 'Delhi',
             level: 'state',
-            policyName: 'Delhi NCR High-Power Routine',
+            policyName: 'National Station Master Policy',
             isCovered: true,
             coveredCount: 2,
             totalCount: 2,
             uncoveredCount: 0,
             children: [
-              { id: 'st_14', name: 'Delhi Connaught Place Fast Hub', level: 'station', policyName: 'Transformer & Switchgear Check', isCovered: true, coveredCount: 18, totalCount: 18, uncoveredCount: 0, chargers: 18 },
-              { id: 'st_15', name: 'Aerocity Express Charging Station', level: 'station', policyName: 'Quarterly AC Station General PM', isCovered: true, coveredCount: 12, totalCount: 12, uncoveredCount: 0, chargers: 12 }
+              { id: 'st_13', name: 'Connaught Place Underground Bay', level: 'station', policyName: 'National Station Master Policy', isCovered: true, coveredCount: 12, totalCount: 12, uncoveredCount: 0, chargers: 12 },
+              { id: 'st_14', name: 'IGI Airport T3 Fast Bay', level: 'station', policyName: 'Transformer & Switchgear Check', isCovered: true, coveredCount: 8, totalCount: 8, uncoveredCount: 0, chargers: 8 }
             ]
           }
         ]
       }
+    ]
+  }
+];
+
+const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
+  {
+    id: 'country_26Feb',
+    name: '26Feb25-T1 India',
+    level: 'country',
+    policyName: 'First Staging Policy',
+    isCovered: true,
+    coveredCount: 1,
+    totalCount: 1,
+    uncoveredCount: 0,
+    children: [
+      { id: 'r_26f_ap', name: 'West Routing Route', level: 'region', policyName: 'First Staging Policy', approver: 'Rohit Sharma (Ops)', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
     ]
   },
   {
@@ -508,9 +691,12 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Country_Level_EBAD_Policy',
     isCovered: true,
-    coveredCount: 6,
-    totalCount: 6,
-    uncoveredCount: 0
+    coveredCount: 4,
+    totalCount: 4,
+    uncoveredCount: 0,
+    children: [
+      { id: 'ap_aut_1', name: 'Vienna Route Alpha', level: 'region', policyName: 'Country_Level_EBAD_Policy', approver: 'Markus Weber (Lead)', isCovered: true, coveredCount: 4, totalCount: 4, uncoveredCount: 0 }
+    ]
   },
   {
     id: 'country_France',
@@ -518,19 +704,43 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'First Staging Policy',
     isCovered: true,
-    coveredCount: 8,
-    totalCount: 8,
-    uncoveredCount: 0
-  }
-];
-
-const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
+    coveredCount: 6,
+    totalCount: 6,
+    uncoveredCount: 0,
+    children: [
+      { id: 'ap_fra_1', name: 'Paris Nord Territory', level: 'region', policyName: 'First Staging Policy', approver: 'Jean Dupont (Lead)', isCovered: true, coveredCount: 6, totalCount: 6, uncoveredCount: 0 }
+    ]
+  },
+  {
+    id: 'country_Germany',
+    name: 'Germany',
+    level: 'country',
+    policyName: 'Country_Level_EBAD_Policy',
+    isCovered: true,
+    coveredCount: 5,
+    totalCount: 5,
+    uncoveredCount: 0,
+    children: [
+      { id: 'ap_ger_1', name: 'Bavaria Central Routing', level: 'region', policyName: 'Country_Level_EBAD_Policy', approver: 'Klaus Schmidt', isCovered: true, coveredCount: 5, totalCount: 5, uncoveredCount: 0 }
+    ]
+  },
+  {
+    id: 'country_Demo',
+    name: 'Dec 8 demo',
+    level: 'country',
+    policyName: undefined,
+    isCovered: false,
+    coveredCount: 0,
+    totalCount: 1,
+    uncoveredCount: 1,
+    children: []
+  },
   {
     id: 'country_India',
     name: 'India',
     level: 'country',
-    policyName: 'National Master Approver Policy',
-    isCovered: true,
+    policyName: undefined,
+    isCovered: false,
     coveredCount: 15,
     totalCount: 16,
     uncoveredCount: 1,
@@ -539,7 +749,7 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
         id: 'region_South',
         name: 'South',
         level: 'region',
-        policyName: 'South Regional Sign-off Policy',
+        policyName: 'South Zone Regional Approver Matrix',
         isCovered: true,
         coveredCount: 7,
         totalCount: 7,
@@ -549,43 +759,31 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
             id: 'state_Tamil_Nadu',
             name: 'Tamil Nadu',
             level: 'state',
-            policyName: 'Tamil Nadu Operations Approver Policy',
+            policyName: 'Tamil Nadu Escalation & Assignment',
             isCovered: true,
-            coveredCount: 3,
-            totalCount: 3,
+            coveredCount: 5,
+            totalCount: 5,
             uncoveredCount: 0,
             children: [
-              { id: 'ap_1', name: 'Exicom Fleet Routing', level: 'route', policyName: 'Tamil Nadu AC Approver Policy', approver: 'M. Rivera', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_2', name: 'Kempower Fleet Routing', level: 'route', policyName: 'DC Fast Charger Approver Workflow', approver: 'Andrea Meuschke', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_3', name: 'Mindra Fast Routing', level: 'route', policyName: 'DC Fast Charger Approver Workflow', approver: 'Alex Thompson', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
+              { id: 'ap_1', name: 'Exicom AC Routing', level: 'route', policyName: 'Exicom Field Assignment Policy', approver: 'Karthik Raja (Lead)', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
+              { id: 'ap_2', name: 'Exicom DC Fast Routing', level: 'route', policyName: 'Exicom Field Assignment Policy', approver: 'Karthik Raja (Lead)', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
+              { id: 'ap_3', name: 'ABB DC Heavy Routing', level: 'route', policyName: 'ABB Dedicated Technical Escalation', approver: 'Suresh Menon (Specialist)', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
+              { id: 'ap_4', name: 'Kempower Fleet Routing', level: 'route', policyName: 'Kempower Multi-Hub Team Matrix', approver: 'Ananya Sharma (Senior)', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
+              { id: 'ap_5', name: 'Delta Wallbox Routing', level: 'route', policyName: 'Delta OEM Direct Escalation', approver: 'Venkatesh Rao (OEM Rep)', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
             ]
           },
           {
             id: 'state_Karnataka',
             name: 'Karnataka',
             level: 'state',
-            policyName: 'Karnataka Regional Approver Policy',
+            policyName: 'Karnataka Operations Approval Matrix',
             isCovered: true,
             coveredCount: 2,
             totalCount: 2,
             uncoveredCount: 0,
             children: [
-              { id: 'ap_4', name: 'Exicom South Routing', level: 'route', policyName: 'Exicom OEM Fast Track Approvals', approver: 'J. Carter', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_5', name: 'ABB High-Power Routing', level: 'route', policyName: 'ABB High-Power Sign-off Policy', approver: 'David Wilson', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
-            ]
-          },
-          {
-            id: 'state_Kerala',
-            name: 'Kerala',
-            level: 'state',
-            policyName: 'Kerala State Approver Policy',
-            isCovered: true,
-            coveredCount: 2,
-            totalCount: 2,
-            uncoveredCount: 0,
-            children: [
-              { id: 'ap_6', name: 'Delta Kerala Routing', level: 'route', policyName: 'Kerala State Approver Policy', approver: 'Lisa Rodriguez', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_7', name: 'Exicom Kerala Routing', level: 'route', policyName: 'Exicom OEM Fast Track Approvals', approver: 'Lisa Rodriguez', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
+              { id: 'ap_6', name: 'ABB Heavy Routing', level: 'route', policyName: 'ABB Dedicated Technical Escalation', approver: 'Raghavendra Joshi', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
+              { id: 'ap_7', name: 'Exicom AC Routing', level: 'route', policyName: 'Exicom Field Assignment Policy', approver: 'Karthik Raja (Lead)', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
             ]
           }
         ]
@@ -594,7 +792,7 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
         id: 'region_West',
         name: 'West',
         level: 'region',
-        policyName: 'Western Territory Approver Routing',
+        policyName: 'West Territory Assignee Matrix',
         isCovered: true,
         coveredCount: 4,
         totalCount: 4,
@@ -604,28 +802,16 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
             id: 'state_Maharashtra',
             name: 'Maharashtra',
             level: 'state',
-            policyName: 'Maharashtra Hub Approver Policy',
+            policyName: 'Maharashtra Regional Dispatch',
             isCovered: true,
-            coveredCount: 2,
-            totalCount: 2,
+            coveredCount: 4,
+            totalCount: 4,
             uncoveredCount: 0,
             children: [
-              { id: 'ap_8', name: 'ABB Maharashtra Fleet', level: 'route', policyName: 'ABB High-Power Sign-off Policy', approver: 'J. Carter', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_9', name: 'Delta West Network', level: 'route', policyName: 'DC Fast Charger Approver Workflow', approver: 'Sarah Johnson', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
-            ]
-          },
-          {
-            id: 'state_Goa',
-            name: 'Goa',
-            level: 'state',
-            policyName: 'Goa Coastal Station Approver Policy',
-            isCovered: true,
-            coveredCount: 2,
-            totalCount: 2,
-            uncoveredCount: 0,
-            children: [
-              { id: 'ap_10', name: 'ABB Coastal Stations', level: 'route', policyName: 'Goa Coastal Station Approver Policy', approver: 'Emma Davis', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_11', name: 'TellusPower Goa Fleet', level: 'route', policyName: 'DC Fast Charger Approver Workflow', approver: 'Emma Davis', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
+              { id: 'ap_8', name: 'Exicom High-Speed Routing', level: 'route', policyName: 'Exicom Field Assignment Policy', approver: 'Amol Deshmukh (Lead)', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
+              { id: 'ap_9', name: 'ABB DC Heavy Routing', level: 'route', policyName: 'ABB Dedicated Technical Escalation', approver: 'Pooja Kulkarni', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
+              { id: 'ap_10', name: 'Delta Wallbox Routing', level: 'route', policyName: 'Delta OEM Direct Escalation', approver: 'Sachin Patil', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
+              { id: 'ap_11', name: 'TellusPower Routing', level: 'route', policyName: 'TellusPower Assignee Workflow', approver: 'Vijay Shinde', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
             ]
           }
         ]
@@ -634,25 +820,25 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
         id: 'region_North',
         name: 'North',
         level: 'region',
-        policyName: 'Northern Territory Sign-off Workflow',
+        policyName: 'North Hub Routing & Dispatch',
         isCovered: true,
-        coveredCount: 3,
-        totalCount: 3,
+        coveredCount: 4,
+        totalCount: 4,
         uncoveredCount: 0,
         children: [
           {
             id: 'state_Delhi',
             name: 'Delhi',
             level: 'state',
-            policyName: 'Delhi NCR Territory Approver Policy',
+            policyName: 'Delhi Capital Technical Escalation',
             isCovered: true,
             coveredCount: 3,
             totalCount: 3,
             uncoveredCount: 0,
             children: [
-              { id: 'ap_12', name: 'ABB Delhi High-Power', level: 'route', policyName: 'ABB High-Power Sign-off Policy', approver: 'David Wilson', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_13', name: 'Delta Delhi Fast Hub', level: 'route', policyName: 'DC Fast Charger Approver Workflow', approver: 'Dr. Michael Chang', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
-              { id: 'ap_14', name: 'Exicom NCR Routing', level: 'route', policyName: 'Exicom OEM Fast Track Approvals', approver: 'Nurse Sarah Park', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
+              { id: 'ap_12', name: 'Delta DC Fast Routing', level: 'route', policyName: 'Delta OEM Direct Escalation', approver: 'Rajesh Verma (Lead)', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
+              { id: 'ap_13', name: 'Exicom NCR Fleet Routing', level: 'route', policyName: 'Exicom Field Assignment Policy', approver: 'Amit Chawla', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 },
+              { id: 'ap_14', name: 'TellusPower Routing', level: 'route', policyName: 'TellusPower Assignee Workflow', approver: 'Deepak Malik', isCovered: true, coveredCount: 1, totalCount: 1, uncoveredCount: 0 }
             ]
           }
         ]
@@ -683,26 +869,6 @@ const APPROVER_CASCADER_DATA: CascaderLevelNode[] = [
         ]
       }
     ]
-  },
-  {
-    id: 'country_Austria',
-    name: 'Austria',
-    level: 'country',
-    policyName: 'Country_Level_EBAD_Policy',
-    isCovered: true,
-    coveredCount: 4,
-    totalCount: 4,
-    uncoveredCount: 0
-  },
-  {
-    id: 'country_France',
-    name: 'Country France',
-    level: 'country',
-    policyName: 'First Staging Policy',
-    isCovered: true,
-    coveredCount: 6,
-    totalCount: 6,
-    uncoveredCount: 0
   }
 ];
 
@@ -714,23 +880,35 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   const [selectedView, setSelectedView] = useState<'preventive-maintenance' | 'approver-assignee'>(activeSubTab);
   const [pmLevel, setPmLevel] = useState<'charger' | 'station'>('charger');
   const [filterGapsOnly, setFilterGapsOnly] = useState(false);
-  const [selectedHierarchyPath, setSelectedHierarchyPath] = useState<string[]>(DEFAULT_HIERARCHY_PATH);
 
-  // Cascader Column selections
-  const [selectedCountry, setSelectedCountry] = useState<string>('India');
-  const [selectedRegion, setSelectedRegion] = useState<string>('South');
-  const [selectedState, setSelectedState] = useState<string>('Tamil Nadu');
+  // Progressive Cascader Column selections:
+  // Starts with null so initially only the Country column is visible!
+  const [selectedCountryId, setSelectedCountryId] = useState<string | null>(null);
+  const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
+  const [selectedStateId, setSelectedStateId] = useState<string | null>(null);
 
-  // Synchronize with parent active tab when modal is opened
+  // Policy filter and search at the Country level rows
+  const [countrySearchText, setCountrySearchText] = useState<string>('');
+  const [countryPolicyFilter, setCountryPolicyFilter] = useState<string>('ALL');
+
+  // Synchronize when modal is opened
   useEffect(() => {
     if (open) {
       setSelectedView(activeSubTab);
-      setSelectedHierarchyPath(DEFAULT_HIERARCHY_PATH);
-      setSelectedCountry('India');
-      setSelectedRegion('South');
-      setSelectedState('Tamil Nadu');
+      setSelectedCountryId(null);
+      setSelectedRegionId(null);
+      setSelectedStateId(null);
+      setCountrySearchText('');
+      setCountryPolicyFilter('ALL');
     }
   }, [open, activeSubTab]);
+
+  // Reset drilldown selections when switching subtabs or level
+  useEffect(() => {
+    setSelectedCountryId(null);
+    setSelectedRegionId(null);
+    setSelectedStateId(null);
+  }, [selectedView, pmLevel]);
 
   // Active Cascader Dataset based on view and level
   const activeCascaderData = useMemo(() => {
@@ -740,81 +918,154 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     return pmLevel === 'charger' ? PM_CHARGER_CASCADER_DATA : PM_STATION_CASCADER_DATA;
   }, [selectedView, pmLevel]);
 
-  // Columns for Cascader without the word "Level" in headers
+  // Collect all distinct policies present across all countries in the dataset
+  const availableCountryPolicies = useMemo(() => {
+    const policySet = new Set<string>();
+    activeCascaderData.forEach((countryNode) => {
+      getAllPoliciesInNode(countryNode).forEach((p) => policySet.add(p));
+    });
+    return Array.from(policySet).sort();
+  }, [activeCascaderData]);
+
+  // Filter countries according to search query, policy dropdown, and gap toggle
+  const filteredCountries = useMemo(() => {
+    return activeCascaderData.filter((country) => {
+      // 1. Global Gap Toggle
+      if (filterGapsOnly) {
+        const hasGap = !country.isCovered || (country.uncoveredCount && country.uncoveredCount > 0);
+        if (!hasGap) return false;
+      }
+      // 2. Policy filter at Country row level
+      if (countryPolicyFilter === 'UNCOVERED') {
+        const hasGap = !country.isCovered || (country.uncoveredCount && country.uncoveredCount > 0);
+        if (!hasGap) return false;
+      } else if (countryPolicyFilter !== 'ALL') {
+        const policies = getAllPoliciesInNode(country);
+        if (!policies.includes(countryPolicyFilter)) return false;
+      }
+      // 3. Search query
+      if (countrySearchText.trim()) {
+        const q = countrySearchText.toLowerCase();
+        const nameMatches = country.name.toLowerCase().includes(q);
+        const policyMatches = getAllPoliciesInNode(country).some((p) => p.toLowerCase().includes(q));
+        if (!nameMatches && !policyMatches) return false;
+      }
+      return true;
+    });
+  }, [activeCascaderData, filterGapsOnly, countryPolicyFilter, countrySearchText]);
+
+  // Progressive Cascader Columns:
+  // Starts with Country column; choosing a country shows the next level!
   const cascaderColumns = useMemo(() => {
-    const level1Items = activeCascaderData;
-    const currentCountryNode = level1Items.find((c) => c.name === selectedCountry) || level1Items[0];
-    const level2Items = currentCountryNode?.children || [];
+    const cols: {
+      levelTitle: string;
+      levelKey: string;
+      items: CascaderLevelNode[];
+      selectedId: string | null;
+      isCountryLevel?: boolean;
+      onSelect: (item: CascaderLevelNode) => void;
+    }[] = [];
 
-    const currentRegionNode = level2Items.find((r) => r.name === selectedRegion) || level2Items[0];
-    const level3Items = currentRegionNode?.children || [];
+    // ── Column 1: Countries (Always visible) ──
+    cols.push({
+      levelTitle: 'Countries',
+      levelKey: 'col_country',
+      items: filteredCountries,
+      selectedId: selectedCountryId,
+      isCountryLevel: true,
+      onSelect: (item: CascaderLevelNode) => {
+        setSelectedCountryId(item.id);
+        setSelectedRegionId(null);
+        setSelectedStateId(null);
+      }
+    });
 
-    const currentStateNode = level3Items.find((s) => s.name === selectedState) || level3Items[0];
-    const level4Items = currentStateNode?.children || [];
+    // Find the selected Country node
+    const selectedCountryNode = activeCascaderData.find((c) => c.id === selectedCountryId);
 
-    let level4Title = 'Chargers';
-    if (selectedView === 'approver-assignee') {
-      level4Title = 'Approver Routing';
-    } else if (pmLevel === 'station') {
-      level4Title = 'Stations';
+    // ── Column 2: Regions / Next Level (Only when country chosen and has children) ──
+    if (selectedCountryNode && selectedCountryNode.children && selectedCountryNode.children.length > 0) {
+      const regionItems = filterGapsOnly
+        ? selectedCountryNode.children.filter((item) => !item.isCovered || (item.uncoveredCount && item.uncoveredCount > 0))
+        : selectedCountryNode.children;
+
+      const level2Title = selectedCountryNode.children[0]?.level === 'station' ? 'Stations' : 'Regions';
+
+      cols.push({
+        levelTitle: level2Title,
+        levelKey: 'col_region',
+        items: regionItems,
+        selectedId: selectedRegionId,
+        onSelect: (item: CascaderLevelNode) => {
+          setSelectedRegionId(item.id);
+          setSelectedStateId(null);
+        }
+      });
+
+      // Find selected Region node
+      const selectedRegionNode = selectedCountryNode.children.find((r) => r.id === selectedRegionId);
+
+      // ── Column 3: States (Only when region chosen and has children) ──
+      if (selectedRegionNode && selectedRegionNode.children && selectedRegionNode.children.length > 0) {
+        const stateItems = filterGapsOnly
+          ? selectedRegionNode.children.filter((item) => !item.isCovered || (item.uncoveredCount && item.uncoveredCount > 0))
+          : selectedRegionNode.children;
+
+        cols.push({
+          levelTitle: 'States',
+          levelKey: 'col_state',
+          items: stateItems,
+          selectedId: selectedStateId,
+          onSelect: (item: CascaderLevelNode) => {
+            setSelectedStateId(item.id);
+          }
+        });
+
+        // Find selected State node
+        const selectedStateNode = selectedRegionNode.children.find((s) => s.id === selectedStateId);
+
+        // ── Column 4: Chargers / Stations / Approver Routing (Only when state chosen) ──
+        if (selectedStateNode && selectedStateNode.children && selectedStateNode.children.length > 0) {
+          let level4Title = 'Chargers';
+          if (selectedView === 'approver-assignee') {
+            level4Title = 'Approver Routing';
+          } else if (pmLevel === 'station') {
+            level4Title = 'Stations';
+          }
+
+          const leafItems = filterGapsOnly
+            ? selectedStateNode.children.filter((item) => !item.isCovered || (item.uncoveredCount && item.uncoveredCount > 0))
+            : selectedStateNode.children;
+
+          cols.push({
+            levelTitle: level4Title,
+            levelKey: 'col_detail',
+            items: leafItems,
+            selectedId: null,
+            onSelect: () => {}
+          });
+        }
+      }
     }
 
-    return [
-      {
-        levelTitle: 'Countries',
-        levelKey: 'col_country',
-        items: level1Items,
-        selectedId: currentCountryNode?.id,
-        onSelect: (item: CascaderLevelNode) => {
-          setSelectedCountry(item.name);
-          if (item.children && item.children.length > 0) {
-            setSelectedRegion(item.children[0].name);
-            if (item.children[0].children && item.children[0].children.length > 0) {
-              setSelectedState(item.children[0].children[0].name);
-            }
-          }
-        }
-      },
-      {
-        levelTitle: 'Regions',
-        levelKey: 'col_region',
-        items: level2Items,
-        selectedId: currentRegionNode?.id,
-        onSelect: (item: CascaderLevelNode) => {
-          setSelectedRegion(item.name);
-          if (item.children && item.children.length > 0) {
-            setSelectedState(item.children[0].name);
-          }
-        }
-      },
-      {
-        levelTitle: 'States',
-        levelKey: 'col_state',
-        items: level3Items,
-        selectedId: currentStateNode?.id,
-        onSelect: (item: CascaderLevelNode) => {
-          setSelectedState(item.name);
-        }
-      },
-      {
-        levelTitle: level4Title,
-        levelKey: 'col_detail',
-        items: level4Items,
-        selectedId: '',
-        onSelect: () => {}
-      }
-    ];
-  }, [activeCascaderData, selectedCountry, selectedRegion, selectedState, selectedView, pmLevel]);
+    return cols;
+  }, [
+    activeCascaderData,
+    filteredCountries,
+    selectedCountryId,
+    selectedRegionId,
+    selectedStateId,
+    selectedView,
+    pmLevel,
+    filterGapsOnly
+  ]);
 
-  // Render the Compact Miller Columns Cascader View (Preserving 13px font size)
+  // Render the Progressive Miller Columns Cascader View
   const renderCascaderView = () => {
     return (
       <div className="cascader-report-wrapper">
         <div className="cascader-report-columns">
           {cascaderColumns.map((col) => {
-            const displayedItems = filterGapsOnly
-              ? col.items.filter((item) => !item.isCovered || (item.uncoveredCount && item.uncoveredCount > 0))
-              : col.items;
             const coveredCount = col.items.filter((item) => item.isCovered).length;
             const totalCount = col.items.length;
 
@@ -825,19 +1076,51 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                     <span>{col.levelTitle}</span>
                   </div>
                   <div className="cascader-level-stats">
-                    Covered: <strong style={{ color: coveredCount === totalCount ? '#389e0d' : '#cf1322' }}>{coveredCount}/{totalCount}</strong>
+                    Covered: <strong style={{ color: coveredCount === totalCount ? '#e23151' : '#cf1322' }}>{coveredCount}/{totalCount}</strong>
                   </div>
                 </div>
 
+                {/* Country level row filter & search bar */}
+                {col.isCountryLevel && (
+                  <div className="cascader-column-filter">
+                    <Input
+                      size="small"
+                      placeholder="Search country or policy..."
+                      prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#9ca3af', fontSize: 11 }} />}
+                      value={countrySearchText}
+                      onChange={(e) => setCountrySearchText(e.target.value)}
+                      allowClear
+                      className="cascader-search-input"
+                    />
+                    <Select
+                      size="small"
+                      placeholder="Filter by policy"
+                      value={countryPolicyFilter}
+                      onChange={(val) => setCountryPolicyFilter(val)}
+                      className="cascader-policy-select"
+                      options={[
+                        { label: `All Policies (${availableCountryPolicies.length})`, value: 'ALL' },
+                        { label: '⚠️ Uncovered / No Policy', value: 'UNCOVERED' },
+                        ...availableCountryPolicies.map((p) => ({
+                          label: p,
+                          value: p
+                        }))
+                      ]}
+                    />
+                  </div>
+                )}
+
                 <div className="cascader-column-list">
-                  {displayedItems.length === 0 ? (
+                  {col.items.length === 0 ? (
                     <div className="cascader-empty-column">
-                      {filterGapsOnly ? 'No gaps at this level' : 'No items found'}
+                      {filterGapsOnly || countryPolicyFilter !== 'ALL' || countrySearchText ? 'No matching items' : 'No items found'}
                     </div>
                   ) : (
-                    displayedItems.map((item) => {
+                    col.items.map((item) => {
                       const isSelected = item.id === col.selectedId;
                       const hasGap = !item.isCovered || (item.uncoveredCount && item.uncoveredCount > 0);
+                      const policies = getAllPoliciesInNode(item);
+                      const isLeaf = !item.children || item.children.length === 0;
 
                       return (
                         <div
@@ -852,28 +1135,59 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                           </div>
 
                           <div className="cascader-item-right">
-                            {item.children && item.children.length > 0 && item.totalCount > 0 && (
-                              <span className={`cascader-count-pill ${item.uncoveredCount > 0 ? 'gap' : 'covered'}`}>
-                                {item.coveredCount}/{item.totalCount}
-                              </span>
-                            )}
                             {item.approver && (
                               <span className="cascader-approver-text" title={`Approver: ${item.approver}`}>
                                 {item.approver}
                               </span>
                             )}
 
-                            {item.policyName ? (
-                              <span className="policy-applied-pill" title={item.policyName}>
-                                {item.policyName}
-                              </span>
-                            ) : (!item.children || item.children.length === 0) && !item.isCovered ? (
-                              <span className="policy-uncovered-pill">
-                                No Policy Applied
-                              </span>
-                            ) : null}
-                            {item.children && item.children.length > 0 && (
-                              <span className="cascader-chevron">›</span>
+                            {isLeaf ? (
+                              item.policyName ? (
+                                <span className="policy-applied-pill" title={item.policyName}>
+                                  {item.policyName}
+                                </span>
+                              ) : (
+                                <span className="policy-uncovered-pill">
+                                  No Policy Applied
+                                </span>
+                              )
+                            ) : (
+                              <>
+                                {policies.length === 1 ? (
+                                  <span className="policy-applied-pill" title={policies[0]}>
+                                    {policies[0]}
+                                  </span>
+                                ) : policies.length > 1 ? (
+                                  <Tooltip
+                                    title={
+                                      <div>
+                                        <div style={{ fontWeight: 600, marginBottom: 4 }}>Policies in {item.name}:</div>
+                                        <ul style={{ margin: 0, paddingLeft: 16 }}>
+                                          {policies.map((p) => (
+                                            <li key={p}>{p}</li>
+                                          ))}
+                                        </ul>
+                                      </div>
+                                    }
+                                  >
+                                    <span className="policy-applied-pill" style={{ cursor: 'pointer' }}>
+                                      {policies.length} Policies
+                                    </span>
+                                  </Tooltip>
+                                ) : (
+                                  <span className="policy-uncovered-pill">
+                                    No Policy Applied
+                                  </span>
+                                )}
+
+                                {item.uncoveredCount && item.uncoveredCount > 0 ? (
+                                  <span className="cascader-count-pill gap" title={`${item.uncoveredCount} uncovered items`}>
+                                    {item.uncoveredCount} Gap
+                                  </span>
+                                ) : null}
+
+                                <span className="cascader-chevron">›</span>
+                              </>
                             )}
                           </div>
                         </div>
@@ -884,6 +1198,23 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               </div>
             );
           })}
+
+          {/* Prompt guide when drilldown is still in progress */}
+          {cascaderColumns.length === 1 && (
+            <div className="cascader-next-level-placeholder">
+              <span>Select a country to view its hierarchy and policies</span>
+            </div>
+          )}
+          {cascaderColumns.length === 2 && (
+            <div className="cascader-next-level-placeholder">
+              <span>Select a region to view states</span>
+            </div>
+          )}
+          {cascaderColumns.length === 3 && (
+            <div className="cascader-next-level-placeholder">
+              <span>Select a state to view {pmLevel === 'station' ? 'stations' : selectedView === 'approver-assignee' ? 'routes' : 'chargers'}</span>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -891,72 +1222,35 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
   return (
     <Modal
-      className="policy-preview-modal"
-      title="Policy Coverage Report"
       open={open}
       onCancel={onClose}
-      footer={[
-        <Button
-          key="close"
-          type="primary"
-          onClick={onClose}
-          style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
-        >
-          Close
-        </Button>
-      ]}
-      width={1220}
+      footer={null}
+      width={1180}
+      className="policy-preview-modal"
+      title="Policy Coverage Report"
       centered
       destroyOnClose
     >
-      {/* Top Filter and Hierarchy Selector */}
-      <div className="policy-preview-top-bar">
-        <div className="policy-preview-hierarchy-selector">
-          <span className="policy-preview-hierarchy-label">Hierarchy</span>
-          <Cascader
-            options={HIERARCHY_CASCADER_OPTIONS}
-            value={selectedHierarchyPath}
-            onChange={(val) => {
-              if (val && val.length > 0) {
-                setSelectedHierarchyPath(val as string[]);
-              }
-            }}
-            changeOnSelect
-            showSearch={{
-              filter: (inputValue, path) =>
-                path.some(
-                  (option) =>
-                    option.label &&
-                    (option.label as string).toLowerCase().indexOf(inputValue.toLowerCase()) > -1
-                )
-            }}
-            placeholder="Search or select hierarchy..."
-            style={{ width: 340 }}
-          />
-        </div>
-      </div>
-
-      {/* Prominent Coverage Gap Warning Banner at top of Modal */}
+      {/* Coverage Gap Warning Banner at top of Modal */}
       <div className="policy-coverage-top-warning">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 18 }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
           <div>
-            <div className="warning-title">Coverage Gap Warning</div>
-            <div className="warning-desc">
-              <strong>1 Station</strong> (Tech City Hub - Hosur Road) and{' '}
-              <strong>2 Charger Models</strong> (Kempower DC Supercharge [2 chargers], Delta AC Wallbox [1 charger]) are currently not covered under any active policy.
-            </div>
+            <span className="warning-title">Action Required: Uncovered Assets Detected</span>
+            <span className="warning-desc">
+              {' — '}1 Station (Tech City Hub) and 3 Chargers (Kempower DC Supercharge, Delta AC Wallbox, Kolkata Central DC) have no active policy applied.
+            </span>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Button
             size="small"
             type={filterGapsOnly ? 'primary' : 'default'}
             danger={filterGapsOnly}
             onClick={() => setFilterGapsOnly(!filterGapsOnly)}
-            style={{ borderRadius: 4, fontWeight: 500 }}
+            style={{ fontSize: 12, height: 26 }}
           >
-            {filterGapsOnly ? 'Show All Items' : 'Filter Gaps Only ⚠️'}
+            {filterGapsOnly ? 'Showing Gaps Only (3)' : 'Filter Gaps Only ⚠️'}
           </Button>
         </div>
       </div>
@@ -995,7 +1289,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
                     <div className="policy-preview-stat-card">
                       <span className="summary-card-title">Covered Chargers</span>
-                      <span className="summary-card-count" style={{ color: '#389e0d' }}>49</span>
+                      <span className="summary-card-count" style={{ color: '#e23151' }}>49</span>
                     </div>
 
                     <div className="policy-preview-stat-card gap-stat">
@@ -1004,7 +1298,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                     </div>
 
                     <div className="policy-preview-stat-card">
-                      <span className="summary-card-title">Active PM Policies</span>
+                      <span className="summary-card-title">Active Policies</span>
                       <span className="summary-card-count">12</span>
                     </div>
 
@@ -1022,7 +1316,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
                     <div className="policy-preview-stat-card">
                       <span className="summary-card-title">Covered Stations</span>
-                      <span className="summary-card-count" style={{ color: '#389e0d' }}>13</span>
+                      <span className="summary-card-count" style={{ color: '#e23151' }}>13</span>
                     </div>
 
                     <div className="policy-preview-stat-card gap-stat">
@@ -1061,7 +1355,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
                   <div className="policy-preview-stat-card">
                     <span className="summary-card-title">Covered Routes</span>
-                    <span className="summary-card-count" style={{ color: '#389e0d' }}>15</span>
+                    <span className="summary-card-count" style={{ color: '#e23151' }}>15</span>
                   </div>
 
                   <div className="policy-preview-stat-card gap-stat">
