@@ -4,6 +4,29 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 427a49b
+**Date:** 2026-09-10 15:53:20 +0530
+**Message:** feat(CoverageReport): remove charger type and OEM filters from modal
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Removed combination filters from the Policy Coverage Report modal:
+1. **Removed Filters and Inputs**:
+   - Removed `Filter Charger Type`, `Filter Charger OEM`, and the `Reset` button from the modal.
+   - Removed unused filter options constants (`CHARGER_TYPE_OPTIONS`, `CHARGER_OEM_OPTIONS`), helper matching function (`matchesCombinationFilter`), and state variables (`selectedChargerTypes`, `selectedOems`).
+   - Removed unused imports (`Select`, `Button`) from `antd`.
+2. **Simplified Layout and Subbar**:
+   - The `.pm-level-subbar` now neatly left-aligns the `Segmented` control (`Charger | Station`) without trailing filter controls.
+   - Removed `.pm-charger-filters-row` rules from `PolicyPreviewModal.css`.
+3. **Streamlined Gap Navigation & Counts**:
+   - Cascader columns and navigation directly evaluate `allGaps` across the active cascader dataset.
+   - Simplified empty state to inform user when all assets and routes are covered without filter reset actions.
+
+---
+
 ## Commit: 4ac23e9
 **Date:** 2026-09-10 15:50:15 +0530
 **Message:** feat(CoverageReport): remove metric cards, add tab count chips, and use light-grey selection
