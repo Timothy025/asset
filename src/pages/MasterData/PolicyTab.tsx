@@ -2669,6 +2669,92 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         maintenancePolicies={maintenancePolicies}
         pmPolicies={pmPolicies}
         initialFilterGapsOnly={previewFilterGaps}
+        onTakeAction={(context) => {
+          setIsPreviewModalOpen(false)
+          setPreviewFilterGaps(false)
+
+          const view = context?.view || policySubTab
+          const level = context?.level || 'charger'
+
+          if (view === 'approver-assignee') {
+            setPolicySubTab('approver-assignee')
+            setEditingPolicy(null)
+            setPolicyCollision(null)
+            setPendingPolicyValues(null)
+            policyForm.resetFields()
+            policyForm.setFieldsValue({
+              name: 'Delta East Territory Workflow Approver Policy',
+              appliesTo: ['Preventive Maintenance'],
+              hierarchyKeys: ['state_West_Bengal'],
+              approver1: 'Emily Davis',
+              approver2: 'David Kim',
+              leadAssignee: 'M. Rivera',
+              assignee: ['James Carter', 'Marcus Hale'],
+              conditions: getAlignedConditions([])
+            })
+            setIsPolicyEditorOpen(true)
+            message.info('Policy editor opened with suggested fields to cover unassigned territory')
+          } else {
+            setPolicySubTab('preventive-maintenance')
+            setEditingMaintenancePolicy(null)
+            maintenanceForm.resetFields()
+
+            if (level === 'station') {
+              const prefilledCarePlan = [
+                { work: 'Monthly Station Electrical & Safety Inspection', frequencyMonths: 1, templateId: 'TMP010' },
+                { work: 'Quarterly Station Infrastructure Audit', frequencyMonths: 3, templateId: 'TMP011' }
+              ]
+              maintenanceForm.setFieldsValue({
+                policyName: 'Tech City Hub Station PM Policy',
+                name: 'Tech City Hub Station PM Policy',
+                workType: 'Station',
+                hierarchyKeys: ['state_Tamil_Nadu'],
+                conditions: getAlignedConditions([]),
+                assetCarePlan: prefilledCarePlan
+              })
+              setIsMaintenanceEditorOpen(true)
+              message.info('PM policy editor opened with fields pre-filled for uncovered station')
+            } else {
+              let oemValues = ['Delta', 'Kempower']
+              let typeValues = ['AC', 'DC']
+              let policyName = 'Delta & Kempower Charger Fleet PM Policy'
+
+              if (context?.oemId?.includes('delta') || context?.chargerTypeId?.includes('ac')) {
+                oemValues = ['Delta']
+                typeValues = ['AC']
+                policyName = 'Delta AC Wallbox Fleet PM Policy'
+              } else if (context?.oemId?.includes('kempower') || context?.chargerTypeId?.includes('dc')) {
+                oemValues = ['Kempower']
+                typeValues = ['DC']
+                policyName = 'Kempower DC Supercharge Fleet PM Policy'
+              }
+
+              const prefilledCarePlan = [
+                {
+                  work: typeValues.includes('AC') ? 'Monthly AC Wallbox Inspection' : 'Bi-Annual DC Fast Charger OEM Maintenance',
+                  frequencyMonths: typeValues.includes('AC') ? 1 : 6,
+                  templateId: typeValues.includes('AC') ? 'work-template-1' : 'work-template-2'
+                }
+              ]
+
+              const prefilledConditions = [
+                { field: 'chargerType', operator: 'is', values: typeValues },
+                { field: 'oem', operator: 'is', values: oemValues }
+              ]
+
+              maintenanceForm.setFieldsValue({
+                policyName,
+                name: policyName,
+                workType: 'Charger',
+                hierarchyKeys: ['state_Tamil_Nadu'],
+                conditions: getAlignedConditions(prefilledConditions),
+                assetCarePlan: prefilledCarePlan
+              })
+              setIsMaintenanceEditorOpen(true)
+              message.info('PM policy editor opened with fields pre-filled for uncovered chargers')
+            }
+          }
+        }}
       />
     </div>
   )

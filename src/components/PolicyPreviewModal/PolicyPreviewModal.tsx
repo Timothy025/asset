@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Modal, Segmented, Button, Tabs, Select, Input, Tooltip, Popover } from 'antd';
-import { SearchOutlined, FilterFilled } from '@ant-design/icons';
+import { SearchOutlined, FilterFilled, FormOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faTriangleExclamation
@@ -19,6 +19,15 @@ export interface PolicyPreviewModalProps {
   maintenancePolicies?: MaintenancePolicy[];
   pmPolicies?: PMPolicy[];
   initialFilterGapsOnly?: boolean;
+  onTakeAction?: (context: {
+    view: 'preventive-maintenance' | 'approver-assignee';
+    level: 'charger' | 'station';
+    countryId?: string | null;
+    regionId?: string | null;
+    stateId?: string | null;
+    chargerTypeId?: string | null;
+    oemId?: string | null;
+  }) => void;
 }
 
 export interface CascaderLevelNode {
@@ -1650,7 +1659,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   activeSubTab = 'preventive-maintenance',
   maintenancePolicies,
   pmPolicies,
-  initialFilterGapsOnly = false
+  initialFilterGapsOnly = false,
+  onTakeAction
 }) => {
   const [selectedView, setSelectedView] = useState<'preventive-maintenance' | 'approver-assignee'>(activeSubTab);
   const [pmLevel, setPmLevel] = useState<'charger' | 'station'>('charger');
@@ -1778,6 +1788,22 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         setSelectedChargerTypeId(path.chargerTypeId);
         setSelectedOemId(path.oemId);
       }
+    }
+  };
+
+  // Handler to take action: closes coverage report and opens the policy editor with pre-filled fields
+  const handleTakeActionClick = () => {
+    onClose();
+    if (onTakeAction) {
+      onTakeAction({
+        view: selectedView,
+        level: pmLevel,
+        countryId: selectedCountryId,
+        regionId: selectedRegionId,
+        stateId: selectedStateId,
+        chargerTypeId: selectedChargerTypeId,
+        oemId: selectedOemId
+      });
     }
   };
 
@@ -2439,13 +2465,22 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Button
-            size="small"
-            type={filterGapsOnly ? 'primary' : 'default'}
-            danger={filterGapsOnly}
-            onClick={handleToggleGapFilter}
-            style={{ fontSize: 12, height: 26 }}
+            type="primary"
+            icon={<FormOutlined />}
+            onClick={handleTakeActionClick}
+            style={{
+              fontSize: 12,
+              height: 28,
+              backgroundColor: '#e23151',
+              borderColor: '#e23151',
+              fontWeight: 600,
+              boxShadow: '0 2px 6px rgba(226, 49, 81, 0.25)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6
+            }}
           >
-            {filterGapsOnly ? 'Showing Gaps Only (Click to Show All)' : 'Filter Gaps Only ⚠️'}
+            Take Action
           </Button>
         </div>
       </div>
