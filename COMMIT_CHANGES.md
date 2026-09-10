@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 3c626a0
+**Date:** 2026-09-10 11:09:49 +0530
+**Message:** feat(MasterData): rename Preview to Coverage Report in Master Data Policy tab
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/pages/MasterData/MasterDataPage.tsx
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Renamed user-facing "Preview" terminology to "Coverage Report" across Master Data Policy configurations:
+1. **Master Data Page Header (`MasterDataPage.tsx`)**:
+   - Renamed the header action button in the Policy tab from "Preview" to "Coverage Report".
+2. **Policy Coverage Modal (`PolicyPreviewModal.tsx`)**:
+   - Updated the modal dialog title from "Policy Coverage Preview" to "Policy Coverage Report".
+3. **Policy Editor Scope Panel (`PolicyTab.tsx`)**:
+   - Renamed the preview breakdown card heading in `CoveragePreviewPanel` from "Coverage Preview" to "Coverage Report".
+
+---
+
 ## Commit: 23b01e7
 **Date:** 2026-09-10 11:08:58 +0530
 **Message:** style(Policy): update info icon UI to match installation module table style
