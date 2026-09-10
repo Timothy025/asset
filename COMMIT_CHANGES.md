@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: d380398
+**Date:** 2026-09-10 15:17:30 +0530
+**Message:** feat(CoverageReport): display only gap items in cascader and remove covered chips
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Configured the Policy Coverage Report cascader to strictly show only gap rows and removed all covered chips:
+1. **Show Only Gaps Hierarchy**:
+   - `filterNodes` now strictly displays only nodes with gaps across all columns, filtering out covered countries (e.g. United States, Germany, Norway), regions, states, and charger models.
+   - Automatically drills down directly to the first uncovered gap on modal open and tab/level switch.
+2. **Removed Covered Chips**:
+   - Removed `.cascader-covered-tag` ("Covered") so that only gap chips are displayed.
+   - Cascader column headers now display the exact gap count (`{col.items.length} Gaps`).
+3. **Metric Card Jump Cycling**:
+   - Clicking the single metric card cycles through and focuses each detected gap.
+
+---
+
 ## Commit: 94d69d6
 **Date:** 2026-09-10 15:10:37 +0530
 **Message:** feat(CoverageReport): remove gap navigator bar
