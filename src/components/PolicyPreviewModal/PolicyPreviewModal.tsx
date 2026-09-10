@@ -1680,49 +1680,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     filterGapsOnly
   ]);
 
-  // Gap Navigator Bar rendered below summary cards
-  const renderGapNavigatorBar = () => {
-    if (allGaps.length === 0) return null;
-
-    return (
-      <div className="cascader-gap-navigator-bar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <span className="gap-nav-title">
-            <FontAwesomeIcon icon={faTriangleExclamation} style={{ marginRight: 6 }} />
-            {filterGapsOnly ? 'Viewing Gaps Only' : 'Detected Gaps'} ({allGaps.length}):
-          </span>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            {allGaps.map((gap, index) => {
-              const isTargeted = targetedGapId === gap.id;
-              return (
-                <button
-                  key={gap.id}
-                  type="button"
-                  className={`gap-jump-pill ${isTargeted ? 'active' : ''}`}
-                  onClick={() => navigateToGap(gap)}
-                  title={`Jump to ${gap.breadcrumb}`}
-                >
-                  <span>Gap {index + 1}:</span>
-                  <strong>{gap.shortPath}</strong>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <Button
-          size="small"
-          type={filterGapsOnly ? 'primary' : 'default'}
-          danger={filterGapsOnly}
-          onClick={handleToggleGapFilter}
-          style={{ fontSize: 12, height: 26, borderRadius: 4 }}
-        >
-          {filterGapsOnly ? 'Show All Items' : 'Filter Gaps Only'}
-        </Button>
-      </div>
-    );
-  };
 
   // Render the Progressive Miller Columns Cascader View
   const renderCascaderView = () => {
@@ -1933,8 +1890,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                   </div>
                 )}
 
-                {/* Gap Navigator Bar */}
-                {renderGapNavigatorBar()}
 
                 {/* Compact Cascader View */}
                 {renderCascaderView()}
@@ -1965,8 +1920,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                   </div>
                 </div>
 
-                {/* Gap Navigator Bar */}
-                {renderGapNavigatorBar()}
 
                 {/* Compact Cascader View for Approver */}
                 {renderCascaderView()}
