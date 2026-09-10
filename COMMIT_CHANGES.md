@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 159a527
+**Date:** 2026-09-10 16:18:11 +0530
+**Message:** fix(CoverageReport): resolve View all button overlap with modal close button
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Resolved layout overlap between the "View all" button and modal close button:
+1. **Dedicated Header Clearance**:
+   - Added `padding: 0 48px 0 0 !important` to `.policy-preview-modal .ant-modal-header` to reserve ample right-side clearance for the modal close button.
+   - Maintained `padding-right: 16px` on `.policy-preview-modal-header` to ensure a comfortable ~36px visual buffer between the action button and the close icon (`X`).
+2. **Explicit Close Button Positioning**:
+   - Added `.policy-preview-modal .ant-modal-close` rule with `top: 20px !important` and `right: 20px !important`.
+
+---
+
 ## Commit: b176444
 **Date:** 2026-09-10 16:15:59 +0530
 **Message:** style(CoverageReport): align cascader table header styling with standard table header
