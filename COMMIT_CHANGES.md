@@ -4,6 +4,22 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 3c236b4
+**Date:** 2026-09-10 15:29:20 +0530
+**Message:** fix(CoverageReport): retain coverage report warning color when in-page warning banner is dismissed
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Decoupled the in-page warning banner dismissal from the header Coverage Report button's warning status:
+1. **Persistent Warning Status for Coverage Report**:
+   - Replaced `currentSubTabHasWarning` (which previously became false when `hidePmWarning` or `hideApproverWarning` was set by clicking the close `X` button on the in-page warning banner) with `hasCoverageGaps = hasPmGaps || hasApproverGaps`.
+2. **Maintained Warning Button Indicator**:
+   - The "Coverage Report" button in the Master Data header now accurately stays in its amber warning state (`has-warning` class, warning triangle icon, and amber border/color) as long as coverage gaps exist in policies, even after the user dismisses the in-page warning banner in Master Data.
+
+---
+
 ## Commit: ae45ee1
 **Date:** 2026-09-10 15:26:56 +0530
 **Message:** feat(CoverageReport): display AC, DC, and HPC in charger type filter and align filters straight to metric cards
