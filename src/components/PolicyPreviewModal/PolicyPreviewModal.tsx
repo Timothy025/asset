@@ -1410,7 +1410,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 }) => {
   const [selectedView, setSelectedView] = useState<'preventive-maintenance' | 'approver-assignee'>(activeSubTab);
   const [pmLevel, setPmLevel] = useState<'charger' | 'station'>('charger');
-  const [targetedGapId, setTargetedGapId] = useState<string | null>(null);
 
   // Progressive Cascader Column selections:
   const [selectedCountryId, setSelectedCountryId] = useState<string | null>(null);
@@ -1434,7 +1433,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
   // Navigate directly to a specific gap
   const navigateToGap = (gap: GapItem) => {
-    setTargetedGapId(gap.id);
     setSelectedCountryId(gap.countryId || null);
     setSelectedRegionId(gap.regionId || null);
     setSelectedStateId(gap.stateId || null);
@@ -1468,7 +1466,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   useEffect(() => {
     if (open) {
       setSelectedView(activeSubTab);
-      setTargetedGapId(null);
       const dataset =
         activeSubTab === 'approver-assignee'
           ? APPROVER_CASCADER_DATA
@@ -1484,7 +1481,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
   // Auto-navigate to first gap when switching subtabs or level
   useEffect(() => {
-    setTargetedGapId(null);
     const gaps = findAllGaps(activeCascaderData);
     if (gaps.length > 0) {
       navigateToGap(gaps[0]);
@@ -1604,7 +1600,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                 selectedId: selectedOemId,
                 onSelect: (item: CascaderLevelNode) => {
                   setSelectedOemId(item.id);
-                  setTargetedGapId(item.id);
                 }
               });
             }
@@ -1623,7 +1618,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               selectedId: selectedOemId,
               onSelect: (item: CascaderLevelNode) => {
                 setSelectedOemId(item.id);
-                setTargetedGapId(item.id);
               }
             });
           }
@@ -1689,12 +1683,11 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       const isSelected = item.id === col.selectedId;
                       const hasGap = !item.isCovered || (item.uncoveredCount !== undefined && item.uncoveredCount > 0);
                       const isLeaf = !item.children || item.children.length === 0;
-                      const isTargeted = targetedGapId === item.id;
 
                       return (
                         <div
                           key={item.id}
-                          className={`cascader-item-row ${isSelected ? 'selected' : ''} ${hasGap ? 'has-gap' : ''} ${isTargeted ? 'targeted-gap' : ''}`}
+                          className={`cascader-item-row ${isSelected ? 'selected' : ''} ${hasGap ? 'has-gap' : ''}`}
                           onClick={() => col.onSelect(item)}
                         >
                           <div className="cascader-item-left">
@@ -1718,13 +1711,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                             {isLeaf ? (
                               !item.isCovered ? (
                                 <span
-                                  className="cascader-count-pill gap leaf-gap clickable-gap"
-                                  title="Uncovered Gap - Click to filter fully and target"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setTargetedGapId(item.id);
-                                    col.onSelect(item);
-                                  }}
+                                  className="cascader-count-pill gap leaf-gap"
+                                  title="Uncovered Gap"
                                 >
                                   Gap
                                 </span>

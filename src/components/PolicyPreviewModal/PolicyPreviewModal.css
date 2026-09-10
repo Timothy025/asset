@@ -506,11 +506,8 @@
 }
 
 .cascader-count-pill.gap.clickable-gap:hover {
-  background-color: #ff4d4f !important;
-  border-color: #ff4d4f !important;
-  color: #ffffff !important;
-  box-shadow: 0 2px 6px rgba(207, 19, 34, 0.35);
-  transform: scale(1.05);
+  background-color: #ffccc7;
+  color: #a8071a;
 }
 
 .cascader-count-pill.gap.leaf-gap {
@@ -618,9 +615,5 @@
 }
 
 
-/* Targeted Gap Highlight */
-.cascader-item-row.targeted-gap {
-  background-color: #f1f3f5 !important;
-  border-left: 3px solid #6b7280 !important;
-}
+
 
