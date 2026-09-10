@@ -2269,24 +2269,47 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                         </span>
                       </div>
                     </div>
-                    <Button
-                      size="small"
-                      onClick={() => setHidePmWarning(true)}
-                      icon={<FontAwesomeIcon icon={faXmark} style={{ fontSize: 11 }} />}
-                      style={{
-                        borderColor: '#d9d9d9',
-                        color: '#595959',
-                        fontSize: '12px',
-                        borderRadius: '4px',
-                        height: '24px',
-                        padding: '0 8px',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px'
-                      }}
-                    >
-                      Cancel
-                    </Button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Button
+                        size="small"
+                        onClick={() => {
+                          setPreviewFilterGaps(true)
+                          setIsPreviewModalOpen(true)
+                        }}
+                        style={{
+                          borderColor: '#d46b08',
+                          color: '#d46b08',
+                          backgroundColor: '#ffffff',
+                          fontSize: '12px',
+                          borderRadius: '4px',
+                          height: '24px',
+                          padding: '0 10px',
+                          fontWeight: 500,
+                          display: 'inline-flex',
+                          alignItems: 'center'
+                        }}
+                      >
+                        View
+                      </Button>
+                      <Button
+                        size="small"
+                        onClick={() => setHidePmWarning(true)}
+                        icon={<FontAwesomeIcon icon={faXmark} style={{ fontSize: 11 }} />}
+                        style={{
+                          borderColor: '#d9d9d9',
+                          color: '#595959',
+                          fontSize: '12px',
+                          borderRadius: '4px',
+                          height: '24px',
+                          padding: '0 8px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
                   </div>
                 )}
                 <Table
@@ -2328,24 +2351,47 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                         </span>
                       </div>
                     </div>
-                    <Button
-                      size="small"
-                      onClick={() => setHideApproverWarning(true)}
-                      icon={<FontAwesomeIcon icon={faXmark} style={{ fontSize: 11 }} />}
-                      style={{
-                        borderColor: '#d9d9d9',
-                        color: '#595959',
-                        fontSize: '12px',
-                        borderRadius: '4px',
-                        height: '24px',
-                        padding: '0 8px',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px'
-                      }}
-                    >
-                      Cancel
-                    </Button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Button
+                        size="small"
+                        onClick={() => {
+                          setPreviewFilterGaps(true)
+                          setIsPreviewModalOpen(true)
+                        }}
+                        style={{
+                          borderColor: '#d46b08',
+                          color: '#d46b08',
+                          backgroundColor: '#ffffff',
+                          fontSize: '12px',
+                          borderRadius: '4px',
+                          height: '24px',
+                          padding: '0 10px',
+                          fontWeight: 500,
+                          display: 'inline-flex',
+                          alignItems: 'center'
+                        }}
+                      >
+                        View
+                      </Button>
+                      <Button
+                        size="small"
+                        onClick={() => setHideApproverWarning(true)}
+                        icon={<FontAwesomeIcon icon={faXmark} style={{ fontSize: 11 }} />}
+                        style={{
+                          borderColor: '#d9d9d9',
+                          color: '#595959',
+                          fontSize: '12px',
+                          borderRadius: '4px',
+                          height: '24px',
+                          padding: '0 8px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
                   </div>
                 )}
                 <Table
