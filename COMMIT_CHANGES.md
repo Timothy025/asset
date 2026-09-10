@@ -4,6 +4,30 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: f3a4b85
+**Date:** 2026-09-10 13:58:28 +0530
+**Message:** feat(Policy): remove redundant info icon when node or row has only one policy
+
+**Files Modified:**
+- src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/pages/MasterData/PolicyTab.tsx
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+
+**Summary:**
+Removed redundant `(i)` info icons and hovering tooltips when a tree node, asset, or table row has only a single policy:
+1. **PolicyPreviewModal Cascader Nodes**:
+   - Leaf items (`isLeaf`): Display directly as `<span className="policy-applied-pill">{item.policyName}</span>` without tooltip and info icon.
+   - Non-leaf items (`!isLeaf`):
+     - When `policies.length === 1`: Display directly as `<span className="policy-applied-pill">{policies[0]}</span>` without info icon.
+     - When `policies.length > 1`: Display `<span className="policy-applied-pill">{policies.length} Policies</span>` accompanied by the `renderInstallationInfoIcon()` info icon and tooltip to view all applied policy names.
+2. **Policy Tables & Modals**:
+   - `PolicyTab.tsx`: Removed redundant info icon and tooltip from `pmPolicyColumns`, `maintenancePolicyColumns`, and `CoveragePreviewPanel` since each row already displays its unique policy name.
+   - `PreventiveMaintenance.tsx`: Removed redundant info icon and hover tooltip from policy column.
+   - `PMPolicyManagementModal.tsx`: Removed redundant info icon and hover tooltip from policy column.
+
+---
+
 ## Commit: 9269386
 **Date:** 2026-09-10 13:54:09 +0530
 **Message:** docs: record commit 7b39eab in COMMIT_CHANGES.md
