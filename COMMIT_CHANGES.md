@@ -4,6 +4,24 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: e80e658
+**Date:** 2026-09-10 12:49:19 +0530
+**Message:** refactor(CoverageReport): remove Coverage Health and Active Policies metric cards
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Removed redundant metric cards per user instructions:
+1. **Removed `Active Policies` and `Coverage Health`**:
+   - Removed the `Active Policies` and `Coverage Health` stat cards from the Preventive Maintenance charger view.
+   - Removed `Station Chargers` and `Station Coverage` stat cards from the Preventive Maintenance station view.
+   - Removed `Approver Policies` and `Routing Health` stat cards from the Approver & Assignee view.
+2. **Clean 3-Card Summary**:
+   - Each view now cleanly and prominently displays three key metrics: `Total Asset Count`, `Covered Assets`, and the dedicated gap card `⚠️ Not Covered / Unassigned Gaps`.
+
+---
+
 ## Commit: 910e0f3
 **Date:** 2026-09-10 12:48:00 +0530
 **Message:** feat(CoverageReport): match policy hover popover card and info icon with table design
