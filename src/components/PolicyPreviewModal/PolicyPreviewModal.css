@@ -266,33 +266,12 @@
 /* ── Sub-bar Placed below tabs in Preventive Maintenance ── */
 .pm-level-subbar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   margin-top: 6px;
   margin-bottom: 12px;
   padding: 0;
   gap: 12px;
-  flex-wrap: wrap;
-}
-
-.pm-charger-filters-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.pm-charger-filters-row .ant-select-selector {
-  border-radius: 4px !important;
-  font-size: 12px !important;
-  background-color: #fafbfc !important;
-}
-
-.pm-charger-filters-row .ant-select-selection-item {
-  font-size: 11px !important;
-  border-radius: 3px !important;
-  background: #eef2f6 !important;
-  border: 1px solid #d0d7de !important;
 }
 
 .cascader-empty-state-full {
