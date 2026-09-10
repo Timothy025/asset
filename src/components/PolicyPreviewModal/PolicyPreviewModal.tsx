@@ -2320,8 +2320,10 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       title={filterGapsOnly ? 'Active gap filter — click to show all chargers' : 'Click to filter table and show uncovered chargers'}
                     >
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span className="summary-card-title">⚠️ Not Covered Chargers</span>
-                        {filterGapsOnly && <span className="gap-filter-badge">Active Filter</span>}
+                        <span className="summary-card-title">
+                          <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', marginRight: 6 }} />
+                          Not Covered Chargers
+                        </span>
                       </div>
                       <span className="summary-card-count">3 Gaps</span>
                     </div>
@@ -2360,8 +2362,10 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       title={filterGapsOnly ? 'Active gap filter — click to show all stations' : 'Click to filter table and show uncovered stations'}
                     >
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span className="summary-card-title">⚠️ Not Covered Stations</span>
-                        {filterGapsOnly && <span className="gap-filter-badge">Active Filter</span>}
+                        <span className="summary-card-title">
+                          <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', marginRight: 6 }} />
+                          Not Covered Stations
+                        </span>
                       </div>
                       <span className="summary-card-count">1 Gap</span>
                     </div>
@@ -2412,8 +2416,10 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                     title={filterGapsOnly ? 'Active gap filter — click to show all routes' : 'Click to filter table and show unassigned routes'}
                   >
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span className="summary-card-title">⚠️ Unassigned Routes</span>
-                      {filterGapsOnly && <span className="gap-filter-badge">Active Filter</span>}
+                      <span className="summary-card-title">
+                        <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', marginRight: 6 }} />
+                        Unassigned Routes
+                      </span>
                     </div>
                     <span className="summary-card-count">1 Gap</span>
                   </div>
