@@ -4,6 +4,29 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: cb21378
+**Date:** 2026-09-10 15:05:20 +0530
+**Message:** feat(CoverageReport): remove policy pills in cascader and add interactive gap navigation
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Refactored the Policy Coverage Report cascader to remove applied policy names and focus purely on gap discovery and interactive drilldown:
+1. **Removed Policy Displays from Cascader**:
+   - Removed applied policy name pills (`.policy-applied-pill`, `.policy-uncovered-pill`) and policy hover cards/popovers from cascader items.
+   - Removed the policy filter popover (`FilterFilled`) and search inputs from the cascader column headers.
+   - Replaced policy badges with clean coverage indicators: `.cascader-covered-tag` ("Covered") for covered items, and `.cascader-count-pill.gap` for uncovered items / gap containers.
+2. **Interactive Gap Navigation ("Click to jump where gap is")**:
+   - Added recursive `findAllGaps` utility that compiles all uncovered leaf nodes with their full breadcrumb paths.
+   - Added interactive `Gap Navigator Bar` below the top summary cards with direct jump pills (`Gap 1: Delta (AC Charger · Tamil Nadu)`, `Gap 2: Kempower...`) and a toggle button to switch between viewing all items or gaps only.
+   - Clicking on any gap badge (`X Gap` or `Gap`) anywhere in any cascader column automatically expands all 5 levels down to that exact gap node.
+   - Clicking the "Not Covered" gap metric cards immediately activates the gap filter and navigates to the first gap.
+   - Applied a pulsing highlight border (`.cascader-item-row.targeted-gap`) to clearly highlight the targeted gap row.
+
+---
+
 ## Commit: 8b00e30
 **Date:** 2026-09-10 14:55:14 +0530
 **Message:** feat(CoverageReport): remove top uncovered assets warning banner
