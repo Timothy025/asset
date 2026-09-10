@@ -4,6 +4,32 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 519fec9
+**Date:** 2026-09-10 15:23:08 +0530
+**Message:** feat(CoverageReport): add combination multi-select filter for charger type and OEM
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Added combination multi-select filters for Charger Type and OEM to the Policy Coverage Report modal:
+1. **Combination Multi-Select Dropdowns**:
+   - Added two searchable multi-select dropdowns in the `.pm-level-subbar` row beside the Charger/Station segmented control:
+     - **Charger Type**: Multi-select options for `AC Charger`, `DC Fast Charger`, and `HPC Charger`.
+     - **Charger OEM**: Multi-select options for `ABB`, `Alpitronic`, `Delta`, `Exicom`, `Kempower`, `Schneider Electric`, and `TellusPower`.
+   - Included a `Reset` button to quickly clear all active filter selections.
+2. **Combination Filter Matching & Dynamic Drilldown**:
+   - Implemented `matchesCombinationFilter(chargerTypeName, oemName, selectedTypes, selectedOems)` logic supporting any combination of types and OEMs.
+   - Cascader columns dynamically filter to show only nodes leading to matching gaps.
+   - Automatically auto-navigates and highlights the first matching gap upon filter selection.
+   - Displays a clean empty state with a reset button if no gaps match the chosen combination.
+3. **Dynamic Metric Card Counts**:
+   - Metric card dynamically recalculates matching uncovered and total charger counts (e.g. `3/52` by default, `1/16` for AC, `2/36` for DC, `1/5` for Delta, `2/2` for Kempower, `0/0` for HPC).
+   - Metric card clicking cycles specifically through the filtered gaps.
+
+---
+
 ## Commit: d380398
 **Date:** 2026-09-10 15:17:30 +0530
 **Message:** feat(CoverageReport): display only gap items in cascader and remove covered chips
