@@ -33,12 +33,44 @@
   margin-top: 16px;
 }
 
-.page-header .ant-btn {
+.reactive-maintenance-page .page-header .ant-btn-primary {
   color: white;
 }
 
-.page-header .ant-btn:hover {
+.reactive-maintenance-page .page-header .ant-btn-primary:hover {
   color: white;
+}
+
+.reactive-maintenance-page .page-header > div:last-child > div:last-child button {
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+.reactive-maintenance-page .create-rm-btn {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 20px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  border-radius: 4px !important;
+  background-color: #e23151 !important;
+  border-color: #e23151 !important;
+  color: #ffffff !important;
+  width: auto !important;
+  min-width: max-content !important;
+}
+
+.reactive-maintenance-page .create-rm-btn:hover,
+.reactive-maintenance-page .create-rm-btn:focus {
+  background-color: #c92543 !important;
+  border-color: #c92543 !important;
+  color: #ffffff !important;
 }
 
 /* Table styling based on TABLE_UI_STYLE_GUIDE.md */

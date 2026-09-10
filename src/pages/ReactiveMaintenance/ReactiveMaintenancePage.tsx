@@ -3360,10 +3360,26 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
               />
             </Dropdown>
 
-            <Button icon={<FontAwesomeIcon icon={faDownload} />} onClick={() => setExportModalVisible(true)}>Export</Button>
+            <Button
+              size="large"
+              icon={<FontAwesomeIcon icon={faDownload} />}
+              onClick={() => setExportModalVisible(true)}
+              style={{
+                height: 40,
+                borderRadius: 4,
+                fontWeight: 500,
+                fontSize: 14,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6
+              }}
+            >
+              Export
+            </Button>
             <Button
               type="primary"
-              size="middle"
+              size="large"
+              className="create-rm-btn"
               icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={() => {
                 setShowAllChargerPmWorks(false);
@@ -3373,11 +3389,21 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
               style={{
                 backgroundColor: '#e23151',
                 borderColor: '#e23151',
+                height: 40,
+                minHeight: 40,
+                padding: '0 20px',
                 borderRadius: 4,
-                fontWeight: 500,
-                display: 'flex',
+                fontWeight: 600,
+                fontSize: 14,
+                display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                gap: 8,
+                maxWidth: 'none',
+                width: 'auto',
+                minWidth: 'max-content',
+                whiteSpace: 'nowrap',
+                overflow: 'visible',
               }}
             >
               Create Reactive Maintenance
