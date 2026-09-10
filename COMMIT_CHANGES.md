@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 424abd5
+**Date:** 2026-09-10 16:06:26 +0530
+**Message:** style(CoverageReport): lighten selection grey to slate-50
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Lightened the cascader row selection grey to an ultra-soft tone:
+1. **Ultra-Light Slate-50 Selection**:
+   - Changed `.cascader-item-row.selected` and `.cascader-item-row.has-gap.selected` background color from `#f1f5f9` (slate-100) to `#f8fafc` (slate-50).
+2. **Refined Hover Transition**:
+   - Updated unselected row hover background to `#fafbfc` for a whisper-soft feedback state.
+   - Added hover state for selected rows with `#f1f5f9` background.
+
+---
+
 ## Commit: fb334e4
 **Date:** 2026-09-10 16:04:25 +0530
 **Message:** feat(PolicyTab): add View button to coverage gap warning banner
