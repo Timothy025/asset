@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: bc23b74
+**Date:** 2026-09-10 15:32:09 +0530
+**Message:** feat(CoverageReport): dynamically increase modal size when last cascader column width is larger
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Added dynamic modal sizing and increased width support when the last cascader column width is larger:
+1. **Dynamic Modal Expansion**:
+   - Implemented `isLastColumnLarger` and `modalWidth` calculation in `PolicyPreviewModal.tsx`.
+   - When the last column contains longer content (e.g. station names or approver routing details) or when all 5 hierarchy columns are open, the modal width dynamically increases from `1320px` to `1440px` (constrained gracefully to `96vw` on smaller viewports).
+   - Applied smooth CSS width transition (`0.25s cubic-bezier`).
+2. **Wider Last Column Layout**:
+   - Styled `.cascader-column.is-last-column` and `.wider-column` with expanded widths (up to 350px-360px).
+   - Expanded `.cascader-approver-text` and item names so long route names and multi-approver labels render legibly without excessive truncation or horizontal overflow.
+
+---
+
 ## Commit: 3c236b4
 **Date:** 2026-09-10 15:29:20 +0530
 **Message:** fix(CoverageReport): retain coverage report warning color when in-page warning banner is dismissed
