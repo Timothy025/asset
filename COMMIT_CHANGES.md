@@ -4,6 +4,24 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 6afa8e2
+**Date:** 2026-09-10 16:01:33 +0530
+**Message:** style(CoverageReport): update row selection to lighter bluish-grey
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Adjusted cascader row selection styling to a lighter, soft bluish-grey tone:
+1. **Lighter Bluish-Grey Background**:
+   - Replaced flat `#f1f3f5` with soft cool slate `#f1f5f9` for `.cascader-item-row.selected` and `.cascader-item-row.has-gap.selected`.
+   - Updated row hover background to ultra-light slate `#f8fafc`.
+2. **Refined Border & Accents**:
+   - Updated selection left border from `#9ca3af` to a soft bluish-grey accent `#94a3b8` (`3px solid #94a3b8`).
+   - Saturated selected text with deep slate `#0f172a` and chevron icon with `#64748b` for improved legibility.
+
+---
+
 ## Commit: 294588b
 **Date:** 2026-09-10 16:00:04 +0530
 **Message:** feat(CoverageReport): add View all button in heading and show out of counts in column headers
