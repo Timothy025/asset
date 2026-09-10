@@ -730,7 +730,7 @@ const CoveragePreviewPanel: React.FC<{
 
   return (
     <div style={{ marginTop: 14 }}>
-      {/* Coverage Preview Card */}
+      {/* Coverage Report Card */}
       <div
         style={{
           background: '#f8fafd',
@@ -748,7 +748,7 @@ const CoveragePreviewPanel: React.FC<{
             marginBottom: 6
           }}
         >
-          Coverage Preview
+          Coverage Report
         </div>
         <div style={{ display: 'flex', alignItems: 'stretch' }}>
           <div style={{ flex: 1, paddingRight: 16, borderRight: '1px solid #e2e8f0' }}>

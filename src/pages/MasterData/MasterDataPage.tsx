@@ -3837,7 +3837,7 @@ const MasterDataPage: React.FC = () => {
                   gap: 6
                 }}
               >
-                Preview
+                Coverage Report
               </Button>
             )}
             <Button

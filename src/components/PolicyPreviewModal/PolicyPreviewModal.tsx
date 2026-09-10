@@ -655,7 +655,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   return (
     <Modal
       className="policy-preview-modal"
-      title="Policy Coverage Preview"
+      title="Policy Coverage Report"
       open={open}
       onCancel={onClose}
       footer={[
