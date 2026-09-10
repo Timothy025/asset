@@ -315,6 +315,7 @@ const DEFAULT_VISIBLE_COLUMN_KEYS = [
   'typePower',
   'workType',
   'workName',
+  'lead',
   'assigneesCol',
   'approvers',
   'chargerOwnership',
@@ -344,6 +345,7 @@ const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
   { key: 'typePower', label: 'Type | Power' },
   { key: 'workType', label: 'Work Type' },
   { key: 'workName', label: 'Work Name' },
+  { key: 'lead', label: 'Team Lead' },
   { key: 'assigneesCol', label: 'Assignees' },
   { key: 'approvers', label: 'Approvers' },
   { key: 'chargerOwnership', label: 'Charger Ownership' },
@@ -421,7 +423,7 @@ const PreventiveMaintenance: React.FC = () => {
   }>({});
 
   const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorage<string[]>(
-    'pm-visible-columns',
+    'pm-visible-columns-v2',
     DEFAULT_VISIBLE_COLUMN_KEYS
   );
   const [expandedColumnGroup, setExpandedColumnGroup] = useState<string | null>(null);
@@ -449,6 +451,16 @@ const PreventiveMaintenance: React.FC = () => {
 
     return next
   }, [groupedColumnConfigOptions, visibleColumnKeys]);
+
+  useEffect(() => {
+    if (visibleColumnKeys.length > 0 && !visibleColumnKeys.includes('lead') && visibleColumnKeys.includes('assigneesCol')) {
+      const idx = visibleColumnKeys.indexOf('assigneesCol');
+      const next = [...visibleColumnKeys];
+      next.splice(idx, 0, 'lead');
+      setVisibleColumnKeys(next);
+      return;
+    }
+  }, [visibleColumnKeys, setVisibleColumnKeys]);
 
   useEffect(() => {
     const hasDifferentKeys =
@@ -1519,60 +1531,102 @@ const PreventiveMaintenance: React.FC = () => {
         render: (title: string) => title || 'Preventive Maintenance'
       },
       {
+        title: 'Team Lead',
+        dataIndex: 'lead',
+        key: 'lead',
+        width: 150,
+        ellipsis: true,
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => (a.lead || '').localeCompare(b.lead || ''),
+        filteredValue: getControlledFilterValue(tableFilters.lead),
+        filters: Array.from(new Set(maintenanceTasks.map(t => t.lead).filter(Boolean))).sort().map(name => ({ text: name, value: name })),
+        filterMultiple: true,
+        onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+          return record.lead === String(value);
+        },
+        render: (lead: string) => {
+          if (!lead) return <span>-</span>;
+          return (
+            <Tag
+              style={{
+                margin: 0,
+                fontSize: '13px',
+                padding: '2px 6px',
+                height: '20px',
+                lineHeight: '16px',
+                backgroundColor: '#1890ff',
+                color: '#ffffff',
+                border: '1px solid #1890ff',
+                borderRadius: '4px',
+                whiteSpace: 'nowrap',
+                maxWidth: '130px',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }}
+            >
+              {lead}
+            </Tag>
+          );
+        }
+      },
+      {
         title: 'Assignees',
         key: 'assigneesCol',
 
-        sorter: (a: MaintenanceTask, b: MaintenanceTask) => { const aFirst = a.assignees?.[0] || ''; const bFirst = b.assignees?.[0] || ''; return aFirst.localeCompare(bFirst); },
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
+          const aAssignees = (a.assignees || []).filter(m => m !== a.lead);
+          const bAssignees = (b.assignees || []).filter(m => m !== b.lead);
+          const aFirst = aAssignees[0] || '';
+          const bFirst = bAssignees[0] || '';
+          return aFirst.localeCompare(bFirst);
+        },
         width: 250,
         ellipsis: true,
         filteredValue: getControlledFilterValue(tableFilters.assignees),
-        filters: Array.from(new Set(maintenanceTasks.flatMap(t => [t.lead, ...(t.assignees || [])]))).filter(Boolean).sort().map(name => ({ text: name, value: name })),
+        filters: Array.from(new Set(maintenanceTasks.flatMap(t => (t.assignees || []).filter(a => a !== t.lead)))).filter(Boolean).sort().map(name => ({ text: name, value: name })),
         filterMultiple: true,
         onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
-          return record.lead === String(value) || (record.assignees || []).includes(String(value));
+          const assignees = (record.assignees || []).filter(a => a !== record.lead);
+          return assignees.includes(String(value));
         },
         render: (_: any, record: MaintenanceTask) => {
           const lead = record.lead;
-          const assignees = record.assignees || [];
-          const allAssignees = lead ? [lead, ...assignees.filter(a => a !== lead)] : assignees;
+          const assignees = (record.assignees || []).filter(a => a !== lead);
           
-          if (allAssignees.length === 0) return <span>-</span>;
+          if (assignees.length === 0) return <span>-</span>;
   
-          const displayMembers = allAssignees.slice(0, 2);
-          const remainingCount = allAssignees.length - displayMembers.length;
+          const displayMembers = assignees.slice(0, 2);
+          const remainingCount = assignees.length - displayMembers.length;
   
           return (
             <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
-              {displayMembers.map((member, index) => {
-                const isLead = lead && member === lead;
-                return (
-                  <Tag
-                    key={index}
-                    style={{
-                      margin: 0,
-                      fontSize: '13px',
-                      padding: '2px 6px',
-                      height: '20px',
-                      lineHeight: '16px',
-                      backgroundColor: isLead ? '#1890ff' : '#e6f7ff',
-                      color: isLead ? '#ffffff' : '#1890ff',
-                      border: isLead ? '1px solid #1890ff' : '1px solid #91d5ff',
-                      flexShrink: 0,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      maxWidth: isLead ? '120px' : '80px'
-                    }}
-                  >
-                    {member}
-                  </Tag>
-                );
-              })}
+              {displayMembers.map((member, index) => (
+                <Tag
+                  key={index}
+                  style={{
+                    margin: 0,
+                    fontSize: '13px',
+                    padding: '2px 6px',
+                    height: '20px',
+                    lineHeight: '16px',
+                    backgroundColor: '#e6f7ff',
+                    color: '#1890ff',
+                    border: '1px solid #91d5ff',
+                    borderRadius: '4px',
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '90px'
+                  }}
+                >
+                  {member}
+                </Tag>
+              ))}
               {remainingCount > 0 && (
                 <Tooltip
                   title={
                     <div>
-                      {allAssignees.slice(2).map((member, index) => (
+                      {assignees.slice(2).map((member, index) => (
                         <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
                           {member}
                         </div>
@@ -1592,6 +1646,7 @@ const PreventiveMaintenance: React.FC = () => {
                       backgroundColor: '#f0f0f0',
                       color: '#666666',
                       border: '1px solid #d9d9d9',
+                      borderRadius: '4px',
                       flexShrink: 0,
                       whiteSpace: 'nowrap'
                     }}
