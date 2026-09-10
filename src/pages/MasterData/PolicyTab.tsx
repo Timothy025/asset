@@ -639,8 +639,38 @@ const CoveragePreviewPanel: React.FC<{
       title: 'Policy Name',
       dataIndex: 'name',
       key: 'name',
-      width: 170,
-      render: (text: string) => <span style={{ color: '#1e293b', fontWeight: 500 }}>{text}</span>
+      width: 190,
+      render: (text: string) => {
+        const matchedPolicy = existingPolicies.find(
+          (mp: any) => (mp.policyName && mp.policyName === text) || (mp.name && mp.name === text)
+        )
+        const works = matchedPolicy ? getPolicyWorks(matchedPolicy) : []
+        const hoverContent = works.length > 0 ? renderWorkHoverCard(works) : null
+
+        return (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ color: '#1e293b', fontWeight: 500 }}>{text}</span>
+            {works.length > 0 && (
+              <Tooltip
+                title={hoverContent}
+                placement="topLeft"
+                color="#ffffff"
+                overlayInnerStyle={{
+                  padding: 0,
+                  backgroundColor: '#ffffff',
+                  borderRadius: '6px',
+                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+                }}
+              >
+                <FontAwesomeIcon
+                  icon={faCircleInfo}
+                  style={{ color: '#1890ff', cursor: 'pointer', fontSize: '13px', flexShrink: 0 }}
+                />
+              </Tooltip>
+            )}
+          </span>
+        )
+      }
     },
     {
       title: 'Charger Type',
@@ -1300,11 +1330,46 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       width: 200,
       sorter: (a: PMPolicy, b: PMPolicy) => (a.policyName || a.name || '').localeCompare(b.policyName || b.name || ''),
       ...getCustomTextFilter((record: PMPolicy) => record.policyName || record.name || '', 'Search Policy Name'),
-      render: (text: string, record: PMPolicy) => (
-        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-          {record.policyName || text}
-        </Text>
-      )
+      render: (text: string, record: PMPolicy) => {
+        const matchedPolicy = maintenancePolicies.find(
+          (mp) => (mp.policyName && mp.policyName === (record.policyName || record.name)) ||
+                  (mp.name && mp.name === (record.name || record.policyName))
+        )
+        const works = matchedPolicy ? getPolicyWorks(matchedPolicy) : (
+          record.templateTitle ? [{
+            name: record.name || record.policyName || record.templateTitle,
+            templateTitle: record.templateTitle,
+            frequency: record.frequency
+          }] : []
+        )
+        const hoverContent = works.length > 0 ? renderWorkHoverCard(works) : null
+
+        return (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%' }}>
+            <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+              {record.policyName || text}
+            </Text>
+            {works.length > 0 && (
+              <Tooltip
+                title={hoverContent}
+                placement="topLeft"
+                color="#ffffff"
+                overlayInnerStyle={{
+                  padding: 0,
+                  backgroundColor: '#ffffff',
+                  borderRadius: '6px',
+                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+                }}
+              >
+                <FontAwesomeIcon
+                  icon={faCircleInfo}
+                  style={{ color: '#1890ff', cursor: 'pointer', fontSize: '13px', flexShrink: 0 }}
+                />
+              </Tooltip>
+            )}
+          </span>
+        )
+      }
     },
     {
       title: 'Applies to',
@@ -1723,15 +1788,40 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       title: 'Policy Name',
       key: 'policyName',
       dataIndex: 'policyName',
-      width: 200,
+      width: 220,
       sorter: (a: MaintenancePolicy, b: MaintenancePolicy) =>
         (a.policyName || a.name || '').localeCompare(b.policyName || b.name || ''),
       ...getCustomTextFilter((record: MaintenancePolicy) => record.policyName || record.name || '', 'Search Policy Name'),
-      render: (text: string, record: MaintenancePolicy) => (
-        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 600 }}>
-          {text || record.name}
-        </Text>
-      )
+      render: (text: string, record: MaintenancePolicy) => {
+        const works = getPolicyWorks(record)
+        const hoverContent = works.length > 0 ? renderWorkHoverCard(works) : null
+
+        return (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%' }}>
+            <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 600 }}>
+              {text || record.name}
+            </Text>
+            {works.length > 0 && (
+              <Tooltip
+                title={hoverContent}
+                placement="topLeft"
+                color="#ffffff"
+                overlayInnerStyle={{
+                  padding: 0,
+                  backgroundColor: '#ffffff',
+                  borderRadius: '6px',
+                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+                }}
+              >
+                <FontAwesomeIcon
+                  icon={faCircleInfo}
+                  style={{ color: '#1890ff', cursor: 'pointer', fontSize: '13px', flexShrink: 0 }}
+                />
+              </Tooltip>
+            )}
+          </span>
+        )
+      }
     },
     {
       title: 'Work Name',

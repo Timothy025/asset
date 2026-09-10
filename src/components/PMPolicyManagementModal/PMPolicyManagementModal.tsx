@@ -238,15 +238,102 @@ const PMPolicyManagementModal: React.FC<PMPolicyManagementModalProps> = ({
       });
   };
 
+  const renderWorkHoverCard = (works: Array<{ name: string; templateTitle?: string; frequency?: number | string }>) => (
+    <div style={{ minWidth: '260px', maxWidth: '340px' }}>
+      <div
+        style={{
+          color: '#666',
+          fontSize: '13px',
+          padding: '8px',
+          backgroundColor: '#f8f9fa',
+          borderRadius: '4px',
+          border: '1px solid #e9ecef'
+        }}
+      >
+        <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+          Works Configuration
+        </div>
+        {works.map((work, index) => (
+          <div
+            key={index}
+            style={{
+              marginBottom: '4px',
+              padding: '6px 8px',
+              backgroundColor: 'white',
+              borderRadius: '3px',
+              border: '1px solid #e9ecef'
+            }}
+          >
+            <div style={{ fontSize: '12px', lineHeight: '1.4', color: '#475569' }}>
+              <div>
+                <strong style={{ color: '#1e293b' }}>Work {index + 1}:</strong>{' '}
+                <span style={{ color: '#1e293b', fontWeight: 500 }}>{work.name}</span>
+              </div>
+              {work.templateTitle && (
+                <div style={{ marginTop: '2px' }}>
+                  <strong style={{ color: '#1e293b' }}>Template:</strong> {work.templateTitle}
+                </div>
+              )}
+              {work.frequency !== undefined && (
+                <div style={{ marginTop: '2px' }}>
+                  <strong style={{ color: '#1e293b' }}>Frequency:</strong> {formatPmFrequencyMonths(work.frequency)}
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+        <div
+          style={{
+            marginTop: '6px',
+            paddingTop: '4px',
+            borderTop: '1px solid #e9ecef',
+            fontWeight: 'bold',
+            color: '#333',
+            fontSize: '12px'
+          }}
+        >
+          Total: {works.length} {works.length === 1 ? 'work' : 'works'}
+        </div>
+      </div>
+    </div>
+  );
+
   const columns = [
     {
       title: 'Policy Name',
       dataIndex: 'name',
       key: 'name',
       width: 220,
-      render: (text: string) => (
-        <span style={{ fontWeight: 600, color: '#111827' }}>{text}</span>
-      )
+      render: (text: string, record: PMPolicy) => {
+        const works = record.templateTitle ? [{
+          name: text || record.policyName || record.templateTitle,
+          templateTitle: record.templateTitle,
+          frequency: record.frequency
+        }] : [];
+        return (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ fontWeight: 600, color: '#111827' }}>{text}</span>
+            {works.length > 0 && (
+              <Tooltip
+                title={renderWorkHoverCard(works)}
+                placement="topLeft"
+                color="#ffffff"
+                overlayInnerStyle={{
+                  padding: 0,
+                  backgroundColor: '#ffffff',
+                  borderRadius: '6px',
+                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+                }}
+              >
+                <FontAwesomeIcon
+                  icon={faInfoCircle}
+                  style={{ color: '#1890ff', cursor: 'pointer', fontSize: '13px', flexShrink: 0 }}
+                />
+              </Tooltip>
+            )}
+          </span>
+        );
+      }
     },
     {
       title: 'Frequency',

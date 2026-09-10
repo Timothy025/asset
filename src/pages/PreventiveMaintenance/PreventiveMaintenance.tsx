@@ -28,7 +28,7 @@ import {
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward, faBell, faCheck, faTimes, faColumns, faCaretRight, faSliders, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faSearch, faDownload, faEye, faHome, faStop, faForward, faBell, faCheck, faTimes, faColumns, faCaretRight, faSliders, faPlus, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import ChecklistModal from '../../components/ChecklistModal';
 import IssueWorkModal from '../../components/IssueWorkModal';
@@ -42,6 +42,8 @@ import useLocalStorage from '../../hooks/useLocalStorage';
 import {
   INITIAL_MAINTENANCE_POLICIES,
   isMaintenanceTaskInPolicy,
+  doesMaintenancePolicyCoverTask,
+  formatPmFrequencyMonths,
   MAINTENANCE_POLICY_STORAGE_KEY,
   type MaintenancePolicy
 } from '../../utils/policyManagement';
@@ -314,6 +316,7 @@ const DEFAULT_VISIBLE_COLUMN_KEYS = [
   'charger',
   'typePower',
   'workType',
+  'policyName',
   'workName',
   'lead',
   'assigneesCol',
@@ -344,6 +347,7 @@ const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
   { key: 'charger', label: 'Charger Details' },
   { key: 'typePower', label: 'Type | Power' },
   { key: 'workType', label: 'Work Type' },
+  { key: 'policyName', label: 'Policy Name' },
   { key: 'workName', label: 'Work Name' },
   { key: 'lead', label: 'Team Lead' },
   { key: 'assigneesCol', label: 'Assignees' },
@@ -377,6 +381,125 @@ const BASE_PM_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
   { key: 'lastService', label: 'Completed On' },
   { key: 'status', label: 'Status' }
 ];
+
+const renderPmWorkHoverCard = (works: Array<{ name: string; templateTitle?: string; frequency?: number | string }>) => (
+  <div style={{ minWidth: '260px', maxWidth: '340px' }}>
+    <div
+      style={{
+        color: '#666',
+        fontSize: '13px',
+        padding: '8px',
+        backgroundColor: '#f8f9fa',
+        borderRadius: '4px',
+        border: '1px solid #e9ecef'
+      }}
+    >
+      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+        Works Configuration
+      </div>
+      {works.map((work, index) => (
+        <div
+          key={index}
+          style={{
+            marginBottom: '4px',
+            padding: '6px 8px',
+            backgroundColor: 'white',
+            borderRadius: '3px',
+            border: '1px solid #e9ecef'
+          }}
+        >
+          <div style={{ fontSize: '12px', lineHeight: '1.4', color: '#475569' }}>
+            <div>
+              <strong style={{ color: '#1e293b' }}>Work {index + 1}:</strong>{' '}
+              <span style={{ color: '#1e293b', fontWeight: 500 }}>{work.name}</span>
+            </div>
+            {work.templateTitle && (
+              <div style={{ marginTop: '2px' }}>
+                <strong style={{ color: '#1e293b' }}>Template:</strong> {work.templateTitle}
+              </div>
+            )}
+            {work.frequency !== undefined && (
+              <div style={{ marginTop: '2px' }}>
+                <strong style={{ color: '#1e293b' }}>Frequency:</strong> {formatPmFrequencyMonths(work.frequency)}
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+      <div
+        style={{
+          marginTop: '6px',
+          paddingTop: '4px',
+          borderTop: '1px solid #e9ecef',
+          fontWeight: 'bold',
+          color: '#333',
+          fontSize: '12px'
+        }}
+      >
+        Total: {works.length} {works.length === 1 ? 'work' : 'works'}
+      </div>
+    </div>
+  </div>
+);
+
+const getTaskCoveringPolicy = (task: MaintenanceTask, policies: MaintenancePolicy[]): MaintenancePolicy | undefined => {
+  const matchInput = {
+    workType: task.workType,
+    state: task.state,
+    make: task.make,
+    chargerType: task.typePower?.split('|')[0]?.trim()
+  };
+  return (policies || []).find((policy) => doesMaintenancePolicyCoverTask(policy, matchInput));
+};
+
+const getWorksForTaskPolicy = (policy: MaintenancePolicy | undefined, task: MaintenanceTask) => {
+  if (!policy) {
+    const defaultTemplateTitle = task.templateTitle || (task.workType === 'Station' ? 'Standard AC Charger PM Checklist' : 'Monthly PM for EV Infra');
+    return [
+      {
+        name: task.workTitle || (task.workType === 'Station' ? 'AC Station Routine Inspection' : 'Monthly PM for EV Infra'),
+        templateTitle: defaultTemplateTitle,
+        frequency: 1
+      }
+    ];
+  }
+  if (Array.isArray(policy.assetCarePlan) && policy.assetCarePlan.length > 0) {
+    return policy.assetCarePlan.map((plan) => {
+      const templateTitle =
+        plan.templateTitle ||
+        (plan.templateId ? WORK_MOCK_TEMPLATES.find((t) => t.templateId === plan.templateId)?.templateTitle : undefined) ||
+        policy.templateTitle;
+      return {
+        name: plan.work,
+        templateTitle,
+        frequency: plan.frequencyMonths ?? policy.frequency
+      };
+    });
+  }
+  if (Array.isArray(policy.workNames) && policy.workNames.length > 0) {
+    return policy.workNames.map((name) => ({
+      name,
+      templateTitle: policy.templateTitle,
+      frequency: policy.frequency
+    }));
+  }
+  if (policy.name || policy.policyName) {
+    return [
+      {
+        name: policy.name || policy.policyName || task.workTitle,
+        templateTitle: policy.templateTitle,
+        frequency: policy.frequency
+      }
+    ];
+  }
+  return [
+    {
+      name: task.workTitle || 'Preventive Maintenance',
+      templateTitle: task.templateTitle || 'Standard AC Charger PM Checklist',
+      frequency: 1
+    }
+  ];
+};
 
 const PreventiveMaintenance: React.FC = () => {
   const navigate = useNavigate();
@@ -457,6 +580,16 @@ const PreventiveMaintenance: React.FC = () => {
       const idx = visibleColumnKeys.indexOf('assigneesCol');
       const next = [...visibleColumnKeys];
       next.splice(idx, 0, 'lead');
+      setVisibleColumnKeys(next);
+      return;
+    }
+  }, [visibleColumnKeys, setVisibleColumnKeys]);
+
+  useEffect(() => {
+    if (visibleColumnKeys.length > 0 && !visibleColumnKeys.includes('policyName')) {
+      const idx = visibleColumnKeys.indexOf('workName');
+      const next = [...visibleColumnKeys];
+      next.splice(idx >= 0 ? idx : 5, 0, 'policyName');
       setVisibleColumnKeys(next);
       return;
     }
@@ -1520,6 +1653,49 @@ const PreventiveMaintenance: React.FC = () => {
         )
       },
       {
+        title: 'Policy Name',
+        dataIndex: 'policyName',
+        key: 'policyName',
+        width: 190,
+        ellipsis: true,
+        sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
+          const polA = getTaskCoveringPolicy(a, maintenancePolicies)?.policyName || (a.workType === 'Station' ? 'Quarterly AC Station General PM' : 'Monthly India Charger Fleet PM');
+          const polB = getTaskCoveringPolicy(b, maintenancePolicies)?.policyName || (b.workType === 'Station' ? 'Quarterly AC Station General PM' : 'Monthly India Charger Fleet PM');
+          return polA.localeCompare(polB);
+        },
+        render: (_: any, record: MaintenanceTask) => {
+          const policy = getTaskCoveringPolicy(record, maintenancePolicies);
+          const policyName = policy?.policyName || policy?.name || (record.workType === 'Station' ? 'Quarterly AC Station General PM' : 'Monthly India Charger Fleet PM');
+          const works = getWorksForTaskPolicy(policy, record);
+
+          return (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%' }}>
+              <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={policyName}>
+                {policyName}
+              </span>
+              {works.length > 0 && (
+                <Tooltip
+                  title={renderPmWorkHoverCard(works)}
+                  placement="topLeft"
+                  color="#ffffff"
+                  overlayInnerStyle={{
+                    padding: 0,
+                    backgroundColor: '#ffffff',
+                    borderRadius: '6px',
+                    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+                  }}
+                >
+                  <FontAwesomeIcon
+                    icon={faCircleInfo}
+                    style={{ color: '#1890ff', cursor: 'pointer', fontSize: '13px', flexShrink: 0 }}
+                  />
+                </Tooltip>
+              )}
+            </span>
+          );
+        }
+      },
+      {
         title: 'Work Name',
         dataIndex: 'workTitle',
         key: 'workName',
@@ -2440,7 +2616,7 @@ const PreventiveMaintenance: React.FC = () => {
     });
 
     return filteredBaseColumns;
-  }, [effectiveVisibleColumnKeys, filterType, chargingStationTreeData, makeModelTreeData, navigate, tableFilters, maintenanceTasks]);
+  }, [effectiveVisibleColumnKeys, filterType, chargingStationTreeData, makeModelTreeData, navigate, tableFilters, maintenanceTasks, maintenancePolicies]);
 
   const tableScrollX = useMemo(
     () => columns.reduce((total, col: any) => total + (Number(col.width) || 0), 0),
