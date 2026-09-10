@@ -1410,7 +1410,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 }) => {
   const [selectedView, setSelectedView] = useState<'preventive-maintenance' | 'approver-assignee'>(activeSubTab);
   const [pmLevel, setPmLevel] = useState<'charger' | 'station'>('charger');
-  const [filterGapsOnly, setFilterGapsOnly] = useState(false);
   const [targetedGapId, setTargetedGapId] = useState<string | null>(null);
 
   // Progressive Cascader Column selections:
@@ -1465,58 +1464,24 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     }
   };
 
-  // Handler to toggle gap filtering
-  const handleToggleGapFilter = () => {
-    if (filterGapsOnly) {
-      setFilterGapsOnly(false);
-      setTargetedGapId(null);
-      setSelectedCountryId(null);
-      setSelectedRegionId(null);
-      setSelectedStateId(null);
-      setSelectedChargerTypeId(null);
-      setSelectedOemId(null);
-    } else {
-      setFilterGapsOnly(true);
-      if (allGaps.length > 0) {
-        navigateToGap(allGaps[0]);
-      }
+  // Metric card click: cycle through gaps
+  const [activeGapIdx, setActiveGapIdx] = useState(0);
+
+  const handleMetricCardClick = () => {
+    if (allGaps.length > 0) {
+      const nextIdx = (activeGapIdx + 1) % allGaps.length;
+      setActiveGapIdx(nextIdx);
+      navigateToGap(allGaps[nextIdx]);
     }
   };
 
-  // Synchronize when modal is opened
+  // Synchronize and auto-navigate to first gap when modal is opened
   useEffect(() => {
     if (open) {
       setSelectedView(activeSubTab);
-      const shouldFilterGaps = Boolean(initialFilterGapsOnly);
-      setFilterGapsOnly(shouldFilterGaps);
       setTargetedGapId(null);
-      if (shouldFilterGaps) {
-        const dataset =
-          activeSubTab === 'approver-assignee'
-            ? APPROVER_CASCADER_DATA
-            : pmLevel === 'charger'
-            ? PM_CHARGER_CASCADER_DATA
-            : PM_STATION_CASCADER_DATA;
-        const gaps = findAllGaps(dataset);
-        if (gaps.length > 0) {
-          navigateToGap(gaps[0]);
-        }
-      } else {
-        setSelectedCountryId(null);
-        setSelectedRegionId(null);
-        setSelectedStateId(null);
-        setSelectedChargerTypeId(null);
-        setSelectedOemId(null);
-      }
-    }
-  }, [open, activeSubTab, initialFilterGapsOnly]);
-
-  // Reset drilldown selections when switching subtabs or level
-  useEffect(() => {
-    setTargetedGapId(null);
-    if (filterGapsOnly) {
       const dataset =
-        selectedView === 'approver-assignee'
+        activeSubTab === 'approver-assignee'
           ? APPROVER_CASCADER_DATA
           : pmLevel === 'charger'
           ? PM_CHARGER_CASCADER_DATA
@@ -1525,19 +1490,21 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       if (gaps.length > 0) {
         navigateToGap(gaps[0]);
       }
-    } else {
-      setSelectedCountryId(null);
-      setSelectedRegionId(null);
-      setSelectedStateId(null);
-      setSelectedChargerTypeId(null);
-      setSelectedOemId(null);
     }
-  }, [selectedView, pmLevel]);
+  }, [open, activeSubTab]);
 
-  // Helper to filter nodes in any cascader column by gap
+  // Auto-navigate to first gap when switching subtabs or level
+  useEffect(() => {
+    setTargetedGapId(null);
+    const gaps = findAllGaps(activeCascaderData);
+    if (gaps.length > 0) {
+      navigateToGap(gaps[0]);
+    }
+  }, [selectedView, pmLevel, activeCascaderData]);
+
+  // Helper to filter nodes in any cascader column: ONLY show gap nodes
   const filterNodes = (nodes: CascaderLevelNode[] | undefined): CascaderLevelNode[] => {
     if (!nodes || nodes.length === 0) return [];
-    if (!filterGapsOnly) return nodes;
 
     return nodes.filter((item) => {
       const hasGap = !item.isCovered || (item.uncoveredCount !== undefined && item.uncoveredCount > 0);
@@ -1676,8 +1643,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     selectedChargerTypeId,
     selectedOemId,
     selectedView,
-    pmLevel,
-    filterGapsOnly
+    pmLevel
   ]);
 
 
@@ -1687,22 +1653,15 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       <div className="cascader-report-wrapper">
         <div className="cascader-report-columns">
           {cascaderColumns.map((col) => {
-            const coveredCount = col.items.filter((item) => item.isCovered).length;
-            const totalCount = col.items.length;
-            const colGapsCount = col.items.filter((item) => !item.isCovered || (item.uncoveredCount && item.uncoveredCount > 0)).length;
-
             return (
               <div className="cascader-column" key={col.levelKey}>
                 <div className="cascader-level-header">
                   <div className="cascader-level-title-wrap">
                     <span className="cascader-level-title-text">{col.levelTitle}</span>
                     <span className="cascader-level-stats">
-                      Covered: <strong style={{ color: coveredCount === totalCount ? '#e23151' : '#cf1322' }}>{coveredCount}/{totalCount}</strong>
-                      {colGapsCount > 0 && (
-                        <span style={{ marginLeft: 6, color: '#cf1322', fontWeight: 600 }}>
-                          · {colGapsCount} {colGapsCount === 1 ? 'Gap' : 'Gaps'}
-                        </span>
-                      )}
+                      <span style={{ color: '#d46b08', fontWeight: 600 }}>
+                        {col.items.length} {col.items.length === 1 ? 'Gap' : 'Gaps'}
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -1710,7 +1669,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                 <div className="cascader-column-list">
                   {col.items.length === 0 ? (
                     <div className="cascader-empty-column">
-                      {filterGapsOnly ? 'No gaps in this section' : 'No items found'}
+                      No gaps in this section
                     </div>
                   ) : (
                     col.items.map((item) => {
@@ -1747,7 +1706,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                               !item.isCovered ? (
                                 <span
                                   className="cascader-count-pill gap leaf-gap clickable-gap"
-                                  title="Uncovered Gap - Click to target"
+                                  title="Uncovered Gap - Click to filter fully and target"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setTargetedGapId(item.id);
@@ -1756,15 +1715,13 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                                 >
                                   Gap
                                 </span>
-                              ) : (
-                                <span className="cascader-covered-tag">Covered</span>
-                              )
+                              ) : null
                             ) : (
                               <>
                                 {item.uncoveredCount && item.uncoveredCount > 0 ? (
                                   <span
                                     className="cascader-count-pill gap clickable-gap"
-                                    title={`Click to navigate to gaps in ${item.name}`}
+                                    title={`Click to filter fully and navigate to gaps in ${item.name}`}
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       navigateToNodeGap(item);
@@ -1772,9 +1729,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                                   >
                                     {item.uncoveredCount} {item.uncoveredCount === 1 ? 'Gap' : 'Gaps'}
                                   </span>
-                                ) : (
-                                  <span className="cascader-covered-tag">Covered</span>
-                                )}
+                                ) : null}
 
                                 <span className="cascader-chevron">›</span>
                               </>
@@ -1855,11 +1810,11 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                 {pmLevel === 'charger' ? (
                   <div className="policy-preview-metrics-row">
                     <div
-                      className={`policy-preview-stat-card gap-stat ${filterGapsOnly ? 'active' : ''}`}
-                      onClick={handleToggleGapFilter}
+                      className="policy-preview-stat-card gap-stat"
+                      onClick={handleMetricCardClick}
                       role="button"
                       tabIndex={0}
-                      title={filterGapsOnly ? 'Active gap filter — click to show all chargers' : 'Click to filter cascader and jump to uncovered chargers'}
+                      title="Click to jump between detected gaps"
                     >
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
                         <span className="summary-card-title">
@@ -1873,11 +1828,11 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                 ) : (
                   <div className="policy-preview-metrics-row">
                     <div
-                      className={`policy-preview-stat-card gap-stat ${filterGapsOnly ? 'active' : ''}`}
-                      onClick={handleToggleGapFilter}
+                      className="policy-preview-stat-card gap-stat"
+                      onClick={handleMetricCardClick}
                       role="button"
                       tabIndex={0}
-                      title={filterGapsOnly ? 'Active gap filter — click to show all stations' : 'Click to filter cascader and jump to uncovered stations'}
+                      title="Click to jump to uncovered station"
                     >
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
                         <span className="summary-card-title">
@@ -1904,11 +1859,11 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                 {/* Top Summary Metric Card for Approver View */}
                 <div className="policy-preview-metrics-row">
                   <div
-                    className={`policy-preview-stat-card gap-stat ${filterGapsOnly ? 'active' : ''}`}
-                    onClick={handleToggleGapFilter}
+                    className="policy-preview-stat-card gap-stat"
+                    onClick={handleMetricCardClick}
                     role="button"
                     tabIndex={0}
-                    title={filterGapsOnly ? 'Active gap filter — click to show all routes' : 'Click to filter cascader and jump to unassigned routes'}
+                    title="Click to jump to unassigned route"
                   >
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span className="summary-card-title">
