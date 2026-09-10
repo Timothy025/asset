@@ -4,6 +4,25 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: bbaa963
+**Date:** 2026-09-10 15:25:04 +0530
+**Message:** style(CoverageReport): make cascader height compact and auto-increasing based on content
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+
+**Summary:**
+Optimized the cascader height to be compact when containing few items and to dynamically increase according to content:
+1. **Compact Initial Height**:
+   - Reduced `.cascader-report-columns` `min-height` from 380px to 76px, removing excess empty space when only 1-2 gap items exist per column.
+   - Reduced `.cascader-empty-state-full` `min-height` from 380px to 160px for a clean, proportional empty state.
+   - Reduced `.cascader-empty-column` `height: 200px` to `min-height: 70px; height: 100%`.
+   - Reduced placeholder padding and font size for clean alignment.
+2. **Dynamic Height Expansion**:
+   - Cascader columns now naturally expand up to `max-height: 480px` as more items/levels are populated, enabling smooth internal scrolling only when content exceeds the max bounds.
+
+---
+
 ## Commit: 519fec9
 **Date:** 2026-09-10 15:23:08 +0530
 **Message:** feat(CoverageReport): add combination multi-select filter for charger type and OEM
