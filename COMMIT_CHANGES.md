@@ -4,6 +4,28 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: f82ca59
+**Date:** 2026-09-10 07:06:47 +0530
+**Message:** feat(ReactiveMaintenance): separate Team Lead and Assignees into dedicated columns
+
+**Files Modified:**
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+Separated the Team Lead and Assignees into two distinct, dedicated columns in the Reactive Maintenance module table:
+1. **Team Lead Column (`key: 'lead'`)**:
+   - Created a dedicated "Team Lead" column displaying the assigned lead with solid blue tag styling (`backgroundColor: '#1890ff'`, `color: '#ffffff'`).
+   - Added column sorting by lead name, multi-select filtering for all unique leads, and text fallback (`-`) when no lead is assigned.
+2. **Assignees Column (`key: 'assigneeCol'`)**:
+   - Filtered out the team lead from the assignees list to prevent duplicate displays.
+   - Preserved light blue tag styling (`backgroundColor: '#e6f7ff'`, `color: '#1890ff'`, `border: '1px solid #91d5ff'`) for up to 2 member tags with a `+N` count tooltip popover for additional assignees.
+   - Updated column sorter and filter options to exclusively target assigned team members.
+3. **Column Configuration & Migration**:
+   - Added `'lead'` to `DEFAULT_VISIBLE_COLUMN_KEYS` and `{ key: 'lead', label: 'Team Lead' }` to `BASE_RM_COLUMN_CONFIG_OPTIONS`.
+   - Updated localStorage cache key to `rm-visible-columns-v2` and added an auto-migration check to ensure existing user sessions display the new Team Lead column next to Assignees by default.
+
+---
+
 ## Commit: 460b325
 **Date:** 2026-09-10 07:02:11 +0530
 **Message:** feat(Settings): add rejected by users notification to PM and Reactive Maintenance settings
