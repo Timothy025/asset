@@ -49,6 +49,336 @@ export const getAllPoliciesInNode = (node: CascaderLevelNode): string[] => {
   return Array.from(policies);
 };
 
+
+const POLICY_WORKS_LOOKUP: Record<
+  string,
+  {
+    works: Array<{ name: string; templateTitle?: string; frequency?: string }>;
+  }
+> = {
+  'Quarterly AC Station General PM': {
+    works: [
+      { name: 'AC Station Routine Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 'Every 3 Months' },
+      { name: 'Earth Pit & Surge Protection Check', templateTitle: 'Earth Pit & Surge Protection Check', frequency: 'Every 3 Months' }
+    ]
+  },
+  'Monthly India Charger Fleet PM': {
+    works: [
+      { name: 'Monthly PM for EV Infra', templateTitle: 'Monthly PM for EV Infra', frequency: 'Monthly' },
+      { name: 'Transformer & Switchgear Check', templateTitle: 'Transformer & Switchgear Check', frequency: 'Monthly' }
+    ]
+  },
+  'Bi-Annual DC Fast Charger OEM Maintenance': {
+    works: [
+      { name: 'DC Fast Charger PM Routine', templateTitle: 'DC Fast Charger PM Routine', frequency: 'Every 6 Months' },
+      { name: 'Standard AC Charger PM Checklist', templateTitle: 'Standard AC Charger PM Checklist', frequency: 'Every 6 Months' },
+      { name: 'Cooling System & Filter Cleaning', templateTitle: 'Cooling System & Filter Cleaning', frequency: 'Every 6 Months' }
+    ]
+  },
+  'Monthly Spare Parts & Cable Inspection': {
+    works: [
+      { name: 'Monthly Spare Parts & Cable Inspection', templateTitle: 'Transformer & Switchgear Check', frequency: 'Monthly' }
+    ]
+  },
+  'Updated Frequency Example PM': {
+    works: [
+      { name: 'Updated Frequency Example PM', templateTitle: 'Standard AC Charger PM Checklist', frequency: 'Every 6 Months' }
+    ]
+  },
+  'Global default PM Policy': {
+    works: [
+      { name: 'Global Routine Preventive Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 'Quarterly' }
+    ]
+  },
+  'DC Fast Charger General PM': {
+    works: [
+      { name: 'DC Fast Charger PM Routine', templateTitle: 'DC Fast Charger PM Routine', frequency: 'Every 6 Months' }
+    ]
+  },
+  'Exicom — Tamil Nadu AMC': {
+    works: [
+      { name: 'Exicom Annual Maintenance Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 'Quarterly' }
+    ]
+  },
+  'AC Charger Fleet Maintenance': {
+    works: [
+      { name: 'Standard AC Charger PM Checklist', templateTitle: 'Standard AC Charger PM Checklist', frequency: 'Quarterly' }
+    ]
+  }
+};
+
+const APPROVER_DETAILS_LOOKUP: Record<
+  string,
+  { approvers: string; lead?: string; assignees?: string }
+> = {
+  'Global default': {
+    approvers: 'J. Carter, S. Hayes',
+    lead: 'Sarah Johnson',
+    assignees: 'Mike Chen, Emma Davis'
+  },
+  'South default': {
+    approvers: 'S. Hayes, A. Brooks',
+    lead: 'David Wilson',
+    assignees: 'Lisa Rodriguez'
+  },
+  'Tamil Nadu default': {
+    approvers: 'M. Rivera, Andrea Meuschke',
+    lead: 'Alex Thompson',
+    assignees: 'Maria Garcia, John Smith, Anna Lee'
+  },
+  'Exicom — Tamil Nadu AMC': {
+    approvers: 'Emily Davis, David Kim',
+    lead: 'Dr. Michael Chang',
+    assignees: 'Nurse Sarah Park'
+  },
+  'Karnataka Fast Charger Policy': {
+    approvers: 'Andrea Meuschke, Alex Rodriguez',
+    lead: 'Carlos Mendez',
+    assignees: 'Sophie Turner, Ryan Adams'
+  },
+  'Bangalore Tech Park Dedicated': {
+    approvers: 'J. Carter, S. Hayes',
+    lead: 'Tom Anderson',
+    assignees: 'Jessica Kim'
+  },
+  'West Region Hub Policy': {
+    approvers: 'A. Brooks, M. Rivera',
+    lead: 'Amanda Foster',
+    assignees: 'Daniel Lee, Rachel Green'
+  },
+  'Goa Azora Station Maintenance': {
+    approvers: 'M. Rivera, Emily Davis',
+    lead: 'Kevin Martinez',
+    assignees: 'Lisa Wang'
+  },
+  'Mumbai Central High-Power Policy': {
+    approvers: 'Alex Rodriguez, David Kim',
+    lead: 'Mark Johnson',
+    assignees: 'Patricia Davis, Steve Wilson, Karen Brown'
+  }
+};
+
+// Installation Info Icon matching PolicyTab.tsx table
+const renderInstallationInfoIcon = () => (
+  <span
+    style={{
+      display: 'inline-block',
+      width: '14px',
+      height: '14px',
+      borderRadius: '50%',
+      border: '1px solid #d9d9d9',
+      backgroundColor: '#f5f5f5',
+      fontSize: '9px',
+      color: '#666666',
+      cursor: 'pointer',
+      textAlign: 'center',
+      lineHeight: '14px',
+      fontWeight: 'bold',
+      flexShrink: 0,
+      marginLeft: '4px'
+    }}
+  >
+    i
+  </span>
+);
+
+// Hover Card matching renderWorkHoverCard in PolicyTab.tsx exactly
+const renderPolicyHoverCard = (
+  policyNames: string[],
+  isApproverTab: boolean,
+  maintenancePoliciesList?: MaintenancePolicy[],
+  pmPoliciesList?: PMPolicy[]
+) => {
+  if (!policyNames || policyNames.length === 0) return null;
+
+  if (isApproverTab) {
+    return (
+      <div style={{ minWidth: '280px', maxWidth: '360px', textAlign: 'left' }}>
+        <div
+          style={{
+            color: '#666',
+            fontSize: '13px',
+            padding: '8px',
+            backgroundColor: '#f8f9fa',
+            borderRadius: '4px',
+            border: '1px solid #e9ecef'
+          }}
+        >
+          <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+            Approver & Assignee Configuration
+          </div>
+
+          {policyNames.map((polName, pIdx) => {
+            const propPolicy = pmPoliciesList?.find(
+              (p) => (p.policyName && p.policyName === polName) || (p.name && p.name === polName)
+            );
+            const lookup = APPROVER_DETAILS_LOOKUP[polName];
+            const approvers = propPolicy
+              ? [propPolicy.approver1, propPolicy.approver2].filter(Boolean).join(', ')
+              : lookup?.approvers || 'Designated Approvers';
+            const lead = propPolicy ? propPolicy.leadAssignee : lookup?.lead;
+            const assignees = propPolicy
+              ? (Array.isArray(propPolicy.assignee) ? propPolicy.assignee.join(', ') : propPolicy.assignee)
+              : lookup?.assignees;
+
+            return (
+              <div
+                key={pIdx}
+                style={{
+                  marginBottom: '4px',
+                  padding: '6px 8px',
+                  backgroundColor: 'white',
+                  borderRadius: '3px',
+                  border: '1px solid #e9ecef'
+                }}
+              >
+                <div style={{ fontSize: '12px', lineHeight: '1.4', color: '#475569' }}>
+                  <div style={{ marginBottom: '2px' }}>
+                    <strong style={{ color: '#1e293b' }}>
+                      {policyNames.length > 1 ? `Policy ${pIdx + 1}: ` : 'Policy: '}
+                    </strong>
+                    <span style={{ color: '#e23151', fontWeight: 600 }}>{polName}</span>
+                  </div>
+                  {approvers && (
+                    <div style={{ marginTop: '2px' }}>
+                      <strong style={{ color: '#1e293b' }}>Approvers:</strong> {approvers}
+                    </div>
+                  )}
+                  {lead && (
+                    <div style={{ marginTop: '2px' }}>
+                      <strong style={{ color: '#1e293b' }}>Lead Assignee:</strong> {lead}
+                    </div>
+                  )}
+                  {assignees && (
+                    <div style={{ marginTop: '2px' }}>
+                      <strong style={{ color: '#1e293b' }}>Assignees:</strong> {assignees}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          <div
+            style={{
+              marginTop: '6px',
+              paddingTop: '4px',
+              borderTop: '1px solid #e9ecef',
+              fontWeight: 'bold',
+              color: '#333',
+              fontSize: '12px'
+            }}
+          >
+            Total: {policyNames.length} {policyNames.length === 1 ? 'policy' : 'policies'}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Preventive Maintenance Hover Card (exact match with renderWorkHoverCard in PolicyTab.tsx)
+  return (
+    <div style={{ minWidth: '280px', maxWidth: '360px', textAlign: 'left' }}>
+      <div
+        style={{
+          color: '#666',
+          fontSize: '13px',
+          padding: '8px',
+          backgroundColor: '#f8f9fa',
+          borderRadius: '4px',
+          border: '1px solid #e9ecef'
+        }}
+      >
+        <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+          Works Configuration
+        </div>
+
+        {policyNames.map((polName, pIdx) => {
+          const propPolicy = maintenancePoliciesList?.find(
+            (p) => (p.policyName && p.policyName === polName) || (p.name && p.name === polName)
+          );
+
+          let worksList: Array<{ name: string; templateTitle?: string; frequency?: string }> = [];
+          if (propPolicy && propPolicy.assetCarePlan && propPolicy.assetCarePlan.length > 0) {
+            worksList = propPolicy.assetCarePlan.map((item) => ({
+              name: item.work,
+              templateTitle: item.templateTitle,
+              frequency: item.frequencyMonths ? (item.frequencyMonths === 1 ? 'Monthly' : `Every ${item.frequencyMonths} Months`) : undefined
+            }));
+          } else if (POLICY_WORKS_LOOKUP[polName]) {
+            worksList = POLICY_WORKS_LOOKUP[polName].works;
+          } else {
+            worksList = [{ name: polName, templateTitle: 'Standard Routine Checklist', frequency: 'Quarterly' }];
+          }
+
+          return (
+            <div
+              key={pIdx}
+              style={{
+                marginBottom: '4px',
+                padding: '6px 8px',
+                backgroundColor: 'white',
+                borderRadius: '3px',
+                border: '1px solid #e9ecef'
+              }}
+            >
+              {policyNames.length > 1 && (
+                <div style={{ marginBottom: '4px', fontSize: '12px', fontWeight: 600, color: '#e23151' }}>
+                  {polName}
+                </div>
+              )}
+
+              {worksList.map((work, wIdx) => (
+                <div
+                  key={wIdx}
+                  style={{
+                    fontSize: '12px',
+                    lineHeight: '1.4',
+                    color: '#475569',
+                    marginTop: wIdx > 0 ? '4px' : '0',
+                    paddingTop: wIdx > 0 ? '4px' : '0',
+                    borderTop: wIdx > 0 ? '1px dashed #e9ecef' : 'none'
+                  }}
+                >
+                  <div>
+                    <strong style={{ color: '#1e293b' }}>
+                      {worksList.length > 1 ? `Work ${wIdx + 1}: ` : 'Work: '}
+                    </strong>
+                    <span style={{ color: '#1e293b', fontWeight: 500 }}>{work.name}</span>
+                  </div>
+                  {work.templateTitle && (
+                    <div style={{ marginTop: '2px' }}>
+                      <strong style={{ color: '#1e293b' }}>Template:</strong> {work.templateTitle}
+                    </div>
+                  )}
+                  {work.frequency && (
+                    <div style={{ marginTop: '2px' }}>
+                      <strong style={{ color: '#1e293b' }}>Frequency:</strong> {work.frequency}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          );
+        })}
+
+        <div
+          style={{
+            marginTop: '6px',
+            paddingTop: '4px',
+            borderTop: '1px solid #e9ecef',
+            fontWeight: 'bold',
+            color: '#333',
+            fontSize: '12px'
+          }}
+        >
+          Total: {policyNames.length} {policyNames.length === 1 ? 'policy' : 'policies'}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // ── Multi-level Cascader Hierarchy Data using REAL Country Names and REAL Application Policies ──
 const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
   {
@@ -1216,9 +1546,24 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 
                             {isLeaf ? (
                               item.policyName ? (
-                                <span className="policy-applied-pill" title={item.policyName}>
-                                  {item.policyName}
-                                </span>
+                                <Tooltip
+                                  title={renderPolicyHoverCard([item.policyName], selectedView === 'approver-assignee', maintenancePolicies, pmPolicies)}
+                                  placement="topLeft"
+                                  color="#ffffff"
+                                  overlayInnerStyle={{
+                                    padding: 0,
+                                    backgroundColor: '#ffffff',
+                                    borderRadius: '6px',
+                                    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+                                  }}
+                                >
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>
+                                    <span className="policy-applied-pill" title={item.policyName}>
+                                      {item.policyName}
+                                    </span>
+                                    {renderInstallationInfoIcon()}
+                                  </span>
+                                </Tooltip>
                               ) : (
                                 <span className="policy-uncovered-pill">
                                   No Policy Applied
@@ -1227,24 +1572,41 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                             ) : (
                               <>
                                 {policies.length === 1 ? (
-                                  <span className="policy-applied-pill" title={policies[0]}>
-                                    {policies[0]}
-                                  </span>
+                                  <Tooltip
+                                    title={renderPolicyHoverCard([policies[0]], selectedView === 'approver-assignee', maintenancePolicies, pmPolicies)}
+                                    placement="topLeft"
+                                    color="#ffffff"
+                                    overlayInnerStyle={{
+                                      padding: 0,
+                                      backgroundColor: '#ffffff',
+                                      borderRadius: '6px',
+                                      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+                                    }}
+                                  >
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>
+                                      <span className="policy-applied-pill" title={policies[0]}>
+                                        {policies[0]}
+                                      </span>
+                                      {renderInstallationInfoIcon()}
+                                    </span>
+                                  </Tooltip>
                                 ) : policies.length > 1 ? (
                                   <Tooltip
-                                    title={
-                                      <div>
-                                        <div style={{ fontWeight: 600, marginBottom: 4 }}>Policies in {item.name}:</div>
-                                        <ul style={{ margin: 0, paddingLeft: 16 }}>
-                                          {policies.map((p) => (
-                                            <li key={p}>{p}</li>
-                                          ))}
-                                        </ul>
-                                      </div>
-                                    }
+                                    title={renderPolicyHoverCard(policies, selectedView === 'approver-assignee', maintenancePolicies, pmPolicies)}
+                                    placement="topLeft"
+                                    color="#ffffff"
+                                    overlayInnerStyle={{
+                                      padding: 0,
+                                      backgroundColor: '#ffffff',
+                                      borderRadius: '6px',
+                                      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+                                    }}
                                   >
-                                    <span className="policy-applied-pill" style={{ cursor: 'pointer' }}>
-                                      {policies.length} Policies
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>
+                                      <span className="policy-applied-pill">
+                                        {policies.length} Policies
+                                      </span>
+                                      {renderInstallationInfoIcon()}
                                     </span>
                                   </Tooltip>
                                 ) : (
