@@ -4,6 +4,28 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 27d1a79
+**Date:** 2026-09-10 07:14:46 +0530
+**Message:** feat(PreventiveMaintenance): separate Team Lead and Assignees into dedicated columns
+
+**Files Modified:**
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+
+**Summary:**
+Separated the Team Lead and Assignees into two distinct, dedicated columns in the Preventive Maintenance module table:
+1. **Team Lead Column (`key: 'lead'`)**:
+   - Added a dedicated "Team Lead" column displaying the assigned lead in a solid blue badge (`backgroundColor: '#1890ff'`, `color: '#ffffff'`).
+   - Integrated with existing `tableFilters.lead` filter state, alphabetical sorting, and multi-select filter options for all unique leads.
+2. **Assignees Column (`key: 'assigneesCol'`)**:
+   - Filtered out the team lead from the assignees list to prevent duplicate displays.
+   - Preserved light blue tag styling (`backgroundColor: '#e6f7ff'`, `color: '#1890ff'`, `border: '1px solid #91d5ff'`) for up to 2 member tags with a `+N` count tooltip popover for additional assignees.
+   - Updated column sorter and filter options to exclusively target assigned team members.
+3. **Column Configuration & Migration**:
+   - Added `'lead'` to `DEFAULT_VISIBLE_COLUMN_KEYS` and `{ key: 'lead', label: 'Team Lead' }` to `BASE_PM_COLUMN_CONFIG_OPTIONS`.
+   - Updated localStorage cache key to `pm-visible-columns-v2` and added an auto-migration check so existing user sessions display the new Team Lead column next to Assignees by default.
+
+---
+
 ## Commit: fca8890
 **Date:** 2026-09-10 07:11:41 +0530
 **Message:** feat(ReactiveMaintenance): format Scheduled Date column as date range with range filtering and sorting
