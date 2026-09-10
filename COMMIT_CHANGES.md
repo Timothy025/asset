@@ -4,6 +4,33 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 49f237a
+**Date:** 2026-09-10 08:02:39 +0530
+**Message:** feat(ReactiveMaintenance): rename Service Work and Service Maintenance to Reactive Maintenance
+
+**Files Modified:**
+- src/components/ExportWorkReportModal/index.tsx
+- src/data/notificationCatalog.ts
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+- src/pages/RoleManagement/RoleDetail.tsx
+
+**Summary:**
+Replaced all user-facing instances of "Service Work" and "Service Maintenance" with "Reactive Maintenance" across reports, modals, role permissions, and notifications:
+1. **Export Reports Modal (`ExportWorkReportModal/index.tsx`)**:
+   - Renamed segmented tab options from `Service Work` & `Service Work Monitoring` to `Reactive Maintenance` & `Reactive Maintenance Monitoring`.
+   - Updated report export action triggers and toast notifications accordingly.
+2. **Reactive Maintenance Page (`ReactiveMaintenancePage.tsx`)**:
+   - Updated primary action button label from `Create Service Work` to `Create Reactive Maintenance`.
+   - Updated modal titles to `Create Reactive Maintenance` and `Edit Reactive Maintenance`.
+   - Updated modal issue summary message (`...will be issued along with this reactive maintenance...`) and fallback work title.
+   - Updated creation/update success toast feedback messages.
+3. **Role Management Permissions (`RoleManagement/RoleDetail.tsx`)**:
+   - Renamed permission action item from `Service maintenance monitoring report` to `Reactive maintenance monitoring report` under the Reports tree for Reactive Maintenance.
+4. **Notification Catalog (`data/notificationCatalog.ts`)**:
+   - Updated the comment notification action note to reference Reactive Maintenance.
+
+---
+
 ## Commit: 27d1a79
 **Date:** 2026-09-10 07:14:46 +0530
 **Message:** feat(PreventiveMaintenance): separate Team Lead and Assignees into dedicated columns
