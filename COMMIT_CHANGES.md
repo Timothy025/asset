@@ -4,6 +4,30 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 6984348
+**Date:** 2026-09-10 13:11:07 +0530
+**Message:** feat(CoverageReport): structure charger cascader by charger type then OEM
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Restructured the Preventive Maintenance Charger coverage cascader to strictly follow application policy dimensions:
+1. **Charger Type Column (`col_charger_type`)**:
+   - Under State, Column 4 now displays **Charger Type** (`AC Charger` / `DC Fast Charger`), showing covered counts and gap badges per current type.
+2. **OEM Column (`col_oem`)**:
+   - Column 5 displays **OEM / Make** (e.g. `Delta`, `ABB`, `Schneider Electric`, `Kempower`, `Exicom`, `TellusPower`), matching policy rules.
+   - Displays OEM name, model subtitle (e.g. `Delta AC Wallbox (1 unit)`), and policy coverage tags.
+3. **Charger Models Column (`col_model`)**:
+   - Selecting an OEM expands Column 6 showing the specific charger units/models.
+4. **Drilldown & Warning Metric Integration**:
+   - Updated `findFirstGapPath` and selection state handlers (`selectedChargerTypeId`, `selectedOemId`) so clicking the warning metric card auto-drills all the way down to the uncovered charger (`Delta AC Wallbox`, `Kempower DC Supercharge`).
+5. **Column Sizing & Header Actions**:
+   - Adjusted column width to 260px and modal width to 1320px with smooth horizontal scrolling. Each column header includes search and policy filter popovers.
+
+---
+
 ## Commit: f759d02
 **Date:** 2026-09-10 13:05:03 +0530
 **Message:** feat(CoverageReport): enable warning metric card click to filter table and show uncovered gaps
