@@ -49,7 +49,7 @@ const ExportWorkReportModal: React.FC<ExportWorkReportModalProps> = ({ visible, 
                         </Button>
                         <Button 
                             type="primary" 
-                            onClick={() => handleExport('Export Work')}
+                            onClick={() => handleExport('Reactive Maintenance')}
                             disabled={!dateRange}
                             style={{ backgroundColor: dateRange ? '#E23151' : undefined, borderColor: dateRange ? '#E23151' : undefined }}
                         >
@@ -78,7 +78,7 @@ const ExportWorkReportModal: React.FC<ExportWorkReportModalProps> = ({ visible, 
                         </Button>
                         <Button 
                             type="primary" 
-                            onClick={() => handleExport('Monitoring')}
+                            onClick={() => handleExport('Reactive Maintenance Monitoring')}
                             disabled={!dateRange}
                             style={{ backgroundColor: dateRange ? '#E23151' : undefined, borderColor: dateRange ? '#E23151' : undefined }}
                         >
@@ -123,8 +123,8 @@ const ExportWorkReportModal: React.FC<ExportWorkReportModalProps> = ({ visible, 
                         value={activeTab}
                         onChange={(value) => setActiveTab(value as string)}
                         options={[
-                            { label: 'Service Work', value: 'export-work' },
-                            { label: 'Service Work Monitoring', value: 'monitoring' }
+                            { label: 'Reactive Maintenance', value: 'export-work' },
+                            { label: 'Reactive Maintenance Monitoring', value: 'monitoring' }
                         ]}
                     />
                     

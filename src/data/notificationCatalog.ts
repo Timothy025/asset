@@ -54,7 +54,7 @@ export const notificationCatalog = [
   { key: '42', module: 'Reactive Maintenance', action: 'Work has been completed', daysParameter: 'No', notes: 'Alert when a Work is completed' },
   { key: '43', module: 'Reactive Maintenance', action: 'Work deadline approaching', daysParameter: 'Yes', notes: 'Relative to the Work due date' },
   { key: '44', module: 'Reactive Maintenance', action: 'Work not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the Work scheduled start date' },
-  { key: '45', module: 'Reactive Maintenance', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a Service Work' }
+  { key: '45', module: 'Reactive Maintenance', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a Reactive Maintenance' }
 ] as const;
 
 export type NotificationCatalogItem = (typeof notificationCatalog)[number];

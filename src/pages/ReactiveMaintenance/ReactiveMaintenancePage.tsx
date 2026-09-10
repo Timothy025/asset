@@ -1871,9 +1871,9 @@ const ReactiveMaintenancePage: React.FC = () => {
     console.log('Create work:', values, 'Station assignments:', stationAssignments);
     const count = linkedWorkIds.length;
     if (count > 0) {
-      message.success(`Service work created and ${count} preventive ${count === 1 ? 'work' : 'works'} issued across stations.`);
+      message.success(`Reactive maintenance created and ${count} preventive ${count === 1 ? 'work' : 'works'} issued across stations.`);
     } else {
-      message.success(editingWork ? 'Service work updated successfully.' : 'Service work created successfully.');
+      message.success(editingWork ? 'Reactive maintenance updated successfully.' : 'Reactive maintenance created successfully.');
     }
 
     const dateRange = values?.dateRange;
@@ -3380,7 +3380,7 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
                 justifyContent: 'center',
               }}
             >
-              Create Service Work
+              Create Reactive Maintenance
             </Button>
           </div>
         </div>
@@ -3434,7 +3434,7 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
         </div>
       </div>
 
-      {/* Create Service Work Modal */}
+      {/* Create Reactive Maintenance Modal */}
       <Modal
         className="create-service-work-modal"
         title={
@@ -3448,7 +3448,7 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <FontAwesomeIcon icon={faPlus} style={{ color: '#E23151', fontSize: '14px' }} />
-              {editingWork ? 'Edit Service Work' : 'Create Service Work'}
+              {editingWork ? 'Edit Reactive Maintenance' : 'Create Reactive Maintenance'}
             </div>
           </div>
         }
@@ -3651,7 +3651,7 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
                     />
                     {linkedWorkIds.length > 0 && (
                       <div className="linked-work-summary">
-                        <span style={{ color: colors.primary.main }}>{linkedWorkIds.join(', ')}</span> will be issued along with this service work based on the details entered in this modal.
+                        <span style={{ color: colors.primary.main }}>{linkedWorkIds.join(', ')}</span> will be issued along with this reactive maintenance based on the details entered in this modal.
                       </div>
                     )}
                   </div>
@@ -3936,7 +3936,7 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
         onCancel={() => setIsStationPolicyModalOpen(false)}
         onConfirm={handleStationPolicyConfirm}
         primaryStationName={String(pendingCreateWorkData?.chargingStation || selectedChargingStation || '').split('|')[0].trim()}
-        primaryWorkTitle={pendingCreateWorkData?.title || createWorkForm.getFieldValue('title') || 'Service Work'}
+        primaryWorkTitle={pendingCreateWorkData?.title || createWorkForm.getFieldValue('title') || 'Reactive Maintenance'}
         primaryChargePoint={pendingCreateWorkData?.chargePoint || createWorkForm.getFieldValue('chargePoint')}
         primaryFormValues={{
           teamLead: pendingCreateWorkData?.teamLead || createWorkForm.getFieldValue('teamLead'),
