@@ -261,10 +261,10 @@
 }
 
 .cascader-column {
-  flex: 0 0 300px;
-  width: 300px;
-  min-width: 280px;
-  max-width: 330px;
+  flex: 0 0 260px;
+  width: 260px;
+  min-width: 240px;
+  max-width: 300px;
   border-right: 1px solid #e5e7eb;
   display: flex;
   flex-direction: column;
@@ -352,14 +352,13 @@
   padding: 2px 0;
 }
 
-/* Compact single-line row (Preserving 13px item font size) */
+/* Compact row */
 .cascader-item-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 32px;
-  min-height: 32px;
-  padding: 0 10px;
+  min-height: 34px;
+  padding: 3px 10px;
   gap: 8px;
   cursor: pointer;
   border-bottom: 1px solid #f3f4f6;
@@ -388,7 +387,9 @@
 
 .cascader-item-left {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
   min-width: 0;
   flex: 1;
 }
@@ -400,6 +401,19 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.cascader-item-subtext {
+  display: block;
+  font-size: 11px;
+  color: #6b7280;
+  margin-top: 1px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
 }
 
 .cascader-item-row.selected .cascader-item-name {
