@@ -4,6 +4,29 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: fca8890
+**Date:** 2026-09-10 07:11:41 +0530
+**Message:** feat(ReactiveMaintenance): format Scheduled Date column as date range with range filtering and sorting
+
+**Files Modified:**
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+Updated the Scheduled Date column in Reactive Maintenance to display and filter date ranges instead of single dates:
+1. **Date Range Display & Formatting**:
+   - Added `formatScheduledDateRange` helper supporting start and end dates formatted as `D MMM YYYY - D MMM YYYY` (e.g. `13 Sep 2026 - 15 Sep 2026`).
+   - Handles single date fallbacks, missing dates (`-`), and pre-formatted range strings.
+   - Set column width to `210px` with `whiteSpace: 'nowrap'` so that the full date range renders cleanly on one line.
+2. **Interval Overlap Filtering & Sorting**:
+   - Enhanced `onFilter` with interval overlap check: matches rows whose start and end dates intersect with the selected `DatePicker.RangePicker` window.
+   - Sorter compares primary start date timestamp followed by secondary end date timestamp.
+3. **Data & Form Integration**:
+   - Enhanced mock `serviceWorksData` items with multi-day and same-day date ranges.
+   - Updated `finishCreateWork` to extract start and end dates from `values.dateRange` when creating or editing service works.
+   - Updated column title to `Scheduled Date Range` and options label in `BASE_RM_COLUMN_CONFIG_OPTIONS` to `Scheduled date range`.
+
+---
+
 ## Commit: f82ca59
 **Date:** 2026-09-10 07:06:47 +0530
 **Message:** feat(ReactiveMaintenance): separate Team Lead and Assignees into dedicated columns
