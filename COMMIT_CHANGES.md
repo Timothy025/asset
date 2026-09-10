@@ -4,6 +4,22 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 17a64c5
+**Date:** 2026-09-10 13:47:00 +0530
+**Message:** style(PolicyTab): add vertical margin gap above coverage gap warning card
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.css
+
+**Summary:**
+Added vertical top margin spacing to `.policy-table-gap-warning`:
+1. **Added `margin-top: 14px`**:
+   - Resolved the issue where the coverage gap warning alert banner was directly touching the subtabs border line (Preventive Maintenance / Approver and Assignee).
+2. **Balanced Symmetrical Spacing**:
+   - Set `margin-top: 14px` and `margin-bottom: 14px` to provide clean, proportional separation between the subtabs navigation bar and the warning banner, as well as between the warning banner and the policy table below.
+
+---
+
 ## Commit: b106138
 **Date:** 2026-09-10 13:44:45 +0530
 **Message:** docs: record commit a3e23b6 in COMMIT_CHANGES.md
