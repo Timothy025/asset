@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Modal, Segmented, Button, Tabs, Select, Input, Tooltip, Popover } from 'antd';
-import { SearchOutlined, FilterFilled, FormOutlined } from '@ant-design/icons';
+import { SearchOutlined, FilterFilled } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faTriangleExclamation
@@ -1580,21 +1580,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     }
   };
 
-  // Handler to take action: closes coverage report and opens the policy editor with pre-filled fields
-  const handleTakeActionClick = () => {
-    onClose();
-    if (onTakeAction) {
-      onTakeAction({
-        view: selectedView,
-        level: pmLevel,
-        countryId: selectedCountryId,
-        regionId: selectedRegionId,
-        stateId: selectedStateId,
-        chargerTypeId: selectedChargerTypeId,
-        oemId: selectedOemId
-      });
-    }
-  };
 
   // Synchronize when modal is opened
   useEffect(() => {
@@ -2174,38 +2159,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       centered
       destroyOnClose
     >
-      {/* Coverage Gap Warning Banner at top of Modal */}
-      <div className="policy-coverage-top-warning">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
-          <div>
-            <span className="warning-title">Action Required: Uncovered Assets Detected</span>
-            <span className="warning-desc">
-              {' — '}1 Station (Tech City Hub - Hosur Road) and 3 Chargers (Kempower DC Supercharge, Delta AC Wallbox, Kolkata Central DC) have no active policy applied.
-            </span>
-          </div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button
-            type="primary"
-            icon={<FormOutlined />}
-            onClick={handleTakeActionClick}
-            style={{
-              fontSize: 12,
-              height: 28,
-              backgroundColor: '#e23151',
-              borderColor: '#e23151',
-              fontWeight: 600,
-              boxShadow: '0 2px 6px rgba(226, 49, 81, 0.25)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6
-            }}
-          >
-            Take Action
-          </Button>
-        </div>
-      </div>
 
       {/* Tabs */}
       <Tabs
