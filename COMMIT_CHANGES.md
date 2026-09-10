@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 2dff370
+**Date:** 2026-09-10 12:44:53 +0530
+**Message:** feat(CoverageReport): use real country names and real application policies
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Replaced all dummy/test placeholder names with real country names and the system's actual policies:
+1. **Real Country Names**:
+   - Eliminated test placeholders (`26Feb25-T1 India`, `Automation`, `Automation Mobile`, `Dec 8 demo`, `DEV INDIA`, `Hierarchy create Test`).
+   - Populated with authentic country networks: `India`, `United States`, `United Kingdom`, `Germany`, `France`, `Norway`, `Netherlands`, `Canada`, `Australia`, `Singapore`, `United Arab Emirates`, `Austria`, `Spain`, and `Japan`.
+2. **Real Application Policies**:
+   - Replaced generic or placeholder policies with the exact policies defined in the codebase (`policyManagement.ts` and `PolicyTab.tsx`):
+     - **Preventive Maintenance**: `Quarterly AC Station General PM`, `Monthly India Charger Fleet PM`, `Bi-Annual DC Fast Charger OEM Maintenance`, `Monthly Spare Parts & Cable Inspection`, `Updated Frequency Example PM`, `Global default PM Policy`, `DC Fast Charger General PM`, `Exicom — Tamil Nadu AMC`, `AC Charger Fleet Maintenance`.
+     - **Approver & Assignee**: `Global default`, `South default`, `Tamil Nadu default`, `Exicom — Tamil Nadu AMC`, `Karnataka Fast Charger Policy`, `Bangalore Tech Park Dedicated`, `West Region Hub Policy`, `Mumbai Central High-Power Policy`, `Goa Azora Station Maintenance`.
+   - Merged dynamic props (`props.maintenancePolicies` and `props.pmPolicies`) so user-created or edited policies are automatically included in the Country filter dropdown.
+
+---
+
 ## Commit: 907dd55
 **Date:** 2026-09-10 11:36:44 +0530
 **Message:** feat(CoverageReport): progressive cascader drilldown, primary brand color, and country policy filter
