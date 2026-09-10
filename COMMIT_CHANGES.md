@@ -4,6 +4,31 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: d3ad94f
+**Date:** 2026-09-10 13:22:41 +0530
+**Message:** feat(Policy): show only policy name in info hover popover
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+- src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+
+**Summary:**
+Updated the policy info hover popovers (`renderInstallationInfoIcon()`) across the application tables and modals to display solely the policy name, removing all extraneous configuration details:
+1. **Simplified Info Popover (`renderPolicyHoverCard`)**:
+   - Replaced `renderWorkHoverCard` on policy name columns with `renderPolicyHoverCard`, which presents only the policy name in a clean, compact popover card with semi-bold typography and consistent styling.
+   - Removed work name, checklist template title, frequency, and total works counts from the info popover.
+2. **Coverage Preview & Policy Tables (`PolicyTab.tsx`)**:
+   - Updated `existingPoliciesData` (CoveragePreviewPanel Policy Name column) to display only the policy name in its info popover.
+   - Updated `pmPolicyColumns` (PM Policies Table Policy Name column) to display only the policy name in its info popover.
+   - Updated `maintenancePolicyColumns` (Maintenance Policies Table Policy Name column) to display only the policy name in its info popover.
+3. **PM Policy Management Modal (`PMPolicyManagementModal.tsx`)**:
+   - Updated the Policy Name column info popover to display only the policy name.
+4. **Preventive Maintenance Page (`PreventiveMaintenance.tsx`)**:
+   - Updated the Policy Name column info popover to display only the policy name.
+
+---
+
 ## Commit: e0db0a1
 **Date:** 2026-09-10 13:17:30 +0530
 **Message:** feat(CoverageReport): make policy filter dropdown searchable and remove country search icon
