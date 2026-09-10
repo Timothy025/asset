@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: cee83e3
+**Date:** 2026-09-10 14:18:36 +0530
+**Message:** style(CoverageReport): match button height and border-radius with create policy button
+
+**Files Modified:**
+- src/pages/MasterData/MasterDataPage.css
+
+**Summary:**
+Matched the height and styling of the "Coverage Report" button with the "Create Policy" primary button in the Master Data page header:
+1. **Height & Border Radius Alignment**:
+   - Updated `.coverage-report-btn` to use `height: 40px !important;` (changed from `32px`) and `border-radius: 8px !important;` (changed from `6px`), perfectly matching the standard 40px height and 8px border-radius of the "Create Policy" button.
+   - Updated base header button styles in `.master-data-page .page-header>div:last-child>div:last-child button` to ensure uniform 40px height and 8px border-radius across desktop.
+2. **Responsive Breakpoint Parity**:
+   - Added responsive height rules to `.coverage-report-btn` matching the header buttons at all breakpoints: 40px at `<=1400px`, 38px at `<=1200px`, 36px at `<=1024px`, 34px at `<=900px`, and 32px at `<=820px`.
+
+---
+
 ## Commit: f3a4b85
 **Date:** 2026-09-10 13:58:28 +0530
 **Message:** feat(Policy): remove redundant info icon when node or row has only one policy
