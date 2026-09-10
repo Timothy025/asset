@@ -4,6 +4,23 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 7b39eab
+**Date:** 2026-09-10 13:53:52 +0530
+**Message:** feat(CoverageReport): remove search icon from all cascader column headers
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Removed the `<SearchOutlined />` icon button and search popover from all cascader column headers:
+1. **Clean Header Actions**:
+   - Removed the search popover trigger from all cascader column headers (Regions, States, Charger Type, OEM / Make, Details) in addition to Countries.
+   - Column headers now display cleanly with only the policy filter icon (`<FilterFilled />`).
+2. **Built-in Policy Search Retained**:
+   - The policy filter dropdown still retains its internal search functionality via `<Select showSearch ... />`, allowing users to quickly search and select policies without cluttering the column header row.
+
+---
+
 ## Commit: f95df3c
 **Date:** 2026-09-10 13:51:40 +0530
 **Message:** docs: record commit 61944eb in COMMIT_CHANGES.md
