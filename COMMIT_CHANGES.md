@@ -4,6 +4,21 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: b9f8003
+**Date:** 2026-09-10 15:33:34 +0530
+**Message:** style(CoverageReport): remove gap text and count from cascader column headers
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Cleaned up the cascader column headers in the Policy Coverage Report modal:
+1. **Removed Gap Count and Label**:
+   - Removed `.cascader-level-stats` (`{col.items.length} Gap / Gaps`) from the cascader level header.
+   - Column headers now cleanly and concisely display only the level title (e.g. `Countries`, `Regions`, `States`, `Charger Type`, `OEM / Make`, `Stations`, `Approver Routing`).
+
+---
+
 ## Commit: bc23b74
 **Date:** 2026-09-10 15:32:09 +0530
 **Message:** feat(CoverageReport): dynamically increase modal size when last cascader column width is larger
