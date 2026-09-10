@@ -4,6 +4,30 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 10e43f8
+**Date:** 2026-09-10 10:36:38 +0530
+**Message:** feat(Policy): add info icon with Works Configuration hover card to Policy Name in Master Data and PM table
+
+**Files Modified:**
+- src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx
+- src/pages/MasterData/PolicyTab.tsx
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+
+**Summary:**
+Added an interactive info icon (`faCircleInfo` in `#1890ff`) beside the Policy Name in Master Data Policies and Preventive Maintenance, rendering a styled Works Configuration hover card showing individual work cards with Work Name, Template, and Frequency:
+1. **Master Data Policies (`PolicyTab.tsx`)**:
+   - In the **Preventive Maintenance** sub-tab (`maintenancePolicyColumns`): Added the info icon next to the Policy Name column with an Ant Design `Tooltip` popover matching the provided design (`Works Configuration` card with Work Name, Template, Frequency, and Total works counter).
+   - In the **Approver and Assignee** sub-tab (`pmPolicyColumns`): Linked policies to their maintenance policy or template configuration to display the info icon and hover card.
+   - In the **Coverage Simulation** modal (`previewColumns`): Added the info icon and hover card to the Policy Name column.
+2. **Preventive Maintenance Page (`PreventiveMaintenance.tsx`)**:
+   - Added a dedicated `Policy Name` column (`key: 'policyName'`) positioned right before `Work Name`.
+   - Included `policyName` in `DEFAULT_VISIBLE_COLUMN_KEYS`, `BASE_PM_COLUMN_CONFIG_OPTIONS`, and added an automatic migration hook in `useEffect` so existing saved localStorage configurations automatically display the column.
+   - Populated the policy name based on the task's covering policy and rendered the info icon with the same Works Configuration hover card.
+3. **PM Policy Management Modal (`PMPolicyManagementModal.tsx`)**:
+   - Added the info icon and hover card to the Policy Name column.
+
+---
+
 ## Commit: 2d61ad6
 **Date:** 2026-09-10 08:06:40 +0530
 **Message:** fix(ReactiveMaintenance): increase Create Reactive Maintenance button size and remove truncation
