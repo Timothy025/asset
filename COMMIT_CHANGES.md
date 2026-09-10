@@ -4,6 +4,26 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 23b01e7
+**Date:** 2026-09-10 11:08:58 +0530
+**Message:** style(Policy): update info icon UI to match installation module table style
+
+**Files Modified:**
+- src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx
+- src/pages/MasterData/PolicyTab.tsx
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+
+**Summary:**
+Updated the info icon UI in Master Data Policies and Preventive Maintenance to match the exact info UI style from the installation module table (`14px` round grey pill with 1px solid `#d9d9d9` border, `#f5f5f5` background, and centered bold `i`):
+1. **Master Data Policies (`PolicyTab.tsx`)**:
+   - Replaced `FontAwesomeIcon` (`faCircleInfo`) with the installation module circular `i` badge in `maintenancePolicyColumns`, `pmPolicyColumns`, and `previewColumns`.
+2. **Preventive Maintenance Page (`PreventiveMaintenance.tsx`)**:
+   - Replaced `FontAwesomeIcon` (`faCircleInfo`) with the installation module circular `i` badge in the `Policy Name` column.
+3. **PM Policy Management Modal (`PMPolicyManagementModal.tsx`)**:
+   - Replaced `FontAwesomeIcon` with the installation module circular `i` badge in the `Policy Name` column.
+
+---
+
 ## Commit: 10e43f8
 **Date:** 2026-09-10 10:36:38 +0530
 **Message:** feat(Policy): add info icon with Works Configuration hover card to Policy Name in Master Data and PM table
