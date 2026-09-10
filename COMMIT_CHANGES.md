@@ -4,6 +4,29 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 58fd8e0
+**Date:** 2026-09-10 13:27:09 +0530
+**Message:** feat(CoverageReport): remove charger models column and make OEM terminal leaf level
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Removed the "Charger Models" column from the Policy Coverage Report cascader and established OEM / Make as the final terminal leaf level:
+1. **Removed "Charger Models" Column (`PolicyPreviewModal.tsx`)**:
+   - Eliminated Column 6 (`col_model` / "Charger Models"), making Column 5 (`OEM / Make`) the terminal leaf tier for the Preventive Maintenance Charger view.
+   - Set `isLeaf: true` for OEM items so they directly display applied policy pills (`renderPolicyHoverCard`), info icons (`renderInstallationInfoIcon`), or "No Policy Applied" badges with gap counters, without redundant drilldown arrows.
+   - Removed the empty placeholder prompt `"Select an OEM to view charger models"`.
+2. **Simplified Charger Cascader Data**:
+   - Removed model children arrays and `model` string properties from all 20 OEM nodes across all countries and regions in `PM_CHARGER_CASCADER_DATA`.
+   - Each OEM node directly hosts its coverage status, applied policy name, and charger count.
+   - Updated row subtext to show clean charger counts (`1 charger`, `15 chargers`) instead of specific model numbers.
+3. **Updated Coverage Gap Banner (`PolicyTab.tsx`)**:
+   - Updated the gap warning alert to reference `2 Charger OEMs (Kempower, Delta)` instead of charger models.
+
+---
+
 ## Commit: d3ad94f
 **Date:** 2026-09-10 13:22:41 +0530
 **Message:** feat(Policy): show only policy name in info hover popover
