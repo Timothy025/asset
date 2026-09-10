@@ -4,6 +4,30 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: 6a8a7a6
+**Date:** 2026-09-10 11:33:02 +0530
+**Message:** style(CoverageReport): compact cascader layout, remove view toggle and level text
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Streamlined and compacted the Policy Coverage Report modal per user specifications:
+1. **Removed View Toggle**:
+   - Completely eliminated the `View: [Cascader Hierarchy | Table Summary]` segmented control and redundant table views. The modal now directly renders the dedicated Cascader view.
+2. **Removed "Level" Text**:
+   - Removed the `Level:` label from the subbar below Preventive Maintenance tabs.
+   - Simplified the toggle options from `Charger Level` / `Station Level` to `Charger` / `Station`.
+   - Stripped the "Level 1 :", "Level 2 :", etc. prefixes from all Cascader column headers (`Countries`, `Regions`, `States`, `Chargers` / `Stations` / `Approver Routing`).
+3. **Compact Cascader Layout with Preserved 13px Font Size**:
+   - Made rows compact single-line items (`height: 32px`, `padding: 0 10px`) matching the reference image layout.
+   - Preserved `13px` font size for all item names.
+   - Reduced column header height to 34px.
+   - Cleaned up item indicators: rendered green policy badges (`.policy-applied-pill`) for applied policies, red/warning badges (`.policy-uncovered-pill`) with `No Policy Applied` for uncovered items, and inline count pills (`.cascader-count-pill`) for parent hierarchy nodes.
+
+---
+
 ## Commit: d44d4a8
 **Date:** 2026-09-10 11:28:26 +0530
 **Message:** feat(MasterData): redesign Policy Coverage Report with cascader browser, gap warnings, and uncovered metrics
