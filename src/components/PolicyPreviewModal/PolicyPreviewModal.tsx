@@ -1840,11 +1840,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                 <div className="cascader-level-header">
                   <div className="cascader-level-title-wrap">
                     <span className="cascader-level-title-text">{col.levelTitle}</span>
-                    <span className="cascader-level-stats">
-                      <span style={{ color: '#d46b08', fontWeight: 600 }}>
-                        {col.items.length} {col.items.length === 1 ? 'Gap' : 'Gaps'}
-                      </span>
-                    </span>
                   </div>
                 </div>
 
