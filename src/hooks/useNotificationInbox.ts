@@ -520,6 +520,34 @@ const seedNotifications: NotificationInboxItem[] = [
     isStarred: false,
     tone: 'success',
     path: '/reactive-maintenance'
+  },
+  {
+    id: '104',
+    module: 'Preventive Maintenance',
+    event: 'PM work has been rejected by the users',
+    title: 'PM work has been rejected by the users',
+    description: 'PM work for "Delta Fast Charger - Station 4" has been rejected by technician.',
+    reference: 'PM-REJ-005',
+    area: 'Service Operations',
+    timestamp: dayjs().subtract(5, 'hour').toISOString(),
+    isRead: false,
+    isStarred: false,
+    tone: 'critical',
+    path: '/preventive-maintenance'
+  },
+  {
+    id: '105',
+    module: 'Reactive Maintenance',
+    event: 'Reactive work has been rejected by the users',
+    title: 'Reactive work has been rejected by the users',
+    description: 'Reactive work "Fix Cable Holster" has been rejected by technician.',
+    reference: 'RM-REJ-006',
+    area: 'Field Execution',
+    timestamp: dayjs().subtract(6, 'hour').toISOString(),
+    isRead: false,
+    isStarred: false,
+    tone: 'critical',
+    path: '/reactive-maintenance'
   }
 ];
 
