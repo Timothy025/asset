@@ -1945,7 +1945,16 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         items={[
           {
             key: 'preventive-maintenance',
-            label: 'Preventive Maintenance',
+            label: (
+              <span className="policy-tab-label-wrap">
+                Preventive Maintenance
+                <span className="policy-tab-chip">
+                  {pmLevel === 'charger'
+                    ? `${chargerMetricCounts.uncovered}/${chargerMetricCounts.total}`
+                    : '1/14'}
+                </span>
+              </span>
+            ),
             children: (
               <>
                 {/* Switcher placed BELOW tabs with Combination Filters when level is Charger */}
@@ -1959,29 +1968,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                       { label: 'Station', value: 'station' }
                     ]}
                   />
-                </div>
 
-                {/* Top Summary Metric Card: Not Covered / Total & Filters in line */}
-                {pmLevel === 'charger' ? (
-                  <div className="policy-preview-metrics-row">
-                    <div
-                      className="policy-preview-stat-card gap-stat"
-                      onClick={handleMetricCardClick}
-                      role="button"
-                      tabIndex={0}
-                      title="Click to jump between detected gaps"
-                    >
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span className="summary-card-title">
-                          <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', marginRight: 6 }} />
-                          Not Covered Chargers
-                        </span>
-                      </div>
-                      <span className="summary-card-count">
-                        {chargerMetricCounts.uncovered}/{chargerMetricCounts.total}
-                      </span>
-                    </div>
-
+                  {pmLevel === 'charger' && (
                     <div className="pm-charger-filters-row">
                       <Select
                         mode="multiple"
@@ -2023,27 +2011,8 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                         </Button>
                       )}
                     </div>
-                  </div>
-                ) : (
-                  <div className="policy-preview-metrics-row">
-                    <div
-                      className="policy-preview-stat-card gap-stat"
-                      onClick={handleMetricCardClick}
-                      role="button"
-                      tabIndex={0}
-                      title="Click to jump to uncovered station"
-                    >
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span className="summary-card-title">
-                          <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', marginRight: 6 }} />
-                          Not Covered Stations
-                        </span>
-                      </div>
-                      <span className="summary-card-count">1/14</span>
-                    </div>
-                  </div>
-                )}
-
+                  )}
+                </div>
 
                 {/* Compact Cascader View */}
                 {renderCascaderView()}
@@ -2052,29 +2021,14 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
           },
           {
             key: 'approver-assignee',
-            label: 'Approver and Assignee',
+            label: (
+              <span className="policy-tab-label-wrap">
+                Approver and Assignee
+                <span className="policy-tab-chip">1/16</span>
+              </span>
+            ),
             children: (
               <>
-                {/* Top Summary Metric Card for Approver View */}
-                <div className="policy-preview-metrics-row">
-                  <div
-                    className="policy-preview-stat-card gap-stat"
-                    onClick={handleMetricCardClick}
-                    role="button"
-                    tabIndex={0}
-                    title="Click to jump to unassigned route"
-                  >
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span className="summary-card-title">
-                        <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', marginRight: 6 }} />
-                        Unassigned Routes
-                      </span>
-                    </div>
-                    <span className="summary-card-count">1/16</span>
-                  </div>
-                </div>
-
-
                 {/* Compact Cascader View for Approver */}
                 {renderCascaderView()}
               </>

@@ -235,13 +235,41 @@
   font-weight: 700 !important;
 }
 
+/* ── Tab Header Numbers Chip ── */
+.policy-tab-label-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.policy-tab-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 7px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  background-color: #f3f4f6;
+  color: #4b5563;
+  border: 1px solid #e5e7eb;
+  transition: all 0.2s ease;
+}
+
+.ant-tabs-tab.ant-tabs-tab-active .policy-tab-chip {
+  background-color: #e5e7eb;
+  color: #1f2937;
+  border-color: #d1d5db;
+}
+
 /* ── Sub-bar Placed below tabs in Preventive Maintenance ── */
 .pm-level-subbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 10px;
-  margin-bottom: 0;
+  margin-top: 6px;
+  margin-bottom: 12px;
   padding: 0;
   gap: 12px;
   flex-wrap: wrap;
@@ -415,10 +443,10 @@
   background-color: #fafafa;
 }
 
-/* Selection uses application primary color #e23151 */
+/* Selection uses light-grey */
 .cascader-item-row.selected {
-  background-color: #fff5f6;
-  border-left: 3px solid #e23151;
+  background-color: #f1f3f5;
+  border-left: 3px solid #9ca3af;
 }
 
 .cascader-item-row.has-gap {
@@ -426,8 +454,8 @@
 }
 
 .cascader-item-row.has-gap.selected {
-  background-color: #fff5f6;
-  border-left: 3px solid #e23151;
+  background-color: #f1f3f5;
+  border-left: 3px solid #9ca3af;
 }
 
 .cascader-item-left {
@@ -463,7 +491,7 @@
 
 .cascader-item-row.selected .cascader-item-name {
   font-weight: 600;
-  color: #b81f3a;
+  color: #111827;
 }
 
 .cascader-item-right {
@@ -578,7 +606,7 @@
 }
 
 .cascader-item-row.selected .cascader-chevron {
-  color: #e23151;
+  color: #6b7280;
   font-weight: bold;
 }
 
@@ -611,22 +639,9 @@
 }
 
 
-/* Targeted Gap Highlight Animation */
+/* Targeted Gap Highlight */
 .cascader-item-row.targeted-gap {
-  background-color: #fff1f0 !important;
-  border-left: 3px solid #cf1322 !important;
-  animation: pulse-gap 2s infinite;
-}
-
-@keyframes pulse-gap {
-  0% {
-    box-shadow: inset 0 0 0 1px #ff4d4f;
-  }
-  50% {
-    box-shadow: inset 0 0 0 2px #cf1322, 0 0 8px rgba(207, 19, 34, 0.3);
-  }
-  100% {
-    box-shadow: inset 0 0 0 1px #ff4d4f;
-  }
+  background-color: #f1f3f5 !important;
+  border-left: 3px solid #6b7280 !important;
 }
 
