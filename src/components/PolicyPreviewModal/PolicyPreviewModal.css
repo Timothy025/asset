@@ -471,12 +471,12 @@
 }
 
 .cascader-item-row:hover {
-  background-color: #f8fafc;
+  background-color: #fafbfc;
 }
 
-/* Selection uses soft light bluish-grey */
+/* Selection uses even lighter soft bluish-grey (slate-50) */
 .cascader-item-row.selected {
-  background-color: #f1f5f9;
+  background-color: #f8fafc;
   border-left: 3px solid #94a3b8;
 }
 
@@ -485,8 +485,12 @@
 }
 
 .cascader-item-row.has-gap.selected {
-  background-color: #f1f5f9;
+  background-color: #f8fafc;
   border-left: 3px solid #94a3b8;
+}
+
+.cascader-item-row.selected:hover {
+  background-color: #f1f5f9;
 }
 
 .cascader-item-left {
