@@ -2,6 +2,26 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: d62c6f5
+**Date:** 2026-09-11 15:31:00 +0530
+**Message:** refactor(policy): remove coverage breakdown table and toggle from overlap card
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.css
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Removed the coverage breakdown table and toggle button from the "Which policy will apply?" overlap resolution card in `PolicyTab.tsx`:
+1. **Simplified Overlap Resolution Card**:
+   - Removed the collapsible `View coverage breakdown` / `Hide coverage breakdown` button.
+   - Removed the table displaying breakdown items (`Stations/Chargers within your selection` and `Policy after creation`).
+   - Cleaned up unused state (`isBreakdownExpanded`), types (`BreakdownItem`), arrays, and helper variables.
+2. **CSS Cleanup**:
+   - Removed obsolete `.overlap-breakdown-toggle`, `.overlap-breakdown-container`, and `.overlap-breakdown-table` CSS rules from `PolicyTab.css`.
+   - The card now focuses cleanly on the outcome headline, count badge, detailed sub-explanations, and tie-break guidance.
+
+---
+
 ## Commit: d53d739
 **Date:** 2026-09-11 15:14:13 +0530
 **Message:** feat(policy): display multiple works and remove status from Policy Details modal
