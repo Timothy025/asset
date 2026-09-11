@@ -783,8 +783,8 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: undefined,
     isCovered: false,
-    coveredCount: 13,
-    totalCount: 14,
+    coveredCount: 5,
+    totalCount: 6,
     uncoveredCount: 1,
     children: [
       {
@@ -793,8 +793,8 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
         level: 'region',
         policyName: 'Quarterly AC Station General PM',
         isCovered: true,
-        coveredCount: 7,
-        totalCount: 8,
+        coveredCount: 2,
+        totalCount: 3,
         uncoveredCount: 1,
         children: [
           {
@@ -803,66 +803,10 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             level: 'state',
             policyName: 'Monthly Spare Parts & Cable Inspection',
             isCovered: true,
-            coveredCount: 5,
-            totalCount: 5,
+            coveredCount: 1,
+            totalCount: 1,
             uncoveredCount: 0,
-            children: [
-              {
-                id: 'st_1',
-                name: 'Chennai Guindy Central Hub',
-                level: 'station',
-                policyName: 'Quarterly AC Station General PM',
-                isCovered: true,
-                coveredCount: 12,
-                totalCount: 12,
-                uncoveredCount: 0,
-                chargers: 12
-              },
-              {
-                id: 'st_2',
-                name: 'OMR Express Fastway Station',
-                level: 'station',
-                policyName: 'Monthly India Charger Fleet PM',
-                isCovered: true,
-                coveredCount: 8,
-                totalCount: 8,
-                uncoveredCount: 0,
-                chargers: 8
-              },
-              {
-                id: 'st_3',
-                name: 'Coimbatore Airport Charging Bay',
-                level: 'station',
-                policyName: 'Updated Frequency Example PM',
-                isCovered: true,
-                coveredCount: 6,
-                totalCount: 6,
-                uncoveredCount: 0,
-                chargers: 6
-              },
-              {
-                id: 'st_4',
-                name: 'Madurai Ring Road Hub',
-                level: 'station',
-                policyName: 'Monthly Spare Parts & Cable Inspection',
-                isCovered: true,
-                coveredCount: 4,
-                totalCount: 4,
-                uncoveredCount: 0,
-                chargers: 4
-              },
-              {
-                id: 'st_5',
-                name: 'Tech City Hub - Hosur Road',
-                level: 'station',
-                policyName: 'Monthly Spare Parts & Cable Inspection',
-                isCovered: true,
-                coveredCount: 2,
-                totalCount: 2,
-                uncoveredCount: 0,
-                chargers: 2
-              }
-            ]
+            children: []
           },
           {
             id: 'state_Kerala',
@@ -873,19 +817,7 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             coveredCount: 0,
             totalCount: 1,
             uncoveredCount: 1,
-            children: [
-              {
-                id: 'st_kl_1',
-                name: 'Kochi Waterfront Hub Station',
-                level: 'station',
-                policyName: undefined,
-                isCovered: false,
-                coveredCount: 0,
-                totalCount: 4,
-                uncoveredCount: 4,
-                chargers: 4
-              }
-            ]
+            children: []
           },
           {
             id: 'state_Karnataka',
@@ -893,14 +825,10 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             level: 'state',
             policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
             isCovered: true,
-            coveredCount: 3,
-            totalCount: 3,
+            coveredCount: 1,
+            totalCount: 1,
             uncoveredCount: 0,
-            children: [
-              { id: 'st_6', name: 'Bangalore Tech Park Station', level: 'station', policyName: 'Bi-Annual DC Fast Charger OEM Maintenance', isCovered: true, coveredCount: 14, totalCount: 14, uncoveredCount: 0, chargers: 14 },
-              { id: 'st_7', name: 'Whitefield IT Park Bay', level: 'station', policyName: 'Quarterly AC Station General PM', isCovered: true, coveredCount: 10, totalCount: 10, uncoveredCount: 0, chargers: 10 },
-              { id: 'st_8', name: 'Electronic City Phase 1 Hub', level: 'station', policyName: 'Monthly India Charger Fleet PM', isCovered: true, coveredCount: 8, totalCount: 8, uncoveredCount: 0, chargers: 8 }
-            ]
+            children: []
           }
         ]
       },
@@ -910,8 +838,8 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
         level: 'region',
         policyName: 'Monthly India Charger Fleet PM',
         isCovered: true,
-        coveredCount: 4,
-        totalCount: 4,
+        coveredCount: 2,
+        totalCount: 2,
         uncoveredCount: 0,
         children: [
           {
@@ -920,15 +848,10 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             level: 'state',
             policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
             isCovered: true,
-            coveredCount: 4,
-            totalCount: 4,
+            coveredCount: 1,
+            totalCount: 1,
             uncoveredCount: 0,
-            children: [
-              { id: 'st_9', name: 'Mumbai Central Hub Station', level: 'station', policyName: 'Bi-Annual DC Fast Charger OEM Maintenance', isCovered: true, coveredCount: 16, totalCount: 16, uncoveredCount: 0, chargers: 16 },
-              { id: 'st_10', name: 'Navi Mumbai Expressway Stop', level: 'station', policyName: 'Monthly India Charger Fleet PM', isCovered: true, coveredCount: 12, totalCount: 12, uncoveredCount: 0, chargers: 12 },
-              { id: 'st_11', name: 'Pune Hinjewadi Station', level: 'station', policyName: 'Quarterly AC Station General PM', isCovered: true, coveredCount: 10, totalCount: 10, uncoveredCount: 0, chargers: 10 },
-              { id: 'st_12', name: 'Thane Highway Fast Hub', level: 'station', policyName: 'Monthly Spare Parts & Cable Inspection', isCovered: true, coveredCount: 6, totalCount: 6, uncoveredCount: 0, chargers: 6 }
-            ]
+            children: []
           },
           {
             id: 'state_Goa',
@@ -939,9 +862,7 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             coveredCount: 1,
             totalCount: 1,
             uncoveredCount: 0,
-            children: [
-              { id: 'st_goa', name: 'Goa | Azora by Ayatana Station', level: 'station', policyName: 'Quarterly AC Station General PM', isCovered: true, coveredCount: 4, totalCount: 4, uncoveredCount: 0, chargers: 4 }
-            ]
+            children: []
           }
         ]
       },
@@ -951,8 +872,8 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
         level: 'region',
         policyName: 'Monthly India Charger Fleet PM',
         isCovered: true,
-        coveredCount: 2,
-        totalCount: 2,
+        coveredCount: 1,
+        totalCount: 1,
         uncoveredCount: 0,
         children: [
           {
@@ -961,13 +882,10 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             level: 'state',
             policyName: 'Monthly India Charger Fleet PM',
             isCovered: true,
-            coveredCount: 2,
-            totalCount: 2,
+            coveredCount: 1,
+            totalCount: 1,
             uncoveredCount: 0,
-            children: [
-              { id: 'st_13', name: 'Connaught Place Underground Bay', level: 'station', policyName: 'Monthly India Charger Fleet PM', isCovered: true, coveredCount: 12, totalCount: 12, uncoveredCount: 0, chargers: 12 },
-              { id: 'st_14', name: 'IGI Airport T3 Fast Bay', level: 'station', policyName: 'Bi-Annual DC Fast Charger OEM Maintenance', isCovered: true, coveredCount: 8, totalCount: 8, uncoveredCount: 0, chargers: 8 }
-            ]
+            children: []
           }
         ]
       }
@@ -979,11 +897,33 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
     isCovered: true,
-    coveredCount: 8,
-    totalCount: 8,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
     children: [
-      { id: 'st_us_1', name: 'Silicon Valley Hub Station', level: 'station', policyName: 'Bi-Annual DC Fast Charger OEM Maintenance', isCovered: true, coveredCount: 8, totalCount: 8, uncoveredCount: 0, chargers: 24 }
+      {
+        id: 'r_us_nat',
+        name: 'National Route',
+        level: 'region',
+        policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_us_east',
+            name: 'East Coast Corridor',
+            level: 'state',
+            policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
     ]
   },
   {
@@ -992,11 +932,33 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Monthly India Charger Fleet PM',
     isCovered: true,
-    coveredCount: 6,
-    totalCount: 6,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
     children: [
-      { id: 'st_uk_1', name: 'London Heathrow Terminal Bay', level: 'station', policyName: 'Monthly India Charger Fleet PM', isCovered: true, coveredCount: 6, totalCount: 6, uncoveredCount: 0, chargers: 18 }
+      {
+        id: 'r_uk_eng',
+        name: 'England',
+        level: 'region',
+        policyName: 'Monthly India Charger Fleet PM',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_uk_ldn',
+            name: 'Greater London',
+            level: 'state',
+            policyName: 'Monthly India Charger Fleet PM',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
     ]
   },
   {
@@ -1005,11 +967,33 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Quarterly AC Station General PM',
     isCovered: true,
-    coveredCount: 5,
-    totalCount: 5,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
     children: [
-      { id: 'st_ger_1', name: 'Munich Central Superstation', level: 'station', policyName: 'Quarterly AC Station General PM', isCovered: true, coveredCount: 5, totalCount: 5, uncoveredCount: 0, chargers: 30 }
+      {
+        id: 'r_ger_bav',
+        name: 'Bavaria',
+        level: 'region',
+        policyName: 'Quarterly AC Station General PM',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_ger_mun',
+            name: 'Munich Metro',
+            level: 'state',
+            policyName: 'Quarterly AC Station General PM',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
     ]
   },
   {
@@ -1018,11 +1002,33 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
     isCovered: true,
-    coveredCount: 6,
-    totalCount: 6,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
     children: [
-      { id: 'st_fra_1', name: 'Paris Nord EV Terminal', level: 'station', policyName: 'Bi-Annual DC Fast Charger OEM Maintenance', isCovered: true, coveredCount: 6, totalCount: 6, uncoveredCount: 0, chargers: 24 }
+      {
+        id: 'r_fra_idf',
+        name: 'Île-de-France',
+        level: 'region',
+        policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_fra_par',
+            name: 'Paris Metro',
+            level: 'state',
+            policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
     ]
   },
   {
@@ -1031,11 +1037,33 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'DC Fast Charger General PM',
     isCovered: true,
-    coveredCount: 7,
-    totalCount: 7,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
     children: [
-      { id: 'st_nor_1', name: 'Oslo City Central Charging Hub', level: 'station', policyName: 'DC Fast Charger General PM', isCovered: true, coveredCount: 7, totalCount: 7, uncoveredCount: 0, chargers: 20 }
+      {
+        id: 'r_nor_oslo',
+        name: 'Oslo Region',
+        level: 'region',
+        policyName: 'DC Fast Charger General PM',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_nor_osl',
+            name: 'Oslo',
+            level: 'state',
+            policyName: 'DC Fast Charger General PM',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
     ]
   },
   {
@@ -1044,8 +1072,8 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'European Fleet Standard Policy',
     isCovered: true,
-    coveredCount: 3,
-    totalCount: 3,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
     children: []
   },
@@ -1055,8 +1083,8 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: 'Asia-Pacific Regional Policy',
     isCovered: true,
-    coveredCount: 4,
-    totalCount: 4,
+    coveredCount: 1,
+    totalCount: 1,
     uncoveredCount: 0,
     children: []
   }
@@ -2712,20 +2740,6 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                 }
               });
             }
-          } else {
-            // Column 4 for Stations (PM station level)
-            const rawLeaves = selectedStateNode.children;
-            cols.push({
-              levelTitle: 'Stations',
-              levelKey: 'col_detail',
-              items: filterNodes(rawLeaves),
-              gapCount: rawLeaves.filter(itemHasGap).length,
-              totalCount: rawLeaves.length,
-              selectedId: selectedOemId,
-              onSelect: (item: CascaderLevelNode) => {
-                setSelectedOemId(item.id);
-              }
-            });
           }
         }
       }
@@ -2876,9 +2890,9 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               <span>Select a region to view states</span>
             </div>
           )}
-          {cascaderColumns.length === 3 && selectedView === 'preventive-maintenance' && (
+          {cascaderColumns.length === 3 && selectedView === 'preventive-maintenance' && pmLevel === 'charger' && (
             <div className="cascader-next-level-placeholder">
-              <span>Select a state to view {pmLevel === 'station' ? 'stations' : 'charger types'}</span>
+              <span>Select a state to view charger types</span>
             </div>
           )}
           {cascaderColumns.length === 4 && selectedView === 'preventive-maintenance' && pmLevel === 'charger' && (
@@ -2926,7 +2940,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               <span className="policy-tab-label-wrap">
                 Preventive Maintenance
                 <span className="policy-tab-chip">
-                  {pmLevel === 'charger' ? '3/52' : '1/14'}
+                  {pmLevel === 'charger' ? '3/52' : '1/6'}
                 </span>
               </span>
             ),
