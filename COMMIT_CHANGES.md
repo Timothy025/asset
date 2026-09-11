@@ -2,6 +2,34 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 65933f9
+**Date:** 2026-09-11 10:32:18 +0530
+**Message:** feat(policy): add live overlap resolution summary card and coverage breakdown in policy creation modal
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.css
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Replaced the previous "Coverage Report" and existing policies table with a live, plain-language **“Which policy will apply?”** overlap resolution card directly below the hierarchy, charger type, and make selectors:
+1. **Live Outcome in Plain Language**:
+   - Evaluates whether the candidate policy is narrower, broader, tie-break, or clean coverage.
+   - Example 1 (Narrower): *"This policy will apply to all Exicom AC chargers in Tamil Nadu. (24 chargers)"* with clear switch and continuation explanations.
+   - Example 2 (Broader): *"This policy will apply to all chargers in Tamil Nadu, except Exicom AC chargers. (78 chargers)"* with clear exception explanations.
+   - Counts are secondary and in parentheses, with charger groups and winning policy displayed first.
+   - Consistent helper line: *"When policies overlap, the more specific policy applies."*
+2. **Explicit Tie-Break Rule**:
+   - Added an explicit tie-break rule banner when policies overlap across dimensions without one being strictly narrower (e.g. AC + All makes vs All types + Exicom): Make-specific policies (OEM agreements) take precedence for overlapping assets.
+3. **Clickable Policy Links & Non-Disruptive Details Modal**:
+   - Existing policy names in the explanations and breakdown table are rendered as clickable links (`#0284c7`).
+   - Clicking a link opens a clean read-only `Modal` displaying hierarchy scope, charger type, make, frequency, template, approvers, and active status without closing or resetting the user's active creation form.
+4. **Expandable Coverage Breakdown Table**:
+   - Added clean toggle (*“View coverage breakdown”* / *“Hide coverage breakdown”*).
+   - Renders a 2-column table: `Chargers within your selection` and `Policy after creation`.
+   - Distinctive `This policy (New)` tag (`#E23151`) vs clickable existing policy links, removing irrelevant created dates and unrelated policies.
+
+---
+
 ## Commit: 39c359c
 **Date:** 2026-09-11 06:34:27 +0530
 **Message:** fix(maintenance): trigger inline edit only when user gives Edit action and support inline work editing
