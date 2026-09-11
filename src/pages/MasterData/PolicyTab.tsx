@@ -674,27 +674,24 @@ const CoveragePreviewPanel: React.FC<{
     const isCityLevel = rawHierarchy.includes('Coimbatore');
 
     if (isCityLevel) {
-      outcomeHeadline = `This policy will apply to all stations in ${shortHierarchy}.`;
+      outcomeHeadline = `Applies to all stations in ${shortHierarchy}.`;
       outcomeCount = '4 stations';
       subExplanations = [
         <span key="sub-1">
-          These stations will switch from{' '}
+          Switches from{' '}
           <a
             className="overlap-policy-link"
             onClick={(e) => { e.preventDefault(); setViewingPolicy(polTamilNaduStation); }}
           >
             {polTamilNaduStation.name}
           </a>{' '}
-          to this policy because this policy is more specific (City level vs State level).
-        </span>,
-        <span key="sub-2">
+          (more specific), while remaining stations stay on{' '}
           <a
             className="overlap-policy-link"
             onClick={(e) => { e.preventDefault(); setViewingPolicy(polTamilNaduStation); }}
           >
             {polTamilNaduStation.name}
-          </a>{' '}
-          will continue to apply to remaining stations in Tamil Nadu.
+          </a>.
         </span>
       ];
       breakdownItems = [
@@ -702,61 +699,41 @@ const CoveragePreviewPanel: React.FC<{
         { group: 'Remaining stations in Tamil Nadu', count: 14, policyName: polTamilNaduStation.name, policyObj: polTamilNaduStation }
       ];
     } else if (isStateLevel) {
-      outcomeHeadline = `This policy will apply to all stations in ${shortHierarchy}, except stations in Coimbatore.`;
+      outcomeHeadline = `Applies to all stations in ${shortHierarchy}, except Coimbatore.`;
       outcomeCount = '14 stations';
       subExplanations = [
         <span key="sub-1">
-          Stations in Coimbatore will continue using{' '}
+          Coimbatore stations stay on{' '}
           <a
             className="overlap-policy-link"
             onClick={(e) => { e.preventDefault(); setViewingPolicy(polCoimbatoreStation); }}
           >
             {polCoimbatoreStation.name}
           </a>{' '}
-          because that policy is more specific (City level vs State level).
-        </span>,
-        <span key="sub-2">
-          These stations will switch from{' '}
-          <a
-            className="overlap-policy-link"
-            onClick={(e) => { e.preventDefault(); setViewingPolicy(polIndiaStation); }}
-          >
-            {polIndiaStation.name}
-          </a>{' '}
-          to this policy because this policy is more specific than the Country-level policy.
+          (more specific).
         </span>
       ];
       breakdownItems = [
-        { group: 'Stations in Coimbatore', count: 4, policyName: polCoimbatoreStation.name, policyObj: polCoimbatoreStation, note: 'City-level precedence' },
+        { group: 'Coimbatore stations', count: 4, policyName: polCoimbatoreStation.name, policyObj: polCoimbatoreStation },
         { group: `All remaining stations in ${shortHierarchy}`, count: 14, policyName: 'This policy', isNew: true }
       ];
     } else {
-      outcomeHeadline = `This policy will apply to all stations in ${shortHierarchy}, except stations in Tamil Nadu.`;
+      outcomeHeadline = `Applies to all stations in ${shortHierarchy}, except Tamil Nadu.`;
       outcomeCount = '28 stations';
       subExplanations = [
         <span key="sub-1">
-          Stations in Tamil Nadu will continue using{' '}
+          Tamil Nadu stations stay on{' '}
           <a
             className="overlap-policy-link"
             onClick={(e) => { e.preventDefault(); setViewingPolicy(polTamilNaduStation); }}
           >
             {polTamilNaduStation.name}
           </a>{' '}
-          because that policy is more specific (State level).
-        </span>,
-        <span key="sub-2">
-          These stations will switch from{' '}
-          <a
-            className="overlap-policy-link"
-            onClick={(e) => { e.preventDefault(); setViewingPolicy(polIndiaStation); }}
-          >
-            {polIndiaStation.name}
-          </a>{' '}
-          to this policy because this policy is more specific.
+          (more specific).
         </span>
       ];
       breakdownItems = [
-        { group: 'Stations in Tamil Nadu', count: 18, policyName: polTamilNaduStation.name, policyObj: polTamilNaduStation },
+        { group: 'Tamil Nadu stations', count: 18, policyName: polTamilNaduStation.name, policyObj: polTamilNaduStation },
         { group: `All remaining stations in ${shortHierarchy}`, count: 28, policyName: 'This policy', isNew: true }
       ];
     }
@@ -780,28 +757,25 @@ const CoveragePreviewPanel: React.FC<{
 
     if (isSingleType && hasExicom) {
       // Narrower Policy on specific charger type + Exicom (e.g. AC, DC, HPC)
-      const count = currentType === 'AC' ? 24 : currentType === 'DC' ? 18 : currentType === 'HPC' ? 12 : 16;
-      outcomeHeadline = `This policy will apply to all Exicom ${currentType} chargers in ${shortHierarchy}.`;
+      const count = currentType === 'AC' ? 24 : currentType === 'DC' ? 18 : 12;
+      outcomeHeadline = `Applies to all Exicom ${currentType} chargers in ${shortHierarchy}.`;
       outcomeCount = `${count} chargers`;
       subExplanations = [
         <span key="sub-1">
-          These chargers will switch from{' '}
+          Switches from{' '}
           <a
             className="overlap-policy-link"
             onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
           >
             {polExicomAMC.name}
           </a>{' '}
-          to this policy because this policy is more specific.
-        </span>,
-        <span key="sub-2">
+          (more specific), while other Exicom chargers stay on{' '}
           <a
             className="overlap-policy-link"
             onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
           >
             {polExicomAMC.name}
-          </a>{' '}
-          will continue to apply to other Exicom chargers in ${shortHierarchy}.
+          </a>.
         </span>
       ];
       breakdownItems = [
@@ -814,27 +788,24 @@ const CoveragePreviewPanel: React.FC<{
       const multiplier = currentType === 'DC' ? 14 : currentType === 'HPC' ? 10 : 16;
       const chargerCount = activeOems.length * multiplier;
       const parentPol = currentType === 'DC' || currentType === 'HPC' ? polDCGeneral : polACGeneral;
-      outcomeHeadline = `This policy will apply to all ${specificOemsLabel} ${!isAllTypes ? typeLabel + ' ' : ''}chargers in ${shortHierarchy}.`;
+      outcomeHeadline = `Applies to all ${specificOemsLabel} ${!isAllTypes ? typeLabel + ' ' : ''}chargers in ${shortHierarchy}.`;
       outcomeCount = `${chargerCount} chargers`;
       subExplanations = [
         <span key="sub-1">
-          These chargers will switch from{' '}
+          Switches from{' '}
           <a
             className="overlap-policy-link"
             onClick={(e) => { e.preventDefault(); setViewingPolicy(parentPol); }}
           >
             {parentPol.name}
           </a>{' '}
-          to this policy because this policy is more specific.
-        </span>,
-        <span key="sub-2">
+          (more specific), while remaining chargers stay on{' '}
           <a
             className="overlap-policy-link"
             onClick={(e) => { e.preventDefault(); setViewingPolicy(parentPol); }}
           >
             {parentPol.name}
-          </a>{' '}
-          will continue to apply to remaining chargers in ${shortHierarchy}.
+          </a>.
         </span>
       ];
       breakdownItems = [
@@ -845,21 +816,21 @@ const CoveragePreviewPanel: React.FC<{
     } else if (isSingleType && isAllOems) {
       // Specific charger type (AC, DC, HPC) + All makes
       const isAc = currentType === 'AC';
-      const count = isAc ? 36 : currentType === 'DC' ? 42 : currentType === 'HPC' ? 24 : 30;
+      const count = isAc ? 36 : currentType === 'DC' ? 42 : 24;
       const exicomSubCount = isAc ? 24 : currentType === 'DC' ? 18 : 12;
 
-      outcomeHeadline = `This policy will apply to all ${currentType} chargers in ${shortHierarchy}, except Exicom ${currentType} chargers.`;
+      outcomeHeadline = `Applies to all ${currentType} chargers in ${shortHierarchy}, except Exicom ${currentType} chargers.`;
       outcomeCount = `${count} chargers`;
       subExplanations = [
         <span key="sub-1">
-          Exicom ${currentType} chargers will continue using{' '}
+          Exicom {currentType} chargers stay on{' '}
           <a
             className="overlap-policy-link"
             onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
           >
             {polExicomAMC.name}
           </a>{' '}
-          because that policy is more specific.
+          (more specific).
         </span>
       ];
       if (isAc) {
@@ -867,7 +838,7 @@ const CoveragePreviewPanel: React.FC<{
           <div className="overlap-tie-break-banner">
             <span>⚖️</span>
             <span>
-              <strong>Tie-break rule:</strong> Make-specific policy (<a className="overlap-policy-link" onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}>{polExicomAMC.name}</a>) takes precedence over charger-type policy for overlapping Exicom AC chargers.
+              <strong>Tie-break:</strong> Make-specific policy (<a className="overlap-policy-link" onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}>{polExicomAMC.name}</a>) takes precedence over charger type.
             </span>
           </div>
         );
@@ -877,19 +848,19 @@ const CoveragePreviewPanel: React.FC<{
         { group: `All remaining ${currentType} chargers`, count: count, policyName: 'This policy', isNew: true }
       ];
     } else {
-      // Example 2: Broader Policy (Tamil Nadu -> All types -> All makes)
-      outcomeHeadline = `This policy will apply to all chargers in ${shortHierarchy}, except Exicom AC chargers.`;
+      // Broader Policy (e.g. Tamil Nadu -> All types -> All makes)
+      outcomeHeadline = `Applies to all chargers in ${shortHierarchy}, except Exicom AC chargers.`;
       outcomeCount = '78 chargers';
       subExplanations = [
         <span key="sub-1">
-          Exicom AC chargers will continue using{' '}
+          Exicom AC chargers stay on{' '}
           <a
             className="overlap-policy-link"
             onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
           >
             {polExicomAMC.name}
           </a>{' '}
-          because that policy is more specific.
+          (more specific).
         </span>
       ];
       breakdownItems = [
