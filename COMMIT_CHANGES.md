@@ -2,6 +2,23 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: b15aae0
+**Date:** 2026-09-11 11:09:20 +0530
+**Message:** feat(policy): remove CD charger type option
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+- src/utils/policyManagement.ts
+
+**Summary:**
+Removed `CD` from the charger type options:
+1. **Dropdown Options**:
+   - Removed `{ label: 'CD', value: 'CD' }` from `getNarrowFieldValues` in `src/utils/policyManagement.ts`, keeping `All`, `AC`, `DC`, and `HPC`.
+2. **Table Filters**:
+   - Removed `{ text: 'CD', value: 'CD' }` from both PM Policies and Station Maintenance Policies table column filters in `src/pages/MasterData/PolicyTab.tsx`.
+
+---
+
 ## Commit: 535de46
 **Date:** 2026-09-11 11:07:56 +0530
 **Message:** style(policy): update overlap resolution card to primary color #E23151 and caret chevrons
