@@ -22,7 +22,7 @@ import {
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import type { FormInstance } from 'antd/es/form'
-import { SearchOutlined, InfoCircleOutlined, DownOutlined, UpOutlined } from '@ant-design/icons'
+import { SearchOutlined, InfoCircleOutlined, CaretDownOutlined, CaretUpOutlined } from '@ant-design/icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faEdit, faPlus, faCircleCheck, faTrash, faXmark, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs'
@@ -905,7 +905,7 @@ const CoveragePreviewPanel: React.FC<{
         {/* Header */}
         <div className="overlap-resolution-header">
           <div className="overlap-resolution-title">
-            <InfoCircleOutlined style={{ color: '#0284c7', fontSize: 14 }} />
+            <InfoCircleOutlined style={{ color: '#E23151', fontSize: 14 }} />
             <span>Which policy will apply?</span>
           </div>
           <div className="overlap-resolution-helper">
@@ -938,7 +938,7 @@ const CoveragePreviewPanel: React.FC<{
               onClick={() => setIsBreakdownExpanded(!isBreakdownExpanded)}
             >
               <span>{isBreakdownExpanded ? 'Hide' : 'View'} coverage breakdown</span>
-              {isBreakdownExpanded ? <UpOutlined style={{ fontSize: 10 }} /> : <DownOutlined style={{ fontSize: 10 }} />}
+              {isBreakdownExpanded ? <CaretUpOutlined style={{ fontSize: 10, color: '#E23151' }} /> : <CaretDownOutlined style={{ fontSize: 10, color: '#E23151' }} />}
             </Button>
 
             {isBreakdownExpanded && (

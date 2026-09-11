@@ -529,7 +529,7 @@
 }
 
 .overlap-policy-link {
-  color: #0284c7;
+  color: #E23151;
   font-weight: 500;
   cursor: pointer;
   text-decoration: underline;
@@ -538,7 +538,7 @@
 }
 
 .overlap-policy-link:hover {
-  color: #0369a1;
+  color: #c91e3a;
   text-decoration: underline;
 }
 
@@ -560,7 +560,7 @@
   margin-top: 10px;
   padding: 0 !important;
   font-size: 12px !important;
-  color: #0284c7 !important;
+  color: #E23151 !important;
   font-weight: 500 !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -569,7 +569,7 @@
 }
 
 .overlap-breakdown-toggle:hover {
-  color: #0369a1 !important;
+  color: #c91e3a !important;
 }
 
 .overlap-breakdown-container {
