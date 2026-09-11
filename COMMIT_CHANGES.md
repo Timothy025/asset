@@ -4,6 +4,31 @@ This document maintains a chronological record of all commits, changed files, an
 
 ---
 
+## Commit: ddf46e6
+**Date:** 2026-09-11 06:29:55 +0530
+**Message:** fix(maintenance): align remarks condition and multi-response slot editing with work template builder
+
+**Files Modified:**
+- src/components/ChecklistModal/ChecklistModal.tsx
+- src/utils/mediaRemarks.ts
+
+**Summary:**
+Aligned the condition, functionality, and inline editing behavior of remarks in `ChecklistModal` (used across RM and PM modules) with the Work Template Builder page (`WorkTemplateCanvas.tsx`):
+1. **Remarks Display Condition (`showsPerSlotRemarks`)**:
+   - Remarks inputs and display labels are only shown when `showsPerSlotRemarks(dataType, slotCount)` evaluates to true (`slotCount > 1` for multi-response types).
+   - Single-slot items (`slotCount === 1`) for text, number, date, media, image, and document do NOT display remarks fields, matching the builder.
+   - Choice types (`select`, `radio`), `textarea`, and `none` never display remarks fields.
+2. **Multi-Response Slot & Remarks Inline Editor**:
+   - Added the multi-response entries editor to the inline edit card in `ChecklistModal.tsx` matching `WorkTemplateCanvas.tsx`.
+   - Displays slots with response preview controls on the left and remarks label inputs on the right (rendered only when `slotCount > 1`).
+   - Enables `+ Add Another` button (up to max slots: 4 for text/number/date, 20 for media/doc), which dynamically unlocks per-slot remarks once multiple slots are present.
+   - Enables trash icon to delete slots down to 1 (which removes remarks inputs when only 1 slot remains).
+   - Fixed `handleStartInlineEdit` and type change handler so non-choice types default to single-slot `['']` rather than injecting spurious options.
+3. **Demo Attachment Logic (`mediaRemarks.ts`)**:
+   - Updated `exampleAttachmentValues` and `exampleAttachmentRemarks` to respect task `matchCount` and `options.length` rather than hardcoding 4 demo slots with remarks for single-upload tasks.
+
+---
+
 ## Commit: 2e035a7
 **Date:** 2026-09-10 18:05:55 +0530
 **Message:** style(ChecklistModal): use application primary color #E23151 for inline edit primary buttons and card accents
