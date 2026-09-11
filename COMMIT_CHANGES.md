@@ -2,6 +2,24 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: ae4c4df
+**Date:** 2026-09-11 17:01:53 +0530
+**Message:** fix(maintenance): restore top Add Task button placement beside template selector when empty
+
+**Files Modified:**
+- src/components/IssueWorkModal/IssueWorkModal.tsx
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+Restored previous header placement for the "Add Task" button when the task list is empty:
+1. **Header Layout**:
+   - When no template is selected and no tasks exist (`!selectedTemplate.templateId && localWorkTasks.length === 0`), the header displays `[ Add Task ]` side-by-side with `[ Select Template ]` (flex: 1 each) exactly as it was previously.
+   - When a template is selected or tasks exist, the header cleanly shows the `Tasks` title with the template selector dropdown.
+2. **Body Empty State**:
+   - When empty, the body renders the standard `<Empty description="Select a template or add a task" />` placeholder.
+
+---
+
 ## Commit: 659329e
 **Date:** 2026-09-11 16:56:41 +0530
 **Message:** feat(maintenance): align task panel in Reactive & Preventive modals with WorkTemplateCanvas and 3-dots edit/delete
