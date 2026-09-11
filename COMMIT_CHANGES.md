@@ -2,6 +2,23 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 2e2f451
+**Date:** 2026-09-11 14:55:03 +0530
+**Message:** refactor(policy): remove Frequency and Work Template columns from Preventive Maintenance table
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Removed the `Frequency` and `Work Template` columns from the Preventive Maintenance policy table in Master Data:
+1. **Column Removal**:
+   - Removed `Frequency` column from `maintenancePolicyColumns`.
+   - Removed `Work Template` column from `maintenancePolicyColumns`.
+2. **Clean-up**:
+   - Removed unused `renderTemplateHoverCard` helper function.
+
+---
+
 ## Commit: ab10c2f
 **Date:** 2026-09-11 14:18:50 +0530
 **Message:** style(policy): shorten overlap resolution sentences for clarity and readability
