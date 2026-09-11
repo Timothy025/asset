@@ -2,6 +2,22 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 39c359c
+**Date:** 2026-09-11 06:34:27 +0530
+**Message:** fix(maintenance): trigger inline edit only when user gives Edit action and support inline work editing
+
+**Files Modified:**
+- src/components/ChecklistModal/ChecklistModal.tsx
+
+**Summary:**
+1. **Trigger Inline Edit Only on Explicit Action**:
+   - Removed accidental click-to-edit triggers on task headings, section headings, and checklist title labels in `ChecklistModal.tsx`.
+   - Clicking regular text now performs standard selection/viewing rather than unintentionally opening edit form controls.
+   - Inline editing for tasks, sections, and checklists now activates strictly when the user selects the "Edit" action from the item's 3-dots action menu (`key: 'edit'`).
+2. **Inline Work Title Editing**:
+   - Replaced the secondary popup modal for editing Work title with inline editing in the modal header.
+   - When selecting "Edit" from the header 3-dots dropdown menu, the Work title is transformed into an inline input field with Save (`#E23151`) and Cancel controls, eliminating unnecessary nested popups.
+
 ---
 
 ## Commit: ddf46e6
