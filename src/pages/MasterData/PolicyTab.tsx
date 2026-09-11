@@ -554,7 +554,15 @@ const CoveragePreviewPanel: React.FC<{
   const shortHierarchy = rawHierarchy.split('>').pop()?.trim() || 'Selected Scope';
 
   // Helper to find existing policy objects or provide realistic fallbacks for inspection
-  const findPolicyObj = (type: string, oem: string, fallbackName: string, fallbackTemplate: string, fallbackFrequency = 3, targetWorkType = 'Charger') => {
+  const findPolicyObj = (
+    type: string,
+    oem: string,
+    fallbackName: string,
+    fallbackTemplate: string,
+    fallbackFrequency = 3,
+    targetWorkType = 'Charger',
+    fallbackWorks?: Array<{ name: string; templateTitle?: string; frequency?: number | string }>
+  ) => {
     const found = existingPolicies.find((p: any) => {
       const pConditions = p.conditions || [];
       const typeCond = pConditions.find((c: any) => c.field === 'chargerType');
@@ -575,6 +583,18 @@ const CoveragePreviewPanel: React.FC<{
       return matchesWorkType && matchesType && matchesOem;
     });
 
+    const works = found
+      ? getPolicyWorks(found)
+      : (fallbackWorks && fallbackWorks.length > 0
+          ? fallbackWorks
+          : [
+              {
+                name: fallbackTemplate || fallbackName,
+                templateTitle: fallbackTemplate,
+                frequency: fallbackFrequency
+              }
+            ]);
+
     return {
       id: found?.id || 'POL-PREV',
       name: found ? (found.policyName || found.name) : fallbackName,
@@ -585,7 +605,10 @@ const CoveragePreviewPanel: React.FC<{
       chargerType: type,
       oem: oem,
       approver1: found?.approver1 || 'Emily Davis',
-      approver2: found?.approver2 || 'David Kim'
+      approver2: found?.approver2 || 'David Kim',
+      works,
+      assetCarePlan: found?.assetCarePlan,
+      workNames: found?.workNames
     };
   };
 
@@ -608,9 +631,18 @@ const CoveragePreviewPanel: React.FC<{
 
   if (isStationWork) {
     // ── Station Work Type Resolution ──
-    const polIndiaStation = findPolicyObj('All', 'All', 'Quarterly AC Station General PM', 'Standard AC Charger PM Checklist', 3, 'Station');
-    const polTamilNaduStation = findPolicyObj('All', 'All', 'Monthly Spare Parts & Cable Inspection', 'Transformer & Switchgear Check', 1, 'Station');
-    const polCoimbatoreStation = findPolicyObj('All', 'All', 'Updated Frequency Example PM', 'Standard AC Charger PM Checklist', 6, 'Station');
+    const polIndiaStation = findPolicyObj('All', 'All', 'Quarterly AC Station General PM', 'Standard AC Charger PM Checklist', 3, 'Station', [
+      { name: 'AC Station Routine Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 },
+      { name: 'Earth Pit & Surge Protection Check', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
+    ]);
+    const polTamilNaduStation = findPolicyObj('All', 'All', 'Monthly Spare Parts & Cable Inspection', 'Transformer & Switchgear Check', 1, 'Station', [
+      { name: 'Monthly Spare Parts & Cable Inspection', templateTitle: 'Transformer & Switchgear Check', frequency: 1 },
+      { name: 'Station Enclosure & Earthing Audit', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 }
+    ]);
+    const polCoimbatoreStation = findPolicyObj('All', 'All', 'Updated Frequency Example PM', 'Standard AC Charger PM Checklist', 6, 'Station', [
+      { name: 'Updated Frequency Example PM', templateTitle: 'Standard AC Charger PM Checklist', frequency: 6 },
+      { name: 'Semi-Annual Cable Integrity Test', templateTitle: 'Transformer & Switchgear Check', frequency: 6 }
+    ]);
 
     const isStateLevel = rawHierarchy.includes('Tamil Nadu') && !rawHierarchy.includes('Coimbatore');
     const isCityLevel = rawHierarchy.includes('Coimbatore');
@@ -692,10 +724,55 @@ const CoveragePreviewPanel: React.FC<{
     const hasExicom = activeOems.includes('Exicom');
     const specificOemsLabel = activeOems.length > 0 ? activeOems.join(', ') : 'All';
 
-    const polExicomAMC = findPolicyObj('All', 'Exicom', 'Exicom — Tamil Nadu AMC', 'Exicom OEM Routine Check', 3);
-    const polDCGeneral = findPolicyObj('DC', 'All', 'DC Fast Charger General PM', 'DC Fast Charger PM Routine', 6);
-    const polACGeneral = findPolicyObj('AC', 'All', 'AC Charger Fleet Maintenance', 'Standard AC Charger PM Checklist', 3);
-    const polGlobalDefault = findPolicyObj('All', 'All', 'Global default PM Policy', 'Quarterly General Inspection', 3);
+    const polExicomAMC = findPolicyObj(
+      'All',
+      'Exicom',
+      'Exicom — Tamil Nadu AMC',
+      'Exicom OEM Routine Check',
+      3,
+      'Charger',
+      [
+        { name: 'Exicom OEM Routine Check', templateTitle: 'Exicom OEM Routine Check', frequency: 3 },
+        { name: 'Power Module & Thermal Inspection', templateTitle: 'DC Fast Charger PM Routine', frequency: 6 }
+      ]
+    );
+    const polDCGeneral = findPolicyObj(
+      'DC',
+      'All',
+      'DC Fast Charger General PM',
+      'DC Fast Charger PM Routine',
+      6,
+      'Charger',
+      [
+        { name: 'DC Fast Charger PM Routine', templateTitle: 'DC Fast Charger PM Routine', frequency: 6 },
+        { name: 'Standard AC Charger PM Checklist', templateTitle: 'Standard AC Charger PM Checklist', frequency: 6 },
+        { name: 'Cooling System & Filter Cleaning', templateTitle: 'Standard AC Charger PM Checklist', frequency: 6 }
+      ]
+    );
+    const polACGeneral = findPolicyObj(
+      'AC',
+      'All',
+      'AC Charger Fleet Maintenance',
+      'Standard AC Charger PM Checklist',
+      3,
+      'Charger',
+      [
+        { name: 'Monthly PM for EV Infra', templateTitle: 'Monthly PM for EV Infra', frequency: 1 },
+        { name: 'Transformer & Switchgear Check', templateTitle: 'Transformer & Switchgear Check', frequency: 1 }
+      ]
+    );
+    const polGlobalDefault = findPolicyObj(
+      'All',
+      'All',
+      'Global default PM Policy',
+      'Quarterly General Inspection',
+      3,
+      'Charger',
+      [
+        { name: 'Quarterly General Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 },
+        { name: 'Emergency Stop & Safety Interlock Check', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
+      ]
+    );
 
     if (isSingleType && hasExicom) {
       // Narrower Policy on specific charger type + Exicom (e.g. AC, DC, HPC)
@@ -931,44 +1008,81 @@ const CoveragePreviewPanel: React.FC<{
             Close
           </Button>
         ]}
-        width={560}
+        width={580}
       >
-        {viewingPolicy && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-              <span style={{ color: '#64748b', fontSize: 12.5 }}>Hierarchy Scope:</span>
-              <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.hierarchyPath}</span>
-            </div>
-            {viewingPolicy.workType !== 'Station' && (
-              <>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                  <span style={{ color: '#64748b', fontSize: 12.5 }}>Charger Type:</span>
-                  <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.chargerType || 'All'}</span>
+        {viewingPolicy && (() => {
+          const works = (viewingPolicy.works && viewingPolicy.works.length > 0)
+            ? viewingPolicy.works
+            : getPolicyWorks(viewingPolicy);
+
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+                <span style={{ color: '#64748b', fontSize: 12.5 }}>Hierarchy Scope:</span>
+                <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.hierarchyPath}</span>
+              </div>
+              {viewingPolicy.workType !== 'Station' && (
+                <>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+                    <span style={{ color: '#64748b', fontSize: 12.5 }}>Charger Type:</span>
+                    <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.chargerType || 'All'}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+                    <span style={{ color: '#64748b', fontSize: 12.5 }}>OEM / Make:</span>
+                    <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.oem || 'All'}</span>
+                  </div>
+                </>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+                <span style={{ color: '#64748b', fontSize: 12.5 }}>Primary Approver:</span>
+                <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.approver1}</span>
+              </div>
+
+              {/* Multiple Works Configuration */}
+              <div style={{ marginTop: 4 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <span style={{ color: '#334155', fontSize: 12.5, fontWeight: 600 }}>
+                    Configured Works ({works.length})
+                  </span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                  <span style={{ color: '#64748b', fontSize: 12.5 }}>OEM / Make:</span>
-                  <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.oem || 'All'}</span>
+                <div style={{ border: '1px solid #e2e8f0', borderRadius: 6, overflow: 'hidden' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                    <thead>
+                      <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+                        <th style={{ padding: '8px 12px', fontWeight: 600 }}>Work Name</th>
+                        <th style={{ padding: '8px 12px', fontWeight: 600, width: '130px' }}>Frequency</th>
+                        <th style={{ padding: '8px 12px', fontWeight: 600 }}>Work Template</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {works.map((w: any, idx: number) => (
+                        <tr
+                          key={idx}
+                          style={{
+                            borderBottom: idx < works.length - 1 ? '1px solid #f1f5f9' : 'none',
+                            backgroundColor: idx % 2 === 1 ? '#fafafa' : '#ffffff'
+                          }}
+                        >
+                          <td style={{ padding: '8px 12px', color: '#1e293b', fontWeight: 500 }}>
+                            {w.name || `Work ${idx + 1}`}
+                          </td>
+                          <td style={{ padding: '8px 12px', color: '#475569' }}>
+                            {w.frequency !== undefined
+                              ? formatPmFrequencyMonths(w.frequency)
+                              : `Every ${viewingPolicy.frequency || 3} months`}
+                          </td>
+                          <td style={{ padding: '8px 12px', color: '#475569' }}>
+                            {w.templateTitle || viewingPolicy.templateTitle || '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-              </>
-            )}
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-              <span style={{ color: '#64748b', fontSize: 12.5 }}>Inspection Frequency:</span>
-              <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>Every {viewingPolicy.frequency} months</span>
+              </div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-              <span style={{ color: '#64748b', fontSize: 12.5 }}>Work Template:</span>
-              <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.templateTitle}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-              <span style={{ color: '#64748b', fontSize: 12.5 }}>Primary Approver:</span>
-              <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.approver1}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: '#64748b', fontSize: 12.5 }}>Status:</span>
-              <Tag color="green" style={{ margin: 0 }}>Active</Tag>
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </Modal>
     </>
   );
