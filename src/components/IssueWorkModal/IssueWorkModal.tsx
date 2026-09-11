@@ -1752,66 +1752,91 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
             </Form.Item>
 
             <div className="issue-work-tasks-panel">
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '12px',
-                marginBottom: '8px'
-              }}>
+              {(!selectedTemplate?.templateId && localWorkTasks.length === 0) ? (
                 <div style={{
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  color: '#262626',
-                  flexShrink: 0
+                  display: 'flex',
+                  alignItems: 'center',
+                  marginBottom: '8px',
+                  gap: '8px'
                 }}>
-                  Tasks
+                  <Button
+                    icon={<FontAwesomeIcon icon={faPlus} />}
+                    onClick={() => {
+                      setLocalWorkTasks([createFlatTaskFromPalette('none')]);
+                    }}
+                    style={{ borderRadius: '6px', flex: 1 }}
+                  >
+                    Add Task
+                  </Button>
+                  <Select
+                    showSearch
+                    placeholder="Select Template"
+                    style={{ flex: 1 }}
+                    value={selectedTemplate?.templateId || undefined}
+                    onChange={handleTemplateSelect}
+                    optionFilterProp="children"
+                    filterOption={(input, option) => {
+                      const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                      return label.toLowerCase().includes(input.toLowerCase());
+                    }}
+                  >
+                    {WORK_MOCK_TEMPLATES.map((template) => (
+                      <Option key={template.templateId} value={template.templateId}>
+                        {template.templateTitle}
+                      </Option>
+                    ))}
+                  </Select>
                 </div>
-                <Select
-                  showSearch
-                  placeholder="Select Template"
-                  style={{ width: 260, maxWidth: '60%' }}
-                  value={selectedTemplate?.templateId || undefined}
-                  onChange={handleTemplateSelect}
-                  optionFilterProp="children"
-                  filterOption={(input, option) => {
-                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                    return label.toLowerCase().includes(input.toLowerCase());
-                  }}
-                  allowClear
-                  onClear={() => {
-                    setSelectedTemplate(null);
-                    form.setFieldValue('template', undefined);
-                    setLocalWorkTasks([]);
-                  }}
-                >
-                  {WORK_MOCK_TEMPLATES.map((template) => (
-                    <Option key={template.templateId} value={template.templateId}>
-                      {template.templateTitle}
-                    </Option>
-                  ))}
-                </Select>
-              </div>
+              ) : (
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  marginBottom: '8px'
+                }}>
+                  <div style={{
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    color: '#262626',
+                    flexShrink: 0
+                  }}>
+                    Tasks
+                  </div>
+                  <Select
+                    showSearch
+                    placeholder="Select Template"
+                    style={{ width: 260, maxWidth: '60%' }}
+                    value={selectedTemplate?.templateId || undefined}
+                    onChange={handleTemplateSelect}
+                    optionFilterProp="children"
+                    filterOption={(input, option) => {
+                      const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                      return label.toLowerCase().includes(input.toLowerCase());
+                    }}
+                    allowClear
+                    onClear={() => {
+                      setSelectedTemplate(null);
+                      form.setFieldValue('template', undefined);
+                      setLocalWorkTasks([]);
+                    }}
+                  >
+                    {WORK_MOCK_TEMPLATES.map((template) => (
+                      <Option key={template.templateId} value={template.templateId}>
+                        {template.templateTitle}
+                      </Option>
+                    ))}
+                  </Select>
+                </div>
+              )}
 
               <div className="issue-work-tasks-panel-body">
                 {!selectedTemplate?.templateId && localWorkTasks.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '40px 16px' }}>
-                    <Empty
-                      image={Empty.PRESENTED_IMAGE_SIMPLE}
-                      description="Select a template or add tasks"
-                      style={{ marginBottom: '16px' }}
-                    />
-                    <Button
-                      type="dashed"
-                      icon={<FontAwesomeIcon icon={faPlus} />}
-                      onClick={() => {
-                        setLocalWorkTasks([createFlatTaskFromPalette('none')]);
-                      }}
-                      style={{ borderRadius: '6px' }}
-                    >
-                      Add Task
-                    </Button>
-                  </div>
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description="Select a template or add a task"
+                    style={{ marginTop: '60px' }}
+                  />
                 ) : (
                   <WorkTemplateCanvas
                     tasks={localWorkTasks}
