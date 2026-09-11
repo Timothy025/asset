@@ -2,6 +2,21 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 32a5c7e
+**Date:** 2026-09-11 10:56:13 +0530
+**Message:** style(policy): display Narrow it further rules in single line with balanced dropdown widths
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Updated the "Narrow it further" rule rows in the Policy Creation Modal to display on a single horizontal line:
+1. Converted `.policy-rule-block` into a horizontal flex container (`display: flex`, `gap: 14px`, `flexWrap: nowrap`).
+2. Placed both rules (`When Charger type is [Select values]` and `AND Make is [Select values]`) side-by-side on the same line.
+3. Assigned `flex: 1` to each rule and its dropdown input container, reducing excessive dropdown input box width and giving both dropdowns balanced, compact dimensions.
+
+---
+
 ## Commit: 4cbc1ad
 **Date:** 2026-09-11 10:46:57 +0530
 **Message:** feat(policy): show overlap resolution card only when all scope fields are filled and add station work type support
