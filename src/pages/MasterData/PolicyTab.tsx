@@ -1126,10 +1126,30 @@ const PolicyScopeFields: React.FC<{
       <div className="policy-editor-section-title">
         Narrow it further
       </div>
-      <div className="policy-rule-block">
+      <div className="policy-rule-block" style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'nowrap' }}>
         {POLICY_NARROW_FIELDS.map((option, index) => (
-          <div className="policy-rule-row" key={option.value} style={{ alignItems: 'center' }}>
-            <span className="policy-rule-and" style={{ width: 36, display: 'inline-block', paddingTop: 0 }}>{index === 0 ? 'When' : 'AND'}</span>
+          <div
+            className="policy-rule-row"
+            key={option.value}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              marginBottom: 0,
+              flex: 1
+            }}
+          >
+            <span
+              className="policy-rule-and"
+              style={{
+                width: index === 0 ? 38 : 30,
+                display: 'inline-block',
+                paddingTop: 0,
+                flexShrink: 0
+              }}
+            >
+              {index === 0 ? 'When' : 'AND'}
+            </span>
             
             <Form.Item
               name={['conditions', index, 'field']}
@@ -1139,7 +1159,14 @@ const PolicyScopeFields: React.FC<{
               <Input />
             </Form.Item>
             
-            <span className="policy-rule-field-label" style={{ width: 86, display: 'inline-block', paddingTop: 0 }}>
+            <span
+              className="policy-rule-field-label"
+              style={{
+                display: 'inline-block',
+                paddingTop: 0,
+                flexShrink: 0
+              }}
+            >
               {option.label}
             </span>
 
@@ -1150,9 +1177,9 @@ const PolicyScopeFields: React.FC<{
             >
               <Input />
             </Form.Item>
-            <span className="policy-rule-operator" style={{ marginRight: 2, paddingTop: 0 }}>is</span>
+            <span className="policy-rule-operator" style={{ marginRight: 2, paddingTop: 0, flexShrink: 0 }}>is</span>
             
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: 100 }}>
               <Form.Item
                 name={['conditions', index, 'values']}
                 style={{ marginBottom: 0 }}
