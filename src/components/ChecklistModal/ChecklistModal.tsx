@@ -652,6 +652,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   }
   const [inlineEditingItemId, setInlineEditingItemId] = useState<string | null>(null);
   const [inlineEditDraft, setInlineEditDraft] = useState<InlineEditDraft | null>(null);
+  const [isInlineEditingWorkTitle, setIsInlineEditingWorkTitle] = useState(false);
+  const [inlineWorkTitle, setInlineWorkTitle] = useState('');
   const [commentText, setCommentText] = useState('');
   
   const currentUserName = project?.manager || 'Sarah Johnson';
@@ -1727,6 +1729,36 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     });
   };
 
+  const handleStartInlineEditWorkTitle = () => {
+    setInlineWorkTitle(task?.title || workMeta?.templateTitle || '');
+    setIsInlineEditingWorkTitle(true);
+  };
+
+  const handleSaveInlineWorkTitle = () => {
+    const trimmed = inlineWorkTitle.trim();
+    if (!trimmed) {
+      message.warning('Please enter a work title');
+      return;
+    }
+    if (task) {
+      task.title = trimmed;
+    }
+    if (workMeta) {
+      workMeta.templateTitle = trimmed;
+    }
+    if (onEditWork) {
+      onEditWork({
+        id: workMeta?.workId || task?.id || '',
+        title: trimmed,
+        stationName: workMeta?.stationName || workMeta?.location || '',
+        lead: leads[0] || workMeta?.lead,
+        assignee: assignees[0] || (typeof task?.assignee === 'string' ? task.assignee : '')
+      });
+    }
+    setIsInlineEditingWorkTitle(false);
+    message.success('Work title updated successfully');
+  };
+
   const handleOpenEditWorkModal = () => {
     const startVal = localDateRange[0];
     const endVal = localDateRange[1];
@@ -2137,10 +2169,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             ) : (
               <Text
                 strong
-                style={{ fontSize: 14, color: '#1e293b', cursor: !readOnly ? 'pointer' : 'default' }}
-                onClick={() => {
-                  if (!readOnly) handleStartInlineEdit(item);
-                }}
+                style={{ fontSize: 14, color: '#1e293b' }}
               >
                 {label}
               </Text>
@@ -2220,10 +2249,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               ) : (
                 <Text
                   strong
-                  style={{ fontSize: 13, color: '#334155', cursor: !readOnly ? 'pointer' : 'default' }}
-                  onClick={() => {
-                    if (!readOnly) handleStartInlineEdit(item);
-                  }}
+                  style={{ fontSize: 13, color: '#334155' }}
                 >
                   {label}
                 </Text>
@@ -2579,15 +2605,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 <span className="checklist-work-task-number">{taskNumber}.</span>
               ) : null}
               <span
-                onClick={() => {
-                  if (!readOnly) {
-                    handleStartInlineEdit(item);
-                  }
-                }}
                 className="checklist-work-task-heading"
                 style={{
                   color: isNACard ? '#8c8c8c' : '#262626',
-                  cursor: readOnly ? 'default' : 'pointer'
+                  cursor: 'default'
                 }}
               >
                 {label || 'Untitled task'}
@@ -3295,9 +3316,39 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   </Tooltip>
                 );
               })()}
-              <Title level={5} style={{ margin: 0 }}>
-                {task?.title || 'Checklist'}
-              </Title>
+              {isInlineEditingWorkTitle ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Input
+                    size="small"
+                    value={inlineWorkTitle}
+                    onChange={(e) => setInlineWorkTitle(e.target.value)}
+                    style={{ fontWeight: 600, fontSize: 14, minWidth: 200, maxWidth: 360 }}
+                    autoFocus
+                    placeholder="Work title"
+                    onPressEnter={handleSaveInlineWorkTitle}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') setIsInlineEditingWorkTitle(false);
+                    }}
+                  />
+                  <Button
+                    size="small"
+                    type="primary"
+                    className="checklist-work-inline-save-btn"
+                    style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+                    icon={<FontAwesomeIcon icon={faCheck} />}
+                    onClick={handleSaveInlineWorkTitle}
+                  />
+                  <Button
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faXmark} />}
+                    onClick={() => setIsInlineEditingWorkTitle(false)}
+                  />
+                </div>
+              ) : (
+                <Title level={5} style={{ margin: 0 }}>
+                  {task?.title || 'Checklist'}
+                </Title>
+              )}
               <Space size="small">
 
                 <Tooltip title="Attachments">
@@ -3392,7 +3443,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       key: 'edit',
                       label: 'Edit',
                       icon: <FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />,
-                      onClick: handleOpenEditWorkModal
+                      onClick: handleStartInlineEditWorkTitle
                     },
                     {
                       key: 'delete',
