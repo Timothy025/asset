@@ -2,6 +2,20 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 44e322e
+**Date:** 2026-09-11 17:06:38 +0530
+**Message:** fix(policy): change Work Name to Policy Name in Approver & Assignee Create Policy modal
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Updated the field label and validation rule in the Create/Edit Policy modal for the Approver and Assignee workflow:
+1. Changed form item label from `Work Name` to `Policy Name`.
+2. Updated required field error message from `Please enter work name` to `Please enter policy name`.
+
+---
+
 ## Commit: ae4c4df
 **Date:** 2026-09-11 17:01:53 +0530
 **Message:** fix(maintenance): restore top Add Task button placement beside template selector when empty
