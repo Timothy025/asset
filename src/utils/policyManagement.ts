@@ -901,7 +901,6 @@ export function getNarrowFieldValues(
       allOption,
       { label: 'AC', value: 'AC' },
       { label: 'DC', value: 'DC' },
-      { label: 'CD', value: 'CD' },
       { label: 'HPC', value: 'HPC' }
     ]
   }

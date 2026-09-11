@@ -779,7 +779,7 @@ const CoveragePreviewPanel: React.FC<{
     const polGlobalDefault = findPolicyObj('All', 'All', 'Global default PM Policy', 'Quarterly General Inspection', 3);
 
     if (isSingleType && hasExicom) {
-      // Narrower Policy on specific charger type + Exicom (e.g. AC, DC, CD, HPC)
+      // Narrower Policy on specific charger type + Exicom (e.g. AC, DC, HPC)
       const count = currentType === 'AC' ? 24 : currentType === 'DC' ? 18 : currentType === 'HPC' ? 12 : 16;
       outcomeHeadline = `This policy will apply to all Exicom ${currentType} chargers in ${shortHierarchy}.`;
       outcomeCount = `${count} chargers`;
@@ -843,7 +843,7 @@ const CoveragePreviewPanel: React.FC<{
         { group: 'All remaining chargers', count: 42, policyName: parentPol.name, policyObj: parentPol }
       ];
     } else if (isSingleType && isAllOems) {
-      // Specific charger type (AC, DC, CD, HPC) + All makes
+      // Specific charger type (AC, DC, HPC) + All makes
       const isAc = currentType === 'AC';
       const count = isAc ? 36 : currentType === 'DC' ? 42 : currentType === 'HPC' ? 24 : 30;
       const exicomSubCount = isAc ? 24 : currentType === 'DC' ? 18 : 12;
@@ -1798,7 +1798,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             { text: 'All', value: 'All' },
             { text: 'AC', value: 'AC' },
             { text: 'DC', value: 'DC' },
-            { text: 'CD', value: 'CD' },
             { text: 'HPC', value: 'HPC' }
           ],
           onFilter: (value: any, record: PMPolicy) => {
@@ -2317,7 +2316,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             { text: 'All', value: 'All' },
             { text: 'AC', value: 'AC' },
             { text: 'DC', value: 'DC' },
-            { text: 'CD', value: 'CD' },
             { text: 'HPC', value: 'HPC' }
           ],
           onFilter: (value: any, record: MaintenancePolicy) => {
