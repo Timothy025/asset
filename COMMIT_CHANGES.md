@@ -2,6 +2,27 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: ab10c2f
+**Date:** 2026-09-11 14:18:50 +0530
+**Message:** style(policy): shorten overlap resolution sentences for clarity and readability
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Streamlined and shortened sentences in the live "Which policy will apply?" overlap resolution card:
+1. **Punchy Headline**:
+   - Shortened `This policy will apply to...` to `Applies to...` across all station and charger scenarios.
+2. **Concise Outcome Sentences**:
+   - Replaced multi-line redundant explanations with a single clean, natural sentence:
+     e.g., `Switches from [Policy] (more specific), while remaining chargers stay on [Policy].`
+   - Replaced `Exicom chargers will continue using [Policy] because that policy is more specific` with `Exicom chargers stay on [Policy] (more specific)`.
+   - Fixed unescaped `${...}` JSX text interpolation that displayed `$West`.
+3. **Compact Tie-Break Banner**:
+   - Condensed tie-break explanation text to a direct summary line.
+
+---
+
 ## Commit: b15aae0
 **Date:** 2026-09-11 11:09:20 +0530
 **Message:** feat(policy): remove CD charger type option
