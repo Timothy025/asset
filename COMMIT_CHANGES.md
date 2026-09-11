@@ -2,6 +2,21 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: b716ff5
+**Date:** 2026-09-11 11:02:29 +0530
+**Message:** style(policy): minimize gap between charger type dropdown and AND label
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Closed the large gap between the Charger Type dropdown and the "AND" label:
+1. Reduced the inter-rule gap between the Charger Type block and the Make block from 20px to 10px.
+2. Fitted the Charger Type dropdown container to a clean 135px with `width: 100%` on the `<Select>` component, eliminating empty trailing whitespace.
+3. Placed the "AND" label immediately 10px after the visual boundary of the Charger Type dropdown box.
+
+---
+
 ## Commit: b02ce3e
 **Date:** 2026-09-11 10:57:37 +0530
 **Message:** style(policy): use natural word spacing for narrow rules and expand Make dropdown width
