@@ -2,6 +2,21 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: b02ce3e
+**Date:** 2026-09-11 10:57:37 +0530
+**Message:** style(policy): use natural word spacing for narrow rules and expand Make dropdown width
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Polished the "Narrow it further" single-line rule row in the Policy Creation Modal:
+1. Converted labels ("When", "Charger type", "is", "AND", "Make", "is") to natural text spacing (`gap: 6px`, `width: 'auto'`), removing fixed width gaps for smooth sentence readability.
+2. Kept Charger Type dropdown compact (`width: 160px`) as it only requires AC/DC selection.
+3. Expanded the Make dropdown (`flex: 1.4`, `minWidth: 220px`) to provide ample room for selecting and displaying multiple OEM tags.
+
+---
+
 ## Commit: 32a5c7e
 **Date:** 2026-09-11 10:56:13 +0530
 **Message:** style(policy): display Narrow it further rules in single line with balanced dropdown widths
