@@ -58,7 +58,11 @@ export const exampleAttachmentValues = (item: {
     return options.map((option) => exampleDocumentName(option))
   }
   if (wantsPhotoEvidence(item)) {
-    const count = options.length > 1 ? options.length : Math.min(4, PM_DEMO_PHOTOS.length)
+    const matchCount = (() => {
+      const m = (item.description || item.label || '').match(/upload\s+(\d+)\s+(photo|image|file|media)/i)
+      return m ? parseInt(m[1], 10) : 0
+    })()
+    const count = options.length > 1 ? options.length : matchCount > 1 ? matchCount : 1
     const idHash = (item.id || item.description || item.label || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0)
     return Array.from({ length: count }, (_, index) => PM_DEMO_PHOTOS[(idHash + index) % PM_DEMO_PHOTOS.length].src)
   }
@@ -77,11 +81,22 @@ export const exampleAttachmentRemarks = (item: {
   if (!wantsPhotoEvidence(item) || isDocumentEvidenceItem(item)) {
     return item.options?.length ? [...item.options] : undefined
   }
-  const options = item.options?.length ? item.options : ['']
-  const count = options.length > 1 ? options.length : Math.min(4, PM_DEMO_PHOTOS.length)
+  const matchCount = (() => {
+    const m = (item.description || item.label || '').match(/upload\s+(\d+)\s+(photo|image|file|media)/i)
+    return m ? parseInt(m[1], 10) : 0
+  })()
+  const rawEntries = item.options?.length && (item.options.length > 1 || item.options[0])
+    ? item.options
+    : matchCount > 1
+      ? Array.from({ length: matchCount }, (_, i) => `Photo ${i + 1}`)
+      : undefined
+
+  if (!rawEntries || rawEntries.length <= 1) {
+    return rawEntries
+  }
   const idHash = (item.id || item.description || item.label || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0)
-  return Array.from({ length: count }, (_, index) => {
-    const existing = String(options[index] || '').trim()
+  return Array.from({ length: rawEntries.length }, (_, index) => {
+    const existing = String(rawEntries[index] || '').trim()
     if (existing) return existing
     return PM_DEMO_PHOTOS[(idHash + index) % PM_DEMO_PHOTOS.length].remark
   })

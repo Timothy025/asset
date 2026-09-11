@@ -1576,9 +1576,15 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     setInlineEditingItemId(item.id);
     const isRadio = item.choiceStyle === 'radio';
     const draftType: ChecklistItem['type'] | 'radio' = isRadio ? 'radio' : item.type;
+    const isChoice = draftType === 'select' || draftType === 'radio';
+    const isMulti = isMultiEntryType(item.type);
     const initialOptions = item.options && item.options.length > 0
       ? [...item.options]
-      : (draftType === 'select' || draftType === 'radio' ? ['Yes', 'No'] : ['Option 1', 'Option 2']);
+      : isChoice
+        ? (draftType === 'radio' ? ['Yes', 'No'] : ['Option 1', 'Option 2'])
+        : isMulti
+          ? ['']
+          : [];
 
     setInlineEditDraft({
       id: item.id,
@@ -1607,6 +1613,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     const isRadio = inlineEditDraft.type === 'radio';
     const finalType: ChecklistItem['type'] = isRadio ? 'select' : (inlineEditDraft.type as ChecklistItem['type']);
     const cleanOptions = (inlineEditDraft.options || []).map(o => o.trim()).filter(Boolean);
+    const isMulti = isMultiEntryType(finalType);
 
     const updatedItems = effectiveChecklist.items.map((it) => {
       if (it.id !== inlineEditDraft.id) return it;
@@ -1618,7 +1625,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         choiceStyle: isRadio ? ('radio' as const) : undefined,
         options: (finalType === 'select' || isRadio)
           ? (cleanOptions.length > 0 ? cleanOptions : ['Yes', 'No'])
-          : it.options,
+          : isMulti
+            ? (inlineEditDraft.options?.length ? inlineEditDraft.options : [''])
+            : undefined,
         assignee: inlineEditDraft.assignee || undefined
       };
     });
@@ -1835,10 +1844,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       const m = (item.label || item.description || '').match(/upload\s+(\d+)\s+(photo|image|file|media)/i);
       return m ? parseInt(m[1], 10) : 0;
     })();
-    if ((!item.options || item.options.length <= 1) && matchCount > 1) {
-      return Array.from({ length: matchCount }, (_, i) => `Photo ${i + 1}`);
-    }
-    return item.options && item.options.length > 0 ? item.options : [''];
+    const rawEntries = item.options?.length && (item.options.length > 1 || item.options[0])
+      ? item.options
+      : matchCount > 1
+        ? Array.from({ length: matchCount }, (_, i) => `Photo ${i + 1}`)
+        : (item.options?.length ? item.options : ['']);
+    return rawEntries;
   };
 
   const handleChecklistItemTypeChange = (itemId: string, newType: ChecklistItem['type'] | 'radio') => {
@@ -2319,9 +2330,19 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 setInlineEditDraft(prev => {
                   if (!prev) return null;
                   const isRadio = val === 'radio';
-                  const nextOptions = (val === 'select' || isRadio) && (!prev.options || prev.options.length === 0)
-                    ? ['Yes', 'No']
-                    : prev.options;
+                  const isChoice = val === 'select' || isRadio;
+                  const isMulti = isMultiEntryType(val as ChecklistItem['type']);
+                  const prevIsChoice = prev.type === 'select' || prev.type === 'radio';
+                  const prevIsMulti = isMultiEntryType(prev.type as ChecklistItem['type']);
+
+                  let nextOptions = prev.options;
+                  if (isChoice && (!prevIsChoice || !prev.options || prev.options.length === 0)) {
+                    nextOptions = isRadio ? ['Yes', 'No'] : ['Option 1', 'Option 2'];
+                  } else if (isMulti && (!prevIsMulti || !prev.options || prev.options.length === 0)) {
+                    nextOptions = [''];
+                  } else if (!isChoice && !isMulti) {
+                    nextOptions = [];
+                  }
                   return {
                     ...prev,
                     type: val as ChecklistItem['type'] | 'radio',
@@ -2432,6 +2453,87 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               </Space>
             </div>
           )}
+
+          {/* Multi-Response Slots & Remarks Editor (matching WorkTemplateCanvas) */}
+          {isMultiEntryType(inlineEditDraft.type as ChecklistItem['type']) && (() => {
+            const currentOptions = inlineEditDraft.options && inlineEditDraft.options.length > 0 ? inlineEditDraft.options : [''];
+            const showRemarks = showsPerSlotRemarks(inlineEditDraft.type, currentOptions.length);
+            const isMedia = inlineEditDraft.type === 'image' || inlineEditDraft.type === 'document' || inlineEditDraft.type === 'video';
+            const maxSlots = isMedia ? 20 : 4;
+            const uploadLabel = inlineEditDraft.type === 'image' ? 'image' : inlineEditDraft.type === 'document' ? 'document' : 'media';
+
+            return (
+              <div style={{ background: '#f8fafc', padding: '8px 10px', borderRadius: 6, marginBottom: 10, border: '1px solid #e2e8f0' }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: '#64748b', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  {isMedia ? 'Upload Slots & Remarks' : 'Response & Remarks'}
+                </div>
+                <Space direction="vertical" style={{ width: '100%' }} size={6}>
+                  {currentOptions.map((opt, optIdx) => (
+                    <div key={optIdx} className="work-choice-option-row" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div style={{ flex: 3 }}>
+                        {inlineEditDraft.type === 'string' && (
+                          <Input placeholder="Response" size="small" disabled style={{ fontSize: 12 }} />
+                        )}
+                        {inlineEditDraft.type === 'number' && (
+                          <Input placeholder="Response" size="small" disabled type="number" style={{ fontSize: 12 }} />
+                        )}
+                        {inlineEditDraft.type === 'date' && (
+                          <DatePicker placeholder="Response" size="small" disabled style={{ width: '100%', fontSize: 12 }} />
+                        )}
+                        {isMedia && (
+                          <Button type="dashed" size="small" disabled style={{ fontSize: 12 }}>
+                            + Upload {uploadLabel}
+                          </Button>
+                        )}
+                      </div>
+                      {showRemarks && (
+                        <Input
+                          size="small"
+                          value={opt}
+                          placeholder={currentOptions.length === 1 && isMedia ? 'Remarks' : `Remarks ${optIdx + 1}`}
+                          onChange={(e) => {
+                            const next = [...currentOptions];
+                            next[optIdx] = e.target.value;
+                            setInlineEditDraft(prev => prev ? { ...prev, options: next } : null);
+                          }}
+                          style={{ flex: 1, fontSize: 12 }}
+                        />
+                      )}
+                      {currentOptions.length > 1 && (
+                        <Button
+                          type="text"
+                          size="small"
+                          danger
+                          icon={<FontAwesomeIcon icon={faTrash} style={{ fontSize: 11 }} />}
+                          onClick={() => {
+                            const next = currentOptions.filter((_, idx) => idx !== optIdx);
+                            setInlineEditDraft(prev => prev ? { ...prev, options: next.length > 0 ? next : [''] } : null);
+                          }}
+                        />
+                      )}
+                    </div>
+                  ))}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
+                    {currentOptions.length < maxSlots && (
+                      <Button
+                        type="text"
+                        size="small"
+                        className="add-option-button"
+                        style={{ color: '#E23151', fontSize: 12, padding: 0 }}
+                        icon={<FontAwesomeIcon icon={faPlus} style={{ fontSize: 11 }} />}
+                        onClick={() => {
+                          const next = [...currentOptions, ''];
+                          setInlineEditDraft(prev => prev ? { ...prev, options: next } : null);
+                        }}
+                      >
+                        + Add Another
+                      </Button>
+                    )}
+                  </div>
+                </Space>
+              </div>
+            );
+          })()}
 
           {/* Footer buttons */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, paddingTop: 6, borderTop: '1px solid #f1f5f9' }}>
