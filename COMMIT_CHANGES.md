@@ -2,6 +2,24 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: d53d739
+**Date:** 2026-09-11 15:14:13 +0530
+**Message:** feat(policy): display multiple works and remove status from Policy Details modal
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Updated the Policy Details modal (`Policy Details — ...`) in `PolicyTab.tsx`:
+1. **Multiple Works Configuration Display**:
+   - Replaced the single `Inspection Frequency` and `Work Template` rows with a structured "Configured Works" table that displays all works configured for the policy.
+   - Each work item shows its `Work Name`, `Frequency` (e.g. `Every 3 months`), and `Work Template`.
+   - Updated `findPolicyObj` and mock policy references (`polExicomAMC`, `polTamilNaduStation`, `polCoimbatoreStation`, `polDCGeneral`, `polACGeneral`, `polGlobalDefault`) to support and supply multiple configured works.
+2. **Status Field Removal**:
+   - Removed the `Status: Active` row from the Policy Details modal as policies do not have a separate status property.
+
+---
+
 ## Commit: 1f63f59
 **Date:** 2026-09-11 15:08:31 +0530
 **Message:** refactor(policy): remove station column from Station view in Policy Preview modal
