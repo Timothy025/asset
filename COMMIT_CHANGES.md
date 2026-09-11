@@ -2,6 +2,25 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 4cbc1ad
+**Date:** 2026-09-11 10:46:57 +0530
+**Message:** feat(policy): show overlap resolution card only when all scope fields are filled and add station work type support
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Updated the "Which policy will apply?" overlap resolution section in the Policy Creation Modal:
+1. **Show Only When All Scope Fields Are Filled**:
+   - For Charger work type: The card is hidden (`return null`) until Hierarchy Levels, Charger Type, and Make are all selected. No premature mock card on initial modal opening.
+   - For Station work type: The card is hidden until Hierarchy Levels is selected.
+2. **Station Work Type Support**:
+   - Enabled overlap resolution for `Station` work type instead of hiding it.
+   - Evaluates hierarchy depth specificity (City level vs State level vs Country level) against existing Station policies (e.g. `Quarterly AC Station General PM`, `Monthly Spare Parts & Cable Inspection`, `Updated Frequency Example PM`).
+   - Dynamic outcome phrasing and breakdown table adapting units to "stations" (`Stations within your selection`, `14 stations`, etc.).
+
+---
+
 ## Commit: b143d53
 **Date:** 2026-09-11 10:44:45 +0530
 **Message:** fix(policy): reduce horizontal gaps between rule labels in Narrow it further section
