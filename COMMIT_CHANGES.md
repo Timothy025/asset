@@ -2,6 +2,23 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 0f7fc58
+**Date:** 2026-09-11 11:05:39 +0530
+**Message:** feat(policy): add AC, DC, CD, and HPC charger type options and dynamic overlap handling
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+- src/utils/policyManagement.ts
+
+**Summary:**
+Added full charger type options across policy creation, tables, and overlap resolution:
+1. **Dropdown & Table Filter Options**:
+   - Added `AC`, `DC`, `CD`, and `HPC` to `getNarrowFieldValues` in `policyManagement.ts` and table column filters in `PolicyTab.tsx`.
+2. **Dynamic Overlap Resolution**:
+   - Generalized `CoveragePreviewPanel` to dynamically evaluate and display outcomes, headlines, explanations, and breakdown rows for any selected charger types including `HPC` and `CD`.
+
+---
+
 ## Commit: b716ff5
 **Date:** 2026-09-11 11:02:29 +0530
 **Message:** style(policy): minimize gap between charger type dropdown and AND label
