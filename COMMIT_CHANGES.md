@@ -2,6 +2,29 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 659329e
+**Date:** 2026-09-11 16:56:41 +0530
+**Message:** feat(maintenance): align task panel in Reactive & Preventive modals with WorkTemplateCanvas and 3-dots edit/delete
+
+**Files Modified:**
+- src/components/IssueWorkModal/IssueWorkModal.tsx
+- src/data/mockTemplateData.ts
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+- src/pages/TemplateBuilder/WorkTemplateCanvas.tsx
+
+**Summary:**
+Aligned the task preview and configuration panel in the Create Reactive Maintenance and Preventive Maintenance (Issue Work) modals with the Work Template editor view:
+1. **Work Template Hierarchy & Canvas Integration**:
+   - Added `getWorkTemplateTree` in `mockTemplateData.ts` to preserve Sections, Checklists, and Tasks structure when templates are selected in creation and issue modals without flattening.
+   - Replaced flat task list in `ReactiveMaintenancePage.tsx` and `IssueWorkModal.tsx` with `<WorkTemplateCanvas tasks={...} isEditMode={true} onChange={...} />`.
+   - Maintained collapsible sections, checklists, type badges, choice linkers, and full interactive editing directly within both modals.
+2. **3-Dots Action Menu Enhancement**:
+   - Added `Edit` action alongside `Duplicate` and `Delete` (danger) in `ItemActionsMenu` in `WorkTemplateCanvas.tsx`.
+   - Wired `onEdit` callback across section cards, checklist cards, and task cards to trigger inline renaming on the item's title (`HeadingEditInput`) with autofocus and text selection.
+   - Cleaned up obsolete DnD-kit sensors, drag handlers, and flat task components from both modal pages.
+
+---
+
 ## Commit: d62c6f5
 **Date:** 2026-09-11 15:31:00 +0530
 **Message:** refactor(policy): remove coverage breakdown table and toggle from overlap card
