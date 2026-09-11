@@ -2029,6 +2029,322 @@ const APPROVER_STATION_CASCADER_DATA: CascaderLevelNode[] = [
   }
 ];
 
+// ── Multi-level Cascader Hierarchy Data for Approver & Assignee Reactive Maintenance (till States, NO Chargers) ──
+const APPROVER_REACTIVE_CASCADER_DATA: CascaderLevelNode[] = [
+  {
+    id: 'country_India',
+    name: 'India',
+    level: 'country',
+    policyName: undefined,
+    isCovered: false,
+    coveredCount: 5,
+    totalCount: 6,
+    uncoveredCount: 1,
+    children: [
+      {
+        id: 'region_South',
+        name: 'South',
+        level: 'region',
+        policyName: 'South Reactive Default',
+        isCovered: true,
+        coveredCount: 2,
+        totalCount: 2,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'state_Tamil_Nadu',
+            name: 'Tamil Nadu',
+            level: 'state',
+            policyName: 'Tamil Nadu Reactive Policy',
+            approver: 'M. Rivera / Andrea Meuschke',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          },
+          {
+            id: 'state_Karnataka',
+            name: 'Karnataka',
+            level: 'state',
+            policyName: 'Karnataka Fast Charger Reactive',
+            approver: 'Andrea Meuschke / Alex Rodriguez',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      },
+      {
+        id: 'region_West',
+        name: 'West',
+        level: 'region',
+        policyName: 'West Reactive Hub Policy',
+        isCovered: true,
+        coveredCount: 2,
+        totalCount: 2,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'state_Maharashtra',
+            name: 'Maharashtra',
+            level: 'state',
+            policyName: 'West Region Breakdown Policy',
+            approver: 'A. Brooks / M. Rivera',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          },
+          {
+            id: 'state_Goa',
+            name: 'Goa',
+            level: 'state',
+            policyName: 'Goa Emergency Response Policy',
+            approver: 'M. Rivera / Emily Davis',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      },
+      {
+        id: 'region_North',
+        name: 'North',
+        level: 'region',
+        policyName: 'Global Reactive Default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'state_Delhi',
+            name: 'Delhi',
+            level: 'state',
+            policyName: 'Global Reactive Default',
+            approver: 'J. Carter / S. Hayes',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      },
+      {
+        id: 'region_East',
+        name: 'East',
+        level: 'region',
+        policyName: undefined,
+        isCovered: false,
+        coveredCount: 0,
+        totalCount: 1,
+        uncoveredCount: 1,
+        children: [
+          {
+            id: 'state_West_Bengal',
+            name: 'West Bengal',
+            level: 'state',
+            policyName: undefined,
+            approver: 'Unassigned',
+            isCovered: false,
+            coveredCount: 0,
+            totalCount: 1,
+            uncoveredCount: 1,
+            children: []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'country_US',
+    name: 'United States',
+    level: 'country',
+    policyName: 'Global Reactive Default',
+    isCovered: true,
+    coveredCount: 1,
+    totalCount: 1,
+    uncoveredCount: 0,
+    children: [
+      {
+        id: 'r_us_nat',
+        name: 'National Route',
+        level: 'region',
+        policyName: 'Global Reactive Default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_us_east',
+            name: 'East Coast Corridor',
+            level: 'state',
+            policyName: 'Global Reactive Default',
+            approver: 'J. Carter / S. Hayes',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'country_UK',
+    name: 'United Kingdom',
+    level: 'country',
+    policyName: 'Global Reactive Default',
+    isCovered: true,
+    coveredCount: 1,
+    totalCount: 1,
+    uncoveredCount: 0,
+    children: [
+      {
+        id: 'r_uk_eng',
+        name: 'England',
+        level: 'region',
+        policyName: 'Global Reactive Default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_uk_ldn',
+            name: 'Greater London',
+            level: 'state',
+            policyName: 'Global Reactive Default',
+            approver: 'J. Carter',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'country_Germany',
+    name: 'Germany',
+    level: 'country',
+    policyName: 'Global Reactive Default',
+    isCovered: true,
+    coveredCount: 1,
+    totalCount: 1,
+    uncoveredCount: 0,
+    children: [
+      {
+        id: 'r_ger_bav',
+        name: 'Bavaria',
+        level: 'region',
+        policyName: 'Global Reactive Default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_ger_mun',
+            name: 'Munich',
+            level: 'state',
+            policyName: 'Global Reactive Default',
+            approver: 'S. Hayes',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'country_France',
+    name: 'France',
+    level: 'country',
+    policyName: 'Global Reactive Default',
+    isCovered: true,
+    coveredCount: 1,
+    totalCount: 1,
+    uncoveredCount: 0,
+    children: [
+      {
+        id: 'r_fra_idf',
+        name: 'Île-de-France',
+        level: 'region',
+        policyName: 'Global Reactive Default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_fra_par',
+            name: 'Paris',
+            level: 'state',
+            policyName: 'Global Reactive Default',
+            approver: 'A. Brooks',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'country_Norway',
+    name: 'Norway',
+    level: 'country',
+    policyName: 'Global Reactive Default',
+    isCovered: true,
+    coveredCount: 1,
+    totalCount: 1,
+    uncoveredCount: 0,
+    children: [
+      {
+        id: 'r_nor_oslo',
+        name: 'Oslo Region',
+        level: 'region',
+        policyName: 'Global Reactive Default',
+        isCovered: true,
+        coveredCount: 1,
+        totalCount: 1,
+        uncoveredCount: 0,
+        children: [
+          {
+            id: 'st_nor_osl',
+            name: 'Oslo',
+            level: 'state',
+            policyName: 'Global Reactive Default',
+            approver: 'M. Rivera',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      }
+    ]
+  }
+];
+
 export interface GapItem {
   id: string;
   name: string;
@@ -2177,6 +2493,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
 }) => {
   const [selectedView, setSelectedView] = useState<'preventive-maintenance' | 'approver-assignee'>(activeSubTab);
   const [pmLevel, setPmLevel] = useState<'charger' | 'station'>('charger');
+  const [approverWorkType, setApproverWorkType] = useState<'preventive' | 'reactive'>('preventive');
   const [filterGapsOnly, setFilterGapsOnly] = useState<boolean>(true);
 
   // Progressive Cascader Column selections:
@@ -2186,13 +2503,15 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   const [selectedChargerTypeId, setSelectedChargerTypeId] = useState<string | null>(null);
   const [selectedOemId, setSelectedOemId] = useState<string | null>(null);
 
-  // Active Cascader Dataset based on view and level
+  // Active Cascader Dataset based on view, level, and approver work type
   const activeCascaderData = useMemo(() => {
     if (selectedView === 'approver-assignee') {
-      return APPROVER_STATION_CASCADER_DATA;
+      return approverWorkType === 'preventive'
+        ? APPROVER_STATION_CASCADER_DATA
+        : APPROVER_REACTIVE_CASCADER_DATA;
     }
     return pmLevel === 'charger' ? PM_CHARGER_CASCADER_DATA : PM_STATION_CASCADER_DATA;
-  }, [selectedView, pmLevel]);
+  }, [selectedView, pmLevel, approverWorkType]);
 
   // Compute all leaf gaps across the active cascader dataset
   const allGaps = useMemo(() => {
@@ -2237,7 +2556,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
       setSelectedView(activeSubTab);
       const dataset =
         activeSubTab === 'approver-assignee'
-          ? APPROVER_STATION_CASCADER_DATA
+          ? (approverWorkType === 'preventive' ? APPROVER_STATION_CASCADER_DATA : APPROVER_REACTIVE_CASCADER_DATA)
           : pmLevel === 'charger'
           ? PM_CHARGER_CASCADER_DATA
           : PM_STATION_CASCADER_DATA;
@@ -2248,7 +2567,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         setSelectedCountryId(dataset[0].id);
       }
     }
-  }, [open, activeSubTab]);
+  }, [open, activeSubTab, approverWorkType]);
 
   // Auto-navigate to first gap when switching subtabs or level
   useEffect(() => {
@@ -2641,6 +2960,26 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             ),
             children: (
               <>
+                {/* Switcher placed BELOW tabs for Preventive and Reactive */}
+                <div className="pm-level-subbar">
+                  <Segmented
+                    size="small"
+                    value={approverWorkType}
+                    onChange={(val) => {
+                      setApproverWorkType(val as 'preventive' | 'reactive');
+                      setSelectedCountryId(null);
+                      setSelectedRegionId(null);
+                      setSelectedStateId(null);
+                      setSelectedChargerTypeId(null);
+                      setSelectedOemId(null);
+                    }}
+                    options={[
+                      { label: 'Preventive', value: 'preventive' },
+                      { label: 'Reactive', value: 'reactive' }
+                    ]}
+                  />
+                </div>
+
                 {/* Compact Cascader View for Approver */}
                 {renderCascaderView()}
               </>
