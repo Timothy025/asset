@@ -2700,9 +2700,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                label={<span>Work Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                label={<span>Policy Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
                 name="name"
-                rules={[{ required: true, message: 'Please enter work name' }]}
+                rules={[{ required: true, message: 'Please enter policy name' }]}
               >
                 <Input placeholder="e.g. Exicom — Tamil Nadu AMC" />
               </Form.Item>
