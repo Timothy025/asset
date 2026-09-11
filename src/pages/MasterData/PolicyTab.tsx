@@ -1165,13 +1165,14 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     return !(hasKeralaCoverage && hasDeltaCoverage && hasKempowerCoverage)
   }, [maintenancePolicies])
 
-  // Check if there are Approver coverage gaps (East territory / Delta OEM)
+  // Check if there are Approver coverage gaps (West Bengal / Delta OEM)
   const hasApproverGaps = useMemo(() => {
     const hasEastDeltaCoverage = pmPolicies.some(p =>
       p.name?.toLowerCase().includes('delta east') ||
       p.name?.toLowerCase().includes('east territory') ||
+      p.name?.toLowerCase().includes('west bengal') ||
       (p.conditions?.some(c => c.field === 'oem' && c.values.includes('Delta')) &&
-       p.hierarchyKeys?.some(k => k.toLowerCase().includes('east')))
+       p.hierarchyKeys?.some(k => k.toLowerCase().includes('east') || k.toLowerCase().includes('west_bengal')))
     )
     return !hasEastDeltaCoverage
   }, [pmPolicies])
@@ -2424,7 +2425,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                       <div>
                         <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
                         <span className="gap-warning-desc">
-                          <strong>1 Routing Territory</strong> (East Territory / Delta OEM Routing) has unassigned workflow approvers.
+                          <strong>1 State</strong> (West Bengal) has unassigned workflow approvers.
                         </span>
                       </div>
                     </div>
@@ -2860,7 +2861,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             setPendingPolicyValues(null)
             policyForm.resetFields()
             policyForm.setFieldsValue({
-              name: 'Delta East Territory Workflow Approver Policy',
+              name: 'Delta West Bengal Workflow Approver Policy',
               appliesTo: ['Preventive Maintenance'],
               hierarchyKeys: ['state_West_Bengal'],
               approver1: 'Emily Davis',
@@ -2870,7 +2871,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
               conditions: getAlignedConditions([])
             })
             setIsPolicyEditorOpen(true)
-            message.info('Policy editor opened with suggested fields to cover unassigned territory')
+            message.info('Policy editor opened with suggested fields to cover unassigned state')
           } else {
             setPolicySubTab('preventive-maintenance')
             setEditingMaintenancePolicy(null)
