@@ -1126,7 +1126,7 @@ const PolicyScopeFields: React.FC<{
       <div className="policy-editor-section-title">
         Narrow it further
       </div>
-      <div className="policy-rule-block" style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'nowrap' }}>
+      <div className="policy-rule-block" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'nowrap' }}>
         {POLICY_NARROW_FIELDS.map((option, index) => {
           const isMake = option.value === 'oem'
           return (
@@ -1138,7 +1138,7 @@ const PolicyScopeFields: React.FC<{
                 alignItems: 'center',
                 gap: 6,
                 marginBottom: 0,
-                flex: isMake ? 1.4 : '0 0 auto'
+                flex: isMake ? 1 : '0 0 auto'
               }}
             >
               <span
@@ -1199,7 +1199,7 @@ const PolicyScopeFields: React.FC<{
                 is
               </span>
               
-              <div style={{ flex: isMake ? 1 : 'none', width: isMake ? undefined : 160, minWidth: isMake ? 220 : undefined }}>
+              <div style={{ flex: isMake ? 1 : 'none', width: isMake ? undefined : 135 }}>
                 <Form.Item
                   name={['conditions', index, 'values']}
                   style={{ marginBottom: 0 }}
@@ -1214,6 +1214,7 @@ const PolicyScopeFields: React.FC<{
                     mode="multiple"
                     placeholder="Select values"
                     maxTagCount="responsive"
+                    style={{ width: '100%' }}
                     options={getNarrowFieldValues(option.value, chargerCatalog)}
                   />
                 </Form.Item>
