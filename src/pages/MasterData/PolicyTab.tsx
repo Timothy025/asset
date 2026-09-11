@@ -1009,8 +1009,8 @@ const PolicyScopeFields: React.FC<{
       </div>
       <div className="policy-rule-block">
         {POLICY_NARROW_FIELDS.map((option, index) => (
-          <div className="policy-rule-row" key={option.value}>
-            <span className="policy-rule-and" style={{ width: 45, display: 'inline-block' }}>{index === 0 ? 'When' : 'AND'}</span>
+          <div className="policy-rule-row" key={option.value} style={{ alignItems: 'center' }}>
+            <span className="policy-rule-and" style={{ width: 36, display: 'inline-block', paddingTop: 0 }}>{index === 0 ? 'When' : 'AND'}</span>
             
             <Form.Item
               name={['conditions', index, 'field']}
@@ -1020,7 +1020,7 @@ const PolicyScopeFields: React.FC<{
               <Input />
             </Form.Item>
             
-            <span className="policy-rule-field-label" style={{ width: 140, display: 'inline-block', paddingLeft: 8 }}>
+            <span className="policy-rule-field-label" style={{ width: 86, display: 'inline-block', paddingTop: 0 }}>
               {option.label}
             </span>
 
@@ -1031,7 +1031,7 @@ const PolicyScopeFields: React.FC<{
             >
               <Input />
             </Form.Item>
-            <span className="policy-rule-operator" style={{ marginRight: 12 }}>is</span>
+            <span className="policy-rule-operator" style={{ marginRight: 2, paddingTop: 0 }}>is</span>
             
             <div style={{ flex: 1 }}>
               <Form.Item
