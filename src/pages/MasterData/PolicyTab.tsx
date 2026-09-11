@@ -22,7 +22,7 @@ import {
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import type { FormInstance } from 'antd/es/form'
-import { SearchOutlined, InfoCircleOutlined, CaretDownOutlined, CaretUpOutlined } from '@ant-design/icons'
+import { SearchOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faEdit, faPlus, faCircleCheck, faTrash, faXmark, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs'
@@ -527,7 +527,6 @@ const CoveragePreviewPanel: React.FC<{
   existingPolicies?: Array<any>;
   workType?: MaintenancePolicy['workType'];
 }> = ({ hierarchyKeys, conditions, existingPolicies = [], workType }) => {
-  const [isBreakdownExpanded, setIsBreakdownExpanded] = useState(false);
   const [viewingPolicy, setViewingPolicy] = useState<any | null>(null);
 
   // 1. Only show when all required fields for the scope are filled
@@ -612,22 +611,10 @@ const CoveragePreviewPanel: React.FC<{
     };
   };
 
-  interface BreakdownItem {
-    group: string;
-    count: number;
-    policyName: string;
-    isNew?: boolean;
-    policyObj?: any;
-    note?: string;
-  }
-
   let outcomeHeadline = '';
   let outcomeCount = '';
   let subExplanations: React.ReactNode[] = [];
   let tieBreakBanner: React.ReactNode = null;
-  let breakdownItems: BreakdownItem[] = [];
-
-  const unitLabel = isStationWork ? 'stations' : 'chargers';
 
   if (isStationWork) {
     // ── Station Work Type Resolution ──
@@ -668,10 +655,6 @@ const CoveragePreviewPanel: React.FC<{
           </a>.
         </span>
       ];
-      breakdownItems = [
-        { group: `Stations in ${shortHierarchy}`, count: 4, policyName: 'This policy', isNew: true },
-        { group: 'Remaining stations in Tamil Nadu', count: 14, policyName: polTamilNaduStation.name, policyObj: polTamilNaduStation }
-      ];
     } else if (isStateLevel) {
       outcomeHeadline = `Applies to all stations in ${shortHierarchy}, except Coimbatore.`;
       outcomeCount = '14 stations';
@@ -687,10 +670,6 @@ const CoveragePreviewPanel: React.FC<{
           (more specific).
         </span>
       ];
-      breakdownItems = [
-        { group: 'Coimbatore stations', count: 4, policyName: polCoimbatoreStation.name, policyObj: polCoimbatoreStation },
-        { group: `All remaining stations in ${shortHierarchy}`, count: 14, policyName: 'This policy', isNew: true }
-      ];
     } else {
       outcomeHeadline = `Applies to all stations in ${shortHierarchy}, except Tamil Nadu.`;
       outcomeCount = '28 stations';
@@ -705,10 +684,6 @@ const CoveragePreviewPanel: React.FC<{
           </a>{' '}
           (more specific).
         </span>
-      ];
-      breakdownItems = [
-        { group: 'Tamil Nadu stations', count: 18, policyName: polTamilNaduStation.name, policyObj: polTamilNaduStation },
-        { group: `All remaining stations in ${shortHierarchy}`, count: 28, policyName: 'This policy', isNew: true }
       ];
     }
   } else {
@@ -797,11 +772,6 @@ const CoveragePreviewPanel: React.FC<{
           </a>.
         </span>
       ];
-      breakdownItems = [
-        { group: `Exicom ${currentType} chargers`, count: count, policyName: 'This policy', isNew: true },
-        { group: `Remaining Exicom chargers`, count: 42 - count, policyName: polExicomAMC.name, policyObj: polExicomAMC },
-        { group: `All other ${currentType} chargers`, count: 36, policyName: currentType === 'DC' || currentType === 'HPC' ? polDCGeneral.name : polACGeneral.name, policyObj: currentType === 'DC' || currentType === 'HPC' ? polDCGeneral : polACGeneral }
-      ];
     } else if (activeOems.length > 0 && !hasExicom) {
       // Narrower policy on other specific OEMs (e.g. ABB, Delta)
       const multiplier = currentType === 'DC' ? 14 : currentType === 'HPC' ? 10 : 16;
@@ -827,16 +797,10 @@ const CoveragePreviewPanel: React.FC<{
           </a>.
         </span>
       ];
-      breakdownItems = [
-        { group: `${specificOemsLabel} ${!isAllTypes ? typeLabel + ' ' : ''}chargers`, count: chargerCount, policyName: 'This policy', isNew: true },
-        { group: 'Exicom chargers', count: 42, policyName: polExicomAMC.name, policyObj: polExicomAMC },
-        { group: 'All remaining chargers', count: 42, policyName: parentPol.name, policyObj: parentPol }
-      ];
     } else if (isSingleType && isAllOems) {
       // Specific charger type (AC, DC, HPC) + All makes
       const isAc = currentType === 'AC';
       const count = isAc ? 36 : currentType === 'DC' ? 42 : 24;
-      const exicomSubCount = isAc ? 24 : currentType === 'DC' ? 18 : 12;
 
       outcomeHeadline = `Applies to all ${currentType} chargers in ${shortHierarchy}, except Exicom ${currentType} chargers.`;
       outcomeCount = `${count} chargers`;
@@ -862,10 +826,6 @@ const CoveragePreviewPanel: React.FC<{
           </div>
         );
       }
-      breakdownItems = [
-        { group: `Exicom ${currentType} chargers`, count: exicomSubCount, policyName: polExicomAMC.name, policyObj: polExicomAMC, note: isAc ? 'Make-specific precedence' : undefined },
-        { group: `All remaining ${currentType} chargers`, count: count, policyName: 'This policy', isNew: true }
-      ];
     } else {
       // Broader Policy (e.g. Tamil Nadu -> All types -> All makes)
       outcomeHeadline = `Applies to all chargers in ${shortHierarchy}, except Exicom AC chargers.`;
@@ -881,10 +841,6 @@ const CoveragePreviewPanel: React.FC<{
           </a>{' '}
           (more specific).
         </span>
-      ];
-      breakdownItems = [
-        { group: 'Exicom AC chargers', count: 24, policyName: polExicomAMC.name, policyObj: polExicomAMC },
-        { group: 'All remaining chargers', count: 78, policyName: 'This policy', isNew: true }
       ];
     }
   }
@@ -918,80 +874,6 @@ const CoveragePreviewPanel: React.FC<{
 
         {/* Tie-break callout if applicable */}
         {tieBreakBanner}
-
-        {/* Expandable Breakdown Toggle */}
-        {breakdownItems.length > 0 && (
-          <div>
-            <Button
-              type="link"
-              className="overlap-breakdown-toggle"
-              onClick={() => setIsBreakdownExpanded(!isBreakdownExpanded)}
-            >
-              <span>{isBreakdownExpanded ? 'Hide' : 'View'} coverage breakdown</span>
-              {isBreakdownExpanded ? <CaretUpOutlined style={{ fontSize: 10, color: '#E23151' }} /> : <CaretDownOutlined style={{ fontSize: 10, color: '#E23151' }} />}
-            </Button>
-
-            {isBreakdownExpanded && (
-              <div className="overlap-breakdown-container">
-                <table className="overlap-breakdown-table">
-                  <thead>
-                    <tr>
-                      <th style={{ width: '58%' }}>
-                        {isStationWork ? 'Stations' : 'Chargers'} within your selection
-                      </th>
-                      <th style={{ width: '42%' }}>Policy after creation</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {breakdownItems.map((item, idx) => (
-                      <tr key={idx}>
-                        <td>
-                          <span style={{ fontWeight: 500, color: '#1e293b' }}>{item.group}</span>
-                          <span style={{ color: '#64748b', fontSize: 11.5, marginLeft: 6 }}>
-                            ({item.count} {unitLabel})
-                          </span>
-                        </td>
-                        <td>
-                          {item.isNew ? (
-                            <Tag
-                              style={{
-                                margin: 0,
-                                backgroundColor: '#fff1f2',
-                                borderColor: '#fecdd3',
-                                color: '#E23151',
-                                fontWeight: 600,
-                                borderRadius: 4,
-                                fontSize: 11.5,
-                                padding: '1px 7px'
-                              }}
-                            >
-                              This policy (New)
-                            </Tag>
-                          ) : (
-                            <a
-                              className="overlap-policy-link"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                if (item.policyObj) setViewingPolicy(item.policyObj);
-                              }}
-                            >
-                              {item.policyName}
-                            </a>
-                          )}
-                          {item.note && (
-                            <span style={{ color: '#854d0e', fontSize: 11, marginLeft: 6, fontStyle: 'italic' }}>
-                              ({item.note})
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Non-disruptive Policy Details Modal */}
