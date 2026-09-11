@@ -2,6 +2,25 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 535de46
+**Date:** 2026-09-11 11:07:56 +0530
+**Message:** style(policy): update overlap resolution card to primary color #E23151 and caret chevrons
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.css
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Replaced all blue color accents and line chevrons in the live "Which policy will apply?" overlap resolution card:
+1. **Primary Color `#E23151`**:
+   - Updated `.overlap-policy-link` to `#E23151` with hover `#c91e3a`.
+   - Updated `.overlap-breakdown-toggle` button text and icon color to `#E23151` with hover `#c91e3a`.
+   - Updated `<InfoCircleOutlined>` icon color from `#0284c7` to `#E23151`.
+2. **Caret Chevrons**:
+   - Replaced `<DownOutlined>` and `<UpOutlined>` line chevrons in the breakdown toggle with `<CaretDownOutlined>` and `<CaretUpOutlined>` styled with `#E23151`.
+
+---
+
 ## Commit: 0f7fc58
 **Date:** 2026-09-11 11:05:39 +0530
 **Message:** feat(policy): add AC, DC, CD, and HPC charger type options and dynamic overlap handling
