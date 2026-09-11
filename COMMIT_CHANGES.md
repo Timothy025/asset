@@ -2,6 +2,20 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: ece8991
+**Date:** 2026-09-11 17:12:17 +0530
+**Message:** fix(policy): update Approver coverage gap warning from Routing Territory to State (West Bengal)
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Updated the Approver and Assignee coverage gap banner and helper messages to reference State rather than Routing Territory:
+1. Replaced `1 Routing Territory (East Territory / Delta OEM Routing)` with `1 State (West Bengal)` to align with the Country -> Region -> State hierarchy.
+2. Updated `hasApproverGaps` check and default prefill policy naming to support West Bengal state coverage.
+
+---
+
 ## Commit: 44e322e
 **Date:** 2026-09-11 17:06:38 +0530
 **Message:** fix(policy): change Work Name to Policy Name in Approver & Assignee Create Policy modal
