@@ -22,7 +22,7 @@ import {
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import type { FormInstance } from 'antd/es/form'
-import { SearchOutlined } from '@ant-design/icons'
+import { SearchOutlined, InfoCircleOutlined, DownOutlined, UpOutlined } from '@ant-design/icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faEdit, faPlus, faCircleCheck, faTrash, faXmark, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs'
@@ -587,11 +587,14 @@ const CoveragePreviewPanel: React.FC<{
 }> = ({ hierarchyKeys, conditions, existingPolicies = [], workType }) => {
   if (workType === 'Station') return null;
 
+  const [isBreakdownExpanded, setIsBreakdownExpanded] = useState(false);
+  const [viewingPolicy, setViewingPolicy] = useState<any | null>(null);
+
   const rawHierarchy = hierarchyKeys && hierarchyKeys.length > 0
     ? hierarchyKeys.map(k => formatHierarchyBreadcrumb(k)).filter(Boolean).join(', ').replace(/\s*→\s*/g, ' > ')
     : 'India > South > Tamil Nadu';
 
-  const hierarchyDisplay = rawHierarchy || 'India > South > Tamil Nadu';
+  const shortHierarchy = rawHierarchy.split('>').pop()?.trim() || 'Tamil Nadu';
 
   const chargerTypeCondition = conditions?.find(c => c.field === 'chargerType');
   const oemCondition = conditions?.find(c => c.field === 'oem');
@@ -599,44 +602,17 @@ const CoveragePreviewPanel: React.FC<{
   const selectedTypes = chargerTypeCondition?.values || [];
   const selectedOems = oemCondition?.values || [];
 
-  const isDcOnly = selectedTypes.includes('DC') && !selectedTypes.includes('AC');
-  const isAcOnly = selectedTypes.includes('AC') && !selectedTypes.includes('DC');
-  const hasExicom = selectedOems.includes('Exicom');
-  const hasSpecificOems = selectedOems.length > 0 && !selectedOems.includes('All');
+  const isDcOnly = selectedTypes.includes('DC') && !selectedTypes.includes('AC') && !selectedTypes.includes('All');
+  const isAcOnly = selectedTypes.includes('AC') && !selectedTypes.includes('DC') && !selectedTypes.includes('All');
+  const isAllTypes = !isDcOnly && !isAcOnly;
 
-  let affectedCount = 18;
-  let newCoveredCount = 18;
+  const activeOems = selectedOems.filter(o => o !== 'All');
+  const isAllOems = selectedOems.length === 0 || selectedOems.includes('All') || activeOems.length === 0;
+  const hasExicom = activeOems.includes('Exicom');
+  const specificOemsLabel = activeOems.length > 0 ? activeOems.join(', ') : 'All';
 
-  if (isDcOnly) {
-    if (hasExicom) {
-      affectedCount = 18;
-      newCoveredCount = 18;
-    } else if (hasSpecificOems) {
-      const count = selectedOems.length * 14;
-      affectedCount = count;
-      newCoveredCount = count;
-    } else {
-      affectedCount = 60;
-      newCoveredCount = 42;
-    }
-  } else if (isAcOnly) {
-    affectedCount = 36;
-    newCoveredCount = 36;
-  } else {
-    if (hasExicom) {
-      affectedCount = 18;
-      newCoveredCount = 18;
-    } else if (hasSpecificOems) {
-      const count = selectedOems.length * 18;
-      affectedCount = count;
-      newCoveredCount = count;
-    } else {
-      affectedCount = 18;
-      newCoveredCount = 18;
-    }
-  }
-
-  const findPolicy = (type: string, oem: string, fallbackName: string, fallbackDate: string) => {
+  // Helper to find existing policy objects or provide realistic fallbacks for inspection
+  const findPolicyObj = (type: string, oem: string, fallbackName: string, fallbackTemplate: string, fallbackFrequency = 3) => {
     const found = existingPolicies.find((p: any) => {
       const pConditions = p.conditions || [];
       const typeCond = pConditions.find((c: any) => c.field === 'chargerType');
@@ -654,176 +630,355 @@ const CoveragePreviewPanel: React.FC<{
     });
 
     return {
+      id: found?.id || 'POL-PREV',
       name: found ? (found.policyName || found.name) : fallbackName,
-      createdAt: found?.createdAt || fallbackDate
+      hierarchyPath: found?.hierarchyPath || found?.hierarchyLabel || rawHierarchy,
+      templateTitle: found?.templateTitle || fallbackTemplate,
+      frequency: found?.frequency || fallbackFrequency,
+      workType: found?.workType || 'Charger',
+      chargerType: type,
+      oem: oem,
+      approver1: found?.approver1 || 'Emily Davis',
+      approver2: found?.approver2 || 'David Kim'
     };
   };
 
-  const pol1 = findPolicy('All', 'All', 'Global default PM Policy', '2024-05-10');
-  const pol2 = findPolicy('DC', 'All', 'DC Fast Charger General PM', '2024-06-18');
-  const pol3 = findPolicy('DC', 'Exicom', 'Exicom — Tamil Nadu AMC', '2024-07-01');
-  const pol4 = findPolicy('AC', 'All', 'AC Charger Fleet Maintenance', '2024-08-12');
+  const polExicomAMC = findPolicyObj('All', 'Exicom', 'Exicom — Tamil Nadu AMC', 'Exicom OEM Routine Check', 3);
+  const polDCGeneral = findPolicyObj('DC', 'All', 'DC Fast Charger General PM', 'DC Fast Charger PM Routine', 6);
+  const polACGeneral = findPolicyObj('AC', 'All', 'AC Charger Fleet Maintenance', 'Standard AC Charger PM Checklist', 3);
+  const polGlobalDefault = findPolicyObj('All', 'All', 'Global default PM Policy', 'Quarterly General Inspection', 3);
 
-  const existingPoliciesData = [
-    {
-      key: '1',
-      sno: 1,
-      name: pol1.name,
-      chargerType: 'All',
-      oem: 'All',
-      coverageText: 'No chargers',
-      coverageCount: 0,
-      createdAt: pol1.createdAt
-    },
-    {
-      key: '2',
-      sno: 2,
-      name: pol2.name,
-      chargerType: 'DC',
-      oem: 'All',
-      coverageText: 'All DC chargers except Exicom',
-      coverageCount: 42,
-      createdAt: pol2.createdAt
-    },
-    {
-      key: '3',
-      sno: 3,
-      name: pol3.name,
-      chargerType: 'DC',
-      oem: 'Exicom',
-      coverageText: 'All Exicom DC chargers',
-      coverageCount: 18,
-      createdAt: pol3.createdAt
-    },
-    {
-      key: '4',
-      sno: 4,
-      name: pol4.name,
-      chargerType: 'AC',
-      oem: 'All',
-      coverageText: 'All AC chargers',
-      coverageCount: 36,
-      createdAt: pol4.createdAt
-    }
-  ];
+  // Scenario computation
+  interface BreakdownItem {
+    group: string;
+    count: number;
+    policyName: string;
+    isNew?: boolean;
+    policyObj?: any;
+    note?: string;
+  }
 
-  const columns = [
-    {
-      title: '#',
-      dataIndex: 'sno',
-      key: 'sno',
-      width: 50,
-      align: 'center' as const,
-      render: (text: number) => <span style={{ color: '#475569' }}>{text}</span>
-    },
-    {
-      title: 'Policy Name',
-      dataIndex: 'name',
-      key: 'name',
-      width: 190,
-      render: (text: string) => {
-        return (
-          <span style={{ color: '#1e293b', fontWeight: 500 }}>{text}</span>
-        )
-      }
-    },
-    {
-      title: 'Charger Type',
-      dataIndex: 'chargerType',
-      key: 'chargerType',
-      width: 110,
-      render: (text: string) => <span style={{ color: '#475569' }}>{text}</span>
-    },
-    {
-      title: 'OEM / Make',
-      dataIndex: 'oem',
-      key: 'oem',
-      width: 110,
-      render: (text: string) => <span style={{ color: '#475569' }}>{text}</span>
-    },
-    {
-      title: 'Effective Coverage',
-      dataIndex: 'coverageText',
-      key: 'coverageText',
-      render: (_: any, record: typeof existingPoliciesData[0]) => (
-        <span style={{ color: '#1e293b' }}>
-          {record.coverageText} <strong>({record.coverageCount})</strong>
+  let outcomeHeadline = '';
+  let outcomeCount = '';
+  let subExplanations: React.ReactNode[] = [];
+  let tieBreakBanner: React.ReactNode = null;
+  let breakdownItems: BreakdownItem[] = [];
+
+  if (isAcOnly && hasExicom) {
+    // Example 1: Narrower Policy (Tamil Nadu -> AC -> Exicom)
+    outcomeHeadline = `This policy will apply to all Exicom AC chargers in ${shortHierarchy}.`;
+    outcomeCount = '24 chargers';
+    subExplanations = [
+      <span key="sub-1">
+        These chargers will switch from{' '}
+        <a
+          className="overlap-policy-link"
+          onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
+        >
+          {polExicomAMC.name}
+        </a>{' '}
+        to this policy because this policy is more specific.
+      </span>,
+      <span key="sub-2">
+        <a
+          className="overlap-policy-link"
+          onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
+        >
+          {polExicomAMC.name}
+        </a>{' '}
+        will continue to apply to Exicom DC chargers in {shortHierarchy}.
+      </span>
+    ];
+    breakdownItems = [
+      { group: 'Exicom AC chargers', count: 24, policyName: 'This policy', isNew: true },
+      { group: 'Exicom DC chargers', count: 18, policyName: polExicomAMC.name, policyObj: polExicomAMC },
+      { group: 'All remaining AC chargers', count: 36, policyName: polACGeneral.name, policyObj: polACGeneral }
+    ];
+  } else if (isDcOnly && hasExicom) {
+    // Narrower Policy on DC (Tamil Nadu -> DC -> Exicom)
+    outcomeHeadline = `This policy will apply to all Exicom DC chargers in ${shortHierarchy}.`;
+    outcomeCount = '18 chargers';
+    subExplanations = [
+      <span key="sub-1">
+        These chargers will switch from{' '}
+        <a
+          className="overlap-policy-link"
+          onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
+        >
+          {polExicomAMC.name}
+        </a>{' '}
+        to this policy because this policy is more specific.
+      </span>,
+      <span key="sub-2">
+        <a
+          className="overlap-policy-link"
+          onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
+        >
+          {polExicomAMC.name}
+        </a>{' '}
+        will continue to apply to Exicom AC chargers in {shortHierarchy}.
+      </span>
+    ];
+    breakdownItems = [
+      { group: 'Exicom DC chargers', count: 18, policyName: 'This policy', isNew: true },
+      { group: 'Exicom AC chargers', count: 24, policyName: polExicomAMC.name, policyObj: polExicomAMC },
+      { group: 'All remaining DC chargers', count: 42, policyName: polDCGeneral.name, policyObj: polDCGeneral }
+    ];
+  } else if (activeOems.length > 0 && !hasExicom) {
+    // Narrower policy on other specific OEMs (e.g. ABB, Delta)
+    const chargerCount = activeOems.length * (isDcOnly ? 14 : isAcOnly ? 16 : 28);
+    const parentPol = isDcOnly ? polDCGeneral : isAcOnly ? polACGeneral : polGlobalDefault;
+    outcomeHeadline = `This policy will apply to all ${specificOemsLabel} ${isDcOnly ? 'DC' : isAcOnly ? 'AC' : ''} chargers in ${shortHierarchy}.`;
+    outcomeCount = `${chargerCount} chargers`;
+    subExplanations = [
+      <span key="sub-1">
+        These chargers will switch from{' '}
+        <a
+          className="overlap-policy-link"
+          onClick={(e) => { e.preventDefault(); setViewingPolicy(parentPol); }}
+        >
+          {parentPol.name}
+        </a>{' '}
+        to this policy because this policy is more specific.
+      </span>,
+      <span key="sub-2">
+        <a
+          className="overlap-policy-link"
+          onClick={(e) => { e.preventDefault(); setViewingPolicy(parentPol); }}
+        >
+          {parentPol.name}
+        </a>{' '}
+        will continue to apply to remaining chargers in {shortHierarchy}.
+      </span>
+    ];
+    breakdownItems = [
+      { group: `${specificOemsLabel} ${isDcOnly ? 'DC' : isAcOnly ? 'AC' : ''} chargers`, count: chargerCount, policyName: 'This policy', isNew: true },
+      { group: 'Exicom chargers', count: 42, policyName: polExicomAMC.name, policyObj: polExicomAMC },
+      { group: 'All remaining chargers', count: 42, policyName: parentPol.name, policyObj: parentPol }
+    ];
+  } else if (isAcOnly && isAllOems) {
+    // Tie-break / Ambiguous Case: AC + All makes vs All types + Exicom
+    outcomeHeadline = `This policy will apply to all AC chargers in ${shortHierarchy}, except Exicom AC chargers.`;
+    outcomeCount = '36 chargers';
+    subExplanations = [
+      <span key="sub-1">
+        Exicom AC chargers will continue using{' '}
+        <a
+          className="overlap-policy-link"
+          onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
+        >
+          {polExicomAMC.name}
+        </a>{' '}
+        because that policy is more specific.
+      </span>
+    ];
+    tieBreakBanner = (
+      <div className="overlap-tie-break-banner">
+        <span>⚖️</span>
+        <span>
+          <strong>Tie-break rule:</strong> Make-specific policy (<a className="overlap-policy-link" onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}>{polExicomAMC.name}</a>) takes precedence over charger-type policy for overlapping Exicom AC chargers.
         </span>
-      )
-    },
-    {
-      title: 'Created Date',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      width: 120,
-      render: (text: string) => {
-        if (!text) return <span style={{ color: '#475569' }}>—</span>;
-        const formatted = dayjs(text).isValid() ? dayjs(text).format('D MMM YYYY') : text;
-        return <span style={{ color: '#475569' }}>{formatted}</span>;
-      }
-    }
-  ];
+      </div>
+    );
+    breakdownItems = [
+      { group: 'Exicom AC chargers', count: 24, policyName: polExicomAMC.name, policyObj: polExicomAMC, note: 'Make-specific precedence' },
+      { group: 'All remaining AC chargers', count: 36, policyName: 'This policy', isNew: true }
+    ];
+  } else if (isDcOnly && isAllOems) {
+    // DC + All makes
+    outcomeHeadline = `This policy will apply to all DC chargers in ${shortHierarchy}, except Exicom DC chargers.`;
+    outcomeCount = '42 chargers';
+    subExplanations = [
+      <span key="sub-1">
+        Exicom DC chargers will continue using{' '}
+        <a
+          className="overlap-policy-link"
+          onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
+        >
+          {polExicomAMC.name}
+        </a>{' '}
+        because that policy is more specific.
+      </span>
+    ];
+    breakdownItems = [
+      { group: 'Exicom DC chargers', count: 18, policyName: polExicomAMC.name, policyObj: polExicomAMC },
+      { group: 'All remaining DC chargers', count: 42, policyName: 'This policy', isNew: true }
+    ];
+  } else {
+    // Example 2: Broader Policy (Tamil Nadu -> All types -> All makes)
+    outcomeHeadline = `This policy will apply to all chargers in ${shortHierarchy}, except Exicom AC chargers.`;
+    outcomeCount = '78 chargers';
+    subExplanations = [
+      <span key="sub-1">
+        Exicom AC chargers will continue using{' '}
+        <a
+          className="overlap-policy-link"
+          onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
+        >
+          {polExicomAMC.name}
+        </a>{' '}
+        because that policy is more specific.
+      </span>
+    ];
+    breakdownItems = [
+      { group: 'Exicom AC chargers', count: 24, policyName: polExicomAMC.name, policyObj: polExicomAMC },
+      { group: 'All remaining chargers', count: 78, policyName: 'This policy', isNew: true }
+    ];
+  }
 
   return (
-    <div style={{ marginTop: 14 }}>
-      {/* Coverage Report Card */}
-      <div
-        style={{
-          background: '#f8fafd',
-          border: '1px solid #e0ebf8',
-          borderRadius: 6,
-          padding: '10px 16px',
-          marginBottom: 12
-        }}
+    <>
+      <div className="overlap-resolution-card">
+        {/* Header */}
+        <div className="overlap-resolution-header">
+          <div className="overlap-resolution-title">
+            <InfoCircleOutlined style={{ color: '#0284c7', fontSize: 14 }} />
+            <span>Which policy will apply?</span>
+          </div>
+          <div className="overlap-resolution-helper">
+            When policies overlap, the more specific policy applies.
+          </div>
+        </div>
+
+        {/* Primary outcome headline & secondary count */}
+        <div className="overlap-outcome-text">
+          <span className="overlap-outcome-headline">{outcomeHeadline}</span>
+          <span className="overlap-outcome-count">({outcomeCount})</span>
+        </div>
+
+        {/* Explanations */}
+        {subExplanations.map((exp, idx) => (
+          <div key={idx} className="overlap-sub-explanation">
+            {exp}
+          </div>
+        ))}
+
+        {/* Tie-break callout if applicable */}
+        {tieBreakBanner}
+
+        {/* Expandable Breakdown Toggle */}
+        {breakdownItems.length > 0 && (
+          <div>
+            <Button
+              type="link"
+              className="overlap-breakdown-toggle"
+              onClick={() => setIsBreakdownExpanded(!isBreakdownExpanded)}
+            >
+              <span>{isBreakdownExpanded ? 'Hide' : 'View'} coverage breakdown</span>
+              {isBreakdownExpanded ? <UpOutlined style={{ fontSize: 10 }} /> : <DownOutlined style={{ fontSize: 10 }} />}
+            </Button>
+
+            {isBreakdownExpanded && (
+              <div className="overlap-breakdown-container">
+                <table className="overlap-breakdown-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '58%' }}>Chargers within your selection</th>
+                      <th style={{ width: '42%' }}>Policy after creation</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {breakdownItems.map((item, idx) => (
+                      <tr key={idx}>
+                        <td>
+                          <span style={{ fontWeight: 500, color: '#1e293b' }}>{item.group}</span>
+                          <span style={{ color: '#64748b', fontSize: 11.5, marginLeft: 6 }}>
+                            ({item.count} chargers)
+                          </span>
+                        </td>
+                        <td>
+                          {item.isNew ? (
+                            <Tag
+                              style={{
+                                margin: 0,
+                                backgroundColor: '#fff1f2',
+                                borderColor: '#fecdd3',
+                                color: '#E23151',
+                                fontWeight: 600,
+                                borderRadius: 4,
+                                fontSize: 11.5,
+                                padding: '1px 7px'
+                              }}
+                            >
+                              This policy (New)
+                            </Tag>
+                          ) : (
+                            <a
+                              className="overlap-policy-link"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                if (item.policyObj) setViewingPolicy(item.policyObj);
+                              }}
+                            >
+                              {item.policyName}
+                            </a>
+                          )}
+                          {item.note && (
+                            <span style={{ color: '#854d0e', fontSize: 11, marginLeft: 6, fontStyle: 'italic' }}>
+                              ({item.note})
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Non-disruptive Policy Details Modal */}
+      <Modal
+        title={
+          <span style={{ fontWeight: 600, color: '#0f172a', fontSize: 15 }}>
+            Policy Details — {viewingPolicy?.name}
+          </span>
+        }
+        open={!!viewingPolicy}
+        onCancel={() => setViewingPolicy(null)}
+        footer={[
+          <Button key="close" onClick={() => setViewingPolicy(null)}>
+            Close
+          </Button>
+        ]}
+        width={560}
       >
-        <div
-          style={{
-            fontSize: 13,
-            fontWeight: 700,
-            color: '#1e293b',
-            marginBottom: 6
-          }}
-        >
-          Coverage Report
-        </div>
-        <div style={{ display: 'flex', alignItems: 'stretch' }}>
-          <div style={{ flex: 1, paddingRight: 16, borderRight: '1px solid #e2e8f0' }}>
-            <div style={{ fontSize: 12, color: '#475569', fontWeight: 500, marginBottom: 2 }}>
-              Chargers affected by this policy
+        {viewingPolicy && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+              <span style={{ color: '#64748b', fontSize: 12.5 }}>Hierarchy Scope:</span>
+              <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.hierarchyPath}</span>
             </div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', lineHeight: 1.1 }}>
-              {affectedCount}
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+              <span style={{ color: '#64748b', fontSize: 12.5 }}>Charger Type:</span>
+              <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.chargerType || 'All'}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+              <span style={{ color: '#64748b', fontSize: 12.5 }}>OEM / Make:</span>
+              <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.oem || 'All'}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+              <span style={{ color: '#64748b', fontSize: 12.5 }}>Inspection Frequency:</span>
+              <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>Every {viewingPolicy.frequency} months</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+              <span style={{ color: '#64748b', fontSize: 12.5 }}>Work Template:</span>
+              <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.templateTitle}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+              <span style={{ color: '#64748b', fontSize: 12.5 }}>Primary Approver:</span>
+              <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.approver1}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ color: '#64748b', fontSize: 12.5 }}>Status:</span>
+              <Tag color="green" style={{ margin: 0 }}>Active</Tag>
             </div>
           </div>
-          <div style={{ flex: 1, paddingLeft: 16 }}>
-            <div style={{ fontSize: 12, color: '#475569', fontWeight: 500, marginBottom: 2 }}>
-              Charger covered by this policy
-            </div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', lineHeight: 1.1 }}>
-              {newCoveredCount}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Existing Policies at this hierarchy */}
-      <div style={{ marginBottom: 8, marginTop: 14 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#1e293b' }}>
-          Existing policies at this hierarchy ({hierarchyDisplay})
-        </span>
-      </div>
-
-      <div className="coverage-preview-table">
-        <Table
-          dataSource={existingPoliciesData}
-          columns={columns}
-          pagination={false}
-          size="small"
-          bordered
-          rowKey="key"
-        />
-      </div>
-    </div>
+        )}
+      </Modal>
+    </>
   );
 };
 

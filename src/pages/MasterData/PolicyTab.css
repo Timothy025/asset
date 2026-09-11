@@ -469,3 +469,149 @@
   color: #612500;
   font-size: 13px;
 }
+
+/* ── Overlap Resolution Summary Card ("Which policy will apply?") ── */
+.overlap-resolution-card {
+  margin-top: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 14px 16px;
+  transition: all 0.2s ease-in-out;
+}
+
+.overlap-resolution-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.overlap-resolution-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.overlap-resolution-helper {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 400;
+}
+
+.overlap-outcome-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.overlap-outcome-headline {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.overlap-outcome-count {
+  color: #64748b;
+  font-weight: 400;
+  margin-left: 5px;
+}
+
+.overlap-sub-explanation {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.overlap-policy-link {
+  color: #0284c7;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
+}
+
+.overlap-policy-link:hover {
+  color: #0369a1;
+  text-decoration: underline;
+}
+
+.overlap-tie-break-banner {
+  margin-top: 8px;
+  background: #fefce8;
+  border: 1px solid #fef08a;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #713f12;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.4;
+}
+
+.overlap-breakdown-toggle {
+  margin-top: 10px;
+  padding: 0 !important;
+  font-size: 12px !important;
+  color: #0284c7 !important;
+  font-weight: 500 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  height: auto !important;
+}
+
+.overlap-breakdown-toggle:hover {
+  color: #0369a1 !important;
+}
+
+.overlap-breakdown-container {
+  margin-top: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.overlap-breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.overlap-breakdown-table th {
+  background: #f8fafc;
+  color: #334155;
+  font-weight: 600;
+  padding: 7px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+}
+
+.overlap-breakdown-table th:last-child {
+  border-right: none;
+}
+
+.overlap-breakdown-table td {
+  padding: 8px 12px;
+  color: #334155;
+  border-bottom: 1px solid #f1f5f9;
+  border-right: 1px solid #f1f5f9;
+}
+
+.overlap-breakdown-table td:last-child {
+  border-right: none;
+}
+
+.overlap-breakdown-table tr:last-child td {
+  border-bottom: none;
+}
+
