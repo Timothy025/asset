@@ -2,6 +2,25 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 1f63f59
+**Date:** 2026-09-11 15:08:31 +0530
+**Message:** refactor(policy): remove station column from Station view in Policy Preview modal
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Removed the station column from the Preventive Maintenance Station view in the Policy Coverage Report modal:
+1. **Hierarchy Alignment**:
+   - Removed station leaf children from `PM_STATION_CASCADER_DATA`, establishing `State` as the final leaf level with coverage status and policy names.
+   - Updated other countries (US, UK, Germany, France, Norway) to adhere to the Country -> Region -> State hierarchy without station children.
+2. **Column Removal**:
+   - Removed the `Stations` column from `cascaderColumns` so that drilldown cleanly stops at Column 3 (`States`) in Station view.
+   - Updated placeholder rendering so that the next-level prompt only appears for charger types when in Charger view.
+   - Updated the Preventive Maintenance tab chip count to `1/6` when in Station view.
+
+---
+
 ## Commit: 972c6c7
 **Date:** 2026-09-11 15:03:59 +0530
 **Message:** feat(policy): add Preventive and Reactive switch in Approver and Assignee view
