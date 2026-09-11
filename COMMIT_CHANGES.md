@@ -2,6 +2,23 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 972c6c7
+**Date:** 2026-09-11 15:03:59 +0530
+**Message:** feat(policy): add Preventive and Reactive switch in Approver and Assignee view
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Added a switch for Preventive and Reactive maintenance workflows under the Approver and Assignee tab in the Policy Coverage Report modal:
+1. **Segmented Switch**:
+   - Added a subbar `<Segmented>` control directly below the Approver and Assignee tab for toggling between `Preventive` and `Reactive`.
+2. **Dataset & State Integration**:
+   - Created `APPROVER_REACTIVE_CASCADER_DATA` covering reactive breakdown and SLA routing policies across all regions and states.
+   - Connected active cascader data and gap navigation dynamically to the selected work type (`Preventive` vs `Reactive`).
+
+---
+
 ## Commit: 58f7c42
 **Date:** 2026-09-11 15:00:10 +0530
 **Message:** fix(policy): update coverage gap warning from 1 Station to lowest policy hierarchy level (1 State)
