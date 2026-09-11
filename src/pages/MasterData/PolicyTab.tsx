@@ -1154,13 +1154,11 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const maintenanceHierarchyWatch = Form.useWatch('hierarchyKeys', maintenanceForm)
   const policyHierarchyWatch = Form.useWatch('hierarchyKeys', policyForm)
 
-  // Check if there are PM coverage gaps (Tech City Hub Hosur station, Kempower/Delta OEMs)
+  // Check if there are PM coverage gaps (Kerala state, Kempower/Delta OEMs)
   const hasPmGaps = useMemo(() => {
-    const hasHosurCoverage = maintenancePolicies.some(p =>
-      p.workType === 'Station' && (
-        p.hierarchyKeys?.some(k => k.includes('Tamil_Nadu') || k.includes('Hosur') || k.includes('Tech City')) ||
-        p.conditions?.some(c => c.values?.some(v => typeof v === 'string' && (v.includes('Hosur') || v.includes('Tech City'))))
-      )
+    const hasKeralaCoverage = maintenancePolicies.some(p =>
+      p.hierarchyKeys?.some(k => k.includes('Kerala') || k.includes('state_Kerala')) ||
+      p.conditions?.some(c => c.values?.some(v => typeof v === 'string' && v.includes('Kerala')))
     )
     const hasDeltaCoverage = maintenancePolicies.some(p =>
       p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Delta') || c.values.includes('All')))
@@ -1168,7 +1166,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     const hasKempowerCoverage = maintenancePolicies.some(p =>
       p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Kempower') || c.values.includes('All')))
     )
-    return !(hasHosurCoverage && hasDeltaCoverage && hasKempowerCoverage)
+    return !(hasKeralaCoverage && hasDeltaCoverage && hasKempowerCoverage)
   }, [maintenancePolicies])
 
   // Check if there are Approver coverage gaps (East territory / Delta OEM)
@@ -2347,7 +2345,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                       <div>
                         <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
                         <span className="gap-warning-desc">
-                          <strong>1 Station</strong> (Tech City Hub - Hosur Road) and{' '}
+                          <strong>1 State</strong> (Kerala) and{' '}
                           <strong>2 Charger OEMs</strong> (Kempower, Delta) are currently not covered under any active policy.
                         </span>
                       </div>
@@ -2888,15 +2886,15 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                 { work: 'Quarterly Station Infrastructure Audit', frequencyMonths: 3, templateId: 'TMP011' }
               ]
               maintenanceForm.setFieldsValue({
-                policyName: 'Tech City Hub Station PM Policy',
-                name: 'Tech City Hub Station PM Policy',
+                policyName: 'Kerala Station PM Policy',
+                name: 'Kerala Station PM Policy',
                 workType: 'Station',
-                hierarchyKeys: ['state_Tamil_Nadu'],
+                hierarchyKeys: ['state_Kerala'],
                 conditions: getAlignedConditions([]),
                 assetCarePlan: prefilledCarePlan
               })
               setIsMaintenanceEditorOpen(true)
-              message.info('PM policy editor opened with fields pre-filled for uncovered station')
+              message.info('PM policy editor opened with fields pre-filled for uncovered state')
             } else {
               let oemValues = ['Delta', 'Kempower']
               let typeValues = ['AC', 'DC']

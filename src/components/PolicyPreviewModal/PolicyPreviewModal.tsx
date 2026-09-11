@@ -803,9 +803,9 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             level: 'state',
             policyName: 'Monthly Spare Parts & Cable Inspection',
             isCovered: true,
-            coveredCount: 4,
+            coveredCount: 5,
             totalCount: 5,
-            uncoveredCount: 1,
+            uncoveredCount: 0,
             children: [
               {
                 id: 'st_1',
@@ -855,12 +855,35 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
                 id: 'st_5',
                 name: 'Tech City Hub - Hosur Road',
                 level: 'station',
+                policyName: 'Monthly Spare Parts & Cable Inspection',
+                isCovered: true,
+                coveredCount: 2,
+                totalCount: 2,
+                uncoveredCount: 0,
+                chargers: 2
+              }
+            ]
+          },
+          {
+            id: 'state_Kerala',
+            name: 'Kerala',
+            level: 'state',
+            policyName: undefined,
+            isCovered: false,
+            coveredCount: 0,
+            totalCount: 1,
+            uncoveredCount: 1,
+            children: [
+              {
+                id: 'st_kl_1',
+                name: 'Kochi Waterfront Hub Station',
+                level: 'station',
                 policyName: undefined,
                 isCovered: false,
                 coveredCount: 0,
-                totalCount: 2,
-                uncoveredCount: 2,
-                chargers: 2
+                totalCount: 4,
+                uncoveredCount: 4,
+                chargers: 4
               }
             ]
           },
