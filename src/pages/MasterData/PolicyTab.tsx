@@ -1126,80 +1126,101 @@ const PolicyScopeFields: React.FC<{
       <div className="policy-editor-section-title">
         Narrow it further
       </div>
-      <div className="policy-rule-block" style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'nowrap' }}>
-        {POLICY_NARROW_FIELDS.map((option, index) => (
-          <div
-            className="policy-rule-row"
-            key={option.value}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              marginBottom: 0,
-              flex: 1
-            }}
-          >
-            <span
-              className="policy-rule-and"
+      <div className="policy-rule-block" style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'nowrap' }}>
+        {POLICY_NARROW_FIELDS.map((option, index) => {
+          const isMake = option.value === 'oem'
+          return (
+            <div
+              className="policy-rule-row"
+              key={option.value}
               style={{
-                width: index === 0 ? 38 : 30,
-                display: 'inline-block',
-                paddingTop: 0,
-                flexShrink: 0
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                marginBottom: 0,
+                flex: isMake ? 1.4 : '0 0 auto'
               }}
             >
-              {index === 0 ? 'When' : 'AND'}
-            </span>
-            
-            <Form.Item
-              name={['conditions', index, 'field']}
-              initialValue={option.value}
-              hidden
-            >
-              <Input />
-            </Form.Item>
-            
-            <span
-              className="policy-rule-field-label"
-              style={{
-                display: 'inline-block',
-                paddingTop: 0,
-                flexShrink: 0
-              }}
-            >
-              {option.label}
-            </span>
-
-            <Form.Item
-              name={['conditions', index, 'operator']}
-              initialValue="is"
-              hidden
-            >
-              <Input />
-            </Form.Item>
-            <span className="policy-rule-operator" style={{ marginRight: 2, paddingTop: 0, flexShrink: 0 }}>is</span>
-            
-            <div style={{ flex: 1, minWidth: 100 }}>
-              <Form.Item
-                name={['conditions', index, 'values']}
-                style={{ marginBottom: 0 }}
-                getValueFromEvent={(selected: string[]) => {
-                  if (selected.includes('All') && selected[selected.length - 1] === 'All') {
-                    return ['All']
-                  }
-                  return selected.filter((value) => value !== 'All')
+              <span
+                className="policy-rule-and"
+                style={{
+                  display: 'inline-block',
+                  paddingTop: 0,
+                  flexShrink: 0,
+                  width: 'auto',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  color: '#64748b'
                 }}
               >
-                <Select
-                  mode="multiple"
-                  placeholder="Select values"
-                  maxTagCount="responsive"
-                  options={getNarrowFieldValues(option.value, chargerCatalog)}
-                />
+                {index === 0 ? 'When' : 'AND'}
+              </span>
+              
+              <Form.Item
+                name={['conditions', index, 'field']}
+                initialValue={option.value}
+                hidden
+              >
+                <Input />
               </Form.Item>
+              
+              <span
+                className="policy-rule-field-label"
+                style={{
+                  display: 'inline-block',
+                  paddingTop: 0,
+                  flexShrink: 0,
+                  width: 'auto',
+                  fontSize: 13,
+                  fontWeight: 500,
+                  color: '#1e293b'
+                }}
+              >
+                {option.label}
+              </span>
+
+              <Form.Item
+                name={['conditions', index, 'operator']}
+                initialValue="is"
+                hidden
+              >
+                <Input />
+              </Form.Item>
+              <span
+                className="policy-rule-operator"
+                style={{
+                  paddingTop: 0,
+                  flexShrink: 0,
+                  fontSize: 13,
+                  fontWeight: 500,
+                  color: '#64748b'
+                }}
+              >
+                is
+              </span>
+              
+              <div style={{ flex: isMake ? 1 : 'none', width: isMake ? undefined : 160, minWidth: isMake ? 220 : undefined }}>
+                <Form.Item
+                  name={['conditions', index, 'values']}
+                  style={{ marginBottom: 0 }}
+                  getValueFromEvent={(selected: string[]) => {
+                    if (selected.includes('All') && selected[selected.length - 1] === 'All') {
+                      return ['All']
+                    }
+                    return selected.filter((value) => value !== 'All')
+                  }}
+                >
+                  <Select
+                    mode="multiple"
+                    placeholder="Select values"
+                    maxTagCount="responsive"
+                    options={getNarrowFieldValues(option.value, chargerCatalog)}
+                  />
+                </Form.Item>
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
     )}
