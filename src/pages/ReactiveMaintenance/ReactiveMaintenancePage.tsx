@@ -53,27 +53,14 @@ import {
   MockTemplate,
   WORK_MOCK_TEMPLATES,
   DEFAULT_WORK_TEMPLATE,
-  getTemplateTasks
+  getTemplateTasks,
+  getWorkTemplateTree
 } from '../../data/mockTemplateData';
+import WorkTemplateCanvas from '../TemplateBuilder/WorkTemplateCanvas';
+import { WorkTemplateItem, createFlatTaskFromPalette } from '../../utils/workTemplateModel';
 import { getDataTypeOptions, CHOICE_DATA_TYPES, MULTI_INPUT_DATA_TYPES, usesTaskOptions, maxMultiInputSlots, showsPerSlotRemarks, isMediaAttachmentType, isMediaUploadRestricted, MEDIA_SLOT_LIMIT_INFO } from '../../utils/checklistDataTypes';
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent
-} from '@dnd-kit/core';
-import {
-  arrayMove,
-  SortableContext,
-  verticalListSortingStrategy,
-  useSortable
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
 import dayjs from 'dayjs';
 import { ScheduledPmWork, scheduledPmWorksData, getNearbyStationPmWorks } from '../../data/scheduledPmWorksData';
-import { SortableCreateWorkTaskItem, CreateWorkTaskItem } from '../../components/CreateWorkTaskItem/SortableCreateWorkTaskItem';
 import StationPolicyAssignmentModal, { StationAssignment, StationWorkSummary } from '../../components/StationPolicyAssignmentModal/StationPolicyAssignmentModal';
 import './ReactiveMaintenancePage.css';
 import '../../components/IssueWorkModal/IssueWorkModal.css';
@@ -1500,23 +1487,21 @@ const ReactiveMaintenancePage: React.FC = () => {
   const [worksData, setWorksData] = useState<ServiceWork[]>(serviceWorksData);
   const [createWorkForm] = Form.useForm();
   const [selectedTemplate, setSelectedTemplate] = useState<MockTemplate>({ templateId: '', templateTitle: '' } as any as MockTemplate);
-  const [localTasks, setLocalTasks] = useState<CreateWorkTaskItem[]>([]);
-  const taskListEndRef = React.useRef<HTMLDivElement>(null);
+  const [localWorkTasks, setLocalWorkTasks] = useState<WorkTemplateItem[]>([]);
   const createWorkRightColRef = React.useRef<HTMLDivElement>(null);
-  const taskSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   React.useEffect(() => {
     if (isCreateWorkModalOpen) {
       if (selectedTemplate.templateId) {
-        setLocalTasks(getTemplateTasks(selectedTemplate));
+        setLocalWorkTasks(getWorkTemplateTree(selectedTemplate));
       } else {
-        setLocalTasks([]);
+        setLocalWorkTasks([]);
       }
     } else {
       setSelectedTemplate({ templateId: '', templateTitle: '' } as any as MockTemplate);
-      setLocalTasks([]);
+      setLocalWorkTasks([]);
     }
-  }, [selectedTemplate, isCreateWorkModalOpen]);
+  }, [selectedTemplate.templateId, isCreateWorkModalOpen]);
 
   const handleTemplateSelect = (templateId: string) => {
     const template = WORK_MOCK_TEMPLATES.find((item) => item.templateId === templateId);
@@ -1524,59 +1509,7 @@ const ReactiveMaintenancePage: React.FC = () => {
 
     setSelectedTemplate(template);
     createWorkForm.setFieldValue('template', templateId);
-  };
-
-  const scrollToNewTask = () => {
-    setTimeout(() => {
-      taskListEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 50);
-  };
-
-  const handleAddTaskClick = () => {
-    const newId = `newTask-${Date.now()}`;
-    setLocalTasks(prev => [...prev, {
-      id: newId,
-      description: 'New Task',
-      dataType: 'text',
-      required: true
-    }]);
-    scrollToNewTask();
-  };
-
-  const handleUpdateCreateWorkTask = (id: string, updates: Partial<CreateWorkTaskItem>) => {
-    setLocalTasks(prev => prev.map(task => (task.id === id ? { ...task, ...updates } : task)));
-  };
-
-  const handleDeleteCreateWorkTask = (id: string) => {
-    setLocalTasks(prev => prev.filter(task => task.id !== id));
-  };
-
-  const handleDuplicateCreateWorkTask = (task: CreateWorkTaskItem) => {
-    const newId = `newTask-${Date.now()}`;
-    setLocalTasks(prev => {
-      const index = prev.findIndex(item => item.id === task.id);
-      const duplicate: CreateWorkTaskItem = {
-        ...task,
-        id: newId,
-        description: `${task.description || 'New Task'} (copy)`,
-        options: task.options ? [...task.options] : undefined
-      };
-      if (index < 0) return [...prev, duplicate];
-      const next = [...prev];
-      next.splice(index + 1, 0, duplicate);
-      return next;
-    });
-  };
-
-  const handleCreateWorkTaskDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    setLocalTasks(prev => {
-      const oldIndex = prev.findIndex(task => task.id === active.id);
-      const newIndex = prev.findIndex(task => task.id === over.id);
-      if (oldIndex < 0 || newIndex < 0) return prev;
-      return arrayMove(prev, oldIndex, newIndex);
-    });
+    setLocalWorkTasks(getWorkTemplateTree(template));
   };
 
   const handleSwapClick = () => {
@@ -3796,131 +3729,73 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
               </Form.Item>
 
               <div className="create-service-work-section-card create-service-work-tasks-panel">
-                {(!selectedTemplate.templateId && localTasks.length === 0) ? (
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  marginBottom: '8px',
+                  flexShrink: 0
+                }}>
                   <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    marginBottom: '8px',
-                    gap: '8px'
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    color: '#262626',
+                    flexShrink: 0
                   }}>
-                    <Button
-                      icon={<FontAwesomeIcon icon={faPlus} />}
-                      onClick={handleAddTaskClick}
-                      style={{ borderRadius: '6px', flex: 1 }}
-                    >
-                      Add Task
-                    </Button>
-                    <Select
-                      showSearch
-                      placeholder="Select Template"
-                      style={{ flex: 1 }}
-                      value={selectedTemplate.templateId || undefined}
-                      onChange={handleTemplateSelect}
-                      optionFilterProp="children"
-                      filterOption={(input, option) => {
-                        const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                        return label.toLowerCase().includes(input.toLowerCase());
-                      }}
-                    >
-                      {WORK_MOCK_TEMPLATES.map((template) => (
-                        <Option key={template.templateId} value={template.templateId}>
-                          {template.templateTitle}
-                        </Option>
-                      ))}
-                    </Select>
+                    Tasks
                   </div>
-                ) : (
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '12px',
-                    marginBottom: '8px'
-                  }}>
-                    <div style={{
-                      fontSize: '14px',
-                      fontWeight: 600,
-                      color: '#262626',
-                      flexShrink: 0
-                    }}>
-                      Tasks
-                    </div>
-                    <Select
-                      showSearch
-                      placeholder="Select Template"
-                      style={{ width: 260, maxWidth: '60%' }}
-                      value={selectedTemplate.templateId || undefined}
-                      onChange={handleTemplateSelect}
-                      optionFilterProp="children"
-                      filterOption={(input, option) => {
-                        const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                        return label.toLowerCase().includes(input.toLowerCase());
-                      }}
-                      allowClear
-                      onClear={() => {
-                        setSelectedTemplate({ templateId: '', templateTitle: '' } as any as MockTemplate);
-                        createWorkForm.setFieldValue('template', undefined);
-                      }}
-                    >
-                      {WORK_MOCK_TEMPLATES.map((template) => (
-                        <Option key={template.templateId} value={template.templateId}>
-                          {template.templateTitle}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                )}
+                  <Select
+                    showSearch
+                    placeholder="Select Template"
+                    style={{ width: 260, maxWidth: '60%' }}
+                    value={selectedTemplate.templateId || undefined}
+                    onChange={handleTemplateSelect}
+                    optionFilterProp="children"
+                    filterOption={(input, option) => {
+                      const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                      return label.toLowerCase().includes(input.toLowerCase());
+                    }}
+                    allowClear
+                    onClear={() => {
+                      setSelectedTemplate({ templateId: '', templateTitle: '' } as any as MockTemplate);
+                      createWorkForm.setFieldValue('template', undefined);
+                      setLocalWorkTasks([]);
+                    }}
+                  >
+                    {WORK_MOCK_TEMPLATES.map((template) => (
+                      <Option key={template.templateId} value={template.templateId}>
+                        {template.templateTitle}
+                      </Option>
+                    ))}
+                  </Select>
+                </div>
                 
                 <div className="create-service-work-tasks-panel-body">
-                  {!selectedTemplate.templateId && localTasks.length === 0 ? (
-                    <Empty 
-                      image={Empty.PRESENTED_IMAGE_SIMPLE} 
-                      description="Select a template or add a task"
-                      style={{ marginTop: '60px' }}
-                    />
-                  ) : localTasks.length === 0 ? (
-                    <Empty 
-                      image={Empty.PRESENTED_IMAGE_SIMPLE} 
-                      description="No tasks configured for this template"
-                      style={{ marginTop: '40px', marginBottom: '24px' }}
-                    />
-                  ) : (
-                    <DndContext
-                      sensors={taskSensors}
-                      collisionDetection={closestCenter}
-                      onDragEnd={handleCreateWorkTaskDragEnd}
-                    >
-                      <SortableContext
-                        items={localTasks.map(task => task.id)}
-                        strategy={verticalListSortingStrategy}
-                      >
-                        <div className="template-builder-page issue-work-template-task-list">
-                          {localTasks.map((task) => (
-                            <SortableCreateWorkTaskItem
-                              key={task.id}
-                              task={task}
-                              onUpdate={handleUpdateCreateWorkTask}
-                              onDelete={handleDeleteCreateWorkTask}
-                              onDuplicate={handleDuplicateCreateWorkTask}
-                            />
-                          ))}
-                        </div>
-                      </SortableContext>
-                    </DndContext>
-                  )}
-                  {(!!selectedTemplate.templateId || localTasks.length > 0) && (
-                    <>
-                      <div ref={taskListEndRef} />
+                  {!selectedTemplate.templateId && localWorkTasks.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '40px 16px' }}>
+                      <Empty 
+                        image={Empty.PRESENTED_IMAGE_SIMPLE} 
+                        description="Select a template or add tasks"
+                        style={{ marginBottom: '16px' }}
+                      />
                       <Button
                         type="dashed"
-                        block
                         icon={<FontAwesomeIcon icon={faPlus} />}
-                        onClick={handleAddTaskClick}
-                        style={{ marginTop: '8px', borderRadius: '6px' }}
+                        onClick={() => {
+                          setLocalWorkTasks([createFlatTaskFromPalette('none')]);
+                        }}
+                        style={{ borderRadius: '6px' }}
                       >
                         Add Task
                       </Button>
-                    </>
+                    </div>
+                  ) : (
+                    <WorkTemplateCanvas
+                      tasks={localWorkTasks}
+                      isEditMode={true}
+                      onChange={setLocalWorkTasks}
+                    />
                   )}
                 </div>
               </div>

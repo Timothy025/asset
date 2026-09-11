@@ -1,4 +1,4 @@
-import { flattenWorkTasksForRuntime, migrateWorkTasks } from '../utils/workTemplateModel'
+import { flattenWorkTasksForRuntime, migrateWorkTasks, WorkTemplateItem } from '../utils/workTemplateModel'
 import { SOW_OM_WORK_TASKS } from './sowOmWorkTemplate'
 import { EV_CHARGER_PM_WORK_TASKS } from './evChargerPmWorkTemplate'
 import { HT_YARD_PM_WORK_TASKS } from './htYardPmWorkTemplate'
@@ -500,3 +500,16 @@ export const getTemplateTasks = (template: MockTemplate): TemplateTaskItem[] => 
     : (buildMockTemplateData(DEFAULT_WORK_TEMPLATE) as { tasks?: TemplateTaskItem[] }).tasks ?? []
   return flattenWorkTasksForRuntime(migrateWorkTasks(source as any)) as TemplateTaskItem[]
 }
+
+export const getWorkTemplateTree = (template?: MockTemplate | null): WorkTemplateItem[] => {
+  if (!template) return []
+  const resolved = template.templateId
+    ? (WORK_MOCK_TEMPLATES.find((t) => t.templateId === template.templateId) || template)
+    : template
+  const data = buildMockTemplateData(resolved) as { tasks?: WorkTemplateItem[] }
+  const source = data.tasks && data.tasks.length > 0
+    ? data.tasks
+    : (buildMockTemplateData(DEFAULT_WORK_TEMPLATE) as { tasks?: WorkTemplateItem[] }).tasks ?? []
+  return migrateWorkTasks(source as any)
+}
+

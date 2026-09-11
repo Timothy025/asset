@@ -26,6 +26,7 @@ import {
   faCheckSquare,
   faCircleCheck,
   faClone,
+  faEdit,
   faEllipsisVertical,
   faFont,
   faGripVertical,
@@ -158,15 +159,25 @@ const ReadOnlyParagraph: React.FC<{ text?: string }> = ({ text }) => {
 const ItemActionsMenu: React.FC<{
   onDuplicate: () => void
   onDelete: () => void
-}> = ({ onDuplicate, onDelete }) => (
+  onEdit?: () => void
+}> = ({ onDuplicate, onDelete, onEdit }) => (
   <Dropdown
     menu={{
       items: [
+        ...(onEdit ? [{
+          key: 'edit',
+          label: 'Edit',
+          icon: <FontAwesomeIcon icon={faEdit} />,
+          onClick: ({ domEvent }: any) => {
+            domEvent.stopPropagation()
+            onEdit()
+          }
+        }] : []),
         {
           key: 'duplicate',
           label: 'Duplicate',
           icon: <FontAwesomeIcon icon={faClone} />,
-          onClick: ({ domEvent }) => {
+          onClick: ({ domEvent }: any) => {
             domEvent.stopPropagation()
             onDuplicate()
           }
@@ -176,7 +187,7 @@ const ItemActionsMenu: React.FC<{
           label: 'Delete',
           icon: <FontAwesomeIcon icon={faTrash} />,
           danger: true,
-          onClick: ({ domEvent }) => {
+          onClick: ({ domEvent }: any) => {
             domEvent.stopPropagation()
             onDelete()
           }
@@ -512,6 +523,8 @@ const DataTypeSelect: React.FC<{
 type BuilderUiContextValue = {
   selectedId: string | null
   setSelectedId: (id: string | null) => void
+  editingItemId: string | null
+  setEditingItemId: (id: string | null) => void
   rootTasks: WorkTemplateItem[]
   onUpdate: (id: string, updates: Partial<WorkTemplateItem>) => void
   onDelete: (id: string) => void
@@ -759,8 +772,15 @@ const HeadingEditInput: React.FC<{
   fontWeight?: number
   className?: string
   onCommit: (value: string) => void
-}> = ({ value, placeholder, editMode, fontSize = '13px', fontWeight = 500, className, onCommit }) => {
-  const [isEditing, setIsEditing] = useState(false)
+  isEditing?: boolean
+  onEditChange?: (editing: boolean) => void
+}> = ({ value, placeholder, editMode, fontSize = '13px', fontWeight = 500, className, onCommit, isEditing: externalIsEditing, onEditChange }) => {
+  const [internalIsEditing, setInternalIsEditing] = useState(false)
+  const isEditing = externalIsEditing !== undefined ? externalIsEditing : internalIsEditing
+  const setIsEditing = (val: boolean) => {
+    setInternalIsEditing(val)
+    onEditChange?.(val)
+  }
   const editorRef = useRef<HTMLSpanElement>(null)
   const skipCommitRef = useRef(false)
   const valueRef = useRef(value)
@@ -1154,7 +1174,7 @@ const SortableTaskCard: React.FC<{
     data: { kind: 'task', itemId: item.id },
     disabled: !isEditMode || selectionMode
   })
-  const { selectedId, setSelectedId } = useBuilderUi()
+  const { selectedId, setSelectedId, editingItemId, setEditingItemId } = useBuilderUi()
   const selected = selectedId === item.id
 
   return (
@@ -1191,7 +1211,14 @@ const SortableTaskCard: React.FC<{
           placeholder="Task name"
           editMode={isEditMode && !selectionMode}
           fontWeight={600}
-          onCommit={(description) => onUpdate(item.id, { description })}
+          isEditing={editingItemId === item.id}
+          onEditChange={(editing) => {
+            if (!editing && editingItemId === item.id) setEditingItemId(null)
+          }}
+          onCommit={(description) => {
+            onUpdate(item.id, { description })
+            setEditingItemId(null)
+          }}
         />
         {isEditMode && !selectionMode ? (
           <DataTypeSelect
@@ -1220,6 +1247,7 @@ const SortableTaskCard: React.FC<{
             </Checkbox>
 
             <ItemActionsMenu
+              onEdit={() => setEditingItemId(item.id)}
               onDuplicate={() => onDuplicate(item)}
               onDelete={() => onDelete(item.id)}
             />
@@ -1359,7 +1387,7 @@ const SortableChecklistCard: React.FC<{
     disabled: !isEditMode
   })
   const children = item.children || []
-  const { selectedId, setSelectedId } = useBuilderUi()
+  const { selectedId, setSelectedId, editingItemId, setEditingItemId } = useBuilderUi()
   const selected = selectedId === item.id
 
   return (
@@ -1410,7 +1438,14 @@ const SortableChecklistCard: React.FC<{
             editMode={isEditMode}
             fontSize="14px"
             fontWeight={600}
-            onCommit={(description) => onUpdate(item.id, { description })}
+            isEditing={editingItemId === item.id}
+            onEditChange={(editing) => {
+              if (!editing && editingItemId === item.id) setEditingItemId(null)
+            }}
+            onCommit={(description) => {
+              onUpdate(item.id, { description })
+              setEditingItemId(null)
+            }}
           />
         </div>
         <span className="work-section-count">
@@ -1419,6 +1454,7 @@ const SortableChecklistCard: React.FC<{
         {isEditMode && (
           <span onClick={(e) => e.stopPropagation()}>
             <ItemActionsMenu
+              onEdit={() => setEditingItemId(item.id)}
               onDuplicate={() => onDuplicate(item)}
               onDelete={() => onDelete(item.id)}
             />
@@ -1505,7 +1541,7 @@ const SortableSectionCard: React.FC<{
     disabled: !isEditMode
   })
   const children = item.children || []
-  const { selectedId, setSelectedId } = useBuilderUi()
+  const { selectedId, setSelectedId, editingItemId, setEditingItemId } = useBuilderUi()
   const selected = selectedId === item.id
   const checklistCount = children.filter((child) => child.itemKind === 'checklist').length
   const countLabel = checklistCount > 0 || children.every((c) => c.itemKind === 'checklist')
@@ -1547,13 +1583,21 @@ const SortableSectionCard: React.FC<{
             editMode={isEditMode}
             fontSize="16px"
             fontWeight={600}
-            onCommit={(description) => onUpdate(item.id, { description })}
+            isEditing={editingItemId === item.id}
+            onEditChange={(editing) => {
+              if (!editing && editingItemId === item.id) setEditingItemId(null)
+            }}
+            onCommit={(description) => {
+              onUpdate(item.id, { description })
+              setEditingItemId(null)
+            }}
           />
         </div>
         <span className="work-section-count">({countLabel})</span>
         {isEditMode && (
           <span onClick={(e) => e.stopPropagation()}>
             <ItemActionsMenu
+              onEdit={() => setEditingItemId(item.id)}
               onDuplicate={() => onDuplicate(item)}
               onDelete={() => onDelete(item.id)}
             />
@@ -1658,6 +1702,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
   const [activeType, setActiveType] = useState<WorkPaletteType | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [editingItemId, setEditingItemId] = useState<string | null>(null)
   const [clipboard, setClipboard] = useState<WorkTemplateItem | null>(null)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
   // Older templates were stored as a flat list of items. migrateWorkTasks is
@@ -1692,6 +1737,10 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
   React.useEffect(() => {
     if (selectedId && !findItemById(tasks, selectedId)) setSelectedId(null)
   }, [tasks, selectedId])
+
+  React.useEffect(() => {
+    if (editingItemId && !findItemById(tasks, editingItemId)) setEditingItemId(null)
+  }, [tasks, editingItemId])
 
   React.useEffect(() => {
     if (selectionMode) setSelectedId(null)
@@ -1765,6 +1814,8 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
     () => ({
       selectedId,
       setSelectedId,
+      editingItemId,
+      setEditingItemId,
       rootTasks: tasks,
       onUpdate: handleUpdate,
       onDelete: handleDelete,
@@ -1777,7 +1828,7 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
       onShrink: handleShrink,
       onGrow: handleGrow
     }),
-    [selectedId, tasks]
+    [selectedId, editingItemId, tasks]
   )
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -2023,8 +2074,10 @@ const WorkTemplateCanvas: React.FC<WorkTemplateCanvasProps> = ({
                   label="Insert here"
                 />
               )}
-              {tasks.length === 0 && !isEditMode && (
-                <div className="work-template-empty">No tasks configured for this template yet.</div>
+              {tasks.length === 0 && (
+                <div className="work-template-empty" style={{ margin: '16px 0' }}>
+                  No tasks configured for this template yet.
+                </div>
               )}
               {tasks.map((task, index) => (
                 <React.Fragment key={task.id}>
