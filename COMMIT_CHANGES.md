@@ -2,6 +2,25 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 58f7c42
+**Date:** 2026-09-11 15:00:10 +0530
+**Message:** fix(policy): update coverage gap warning from 1 Station to lowest policy hierarchy level (1 State)
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Updated the Preventive Maintenance coverage gap warning to align with policy hierarchy scopes:
+1. **Hierarchy Alignment**:
+   - Replaced `1 Station (Tech City Hub - Hosur Road)` with the lowest policy hierarchy level: `1 State (Kerala)`.
+   - Updated `hasPmGaps` condition in `PolicyTab.tsx` to verify `Kerala` state coverage.
+   - Updated modal action pre-fill in `PolicyTab.tsx` to prefill `state_Kerala` and `Kerala Station PM Policy`.
+2. **Preview Modal Alignment**:
+   - Updated `PM_STATION_CASCADER_DATA` in `PolicyPreviewModal.tsx` to show `Tamil Nadu` as covered and `Kerala` as the uncovered state gap.
+
+---
+
 ## Commit: 2e2f451
 **Date:** 2026-09-11 14:55:03 +0530
 **Message:** refactor(policy): remove Frequency and Work Template columns from Preventive Maintenance table
