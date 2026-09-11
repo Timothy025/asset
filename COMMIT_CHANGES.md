@@ -2,6 +2,22 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: b143d53
+**Date:** 2026-09-11 10:44:45 +0530
+**Message:** fix(policy): reduce horizontal gaps between rule labels in Narrow it further section
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Reduced excessive horizontal spacing in the "Narrow it further" rule rows of the Policy Creation Modal:
+1. Reduced `policy-rule-and` width from 45px to 36px.
+2. Tightened `policy-rule-field-label` width from 140px (with 8px left padding) to 86px, eliminating the large gap between the label ("Charger type", "Make") and the "is" operator.
+3. Reduced operator margin-right from 12px to 2px for clean, compact sentence flow.
+4. Set vertical centering (`alignItems: 'center'`) across rule rows for aligned baseline presentation with dropdown controls.
+
+---
+
 ## Commit: 65933f9
 **Date:** 2026-09-11 10:32:18 +0530
 **Message:** feat(policy): add live overlap resolution summary card and coverage breakdown in policy creation modal
