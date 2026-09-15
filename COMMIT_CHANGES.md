@@ -2,6 +2,34 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: fd71472
+**Date:** 2026-09-15 11:08:32 +0530
+**Message:** feat(Policy): add separate PM and Reactive approvers with toggle and detailed modal view
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+- src/utils/policyManagement.ts
+
+**Summary:**
+Implemented independent Approver and Assignee configurations for Preventive Maintenance and Reactive Maintenance policies, with interactive toggles and a comprehensive Policy Details modal:
+1. **Model & Mock Data (`src/utils/policyManagement.ts`)**:
+   - Extended `PMPolicy` to include `reactiveApprover1`, `reactiveApprover2`, `reactiveLeadAssignee`, `reactiveAssignee`, `reactiveWorkScopes`, and `works`.
+   - Populated distinct, non-identical approver personas, PM works, and reactive incident scopes for all mock policies (`POL-001` through `POL-011`).
+   - Bumped cache storage key to `approver-policies-v9` to ensure clean hydration of the new data model.
+2. **Create / Edit Approver Policy Modal (`PolicyTab.tsx`)**:
+   - Added a Segmented toggle (`Preventive Maintenance` / `Reactive Maintenance`) to seamlessly switch and configure separate Primary Approvers, Secondary Approvers, Team Leads, and Field Assignees.
+   - Form state persists selections across both work type tabs and validates accordingly.
+3. **Coverage & Overlap Preview (`CoveragePreviewPanel`)**:
+   - Added an interactive Segmented toggle in the Overlap Resolution card when viewing Approver policies.
+   - Dynamically updates the outcome explanation, primary/secondary approvers, team leads, and field assignees based on the active work type.
+4. **Policy Details Modal (`PolicyDetailsModal`)**:
+   - Created a dedicated inspection modal featuring a toggle between Preventive and Reactive maintenance.
+   - Displays Approver Details (Primary & Secondary Approvers, Team Lead, Assignees tags) alongside Work Details (Configured PM Works table with Frequency & Template, or Reactive Incident Scopes table with Priority & SLA target, plus workflow guidance).
+   - Cleanly separated from PM Policies modal (which remains focused purely on asset care rules without approvers).
+   - Accessible from policy links in overlap cards, policy name links, info (ℹ️) icons, and table row action eye icons.
+
+---
+
 ## Commit: a927179
 **Date:** 2026-09-15 10:53:10 +0530
 **Message:** fix(Policy): remove primary approver from Policy Details modal in Create PM Policy
