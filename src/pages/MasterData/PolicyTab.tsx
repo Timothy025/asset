@@ -628,21 +628,11 @@ const PolicyDetailsModal: React.FC<{
                 block
                 options={[
                   {
-                    label: (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '4px 0' }}>
-                        <span>🛡️</span>
-                        <span style={{ fontWeight: 600 }}>Preventive Maintenance</span>
-                      </div>
-                    ),
+                    label: <span style={{ fontWeight: 600 }}>Preventive Maintenance</span>,
                     value: 'Preventive Maintenance'
                   },
                   {
-                    label: (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '4px 0' }}>
-                        <span>⚡</span>
-                        <span style={{ fontWeight: 600 }}>Reactive Maintenance</span>
-                      </div>
-                    ),
+                    label: <span style={{ fontWeight: 600 }}>Reactive Maintenance</span>,
                     value: 'Reactive Maintenance'
                   }
                 ]}
@@ -659,8 +649,8 @@ const PolicyDetailsModal: React.FC<{
                   padding: '12px 14px'
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                    <span style={{ fontWeight: 600, color: '#1e3a8a', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <span>🛡️</span> Approver & Assignee Details (Preventive)
+                    <span style={{ fontWeight: 600, color: '#1e3a8a', fontSize: 13 }}>
+                      Approver & Assignee Details (Preventive)
                     </span>
                     <span style={{ fontSize: 11.5, color: '#3b82f6' }}>
                       PM checklist sign-off chain
@@ -769,8 +759,8 @@ const PolicyDetailsModal: React.FC<{
                   padding: '12px 14px'
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                    <span style={{ fontWeight: 600, color: '#9a3412', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <span>⚡</span> Approver & Assignee Details (Reactive)
+                    <span style={{ fontWeight: 600, color: '#9a3412', fontSize: 13 }}>
+                      Approver & Assignee Details (Reactive)
                     </span>
                     <span style={{ fontSize: 11.5, color: '#ea580c' }}>
                       Breakdown & incident dispatch chain
@@ -1250,7 +1240,6 @@ const CoveragePreviewPanel: React.FC<{
       if (isAc) {
         tieBreakBanner = (
           <div className="overlap-tie-break-banner">
-            <span>⚖️</span>
             <span>
               <strong>Tie-break:</strong> Make-specific policy (<a className="overlap-policy-link" onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}>{polExicomAMC.name}</a>) takes precedence over charger type.
             </span>
@@ -1304,19 +1293,11 @@ const CoveragePreviewPanel: React.FC<{
               block
               options={[
                 {
-                  label: (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500 }}>
-                      <span>🛡️</span> Preventive Maintenance
-                    </span>
-                  ),
+                  label: <span style={{ fontSize: 12, fontWeight: 500 }}>Preventive Maintenance</span>,
                   value: 'Preventive Maintenance'
                 },
                 {
-                  label: (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500 }}>
-                      <span>⚡</span> Reactive Maintenance
-                    </span>
-                  ),
+                  label: <span style={{ fontSize: 12, fontWeight: 500 }}>Reactive Maintenance</span>,
                   value: 'Reactive Maintenance'
                 }
               ]}
@@ -1520,7 +1501,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const [policyCollision, setPolicyCollision] = useState<PMPolicy | null>(null)
   const [policyCollisionChoice, setPolicyCollisionChoice] = useState<'combine' | 'rank-this' | 'rank-existing'>('combine')
   const [pendingPolicyValues, setPendingPolicyValues] = useState<any>(null)
-  const [editorApproverTab, setEditorApproverTab] = useState<'Preventive Maintenance' | 'Reactive Maintenance'>('Preventive Maintenance')
   const [tableApproverView, setTableApproverView] = useState<'Preventive Maintenance' | 'Reactive Maintenance'>('Preventive Maintenance')
   const [tablePolicyDetails, setTablePolicyDetails] = useState<PMPolicy | null>(null)
 
@@ -1675,7 +1655,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     setPolicyCollision(null)
     setPendingPolicyValues(null)
     setPolicyCollisionChoice('combine')
-    setEditorApproverTab('Preventive Maintenance')
     policyForm.resetFields()
   }
 
@@ -1739,7 +1718,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     setEditingPolicy(policy)
     setPolicyCollision(null)
     setPendingPolicyValues(null)
-    setEditorApproverTab('Preventive Maintenance')
     policyForm.setFieldsValue({
       name: policy.name,
       appliesTo: policy.appliesTo?.length ? policy.appliesTo : ['Preventive Maintenance', 'Reactive Maintenance'],
@@ -1999,7 +1977,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     setEditingPolicy(null)
     setPolicyCollision(null)
     setPendingPolicyValues(null)
-    setEditorApproverTab('Preventive Maintenance')
     policyForm.resetFields()
     policyForm.setFieldsValue({
       appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
@@ -2927,19 +2904,11 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                       onChange={(val) => setTableApproverView(val as any)}
                       options={[
                         {
-                          label: (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500 }}>
-                              <span>🛡️</span> Preventive Maintenance
-                            </span>
-                          ),
+                          label: <span style={{ fontSize: 12, fontWeight: 500 }}>Preventive Maintenance</span>,
                           value: 'Preventive Maintenance'
                         },
                         {
-                          label: (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500 }}>
-                              <span>⚡</span> Reactive Maintenance
-                            </span>
-                          ),
+                          label: <span style={{ fontSize: 12, fontWeight: 500 }}>Reactive Maintenance</span>,
                           value: 'Reactive Maintenance'
                         }
                       ]}
@@ -3201,183 +3170,62 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             </Col>
           </Row>
 
-          {/* Work Type Approver & Assignee Toggle */}
-          <div style={{
-            marginTop: 4,
-            marginBottom: 16,
-            padding: '14px 16px',
-            backgroundColor: '#f8fafc',
-            border: '1px solid #e2e8f0',
-            borderRadius: 8
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#1e293b' }}>
-                  Approvers & Assignees Configuration
-                </span>
-                <Tag color={editorApproverTab === 'Preventive Maintenance' ? 'blue' : 'orange'} style={{ margin: 0, fontSize: 11, borderRadius: 4 }}>
-                  {editorApproverTab === 'Preventive Maintenance' ? '🛡️ Preventive Team' : '⚡ Reactive Team'}
-                </Tag>
-              </div>
-              <span style={{ fontSize: 12, color: '#64748b' }}>
-                Configured separately for each maintenance type
-              </span>
-            </div>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                label="Primary Approver"
+                name="approver1"
+              >
+                <Select
+                  showSearch
+                  allowClear
+                  placeholder="Search person…"
+                  optionFilterProp="label"
+                  options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="Secondary Approver" name="approver2">
+                <Select
+                  allowClear
+                  showSearch
+                  placeholder="Search person…"
+                  optionFilterProp="label"
+                  options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
 
-            <Segmented
-              value={editorApproverTab}
-              onChange={(val) => setEditorApproverTab(val as any)}
-              block
-              options={[
-                {
-                  label: (
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '4px 0' }}>
-                      <span>🛡️</span>
-                      <span style={{ fontWeight: 500 }}>Preventive Maintenance</span>
-                    </div>
-                  ),
-                  value: 'Preventive Maintenance'
-                },
-                {
-                  label: (
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '4px 0' }}>
-                      <span>⚡</span>
-                      <span style={{ fontWeight: 500 }}>Reactive Maintenance</span>
-                    </div>
-                  ),
-                  value: 'Reactive Maintenance'
-                }
-              ]}
-            />
-
-            {/* PM Approvers Container */}
-            <div style={{ display: editorApproverTab === 'Preventive Maintenance' ? 'block' : 'none', marginTop: 14 }}>
-              <div style={{ fontSize: 12, color: '#0369a1', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#0284c7', display: 'inline-block' }}></span>
-                Approvers and field technicians assigned to routine PM works & checklists
-              </div>
-              <Row gutter={16}>
-                <Col span={12}>
-                  <Form.Item
-                    label="Primary Approver (Preventive)"
-                    name="approver1"
-                  >
-                    <Select
-                      showSearch
-                      allowClear
-                      placeholder="Search person…"
-                      optionFilterProp="label"
-                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item label="Secondary Approver (Preventive)" name="approver2">
-                    <Select
-                      allowClear
-                      showSearch
-                      placeholder="Search person…"
-                      optionFilterProp="label"
-                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
-                    />
-                  </Form.Item>
-                </Col>
-              </Row>
-
-              <Row gutter={16}>
-                <Col span={12}>
-                  <Form.Item label="Team Lead (Preventive)" name="leadAssignee">
-                    <Select
-                      allowClear
-                      showSearch
-                      placeholder="Search person…"
-                      optionFilterProp="label"
-                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    label="Assignee (Preventive)"
-                    name="assignee"
-                  >
-                    <Select
-                      mode="multiple"
-                      showSearch
-                      allowClear
-                      placeholder="Search person…"
-                      optionFilterProp="label"
-                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
-                    />
-                  </Form.Item>
-                </Col>
-              </Row>
-            </div>
-
-            {/* Reactive Approvers Container */}
-            <div style={{ display: editorApproverTab === 'Reactive Maintenance' ? 'block' : 'none', marginTop: 14 }}>
-              <div style={{ fontSize: 12, color: '#c2410c', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#ea580c', display: 'inline-block' }}></span>
-                Approvers and rapid-response technicians assigned to breakdown & reactive tickets
-              </div>
-              <Row gutter={16}>
-                <Col span={12}>
-                  <Form.Item
-                    label="Primary Approver (Reactive)"
-                    name="reactiveApprover1"
-                  >
-                    <Select
-                      showSearch
-                      allowClear
-                      placeholder="Search person…"
-                      optionFilterProp="label"
-                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item label="Secondary Approver (Reactive)" name="reactiveApprover2">
-                    <Select
-                      allowClear
-                      showSearch
-                      placeholder="Search person…"
-                      optionFilterProp="label"
-                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
-                    />
-                  </Form.Item>
-                </Col>
-              </Row>
-
-              <Row gutter={16}>
-                <Col span={12}>
-                  <Form.Item label="Team Lead (Reactive)" name="reactiveLeadAssignee">
-                    <Select
-                      allowClear
-                      showSearch
-                      placeholder="Search person…"
-                      optionFilterProp="label"
-                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    label="Assignee (Reactive)"
-                    name="reactiveAssignee"
-                  >
-                    <Select
-                      mode="multiple"
-                      showSearch
-                      allowClear
-                      placeholder="Search person…"
-                      optionFilterProp="label"
-                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
-                    />
-                  </Form.Item>
-                </Col>
-              </Row>
-            </div>
-          </div>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item label="Team Lead" name="leadAssignee">
+                <Select
+                  allowClear
+                  showSearch
+                  placeholder="Search person…"
+                  optionFilterProp="label"
+                  options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label="Assignee"
+                name="assignee"
+              >
+                <Select
+                  mode="multiple"
+                  showSearch
+                  allowClear
+                  placeholder="Search person…"
+                  optionFilterProp="label"
+                  options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
 
           <PolicyScopeFields
             form={policyForm}
@@ -3390,8 +3238,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             existingPolicies={pmPolicies}
             workType="Charger"
             mode="approver"
-            currentWorkTypeTab={editorApproverTab}
-            onTabChange={setEditorApproverTab}
           />
         </Form>
       </Modal>
