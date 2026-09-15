@@ -2,6 +2,20 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: a927179
+**Date:** 2026-09-15 10:53:10 +0530
+**Message:** fix(Policy): remove primary approver from Policy Details modal in Create PM Policy
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Removed the Primary Approver row and mock approver fields from the non-disruptive Policy Details modal in the Create New PM Policy flow:
+1. Removed the "Primary Approver:" display item from the `Policy Details — {name}` inspection modal opened via overlap warning links in `CoveragePreviewPanel`.
+2. Removed mock `approver1` and `approver2` references from `findPolicyObj` so PM policies focus exclusively on Hierarchy Scope, Charger Type, OEM / Make, and Configured Works (approvers are configured under Approver & Assignee policies).
+
+---
+
 ## Commit: ece8991
 **Date:** 2026-09-11 17:12:17 +0530
 **Message:** fix(policy): update Approver coverage gap warning from Routing Territory to State (West Bengal)
