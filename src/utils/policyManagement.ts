@@ -38,6 +38,28 @@ export interface PMPolicy {
   approver2?: string
   leadAssignee?: string
   assignee?: string | string[]
+  reactiveApprover1?: string
+  reactiveApprover2?: string
+  reactiveLeadAssignee?: string
+  reactiveAssignee?: string | string[]
+  reactiveWorkScopes?: Array<{
+    scope: string
+    priority: 'Critical' | 'High' | 'Medium' | 'Low'
+    sla: string
+    workflow?: string
+  }>
+  works?: Array<{
+    name: string
+    templateTitle?: string
+    frequency?: number | string
+  }>
+  assetCarePlan?: Array<{
+    work: string
+    frequencyMonths?: number
+    templateId?: string
+    templateTitle?: string
+  }>
+  workNames?: string[]
   hierarchyKey: string
   hierarchyKeys: string[]
   hierarchyLabel: string
@@ -59,7 +81,7 @@ export interface PMPolicy {
   oems?: string[]
 }
 
-export const POLICY_STORAGE_KEY = 'approver-policies-v8'
+export const POLICY_STORAGE_KEY = 'approver-policies-v9'
 export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v5'
 
 export interface MaintenancePolicy {
@@ -947,6 +969,19 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     approver2: 'S. Hayes',
     leadAssignee: 'Sarah Johnson',
     assignee: ['Mike Chen', 'Emma Davis'],
+    reactiveApprover1: 'Marcus Vance',
+    reactiveApprover2: 'Helen Cho',
+    reactiveLeadAssignee: 'Vikram Malhotra',
+    reactiveAssignee: ['Kavita Rao', 'Arun Patel'],
+    works: [
+      { name: 'Quarterly General Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 },
+      { name: 'Emergency Stop & Safety Interlock Check', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
+    ],
+    reactiveWorkScopes: [
+      { scope: 'Critical System Down & Grid Trip', priority: 'Critical', sla: '2 Hours Response', workflow: 'Automated telemetry alarm → Primary Approver authorizes immediate dispatch' },
+      { scope: 'Cable & Connector Physical Damage', priority: 'High', sla: '4 Hours Response', workflow: 'Lead assigns on-call field technician' },
+      { scope: 'Payment Terminal & Screen Unresponsive', priority: 'Medium', sla: '8 Hours Response', workflow: 'Standard ticket validation and technician assignment' }
+    ],
     hierarchyKey: 'country_India',
     hierarchyKeys: ['country_India'],
     hierarchyLabel: 'India',
@@ -965,6 +1000,19 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     approver2: 'A. Brooks',
     leadAssignee: 'David Wilson',
     assignee: ['Lisa Rodriguez'],
+    reactiveApprover1: 'Andrea Meuschke',
+    reactiveApprover2: 'Carlos Mendez',
+    reactiveLeadAssignee: 'Rajesh Nair',
+    reactiveAssignee: ['Sanjay Kumar', 'Deepa Nair'],
+    works: [
+      { name: 'Monthly Regional Fleet Health Check', templateTitle: 'Standard AC Charger PM Checklist', frequency: 1 },
+      { name: 'Quarterly Power Distribution Audit', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
+    ],
+    reactiveWorkScopes: [
+      { scope: 'Transformer & Main Feeder Breakdown', priority: 'Critical', sla: '2 Hours Response', workflow: 'Urgent notification to Regional Approver' },
+      { scope: 'Charger Dispenser Gun Jam / Lock Failure', priority: 'High', sla: '4 Hours Response', workflow: 'Rapid dispatch to station field engineer' },
+      { scope: 'Network Connectivity Drop & Modem Fault', priority: 'Medium', sla: '6 Hours Response', workflow: 'Remote diagnostic & local sim replacement' }
+    ],
     hierarchyKey: 'region_South',
     hierarchyKeys: ['region_South'],
     hierarchyLabel: 'South',
@@ -982,6 +1030,20 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     approver2: 'Andrea Meuschke',
     leadAssignee: 'Alex Thompson',
     assignee: ['Maria Garcia', 'John Smith', 'Anna Lee'],
+    reactiveApprover1: 'S. Hayes',
+    reactiveApprover2: 'J. Carter',
+    reactiveLeadAssignee: 'Priya Sundaram',
+    reactiveAssignee: ['Karthik Raja', 'M. Anitha'],
+    works: [
+      { name: 'Tamil Nadu State Routine PM Audit', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 },
+      { name: 'Earth Pit & Surge Protection Check', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
+    ],
+    reactiveWorkScopes: [
+      { scope: 'Emergency Charger Breakdown & Safety Tripping', priority: 'Critical', sla: '2 Hours Response', workflow: 'State Approver sign-off and immediate field response' },
+      { scope: 'Gun, Cable & Connector Hardware Replacement', priority: 'High', sla: '4 Hours Response', workflow: 'Lead assigns on-field hardware technician' },
+      { scope: 'Power Module & Inverter Failure', priority: 'Critical', sla: '3 Hours Response', workflow: 'OEM power stack diagnostic & module replacement' },
+      { scope: 'OCPP Network & Controller Communication Fault', priority: 'Medium', sla: '8 Hours Response', workflow: 'Modem, SIM & controller reset / firmware reload' }
+    ],
     hierarchyKey: 'state_Tamil_Nadu',
     hierarchyKeys: ['state_Tamil_Nadu'],
     hierarchyLabel: 'Tamil Nadu',
@@ -994,11 +1056,25 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
   {
     id: 'POL-004',
     name: 'Exicom — Tamil Nadu AMC',
-    appliesTo: ['Preventive Maintenance'],
+    appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'Emily Davis',
     approver2: 'David Kim',
     leadAssignee: 'Dr. Michael Chang',
-    assignee: ['Nurse Sarah Park'],
+    assignee: ['Nurse Sarah Park', 'Mike Chen'],
+    reactiveApprover1: 'Sarah Connor',
+    reactiveApprover2: 'Alex Vance',
+    reactiveLeadAssignee: 'Gordon Freeman',
+    reactiveAssignee: ['Elena Fisher', 'Nathan Drake'],
+    works: [
+      { name: 'Exicom OEM Routine Check', templateTitle: 'Exicom OEM Routine Check', frequency: 3 },
+      { name: 'Power Module & Thermal Inspection', templateTitle: 'DC Fast Charger PM Routine', frequency: 6 }
+    ],
+    reactiveWorkScopes: [
+      { scope: 'Emergency Charger Breakdown & Safety Tripping', priority: 'Critical', sla: '2 Hours Response', workflow: 'Immediate ticket dispatch upon critical station fault alarm' },
+      { scope: 'Gun, Cable & Connector Hardware Replacement', priority: 'High', sla: '4 Hours Response', workflow: 'Physical inspection & component swap by on-field technician' },
+      { scope: 'Power Module & Inverter Failure', priority: 'Critical', sla: '3 Hours Response', workflow: 'OEM power stack diagnostic & module replacement' },
+      { scope: 'OCPP Network & Controller Communication Fault', priority: 'Medium', sla: '8 Hours Response', workflow: 'Modem, SIM & controller reset / firmware reload' }
+    ],
     hierarchyKey: 'state_Tamil_Nadu',
     hierarchyKeys: ['state_Tamil_Nadu'],
     hierarchyLabel: 'Tamil Nadu',
@@ -1016,6 +1092,18 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     approver2: 'Alex Rodriguez',
     leadAssignee: 'Carlos Mendez',
     assignee: ['Sophie Turner', 'Ryan Adams'],
+    reactiveApprover1: 'A. Brooks',
+    reactiveApprover2: 'Emily Davis',
+    reactiveLeadAssignee: 'Chetan Gowda',
+    reactiveAssignee: ['Naveen Prasad', 'Pooja Hegde'],
+    works: [
+      { name: 'DC Fast Charger Bi-Monthly Service', templateTitle: 'DC Fast Charger PM Routine', frequency: 2 },
+      { name: 'Cooling Loop & Liquid Chiller Inspection', templateTitle: 'DC Fast Charger PM Routine', frequency: 4 }
+    ],
+    reactiveWorkScopes: [
+      { scope: 'High Voltage DC Isolation Fault', priority: 'Critical', sla: '2 Hours Response', workflow: 'Rapid dispatch of certified DC fast charging specialist' },
+      { scope: 'CCS2 Connector Temperature Sensor Error', priority: 'High', sla: '3 Hours Response', workflow: 'Connector handle thermistor diagnostic & swap' }
+    ],
     hierarchyKey: 'state_Karnataka',
     hierarchyKeys: ['state_Karnataka'],
     hierarchyLabel: 'Karnataka',
@@ -1028,11 +1116,21 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
   {
     id: 'POL-006',
     name: 'Bangalore Tech Park Dedicated',
-    appliesTo: ['Preventive Maintenance'],
+    appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'J. Carter',
     approver2: 'S. Hayes',
     leadAssignee: 'Tom Anderson',
     assignee: ['Jessica Kim'],
+    reactiveApprover1: 'M. Rivera',
+    reactiveApprover2: 'David Kim',
+    reactiveLeadAssignee: 'Anand Rao',
+    reactiveAssignee: ['Sunil Shetty'],
+    works: [
+      { name: 'Tech Park Charger Bi-Weekly Audit', templateTitle: 'Standard AC Charger PM Checklist', frequency: 1 }
+    ],
+    reactiveWorkScopes: [
+      { scope: 'Fleet Hub Unscheduled Power Outage', priority: 'Critical', sla: '1 Hour Response', workflow: 'Dedicated on-campus technician emergency dispatch' }
+    ],
     hierarchyKey: 'station_BTP',
     hierarchyKeys: ['station_BTP'],
     hierarchyLabel: 'Bangalore Tech Park',
@@ -1050,6 +1148,17 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     approver2: 'M. Rivera',
     leadAssignee: 'Amanda Foster',
     assignee: ['Daniel Lee', 'Rachel Green'],
+    reactiveApprover1: 'S. Hayes',
+    reactiveApprover2: 'Andrea Meuschke',
+    reactiveLeadAssignee: 'Nikhil Patil',
+    reactiveAssignee: ['Sneha Joshi', 'Rahul Deshmukh'],
+    works: [
+      { name: 'Western Corridor Monthly PM', templateTitle: 'Standard AC Charger PM Checklist', frequency: 1 },
+      { name: 'Substation Transformer Periodic Inspection', templateTitle: 'Transformer & Switchgear Check', frequency: 6 }
+    ],
+    reactiveWorkScopes: [
+      { scope: 'Western Hub Grid Drop & Emergency Repair', priority: 'Critical', sla: '2 Hours Response', workflow: 'West Region Approver immediate sign-off' }
+    ],
     hierarchyKey: 'region_West',
     hierarchyKeys: ['region_West'],
     hierarchyLabel: 'West',
@@ -1062,11 +1171,21 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
   {
     id: 'POL-008',
     name: 'Goa Azora Station Maintenance',
-    appliesTo: ['Preventive Maintenance'],
+    appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'M. Rivera',
     approver2: 'Emily Davis',
     leadAssignee: 'Kevin Martinez',
     assignee: ['Lisa Wang'],
+    reactiveApprover1: 'Alex Rodriguez',
+    reactiveApprover2: 'Carlos Mendez',
+    reactiveLeadAssignee: 'Rohan Fernandes',
+    reactiveAssignee: ['Denzil Dias'],
+    works: [
+      { name: 'Coastal Station Salt-Air & Corrosion Check', templateTitle: 'Standard AC Charger PM Checklist', frequency: 1 }
+    ],
+    reactiveWorkScopes: [
+      { scope: 'Severe Ground Leakage Current Tripping', priority: 'Critical', sla: '2 Hours Response', workflow: 'Local Goa engineer priority dispatch' }
+    ],
     hierarchyKey: 'station_Goa_Azora',
     hierarchyKeys: ['station_Goa_Azora'],
     hierarchyLabel: 'Goa | Azora by Ayatana',
@@ -1084,6 +1203,18 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     approver2: 'David Kim',
     leadAssignee: 'Mark Johnson',
     assignee: ['Patricia Davis', 'Steve Wilson', 'Karen Brown'],
+    reactiveApprover1: 'Sarah Johnson',
+    reactiveApprover2: 'Marcus Vance',
+    reactiveLeadAssignee: 'Siddharth Roy',
+    reactiveAssignee: ['Tanvi Shinde', 'Mahesh Mane'],
+    works: [
+      { name: 'Ultra-Fast Charger Liquid Cooling Service', templateTitle: 'DC Fast Charger PM Routine', frequency: 2 },
+      { name: 'Heavy Duty Cable Assembly Test', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
+    ],
+    reactiveWorkScopes: [
+      { scope: 'Chiller Unit Pump Failure & Overheat', priority: 'Critical', sla: '1 Hour Response', workflow: 'High-Power DC certified rapid response crew' },
+      { scope: 'Emergency Stop Activated / Button Jammed', priority: 'High', sla: '2 Hours Response', workflow: 'On-site verification and electrical reset' }
+    ],
     hierarchyKey: 'station_Mumbai',
     hierarchyKeys: ['station_Mumbai'],
     hierarchyLabel: 'Mumbai Central Hub',
@@ -1096,11 +1227,21 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
   {
     id: 'POL-010',
     name: 'Kollam Service Co-Op Policy',
-    appliesTo: ['Reactive Maintenance'],
+    appliesTo: ['Reactive Maintenance', 'Preventive Maintenance'],
     approver1: 'David Kim',
     approver2: 'J. Carter',
     leadAssignee: 'Ivy Nguyen',
-    assignee: [],
+    assignee: ['George Mathew'],
+    reactiveApprover1: 'Helen Cho',
+    reactiveApprover2: 'S. Hayes',
+    reactiveLeadAssignee: 'Anupama Varma',
+    reactiveAssignee: ['Manoj Nair'],
+    works: [
+      { name: 'Kerala Hub Quarterly PM Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 }
+    ],
+    reactiveWorkScopes: [
+      { scope: 'Monsoon Water Ingress & Ground Fault', priority: 'Critical', sla: '2 Hours Response', workflow: 'Enclosure water tightness inspection and seal repair' }
+    ],
     hierarchyKey: 'station_Kollam',
     hierarchyKeys: ['station_Kollam'],
     hierarchyLabel: 'Kollam | Service Co-Op',
@@ -1113,11 +1254,22 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
   {
     id: 'POL-011',
     name: 'Coimbatore Airport Fast Charging',
-    appliesTo: ['Preventive Maintenance'],
+    appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'Emily Davis',
     approver2: 'A. Brooks',
     leadAssignee: 'Zoe Martin',
-    assignee: [],
+    assignee: ['Karthik Raman'],
+    reactiveApprover1: 'Sarah Connor',
+    reactiveApprover2: 'Andrea Meuschke',
+    reactiveLeadAssignee: 'Senthil Nathan',
+    reactiveAssignee: ['Balaji Prasad'],
+    works: [
+      { name: 'Airport Fleet Rapid Charger Service', templateTitle: 'DC Fast Charger PM Routine', frequency: 1 },
+      { name: 'Surge Protection & Earthing Verification', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
+    ],
+    reactiveWorkScopes: [
+      { scope: 'Airport VIP Bay Charger Down', priority: 'Critical', sla: '1 Hour Response', workflow: 'Immediate dispatch with airport apron security clearance' }
+    ],
     hierarchyKey: 'station_CBE_Airport',
     hierarchyKeys: ['station_CBE_Airport'],
     hierarchyLabel: 'Coimbatore Airport',

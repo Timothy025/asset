@@ -18,11 +18,12 @@ import {
   Tabs,
   Tag,
   Tooltip,
-  Typography
+  Typography,
+  Segmented
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import type { FormInstance } from 'antd/es/form'
-import { SearchOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import { SearchOutlined, InfoCircleOutlined, EyeOutlined } from '@ant-design/icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faEdit, faPlus, faCircleCheck, faTrash, faXmark, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs'
@@ -521,13 +522,434 @@ const PolicyHierarchyField: React.FC<{
   />
 )
 
+const PolicyDetailsModal: React.FC<{
+  policy: any | null
+  open: boolean
+  onClose: () => void
+  isApproverMode?: boolean
+  initialTab?: 'Preventive Maintenance' | 'Reactive Maintenance'
+}> = ({ policy, open, onClose, isApproverMode, initialTab = 'Preventive Maintenance' }) => {
+  const [detailTab, setDetailTab] = useState<'Preventive Maintenance' | 'Reactive Maintenance'>(initialTab)
+
+  useEffect(() => {
+    if (open && initialTab) {
+      setDetailTab(initialTab)
+    }
+  }, [open, initialTab])
+
+  if (!policy) return null
+
+  const works = (policy.works && policy.works.length > 0)
+    ? policy.works
+    : getPolicyWorks(policy)
+
+  const isApprover = policy.isApproverPolicy || isApproverMode
+
+  const formatAssigneesList = (val: any) => {
+    const list = getPolicyAssignees(val)
+    if (!list.length) return <Text type="secondary" style={{ fontSize: 12.5 }}>—</Text>
+    return (
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+        {list.map((name: string, i: number) => (
+          <Tag key={i} color="default" style={{ margin: 0, fontSize: 12, borderRadius: 4 }}>
+            {name}
+          </Tag>
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <Modal
+      title={
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontWeight: 600, color: '#0f172a', fontSize: 15 }}>
+            Policy Details — {policy.name || policy.policyName}
+          </span>
+          {isApprover && (
+            <Tag color="blue" style={{ fontSize: 11, padding: '1px 6px', borderRadius: 4 }}>
+              Approver & Assignee Policy
+            </Tag>
+          )}
+        </div>
+      }
+      open={open}
+      onCancel={onClose}
+      footer={[
+        <Button key="close" onClick={onClose}>
+          Close
+        </Button>
+      ]}
+      width={700}
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12 }}>
+        {/* Scope Summary */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: policy.workType === 'Station' ? '1fr' : '1.4fr 1fr 1fr',
+          gap: 12,
+          padding: '10px 14px',
+          backgroundColor: '#f8fafc',
+          borderRadius: 8,
+          border: '1px solid #e2e8f0',
+          fontSize: 12.5
+        }}>
+          <div>
+            <div style={{ color: '#64748b', fontSize: 11, fontWeight: 500, textTransform: 'uppercase', marginBottom: 2 }}>
+              Hierarchy Scope
+            </div>
+            <div style={{ color: '#0f172a', fontWeight: 600 }}>{policy.hierarchyPath || policy.hierarchyLabel || '—'}</div>
+          </div>
+          {policy.workType !== 'Station' && (
+            <>
+              <div>
+                <div style={{ color: '#64748b', fontSize: 11, fontWeight: 500, textTransform: 'uppercase', marginBottom: 2 }}>
+                  Charger Type
+                </div>
+                <div style={{ color: '#0f172a', fontWeight: 600 }}>{policy.chargerType || 'All'}</div>
+              </div>
+              <div>
+                <div style={{ color: '#64748b', fontSize: 11, fontWeight: 500, textTransform: 'uppercase', marginBottom: 2 }}>
+                  OEM / Make
+                </div>
+                <div style={{ color: '#0f172a', fontWeight: 600 }}>{policy.oem || 'All'}</div>
+              </div>
+            </>
+          )}
+        </div>
+
+        {isApprover ? (
+          <>
+            {/* Approver Policy: Toggle between Preventive Maintenance and Reactive Maintenance */}
+            <div style={{ marginTop: 2 }}>
+              <Segmented
+                value={detailTab}
+                onChange={(val) => setDetailTab(val as any)}
+                block
+                options={[
+                  {
+                    label: (
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '4px 0' }}>
+                        <span>🛡️</span>
+                        <span style={{ fontWeight: 600 }}>Preventive Maintenance</span>
+                      </div>
+                    ),
+                    value: 'Preventive Maintenance'
+                  },
+                  {
+                    label: (
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '4px 0' }}>
+                        <span>⚡</span>
+                        <span style={{ fontWeight: 600 }}>Reactive Maintenance</span>
+                      </div>
+                    ),
+                    value: 'Reactive Maintenance'
+                  }
+                ]}
+              />
+            </div>
+
+            {detailTab === 'Preventive Maintenance' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {/* PM Approvers Card */}
+                <div style={{
+                  border: '1px solid #bfdbfe',
+                  backgroundColor: '#eff6ff',
+                  borderRadius: 8,
+                  padding: '12px 14px'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                    <span style={{ fontWeight: 600, color: '#1e3a8a', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <span>🛡️</span> Approver & Assignee Details (Preventive)
+                    </span>
+                    <span style={{ fontSize: 11.5, color: '#3b82f6' }}>
+                      PM checklist sign-off chain
+                    </span>
+                  </div>
+
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, 1fr)',
+                    gap: '10px 16px',
+                    fontSize: 12.5
+                  }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Primary Approver:</span>
+                      <div>
+                        {policy.approver1 ? (
+                          <Tag color="blue" style={{ margin: 0, fontWeight: 500 }}>{policy.approver1}</Tag>
+                        ) : <Text type="secondary">—</Text>}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Secondary Approver:</span>
+                      <div>
+                        {policy.approver2 ? (
+                          <Tag color="cyan" style={{ margin: 0, fontWeight: 500 }}>{policy.approver2}</Tag>
+                        ) : <Text type="secondary">—</Text>}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Team Lead:</span>
+                      <div>
+                        {policy.leadAssignee ? (
+                          <Tag color="geekblue" style={{ margin: 0, fontWeight: 500 }}>{policy.leadAssignee}</Tag>
+                        ) : <Text type="secondary">—</Text>}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Assignees:</span>
+                      <div>
+                        {formatAssigneesList(policy.assignee)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* PM Work Details Card */}
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <span style={{ color: '#1e293b', fontSize: 12.5, fontWeight: 600 }}>
+                      Work Details Related to PM Approver & Assignee ({works.length})
+                    </span>
+                    <span style={{ color: '#64748b', fontSize: 11.5 }}>
+                      Governed by Primary Approver sign-off
+                    </span>
+                  </div>
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: 6, overflow: 'hidden' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                      <thead>
+                        <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+                          <th style={{ padding: '8px 12px', fontWeight: 600 }}>Work Name</th>
+                          <th style={{ padding: '8px 12px', fontWeight: 600, width: '130px' }}>Frequency</th>
+                          <th style={{ padding: '8px 12px', fontWeight: 600 }}>Work Template</th>
+                          <th style={{ padding: '8px 12px', fontWeight: 600 }}>Workflow Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {works.map((w: any, idx: number) => (
+                          <tr
+                            key={idx}
+                            style={{
+                              borderBottom: idx < works.length - 1 ? '1px solid #f1f5f9' : 'none',
+                              backgroundColor: idx % 2 === 1 ? '#fafafa' : '#ffffff'
+                            }}
+                          >
+                            <td style={{ padding: '8px 12px', color: '#1e293b', fontWeight: 500 }}>
+                              {w.name || `Work ${idx + 1}`}
+                            </td>
+                            <td style={{ padding: '8px 12px', color: '#475569' }}>
+                              {w.frequency !== undefined
+                                ? formatPmFrequencyMonths(w.frequency)
+                                : `Every ${policy.frequency || 3} months`}
+                            </td>
+                            <td style={{ padding: '8px 12px', color: '#475569' }}>
+                              {w.templateTitle || policy.templateTitle || '—'}
+                            </td>
+                            <td style={{ padding: '8px 12px', color: '#0284c7', fontSize: 11.5 }}>
+                              Checklist verification & sign-off
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {/* Reactive Approvers Card */}
+                <div style={{
+                  border: '1px solid #fed7aa',
+                  backgroundColor: '#fff7ed',
+                  borderRadius: 8,
+                  padding: '12px 14px'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                    <span style={{ fontWeight: 600, color: '#9a3412', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <span>⚡</span> Approver & Assignee Details (Reactive)
+                    </span>
+                    <span style={{ fontSize: 11.5, color: '#ea580c' }}>
+                      Breakdown & incident dispatch chain
+                    </span>
+                  </div>
+
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, 1fr)',
+                    gap: '10px 16px',
+                    fontSize: 12.5
+                  }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Primary Approver:</span>
+                      <div>
+                        {policy.reactiveApprover1 ? (
+                          <Tag color="volcano" style={{ margin: 0, fontWeight: 500 }}>{policy.reactiveApprover1}</Tag>
+                        ) : <Text type="secondary">—</Text>}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Secondary Approver:</span>
+                      <div>
+                        {policy.reactiveApprover2 ? (
+                          <Tag color="orange" style={{ margin: 0, fontWeight: 500 }}>{policy.reactiveApprover2}</Tag>
+                        ) : <Text type="secondary">—</Text>}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Team Lead:</span>
+                      <div>
+                        {policy.reactiveLeadAssignee ? (
+                          <Tag color="gold" style={{ margin: 0, fontWeight: 500 }}>{policy.reactiveLeadAssignee}</Tag>
+                        ) : <Text type="secondary">—</Text>}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Assignees:</span>
+                      <div>
+                        {formatAssigneesList(policy.reactiveAssignee)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Reactive Work Details Card */}
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <span style={{ color: '#1e293b', fontSize: 12.5, fontWeight: 600 }}>
+                      Work Details Related to Reactive Approver & Assignee ({(policy.reactiveWorkScopes || []).length})
+                    </span>
+                    <span style={{ color: '#64748b', fontSize: 11.5 }}>
+                      Governed by Reactive Approver authorization
+                    </span>
+                  </div>
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: 6, overflow: 'hidden' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                      <thead>
+                        <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+                          <th style={{ padding: '8px 12px', fontWeight: 600 }}>Work Scope / Incident</th>
+                          <th style={{ padding: '8px 12px', fontWeight: 600, width: '100px' }}>Priority</th>
+                          <th style={{ padding: '8px 12px', fontWeight: 600, width: '140px' }}>Target SLA</th>
+                          <th style={{ padding: '8px 12px', fontWeight: 600 }}>Approval & Dispatch Workflow</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(policy.reactiveWorkScopes || []).map((rw: any, idx: number) => {
+                          const pColor = rw.priority === 'Critical' ? 'red' : rw.priority === 'High' ? 'orange' : 'blue'
+                          return (
+                            <tr
+                              key={idx}
+                              style={{
+                                borderBottom: idx < (policy.reactiveWorkScopes || []).length - 1 ? '1px solid #f1f5f9' : 'none',
+                                backgroundColor: idx % 2 === 1 ? '#fafafa' : '#ffffff'
+                              }}
+                            >
+                              <td style={{ padding: '8px 12px', color: '#1e293b', fontWeight: 500 }}>
+                                {rw.scope || `Incident Scope ${idx + 1}`}
+                              </td>
+                              <td style={{ padding: '8px 12px' }}>
+                                <Tag color={pColor} style={{ margin: 0, fontSize: 11.5, borderRadius: 4 }}>
+                                  {rw.priority}
+                                </Tag>
+                              </td>
+                              <td style={{ padding: '8px 12px', color: '#475569', fontWeight: 500 }}>
+                                {rw.sla}
+                              </td>
+                              <td style={{ padding: '8px 12px', color: '#64748b', fontSize: 11.5 }}>
+                                {rw.workflow || 'Primary Approver authorizes urgent dispatch'}
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          /* Non-approver (PM Policy) Details Modal - Keeps the clean view without approvers */
+          <div style={{ marginTop: 4 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span style={{ color: '#334155', fontSize: 12.5, fontWeight: 600 }}>
+                Configured Works ({works.length})
+              </span>
+            </div>
+            <div style={{ border: '1px solid #e2e8f0', borderRadius: 6, overflow: 'hidden' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                <thead>
+                  <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+                    <th style={{ padding: '8px 12px', fontWeight: 600 }}>Work Name</th>
+                    <th style={{ padding: '8px 12px', fontWeight: 600, width: '130px' }}>Frequency</th>
+                    <th style={{ padding: '8px 12px', fontWeight: 600 }}>Work Template</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {works.map((w: any, idx: number) => (
+                    <tr
+                      key={idx}
+                      style={{
+                        borderBottom: idx < works.length - 1 ? '1px solid #f1f5f9' : 'none',
+                        backgroundColor: idx % 2 === 1 ? '#fafafa' : '#ffffff'
+                      }}
+                    >
+                      <td style={{ padding: '8px 12px', color: '#1e293b', fontWeight: 500 }}>
+                        {w.name || `Work ${idx + 1}`}
+                      </td>
+                      <td style={{ padding: '8px 12px', color: '#475569' }}>
+                        {w.frequency !== undefined
+                          ? formatPmFrequencyMonths(w.frequency)
+                          : `Every ${policy.frequency || 3} months`}
+                      </td>
+                      <td style={{ padding: '8px 12px', color: '#475569' }}>
+                        {w.templateTitle || policy.templateTitle || '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
+    </Modal>
+  )
+}
+
 const CoveragePreviewPanel: React.FC<{
   hierarchyKeys?: string[];
   conditions?: Array<{ field?: string, values?: string[] }>;
   existingPolicies?: Array<any>;
   workType?: MaintenancePolicy['workType'];
-}> = ({ hierarchyKeys, conditions, existingPolicies = [], workType }) => {
+  mode?: 'pm' | 'approver';
+  currentWorkTypeTab?: 'Preventive Maintenance' | 'Reactive Maintenance';
+  onTabChange?: (tab: 'Preventive Maintenance' | 'Reactive Maintenance') => void;
+}> = ({
+  hierarchyKeys,
+  conditions,
+  existingPolicies = [],
+  workType,
+  mode = 'pm',
+  currentWorkTypeTab,
+  onTabChange
+}) => {
   const [viewingPolicy, setViewingPolicy] = useState<any | null>(null);
+  const [previewWorkType, setPreviewWorkType] = useState<'Preventive Maintenance' | 'Reactive Maintenance'>(
+    currentWorkTypeTab || 'Preventive Maintenance'
+  );
+
+  useEffect(() => {
+    if (currentWorkTypeTab) {
+      setPreviewWorkType(currentWorkTypeTab);
+    }
+  }, [currentWorkTypeTab]);
 
   // 1. Only show when all required fields for the scope are filled
   if (!hierarchyKeys || hierarchyKeys.length === 0) {
@@ -594,6 +1016,8 @@ const CoveragePreviewPanel: React.FC<{
               }
             ]);
 
+    const isApproverMode = mode === 'approver';
+
     return {
       id: found?.id || 'POL-PREV',
       name: found ? (found.policyName || found.name) : fallbackName,
@@ -605,7 +1029,23 @@ const CoveragePreviewPanel: React.FC<{
       oem: oem,
       works,
       assetCarePlan: found?.assetCarePlan,
-      workNames: found?.workNames
+      workNames: found?.workNames,
+      isApproverPolicy: isApproverMode,
+      appliesTo: found?.appliesTo || ['Preventive Maintenance', 'Reactive Maintenance'],
+      approver1: found?.approver1 || 'Emily Davis',
+      approver2: found?.approver2 || 'David Kim',
+      leadAssignee: found?.leadAssignee || 'Dr. Michael Chang',
+      assignee: found?.assignee || ['Nurse Sarah Park', 'Mike Chen'],
+      reactiveApprover1: found?.reactiveApprover1 || 'Sarah Connor',
+      reactiveApprover2: found?.reactiveApprover2 || 'Alex Vance',
+      reactiveLeadAssignee: found?.reactiveLeadAssignee || 'Gordon Freeman',
+      reactiveAssignee: found?.reactiveAssignee || ['Elena Fisher', 'Nathan Drake'],
+      reactiveWorkScopes: found?.reactiveWorkScopes || [
+        { scope: 'Emergency Charger Breakdown & Safety Tripping', priority: 'Critical', sla: '2 Hours Response', workflow: 'Immediate ticket dispatch upon critical station fault alarm' },
+        { scope: 'Gun, Cable & Connector Hardware Replacement', priority: 'High', sla: '4 Hours Response', workflow: 'Physical inspection & component swap by on-field technician' },
+        { scope: 'Power Module & Inverter Failure', priority: 'Critical', sla: '3 Hours Response', workflow: 'OEM power stack diagnostic & module replacement' },
+        { scope: 'OCPP Network & Controller Communication Fault', priority: 'Medium', sla: '8 Hours Response', workflow: 'Modem, SIM & controller reset / firmware reload' }
+      ]
     };
   };
 
@@ -734,23 +1174,16 @@ const CoveragePreviewPanel: React.FC<{
         { name: 'Transformer & Switchgear Check', templateTitle: 'Transformer & Switchgear Check', frequency: 1 }
       ]
     );
-    const polGlobalDefault = findPolicyObj(
-      'All',
-      'All',
-      'Global default PM Policy',
-      'Quarterly General Inspection',
-      3,
-      'Charger',
-      [
-        { name: 'Quarterly General Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 },
-        { name: 'Emergency Stop & Safety Interlock Check', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
-      ]
-    );
+
+    const isApproverMode = mode === 'approver';
+    const forTypeSuffix = isApproverMode
+      ? ` for ${previewWorkType === 'Reactive Maintenance' ? 'Reactive Maintenance' : 'Preventive Maintenance'}`
+      : '';
 
     if (isSingleType && hasExicom) {
       // Narrower Policy on specific charger type + Exicom (e.g. AC, DC, HPC)
       const count = currentType === 'AC' ? 24 : currentType === 'DC' ? 18 : 12;
-      outcomeHeadline = `Applies to all Exicom ${currentType} chargers in ${shortHierarchy}.`;
+      outcomeHeadline = `Applies to all Exicom ${currentType} chargers in ${shortHierarchy}${forTypeSuffix}.`;
       outcomeCount = `${count} chargers`;
       subExplanations = [
         <span key="sub-1">
@@ -775,7 +1208,7 @@ const CoveragePreviewPanel: React.FC<{
       const multiplier = currentType === 'DC' ? 14 : currentType === 'HPC' ? 10 : 16;
       const chargerCount = activeOems.length * multiplier;
       const parentPol = currentType === 'DC' || currentType === 'HPC' ? polDCGeneral : polACGeneral;
-      outcomeHeadline = `Applies to all ${specificOemsLabel} ${!isAllTypes ? typeLabel + ' ' : ''}chargers in ${shortHierarchy}.`;
+      outcomeHeadline = `Applies to all ${specificOemsLabel} ${!isAllTypes ? typeLabel + ' ' : ''}chargers in ${shortHierarchy}${forTypeSuffix}.`;
       outcomeCount = `${chargerCount} chargers`;
       subExplanations = [
         <span key="sub-1">
@@ -800,7 +1233,7 @@ const CoveragePreviewPanel: React.FC<{
       const isAc = currentType === 'AC';
       const count = isAc ? 36 : currentType === 'DC' ? 42 : 24;
 
-      outcomeHeadline = `Applies to all ${currentType} chargers in ${shortHierarchy}, except Exicom ${currentType} chargers.`;
+      outcomeHeadline = `Applies to all ${currentType} chargers in ${shortHierarchy}${forTypeSuffix}, except Exicom ${currentType} chargers.`;
       outcomeCount = `${count} chargers`;
       subExplanations = [
         <span key="sub-1">
@@ -826,7 +1259,7 @@ const CoveragePreviewPanel: React.FC<{
       }
     } else {
       // Broader Policy (e.g. Tamil Nadu -> All types -> All makes)
-      outcomeHeadline = `Applies to all chargers in ${shortHierarchy}, except Exicom AC chargers.`;
+      outcomeHeadline = `Applies to all chargers in ${shortHierarchy}${forTypeSuffix}, except Exicom AC chargers.`;
       outcomeCount = '78 chargers';
       subExplanations = [
         <span key="sub-1">
@@ -857,6 +1290,40 @@ const CoveragePreviewPanel: React.FC<{
           </div>
         </div>
 
+        {/* Toggle between Preventive Maintenance and Reactive Maintenance for Approver preview */}
+        {mode === 'approver' && (
+          <div style={{ marginTop: 10, marginBottom: 12 }}>
+            <Segmented
+              size="small"
+              value={previewWorkType}
+              onChange={(val) => {
+                const next = val as 'Preventive Maintenance' | 'Reactive Maintenance';
+                setPreviewWorkType(next);
+                if (onTabChange) onTabChange(next);
+              }}
+              block
+              options={[
+                {
+                  label: (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500 }}>
+                      <span>🛡️</span> Preventive Maintenance
+                    </span>
+                  ),
+                  value: 'Preventive Maintenance'
+                },
+                {
+                  label: (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500 }}>
+                      <span>⚡</span> Reactive Maintenance
+                    </span>
+                  ),
+                  value: 'Reactive Maintenance'
+                }
+              ]}
+            />
+          </div>
+        )}
+
         {/* Primary outcome headline & secondary count */}
         <div className="overlap-outcome-text">
           <span className="overlap-outcome-headline">{outcomeHeadline}</span>
@@ -875,91 +1342,13 @@ const CoveragePreviewPanel: React.FC<{
       </div>
 
       {/* Non-disruptive Policy Details Modal */}
-      <Modal
-        title={
-          <span style={{ fontWeight: 600, color: '#0f172a', fontSize: 15 }}>
-            Policy Details — {viewingPolicy?.name}
-          </span>
-        }
+      <PolicyDetailsModal
+        policy={viewingPolicy}
         open={!!viewingPolicy}
-        onCancel={() => setViewingPolicy(null)}
-        footer={[
-          <Button key="close" onClick={() => setViewingPolicy(null)}>
-            Close
-          </Button>
-        ]}
-        width={580}
-      >
-        {viewingPolicy && (() => {
-          const works = (viewingPolicy.works && viewingPolicy.works.length > 0)
-            ? viewingPolicy.works
-            : getPolicyWorks(viewingPolicy);
-
-          return (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                <span style={{ color: '#64748b', fontSize: 12.5 }}>Hierarchy Scope:</span>
-                <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.hierarchyPath}</span>
-              </div>
-              {viewingPolicy.workType !== 'Station' && (
-                <>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                    <span style={{ color: '#64748b', fontSize: 12.5 }}>Charger Type:</span>
-                    <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.chargerType || 'All'}</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                    <span style={{ color: '#64748b', fontSize: 12.5 }}>OEM / Make:</span>
-                    <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.oem || 'All'}</span>
-                  </div>
-                </>
-              )}
-
-              {/* Multiple Works Configuration */}
-              <div style={{ marginTop: 4 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <span style={{ color: '#334155', fontSize: 12.5, fontWeight: 600 }}>
-                    Configured Works ({works.length})
-                  </span>
-                </div>
-                <div style={{ border: '1px solid #e2e8f0', borderRadius: 6, overflow: 'hidden' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-                    <thead>
-                      <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
-                        <th style={{ padding: '8px 12px', fontWeight: 600 }}>Work Name</th>
-                        <th style={{ padding: '8px 12px', fontWeight: 600, width: '130px' }}>Frequency</th>
-                        <th style={{ padding: '8px 12px', fontWeight: 600 }}>Work Template</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {works.map((w: any, idx: number) => (
-                        <tr
-                          key={idx}
-                          style={{
-                            borderBottom: idx < works.length - 1 ? '1px solid #f1f5f9' : 'none',
-                            backgroundColor: idx % 2 === 1 ? '#fafafa' : '#ffffff'
-                          }}
-                        >
-                          <td style={{ padding: '8px 12px', color: '#1e293b', fontWeight: 500 }}>
-                            {w.name || `Work ${idx + 1}`}
-                          </td>
-                          <td style={{ padding: '8px 12px', color: '#475569' }}>
-                            {w.frequency !== undefined
-                              ? formatPmFrequencyMonths(w.frequency)
-                              : `Every ${viewingPolicy.frequency || 3} months`}
-                          </td>
-                          <td style={{ padding: '8px 12px', color: '#475569' }}>
-                            {w.templateTitle || viewingPolicy.templateTitle || '—'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          );
-        })()}
-      </Modal>
+        onClose={() => setViewingPolicy(null)}
+        isApproverMode={mode === 'approver'}
+        initialTab={previewWorkType}
+      />
     </>
   );
 };
@@ -1131,6 +1520,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const [policyCollision, setPolicyCollision] = useState<PMPolicy | null>(null)
   const [policyCollisionChoice, setPolicyCollisionChoice] = useState<'combine' | 'rank-this' | 'rank-existing'>('combine')
   const [pendingPolicyValues, setPendingPolicyValues] = useState<any>(null)
+  const [editorApproverTab, setEditorApproverTab] = useState<'Preventive Maintenance' | 'Reactive Maintenance'>('Preventive Maintenance')
+  const [tableApproverView, setTableApproverView] = useState<'Preventive Maintenance' | 'Reactive Maintenance'>('Preventive Maintenance')
+  const [tablePolicyDetails, setTablePolicyDetails] = useState<PMPolicy | null>(null)
 
   const [maintenancePolicies, setMaintenancePolicies] = useLocalStorage<MaintenancePolicy[]>(
     MAINTENANCE_POLICY_STORAGE_KEY,
@@ -1200,7 +1592,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         'approver-policies-v4',
         'approver-policies-v5',
         'approver-policies-v6',
-        'approver-policies-v7'
+        'approver-policies-v7',
+        'approver-policies-v8'
       ]
       legacyKeys.forEach((key) => {
         window.localStorage.removeItem(key)
@@ -1246,6 +1639,10 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       (policy.approver2 || '').toLowerCase().includes(term) ||
       (policy.leadAssignee || '').toLowerCase().includes(term) ||
       getPolicyAssignees(policy.assignee).some((name) => name.toLowerCase().includes(term)) ||
+      (policy.reactiveApprover1 || '').toLowerCase().includes(term) ||
+      (policy.reactiveApprover2 || '').toLowerCase().includes(term) ||
+      (policy.reactiveLeadAssignee || '').toLowerCase().includes(term) ||
+      getPolicyAssignees(policy.reactiveAssignee).some((name) => name.toLowerCase().includes(term)) ||
       (policy.hierarchyLabel || '').toLowerCase().includes(term) ||
       (policy.appliesTo || []).some((type) => type.toLowerCase().includes(term)) ||
       getPolicyNarrowValues(policy, 'chargerType').some((value) => value.toLowerCase().includes(term)) ||
@@ -1278,6 +1675,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     setPolicyCollision(null)
     setPendingPolicyValues(null)
     setPolicyCollisionChoice('combine')
+    setEditorApproverTab('Preventive Maintenance')
     policyForm.resetFields()
   }
 
@@ -1293,10 +1691,24 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       id: existing?.id || `POL-${String(Date.now()).slice(-6)}`,
       name: String(values.name || '').trim(),
       appliesTo: values.appliesTo,
-      approver1: values.approver1,
+      approver1: values.approver1 || undefined,
       approver2: values.approver2 || undefined,
       leadAssignee: values.leadAssignee || undefined,
       assignee: getPolicyAssignees(values.assignee),
+      reactiveApprover1: values.reactiveApprover1 || undefined,
+      reactiveApprover2: values.reactiveApprover2 || undefined,
+      reactiveLeadAssignee: values.reactiveLeadAssignee || undefined,
+      reactiveAssignee: getPolicyAssignees(values.reactiveAssignee),
+      works: existing?.works || [
+        { name: `${values.name || 'Equipment'} Routine PM Check`, templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 },
+        { name: 'Electrical & Earthing Safety Audit', templateTitle: 'Transformer & Switchgear Check', frequency: 6 }
+      ],
+      reactiveWorkScopes: existing?.reactiveWorkScopes || [
+        { scope: 'Emergency Charger Breakdown & Safety Tripping', priority: 'Critical', sla: '2 Hours Response', workflow: 'Immediate ticket dispatch upon critical station fault alarm' },
+        { scope: 'Gun, Cable & Connector Hardware Replacement', priority: 'High', sla: '4 Hours Response', workflow: 'Physical inspection & component swap by on-field technician' },
+        { scope: 'Power Module & Inverter Failure', priority: 'Critical', sla: '3 Hours Response', workflow: 'OEM power stack diagnostic & module replacement' },
+        { scope: 'OCPP Network & Controller Communication Fault', priority: 'Medium', sla: '8 Hours Response', workflow: 'Modem, SIM & controller reset / firmware reload' }
+      ],
       ...hierarchy,
       conditions: getAlignedConditions(values.conditions),
       status: existing?.isDefault ? 'fallback' : (existing?.status || 'active'),
@@ -1327,13 +1739,18 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     setEditingPolicy(policy)
     setPolicyCollision(null)
     setPendingPolicyValues(null)
+    setEditorApproverTab('Preventive Maintenance')
     policyForm.setFieldsValue({
       name: policy.name,
-      appliesTo: policy.appliesTo?.length ? policy.appliesTo : ['Preventive Maintenance'],
+      appliesTo: policy.appliesTo?.length ? policy.appliesTo : ['Preventive Maintenance', 'Reactive Maintenance'],
       approver1: policy.approver1,
       approver2: policy.approver2,
       leadAssignee: policy.leadAssignee,
       assignee: getPolicyAssignees(policy.assignee),
+      reactiveApprover1: policy.reactiveApprover1 || policy.approver1,
+      reactiveApprover2: policy.reactiveApprover2 || policy.approver2,
+      reactiveLeadAssignee: policy.reactiveLeadAssignee || policy.leadAssignee,
+      reactiveAssignee: getPolicyAssignees(policy.reactiveAssignee || policy.assignee),
       hierarchyKeys: getPolicyHierarchyKeys(policy),
       conditions: getAlignedConditions(policy.conditions)
     })
@@ -1582,11 +1999,14 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     setEditingPolicy(null)
     setPolicyCollision(null)
     setPendingPolicyValues(null)
+    setEditorApproverTab('Preventive Maintenance')
     policyForm.resetFields()
     policyForm.setFieldsValue({
-      appliesTo: ['Preventive Maintenance'],
+      appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
       conditions: getAlignedConditions([]),
-      hierarchyKeys: []
+      hierarchyKeys: [],
+      assignee: [],
+      reactiveAssignee: []
     })
     setIsPolicyEditorOpen(true)
   }
@@ -1621,9 +2041,18 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
 
         return (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%' }}>
-            <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+            <Text
+              style={{ fontSize: '13px', color: '#1890ff', fontWeight: 500, cursor: 'pointer' }}
+              onClick={() => setTablePolicyDetails(record)}
+            >
               {policyName}
             </Text>
+            <Tooltip title="View Policy Details">
+              <InfoCircleOutlined
+                style={{ color: '#1890ff', fontSize: 13, cursor: 'pointer' }}
+                onClick={() => setTablePolicyDetails(record)}
+              />
+            </Tooltip>
           </span>
         )
       }
@@ -1750,27 +2179,52 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       ]
     },
     {
-      title: 'Primary / Secondary Approver',
+      title: (
+        <span>
+          Primary / Secondary Approver{' '}
+          <Tag color={tableApproverView === 'Preventive Maintenance' ? 'blue' : 'volcano'} style={{ fontSize: 10, lineHeight: '16px', padding: '0 4px', margin: 0 }}>
+            {tableApproverView === 'Preventive Maintenance' ? 'PM' : 'Reactive'}
+          </Tag>
+        </span>
+      ),
       key: 'approvers',
       width: 250,
-      sorter: (a: PMPolicy, b: PMPolicy) => (a.approver1 || '').localeCompare(b.approver1 || ''),
+      sorter: (a: PMPolicy, b: PMPolicy) => {
+        const a1 = tableApproverView === 'Reactive Maintenance' ? (a.reactiveApprover1 || a.approver1 || '') : (a.approver1 || '')
+        const b1 = tableApproverView === 'Reactive Maintenance' ? (b.reactiveApprover1 || b.approver1 || '') : (b.approver1 || '')
+        return a1.localeCompare(b1)
+      },
       filters: Array.from(
         new Set([
-          ...pmPolicies.flatMap(p => [p.approver1, p.approver2]).filter(Boolean) as string[],
+          ...pmPolicies.flatMap(p => [p.approver1, p.approver2, p.reactiveApprover1, p.reactiveApprover2]).filter(Boolean) as string[],
           ...POLICY_APPROVER_OPTIONS
         ])
       ).sort().map(name => ({ text: name, value: name })),
       filterSearch: true,
-      onFilter: (value: any, record: PMPolicy) =>
-        record.approver1 === value || record.approver2 === value,
+      onFilter: (value: any, record: PMPolicy) => {
+        if (tableApproverView === 'Reactive Maintenance') {
+          return record.reactiveApprover1 === value || record.reactiveApprover2 === value || record.approver1 === value || record.approver2 === value
+        }
+        return record.approver1 === value || record.approver2 === value
+      },
       render: (_: unknown, record: PMPolicy) => {
-        if (!record.approver1 && !record.approver2) {
+        const isReactive = tableApproverView === 'Reactive Maintenance'
+        const primary = isReactive ? (record.reactiveApprover1 || record.approver1) : record.approver1
+        const secondary = isReactive ? (record.reactiveApprover2 || record.approver2) : record.approver2
+
+        if (!primary && !secondary) {
           return <Text type="secondary">—</Text>
         }
+
+        const primaryBg = isReactive ? '#d4380d' : '#1890ff'
+        const secondaryBg = isReactive ? '#fff2e8' : '#e6f7ff'
+        const secondaryColor = isReactive ? '#d4380d' : '#1890ff'
+        const secondaryBorder = isReactive ? '#ffbb96' : '#91d5ff'
+
         return (
           <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
-            {record.approver1 && (
-              <Tooltip title={`Primary: ${record.approver1}`} placement="top">
+            {primary && (
+              <Tooltip title={`Primary (${isReactive ? 'Reactive' : 'PM'}): ${primary}`} placement="top">
                 <Tag
                   className="policy-lead-tag"
                   style={{
@@ -1779,9 +2233,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                     padding: '2px 6px',
                     height: '20px',
                     lineHeight: '16px',
-                    backgroundColor: '#1890ff',
+                    backgroundColor: primaryBg,
                     color: '#ffffff',
-                    border: '1px solid #1890ff',
+                    border: `1px solid ${primaryBg}`,
                     borderRadius: '4px',
                     whiteSpace: 'nowrap',
                     maxWidth: '105px',
@@ -1789,12 +2243,12 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                     textOverflow: 'ellipsis'
                   }}
                 >
-                  {record.approver1}
+                  {primary}
                 </Tag>
               </Tooltip>
             )}
-            {record.approver2 && (
-              <Tooltip title={`Secondary: ${record.approver2}`} placement="top">
+            {secondary && (
+              <Tooltip title={`Secondary (${isReactive ? 'Reactive' : 'PM'}): ${secondary}`} placement="top">
                 <Tag
                   className="policy-assignee-tag"
                   style={{
@@ -1803,9 +2257,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                     padding: '2px 6px',
                     height: '20px',
                     lineHeight: '16px',
-                    backgroundColor: '#e6f7ff',
-                    color: '#1890ff',
-                    border: '1px solid #91d5ff',
+                    backgroundColor: secondaryBg,
+                    color: secondaryColor,
+                    border: `1px solid ${secondaryBorder}`,
                     borderRadius: '4px',
                     whiteSpace: 'nowrap',
                     maxWidth: '105px',
@@ -1813,7 +2267,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                     textOverflow: 'ellipsis'
                   }}
                 >
-                  {record.approver2}
+                  {secondary}
                 </Tag>
               </Tooltip>
             )}
@@ -1828,30 +2282,30 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       width: 150,
       ellipsis: { showTitle: false },
       sorter: (a: PMPolicy, b: PMPolicy) => {
-        const allA = getPolicyAssignees(a.assignee)
-        const leadA = a.leadAssignee || (allA.length > 0 ? allA[0] : '')
-        const allB = getPolicyAssignees(b.assignee)
-        const leadB = b.leadAssignee || (allB.length > 0 ? allB[0] : '')
+        const isReactive = tableApproverView === 'Reactive Maintenance'
+        const leadA = (isReactive ? (a.reactiveLeadAssignee || a.leadAssignee) : a.leadAssignee) || ''
+        const leadB = (isReactive ? (b.reactiveLeadAssignee || b.leadAssignee) : b.leadAssignee) || ''
         return leadA.localeCompare(leadB)
       },
       filters: Array.from(
         new Set(
           pmPolicies.map(p => {
-            const allAssignees = getPolicyAssignees(p.assignee)
-            return p.leadAssignee || (allAssignees.length > 0 ? allAssignees[0] : '')
+            return p.leadAssignee || p.reactiveLeadAssignee || ''
           }).filter(Boolean)
         )
       ).sort().map(name => ({ text: name, value: name })),
       filterSearch: true,
       onFilter: (value: any, record: PMPolicy) => {
-        const allAssignees = getPolicyAssignees(record.assignee)
-        const lead = record.leadAssignee || (allAssignees.length > 0 ? allAssignees[0] : '')
+        const isReactive = tableApproverView === 'Reactive Maintenance'
+        const lead = isReactive ? (record.reactiveLeadAssignee || record.leadAssignee || '') : (record.leadAssignee || '')
         return lead === value
       },
       render: (_: unknown, record: PMPolicy) => {
-        const allAssignees = getPolicyAssignees(record.assignee)
-        const lead = record.leadAssignee || (allAssignees.length > 0 ? allAssignees[0] : null)
+        const isReactive = tableApproverView === 'Reactive Maintenance'
+        const lead = isReactive ? (record.reactiveLeadAssignee || record.leadAssignee) : record.leadAssignee
         if (!lead) return <Text type="secondary">—</Text>
+
+        const bg = isReactive ? '#fa8c16' : '#1890ff'
         return (
           <Tag
             className="policy-lead-tag"
@@ -1861,9 +2315,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
               padding: '2px 6px',
               height: '20px',
               lineHeight: '16px',
-              backgroundColor: '#1890ff',
+              backgroundColor: bg,
               color: '#ffffff',
-              border: '1px solid #1890ff',
+              border: `1px solid ${bg}`,
               borderRadius: '4px',
               whiteSpace: 'nowrap',
               maxWidth: '120px',
@@ -1882,32 +2336,17 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       key: 'assignee',
       width: 250,
       ellipsis: { showTitle: false },
-      filters: Array.from(
-        new Set(
-          pmPolicies.flatMap(p => {
-            const allAssignees = getPolicyAssignees(p.assignee)
-            if (p.leadAssignee) return allAssignees.filter(a => a !== p.leadAssignee)
-            if (allAssignees.length > 1) return allAssignees.slice(1)
-            return []
-          }).filter(Boolean)
-        )
-      ).sort().map(name => ({ text: name, value: name })),
-      filterSearch: true,
-      onFilter: (value: any, record: PMPolicy) => {
-        const allAssignees = getPolicyAssignees(record.assignee)
-        const assignees = record.leadAssignee
-          ? allAssignees.filter(a => a !== record.leadAssignee)
-          : (allAssignees.length > 1 ? allAssignees.slice(1) : [])
-        return assignees.includes(value as string)
-      },
       render: (_: unknown, record: PMPolicy) => {
-        const allAssignees = getPolicyAssignees(record.assignee)
+        const isReactive = tableApproverView === 'Reactive Maintenance'
+        const rawAssignees = isReactive ? (record.reactiveAssignee || record.assignee) : record.assignee
+        const lead = isReactive ? (record.reactiveLeadAssignee || record.leadAssignee) : record.leadAssignee
+        const allAssignees = getPolicyAssignees(rawAssignees)
         let assignees = allAssignees
-        if (record.leadAssignee) {
-          assignees = allAssignees.filter(a => a !== record.leadAssignee)
+        if (lead) {
+          assignees = allAssignees.filter(a => a !== lead)
         } else if (allAssignees.length > 1) {
           assignees = allAssignees.slice(1)
-        } else if (allAssignees.length === 1 && !record.leadAssignee) {
+        } else if (allAssignees.length === 1 && !lead) {
           assignees = []
         }
 
@@ -1915,6 +2354,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
 
         const displayAssignees = assignees.slice(0, 2)
         const remainingCount = assignees.length - displayAssignees.length
+        const bg = isReactive ? '#fff7e6' : '#e6f7ff'
+        const color = isReactive ? '#d46b08' : '#1890ff'
+        const border = isReactive ? '#ffd591' : '#91d5ff'
 
         return (
           <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
@@ -1928,9 +2370,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                   padding: '2px 6px',
                   height: '20px',
                   lineHeight: '16px',
-                  backgroundColor: '#e6f7ff',
-                  color: '#1890ff',
-                  border: '1px solid #91d5ff',
+                  backgroundColor: bg,
+                  color: color,
+                  border: `1px solid ${border}`,
                   borderRadius: '4px',
                   flexShrink: 0,
                   whiteSpace: 'nowrap',
@@ -1998,10 +2440,18 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     {
       title: 'Actions',
       key: 'actions',
-      width: 90,
+      width: 110,
       fixed: 'right',
       render: (_: unknown, record: PMPolicy) => (
         <Space size="small">
+          <Tooltip title="View Policy Details">
+            <Button
+              type="text"
+              icon={<EyeOutlined />}
+              onClick={() => setTablePolicyDetails(record)}
+              style={{ color: '#0284c7' }}
+            />
+          </Tooltip>
           <Tooltip title="Edit Policy">
             <Button
               type="text"
@@ -2466,6 +2916,39 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                     </div>
                   </div>
                 )}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span style={{ fontSize: 13, fontWeight: 500, color: '#475569' }}>
+                      Showing Workflow Team For:
+                    </span>
+                    <Segmented
+                      size="small"
+                      value={tableApproverView}
+                      onChange={(val) => setTableApproverView(val as any)}
+                      options={[
+                        {
+                          label: (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500 }}>
+                              <span>🛡️</span> Preventive Maintenance
+                            </span>
+                          ),
+                          value: 'Preventive Maintenance'
+                        },
+                        {
+                          label: (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500 }}>
+                              <span>⚡</span> Reactive Maintenance
+                            </span>
+                          ),
+                          value: 'Reactive Maintenance'
+                        }
+                      ]}
+                    />
+                  </div>
+                  <span style={{ fontSize: 12, color: '#64748b' }}>
+                    Click any policy name or ℹ️ to inspect full Approver & Work details
+                  </span>
+                </div>
                 <Table
                   className="policy-nested-table"
                   columns={pmPolicyColumns}
@@ -2718,61 +3201,183 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             </Col>
           </Row>
 
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                label="Primary Approver"
-                name="approver1"
-              >
-                <Select
-                  showSearch
-                  placeholder="Search person…"
-                  optionFilterProp="label"
-                  options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
-                />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item label="Secondary Approver" name="approver2">
-                <Select
-                  allowClear
-                  showSearch
-                  placeholder="Search person…"
-                  optionFilterProp="label"
-                  options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
+          {/* Work Type Approver & Assignee Toggle */}
+          <div style={{
+            marginTop: 4,
+            marginBottom: 16,
+            padding: '14px 16px',
+            backgroundColor: '#f8fafc',
+            border: '1px solid #e2e8f0',
+            borderRadius: 8
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 13, fontWeight: 600, color: '#1e293b' }}>
+                  Approvers & Assignees Configuration
+                </span>
+                <Tag color={editorApproverTab === 'Preventive Maintenance' ? 'blue' : 'orange'} style={{ margin: 0, fontSize: 11, borderRadius: 4 }}>
+                  {editorApproverTab === 'Preventive Maintenance' ? '🛡️ Preventive Team' : '⚡ Reactive Team'}
+                </Tag>
+              </div>
+              <span style={{ fontSize: 12, color: '#64748b' }}>
+                Configured separately for each maintenance type
+              </span>
+            </div>
 
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item label="Team Lead" name="leadAssignee">
-                <Select
-                  allowClear
-                  showSearch
-                  placeholder="Search person…"
-                  optionFilterProp="label"
-                  options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
-                />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                label="Assignee"
-                name="assignee"
-              >
-                <Select
-                  mode="multiple"
-                  showSearch
-                  allowClear
-                  placeholder="Search person…"
-                  optionFilterProp="label"
-                  options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
+            <Segmented
+              value={editorApproverTab}
+              onChange={(val) => setEditorApproverTab(val as any)}
+              block
+              options={[
+                {
+                  label: (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '4px 0' }}>
+                      <span>🛡️</span>
+                      <span style={{ fontWeight: 500 }}>Preventive Maintenance</span>
+                    </div>
+                  ),
+                  value: 'Preventive Maintenance'
+                },
+                {
+                  label: (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '4px 0' }}>
+                      <span>⚡</span>
+                      <span style={{ fontWeight: 500 }}>Reactive Maintenance</span>
+                    </div>
+                  ),
+                  value: 'Reactive Maintenance'
+                }
+              ]}
+            />
+
+            {/* PM Approvers Container */}
+            <div style={{ display: editorApproverTab === 'Preventive Maintenance' ? 'block' : 'none', marginTop: 14 }}>
+              <div style={{ fontSize: 12, color: '#0369a1', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#0284c7', display: 'inline-block' }}></span>
+                Approvers and field technicians assigned to routine PM works & checklists
+              </div>
+              <Row gutter={16}>
+                <Col span={12}>
+                  <Form.Item
+                    label="Primary Approver (Preventive)"
+                    name="approver1"
+                  >
+                    <Select
+                      showSearch
+                      allowClear
+                      placeholder="Search person…"
+                      optionFilterProp="label"
+                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item label="Secondary Approver (Preventive)" name="approver2">
+                    <Select
+                      allowClear
+                      showSearch
+                      placeholder="Search person…"
+                      optionFilterProp="label"
+                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              <Row gutter={16}>
+                <Col span={12}>
+                  <Form.Item label="Team Lead (Preventive)" name="leadAssignee">
+                    <Select
+                      allowClear
+                      showSearch
+                      placeholder="Search person…"
+                      optionFilterProp="label"
+                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    label="Assignee (Preventive)"
+                    name="assignee"
+                  >
+                    <Select
+                      mode="multiple"
+                      showSearch
+                      allowClear
+                      placeholder="Search person…"
+                      optionFilterProp="label"
+                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </div>
+
+            {/* Reactive Approvers Container */}
+            <div style={{ display: editorApproverTab === 'Reactive Maintenance' ? 'block' : 'none', marginTop: 14 }}>
+              <div style={{ fontSize: 12, color: '#c2410c', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#ea580c', display: 'inline-block' }}></span>
+                Approvers and rapid-response technicians assigned to breakdown & reactive tickets
+              </div>
+              <Row gutter={16}>
+                <Col span={12}>
+                  <Form.Item
+                    label="Primary Approver (Reactive)"
+                    name="reactiveApprover1"
+                  >
+                    <Select
+                      showSearch
+                      allowClear
+                      placeholder="Search person…"
+                      optionFilterProp="label"
+                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item label="Secondary Approver (Reactive)" name="reactiveApprover2">
+                    <Select
+                      allowClear
+                      showSearch
+                      placeholder="Search person…"
+                      optionFilterProp="label"
+                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              <Row gutter={16}>
+                <Col span={12}>
+                  <Form.Item label="Team Lead (Reactive)" name="reactiveLeadAssignee">
+                    <Select
+                      allowClear
+                      showSearch
+                      placeholder="Search person…"
+                      optionFilterProp="label"
+                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    label="Assignee (Reactive)"
+                    name="reactiveAssignee"
+                  >
+                    <Select
+                      mode="multiple"
+                      showSearch
+                      allowClear
+                      placeholder="Search person…"
+                      optionFilterProp="label"
+                      options={POLICY_APPROVER_OPTIONS.map((name) => ({ label: name, value: name }))}
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </div>
+          </div>
 
           <PolicyScopeFields
             form={policyForm}
@@ -2784,6 +3389,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             conditions={policyConditionsWatch}
             existingPolicies={pmPolicies}
             workType="Charger"
+            mode="approver"
+            currentWorkTypeTab={editorApproverTab}
+            onTabChange={setEditorApproverTab}
           />
         </Form>
       </Modal>
@@ -2927,6 +3535,28 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             }
           }
         }}
+      />
+
+      {/* Table-level Policy Details Modal for inspecting Approver & Assignee policies */}
+      <PolicyDetailsModal
+        policy={tablePolicyDetails ? {
+          ...tablePolicyDetails,
+          isApproverPolicy: true,
+          works: tablePolicyDetails.works || [
+            { name: `${tablePolicyDetails.name || 'Charger'} Routine PM Inspection`, templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 },
+            { name: 'Electrical & Earthing Safety Audit', templateTitle: 'Transformer & Switchgear Check', frequency: 6 }
+          ],
+          reactiveWorkScopes: tablePolicyDetails.reactiveWorkScopes || [
+            { scope: 'Emergency Charger Breakdown & Safety Tripping', priority: 'Critical', sla: '2 Hours Response', workflow: 'Immediate ticket dispatch upon critical station fault alarm' },
+            { scope: 'Gun, Cable & Connector Hardware Replacement', priority: 'High', sla: '4 Hours Response', workflow: 'Physical inspection & component swap by on-field technician' },
+            { scope: 'Power Module & Inverter Failure', priority: 'Critical', sla: '3 Hours Response', workflow: 'OEM power stack diagnostic & module replacement' },
+            { scope: 'OCPP Network & Controller Communication Fault', priority: 'Medium', sla: '8 Hours Response', workflow: 'Modem, SIM & controller reset / firmware reload' }
+          ]
+        } : null}
+        open={!!tablePolicyDetails}
+        onClose={() => setTablePolicyDetails(null)}
+        isApproverMode={true}
+        initialTab={tableApproverView}
       />
     </div>
   )
