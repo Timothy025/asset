@@ -603,8 +603,6 @@ const CoveragePreviewPanel: React.FC<{
       workType: targetWorkType,
       chargerType: type,
       oem: oem,
-      approver1: found?.approver1 || 'Emily Davis',
-      approver2: found?.approver2 || 'David Kim',
       works,
       assetCarePlan: found?.assetCarePlan,
       workNames: found?.workNames
@@ -915,10 +913,6 @@ const CoveragePreviewPanel: React.FC<{
                   </div>
                 </>
               )}
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                <span style={{ color: '#64748b', fontSize: 12.5 }}>Primary Approver:</span>
-                <span style={{ color: '#1e293b', fontWeight: 500, fontSize: 12.5 }}>{viewingPolicy.approver1}</span>
-              </div>
 
               {/* Multiple Works Configuration */}
               <div style={{ marginTop: 4 }}>
