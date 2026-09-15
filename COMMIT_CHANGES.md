@@ -2,6 +2,21 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: ad1947f
+**Date:** 2026-09-15 12:18:16 +0530
+**Message:** refactor(Policy): keep PM/Reactive toggle only in Which policy will apply and remove all emojis
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Refined the Create Policy modal and Policy Details modal per feedback:
+1. **Removed Toggle from Form Inputs**: Removed the Segmented toggle container and "Approvers & Assignees Configuration" box that was placed above the approver fields in the Create/Edit Policy modal. Restored the standard, clean Primary Approver, Secondary Approver, Team Lead, and Assignees form inputs.
+2. **Toggle Exclusively in "Which policy will apply?"**: Maintained the interactive Segmented toggle (`Preventive Maintenance` / `Reactive Maintenance`) specifically inside the "Which policy will apply?" overlap resolution card in `CoveragePreviewPanel`, allowing users to inspect how policy rules apply to each maintenance type.
+3. **Removed All Emojis**: Stripped emojis (shield, lightning, scale, etc.) across the application's policy views, including the "Which policy will apply?" toggle, the Policy Details modal segmented switch, card headers, and table header team switchers.
+
+---
+
 ## Commit: fd71472
 **Date:** 2026-09-15 11:08:32 +0530
 **Message:** feat(Policy): add separate PM and Reactive approvers with toggle and detailed modal view
