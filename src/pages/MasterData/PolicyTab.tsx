@@ -1408,7 +1408,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const maintenanceHierarchyWatch = Form.useWatch('hierarchyKeys', maintenanceForm)
   const policyHierarchyWatch = Form.useWatch('hierarchyKeys', policyForm)
 
-  // Check if there are Station PM coverage gaps (Kerala state)
+  // Check if there are Station PM coverage gaps (Kerala, Goa states)
   const hasPmStationGaps = useMemo(() => {
     const hasKeralaCoverage = maintenancePolicies.some(p =>
       (p.workType === 'Station' || !p.workType) && (
@@ -1416,10 +1416,16 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         p.conditions?.some(c => c.values?.some(v => typeof v === 'string' && v.includes('Kerala')))
       )
     )
-    return !hasKeralaCoverage
+    const hasGoaCoverage = maintenancePolicies.some(p =>
+      (p.workType === 'Station' || !p.workType) && (
+        p.hierarchyKeys?.some(k => k.includes('Goa') || k.includes('state_Goa')) ||
+        p.conditions?.some(c => c.values?.some(v => typeof v === 'string' && v.includes('Goa')))
+      )
+    )
+    return !(hasKeralaCoverage && hasGoaCoverage)
   }, [maintenancePolicies])
 
-  // Check if there are Charger PM coverage gaps (Kempower/Delta OEMs)
+  // Check if there are Charger PM coverage gaps across multiple states (Tamil Nadu, Karnataka)
   const hasPmChargerGaps = useMemo(() => {
     const hasDeltaCoverage = maintenancePolicies.some(p =>
       p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Delta') || c.values.includes('All'))) &&
@@ -1428,7 +1434,11 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     const hasKempowerCoverage = maintenancePolicies.some(p =>
       p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Kempower') || c.values.includes('All')))
     )
-    return !(hasDeltaCoverage && hasKempowerCoverage)
+    const hasKarnatakaCoverage = maintenancePolicies.some(p =>
+      p.hierarchyKeys?.some(k => k.includes('Karnataka') || k.includes('state_Karnataka')) &&
+      p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Kempower') || c.values.includes('All')))
+    )
+    return !(hasDeltaCoverage && hasKempowerCoverage && hasKarnatakaCoverage)
   }, [maintenancePolicies])
 
   const hasPmGaps = useMemo(() => {
@@ -2688,7 +2698,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Station
                               </Tag>{' '}
-                              <strong>1 State</strong> (Kerala) and{' '}
+                              <strong>2 States</strong> (Kerala, Goa) and{' '}
                               <Tag
                                 style={{
                                   margin: '0 2px 0 4px',
@@ -2703,7 +2713,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Charger
                               </Tag>{' '}
-                              <strong>2 Charger OEMs</strong> (Kempower, Delta) are currently not covered under any active policy.
+                              <strong>4 Chargers</strong> across <strong>2 States</strong> (Tamil Nadu: 1 Station, Karnataka: 1 Station) are currently not covered under any active policy.
                             </>
                           ) : hasPmStationGaps ? (
                             <>
@@ -2721,7 +2731,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Station
                               </Tag>{' '}
-                              <strong>1 State</strong> (Kerala) is currently not covered under any active station policy.
+                              <strong>2 States</strong> (Kerala, Goa) are currently not covered under any active station policy.
                             </>
                           ) : (
                             <>
@@ -2739,7 +2749,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Charger
                               </Tag>{' '}
-                              <strong>2 Charger OEMs</strong> (Kempower, Delta) are currently not covered under any active charger policy.
+                              <strong>4 Chargers</strong> across <strong>2 States</strong> (Tamil Nadu: 1 Station, Karnataka: 1 Station) are currently not covered under any active charger policy.
                             </>
                           )}
                         </span>

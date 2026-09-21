@@ -71,18 +71,18 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
     policyName: undefined,
     isCovered: false,
     coveredCount: 49,
-    totalCount: 52,
-    uncoveredCount: 3,
+    totalCount: 53,
+    uncoveredCount: 4,
     children: [
       {
         id: 'region_South',
         name: 'South',
         level: 'region',
         policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-        isCovered: true,
+        isCovered: false,
         coveredCount: 34,
-        totalCount: 37,
-        uncoveredCount: 3,
+        totalCount: 38,
+        uncoveredCount: 4,
         children: [
           {
             id: 'state_Tamil_Nadu',
@@ -202,21 +202,32 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
             name: 'Karnataka',
             level: 'state',
             policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-            isCovered: true,
+            isCovered: false,
             coveredCount: 10,
-            totalCount: 10,
-            uncoveredCount: 0,
+            totalCount: 11,
+            uncoveredCount: 1,
             children: [
               {
                 id: 'ct_dc_ka',
                 name: 'DC Fast Charger',
                 level: 'chargerType',
-                policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-                isCovered: true,
+                policyName: undefined,
+                isCovered: false,
                 coveredCount: 10,
-                totalCount: 10,
-                uncoveredCount: 0,
+                totalCount: 11,
+                uncoveredCount: 1,
                 children: [
+                  {
+                    id: 'oem_kempower_ka',
+                    name: 'Kempower',
+                    level: 'oem',
+                    policyName: undefined,
+                    isCovered: false,
+                    coveredCount: 0,
+                    totalCount: 1,
+                    uncoveredCount: 1,
+                    chargers: 1
+                  },
                   {
                     id: 'oem_abb_ka',
                     name: 'ABB',
@@ -785,9 +796,9 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     level: 'country',
     policyName: undefined,
     isCovered: false,
-    coveredCount: 5,
+    coveredCount: 4,
     totalCount: 6,
-    uncoveredCount: 1,
+    uncoveredCount: 2,
     children: [
       {
         id: 'region_South',
@@ -839,10 +850,10 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
         name: 'West',
         level: 'region',
         policyName: 'Monthly India Charger Fleet PM',
-        isCovered: true,
-        coveredCount: 2,
+        isCovered: false,
+        coveredCount: 1,
         totalCount: 2,
-        uncoveredCount: 0,
+        uncoveredCount: 1,
         children: [
           {
             id: 'state_Maharashtra',
@@ -859,11 +870,11 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             id: 'state_Goa',
             name: 'Goa',
             level: 'state',
-            policyName: 'Quarterly AC Station General PM',
-            isCovered: true,
-            coveredCount: 1,
+            policyName: undefined,
+            isCovered: false,
+            coveredCount: 0,
             totalCount: 1,
-            uncoveredCount: 0,
+            uncoveredCount: 1,
             children: []
           }
         ]
