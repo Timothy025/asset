@@ -2,6 +2,30 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 0600082
+**Date:** 2026-09-21 11:27:24 +0530
+**Message:** feat(Policy): differentiate Preventive and Reactive coverage gap warnings in Approver tab
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Differentiated the coverage gap warnings and cascader drilldown for Preventive Maintenance and Reactive Maintenance in the Approver and Assignee policy tab:
+1. **Differentiated Gaps for Preventive & Reactive**:
+   - **Preventive Maintenance Gap**: `1 State (West Bengal)` has unassigned workflow approvers.
+   - **Reactive Maintenance Gap**: `1 State (Odisha)` has unassigned workflow approvers (differentiated from Preventive).
+   - **Unified Warning Banner**: Formatted with amber badge tags: `Coverage Gap Warning: [Preventive] 1 State (West Bengal) and [Reactive] 1 State (Odisha) have unassigned workflow approvers.`
+2. **Cascader Hierarchy Dataset Alignment (`PolicyPreviewModal.tsx`)**:
+   - Updated `APPROVER_REACTIVE_CASCADER_DATA` East region to feature `state_Odisha` as the uncovered state (`uncoveredCount: 1, isCovered: false, approver: 'Unassigned'`).
+   - Dynamically computed tab chip counts (`pmGapCount` and `approverGapCount`) based on active view and level for real-time accuracy.
+3. **Approver Gap Detection Hooks (`PolicyTab.tsx`)**:
+   - Updated `hasApproverPmGaps` to specifically check Preventive coverage for West Bengal.
+   - Updated `hasApproverReactiveGaps` to specifically check Reactive coverage for Odisha.
+   - Updated View action button to navigate directly to the respective active gap level (`preventive` or `reactive`).
+
+---
+
 ## Commit: a20fd88
 **Date:** 2026-09-21 11:22:36 +0530
 **Message:** feat(CoverageReport): show info icon with policy hover popover for covered items
