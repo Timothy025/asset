@@ -2,6 +2,27 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 99837cb
+**Date:** 2026-09-21 11:15:56 +0530
+**Message:** feat(Policy): expand coverage gap warning to multiple states, stations, and chargers
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Expanded the Preventive Maintenance coverage gap warning to encompass multiple states, stations, and chargers:
+1. **Multi-State Station & Charger Gaps**: Updated the warning message in the Preventive Maintenance subtab to reflect coverage gaps across multiple states:
+   - Station maintenance gaps: `2 States (Kerala, Goa)`.
+   - Charger maintenance gaps: `4 Chargers across 2 States (Tamil Nadu: 1 Station, Karnataka: 1 Station)`.
+   - Unified warning banner: `Coverage Gap Warning: [Station] 2 States (Kerala, Goa) and [Charger] 4 Chargers across 2 States (Tamil Nadu: 1 Station, Karnataka: 1 Station) are currently not covered under any active policy.`
+2. **Cascader Dataset Alignment (`PolicyPreviewModal.tsx`)**:
+   - **Station Cascader Data**: Configured `state_Goa` under region West as uncovered (`isCovered: false, uncoveredCount: 1`), with West region reflecting 1 uncovered state and India total reflecting 2 uncovered states (Kerala, Goa).
+   - **Charger Cascader Data**: Added uncovered Kempower DC Fast Charger (`oem_kempower_ka`) under Karnataka state (`isCovered: false, uncoveredCount: 1, chargers: 1`), bringing total charger gaps to 4 across Tamil Nadu (Delta: 1, Kempower: 2) and Karnataka (Kempower: 1).
+3. **Gap Detection Logic (`PolicyTab.tsx`)**: Updated `hasPmStationGaps` and `hasPmChargerGaps` to check policy coverage across Kerala and Goa for stations, and Tamil Nadu and Karnataka for chargers.
+
+---
+
 ## Commit: b4d749e
 **Date:** 2026-09-21 11:03:44 +0530
 **Message:** feat(Policy): combine Station and Charger gaps into single warning banner with differentiation
