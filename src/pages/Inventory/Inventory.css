@@ -465,24 +465,376 @@
     border-radius: 4px !important;
 }
 
+/* Responsive Layout Containers */
+.inventory-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+}
+
+.inventory-header-title-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.inventory-header-title h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #262626;
+    line-height: 1.2;
+}
+
+.inventory-header-search {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    margin: 0 24px;
+}
+
+.inventory-header-secondary-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.inventory-header-primary-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Metric Cards Responsive Grid */
+.inventory-metrics-wrapper {
+    margin-top: 16px;
+    margin-bottom: 8px;
+    width: 100%;
+}
+
+.inventory-metrics-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    width: 100%;
+}
+
+.inventory-metric-card {
+    border-radius: 8px;
+    box-shadow: none;
+    width: 100%;
+    transition: all 0.2s ease;
+}
+
+.inventory-card-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    gap: 12px;
+}
+
+.inventory-card-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.inventory-card-metrics {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.inventory-card-right {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Results and Filter Tags */
+.inventory-results-filters {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.inventory-results-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.inventory-filter-tags-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* Table Wrapper */
+.inventory-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: white;
+    border-radius: 8px;
+}
+
+/* Tab Legend Chip */
+.inventory-tab-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 16px;
+    background-color: #f5f5f5;
+    transition: all 0.2s;
+    margin-right: 16px;
+}
+
+/* Modal Form Grid */
+.inventory-modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
 /* Responsive adjustments */
-@media (max-width: 768px) {
-    .inventory-page {
-        padding: 16px;
+@media (max-width: 1024px) {
+    .inventory-header-search {
+        margin: 0 12px;
+    }
+}
+
+@media (max-width: 992px) {
+    .inventory-header-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
     }
 
-    .ant-table {
+    .inventory-header-title-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .inventory-header-search {
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .inventory-header-search .common-search-input,
+    .inventory-header-search .ant-input-affix-wrapper {
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    .inventory-header-primary-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .inventory-metrics-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .inventory-metric-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 768px) {
+    .inventory-page {
+        padding: 0;
+    }
+
+    .page-content {
+        margin-top: 12px;
+    }
+
+    .inventory-header-title h1 {
+        font-size: 20px;
+    }
+
+    .inventory-metrics-container {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .inventory-metric-card:last-child:nth-child(odd) {
+        grid-column: auto;
+    }
+
+    .inventory-card-content {
+        gap: 8px;
+    }
+
+    .inventory-results-filters {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .inventory-results-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    /* Tabs Navigation */
+    .inventory-page .ant-tabs-nav-wrap {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .inventory-page .ant-tabs-tab {
+        padding: 6px 12px !important;
+        font-size: 13px !important;
+        white-space: nowrap !important;
+    }
+
+    .inventory-tab-legend {
+        margin-right: 0 !important;
+        padding: 2px 8px !important;
+        font-size: 12px !important;
+    }
+
+    /* Table & Pagination on Mobile */
+    .inventory-page .ant-table {
         font-size: 12px;
     }
 
-    .tab-header {
-        flex-direction: column;
-        gap: 12px;
-        align-items: stretch;
+    .inventory-page .ant-table-thead > tr > th {
+        padding: 4px 6px !important;
+        font-size: 12px !important;
+        height: 36px !important;
+        white-space: nowrap !important;
     }
 
-    .actions-section {
+    .inventory-page .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+        padding: 4px 6px !important;
+        font-size: 12px !important;
+        height: 34px !important;
+        white-space: nowrap !important;
+    }
+
+    .inventory-page .ant-pagination {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        margin-top: 12px !important;
+    }
+
+    .inventory-page .ant-pagination-total-text {
+        width: 100% !important;
+        text-align: center !important;
+        margin-bottom: 4px !important;
+        font-size: 12px !important;
+    }
+
+    .inventory-page .ant-pagination-options {
+        margin-left: 0 !important;
+    }
+
+    /* Modals Responsive */
+    .inventory-modal .ant-modal-content,
+    .ant-modal .ant-modal-content {
+        padding: 16px !important;
+        border-radius: 10px !important;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+    }
+
+    .inventory-modal,
+    .ant-modal {
+        max-width: calc(100vw - 20px) !important;
+        margin: 10px auto !important;
+        top: 10px !important;
+    }
+
+    .inventory-modal-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    .inventory-request-popover {
+        max-width: calc(100vw - 24px) !important;
+    }
+
+    .inventory-request-popover .ant-popover-inner-content {
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 576px) {
+    .inventory-header-title-actions {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .inventory-header-title h1 {
+        font-size: 18px;
+    }
+
+    .inventory-download-text {
+        display: none;
+    }
+
+    .inventory-download-btn {
+        padding: 4px 8px !important;
+    }
+
+    .inventory-add-charger-btn {
+        width: 100%;
         justify-content: center;
+    }
+
+    .inventory-card-right {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        width: 100%;
+        padding-top: 6px;
+        border-top: 1px dashed rgba(0, 0, 0, 0.08);
+    }
+
+    .inventory-page .ant-tabs-nav {
+        flex-wrap: wrap;
+    }
+
+    .inventory-page .ant-tabs-extra-content {
+        margin: 4px 0 8px 0 !important;
+        align-self: flex-start;
+        width: 100%;
+    }
+
+    .inventory-tab-legend {
+        width: fit-content;
     }
 }
 

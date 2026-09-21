@@ -3644,14 +3644,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
   };
 
   const renderResultsAndFilters = (tabKey: string) => (
-    <div style={{
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      marginTop: 8,
-      marginBottom: 8,
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <div className="inventory-results-filters">
+      <div className="inventory-results-content">
         <div style={{ fontSize: 14, color: '#666' }}>
           {(() => {
             const totalItems = getFilteredData(tabKey).length
@@ -3668,7 +3662,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
 
         {/* Filter Tags */}
         {(searchText || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])) && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <div className="inventory-filter-tags-wrap">
             {searchText && (
               <Tag
                 key="search-filter"
@@ -3803,7 +3797,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
       children: (
         <div>
           {renderResultsAndFilters('network')}
-          <div style={{ overflowX: 'auto' }}>
+          <div className="inventory-table-wrapper">
             <Table
               columns={networkChargersColumns}
               dataSource={getFilteredData('network')}
@@ -3829,7 +3823,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
       children: (
         <div>
           {renderResultsAndFilters('warehouse')}
-          <div style={{ overflowX: 'auto' }}>
+          <div className="inventory-table-wrapper">
             <Table
               columns={warehouseColumns}
               dataSource={getFilteredData('warehouse')}
@@ -3855,7 +3849,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
       children: (
         <div>
           {renderResultsAndFilters('client')}
-          <div style={{ overflowX: 'auto' }}>
+          <div className="inventory-table-wrapper">
             <Table
               columns={clientChargersColumns}
               dataSource={getFilteredData('client')}
@@ -3881,7 +3875,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
       children: (
         <div>
           {renderResultsAndFilters('requests')}
-          <div style={{ overflowX: 'auto' }}>
+          <div className="inventory-table-wrapper">
             <Table
               columns={chargerRequestsColumns}
               dataSource={getFilteredData('requests')}
@@ -3917,12 +3911,88 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
           ]}
           style={{ color: '#666666' }}
         />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <h1>Inventory Management</h1>
+        <div className="inventory-header-top">
+          <div className="inventory-header-title-actions">
+            <div className="inventory-header-title">
+              <h1>Inventory Management</h1>
+            </div>
+            <div className="inventory-header-secondary-actions">
+              <Popover
+                content={requestPopoverContent}
+                title={
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Text strong style={{ fontSize: 16 }}>Charger Requests</Text>
+                    <Badge
+                      count={requestNotifications.length}
+                      style={{ backgroundColor: requestNotifications.length > 0 ? colors.primary.main : '#d9d9d9' }}
+                    />
+                  </div>
+                }
+                trigger="click"
+                placement="bottomRight"
+                overlayClassName="inventory-request-popover"
+                open={isRequestPopoverOpen}
+                onOpenChange={setIsRequestPopoverOpen}
+              >
+                <div style={{ cursor: 'pointer', position: 'relative' }}>
+                  <Badge
+                    count={requestNotifications.length}
+                    size="small"
+                    offset={[-2, 2]}
+                    style={{ backgroundColor: colors.primary.main }}
+                  >
+                    <Button
+                      icon={<FontAwesomeIcon icon={faBell} />}
+                      className={`inventory-notification-btn ${isRequestPopoverOpen ? 'active' : ''}`}
+                      style={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: 10,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        border: '1px solid #e5e5e5',
+                        backgroundColor: isRequestPopoverOpen ? colors.primary.light : '#fff',
+                        color: isRequestPopoverOpen ? colors.primary.main : '#666',
+                      }}
+                    />
+                  </Badge>
+                </div>
+              </Popover>
+              <Dropdown
+                menu={{
+                  items: [
+                    {
+                      key: '1',
+                      label: 'Download report',
+                      onClick: () => message.info('Downloading report...')
+                    },
+                    {
+                      key: '2',
+                      label: 'Download stock report',
+                      onClick: () => message.info('Downloading stock report...')
+                    },
+                    {
+                      key: '3',
+                      label: 'Charger allocation report',
+                      onClick: () => setIsExportModalVisible(true)
+                    }
+                  ]
+                }}
+                placement="bottomRight"
+              >
+                <Button type="default" className="inventory-download-btn">
+                  <Space>
+                    <FontAwesomeIcon icon={faDownload} />
+                    <span className="inventory-download-text">Download reports</span>
+                    <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: '12px', marginLeft: '4px' }} />
+                  </Space>
+                </Button>
+              </Dropdown>
+            </div>
           </div>
           
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, margin: '0 24px' }}>
+          <div className="inventory-header-search">
             <CommonSearchInput
               placeholder="Search for chargers, warehouses, clients, etc."
               value={searchText}
@@ -3931,112 +4001,42 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
             />
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            {activeTab === 'warehouse' && (
-              <Button
-                type="primary"
-                icon={<FontAwesomeIcon icon={faPlus} />}
-                onClick={() => setIsWarehouseModalOpen(true)}
-              >
-                Add Charger
-              </Button>
-            )}
-            {activeTab === 'client' && (
-              <Button
-                type="primary"
-                icon={<FontAwesomeIcon icon={faPlus} />}
-                onClick={() => setIsClientModalOpen(true)}
-              >
-                Add Charger
-              </Button>
-            )}
-            <Popover
-              content={requestPopoverContent}
-              title={
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text strong style={{ fontSize: 16 }}>Charger Requests</Text>
-                  <Badge
-                    count={requestNotifications.length}
-                    style={{ backgroundColor: requestNotifications.length > 0 ? colors.primary.main : '#d9d9d9' }}
-                  />
-                </div>
-              }
-              trigger="click"
-              placement="bottomRight"
-              overlayClassName="inventory-request-popover"
-              open={isRequestPopoverOpen}
-              onOpenChange={setIsRequestPopoverOpen}
-            >
-              <div style={{ cursor: 'pointer', position: 'relative' }}>
-                <Badge
-                  count={requestNotifications.length}
-                  size="small"
-                  offset={[-2, 2]}
-                  style={{ backgroundColor: colors.primary.main }}
+          {(activeTab === 'warehouse' || activeTab === 'client') && (
+            <div className="inventory-header-primary-actions">
+              {activeTab === 'warehouse' && (
+                <Button
+                  type="primary"
+                  icon={<FontAwesomeIcon icon={faPlus} />}
+                  onClick={() => setIsWarehouseModalOpen(true)}
+                  className="inventory-add-charger-btn"
                 >
-                  <Button
-                    icon={<FontAwesomeIcon icon={faBell} />}
-                    className={`inventory-notification-btn ${isRequestPopoverOpen ? 'active' : ''}`}
-                    style={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: 10,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: '1px solid #e5e5e5',
-                      backgroundColor: isRequestPopoverOpen ? colors.primary.light : '#fff',
-                      color: isRequestPopoverOpen ? colors.primary.main : '#666',
-                    }}
-                  />
-                </Badge>
-              </div>
-            </Popover>
-            <Dropdown
-              menu={{
-                items: [
-                  {
-                    key: '1',
-                    label: 'Download report',
-                    onClick: () => message.info('Downloading report...')
-                  },
-                  {
-                    key: '2',
-                    label: 'Download stock report',
-                    onClick: () => message.info('Downloading stock report...')
-                  },
-                  {
-                    key: '3',
-                    label: 'Charger allocation report',
-                    onClick: () => setIsExportModalVisible(true)
-                  }
-                ]
-              }}
-              placement="bottomRight"
-            >
-              <Button type="default">
-                <Space>
-                  <FontAwesomeIcon icon={faDownload} />
-                  Download reports
-                  <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: '12px', marginLeft: '4px' }} />
-                </Space>
-              </Button>
-            </Dropdown>
-          </div>
+                  Add Charger
+                </Button>
+              )}
+              {activeTab === 'client' && (
+                <Button
+                  type="primary"
+                  icon={<FontAwesomeIcon icon={faPlus} />}
+                  onClick={() => setIsClientModalOpen(true)}
+                  className="inventory-add-charger-btn"
+                >
+                  Add Charger
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
       {/* Metric Cards */}
-      <div style={{ marginTop: 16, marginBottom: 8 }}>
-        <div style={{ display: 'flex', gap: 16 }}>
+      <div className="inventory-metrics-wrapper">
+        <div className="inventory-metrics-container">
           {/* Network Inventory Card */}
           <Card
+            className="inventory-metric-card"
             style={{
-              flex: 1,
               backgroundColor: '#f6ffed',
-              border: '1px solid #d9f7be',
-              borderRadius: 8,
-              boxShadow: 'none'
+              border: '1px solid #d9f7be'
             }}
             styles={{ body: {
               padding: 8,
@@ -4046,8 +4046,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
               justifyContent: 'center'
             } }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', gap: 8 }}>
+            <div className="inventory-card-content">
+              <div className="inventory-card-left">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ fontSize: 14, color: '#52c41a', fontWeight: 'normal' }}>Network Inventory</div>
                   <div 
@@ -4057,7 +4057,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
                     {networkChargersData.length}
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div className="inventory-card-metrics">
                   <MetricButton 
                     label="Installed" 
                     value={networkChargersData.filter(c => c.status === 'Operational').length}
@@ -4080,7 +4080,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
                   />
                 </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="inventory-card-right">
                 <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                   <MetricButton 
                     label="AC" 
@@ -4107,12 +4107,10 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
 
           {/* Warehouse Inventory Card */}
           <Card
+            className="inventory-metric-card"
             style={{
-              flex: 1,
               backgroundColor: '#fff7e6',
-              border: '1px solid #ffd591',
-              borderRadius: 8,
-              boxShadow: 'none'
+              border: '1px solid #ffd591'
             }}
             styles={{ body: {
               padding: 8,
@@ -4122,8 +4120,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
               justifyContent: 'center'
             } }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', gap: 8 }}>
+            <div className="inventory-card-content">
+              <div className="inventory-card-left">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ fontSize: 14, color: '#fa8c16', fontWeight: 'normal' }}>Warehouse Inventory</div>
                   <div 
@@ -4133,7 +4131,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
                     {warehouseData.length}
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div className="inventory-card-metrics">
                   <MetricButton 
                     label="Operational" 
                     value={warehouseData.filter(c => c.status === 'Operational').length}
@@ -4166,7 +4164,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
                   />
                 </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="inventory-card-right">
                 <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                   <MetricButton 
                     label="AC" 
@@ -4193,12 +4191,10 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
 
           {/* Client Inventory Card */}
           <Card
+            className="inventory-metric-card"
             style={{
-              flex: 1,
               backgroundColor: '#f0f9ff',
-              border: '1px solid #bae7ff',
-              borderRadius: 8,
-              boxShadow: 'none'
+              border: '1px solid #bae7ff'
             }}
             styles={{ body: {
               padding: 8,
@@ -4208,8 +4204,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
               justifyContent: 'center'
             } }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: '100%' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%', gap: 2 }}>
+            <div className="inventory-card-content">
+              <div className="inventory-card-left" style={{ justifyContent: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ fontSize: 14, color: '#1890ff', fontWeight: 'normal' }}>Client Inventory</div>
                   <div 
@@ -4220,7 +4216,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
                   </div>
                 </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="inventory-card-right">
                 <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                   <MetricButton 
                     label="AC" 
@@ -4247,24 +4243,13 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         </div>
       </div>
 
-      <div className="page-content">
+      <div className="page-content inventory-tabs-wrapper">
         <Tabs
           activeKey={activeTab}
           onChange={(key) => { setActiveTab(key); setCardFilter(null); }}
           items={tabItems}
           tabBarExtraContent={
-            <div 
-              style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '8px', 
-                padding: '4px 12px', 
-                borderRadius: '16px',
-                backgroundColor: '#f5f5f5',
-                transition: 'all 0.2s',
-                marginRight: '16px'
-              }} 
-            >
+            <div className="inventory-tab-legend">
               <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1677ff' }} />
               <span style={{ fontSize: '13px', color: '#666', fontWeight: 500 }}>
                 {activeTab !== 'requests' ? 'Edited Serial Number' : 'Edited Request'}
@@ -4281,7 +4266,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         onCancel={() => handleModalCancel(warehouseForm, setIsWarehouseModalOpen)}
         maskClosable={true}
         footer={null}
-        width={700}
+        width="min(700px, 95vw)"
+        className="inventory-modal"
         destroyOnHidden
         closeIcon={<FontAwesomeIcon icon={faXmark} />}
       >
@@ -4291,7 +4277,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         >
           {/* Basic Information Section */}
           <div style={{ marginBottom: '24px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <div className="inventory-modal-grid">
               <Form.Item
                 name="chargerSelection"
                 label="Charger"
@@ -4418,7 +4404,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         onCancel={() => handleModalCancel(clientForm, setIsClientModalOpen)}
         maskClosable={true}
         footer={null}
-        width={500}
+        width="min(500px, 95vw)"
+        className="inventory-modal"
         destroyOnHidden
         closeIcon={<FontAwesomeIcon icon={faXmark} />}
       >
@@ -4532,7 +4519,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         onCancel={() => handleModalCancel(moveToClientForm, setIsMoveToClientModalOpen)}
         maskClosable={true}
         footer={null}
-        width={600}
+        width="min(600px, 95vw)"
+        className="inventory-modal"
         destroyOnHidden
         closeIcon={<FontAwesomeIcon icon={faXmark} />}
       >
@@ -4661,7 +4649,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         onCancel={() => handleModalCancel(editForm, setIsEditModalOpen)}
         maskClosable={true}
         footer={null}
-        width={600}
+        width="min(600px, 95vw)"
+        className="inventory-modal"
         destroyOnHidden
         closeIcon={<FontAwesomeIcon icon={faXmark} />}
       >
@@ -4857,7 +4846,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         cancelText="Cancel"
         okButtonProps={{ style: { backgroundColor: '#E23151', borderColor: '#E23151' } }}
         centered
-        width={420}
+        width="min(420px, 95vw)"
+        className="inventory-modal"
       >
         <div style={{ marginBottom: 20 }}>
           <div style={{ marginBottom: 12 }}>
@@ -4957,7 +4947,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         cancelText="Cancel"
         okButtonProps={{ style: { backgroundColor: '#E23151', borderColor: '#E23151' }, loading: loading }}
         centered
-        width={400}
+        width="min(400px, 95vw)"
+        className="inventory-modal"
         destroyOnHidden
       >
         <Form form={snEditForm} layout="vertical" style={{ marginTop: 16 }}>
@@ -5006,7 +4997,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
           </Button>
         ]}
         centered
-        width={750}
+        width="min(750px, 95vw)"
+        className="inventory-modal"
         destroyOnHidden
       >
         <div style={{ marginTop: 16 }}>
@@ -5082,6 +5074,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
         okText="Export"
         cancelText="Cancel"
         okButtonProps={{ style: { backgroundColor: '#E23151', borderColor: '#E23151' } }}
+        width="min(500px, 95vw)"
+        className="inventory-modal"
       >
         <div style={{ marginBottom: 16 }}>
           <Text strong>Fields to include in the report in both charger and request sheet:</Text>
@@ -5122,6 +5116,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
           setIsRequestEditModalOpen(false);
           setEditingRequestRecord(null);
         }}
+        width="min(500px, 95vw)"
+        className="inventory-modal"
         onOk={() => {
           requestEditForm.validateFields().then(values => {
             if (editingRequestRecord) {
