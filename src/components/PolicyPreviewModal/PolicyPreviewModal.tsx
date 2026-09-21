@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Modal, Segmented, Tabs, Button } from 'antd';
+import { Modal, Segmented, Tabs, Button, Tooltip } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faTriangleExclamation
@@ -59,6 +59,90 @@ export const getAllPoliciesInNode = (node: CascaderLevelNode): string[] => {
   };
   traverse(node);
   return Array.from(policies);
+};
+
+// Installation Info Icon matching PolicyTab.tsx table
+const renderInstallationInfoIcon = () => (
+  <span
+    className="cascader-info-icon"
+    style={{
+      display: 'inline-block',
+      width: '14px',
+      height: '14px',
+      borderRadius: '50%',
+      border: '1px solid #d9d9d9',
+      backgroundColor: '#f5f5f5',
+      fontSize: '9px',
+      color: '#666666',
+      cursor: 'pointer',
+      textAlign: 'center',
+      lineHeight: '14px',
+      fontWeight: 'bold',
+      flexShrink: 0
+    }}
+  >
+    i
+  </span>
+);
+
+// Hover Popover showing only the policy name(s) per user instruction
+const renderPolicyHoverCard = (policyNames: string[] | string) => {
+  const list = Array.isArray(policyNames) ? policyNames.filter(Boolean) : (policyNames ? [policyNames] : []);
+  if (list.length === 0) return null;
+
+  if (list.length === 1) {
+    return (
+      <div
+        style={{
+          padding: '6px 10px',
+          fontSize: '12px',
+          fontWeight: 600,
+          color: '#1f2937',
+          maxWidth: '320px',
+          textAlign: 'left',
+          lineHeight: '1.4'
+        }}
+      >
+        {list[0]}
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ minWidth: '180px', maxWidth: '320px', padding: '8px 10px', textAlign: 'left' }}>
+      <div
+        style={{
+          fontSize: '11px',
+          fontWeight: 600,
+          color: '#6b7280',
+          textTransform: 'uppercase',
+          marginBottom: '6px',
+          letterSpacing: '0.4px'
+        }}
+      >
+        Applied Policies ({list.length})
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        {list.map((polName, idx) => (
+          <div
+            key={idx}
+            style={{
+              fontSize: '12px',
+              fontWeight: 500,
+              color: '#1f2937',
+              backgroundColor: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              borderRadius: '4px',
+              padding: '4px 8px',
+              lineHeight: '1.4'
+            }}
+          >
+            {polName}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 };
 
 
@@ -2782,6 +2866,53 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     filterGapsOnly
   ]);
 
+  // Helper to determine active covering policies for a node (leaf or parent)
+  const getEffectivePolicies = (node: CascaderLevelNode): string[] => {
+    const collected = getAllPoliciesInNode(node);
+    if (collected.length > 0) {
+      return collected;
+    }
+    if (node.policyName && node.policyName.trim() !== '') {
+      return [node.policyName];
+    }
+    if (selectedView === 'approver-assignee') {
+      return approverWorkType === 'reactive'
+        ? ['National Reactive Dispatch Policy']
+        : ['National Preventive Sign-off Policy'];
+    }
+    return pmLevel === 'station'
+      ? ['Quarterly AC Station General PM']
+      : ['Monthly India Charger Fleet PM'];
+  };
+
+  // Render the Covered status badge alongside the circular info icon with hover popover
+  const renderCoveredBadgeWithInfo = (node: CascaderLevelNode) => {
+    const policies = getEffectivePolicies(node);
+    const hoverContent = renderPolicyHoverCard(policies);
+
+    return (
+      <Tooltip
+        title={hoverContent}
+        placement="topLeft"
+        color="#ffffff"
+        overlayInnerStyle={{
+          padding: 0,
+          backgroundColor: '#ffffff',
+          borderRadius: '6px',
+          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)'
+        }}
+      >
+        <span
+          className="cascader-covered-wrap"
+          title={policies.length === 1 ? `Covered by: ${policies[0]}` : `Covered by ${policies.length} policies`}
+        >
+          <span className="cascader-covered-tag">Covered</span>
+          {renderInstallationInfoIcon()}
+        </span>
+      </Tooltip>
+    );
+  };
+
   // Render the Progressive Miller Columns Cascader View
   const renderCascaderView = () => {
     if (filterGapsOnly && allGaps.length === 0) {
@@ -2867,12 +2998,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                                   Gap
                                 </span>
                               ) : (
-                                <span
-                                  className="cascader-covered-tag"
-                                  title="Covered by Policy"
-                                >
-                                  Covered
-                                </span>
+                                renderCoveredBadgeWithInfo(item)
                               )
                             ) : (
                               <>
@@ -2887,7 +3013,9 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
                                   >
                                     {item.uncoveredCount} {item.uncoveredCount === 1 ? 'Gap' : 'Gaps'}
                                   </span>
-                                ) : null}
+                                ) : (
+                                  renderCoveredBadgeWithInfo(item)
+                                )}
 
                                 <span className="cascader-chevron">›</span>
                               </>
