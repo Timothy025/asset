@@ -240,7 +240,7 @@ function ChargePointsPage() {
       power: 250,
       failureProbability7Days: 'High',
       failureProbability21Days: 'High',
-      connectorStatus: 'NA',
+      connectorStatus: 'Available',
       energyDelivered: 33,
       sessions: 0,
       unlinkStatus: 'Assigned',
@@ -256,7 +256,7 @@ function ChargePointsPage() {
       power: 150,
       failureProbability7Days: 'Medium',
       failureProbability21Days: 'High',
-      connectorStatus: 'NA',
+      connectorStatus: 'Occupied',
       energyDelivered: 4,
       sessions: 0,
       unlinkStatus: 'Assigned',
@@ -272,7 +272,7 @@ function ChargePointsPage() {
       power: 184,
       failureProbability7Days: 'Low',
       failureProbability21Days: 'High',
-      connectorStatus: 'NA',
+      connectorStatus: 'Available',
       energyDelivered: 619,
       sessions: 15,
       unlinkStatus: 'Assigned',
@@ -288,7 +288,7 @@ function ChargePointsPage() {
       power: 50,
       failureProbability7Days: 'Medium',
       failureProbability21Days: 'Medium',
-      connectorStatus: 'NA',
+      connectorStatus: 'Occupied',
       energyDelivered: 389,
       sessions: 0,
       unlinkStatus: 'Assigned',
@@ -304,7 +304,7 @@ function ChargePointsPage() {
       power: 60,
       failureProbability7Days: 'Low',
       failureProbability21Days: 'Medium',
-      connectorStatus: 'NA',
+      connectorStatus: 'Available',
       energyDelivered: 150,
       sessions: 0,
       unlinkStatus: 'Assigned',
@@ -320,7 +320,7 @@ function ChargePointsPage() {
       power: 54,
       failureProbability7Days: 'Low',
       failureProbability21Days: 'Low',
-      connectorStatus: 'NA',
+      connectorStatus: 'Available',
       energyDelivered: 89,
       sessions: 0,
       unlinkStatus: 'Assigned',
@@ -848,7 +848,7 @@ function ChargePointsPage() {
           case 'failureProbability21Days':
             return record.failureProbability21Days === selectedValue
           case 'connectorStatus':
-            return record.connectorStatus === selectedValue
+            return (record.connectorStatus === 'NA' ? 'Available' : record.connectorStatus) === selectedValue
           case 'sessions': {
             const sessions = record.sessions
             if (selectedValue === 0) return sessions === 0
@@ -1307,12 +1307,16 @@ function ChargePointsPage() {
         { text: 'Occupied', value: 'Occupied' },
         { text: 'Offline', value: 'Offline' },
         { text: 'Maintenance', value: 'Maintenance' },
-        { text: 'NA', value: 'NA' },
+        { text: 'Fault', value: 'Fault' },
       ],
-      onFilter: (value: boolean | Key, record: ChargePoint) => record.connectorStatus === value,
+      onFilter: (value: boolean | Key, record: ChargePoint) => {
+        const status = (!record.connectorStatus || record.connectorStatus === 'NA') ? 'Available' : record.connectorStatus
+        return status === value
+      },
       render: (status: string) => {
+        const displayStatus = (!status || status === 'NA') ? 'Available' : status
         let color = 'default'
-        switch (status) {
+        switch (displayStatus) {
           case 'Available':
             color = 'green'
             break
@@ -1325,11 +1329,14 @@ function ChargePointsPage() {
           case 'Maintenance':
             color = 'orange'
             break
-          case 'NA':
-            color = 'default'
+          case 'Fault':
+            color = 'red'
+            break
+          default:
+            color = 'green'
             break
         }
-        return <Tag color={color}>{status}</Tag>
+        return <Tag color={color}>{displayStatus}</Tag>
       },
     },
     {
