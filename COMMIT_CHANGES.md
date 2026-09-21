@@ -2,6 +2,21 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: b4d749e
+**Date:** 2026-09-21 11:03:44 +0530
+**Message:** feat(Policy): combine Station and Charger gaps into single warning banner with differentiation
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Combined the Station and Charger coverage gap warnings in Preventive Maintenance into a single unified warning banner with clear tag-based differentiation:
+1. **Single Unified Warning Banner**: Replaced the two separate stacked warning banners with a single banner that presents both Station and Charger gaps together.
+2. **Visual Differentiation via Badges**: Added styled `Station` and `Charger` badge tags (`<Tag>Station</Tag>` and `<Tag>Charger</Tag>`) to explicitly differentiate Station maintenance gaps (`1 State (Kerala)`) from Charger maintenance gaps (`2 Charger OEMs (Kempower, Delta)`).
+3. **Single Action & Dismissal**: Provided single View and Cancel actions for the unified warning banner.
+
+---
+
 ## Commit: d0d3a73
 **Date:** 2026-09-21 11:00:16 +0530
 **Message:** fix(Policy): remove PM checklist sign-off chain text from preventive details card
