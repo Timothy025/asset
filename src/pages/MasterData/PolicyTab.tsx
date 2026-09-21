@@ -1381,8 +1381,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const [chargerCatalog, setChargerCatalog] = useState<Array<{ oem?: string; model?: string; type?: string }>>([])
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false)
   const [previewFilterGaps, setPreviewFilterGaps] = useState(false)
-  const [hidePmStationWarning, setHidePmStationWarning] = useState(false)
-  const [hidePmChargerWarning, setHidePmChargerWarning] = useState(false)
+  const [hidePmWarning, setHidePmWarning] = useState(false)
   const [hideApproverWarning, setHideApproverWarning] = useState(false)
   const [previewPmLevel, setPreviewPmLevel] = useState<'charger' | 'station'>('charger')
   const [previewApproverType, setPreviewApproverType] = useState<'preventive' | 'reactive'>('preventive')
@@ -2666,69 +2665,83 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             label: 'Preventive Maintenance',
             children: (
               <>
-                {hasPmStationGaps && !hidePmStationWarning && (
+                {!hidePmWarning && hasPmGaps && (
                   <div className="policy-table-gap-warning">
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
                       <div>
-                        <span className="gap-warning-title">Coverage Gap Warning (Station):</span>{' '}
+                        <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
                         <span className="gap-warning-desc">
-                          <strong>1 State</strong> (Kerala) is currently not covered under any active station policy.
-                        </span>
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <Button
-                        size="small"
-                        onClick={() => {
-                          setPreviewPmLevel('station')
-                          setPreviewFilterGaps(true)
-                          setIsPreviewModalOpen(true)
-                        }}
-                        style={{
-                          borderColor: '#d46b08',
-                          color: '#d46b08',
-                          backgroundColor: '#ffffff',
-                          fontSize: '12px',
-                          borderRadius: '4px',
-                          height: '24px',
-                          padding: '0 10px',
-                          fontWeight: 500,
-                          display: 'inline-flex',
-                          alignItems: 'center'
-                        }}
-                      >
-                        View
-                      </Button>
-                      <Button
-                        size="small"
-                        onClick={() => setHidePmStationWarning(true)}
-                        icon={<FontAwesomeIcon icon={faXmark} style={{ fontSize: 11 }} />}
-                        style={{
-                          borderColor: '#d9d9d9',
-                          color: '#595959',
-                          fontSize: '12px',
-                          borderRadius: '4px',
-                          height: '24px',
-                          padding: '0 8px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px'
-                        }}
-                      >
-                        Cancel
-                      </Button>
-                    </div>
-                  </div>
-                )}
-                {hasPmChargerGaps && !hidePmChargerWarning && (
-                  <div className="policy-table-gap-warning">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
-                      <div>
-                        <span className="gap-warning-title">Coverage Gap Warning (Charger):</span>{' '}
-                        <span className="gap-warning-desc">
-                          <strong>2 Charger OEMs</strong> (Kempower, Delta) are currently not covered under any active charger policy.
+                          {hasPmStationGaps && hasPmChargerGaps ? (
+                            <>
+                              <Tag
+                                style={{
+                                  margin: '0 2px 0 0',
+                                  backgroundColor: '#fff7e6',
+                                  borderColor: '#ffd591',
+                                  color: '#d46b08',
+                                  fontWeight: 600,
+                                  fontSize: 11.5,
+                                  padding: '0 6px',
+                                  borderRadius: 4
+                                }}
+                              >
+                                Station
+                              </Tag>{' '}
+                              <strong>1 State</strong> (Kerala) and{' '}
+                              <Tag
+                                style={{
+                                  margin: '0 2px 0 4px',
+                                  backgroundColor: '#fff7e6',
+                                  borderColor: '#ffd591',
+                                  color: '#d46b08',
+                                  fontWeight: 600,
+                                  fontSize: 11.5,
+                                  padding: '0 6px',
+                                  borderRadius: 4
+                                }}
+                              >
+                                Charger
+                              </Tag>{' '}
+                              <strong>2 Charger OEMs</strong> (Kempower, Delta) are currently not covered under any active policy.
+                            </>
+                          ) : hasPmStationGaps ? (
+                            <>
+                              <Tag
+                                style={{
+                                  margin: '0 2px 0 0',
+                                  backgroundColor: '#fff7e6',
+                                  borderColor: '#ffd591',
+                                  color: '#d46b08',
+                                  fontWeight: 600,
+                                  fontSize: 11.5,
+                                  padding: '0 6px',
+                                  borderRadius: 4
+                                }}
+                              >
+                                Station
+                              </Tag>{' '}
+                              <strong>1 State</strong> (Kerala) is currently not covered under any active station policy.
+                            </>
+                          ) : (
+                            <>
+                              <Tag
+                                style={{
+                                  margin: '0 2px 0 0',
+                                  backgroundColor: '#fff7e6',
+                                  borderColor: '#ffd591',
+                                  color: '#d46b08',
+                                  fontWeight: 600,
+                                  fontSize: 11.5,
+                                  padding: '0 6px',
+                                  borderRadius: 4
+                                }}
+                              >
+                                Charger
+                              </Tag>{' '}
+                              <strong>2 Charger OEMs</strong> (Kempower, Delta) are currently not covered under any active charger policy.
+                            </>
+                          )}
                         </span>
                       </div>
                     </div>
@@ -2757,7 +2770,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                       </Button>
                       <Button
                         size="small"
-                        onClick={() => setHidePmChargerWarning(true)}
+                        onClick={() => setHidePmWarning(true)}
                         icon={<FontAwesomeIcon icon={faXmark} style={{ fontSize: 11 }} />}
                         style={{
                           borderColor: '#d9d9d9',
