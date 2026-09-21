@@ -2273,8 +2273,8 @@ const APPROVER_REACTIVE_CASCADER_DATA: CascaderLevelNode[] = [
         uncoveredCount: 1,
         children: [
           {
-            id: 'state_West_Bengal',
-            name: 'West Bengal',
+            id: 'state_Odisha',
+            name: 'Odisha',
             level: 'state',
             policyName: undefined,
             approver: 'Unassigned',
@@ -3057,6 +3057,20 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     );
   };
 
+  const pmGapCount = useMemo(() => {
+    const data = pmLevel === 'charger' ? PM_CHARGER_CASCADER_DATA : PM_STATION_CASCADER_DATA;
+    const gaps = findAllGaps(data);
+    const total = data[0]?.totalCount || (pmLevel === 'charger' ? 38 : 6);
+    return `${gaps.length}/${total}`;
+  }, [pmLevel]);
+
+  const approverGapCount = useMemo(() => {
+    const data = approverWorkType === 'preventive' ? APPROVER_STATION_CASCADER_DATA : APPROVER_REACTIVE_CASCADER_DATA;
+    const gaps = findAllGaps(data);
+    const total = data[0]?.totalCount || 6;
+    return `${gaps.length}/${total}`;
+  }, [approverWorkType]);
+
   return (
     <Modal
       open={open}
@@ -3091,7 +3105,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
               <span className="policy-tab-label-wrap">
                 Preventive Maintenance
                 <span className="policy-tab-chip">
-                  {pmLevel === 'charger' ? '3/52' : '1/6'}
+                  {pmGapCount}
                 </span>
               </span>
             ),
@@ -3120,7 +3134,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
             label: (
               <span className="policy-tab-label-wrap">
                 Approver and Assignee
-                <span className="policy-tab-chip">1/6</span>
+                <span className="policy-tab-chip">{approverGapCount}</span>
               </span>
             ),
             children: (

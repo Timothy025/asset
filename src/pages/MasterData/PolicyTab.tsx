@@ -1445,33 +1445,30 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     return hasPmStationGaps || hasPmChargerGaps
   }, [hasPmStationGaps, hasPmChargerGaps])
 
-  // Check if there are Approver coverage gaps (West Bengal / Delta OEM)
+  // Check if there are Approver coverage gaps (West Bengal for Preventive, Odisha for Reactive)
   const hasApproverPmGaps = useMemo(() => {
     const hasEastDeltaCoverage = pmPolicies.some(p => {
       const applies = !p.appliesTo?.length || p.appliesTo.includes('Preventive Maintenance')
       if (!applies) return false
-      const hasEast = p.name?.toLowerCase().includes('delta east') ||
+      const hasWestBengal = p.name?.toLowerCase().includes('delta east') ||
         p.name?.toLowerCase().includes('east territory') ||
         p.name?.toLowerCase().includes('west bengal') ||
         (p.conditions?.some(c => c.field === 'oem' && c.values.includes('Delta')) &&
          p.hierarchyKeys?.some(k => k.toLowerCase().includes('east') || k.toLowerCase().includes('west_bengal')))
-      return Boolean(hasEast && (p.approver1 || p.approver2))
+      return Boolean(hasWestBengal && (p.approver1 || p.approver2))
     })
     return !hasEastDeltaCoverage
   }, [pmPolicies])
 
   const hasApproverReactiveGaps = useMemo(() => {
-    const hasEastDeltaCoverage = pmPolicies.some(p => {
+    const hasOdishaCoverage = pmPolicies.some(p => {
       const applies = !p.appliesTo?.length || p.appliesTo.includes('Reactive Maintenance')
       if (!applies) return false
-      const hasEast = p.name?.toLowerCase().includes('delta east') ||
-        p.name?.toLowerCase().includes('east territory') ||
-        p.name?.toLowerCase().includes('west bengal') ||
-        (p.conditions?.some(c => c.field === 'oem' && c.values.includes('Delta')) &&
-         p.hierarchyKeys?.some(k => k.toLowerCase().includes('east') || k.toLowerCase().includes('west_bengal')))
-      return Boolean(hasEast && (p.reactiveApprover1 || p.reactiveApprover2))
+      const hasOdisha = p.name?.toLowerCase().includes('odisha') ||
+        p.hierarchyKeys?.some(k => k.toLowerCase().includes('odisha') || k.toLowerCase().includes('state_odisha'))
+      return Boolean(hasOdisha && (p.reactiveApprover1 || p.reactiveApprover2))
     })
-    return !hasEastDeltaCoverage
+    return !hasOdishaCoverage
   }, [pmPolicies])
 
   const hasApproverGaps = useMemo(() => {
@@ -2834,18 +2831,78 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                       <div>
                         <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
                         <span className="gap-warning-desc">
-                          <strong>1 State</strong> (West Bengal) has unassigned workflow approvers for{' '}
                           {hasApproverPmGaps && hasApproverReactiveGaps ? (
                             <>
-                              <strong>Preventive Maintenance</strong> and <strong>Reactive Maintenance</strong>.
+                              <Tag
+                                style={{
+                                  margin: '0 2px 0 0',
+                                  fontSize: '11px',
+                                  lineHeight: '18px',
+                                  padding: '0 6px',
+                                  borderRadius: '3px',
+                                  backgroundColor: '#fff7e6',
+                                  borderColor: '#ffd591',
+                                  color: '#d46b08',
+                                  fontWeight: 600
+                                }}
+                              >
+                                Preventive
+                              </Tag>{' '}
+                              <strong>1 State</strong> (West Bengal) and{' '}
+                              <Tag
+                                style={{
+                                  margin: '0 2px 0 4px',
+                                  fontSize: '11px',
+                                  lineHeight: '18px',
+                                  padding: '0 6px',
+                                  borderRadius: '3px',
+                                  backgroundColor: '#fff7e6',
+                                  borderColor: '#ffd591',
+                                  color: '#d46b08',
+                                  fontWeight: 600
+                                }}
+                              >
+                                Reactive
+                              </Tag>{' '}
+                              <strong>1 State</strong> (Odisha) have unassigned workflow approvers.
                             </>
                           ) : hasApproverPmGaps ? (
                             <>
-                              <strong>Preventive Maintenance</strong>.
+                              <Tag
+                                style={{
+                                  margin: '0 2px 0 0',
+                                  fontSize: '11px',
+                                  lineHeight: '18px',
+                                  padding: '0 6px',
+                                  borderRadius: '3px',
+                                  backgroundColor: '#fff7e6',
+                                  borderColor: '#ffd591',
+                                  color: '#d46b08',
+                                  fontWeight: 600
+                                }}
+                              >
+                                Preventive
+                              </Tag>{' '}
+                              <strong>1 State</strong> (West Bengal) has unassigned workflow approvers.
                             </>
                           ) : (
                             <>
-                              <strong>Reactive Maintenance</strong>.
+                              <Tag
+                                style={{
+                                  margin: '0 2px 0 0',
+                                  fontSize: '11px',
+                                  lineHeight: '18px',
+                                  padding: '0 6px',
+                                  borderRadius: '3px',
+                                  backgroundColor: '#fff7e6',
+                                  borderColor: '#ffd591',
+                                  color: '#d46b08',
+                                  fontWeight: 600
+                                }}
+                              >
+                                Reactive
+                              </Tag>{' '}
+                              <strong>1 State</strong> (Odisha) has unassigned workflow approvers.
                             </>
                           )}
                         </span>
@@ -2855,7 +2912,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                       <Button
                         size="small"
                         onClick={() => {
-                          setPreviewApproverType('preventive')
+                          setPreviewApproverType(hasApproverPmGaps ? 'preventive' : 'reactive')
                           setPreviewFilterGaps(true)
                           setIsPreviewModalOpen(true)
                         }}
