@@ -18,6 +18,8 @@ export interface PolicyPreviewModalProps {
   maintenancePolicies?: MaintenancePolicy[];
   pmPolicies?: PMPolicy[];
   initialFilterGapsOnly?: boolean;
+  initialPmLevel?: 'charger' | 'station';
+  initialApproverWorkType?: 'preventive' | 'reactive';
   onTakeAction?: (context: {
     view: 'preventive-maintenance' | 'approver-assignee';
     level: 'charger' | 'station';
@@ -2517,11 +2519,13 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
   open,
   onClose,
   activeSubTab = 'preventive-maintenance',
-  initialFilterGapsOnly = false
+  initialFilterGapsOnly = false,
+  initialPmLevel = 'charger',
+  initialApproverWorkType = 'preventive'
 }) => {
   const [selectedView, setSelectedView] = useState<'preventive-maintenance' | 'approver-assignee'>(activeSubTab);
-  const [pmLevel, setPmLevel] = useState<'charger' | 'station'>('charger');
-  const [approverWorkType, setApproverWorkType] = useState<'preventive' | 'reactive'>('preventive');
+  const [pmLevel, setPmLevel] = useState<'charger' | 'station'>(initialPmLevel);
+  const [approverWorkType, setApproverWorkType] = useState<'preventive' | 'reactive'>(initialApproverWorkType);
   const [filterGapsOnly, setFilterGapsOnly] = useState<boolean>(true);
 
   // Progressive Cascader Column selections:
@@ -2582,10 +2586,18 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     if (open) {
       setFilterGapsOnly(true);
       setSelectedView(activeSubTab);
+      if (initialPmLevel) {
+        setPmLevel(initialPmLevel);
+      }
+      if (initialApproverWorkType) {
+        setApproverWorkType(initialApproverWorkType);
+      }
+      const targetPmLevel = initialPmLevel || pmLevel;
+      const targetApproverType = initialApproverWorkType || approverWorkType;
       const dataset =
         activeSubTab === 'approver-assignee'
-          ? (approverWorkType === 'preventive' ? APPROVER_STATION_CASCADER_DATA : APPROVER_REACTIVE_CASCADER_DATA)
-          : pmLevel === 'charger'
+          ? (targetApproverType === 'preventive' ? APPROVER_STATION_CASCADER_DATA : APPROVER_REACTIVE_CASCADER_DATA)
+          : targetPmLevel === 'charger'
           ? PM_CHARGER_CASCADER_DATA
           : PM_STATION_CASCADER_DATA;
       const gaps = findAllGaps(dataset);
@@ -2595,7 +2607,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
         setSelectedCountryId(dataset[0].id);
       }
     }
-  }, [open, activeSubTab, approverWorkType]);
+  }, [open, activeSubTab, initialPmLevel, initialApproverWorkType]);
 
   // Auto-navigate to first gap when switching subtabs or level
   useEffect(() => {

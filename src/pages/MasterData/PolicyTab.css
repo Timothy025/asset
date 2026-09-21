@@ -470,6 +470,10 @@
   font-size: 13px;
 }
 
+.policy-table-gap-warning + .policy-table-gap-warning {
+  margin-top: -4px;
+}
+
 /* ── Overlap Resolution Summary Card ("Which policy will apply?") ── */
 .overlap-resolution-card {
   margin-top: 14px;

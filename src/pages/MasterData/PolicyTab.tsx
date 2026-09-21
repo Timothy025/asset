@@ -1384,8 +1384,11 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const [chargerCatalog, setChargerCatalog] = useState<Array<{ oem?: string; model?: string; type?: string }>>([])
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false)
   const [previewFilterGaps, setPreviewFilterGaps] = useState(false)
-  const [hidePmWarning, setHidePmWarning] = useState(false)
+  const [hidePmStationWarning, setHidePmStationWarning] = useState(false)
+  const [hidePmChargerWarning, setHidePmChargerWarning] = useState(false)
   const [hideApproverWarning, setHideApproverWarning] = useState(false)
+  const [previewPmLevel, setPreviewPmLevel] = useState<'charger' | 'station'>('charger')
+  const [previewApproverType, setPreviewApproverType] = useState<'preventive' | 'reactive'>('preventive')
 
   const [pmPolicies, setPmPolicies] = useLocalStorage<PMPolicy[]>(POLICY_STORAGE_KEY, INITIAL_PM_POLICIES)
   const [isPolicyEditorOpen, setIsPolicyEditorOpen] = useState(false)
@@ -1409,32 +1412,65 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const maintenanceHierarchyWatch = Form.useWatch('hierarchyKeys', maintenanceForm)
   const policyHierarchyWatch = Form.useWatch('hierarchyKeys', policyForm)
 
-  // Check if there are PM coverage gaps (Kerala state, Kempower/Delta OEMs)
-  const hasPmGaps = useMemo(() => {
+  // Check if there are Station PM coverage gaps (Kerala state)
+  const hasPmStationGaps = useMemo(() => {
     const hasKeralaCoverage = maintenancePolicies.some(p =>
-      p.hierarchyKeys?.some(k => k.includes('Kerala') || k.includes('state_Kerala')) ||
-      p.conditions?.some(c => c.values?.some(v => typeof v === 'string' && v.includes('Kerala')))
+      (p.workType === 'Station' || !p.workType) && (
+        p.hierarchyKeys?.some(k => k.includes('Kerala') || k.includes('state_Kerala')) ||
+        p.conditions?.some(c => c.values?.some(v => typeof v === 'string' && v.includes('Kerala')))
+      )
     )
+    return !hasKeralaCoverage
+  }, [maintenancePolicies])
+
+  // Check if there are Charger PM coverage gaps (Kempower/Delta OEMs)
+  const hasPmChargerGaps = useMemo(() => {
     const hasDeltaCoverage = maintenancePolicies.some(p =>
-      p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Delta') || c.values.includes('All')))
+      p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Delta') || c.values.includes('All'))) &&
+      p.conditions?.some(c => c.field === 'chargerType' && (c.values.includes('AC') || c.values.includes('All')))
     )
     const hasKempowerCoverage = maintenancePolicies.some(p =>
       p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Kempower') || c.values.includes('All')))
     )
-    return !(hasKeralaCoverage && hasDeltaCoverage && hasKempowerCoverage)
+    return !(hasDeltaCoverage && hasKempowerCoverage)
   }, [maintenancePolicies])
 
+  const hasPmGaps = useMemo(() => {
+    return hasPmStationGaps || hasPmChargerGaps
+  }, [hasPmStationGaps, hasPmChargerGaps])
+
   // Check if there are Approver coverage gaps (West Bengal / Delta OEM)
-  const hasApproverGaps = useMemo(() => {
-    const hasEastDeltaCoverage = pmPolicies.some(p =>
-      p.name?.toLowerCase().includes('delta east') ||
-      p.name?.toLowerCase().includes('east territory') ||
-      p.name?.toLowerCase().includes('west bengal') ||
-      (p.conditions?.some(c => c.field === 'oem' && c.values.includes('Delta')) &&
-       p.hierarchyKeys?.some(k => k.toLowerCase().includes('east') || k.toLowerCase().includes('west_bengal')))
-    )
+  const hasApproverPmGaps = useMemo(() => {
+    const hasEastDeltaCoverage = pmPolicies.some(p => {
+      const applies = !p.appliesTo?.length || p.appliesTo.includes('Preventive Maintenance')
+      if (!applies) return false
+      const hasEast = p.name?.toLowerCase().includes('delta east') ||
+        p.name?.toLowerCase().includes('east territory') ||
+        p.name?.toLowerCase().includes('west bengal') ||
+        (p.conditions?.some(c => c.field === 'oem' && c.values.includes('Delta')) &&
+         p.hierarchyKeys?.some(k => k.toLowerCase().includes('east') || k.toLowerCase().includes('west_bengal')))
+      return Boolean(hasEast && (p.approver1 || p.approver2))
+    })
     return !hasEastDeltaCoverage
   }, [pmPolicies])
+
+  const hasApproverReactiveGaps = useMemo(() => {
+    const hasEastDeltaCoverage = pmPolicies.some(p => {
+      const applies = !p.appliesTo?.length || p.appliesTo.includes('Reactive Maintenance')
+      if (!applies) return false
+      const hasEast = p.name?.toLowerCase().includes('delta east') ||
+        p.name?.toLowerCase().includes('east territory') ||
+        p.name?.toLowerCase().includes('west bengal') ||
+        (p.conditions?.some(c => c.field === 'oem' && c.values.includes('Delta')) &&
+         p.hierarchyKeys?.some(k => k.toLowerCase().includes('east') || k.toLowerCase().includes('west_bengal')))
+      return Boolean(hasEast && (p.reactiveApprover1 || p.reactiveApprover2))
+    })
+    return !hasEastDeltaCoverage
+  }, [pmPolicies])
+
+  const hasApproverGaps = useMemo(() => {
+    return hasApproverPmGaps || hasApproverReactiveGaps
+  }, [hasApproverPmGaps, hasApproverReactiveGaps])
 
   // Active coverage gaps status (true when gaps exist, independent of in-page warning banner dismissal)
   const hasCoverageGaps = useMemo(() => {
@@ -2633,15 +2669,14 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             label: 'Preventive Maintenance',
             children: (
               <>
-                {!hidePmWarning && (
+                {hasPmStationGaps && !hidePmStationWarning && (
                   <div className="policy-table-gap-warning">
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
                       <div>
-                        <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
+                        <span className="gap-warning-title">Coverage Gap Warning (Station):</span>{' '}
                         <span className="gap-warning-desc">
-                          <strong>1 State</strong> (Kerala) and{' '}
-                          <strong>2 Charger OEMs</strong> (Kempower, Delta) are currently not covered under any active policy.
+                          <strong>1 State</strong> (Kerala) is currently not covered under any active station policy.
                         </span>
                       </div>
                     </div>
@@ -2649,6 +2684,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                       <Button
                         size="small"
                         onClick={() => {
+                          setPreviewPmLevel('station')
                           setPreviewFilterGaps(true)
                           setIsPreviewModalOpen(true)
                         }}
@@ -2669,7 +2705,62 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                       </Button>
                       <Button
                         size="small"
-                        onClick={() => setHidePmWarning(true)}
+                        onClick={() => setHidePmStationWarning(true)}
+                        icon={<FontAwesomeIcon icon={faXmark} style={{ fontSize: 11 }} />}
+                        style={{
+                          borderColor: '#d9d9d9',
+                          color: '#595959',
+                          fontSize: '12px',
+                          borderRadius: '4px',
+                          height: '24px',
+                          padding: '0 8px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
+                {hasPmChargerGaps && !hidePmChargerWarning && (
+                  <div className="policy-table-gap-warning">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
+                      <div>
+                        <span className="gap-warning-title">Coverage Gap Warning (Charger):</span>{' '}
+                        <span className="gap-warning-desc">
+                          <strong>2 Charger OEMs</strong> (Kempower, Delta) are currently not covered under any active charger policy.
+                        </span>
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Button
+                        size="small"
+                        onClick={() => {
+                          setPreviewPmLevel('charger')
+                          setPreviewFilterGaps(true)
+                          setIsPreviewModalOpen(true)
+                        }}
+                        style={{
+                          borderColor: '#d46b08',
+                          color: '#d46b08',
+                          backgroundColor: '#ffffff',
+                          fontSize: '12px',
+                          borderRadius: '4px',
+                          height: '24px',
+                          padding: '0 10px',
+                          fontWeight: 500,
+                          display: 'inline-flex',
+                          alignItems: 'center'
+                        }}
+                      >
+                        View
+                      </Button>
+                      <Button
+                        size="small"
+                        onClick={() => setHidePmChargerWarning(true)}
                         icon={<FontAwesomeIcon icon={faXmark} style={{ fontSize: 11 }} />}
                         style={{
                           borderColor: '#d9d9d9',
@@ -2716,14 +2807,27 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             label: 'Approver and Assignee',
             children: (
               <>
-                {!hideApproverWarning && (
+                {hasApproverGaps && !hideApproverWarning && (
                   <div className="policy-table-gap-warning">
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#d46b08', fontSize: 16 }} />
                       <div>
                         <span className="gap-warning-title">Coverage Gap Warning:</span>{' '}
                         <span className="gap-warning-desc">
-                          <strong>1 State</strong> (West Bengal) has unassigned workflow approvers.
+                          <strong>1 State</strong> (West Bengal) has unassigned workflow approvers for{' '}
+                          {hasApproverPmGaps && hasApproverReactiveGaps ? (
+                            <>
+                              <strong>Preventive Maintenance</strong> and <strong>Reactive Maintenance</strong>.
+                            </>
+                          ) : hasApproverPmGaps ? (
+                            <>
+                              <strong>Preventive Maintenance</strong>.
+                            </>
+                          ) : (
+                            <>
+                              <strong>Reactive Maintenance</strong>.
+                            </>
+                          )}
                         </span>
                       </div>
                     </div>
@@ -2731,6 +2835,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                       <Button
                         size="small"
                         onClick={() => {
+                          setPreviewApproverType('preventive')
                           setPreviewFilterGaps(true)
                           setIsPreviewModalOpen(true)
                         }}
@@ -3147,6 +3252,8 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         maintenancePolicies={maintenancePolicies}
         pmPolicies={pmPolicies}
         initialFilterGapsOnly={previewFilterGaps}
+        initialPmLevel={previewPmLevel}
+        initialApproverWorkType={previewApproverType}
         onTakeAction={(context) => {
           setIsPreviewModalOpen(false)
           setPreviewFilterGaps(false)
