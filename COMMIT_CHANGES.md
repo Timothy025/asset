@@ -2,6 +2,18 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 14a6e81
+**Date:** 2026-09-21 10:50:19 +0530
+**Message:** fix(Policy): remove Breakdown & incident dispatch chain text from reactive details card
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Removed the subtitle text "Breakdown & incident dispatch chain" from the `Approver & Assignee Details (Reactive)` card header in the Policy Details inspection modal.
+
+---
+
 ## Commit: 98a693d
 **Date:** 2026-09-21 10:48:05 +0530
 **Message:** refactor(Policy): remove workflow team switcher bar, eye action icon, and work details table from approver policy view
