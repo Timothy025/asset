@@ -2,6 +2,21 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 98a693d
+**Date:** 2026-09-21 10:48:05 +0530
+**Message:** refactor(Policy): remove workflow team switcher bar, eye action icon, and work details table from approver policy view
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Refined the Master Data Policy views per user feedback:
+1. **Removed Workflow Team Sub-Header Bar**: Removed the `Showing Workflow Team For: [ Preventive Maintenance | Reactive Maintenance ]` filter bar above the Approver policies table. Restored the table columns (Approver, Team Lead, Assignee) to display the standard approver/assignee data directly without view toggling.
+2. **Removed Eye Action Icon**: Removed the `<EyeOutlined />` view action icon from the table's Actions column, returning the action column width to 90px with Edit and Delete actions.
+3. **Removed Work Details from Approver Policy Details**: Removed the "Work Details Related to PM Approver & Assignee" and "Work Details Related to Reactive Approver & Assignee" tables from the non-disruptive `PolicyDetailsModal` when inspecting Approver policies (via overlap links in Create Policy or table policy links). Approver policies now focus purely on the Approver & Assignee Details cards for both Preventive and Reactive maintenance.
+
+---
+
 ## Commit: ad1947f
 **Date:** 2026-09-15 12:18:16 +0530
 **Message:** refactor(Policy): keep PM/Reactive toggle only in Which policy will apply and remove all emojis
