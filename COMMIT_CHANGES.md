@@ -2,6 +2,38 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 3c4d14b
+**Date:** 2026-09-21 17:55:04 +0530
+**Message:** feat(inventory): make inventory management module mobile responsive
+
+**Files Modified:**
+- src/pages/Inventory/Inventory.css
+- src/pages/Inventory/Inventory.tsx
+
+**Summary:**
+Implemented comprehensive mobile and tablet responsiveness across the entire Inventory Management module:
+1. **Responsive Header & Actions**:
+   - Refactored header layout into structured container `.inventory-header-top` with `.inventory-header-title-actions`, `.inventory-header-search`, and `.inventory-header-primary-actions`.
+   - On screens `<= 992px` and `<= 768px`, header cleanly stacks into title/action row, full-width search bar, and wrapped primary action buttons.
+   - On small screens `<= 576px`, adjusted download button text visibility and button padding to avoid horizontal overflow.
+2. **Responsive Metric Cards**:
+   - Replaced fixed horizontal flex with responsive CSS grid (`.inventory-metrics-container`): 3 columns on desktop, 2 columns on tablet (`<= 992px`), and 1 column stacked on mobile (`<= 768px`).
+   - Styled `.inventory-card-content`, `.inventory-card-left`, `.inventory-card-metrics`, and `.inventory-card-right` with wrapping and responsive borders for clean display of sub-metric buttons and AC/DC options.
+3. **Touch-Friendly Tabs & Navigation**:
+   - Wrapped tabs with `.inventory-tabs-wrapper` enabling smooth horizontal swiping on mobile devices.
+   - Added responsive handling for the "Edited Serial Number" legend chip (`.inventory-tab-legend`).
+4. **Responsive Results & Filter Tags**:
+   - Added `.inventory-results-filters`, `.inventory-results-content`, and `.inventory-filter-tags-wrap` so result counts and active filter tags wrap seamlessly without pushing content off-screen.
+5. **Table Touch Scrolling & Pagination**:
+   - Wrapped all 4 tables with `.inventory-table-wrapper` providing `-webkit-overflow-scrolling: touch` and optimized padding for mobile screens.
+   - Enhanced `.ant-pagination` to wrap cleanly and center on small screens.
+6. **Responsive Modals & Forms**:
+   - Updated all 9 modals to use responsive fluid widths (`width="min(Npx, 95vw)"`) and `.inventory-modal`.
+   - Replaced rigid 2-column modal grid with `.inventory-modal-grid` which collapses to a single column on screens `<= 640px`.
+   - Constrained popover widths to screen viewport with scrollable content.
+
+---
+
 ## Commit: e0fa70e
 **Date:** 2026-09-21 15:39:10 +0530
 **Message:** fix(ChargePoints): remove NA status and filter from Connector Status column
