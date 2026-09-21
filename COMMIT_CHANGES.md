@@ -2,6 +2,26 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: e0fa70e
+**Date:** 2026-09-21 15:39:10 +0530
+**Message:** fix(ChargePoints): remove NA status and filter from Connector Status column
+
+**Files Modified:**
+- src/pages/ChargePoints/ChargePointsPage.tsx
+
+**Summary:**
+Removed 'NA' values and filter option from the Connector Status column in the Charge Points module:
+1. **Mock Data Cleanup**:
+   - Replaced `connectorStatus: 'NA'` for items CPID001 through CPID006 with valid statuses (`Available` and `Occupied`).
+2. **Table Filter & Renderer Enhancement**:
+   - Removed `{ text: 'NA', value: 'NA' }` from the column filters.
+   - Added `{ text: 'Fault', value: 'Fault' }` to column filters for complete status coverage.
+   - Updated the render function to gracefully fall back to `'Available'` if `status` is empty or `'NA'`, ensuring the UI never displays 'NA'.
+   - Added `'Fault'` case handling with red tag color and default green tag fallback.
+   - Updated matrix and column filters to map any unexpected `'NA'` values to `'Available'`.
+
+---
+
 ## Commit: 0600082
 **Date:** 2026-09-21 11:27:24 +0530
 **Message:** feat(Policy): differentiate Preventive and Reactive coverage gap warnings in Approver tab
