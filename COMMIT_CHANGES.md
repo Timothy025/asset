@@ -2,6 +2,18 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: d0d3a73
+**Date:** 2026-09-21 11:00:16 +0530
+**Message:** fix(Policy): remove PM checklist sign-off chain text from preventive details card
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Removed the subtitle text "PM checklist sign-off chain" from the `Approver & Assignee Details (Preventive)` card header in the Policy Details inspection modal.
+
+---
+
 ## Commit: 22ee40f
 **Date:** 2026-09-21 10:58:31 +0530
 **Message:** feat(Policy): show Station and Charger gaps separately and display Preventive/Reactive types in Approver warning
