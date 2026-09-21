@@ -2,6 +2,26 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 22ee40f
+**Date:** 2026-09-21 10:58:31 +0530
+**Message:** feat(Policy): show Station and Charger gaps separately and display Preventive/Reactive types in Approver warning
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+- src/pages/MasterData/PolicyTab.css
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Separated coverage gap warning messages and added explicit workflow maintenance types:
+1. **Separate Station & Charger Gap Warnings**: In the Preventive Maintenance policy subtab, separated the previous combined banner into two dedicated coverage gap warning banners:
+   - **Station Warning**: Displays `Coverage Gap Warning (Station): 1 State (Kerala) is currently not covered under any active station policy.` with its own View button (navigating directly into the modal's Station level view) and dismiss Cancel button.
+   - **Charger Warning**: Displays `Coverage Gap Warning (Charger): 2 Charger OEMs (Kempower, Delta) are currently not covered under any active charger policy.` with its own View button (navigating directly into the modal's Charger level view) and dismiss Cancel button.
+2. **Preventive & Reactive Types in Approver Warning**: In the Approver and Assignee policy subtab, updated the warning banner description to explicitly specify the unassigned workflow maintenance types: `1 State (West Bengal) has unassigned workflow approvers for Preventive Maintenance and Reactive Maintenance.`
+3. **Modal Navigation Synchronization**: Updated `PolicyPreviewModalProps` to accept `initialPmLevel` and `initialApproverWorkType`, syncing the active view and cascader gap selection when opening the modal from specific warning banners.
+4. **CSS Adjustment**: Added `.policy-table-gap-warning + .policy-table-gap-warning` spacing in `PolicyTab.css` to ensure multiple stacked warning banners display with cohesive spacing.
+
+---
+
 ## Commit: 14a6e81
 **Date:** 2026-09-21 10:50:19 +0530
 **Message:** fix(Policy): remove Breakdown & incident dispatch chain text from reactive details card
