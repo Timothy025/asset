@@ -23,7 +23,7 @@ import {
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import type { FormInstance } from 'antd/es/form'
-import { SearchOutlined, InfoCircleOutlined, EyeOutlined } from '@ant-design/icons'
+import { SearchOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faEdit, faPlus, faCircleCheck, faTrash, faXmark, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs'
@@ -698,56 +698,6 @@ const PolicyDetailsModal: React.FC<{
                     </div>
                   </div>
                 </div>
-
-                {/* PM Work Details Card */}
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <span style={{ color: '#1e293b', fontSize: 12.5, fontWeight: 600 }}>
-                      Work Details Related to PM Approver & Assignee ({works.length})
-                    </span>
-                    <span style={{ color: '#64748b', fontSize: 11.5 }}>
-                      Governed by Primary Approver sign-off
-                    </span>
-                  </div>
-                  <div style={{ border: '1px solid #e2e8f0', borderRadius: 6, overflow: 'hidden' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-                      <thead>
-                        <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
-                          <th style={{ padding: '8px 12px', fontWeight: 600 }}>Work Name</th>
-                          <th style={{ padding: '8px 12px', fontWeight: 600, width: '130px' }}>Frequency</th>
-                          <th style={{ padding: '8px 12px', fontWeight: 600 }}>Work Template</th>
-                          <th style={{ padding: '8px 12px', fontWeight: 600 }}>Workflow Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {works.map((w: any, idx: number) => (
-                          <tr
-                            key={idx}
-                            style={{
-                              borderBottom: idx < works.length - 1 ? '1px solid #f1f5f9' : 'none',
-                              backgroundColor: idx % 2 === 1 ? '#fafafa' : '#ffffff'
-                            }}
-                          >
-                            <td style={{ padding: '8px 12px', color: '#1e293b', fontWeight: 500 }}>
-                              {w.name || `Work ${idx + 1}`}
-                            </td>
-                            <td style={{ padding: '8px 12px', color: '#475569' }}>
-                              {w.frequency !== undefined
-                                ? formatPmFrequencyMonths(w.frequency)
-                                : `Every ${policy.frequency || 3} months`}
-                            </td>
-                            <td style={{ padding: '8px 12px', color: '#475569' }}>
-                              {w.templateTitle || policy.templateTitle || '—'}
-                            </td>
-                            <td style={{ padding: '8px 12px', color: '#0284c7', fontSize: 11.5 }}>
-                              Checklist verification & sign-off
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -806,59 +756,6 @@ const PolicyDetailsModal: React.FC<{
                         {formatAssigneesList(policy.reactiveAssignee)}
                       </div>
                     </div>
-                  </div>
-                </div>
-
-                {/* Reactive Work Details Card */}
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <span style={{ color: '#1e293b', fontSize: 12.5, fontWeight: 600 }}>
-                      Work Details Related to Reactive Approver & Assignee ({(policy.reactiveWorkScopes || []).length})
-                    </span>
-                    <span style={{ color: '#64748b', fontSize: 11.5 }}>
-                      Governed by Reactive Approver authorization
-                    </span>
-                  </div>
-                  <div style={{ border: '1px solid #e2e8f0', borderRadius: 6, overflow: 'hidden' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-                      <thead>
-                        <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
-                          <th style={{ padding: '8px 12px', fontWeight: 600 }}>Work Scope / Incident</th>
-                          <th style={{ padding: '8px 12px', fontWeight: 600, width: '100px' }}>Priority</th>
-                          <th style={{ padding: '8px 12px', fontWeight: 600, width: '140px' }}>Target SLA</th>
-                          <th style={{ padding: '8px 12px', fontWeight: 600 }}>Approval & Dispatch Workflow</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {(policy.reactiveWorkScopes || []).map((rw: any, idx: number) => {
-                          const pColor = rw.priority === 'Critical' ? 'red' : rw.priority === 'High' ? 'orange' : 'blue'
-                          return (
-                            <tr
-                              key={idx}
-                              style={{
-                                borderBottom: idx < (policy.reactiveWorkScopes || []).length - 1 ? '1px solid #f1f5f9' : 'none',
-                                backgroundColor: idx % 2 === 1 ? '#fafafa' : '#ffffff'
-                              }}
-                            >
-                              <td style={{ padding: '8px 12px', color: '#1e293b', fontWeight: 500 }}>
-                                {rw.scope || `Incident Scope ${idx + 1}`}
-                              </td>
-                              <td style={{ padding: '8px 12px' }}>
-                                <Tag color={pColor} style={{ margin: 0, fontSize: 11.5, borderRadius: 4 }}>
-                                  {rw.priority}
-                                </Tag>
-                              </td>
-                              <td style={{ padding: '8px 12px', color: '#475569', fontWeight: 500 }}>
-                                {rw.sla}
-                              </td>
-                              <td style={{ padding: '8px 12px', color: '#64748b', fontSize: 11.5 }}>
-                                {rw.workflow || 'Primary Approver authorizes urgent dispatch'}
-                              </td>
-                            </tr>
-                          )
-                        })}
-                      </tbody>
-                    </table>
                   </div>
                 </div>
               </div>
@@ -1501,7 +1398,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const [policyCollision, setPolicyCollision] = useState<PMPolicy | null>(null)
   const [policyCollisionChoice, setPolicyCollisionChoice] = useState<'combine' | 'rank-this' | 'rank-existing'>('combine')
   const [pendingPolicyValues, setPendingPolicyValues] = useState<any>(null)
-  const [tableApproverView, setTableApproverView] = useState<'Preventive Maintenance' | 'Reactive Maintenance'>('Preventive Maintenance')
   const [tablePolicyDetails, setTablePolicyDetails] = useState<PMPolicy | null>(null)
 
   const [maintenancePolicies, setMaintenancePolicies] = useLocalStorage<MaintenancePolicy[]>(
@@ -2156,52 +2052,32 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       ]
     },
     {
-      title: (
-        <span>
-          Primary / Secondary Approver{' '}
-          <Tag color={tableApproverView === 'Preventive Maintenance' ? 'blue' : 'volcano'} style={{ fontSize: 10, lineHeight: '16px', padding: '0 4px', margin: 0 }}>
-            {tableApproverView === 'Preventive Maintenance' ? 'PM' : 'Reactive'}
-          </Tag>
-        </span>
-      ),
+      title: 'Approver',
       key: 'approvers',
       width: 250,
-      sorter: (a: PMPolicy, b: PMPolicy) => {
-        const a1 = tableApproverView === 'Reactive Maintenance' ? (a.reactiveApprover1 || a.approver1 || '') : (a.approver1 || '')
-        const b1 = tableApproverView === 'Reactive Maintenance' ? (b.reactiveApprover1 || b.approver1 || '') : (b.approver1 || '')
-        return a1.localeCompare(b1)
-      },
+      sorter: (a: PMPolicy, b: PMPolicy) => (a.approver1 || '').localeCompare(b.approver1 || ''),
       filters: Array.from(
         new Set([
-          ...pmPolicies.flatMap(p => [p.approver1, p.approver2, p.reactiveApprover1, p.reactiveApprover2]).filter(Boolean) as string[],
+          ...pmPolicies.flatMap(p => [p.approver1, p.approver2]).filter(Boolean) as string[],
           ...POLICY_APPROVER_OPTIONS
         ])
       ).sort().map(name => ({ text: name, value: name })),
       filterSearch: true,
       onFilter: (value: any, record: PMPolicy) => {
-        if (tableApproverView === 'Reactive Maintenance') {
-          return record.reactiveApprover1 === value || record.reactiveApprover2 === value || record.approver1 === value || record.approver2 === value
-        }
         return record.approver1 === value || record.approver2 === value
       },
       render: (_: unknown, record: PMPolicy) => {
-        const isReactive = tableApproverView === 'Reactive Maintenance'
-        const primary = isReactive ? (record.reactiveApprover1 || record.approver1) : record.approver1
-        const secondary = isReactive ? (record.reactiveApprover2 || record.approver2) : record.approver2
+        const primary = record.approver1
+        const secondary = record.approver2
 
         if (!primary && !secondary) {
           return <Text type="secondary">—</Text>
         }
 
-        const primaryBg = isReactive ? '#d4380d' : '#1890ff'
-        const secondaryBg = isReactive ? '#fff2e8' : '#e6f7ff'
-        const secondaryColor = isReactive ? '#d4380d' : '#1890ff'
-        const secondaryBorder = isReactive ? '#ffbb96' : '#91d5ff'
-
         return (
           <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
             {primary && (
-              <Tooltip title={`Primary (${isReactive ? 'Reactive' : 'PM'}): ${primary}`} placement="top">
+              <Tooltip title={`Primary: ${primary}`} placement="top">
                 <Tag
                   className="policy-lead-tag"
                   style={{
@@ -2210,9 +2086,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                     padding: '2px 6px',
                     height: '20px',
                     lineHeight: '16px',
-                    backgroundColor: primaryBg,
+                    backgroundColor: '#1890ff',
                     color: '#ffffff',
-                    border: `1px solid ${primaryBg}`,
+                    border: '1px solid #1890ff',
                     borderRadius: '4px',
                     whiteSpace: 'nowrap',
                     maxWidth: '105px',
@@ -2225,7 +2101,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
               </Tooltip>
             )}
             {secondary && (
-              <Tooltip title={`Secondary (${isReactive ? 'Reactive' : 'PM'}): ${secondary}`} placement="top">
+              <Tooltip title={`Secondary: ${secondary}`} placement="top">
                 <Tag
                   className="policy-assignee-tag"
                   style={{
@@ -2234,9 +2110,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                     padding: '2px 6px',
                     height: '20px',
                     lineHeight: '16px',
-                    backgroundColor: secondaryBg,
-                    color: secondaryColor,
-                    border: `1px solid ${secondaryBorder}`,
+                    backgroundColor: '#e6f7ff',
+                    color: '#1890ff',
+                    border: '1px solid #91d5ff',
                     borderRadius: '4px',
                     whiteSpace: 'nowrap',
                     maxWidth: '105px',
@@ -2259,30 +2135,30 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       width: 150,
       ellipsis: { showTitle: false },
       sorter: (a: PMPolicy, b: PMPolicy) => {
-        const isReactive = tableApproverView === 'Reactive Maintenance'
-        const leadA = (isReactive ? (a.reactiveLeadAssignee || a.leadAssignee) : a.leadAssignee) || ''
-        const leadB = (isReactive ? (b.reactiveLeadAssignee || b.leadAssignee) : b.leadAssignee) || ''
+        const allA = getPolicyAssignees(a.assignee)
+        const leadA = a.leadAssignee || (allA.length > 0 ? allA[0] : '')
+        const allB = getPolicyAssignees(b.assignee)
+        const leadB = b.leadAssignee || (allB.length > 0 ? allB[0] : '')
         return leadA.localeCompare(leadB)
       },
       filters: Array.from(
         new Set(
           pmPolicies.map(p => {
-            return p.leadAssignee || p.reactiveLeadAssignee || ''
+            const allAssignees = getPolicyAssignees(p.assignee)
+            return p.leadAssignee || (allAssignees.length > 0 ? allAssignees[0] : '')
           }).filter(Boolean)
         )
       ).sort().map(name => ({ text: name, value: name })),
       filterSearch: true,
       onFilter: (value: any, record: PMPolicy) => {
-        const isReactive = tableApproverView === 'Reactive Maintenance'
-        const lead = isReactive ? (record.reactiveLeadAssignee || record.leadAssignee || '') : (record.leadAssignee || '')
+        const allAssignees = getPolicyAssignees(record.assignee)
+        const lead = record.leadAssignee || (allAssignees.length > 0 ? allAssignees[0] : '')
         return lead === value
       },
       render: (_: unknown, record: PMPolicy) => {
-        const isReactive = tableApproverView === 'Reactive Maintenance'
-        const lead = isReactive ? (record.reactiveLeadAssignee || record.leadAssignee) : record.leadAssignee
+        const allAssignees = getPolicyAssignees(record.assignee)
+        const lead = record.leadAssignee || (allAssignees.length > 0 ? allAssignees[0] : null)
         if (!lead) return <Text type="secondary">—</Text>
-
-        const bg = isReactive ? '#fa8c16' : '#1890ff'
         return (
           <Tag
             className="policy-lead-tag"
@@ -2292,9 +2168,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
               padding: '2px 6px',
               height: '20px',
               lineHeight: '16px',
-              backgroundColor: bg,
+              backgroundColor: '#1890ff',
               color: '#ffffff',
-              border: `1px solid ${bg}`,
+              border: '1px solid #1890ff',
               borderRadius: '4px',
               whiteSpace: 'nowrap',
               maxWidth: '120px',
@@ -2313,17 +2189,32 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
       key: 'assignee',
       width: 250,
       ellipsis: { showTitle: false },
+      filters: Array.from(
+        new Set(
+          pmPolicies.flatMap(p => {
+            const allAssignees = getPolicyAssignees(p.assignee)
+            if (p.leadAssignee) return allAssignees.filter(a => a !== p.leadAssignee)
+            if (allAssignees.length > 1) return allAssignees.slice(1)
+            return []
+          }).filter(Boolean)
+        )
+      ).sort().map(name => ({ text: name, value: name })),
+      filterSearch: true,
+      onFilter: (value: any, record: PMPolicy) => {
+        const allAssignees = getPolicyAssignees(record.assignee)
+        const assignees = record.leadAssignee
+          ? allAssignees.filter(a => a !== record.leadAssignee)
+          : (allAssignees.length > 1 ? allAssignees.slice(1) : [])
+        return assignees.includes(value as string)
+      },
       render: (_: unknown, record: PMPolicy) => {
-        const isReactive = tableApproverView === 'Reactive Maintenance'
-        const rawAssignees = isReactive ? (record.reactiveAssignee || record.assignee) : record.assignee
-        const lead = isReactive ? (record.reactiveLeadAssignee || record.leadAssignee) : record.leadAssignee
-        const allAssignees = getPolicyAssignees(rawAssignees)
+        const allAssignees = getPolicyAssignees(record.assignee)
         let assignees = allAssignees
-        if (lead) {
-          assignees = allAssignees.filter(a => a !== lead)
+        if (record.leadAssignee) {
+          assignees = allAssignees.filter(a => a !== record.leadAssignee)
         } else if (allAssignees.length > 1) {
           assignees = allAssignees.slice(1)
-        } else if (allAssignees.length === 1 && !lead) {
+        } else if (allAssignees.length === 1 && !record.leadAssignee) {
           assignees = []
         }
 
@@ -2331,9 +2222,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
 
         const displayAssignees = assignees.slice(0, 2)
         const remainingCount = assignees.length - displayAssignees.length
-        const bg = isReactive ? '#fff7e6' : '#e6f7ff'
-        const color = isReactive ? '#d46b08' : '#1890ff'
-        const border = isReactive ? '#ffd591' : '#91d5ff'
 
         return (
           <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
@@ -2347,9 +2235,9 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                   padding: '2px 6px',
                   height: '20px',
                   lineHeight: '16px',
-                  backgroundColor: bg,
-                  color: color,
-                  border: `1px solid ${border}`,
+                  backgroundColor: '#e6f7ff',
+                  color: '#1890ff',
+                  border: '1px solid #91d5ff',
                   borderRadius: '4px',
                   flexShrink: 0,
                   whiteSpace: 'nowrap',
@@ -2417,18 +2305,10 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
     {
       title: 'Actions',
       key: 'actions',
-      width: 110,
+      width: 90,
       fixed: 'right',
       render: (_: unknown, record: PMPolicy) => (
         <Space size="small">
-          <Tooltip title="View Policy Details">
-            <Button
-              type="text"
-              icon={<EyeOutlined />}
-              onClick={() => setTablePolicyDetails(record)}
-              style={{ color: '#0284c7' }}
-            />
-          </Tooltip>
           <Tooltip title="Edit Policy">
             <Button
               type="text"
@@ -2893,31 +2773,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                     </div>
                   </div>
                 )}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ fontSize: 13, fontWeight: 500, color: '#475569' }}>
-                      Showing Workflow Team For:
-                    </span>
-                    <Segmented
-                      size="small"
-                      value={tableApproverView}
-                      onChange={(val) => setTableApproverView(val as any)}
-                      options={[
-                        {
-                          label: <span style={{ fontSize: 12, fontWeight: 500 }}>Preventive Maintenance</span>,
-                          value: 'Preventive Maintenance'
-                        },
-                        {
-                          label: <span style={{ fontSize: 12, fontWeight: 500 }}>Reactive Maintenance</span>,
-                          value: 'Reactive Maintenance'
-                        }
-                      ]}
-                    />
-                  </div>
-                  <span style={{ fontSize: 12, color: '#64748b' }}>
-                    Click any policy name or ℹ️ to inspect full Approver & Work details
-                  </span>
-                </div>
                 <Table
                   className="policy-nested-table"
                   columns={pmPolicyColumns}
@@ -3402,7 +3257,6 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         open={!!tablePolicyDetails}
         onClose={() => setTablePolicyDetails(null)}
         isApproverMode={true}
-        initialTab={tableApproverView}
       />
     </div>
   )
