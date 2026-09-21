@@ -1,5 +1,7 @@
 .inventory-page {
     padding: 0;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 .page-header {
@@ -619,6 +621,12 @@
     gap: 16px;
 }
 
+/* Metric Button */
+.inventory-metric-button {
+    touch-action: manipulation;
+    white-space: nowrap;
+}
+
 /* Responsive adjustments */
 @media (max-width: 1024px) {
     .inventory-header-search {
@@ -648,6 +656,7 @@
     .inventory-header-search .ant-input-affix-wrapper {
         max-width: 100% !important;
         width: 100% !important;
+        min-width: 0 !important;
     }
 
     .inventory-header-primary-actions {
@@ -668,18 +677,37 @@
 @media (max-width: 768px) {
     .inventory-page {
         padding: 0;
+        max-width: 100%;
+        overflow-x: hidden;
     }
 
     .page-content {
         margin-top: 12px;
     }
 
+    .inventory-header-title-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        gap: 8px;
+    }
+
     .inventory-header-title h1 {
         font-size: 20px;
+        line-height: 1.25;
+        margin: 0;
+    }
+
+    .inventory-header-secondary-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
     }
 
     .inventory-metrics-container {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr !important;
         gap: 10px;
     }
 
@@ -688,55 +716,139 @@
     }
 
     .inventory-card-content {
-        gap: 8px;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+        width: 100% !important;
+    }
+
+    .inventory-card-left {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+    }
+
+    .inventory-card-metrics {
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px 12px !important;
+        flex-wrap: wrap !important;
+    }
+
+    .inventory-card-right {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 12px !important;
+        padding-top: 8px !important;
+        border-top: 1px dashed rgba(0, 0, 0, 0.08) !important;
     }
 
     .inventory-results-filters {
         flex-direction: column;
         align-items: flex-start;
         gap: 8px;
+        margin-top: 4px;
+        margin-bottom: 8px;
+        width: 100%;
     }
 
     .inventory-results-content {
         flex-direction: column;
         align-items: flex-start;
         gap: 6px;
+        width: 100%;
+    }
+
+    .inventory-filter-tags-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .inventory-filter-tags-wrap .ant-tag {
+        margin-right: 0 !important;
+        margin-bottom: 4px;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     /* Tabs Navigation */
-    .inventory-page .ant-tabs-nav-wrap {
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch;
+    .inventory-tabs-wrapper .ant-tabs-nav {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        margin-bottom: 8px !important;
     }
 
-    .inventory-page .ant-tabs-tab {
-        padding: 6px 12px !important;
+    .inventory-tabs-wrapper .ant-tabs-nav-wrap {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none !important;
+    }
+
+    .inventory-tabs-wrapper .ant-tabs-nav-wrap::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    .inventory-tabs-wrapper .ant-tabs-nav-list {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .inventory-tabs-wrapper .ant-tabs-tab {
+        padding: 8px 12px !important;
+        margin: 0 4px 0 0 !important;
         font-size: 13px !important;
         white-space: nowrap !important;
+        flex-shrink: 0 !important;
+    }
+
+    .inventory-tabs-wrapper .ant-tabs-extra-content {
+        margin: 8px 0 4px 0 !important;
+        width: 100% !important;
+        display: flex !important;
+        justify-content: flex-start !important;
     }
 
     .inventory-tab-legend {
         margin-right: 0 !important;
-        padding: 2px 8px !important;
+        padding: 3px 10px !important;
         font-size: 12px !important;
+        width: fit-content;
     }
 
     /* Table & Pagination on Mobile */
+    .inventory-table-wrapper {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
     .inventory-page .ant-table {
         font-size: 12px;
     }
 
     .inventory-page .ant-table-thead > tr > th {
-        padding: 4px 6px !important;
+        padding: 6px 8px !important;
         font-size: 12px !important;
         height: 36px !important;
         white-space: nowrap !important;
     }
 
     .inventory-page .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
-        padding: 4px 6px !important;
+        padding: 6px 8px !important;
         font-size: 12px !important;
-        height: 34px !important;
+        height: 36px !important;
         white-space: nowrap !important;
     }
 
@@ -744,8 +856,10 @@
         display: flex !important;
         flex-wrap: wrap !important;
         justify-content: center !important;
+        align-items: center !important;
         gap: 6px !important;
-        margin-top: 12px !important;
+        margin-top: 14px !important;
+        padding: 8px 0 !important;
     }
 
     .inventory-page .ant-pagination-total-text {
@@ -753,9 +867,15 @@
         text-align: center !important;
         margin-bottom: 4px !important;
         font-size: 12px !important;
+        color: #8c8c8c !important;
     }
 
     .inventory-page .ant-pagination-options {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
         margin-left: 0 !important;
     }
 
@@ -763,9 +883,10 @@
     .inventory-modal .ant-modal-content,
     .ant-modal .ant-modal-content {
         padding: 16px !important;
-        border-radius: 10px !important;
-        max-height: calc(100vh - 40px);
+        border-radius: 12px !important;
+        max-height: calc(100vh - 30px);
         overflow-y: auto;
+        box-sizing: border-box;
     }
 
     .inventory-modal,
@@ -773,6 +894,7 @@
         max-width: calc(100vw - 20px) !important;
         margin: 10px auto !important;
         top: 10px !important;
+        padding-bottom: 10px !important;
     }
 
     .inventory-modal-grid {
@@ -805,36 +927,50 @@
     }
 
     .inventory-download-btn {
-        padding: 4px 8px !important;
+        padding: 4px 10px !important;
+        height: 36px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+    }
+
+    .inventory-notification-btn {
+        width: 36px !important;
+        height: 36px !important;
     }
 
     .inventory-add-charger-btn {
         width: 100%;
         justify-content: center;
+        height: 36px;
     }
 
-    .inventory-card-right {
-        flex-direction: row;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 8px;
+    .inventory-metric-button {
+        padding: 4px 8px !important;
+        font-size: 12px;
+    }
+
+    .inventory-modal .ant-space {
         width: 100%;
-        padding-top: 6px;
-        border-top: 1px dashed rgba(0, 0, 0, 0.08);
+        justify-content: flex-end;
     }
+}
 
-    .inventory-page .ant-tabs-nav {
-        flex-wrap: wrap;
-    }
-
-    .inventory-page .ant-tabs-extra-content {
-        margin: 4px 0 8px 0 !important;
-        align-self: flex-start;
+@media (max-width: 480px) {
+    .inventory-header-title {
         width: 100%;
     }
 
-    .inventory-tab-legend {
-        width: fit-content;
+    .inventory-header-secondary-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .inventory-page .ant-pagination-options-quick-jumper {
+        display: none !important;
+    }
+
+    .inventory-page .ant-pagination-total-text {
+        font-size: 11px !important;
     }
 }
 

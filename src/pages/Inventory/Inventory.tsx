@@ -211,16 +211,17 @@ const MetricButton: React.FC<{
   
   return (
     <div
+      className="inventory-metric-button"
       style={{
-        display: 'flex',
+        display: 'inline-flex',
         alignItems: 'center',
         gap: isLarge ? 12 : 6,
         cursor: 'pointer',
-        padding: '2px 6px',
-        margin: '-2px -6px',
-        borderRadius: '4px',
+        padding: '3px 8px',
+        borderRadius: '6px',
         backgroundColor: isActive ? activeBgColor : (isHovered ? activeBgColor + '80' : 'transparent'),
         transition: 'all 0.2s',
+        userSelect: 'none',
       }}
       onClick={() => onClick(isActive)}
       onMouseEnter={() => setIsHovered(true)}
@@ -1482,7 +1483,7 @@ const Inventory: React.FC = () => {
   };
 
   const requestPopoverContent = (
-    <div style={{ width: 340, maxHeight: 400, overflowY: 'auto' }}>
+    <div className="inventory-request-popover-content" style={{ width: 'min(340px, calc(100vw - 32px))', maxHeight: 400, overflowY: 'auto' }}>
       {requestNotifications.length === 0 ? (
         <div style={{ padding: '32px 16px', textAlign: 'center' }}>
           <div style={{ marginBottom: 12, color: '#d9d9d9', fontSize: '32px' }}>
@@ -3997,7 +3998,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
               placeholder="Search for chargers, warehouses, clients, etc."
               value={searchText}
               onChange={setSearchText}
-              maxWidth={400}
+              maxWidth="100%"
+              minWidth="0"
             />
           </div>
 
