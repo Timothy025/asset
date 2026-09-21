@@ -708,12 +708,9 @@ const PolicyDetailsModal: React.FC<{
                   borderRadius: 8,
                   padding: '12px 14px'
                 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                  <div style={{ marginBottom: 10 }}>
                     <span style={{ fontWeight: 600, color: '#9a3412', fontSize: 13 }}>
                       Approver & Assignee Details (Reactive)
-                    </span>
-                    <span style={{ fontSize: 11.5, color: '#ea580c' }}>
-                      Breakdown & incident dispatch chain
                     </span>
                   </div>
 
