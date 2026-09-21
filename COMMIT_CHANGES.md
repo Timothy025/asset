@@ -2,6 +2,27 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: a20fd88
+**Date:** 2026-09-21 11:22:36 +0530
+**Message:** feat(CoverageReport): show info icon with policy hover popover for covered items
+
+**Files Modified:**
+- src/components/PolicyPreviewModal/PolicyPreviewModal.css
+- src/components/PolicyPreviewModal/PolicyPreviewModal.tsx
+
+**Summary:**
+Added circular info icon and policy hover popover for all covered items in the Policy Coverage Report modal:
+1. **Info Icon & Hover Popover (`renderInstallationInfoIcon` & `renderPolicyHoverCard`)**:
+   - Added the standard 14px circular gray info badge (`i`) matching `PolicyTab.tsx` next to the `Covered` tag.
+   - Integrated `renderPolicyHoverCard` to display the active covering policy name (or list of applied policies if multiple) when hovering over covered items or their info icons.
+2. **Covered Item Rendering (`renderCoveredBadgeWithInfo`)**:
+   - Implemented `getEffectivePolicies` to resolve covering policies for leaf items as well as covered parent hierarchy nodes using `getAllPoliciesInNode`.
+   - Replaced static `Covered` tags in `renderCascaderView` with `renderCoveredBadgeWithInfo(item)` for both covered leaf nodes and covered parent/non-leaf nodes.
+3. **Interactive Wrap Styling (`PolicyPreviewModal.css`)**:
+   - Added `.cascader-covered-wrap` flex container with subtle hover feedback transitions for both the `Covered` badge and the info icon.
+
+---
+
 ## Commit: 99837cb
 **Date:** 2026-09-21 11:15:56 +0530
 **Message:** feat(Policy): expand coverage gap warning to multiple states, stations, and chargers
