@@ -2,6 +2,32 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: cd7ad00
+**Date:** 2026-09-21 18:03:46 +0530
+**Message:** fix(inventory): enhance mobile responsiveness and layout across small screens
+
+**Files Modified:**
+- src/pages/Inventory/Inventory.css
+- src/pages/Inventory/Inventory.tsx
+
+**Summary:**
+Enhanced mobile responsiveness across the Inventory Management module:
+1. **Card Content Vertical Stacking on Mobile**:
+   - Updated `.inventory-card-content` at `<= 768px` to force vertical stacking (`flex-direction: column !important; align-items: flex-start !important; width: 100% !important;`), preventing horizontal card overflow.
+   - Refactored `.inventory-card-right` on mobile into a full-width row with AC/DC buttons aligned below a subtle dashed border.
+2. **MetricButton Layout & Touch Targets**:
+   - Added `.inventory-metric-button` class and removed negative margin offsets (`-2px -6px`), ensuring clean multi-line wrapping and preventing row clipping.
+3. **Fluid Search & Notification Popover**:
+   - Updated `requestPopoverContent` width to fluid `min(340px, calc(100vw - 32px))` to fit narrow 320px–375px mobile viewports.
+   - Configured `CommonSearchInput` with `maxWidth="100%"` and `minWidth="0"` so it expands and contracts fluidly within its responsive container.
+4. **Mobile Navigation & Pagination Optimization**:
+   - Styled `.inventory-tabs-wrapper .ant-tabs-nav` to stack the legend below the tab row on mobile devices, preventing tab clipping and enabling smooth touch swiping.
+   - Optimized mobile pagination on `< 480px` to hide the bulky quick-jumper input while keeping page controls centered and clean.
+5. **Page Overflow Protection**:
+   - Added `overflow-x: hidden; max-width: 100%;` to `.inventory-page` to guarantee no page-level horizontal scrollbar appears on mobile devices.
+
+---
+
 ## Commit: 3c4d14b
 **Date:** 2026-09-21 17:55:04 +0530
 **Message:** feat(inventory): make inventory management module mobile responsive
