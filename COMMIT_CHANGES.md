@@ -2,6 +2,30 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: b8b8645
+**Date:** 2026-09-22 07:57:31 +0530
+**Message:** feat(inventory): expand table to full width with 24px left and right end spacing
+
+**Files Modified:**
+- src/App.css
+- src/pages/Inventory/Inventory.css
+
+**Summary:**
+Configured the inventory table to expand full-width with 24px left and right end spacing across all screen sizes:
+1. **Full-Width Table & Container Expansion (`Inventory.css`)**:
+   - Set `.inventory-tabs-wrapper`, `.ant-tabs`, `.ant-tabs-content-holder`, `.ant-tabs-content`, and `.ant-tabs-tabpane` to `width: 100% !important`.
+   - Set `.inventory-table-wrapper`, `.inventory-page .ant-table-wrapper`, and `.inventory-page .ant-table` to `width: 100% !important; min-width: 100% !important;`.
+   - Configured `.inventory-page .ant-table-container`, `.inventory-page .ant-table-content`, and `.inventory-page .ant-table-content table` to `width: 100% !important; min-width: 100% !important;`, preventing tables from stopping short on wider viewports.
+2. **24px Left & Right End Padding (`Inventory.css`)**:
+   - Set `padding-left: 24px !important` on `.ant-table-thead > tr > th:first-child` and `.ant-table-tbody > tr > td:first-child` across desktop and mobile screens.
+   - Set `padding-right: 24px !important` on `.ant-table-thead > tr > th:last-child` and `.ant-table-tbody > tr > td:last-child` across desktop and mobile screens.
+3. **Consistent 24px Outer Gutters Across Mobile (`App.css`)**:
+   - Updated `.app-content` in `@media (max-width: 768px)` to `padding: 88px 24px 76px;`.
+   - Updated `.app-content` in `@media (max-width: 576px)` to `padding: 80px 24px 76px;`.
+   - Ensures outer viewport gutters consistently maintain 24px left and right margins matching desktop.
+
+---
+
 ## Commit: 1d7fb49
 **Date:** 2026-09-22 07:51:33 +0530
 **Message:** feat(mobile): add bottom navigation and 4-metric 4-card inventory grid
