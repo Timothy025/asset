@@ -2,6 +2,27 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 0cd1e42
+**Date:** 2026-09-22 08:01:25 +0530
+**Message:** feat(inventory): make inventory tabs mobile friendly and end-to-end with legend
+
+**Files Modified:**
+- src/pages/Inventory/Inventory.css
+- src/pages/Inventory/Inventory.tsx
+
+**Summary:**
+Made the inventory tabs bar fully mobile-friendly and positioned end-to-end across desktop and mobile screens:
+1. **End-to-End Tab Bar Layout (`Inventory.css`)**:
+   - Updated `.inventory-tabs-wrapper .ant-tabs-nav` on mobile to `flex-direction: row !important; justify-content: space-between !important; align-items: center !important; width: 100% !important;`, keeping the scrollable tabs on the left end and the legend chip on the right end in a single clean row.
+   - Updated base `.inventory-page .ant-tabs-nav` to `display: flex !important; justify-content: space-between !important; width: 100% !important;` with an edge-to-edge subtle border line.
+2. **Smooth Touch Tab Swiping (`Inventory.css`)**:
+   - Configured `.ant-tabs-nav-wrap` with `flex: 1 1 auto; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;` for smooth native swiping on touch screens.
+3. **Adaptive Legend Chip (`Inventory.tsx` & `Inventory.css`)**:
+   - Added responsive label rendering: full label ("Edited Serial Number" / "Edited Request") on desktop/tablet, automatically switching to compact label ("Edited SN" / "Edited") on small screens (`<= 576px`) to ensure comfortable spacing alongside the tabs.
+   - Pinned the legend chip to the right end (`flex-shrink: 0; margin-right: 0;`).
+
+---
+
 ## Commit: b8b8645
 **Date:** 2026-09-22 07:57:31 +0530
 **Message:** feat(inventory): expand table to full width with 24px left and right end spacing
