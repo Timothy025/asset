@@ -4342,9 +4342,14 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
           items={tabItems}
           tabBarExtraContent={
             <div className="inventory-tab-legend">
-              <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1677ff' }} />
-              <span style={{ fontSize: '13px', color: '#666', fontWeight: 500 }}>
-                {activeTab !== 'requests' ? 'Edited Serial Number' : 'Edited Request'}
+              <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1677ff', flexShrink: 0 }} />
+              <span className="inventory-tab-legend-text">
+                <span className="inventory-tab-legend-full">
+                  {activeTab !== 'requests' ? 'Edited Serial Number' : 'Edited Request'}
+                </span>
+                <span className="inventory-tab-legend-short">
+                  {activeTab !== 'requests' ? 'Edited SN' : 'Edited'}
+                </span>
               </span>
             </div>
           }
