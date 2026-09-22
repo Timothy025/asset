@@ -2,6 +2,7 @@ import { ConfigProvider, Layout } from 'antd';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Header/Header';
 import Sidebar from './components/Sidebar/Sidebar';
+import BottomNav from './components/BottomNav/BottomNav';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Installation from './pages/Installation/Installation';
@@ -146,6 +147,7 @@ const App = () => {
                     <Route path="*" element={<Navigate to="/dashboard" replace />} />
                   </Routes>
                 </Content>
+                <BottomNav />
               </Layout>
             </Layout>
             </ProtectedRoute>

@@ -69,18 +69,34 @@ h6 {
 }
 
 @media (max-width: 768px) {
+  .app-sidebar,
+  .ant-layout-sider {
+    display: none !important;
+  }
+
+  .main-layout,
+  .ant-layout-sider:not(.ant-layout-sider-collapsed)+.main-layout {
+    margin-left: 0 !important;
+  }
+
   .app-content {
-    padding: 88px 16px 16px;
+    padding: 88px 16px 76px;
   }
 }
 
 @media (max-width: 576px) {
-  .main-layout {
-    margin-left: 60px !important;
+  .app-sidebar,
+  .ant-layout-sider {
+    display: none !important;
+  }
+
+  .main-layout,
+  .ant-layout-sider:not(.ant-layout-sider-collapsed)+.main-layout {
+    margin-left: 0 !important;
   }
 
   .app-content {
-    padding: 80px 12px 12px;
+    padding: 80px 12px 76px;
   }
 }
 

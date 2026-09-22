@@ -4041,7 +4041,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
               border: '1px solid #d9f7be'
             }}
             styles={{ body: {
-              padding: 8,
+              padding: '8px 10px',
               backgroundColor: '#f6ffed',
               display: 'flex',
               flexDirection: 'column',
@@ -4049,60 +4049,61 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
             } }}
           >
             <div className="inventory-card-content">
-              <div className="inventory-card-left">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ fontSize: 14, color: '#52c41a', fontWeight: 'normal' }}>Network Inventory</div>
-                  <div 
-                    style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
-                    onClick={() => { setActiveTab('network'); setCardFilter(null); }}
-                  >
-                    {networkChargersData.length}
-                  </div>
+              <div className="inventory-card-header">
+                <div 
+                  style={{ fontSize: 13, color: '#52c41a', fontWeight: 600, cursor: 'pointer' }}
+                  onClick={() => { setActiveTab('network'); setCardFilter(null); }}
+                >
+                  Network Inventory
                 </div>
-                <div className="inventory-card-metrics">
-                  <MetricButton 
-                    label="Installed" 
-                    value={networkChargersData.filter(c => c.status === 'Operational').length}
-                    color="#52c41a"
-                    activeBgColor="#d9f7be"
-                    isActive={activeTab === 'network' && cardFilter?.key === 'status' && cardFilter?.value === 'Operational'}
-                    onClick={(isActive) => { setActiveTab('network'); setCardFilter(isActive ? null : { key: 'status', value: 'Operational' }); }}
-                    labelSize={12}
-                    valueSize={14}
-                  />
-                  <MetricButton 
-                    label="Installation In-progress" 
-                    value={networkChargersData.filter(c => c.status === 'Waiting for Replacement').length}
-                    color="#fa8c16"
-                    activeBgColor="#ffe7ba"
-                    isActive={activeTab === 'network' && cardFilter?.key === 'status' && cardFilter?.value === 'Waiting for Replacement'}
-                    onClick={(isActive) => { setActiveTab('network'); setCardFilter(isActive ? null : { key: 'status', value: 'Waiting for Replacement' }); }}
-                    labelSize={12}
-                    valueSize={14}
-                  />
+                <div 
+                  style={{ fontSize: 16, color: '#52c41a', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
+                  onClick={() => { setActiveTab('network'); setCardFilter(null); }}
+                >
+                  {networkChargersData.length}
                 </div>
               </div>
-              <div className="inventory-card-right">
-                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                  <MetricButton 
-                    label="AC" 
-                    value={networkChargersData.filter(c => c.type === 'AC').length}
-                    color="#52c41a"
-                    activeBgColor="#d9f7be"
-                    isActive={activeTab === 'network' && cardFilter?.key === 'type' && cardFilter?.value === 'AC'}
-                    onClick={(isActive) => { setActiveTab('network'); setCardFilter(isActive ? null : { key: 'type', value: 'AC' }); }}
-                  />
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                  <MetricButton 
-                    label="DC" 
-                    value={networkChargersData.filter(c => c.type === 'DC').length}
-                    color="#52c41a"
-                    activeBgColor="#d9f7be"
-                    isActive={activeTab === 'network' && cardFilter?.key === 'type' && cardFilter?.value === 'DC'}
-                    onClick={(isActive) => { setActiveTab('network'); setCardFilter(isActive ? null : { key: 'type', value: 'DC' }); }}
-                  />
-                </div>
+              <div className="inventory-card-metrics-grid">
+                <MetricButton 
+                  label="Installed" 
+                  value={networkChargersData.filter(c => c.status === 'Operational').length}
+                  color="#52c41a"
+                  activeBgColor="#d9f7be"
+                  isActive={activeTab === 'network' && cardFilter?.key === 'status' && cardFilter?.value === 'Operational'}
+                  onClick={(isActive) => { setActiveTab('network'); setCardFilter(isActive ? null : { key: 'status', value: 'Operational' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+                <MetricButton 
+                  label="AC" 
+                  value={networkChargersData.filter(c => c.type === 'AC').length}
+                  color="#52c41a"
+                  activeBgColor="#d9f7be"
+                  isActive={activeTab === 'network' && cardFilter?.key === 'type' && cardFilter?.value === 'AC'}
+                  onClick={(isActive) => { setActiveTab('network'); setCardFilter(isActive ? null : { key: 'type', value: 'AC' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+                <MetricButton 
+                  label="In-progress" 
+                  value={networkChargersData.filter(c => c.status === 'Waiting for Replacement').length}
+                  color="#fa8c16"
+                  activeBgColor="#ffe7ba"
+                  isActive={activeTab === 'network' && cardFilter?.key === 'status' && cardFilter?.value === 'Waiting for Replacement'}
+                  onClick={(isActive) => { setActiveTab('network'); setCardFilter(isActive ? null : { key: 'status', value: 'Waiting for Replacement' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+                <MetricButton 
+                  label="DC" 
+                  value={networkChargersData.filter(c => c.type === 'DC').length}
+                  color="#52c41a"
+                  activeBgColor="#d9f7be"
+                  isActive={activeTab === 'network' && cardFilter?.key === 'type' && cardFilter?.value === 'DC'}
+                  onClick={(isActive) => { setActiveTab('network'); setCardFilter(isActive ? null : { key: 'type', value: 'DC' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
               </div>
             </div>
           </Card>
@@ -4115,7 +4116,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
               border: '1px solid #ffd591'
             }}
             styles={{ body: {
-              padding: 8,
+              padding: '8px 10px',
               backgroundColor: '#fff7e6',
               display: 'flex',
               flexDirection: 'column',
@@ -4123,70 +4124,61 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
             } }}
           >
             <div className="inventory-card-content">
-              <div className="inventory-card-left">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ fontSize: 14, color: '#fa8c16', fontWeight: 'normal' }}>Warehouse Inventory</div>
-                  <div 
-                    style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
-                    onClick={() => { setActiveTab('warehouse'); setCardFilter(null); }}
-                  >
-                    {warehouseData.length}
-                  </div>
+              <div className="inventory-card-header">
+                <div 
+                  style={{ fontSize: 13, color: '#fa8c16', fontWeight: 600, cursor: 'pointer' }}
+                  onClick={() => { setActiveTab('warehouse'); setCardFilter(null); }}
+                >
+                  Warehouse Inventory
                 </div>
-                <div className="inventory-card-metrics">
-                  <MetricButton 
-                    label="Operational" 
-                    value={warehouseData.filter(c => c.status === 'Operational').length}
-                    color="#52c41a"
-                    activeBgColor="#d9f7be"
-                    isActive={activeTab === 'warehouse' && cardFilter?.key === 'status' && cardFilter?.value === 'Operational'}
-                    onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'status', value: 'Operational' }); }}
-                    labelSize={12}
-                    valueSize={14}
-                  />
-                  <MetricButton 
-                    label="Faulted" 
-                    value={warehouseData.filter(c => c.status === 'Faulted').length}
-                    color="#ff4d4f"
-                    activeBgColor="#ffccc7"
-                    isActive={activeTab === 'warehouse' && cardFilter?.key === 'status' && cardFilter?.value === 'Faulted'}
-                    onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'status', value: 'Faulted' }); }}
-                    labelSize={12}
-                    valueSize={14}
-                  />
-                  <MetricButton 
-                    label="Waiting for Replacement" 
-                    value={warehouseData.filter(c => c.status === 'Waiting for Replacement').length}
-                    color="#fa8c16"
-                    activeBgColor="#ffe7ba"
-                    isActive={activeTab === 'warehouse' && cardFilter?.key === 'status' && cardFilter?.value === 'Waiting for Replacement'}
-                    onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'status', value: 'Waiting for Replacement' }); }}
-                    labelSize={12}
-                    valueSize={14}
-                  />
+                <div 
+                  style={{ fontSize: 16, color: '#fa8c16', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
+                  onClick={() => { setActiveTab('warehouse'); setCardFilter(null); }}
+                >
+                  {warehouseData.length}
                 </div>
               </div>
-              <div className="inventory-card-right">
-                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                  <MetricButton 
-                    label="AC" 
-                    value={warehouseData.filter(c => c.type === 'AC').length}
-                    color="#fa8c16"
-                    activeBgColor="#ffe7ba"
-                    isActive={activeTab === 'warehouse' && cardFilter?.key === 'type' && cardFilter?.value === 'AC'}
-                    onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'type', value: 'AC' }); }}
-                  />
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                  <MetricButton 
-                    label="DC" 
-                    value={warehouseData.filter(c => c.type === 'DC').length}
-                    color="#fa8c16"
-                    activeBgColor="#ffe7ba"
-                    isActive={activeTab === 'warehouse' && cardFilter?.key === 'type' && cardFilter?.value === 'DC'}
-                    onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'type', value: 'DC' }); }}
-                  />
-                </div>
+              <div className="inventory-card-metrics-grid">
+                <MetricButton 
+                  label="Operational" 
+                  value={warehouseData.filter(c => c.status === 'Operational').length}
+                  color="#52c41a"
+                  activeBgColor="#d9f7be"
+                  isActive={activeTab === 'warehouse' && cardFilter?.key === 'status' && cardFilter?.value === 'Operational'}
+                  onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'status', value: 'Operational' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+                <MetricButton 
+                  label="AC" 
+                  value={warehouseData.filter(c => c.type === 'AC').length}
+                  color="#fa8c16"
+                  activeBgColor="#ffe7ba"
+                  isActive={activeTab === 'warehouse' && cardFilter?.key === 'type' && cardFilter?.value === 'AC'}
+                  onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'type', value: 'AC' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+                <MetricButton 
+                  label="Faulted" 
+                  value={warehouseData.filter(c => c.status === 'Faulted').length}
+                  color="#ff4d4f"
+                  activeBgColor="#ffccc7"
+                  isActive={activeTab === 'warehouse' && cardFilter?.key === 'status' && cardFilter?.value === 'Faulted'}
+                  onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'status', value: 'Faulted' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+                <MetricButton 
+                  label="DC" 
+                  value={warehouseData.filter(c => c.type === 'DC').length}
+                  color="#fa8c16"
+                  activeBgColor="#ffe7ba"
+                  isActive={activeTab === 'warehouse' && cardFilter?.key === 'type' && cardFilter?.value === 'DC'}
+                  onClick={(isActive) => { setActiveTab('warehouse'); setCardFilter(isActive ? null : { key: 'type', value: 'DC' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
               </div>
             </div>
           </Card>
@@ -4199,7 +4191,7 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
               border: '1px solid #bae7ff'
             }}
             styles={{ body: {
-              padding: 8,
+              padding: '8px 10px',
               backgroundColor: '#f0f9ff',
               display: 'flex',
               flexDirection: 'column',
@@ -4207,38 +4199,136 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
             } }}
           >
             <div className="inventory-card-content">
-              <div className="inventory-card-left" style={{ justifyContent: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ fontSize: 14, color: '#1890ff', fontWeight: 'normal' }}>Client Inventory</div>
-                  <div 
-                    style={{ fontSize: 18, color: '#1890ff', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
-                    onClick={() => { setActiveTab('client'); setCardFilter(null); }}
-                  >
-                    {clientChargersData.length}
-                  </div>
+              <div className="inventory-card-header">
+                <div 
+                  style={{ fontSize: 13, color: '#1890ff', fontWeight: 600, cursor: 'pointer' }}
+                  onClick={() => { setActiveTab('client'); setCardFilter(null); }}
+                >
+                  Client Inventory
+                </div>
+                <div 
+                  style={{ fontSize: 16, color: '#1890ff', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
+                  onClick={() => { setActiveTab('client'); setCardFilter(null); }}
+                >
+                  {clientChargersData.length}
                 </div>
               </div>
-              <div className="inventory-card-right">
-                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                  <MetricButton 
-                    label="AC" 
-                    value={clientChargersData.filter(c => c.type === 'AC').length}
-                    color="#1890ff"
-                    activeBgColor="#bae7ff"
-                    isActive={activeTab === 'client' && cardFilter?.key === 'type' && cardFilter?.value === 'AC'}
-                    onClick={(isActive) => { setActiveTab('client'); setCardFilter(isActive ? null : { key: 'type', value: 'AC' }); }}
-                  />
+              <div className="inventory-card-metrics-grid">
+                <MetricButton 
+                  label="Operational" 
+                  value={clientChargersData.filter(c => c.status === 'Operational').length}
+                  color="#52c41a"
+                  activeBgColor="#d9f7be"
+                  isActive={activeTab === 'client' && cardFilter?.key === 'status' && cardFilter?.value === 'Operational'}
+                  onClick={(isActive) => { setActiveTab('client'); setCardFilter(isActive ? null : { key: 'status', value: 'Operational' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+                <MetricButton 
+                  label="AC" 
+                  value={clientChargersData.filter(c => c.type === 'AC').length}
+                  color="#1890ff"
+                  activeBgColor="#bae7ff"
+                  isActive={activeTab === 'client' && cardFilter?.key === 'type' && cardFilter?.value === 'AC'}
+                  onClick={(isActive) => { setActiveTab('client'); setCardFilter(isActive ? null : { key: 'type', value: 'AC' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+                <MetricButton 
+                  label="Waiting" 
+                  value={clientChargersData.filter(c => c.status === 'Waiting for Replacement').length}
+                  color="#fa8c16"
+                  activeBgColor="#ffe7ba"
+                  isActive={activeTab === 'client' && cardFilter?.key === 'status' && cardFilter?.value === 'Waiting for Replacement'}
+                  onClick={(isActive) => { setActiveTab('client'); setCardFilter(isActive ? null : { key: 'status', value: 'Waiting for Replacement' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+                <MetricButton 
+                  label="DC" 
+                  value={clientChargersData.filter(c => c.type === 'DC').length}
+                  color="#1890ff"
+                  activeBgColor="#bae7ff"
+                  isActive={activeTab === 'client' && cardFilter?.key === 'type' && cardFilter?.value === 'DC'}
+                  onClick={(isActive) => { setActiveTab('client'); setCardFilter(isActive ? null : { key: 'type', value: 'DC' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+              </div>
+            </div>
+          </Card>
+
+          {/* Charger Requests Card */}
+          <Card
+            className="inventory-metric-card"
+            style={{
+              backgroundColor: '#f9f0ff',
+              border: '1px solid #d3adf7'
+            }}
+            styles={{ body: {
+              padding: '8px 10px',
+              backgroundColor: '#f9f0ff',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center'
+            } }}
+          >
+            <div className="inventory-card-content">
+              <div className="inventory-card-header">
+                <div 
+                  style={{ fontSize: 13, color: '#722ed1', fontWeight: 600, cursor: 'pointer' }}
+                  onClick={() => { setActiveTab('requests'); setCardFilter(null); }}
+                >
+                  Charger Requests
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                  <MetricButton 
-                    label="DC" 
-                    value={clientChargersData.filter(c => c.type === 'DC').length}
-                    color="#1890ff"
-                    activeBgColor="#bae7ff"
-                    isActive={activeTab === 'client' && cardFilter?.key === 'type' && cardFilter?.value === 'DC'}
-                    onClick={(isActive) => { setActiveTab('client'); setCardFilter(isActive ? null : { key: 'type', value: 'DC' }); }}
-                  />
+                <div 
+                  style={{ fontSize: 16, color: '#722ed1', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
+                  onClick={() => { setActiveTab('requests'); setCardFilter(null); }}
+                >
+                  {chargerRequestsData.length}
                 </div>
+              </div>
+              <div className="inventory-card-metrics-grid">
+                <MetricButton 
+                  label="Requested" 
+                  value={chargerRequestsData.filter(c => c.status === 'Requested').length}
+                  color="#722ed1"
+                  activeBgColor="#efdbff"
+                  isActive={activeTab === 'requests' && cardFilter?.key === 'status' && cardFilter?.value === 'Requested'}
+                  onClick={(isActive) => { setActiveTab('requests'); setCardFilter(isActive ? null : { key: 'status', value: 'Requested' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+                <MetricButton 
+                  label="AC" 
+                  value={chargerRequestsData.filter(c => c.type === 'AC').length}
+                  color="#722ed1"
+                  activeBgColor="#efdbff"
+                  isActive={activeTab === 'requests' && cardFilter?.key === 'type' && cardFilter?.value === 'AC'}
+                  onClick={(isActive) => { setActiveTab('requests'); setCardFilter(isActive ? null : { key: 'type', value: 'AC' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+                <MetricButton 
+                  label="Approved" 
+                  value={chargerRequestsData.filter(c => c.status === 'Approved').length}
+                  color="#52c41a"
+                  activeBgColor="#d9f7be"
+                  isActive={activeTab === 'requests' && cardFilter?.key === 'status' && cardFilter?.value === 'Approved'}
+                  onClick={(isActive) => { setActiveTab('requests'); setCardFilter(isActive ? null : { key: 'status', value: 'Approved' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
+                <MetricButton 
+                  label="DC" 
+                  value={chargerRequestsData.filter(c => c.type === 'DC').length}
+                  color="#722ed1"
+                  activeBgColor="#efdbff"
+                  isActive={activeTab === 'requests' && cardFilter?.key === 'type' && cardFilter?.value === 'DC'}
+                  onClick={(isActive) => { setActiveTab('requests'); setCardFilter(isActive ? null : { key: 'type', value: 'DC' }); }}
+                  labelSize={11}
+                  valueSize={13}
+                />
               </div>
             </div>
           </Card>
