@@ -2,6 +2,20 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 9889d4d
+**Date:** 2026-09-22 11:31:38 +0530
+**Message:** fix(policy): replace '4 chargers' with location hierarchy level '2 Stations' in coverage gap warning
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Replaced the term "4 Chargers" with the location hierarchy level "2 Stations" in the Coverage Gap Warning banner on the Policies tab:
+- Updated the warning description to state "2 Stations across 2 States (Tamil Nadu: 1 Station, Karnataka: 1 Station) are currently not covered under any active policy" instead of referring to an individual charger count ("4 Chargers").
+- Aligns terminology with the R-One policy scoping taxonomy where coverage rules and gaps are scoped by location hierarchy levels (Station, State), charger type, or OEM.
+
+---
+
 ## Commit: 8481f10
 **Date:** 2026-09-22 11:27:59 +0530
 **Message:** feat(policy): replace PM and Reactive toggle with text for shared approver and assignee details
