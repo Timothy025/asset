@@ -75,11 +75,39 @@
 }
 
 /* Table Styles - Scoped to inventory page */
+.inventory-tabs-wrapper,
+.inventory-tabs-wrapper .ant-tabs,
+.inventory-tabs-wrapper .ant-tabs-content-holder,
+.inventory-tabs-wrapper .ant-tabs-content,
+.inventory-tabs-wrapper .ant-tabs-tabpane {
+    width: 100% !important;
+}
+
+.inventory-page .ant-table-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
 .inventory-page .ant-table {
+    width: 100% !important;
+    min-width: 100% !important;
     background: white;
     border-radius: 8px;
     border-spacing: 0 !important;
     border-collapse: collapse !important;
+}
+
+.inventory-page .ant-table-container {
+    width: 100% !important;
+}
+
+.inventory-page .ant-table-content {
+    width: 100% !important;
+}
+
+.inventory-page .ant-table-content table {
+    width: 100% !important;
+    min-width: 100% !important;
 }
 
 .inventory-page .ant-table-thead>tr>th {
@@ -101,6 +129,17 @@
     font-weight: 400 !important;
     border-bottom: 1px solid #f0f0f0 !important;
     background: white !important;
+}
+
+/* Ensure first column has 24px on left end and last column has 24px on right end */
+.inventory-page .ant-table-thead > tr > th:first-child,
+.inventory-page .ant-table-tbody > tr:not(.ant-table-measure-row) > td:first-child {
+    padding-left: 24px !important;
+}
+
+.inventory-page .ant-table-thead > tr > th:last-child,
+.inventory-page .ant-table-tbody > tr:not(.ant-table-measure-row) > td:last-child {
+    padding-right: 24px !important;
 }
 
 .inventory-page .ant-table-tbody>tr:not(.ant-table-measure-row) {
@@ -814,14 +853,21 @@
 
     /* Table & Pagination on Mobile */
     .inventory-table-wrapper {
-        width: 100%;
-        max-width: 100%;
+        width: 100% !important;
+        max-width: 100% !important;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
     }
 
+    .inventory-page .ant-table-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
     .inventory-page .ant-table {
         font-size: 12px;
+        width: 100% !important;
+        min-width: 100% !important;
     }
 
     .inventory-page .ant-table-thead > tr > th {
@@ -836,6 +882,16 @@
         font-size: 12px !important;
         height: 36px !important;
         white-space: nowrap !important;
+    }
+
+    .inventory-page .ant-table-thead > tr > th:first-child,
+    .inventory-page .ant-table-tbody > tr:not(.ant-table-measure-row) > td:first-child {
+        padding-left: 24px !important;
+    }
+
+    .inventory-page .ant-table-thead > tr > th:last-child,
+    .inventory-page .ant-table-tbody > tr:not(.ant-table-measure-row) > td:last-child {
+        padding-right: 24px !important;
     }
 
     .inventory-page .ant-pagination {
