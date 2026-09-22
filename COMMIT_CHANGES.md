@@ -2,6 +2,41 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 1d7fb49
+**Date:** 2026-09-22 07:51:33 +0530
+**Message:** feat(mobile): add bottom navigation and 4-metric 4-card inventory grid
+
+**Files Modified:**
+- src/App.css
+- src/App.tsx
+- src/components/BottomNav/BottomNav.css
+- src/components/BottomNav/BottomNav.tsx
+- src/pages/Inventory/Inventory.css
+- src/pages/Inventory/Inventory.tsx
+
+**Summary:**
+Added mobile bottom navigation and 4-metric 4-card responsive grid:
+1. **Mobile Bottom Navigation Bar**:
+   - Mounted `BottomNav` component in `App.tsx` within `.main-layout`.
+   - Displays 3 primary destinations: **Work** (`/reactive-maintenance`), **Projects** (`/installation`), and **Inventory** (`/inventory`) with icons, active state detection, and smooth routing.
+   - Positioned fixed at the bottom (`bottom: 0`, full width) on viewports `<= 768px` with safe area bottom padding.
+   - On screens `<= 768px`, hid desktop sidebar (`.app-sidebar`, `.ant-layout-sider`), reset `.main-layout` margin to 0, and added bottom padding to `.app-content` to prevent overlap with the bottom nav.
+2. **4-Metric 4-Card Inventory Grid**:
+   - Updated metric cards to 4 structured cards representing all 4 inventory tabs: Network Inventory, Warehouse Inventory, Client Inventory, and Charger Requests.
+   - Configured each card with a card header (title + clickable total count) and a clean 2x2 grid containing 4 metrics (2 primary status metrics + AC and DC metrics):
+     - **Network Inventory**: Installed, In-progress, AC, DC.
+     - **Warehouse Inventory**: Operational, Faulted, AC, DC.
+     - **Client Inventory**: Operational, Waiting, AC, DC.
+     - **Charger Requests**: Requested, Approved, AC, DC.
+   - Metric buttons inside each card grid dynamically space label and value, with hover and active filter feedback.
+   - Clicking card titles or total counts switches the active tab; clicking individual metric buttons filters the tab data dynamically.
+3. **Responsive Grid Layout**:
+   - Desktop: 4 columns across (`grid-template-columns: repeat(4, 1fr)`).
+   - Tablet (`<= 992px`): 2x2 columns (`repeat(2, 1fr)`).
+   - Mobile (`<= 768px`): 1 column stacked, full width.
+
+---
+
 ## Commit: cd7ad00
 **Date:** 2026-09-21 18:03:46 +0530
 **Message:** fix(inventory): enhance mobile responsiveness and layout across small screens
