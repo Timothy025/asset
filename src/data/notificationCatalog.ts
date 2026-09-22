@@ -28,11 +28,6 @@ export const notificationCatalog = [
   { key: '25', module: 'KPIs', action: 'KPI target reached but not started', daysParameter: 'Yes', notes: 'Alert when KPI target date is reached but work has not started' },
   { key: '26', module: 'KPIs', action: 'KPI target days exceeded', daysParameter: 'No', notes: 'Alert when KPI target days are exceeded' },
   { key: '27', module: 'KPIs', action: 'KPI has been completed', daysParameter: 'No', notes: 'Alert when a KPI is completed' },
-  { key: '28', module: 'Other Alerts', action: 'DSO deadline reached', daysParameter: 'Yes', notes: 'Relative to the DSO deadline' },
-  { key: '29', module: 'Other Alerts', action: 'Charger warranty expired', daysParameter: 'Yes', notes: 'Relative to the charger warranty end date' },
-  { key: '46', module: 'Other Alerts', action: 'Franchisee charger warranty expiration approaching', daysParameter: 'Yes', notes: 'Alert before franchisee charger warranty expires (e.g. 30 days before)' },
-  { key: '47', module: 'Other Alerts', action: 'Send notifications when the ETA is added or updated (Date custom field)', daysParameter: 'No', notes: 'Alert when ETA is added or updated' },
-  { key: '48', module: 'Other Alerts', action: 'Send notifications when installation date is added or updated. (Date custom field)', daysParameter: 'No', notes: 'Alert when installation date is added or updated' },
 
   { key: '30', module: 'Preventive Maintenance', action: 'Preventive Maintenance has been created', daysParameter: 'No', notes: 'Alert when a PM is created' },
   { key: '31', module: 'Preventive Maintenance', action: 'Preventive Maintenance has been assigned', daysParameter: 'No', notes: 'Alert when a PM is assigned' },
@@ -54,7 +49,13 @@ export const notificationCatalog = [
   { key: '42', module: 'Reactive Maintenance', action: 'Work has been completed', daysParameter: 'No', notes: 'Alert when a Work is completed' },
   { key: '43', module: 'Reactive Maintenance', action: 'Work deadline approaching', daysParameter: 'Yes', notes: 'Relative to the Work due date' },
   { key: '44', module: 'Reactive Maintenance', action: 'Work not started near schedule start', daysParameter: 'Yes', notes: 'Relative to the Work scheduled start date' },
-  { key: '45', module: 'Reactive Maintenance', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a Reactive Maintenance' }
+  { key: '45', module: 'Reactive Maintenance', action: 'Comment has been added', daysParameter: 'No', notes: 'Alert when a new comment is added to a Reactive Maintenance' },
+
+  { key: '28', module: 'Other Alerts', action: 'DSO deadline reached', daysParameter: 'Yes', notes: 'Relative to the DSO deadline' },
+  { key: '29', module: 'Other Alerts', action: 'Charger warranty expired', daysParameter: 'Yes', notes: 'Relative to the charger warranty end date' },
+  { key: '46', module: 'Other Alerts', action: 'Franchisee charger warranty expiration approaching', daysParameter: 'Yes', notes: 'Alert before franchisee charger warranty expires (e.g. 30 days before)' },
+  { key: '47', module: 'Other Alerts', action: 'Send notifications when the ETA is added or updated (Date custom field)', daysParameter: 'No', notes: 'Alert when ETA is added or updated' },
+  { key: '48', module: 'Other Alerts', action: 'Send notifications when installation date is added or updated. (Date custom field)', daysParameter: 'No', notes: 'Alert when installation date is added or updated' }
 ] as const;
 
 export type NotificationCatalogItem = (typeof notificationCatalog)[number];
@@ -66,9 +67,9 @@ export const notificationModules: NotificationModule[] = [
   'Projects',
   'Checklists',
   'Milestones',
+  'KPIs',
   'Preventive Maintenance',
   'Reactive Maintenance',
-  'KPIs',
   'Other Alerts'
 ];
 

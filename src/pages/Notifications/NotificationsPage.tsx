@@ -34,6 +34,7 @@ import {
   getNotificationCatalogItem,
   notificationActions,
   notificationCatalog,
+  notificationModules,
   type NotificationAction,
   type NotificationModule,
   type NotificationCatalogItem
@@ -80,11 +81,6 @@ const MODULE_META: Record<NotificationModule, ModuleMeta> = {
     accent: colors.semantic.warning.dark,
     surface: colors.semantic.warning.light
   },
-  'Other Alerts': {
-    icon: faShieldHalved,
-    accent: colors.semantic.error.main,
-    surface: colors.semantic.error.light
-  },
   'Preventive Maintenance': {
     icon: faListCheck,
     accent: colors.semantic.info.dark,
@@ -94,6 +90,11 @@ const MODULE_META: Record<NotificationModule, ModuleMeta> = {
     icon: faBolt,
     accent: colors.primary.main,
     surface: colors.primary.light
+  },
+  'Other Alerts': {
+    icon: faShieldHalved,
+    accent: colors.semantic.error.main,
+    surface: colors.semantic.error.light
   }
 };
 
@@ -130,7 +131,7 @@ const NotificationsPage: React.FC = () => {
   }, []);
 
   const treeData = useMemo(() => {
-    const baseTreeData = Object.keys(MODULE_META).map((module) => {
+    const baseTreeData = notificationModules.map((module) => {
       const isTreeModule = module === 'Checklists' || module === 'Milestones';
       
       const actions = isTreeModule 
