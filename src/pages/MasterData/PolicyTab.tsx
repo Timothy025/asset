@@ -528,15 +528,7 @@ const PolicyDetailsModal: React.FC<{
   onClose: () => void
   isApproverMode?: boolean
   initialTab?: 'Preventive Maintenance' | 'Reactive Maintenance'
-}> = ({ policy, open, onClose, isApproverMode, initialTab = 'Preventive Maintenance' }) => {
-  const [detailTab, setDetailTab] = useState<'Preventive Maintenance' | 'Reactive Maintenance'>(initialTab)
-
-  useEffect(() => {
-    if (open && initialTab) {
-      setDetailTab(initialTab)
-    }
-  }, [open, initialTab])
-
+}> = ({ policy, open, onClose, isApproverMode }) => {
   if (!policy) return null
 
   const works = (policy.works && policy.works.length > 0)
@@ -558,6 +550,13 @@ const PolicyDetailsModal: React.FC<{
       </div>
     )
   }
+
+  const primaryApprover = policy.approver1 || policy.reactiveApprover1
+  const secondaryApprover = policy.approver2 || policy.reactiveApprover2
+  const teamLead = policy.leadAssignee || policy.reactiveLeadAssignee
+  const assignees = (policy.assignee && (Array.isArray(policy.assignee) ? policy.assignee.length > 0 : true))
+    ? policy.assignee
+    : policy.reactiveAssignee
 
   return (
     <Modal
@@ -619,142 +618,81 @@ const PolicyDetailsModal: React.FC<{
         </div>
 
         {isApprover ? (
-          <>
-            {/* Approver Policy: Toggle between Preventive Maintenance and Reactive Maintenance */}
-            <div style={{ marginTop: 2 }}>
-              <Segmented
-                value={detailTab}
-                onChange={(val) => setDetailTab(val as any)}
-                block
-                options={[
-                  {
-                    label: <span style={{ fontWeight: 600 }}>Preventive Maintenance</span>,
-                    value: 'Preventive Maintenance'
-                  },
-                  {
-                    label: <span style={{ fontWeight: 600 }}>Reactive Maintenance</span>,
-                    value: 'Reactive Maintenance'
-                  }
-                ]}
-              />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {/* Work Type displayed as text instead of toggle */}
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '9px 14px',
+              backgroundColor: '#f8fafc',
+              borderRadius: 8,
+              border: '1px solid #e2e8f0',
+              fontSize: 12.5
+            }}>
+              <span style={{ color: '#64748b', fontSize: 11, fontWeight: 500, textTransform: 'uppercase' }}>
+                Work Type
+              </span>
+              <span style={{ color: '#0f172a', fontWeight: 600 }}>
+                Preventive Maintenance &amp; Reactive Maintenance
+              </span>
             </div>
 
-            {detailTab === 'Preventive Maintenance' ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {/* PM Approvers Card */}
-                <div style={{
-                  border: '1px solid #bfdbfe',
-                  backgroundColor: '#eff6ff',
-                  borderRadius: 8,
-                  padding: '12px 14px'
-                }}>
-                  <div style={{ marginBottom: 10 }}>
-                    <span style={{ fontWeight: 600, color: '#1e3a8a', fontSize: 13 }}>
-                      Approver & Assignee Details (Preventive)
-                    </span>
+            {/* Shared Approvers & Assignees Card */}
+            <div style={{
+              border: '1px solid #bfdbfe',
+              backgroundColor: '#eff6ff',
+              borderRadius: 8,
+              padding: '12px 14px'
+            }}>
+              <div style={{ marginBottom: 10 }}>
+                <span style={{ fontWeight: 600, color: '#1e3a8a', fontSize: 13 }}>
+                  Approver &amp; Assignee Details
+                </span>
+              </div>
+
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(2, 1fr)',
+                gap: '10px 16px',
+                fontSize: 12.5
+              }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span style={{ color: '#64748b', fontSize: 11.5 }}>Primary Approver:</span>
+                  <div>
+                    {primaryApprover ? (
+                      <Tag color="blue" style={{ margin: 0, fontWeight: 500 }}>{primaryApprover}</Tag>
+                    ) : <Text type="secondary">—</Text>}
                   </div>
+                </div>
 
-                  <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(2, 1fr)',
-                    gap: '10px 16px',
-                    fontSize: 12.5
-                  }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Primary Approver:</span>
-                      <div>
-                        {policy.approver1 ? (
-                          <Tag color="blue" style={{ margin: 0, fontWeight: 500 }}>{policy.approver1}</Tag>
-                        ) : <Text type="secondary">—</Text>}
-                      </div>
-                    </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span style={{ color: '#64748b', fontSize: 11.5 }}>Secondary Approver:</span>
+                  <div>
+                    {secondaryApprover ? (
+                      <Tag color="cyan" style={{ margin: 0, fontWeight: 500 }}>{secondaryApprover}</Tag>
+                    ) : <Text type="secondary">—</Text>}
+                  </div>
+                </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Secondary Approver:</span>
-                      <div>
-                        {policy.approver2 ? (
-                          <Tag color="cyan" style={{ margin: 0, fontWeight: 500 }}>{policy.approver2}</Tag>
-                        ) : <Text type="secondary">—</Text>}
-                      </div>
-                    </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span style={{ color: '#64748b', fontSize: 11.5 }}>Team Lead:</span>
+                  <div>
+                    {teamLead ? (
+                      <Tag color="geekblue" style={{ margin: 0, fontWeight: 500 }}>{teamLead}</Tag>
+                    ) : <Text type="secondary">—</Text>}
+                  </div>
+                </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Team Lead:</span>
-                      <div>
-                        {policy.leadAssignee ? (
-                          <Tag color="geekblue" style={{ margin: 0, fontWeight: 500 }}>{policy.leadAssignee}</Tag>
-                        ) : <Text type="secondary">—</Text>}
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Assignees:</span>
-                      <div>
-                        {formatAssigneesList(policy.assignee)}
-                      </div>
-                    </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span style={{ color: '#64748b', fontSize: 11.5 }}>Assignees:</span>
+                  <div>
+                    {formatAssigneesList(assignees)}
                   </div>
                 </div>
               </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {/* Reactive Approvers Card */}
-                <div style={{
-                  border: '1px solid #fed7aa',
-                  backgroundColor: '#fff7ed',
-                  borderRadius: 8,
-                  padding: '12px 14px'
-                }}>
-                  <div style={{ marginBottom: 10 }}>
-                    <span style={{ fontWeight: 600, color: '#9a3412', fontSize: 13 }}>
-                      Approver & Assignee Details (Reactive)
-                    </span>
-                  </div>
-
-                  <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(2, 1fr)',
-                    gap: '10px 16px',
-                    fontSize: 12.5
-                  }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Primary Approver:</span>
-                      <div>
-                        {policy.reactiveApprover1 ? (
-                          <Tag color="volcano" style={{ margin: 0, fontWeight: 500 }}>{policy.reactiveApprover1}</Tag>
-                        ) : <Text type="secondary">—</Text>}
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Secondary Approver:</span>
-                      <div>
-                        {policy.reactiveApprover2 ? (
-                          <Tag color="orange" style={{ margin: 0, fontWeight: 500 }}>{policy.reactiveApprover2}</Tag>
-                        ) : <Text type="secondary">—</Text>}
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Team Lead:</span>
-                      <div>
-                        {policy.reactiveLeadAssignee ? (
-                          <Tag color="gold" style={{ margin: 0, fontWeight: 500 }}>{policy.reactiveLeadAssignee}</Tag>
-                        ) : <Text type="secondary">—</Text>}
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <span style={{ color: '#64748b', fontSize: 11.5 }}>Assignees:</span>
-                      <div>
-                        {formatAssigneesList(policy.reactiveAssignee)}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </>
+            </div>
+          </div>
         ) : (
           /* Non-approver (PM Policy) Details Modal - Keeps the clean view without approvers */
           <div style={{ marginTop: 4 }}>
@@ -1058,7 +996,7 @@ const CoveragePreviewPanel: React.FC<{
 
     const isApproverMode = mode === 'approver';
     const forTypeSuffix = isApproverMode
-      ? ` for ${previewWorkType === 'Reactive Maintenance' ? 'Reactive Maintenance' : 'Preventive Maintenance'}`
+      ? ' for Preventive & Reactive Maintenance'
       : '';
 
     if (isSingleType && hasExicom) {
@@ -1170,29 +1108,22 @@ const CoveragePreviewPanel: React.FC<{
           </div>
         </div>
 
-        {/* Toggle between Preventive Maintenance and Reactive Maintenance for Approver preview */}
+        {/* Work Type as Text instead of toggle for Approver preview */}
         {mode === 'approver' && (
-          <div style={{ marginTop: 10, marginBottom: 12 }}>
-            <Segmented
-              size="small"
-              value={previewWorkType}
-              onChange={(val) => {
-                const next = val as 'Preventive Maintenance' | 'Reactive Maintenance';
-                setPreviewWorkType(next);
-                if (onTabChange) onTabChange(next);
-              }}
-              block
-              options={[
-                {
-                  label: <span style={{ fontSize: 12, fontWeight: 500 }}>Preventive Maintenance</span>,
-                  value: 'Preventive Maintenance'
-                },
-                {
-                  label: <span style={{ fontSize: 12, fontWeight: 500 }}>Reactive Maintenance</span>,
-                  value: 'Reactive Maintenance'
-                }
-              ]}
-            />
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '7px 12px',
+            backgroundColor: '#f8fafc',
+            borderRadius: 6,
+            border: '1px solid #e2e8f0',
+            fontSize: 12,
+            marginTop: 10,
+            marginBottom: 12
+          }}>
+            <span style={{ color: '#64748b', fontWeight: 500 }}>Work Type:</span>
+            <span style={{ color: '#0f172a', fontWeight: 600 }}>Preventive Maintenance &amp; Reactive Maintenance</span>
           </div>
         )}
 
