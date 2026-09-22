@@ -2,6 +2,24 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 8481f10
+**Date:** 2026-09-22 11:27:59 +0530
+**Message:** feat(policy): replace PM and Reactive toggle with text for shared approver and assignee details
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Replaced the Preventive Maintenance and Reactive Maintenance `<Segmented>` toggles with descriptive text in both the Policy Details Modal and Coverage Preview Panel, unifying the display since the same approvers and assignees apply to both work types:
+1. **Policy Details Modal (`PolicyDetailsModal`)**:
+   - Replaced the PM/Reactive `<Segmented>` toggle with an explicit Work Type text banner: "Work Type: Preventive Maintenance & Reactive Maintenance".
+   - Consolidated the approver and assignee cards into a single clean "Approver & Assignee Details" card displaying Primary Approver, Secondary Approver, Team Lead, and Assignees directly without needing to toggle tabs.
+2. **Coverage Preview Panel (`CoveragePreviewPanel`)**:
+   - Replaced the PM/Reactive `<Segmented>` toggle in approver mode with a clean Work Type text display ("Work Type: Preventive Maintenance & Reactive Maintenance").
+   - Updated the resolution headline suffix to state "for Preventive & Reactive Maintenance" rather than alternating between separate modes.
+
+---
+
 ## Commit: 02deb20
 **Date:** 2026-09-22 11:21:19 +0530
 **Message:** feat(notifications): move KPIs above Preventive Maintenance and Reactive Maintenance in Settings and Notifications
