@@ -2641,7 +2641,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Charger
                               </Tag>{' '}
-                              <strong>4 Chargers</strong> across <strong>2 States</strong> (Tamil Nadu: 1 Station, Karnataka: 1 Station) are currently not covered under any active policy.
+                              <strong>2 Stations</strong> across <strong>2 States</strong> (Tamil Nadu: 1 Station, Karnataka: 1 Station) are currently not covered under any active policy.
                             </>
                           ) : hasPmStationGaps ? (
                             <>
@@ -2677,7 +2677,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Charger
                               </Tag>{' '}
-                              <strong>4 Chargers</strong> across <strong>2 States</strong> (Tamil Nadu: 1 Station, Karnataka: 1 Station) are currently not covered under any active charger policy.
+                              <strong>2 Stations</strong> across <strong>2 States</strong> (Tamil Nadu: 1 Station, Karnataka: 1 Station) are currently not covered under any active charger policy.
                             </>
                           )}
                         </span>
