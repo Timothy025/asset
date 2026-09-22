@@ -2,6 +2,27 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 02deb20
+**Date:** 2026-09-22 11:21:19 +0530
+**Message:** feat(notifications): move KPIs above Preventive Maintenance and Reactive Maintenance in Settings and Notifications
+
+**Files Modified:**
+- src/data/notificationCatalog.ts
+- src/pages/Notifications/NotificationsPage.tsx
+
+**Summary:**
+Reordered notification categories and modules so that KPIs appears directly above Preventive Maintenance and Reactive Maintenance across both the Settings page and the Notifications page:
+1. **Canonical Module Sequence (`src/data/notificationCatalog.ts`)**:
+   - Reordered `notificationModules` to `['Projects', 'Checklists', 'Milestones', 'KPIs', 'Preventive Maintenance', 'Reactive Maintenance', 'Other Alerts']`.
+   - Reordered `notificationCatalog` catalog items so Preventive Maintenance and Reactive Maintenance items follow KPIs and precede Other Alerts.
+2. **Notifications Page Filters (`src/pages/Notifications/NotificationsPage.tsx`)**:
+   - Imported canonical `notificationModules` and updated `MODULE_META` to follow the updated sequence.
+   - Refactored `treeData` to map over `notificationModules`, ensuring the "All filters" dropdown displays Projects, Checklists, Milestones, KPIs, Preventive Maintenance, Reactive Maintenance, Other Alerts, and Custom Fields in matching order.
+3. **Settings Page Notifications Accordion (`src/pages/Settings/SettingsPage.tsx`)**:
+   - Automatically updated via `notificationModules` import to display accordion panels in the same sequence: Projects, Checklists, Milestones, KPIs, Preventive Maintenance, Reactive Maintenance, Other Alerts, Custom Fields.
+
+---
+
 ## Commit: 0cd1e42
 **Date:** 2026-09-22 08:01:25 +0530
 **Message:** feat(inventory): make inventory tabs mobile friendly and end-to-end with legend
