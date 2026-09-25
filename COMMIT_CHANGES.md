@@ -2,6 +2,26 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: d9e444e
+**Date:** 2026-09-25 15:56:04 +0530
+**Message:** fix(maintenance): allow cancelling selected template in create Reactive and PM work modals
+
+**Files Modified:**
+- src/components/IssueWorkModal/IssueWorkModal.tsx
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+- **Enabled Template Cancellation in Create Reactive Maintenance Modal (`ReactiveMaintenancePage.tsx`)**:
+  - Added dedicated `handleClearTemplate` handler and updated `handleTemplateSelect` to cleanly handle falsy/undefined values when the user clears the selection.
+  - Enabled `allowClear` and wired `onClear={handleClearTemplate}` on both empty and populated template dropdowns.
+  - Added an explicit, visible **Cancel Template** button beside the template selector in the Tasks header so users can immediately deselect the template and return to the initial "Add Task" / "Select Template" blank canvas.
+- **Enabled Template Cancellation in Create PM Work Modal (`IssueWorkModal.tsx`)**:
+  - Added `handleClearTemplate` and updated `handleTemplateSelect` to clear `selectedTemplate`, reset `template` form field, and clear `localWorkTasks` when called with `undefined` (triggered by Ant Design Select's clear action).
+  - Added `allowClear` and `onClear={handleClearTemplate}` on the template select input.
+  - Added an explicit **Cancel Template** button beside the template dropdown in the Tasks panel header for one-click template cancellation.
+
+---
+
 ## Commit: 8d4b8ed
 **Date:** 2026-09-25 14:28:38 +0530
 **Message:** feat(reactive-maintenance): add Charger Operation Type toggle with Client/Network mode in Create Reactive Work modal
