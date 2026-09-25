@@ -3950,13 +3950,6 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
                           </Option>
                         ))}
                       </Select>
-                      <Button
-                        size="small"
-                        onClick={handleClearTemplate}
-                        style={{ fontSize: '12px', color: '#595959', whiteSpace: 'nowrap' }}
-                      >
-                        Cancel Template
-                      </Button>
                     </div>
                   </div>
                 )}
