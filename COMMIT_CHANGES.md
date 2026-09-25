@@ -2,6 +2,25 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: efe75c8
+**Date:** 2026-09-25 16:07:40 +0530
+**Message:** fix(reactive): fix vertical text alignment and knob position on Charger Operation Type toggle
+
+**Files Modified:**
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.css
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+- **Fixed Vertical Alignment of Text & Knob on Toggle Pill (`ReactiveMaintenancePage.css`, `ReactiveMaintenancePage.tsx`)**:
+  - Replaced the Ant Design switch internal negative-margin text layout (which caused the "Network" text to sag and render at the very bottom border) with a custom `.charger-operation-toggle-pill` component.
+  - The white knob is precisely centered vertically at `top: 3px`, `width: 18px`, `height: 18px` inside a `24px` high pill.
+  - The inner text ("Client" / "Network") uses exact `line-height: 24px`, ensuring it is 100% vertically centered and legible without vertical distortion or cutting off at the bottom.
+  - Set `width: 88px` with appropriate horizontal padding (`padding-left: 24px, padding-right: 10px` when Network; `padding-left: 10px, padding-right: 24px` when Client) to guarantee zero overlap with the knob.
+  - Added smooth sliding transition (`0.22s`) for the knob and background color transition (`#E23151` ↔ `#9ca3af`).
+  - Added keyboard accessibility support (`role="switch"`, `tabIndex={0}`, Space/Enter toggle handler).
+
+---
+
 ## Commit: 9cf1c02
 **Date:** 2026-09-25 16:02:36 +0530
 **Message:** style(reactive): adjust Charger Operation Type toggle to exact single Switch design and increase width for full text visibility
