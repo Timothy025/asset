@@ -1204,9 +1204,22 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
     });
   }, [visible, initialData, form, isBulk, isCreate, mode, bulkItems, sourceModule]);
 
-  const handleTemplateSelect = (templateId: string) => {
+  const handleClearTemplate = () => {
+    setSelectedTemplate(null);
+    form.setFieldValue('template', undefined);
+    setLocalWorkTasks([]);
+  };
+
+  const handleTemplateSelect = (templateId?: string) => {
+    if (!templateId) {
+      handleClearTemplate();
+      return;
+    }
     const template = WORK_MOCK_TEMPLATES.find((item) => item.templateId === templateId);
-    if (!template) return;
+    if (!template) {
+      handleClearTemplate();
+      return;
+    }
 
     setSelectedTemplate(template);
     form.setFieldValue('template', templateId);
@@ -1770,10 +1783,12 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                   </Button>
                   <Select
                     showSearch
+                    allowClear
                     placeholder="Select Template"
                     style={{ flex: 1 }}
                     value={selectedTemplate?.templateId || undefined}
                     onChange={handleTemplateSelect}
+                    onClear={handleClearTemplate}
                     optionFilterProp="children"
                     filterOption={(input, option) => {
                       const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
@@ -1803,30 +1818,35 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                   }}>
                     Tasks
                   </div>
-                  <Select
-                    showSearch
-                    placeholder="Select Template"
-                    style={{ width: 260, maxWidth: '60%' }}
-                    value={selectedTemplate?.templateId || undefined}
-                    onChange={handleTemplateSelect}
-                    optionFilterProp="children"
-                    filterOption={(input, option) => {
-                      const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                      return label.toLowerCase().includes(input.toLowerCase());
-                    }}
-                    allowClear
-                    onClear={() => {
-                      setSelectedTemplate(null);
-                      form.setFieldValue('template', undefined);
-                      setLocalWorkTasks([]);
-                    }}
-                  >
-                    {WORK_MOCK_TEMPLATES.map((template) => (
-                      <Option key={template.templateId} value={template.templateId}>
-                        {template.templateTitle}
-                      </Option>
-                    ))}
-                  </Select>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', maxWidth: '75%' }}>
+                    <Select
+                      showSearch
+                      placeholder="Select Template"
+                      style={{ minWidth: 200, flex: 1 }}
+                      value={selectedTemplate?.templateId || undefined}
+                      onChange={handleTemplateSelect}
+                      optionFilterProp="children"
+                      filterOption={(input, option) => {
+                        const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                        return label.toLowerCase().includes(input.toLowerCase());
+                      }}
+                      allowClear
+                      onClear={handleClearTemplate}
+                    >
+                      {WORK_MOCK_TEMPLATES.map((template) => (
+                        <Option key={template.templateId} value={template.templateId}>
+                          {template.templateTitle}
+                        </Option>
+                      ))}
+                    </Select>
+                    <Button
+                      size="small"
+                      onClick={handleClearTemplate}
+                      style={{ fontSize: '12px', color: '#595959', whiteSpace: 'nowrap' }}
+                    >
+                      Cancel Template
+                    </Button>
+                  </div>
                 </div>
               )}
 
