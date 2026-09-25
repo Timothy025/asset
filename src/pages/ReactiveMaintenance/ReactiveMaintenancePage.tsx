@@ -3458,10 +3458,13 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
                 {/* Charger Operation Type Toggle */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
                   <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>Charger Operation Type</span>
-                  <Switch
-                    checked={chargerOperationType === 'Client'}
-                    onChange={(checked) => {
-                      const type = checked ? 'Client' : 'Network';
+                  <div
+                    role="switch"
+                    tabIndex={0}
+                    aria-checked={chargerOperationType === 'Client'}
+                    className={`charger-operation-toggle-pill ${chargerOperationType === 'Client' ? 'is-client' : 'is-network'}`}
+                    onClick={() => {
+                      const type = chargerOperationType === 'Client' ? 'Network' : 'Client';
                       setChargerOperationType(type);
                       setSelectedClientName(undefined);
                       createWorkForm.setFieldsValue({
@@ -3471,15 +3474,26 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
                         serialNumber: undefined
                       });
                     }}
-                    checkedChildren="Client"
-                    unCheckedChildren="Network"
-                    className="charger-operation-switch"
-                    style={{
-                      backgroundColor: chargerOperationType === 'Client' ? '#E23151' : '#a8adb7',
-                      minWidth: 92,
-                      height: 24
+                    onKeyDown={(e) => {
+                      if (e.key === ' ' || e.key === 'Enter') {
+                        e.preventDefault();
+                        const type = chargerOperationType === 'Client' ? 'Network' : 'Client';
+                        setChargerOperationType(type);
+                        setSelectedClientName(undefined);
+                        createWorkForm.setFieldsValue({
+                          chargingStation: undefined,
+                          chargePoint: undefined,
+                          clientName: undefined,
+                          serialNumber: undefined
+                        });
+                      }
                     }}
-                  />
+                  >
+                    <div className="toggle-knob" />
+                    <span className="toggle-text">
+                      {chargerOperationType === 'Client' ? 'Client' : 'Network'}
+                    </span>
+                  </div>
                 </div>
 
                 <Form.Item
