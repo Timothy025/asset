@@ -2,6 +2,22 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 9cf1c02
+**Date:** 2026-09-25 16:02:36 +0530
+**Message:** style(reactive): adjust Charger Operation Type toggle to exact single Switch design and increase width for full text visibility
+
+**Files Modified:**
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.css
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+- **Replaced 3-Piece Toggle with Exact Single Switch Design (`ReactiveMaintenancePage.tsx`, `ReactiveMaintenancePage.css`)**:
+  - Removed outer text pills and standalone switch container; replaced with the exact single Ant Design `<Switch />` with `checkedChildren="Client"` and `unCheckedChildren="Network"`.
+  - Increased switch `min-width` to `92px` (and `height: 24px`) with `padding: 0 4px` so that both "Client" and "Network" text strings are completely visible inside the pill alongside the circular white handle, preventing text truncation or squishing.
+  - Active client state is highlighted with `#E23151` (coral/red) and inactive network state with `#a8adb7` (grey), matching the user-provided reference screenshots.
+
+---
+
 ## Commit: d9e444e
 **Date:** 2026-09-25 15:56:04 +0530
 **Message:** fix(maintenance): allow cancelling selected template in create Reactive and PM work modals
