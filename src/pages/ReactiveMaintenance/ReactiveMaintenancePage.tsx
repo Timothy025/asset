@@ -3456,61 +3456,30 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
               <div className="create-service-work-section-card" style={{ marginBottom: '8px' }}>
 
                 {/* Charger Operation Type Toggle */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', paddingBottom: '10px', borderBottom: '1px solid #f0f0f0' }}>
-                  <span style={{ fontSize: '13px', color: '#595959', fontWeight: 500 }}>Charger Operation Type</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span
-                      style={{
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        color: chargerOperationType === 'Client' ? '#ffffff' : '#595959',
-                        backgroundColor: chargerOperationType === 'Client' ? '#E23151' : '#f0f0f0',
-                        padding: '2px 10px',
-                        borderRadius: '12px 0 0 12px',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s',
-                        userSelect: 'none'
-                      }}
-                      onClick={() => {
-                        setChargerOperationType('Client');
-                        setSelectedClientName(undefined);
-                        createWorkForm.setFieldsValue({ chargingStation: undefined, chargePoint: undefined, clientName: undefined, serialNumber: undefined });
-                      }}
-                    >
-                      Client
-                    </span>
-                    <Switch
-                      size="small"
-                      checked={chargerOperationType === 'Network'}
-                      onChange={(checked) => {
-                        const type = checked ? 'Network' : 'Client';
-                        setChargerOperationType(type);
-                        setSelectedClientName(undefined);
-                        createWorkForm.setFieldsValue({ chargingStation: undefined, chargePoint: undefined, clientName: undefined, serialNumber: undefined });
-                      }}
-                      style={{ backgroundColor: chargerOperationType === 'Network' ? '#8c8c8c' : '#E23151' }}
-                    />
-                    <span
-                      style={{
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        color: chargerOperationType === 'Network' ? '#ffffff' : '#595959',
-                        backgroundColor: chargerOperationType === 'Network' ? '#8c8c8c' : '#f0f0f0',
-                        padding: '2px 10px',
-                        borderRadius: '0 12px 12px 0',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s',
-                        userSelect: 'none'
-                      }}
-                      onClick={() => {
-                        setChargerOperationType('Network');
-                        setSelectedClientName(undefined);
-                        createWorkForm.setFieldsValue({ chargingStation: undefined, chargePoint: undefined, clientName: undefined, serialNumber: undefined });
-                      }}
-                    >
-                      Network
-                    </span>
-                  </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+                  <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>Charger Operation Type</span>
+                  <Switch
+                    checked={chargerOperationType === 'Client'}
+                    onChange={(checked) => {
+                      const type = checked ? 'Client' : 'Network';
+                      setChargerOperationType(type);
+                      setSelectedClientName(undefined);
+                      createWorkForm.setFieldsValue({
+                        chargingStation: undefined,
+                        chargePoint: undefined,
+                        clientName: undefined,
+                        serialNumber: undefined
+                      });
+                    }}
+                    checkedChildren="Client"
+                    unCheckedChildren="Network"
+                    className="charger-operation-switch"
+                    style={{
+                      backgroundColor: chargerOperationType === 'Client' ? '#E23151' : '#a8adb7',
+                      minWidth: 92,
+                      height: 24
+                    }}
+                  />
                 </div>
 
                 <Form.Item
