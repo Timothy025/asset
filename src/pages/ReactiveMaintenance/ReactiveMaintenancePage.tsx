@@ -1526,6 +1526,8 @@ const ReactiveMaintenancePage: React.FC = () => {
   const [activeCard, setActiveCard] = useState<string>('All');
   const [editingWork, setEditingWork] = useState<ServiceWork | null>(null);
   const [exportModalVisible, setExportModalVisible] = useState(false);
+  const [chargerOperationType, setChargerOperationType] = useState<'Client' | 'Network'>('Network');
+  const [selectedClientName, setSelectedClientName] = useState<string | undefined>(undefined);
   const selectedChargingStation = Form.useWatch('chargingStation', createWorkForm);
 
   const chargingStationTreeData = useMemo(() => {
@@ -1638,6 +1640,8 @@ const ReactiveMaintenancePage: React.FC = () => {
     setShowAllStationPmWorks(false);
     setShowCombinedWorks(false);
     setLinkedWorkIds([]);
+    setChargerOperationType('Network');
+    setSelectedClientName(undefined);
     createWorkForm.resetFields();
   };
 
@@ -1826,8 +1830,12 @@ const ReactiveMaintenancePage: React.FC = () => {
               lead: values.teamLead !== undefined ? values.teamLead : w.lead,
               members: values.teamMembers || w.members,
               priority: (values.priority || w.priority).toLowerCase(),
-              charger: values.chargePoint || w.charger,
-              location: values.chargingStation ? String(values.chargingStation).split('|')[0].trim() : w.location,
+              charger: values.chargePoint || values.serialNumber || w.charger,
+              location: values.clientName
+                ? String(values.clientName).split('|')[0].trim()
+                : values.chargingStation
+                ? String(values.chargingStation).split('|')[0].trim()
+                : w.location,
             };
           }
           return w;
@@ -1852,7 +1860,11 @@ const ReactiveMaintenancePage: React.FC = () => {
         scheduledDate: startDate,
         dueDate: endDate,
         createdDate: dayjs().format('YYYY-MM-DD'),
-        location: values.chargingStation ? String(values.chargingStation).split('|')[0].trim() : 'Pune Central Station',
+        location: values.clientName
+          ? String(values.clientName).split('|')[0].trim()
+          : values.chargingStation
+          ? String(values.chargingStation).split('|')[0].trim()
+          : 'Pune Central Station',
         progress: 0,
         estimatedHours: 4,
         actualHours: 0,
@@ -1861,7 +1873,7 @@ const ReactiveMaintenancePage: React.FC = () => {
         updatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
         createdBy: 'Admin User',
         assignedBy: '',
-        charger: values.chargePoint || 'Kempower Satellite',
+        charger: values.chargePoint || values.serialNumber || 'Kempower Satellite',
         typePower: 'DC | 150kW',
         approvers: [values.primaryApprover, values.secondaryApprover].filter(Boolean),
         workAge: '0 days',
@@ -1876,7 +1888,7 @@ const ReactiveMaintenancePage: React.FC = () => {
   // Handle create work
   const handleCreateWork = (values: any) => {
     const selectedLinked = stationPmWorks.filter((w) => linkedWorkIds.includes(w.id));
-    const stationFromValues = String(values.chargingStation || selectedChargingStation || '').split('|')[0].trim();
+    const stationFromValues = String(values.clientName || values.chargingStation || selectedChargingStation || '').split('|')[0].trim();
     const uniqueStations = Array.from(
       new Set([stationFromValues, ...selectedLinked.map((w) => w.stationName)].filter(Boolean))
     );
@@ -3429,6 +3441,65 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
             {/* Left Column - Form Fields */}
             <div className="create-service-work-col-left">
               <div className="create-service-work-section-card" style={{ marginBottom: '8px' }}>
+
+                {/* Charger Operation Type Toggle */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', paddingBottom: '10px', borderBottom: '1px solid #f0f0f0' }}>
+                  <span style={{ fontSize: '13px', color: '#595959', fontWeight: 500 }}>Charger Operation Type</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span
+                      style={{
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        color: chargerOperationType === 'Client' ? '#ffffff' : '#595959',
+                        backgroundColor: chargerOperationType === 'Client' ? '#E23151' : '#f0f0f0',
+                        padding: '2px 10px',
+                        borderRadius: '12px 0 0 12px',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s',
+                        userSelect: 'none'
+                      }}
+                      onClick={() => {
+                        setChargerOperationType('Client');
+                        setSelectedClientName(undefined);
+                        createWorkForm.setFieldsValue({ chargingStation: undefined, chargePoint: undefined, clientName: undefined, serialNumber: undefined });
+                      }}
+                    >
+                      Client
+                    </span>
+                    <Switch
+                      size="small"
+                      checked={chargerOperationType === 'Network'}
+                      onChange={(checked) => {
+                        const type = checked ? 'Network' : 'Client';
+                        setChargerOperationType(type);
+                        setSelectedClientName(undefined);
+                        createWorkForm.setFieldsValue({ chargingStation: undefined, chargePoint: undefined, clientName: undefined, serialNumber: undefined });
+                      }}
+                      style={{ backgroundColor: chargerOperationType === 'Network' ? '#8c8c8c' : '#E23151' }}
+                    />
+                    <span
+                      style={{
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        color: chargerOperationType === 'Network' ? '#ffffff' : '#595959',
+                        backgroundColor: chargerOperationType === 'Network' ? '#8c8c8c' : '#f0f0f0',
+                        padding: '2px 10px',
+                        borderRadius: '0 12px 12px 0',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s',
+                        userSelect: 'none'
+                      }}
+                      onClick={() => {
+                        setChargerOperationType('Network');
+                        setSelectedClientName(undefined);
+                        createWorkForm.setFieldsValue({ chargingStation: undefined, chargePoint: undefined, clientName: undefined, serialNumber: undefined });
+                      }}
+                    >
+                      Network
+                    </span>
+                  </div>
+                </div>
+
                 <Form.Item
                   name="title"
                   label={<span>Work Title <span style={{ color: '#ff4d4f' }}>*</span></span>}
@@ -3476,37 +3547,117 @@ const NumberFilterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFil
                   </Select>
                 </Form.Item>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                  <Form.Item
-                    name="chargingStation"
-                    label={<span>Charging Station <span style={{ color: '#ff4d4f' }}>*</span></span>}
-                    rules={[
-                      { required: true, message: 'Please select a charging station.' }
-                    ]}
-                    style={{ marginBottom: 8 }}
-                  >
-                    <Select placeholder="Choose charge station">
-                      <Option value="Shell Recharge">Shell Recharge</Option>
-                      <Option value="Tesco Extra">Tesco Extra</Option>
-                      <Option value="Heathrow T5">Heathrow T5</Option>
-                      <Option value="Moto Services">Moto Services</Option>
-                      <Option value="Westfield">Westfield</Option>
-                    </Select>
-                  </Form.Item>
-                  <Form.Item
-                    name="chargePoint"
-                    label="Charge Point"
-                    style={{ marginBottom: 8 }}
-                  >
-                    <Select placeholder="Choose CPID">
-                      <Option value="CP001">CP001</Option>
-                      <Option value="CP002">CP002</Option>
-                      <Option value="CP003">CP003</Option>
-                      <Option value="CP004">CP004</Option>
-                      <Option value="CP005">CP005</Option>
-                    </Select>
-                  </Form.Item>
-                </div>
+                {/* Conditional fields based on Charger Operation Type */}
+                {chargerOperationType === 'Client' ? (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                    <Form.Item
+                      name="clientName"
+                      label={<span>Client Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                      rules={[
+                        { required: true, message: 'Please select a client.' }
+                      ]}
+                      style={{ marginBottom: 8 }}
+                    >
+                      <Select
+                        placeholder="Choose client"
+                        onChange={(val) => {
+                          setSelectedClientName(val);
+                          createWorkForm.setFieldsValue({ serialNumber: undefined });
+                        }}
+                      >
+                        <Option value="TechCorp Solutions">TechCorp Solutions</Option>
+                        <Option value="Mike Chen">Mike Chen</Option>
+                        <Option value="Lisa Rodriguez">Lisa Rodriguez</Option>
+                        <Option value="Metro Transit Authority">Metro Transit Authority</Option>
+                        <Option value="Acme Logistics Pvt Ltd">Acme Logistics Pvt Ltd</Option>
+                        <Option value="Sun Mobility Pvt Ltd">Sun Mobility Pvt Ltd</Option>
+                        <Option value="GreenFleet India">GreenFleet India</Option>
+                      </Select>
+                    </Form.Item>
+                    <Form.Item
+                      name="serialNumber"
+                      label={<span>Serial Number <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                      rules={[
+                        { required: true, message: 'Please select a serial number.' }
+                      ]}
+                      style={{ marginBottom: 8 }}
+                    >
+                      <Select
+                        placeholder={selectedClientName ? 'Select serial number' : 'Select a client first'}
+                        disabled={!selectedClientName}
+                        allowClear
+                        showSearch
+                      >
+                        {selectedClientName === 'TechCorp Solutions' && <>
+                          <Option value="BB78421C6D4408">BB78421C6D4408</Option>
+                          <Option value="BB78421C6D4409">BB78421C6D4409</Option>
+                          <Option value="BB78421C6D4410">BB78421C6D4410</Option>
+                        </>}
+                        {selectedClientName === 'Mike Chen' && <>
+                          <Option value="MC78421A1D0901">MC78421A1D0901</Option>
+                          <Option value="MC78421A1D0902">MC78421A1D0902</Option>
+                          <Option value="MC78421A1D0903">MC78421A1D0903</Option>
+                        </>}
+                        {selectedClientName === 'Lisa Rodriguez' && <>
+                          <Option value="LR99321B2E4411">LR99321B2E4411</Option>
+                          <Option value="LR99321B2E4412">LR99321B2E4412</Option>
+                          <Option value="LR99321B2E4413">LR99321B2E4413</Option>
+                          <Option value="LR99321B2E4414">LR99321B2E4414</Option>
+                        </>}
+                        {selectedClientName === 'Metro Transit Authority' && <>
+                          <Option value="MTA00112C3F5521">MTA00112C3F5521</Option>
+                          <Option value="MTA00112C3F5522">MTA00112C3F5522</Option>
+                          <Option value="MTA00112C3F5523">MTA00112C3F5523</Option>
+                        </>}
+                        {selectedClientName === 'Acme Logistics Pvt Ltd' && <>
+                          <Option value="ACME001X7Y1001">ACME001X7Y1001</Option>
+                          <Option value="ACME001X7Y1002">ACME001X7Y1002</Option>
+                        </>}
+                        {selectedClientName === 'Sun Mobility Pvt Ltd' && <>
+                          <Option value="SUN20240001">SUN20240001</Option>
+                          <Option value="SUN20240002">SUN20240002</Option>
+                        </>}
+                        {selectedClientName === 'GreenFleet India' && <>
+                          <Option value="GF-IN-2024-001">GF-IN-2024-001</Option>
+                          <Option value="GF-IN-2024-002">GF-IN-2024-002</Option>
+                        </>}
+                        {!selectedClientName && <Option value="" disabled>Select a client first</Option>}
+                      </Select>
+                    </Form.Item>
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                    <Form.Item
+                      name="chargingStation"
+                      label={<span>Charging Station <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                      rules={[
+                        { required: true, message: 'Please select a charging station.' }
+                      ]}
+                      style={{ marginBottom: 8 }}
+                    >
+                      <Select placeholder="Choose charge station">
+                        <Option value="Shell Recharge">Shell Recharge</Option>
+                        <Option value="Tesco Extra">Tesco Extra</Option>
+                        <Option value="Heathrow T5">Heathrow T5</Option>
+                        <Option value="Moto Services">Moto Services</Option>
+                        <Option value="Westfield">Westfield</Option>
+                      </Select>
+                    </Form.Item>
+                    <Form.Item
+                      name="chargePoint"
+                      label="Charge Point"
+                      style={{ marginBottom: 8 }}
+                    >
+                      <Select placeholder="Choose CPID">
+                        <Option value="CP001">CP001</Option>
+                        <Option value="CP002">CP002</Option>
+                        <Option value="CP003">CP003</Option>
+                        <Option value="CP004">CP004</Option>
+                        <Option value="CP005">CP005</Option>
+                      </Select>
+                    </Form.Item>
+                  </div>
+                )}
               </div>
 
               <div className="preventive-work-feature">
