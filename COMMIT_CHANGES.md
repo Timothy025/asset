@@ -2,6 +2,21 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 67e3373
+**Date:** 2026-09-25 17:59:06 +0530
+**Message:** refactor(work-order): remove Cancel Template button in favor of Select clear icon
+
+**Files Modified:**
+- src/components/IssueWorkModal/IssueWorkModal.tsx
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+- **Removed Cancel Template Button (`ReactiveMaintenancePage.tsx`, `IssueWorkModal.tsx`)**:
+  - Removed the standalone `<Button>Cancel Template</Button>` located beside the template selector in the Tasks panel header for both the reactive maintenance page creation drawer and the issue/work modal.
+  - Template deselection remains smoothly supported via the built-in `allowClear` / `onClear` icon in the Ant Design `<Select>` dropdown.
+
+---
+
 ## Commit: efe75c8
 **Date:** 2026-09-25 16:07:40 +0530
 **Message:** fix(reactive): fix vertical text alignment and knob position on Charger Operation Type toggle
