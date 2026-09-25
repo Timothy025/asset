@@ -2,6 +2,1055 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 8d4b8ed
+**Date:** 2026-09-25 14:28:38 +0530
+**Message:** feat(reactive-maintenance): add Charger Operation Type toggle with Client/Network mode in Create Reactive Work modal
+
+**Files Modified:**
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+- **Charger Operation Type Toggle Added (`ReactiveMaintenancePage.tsx`)**:
+  - Added `chargerOperationType` state (`'Client' | 'Network'`, default `'Network'`) and `selectedClientName` state to track the toggle value and cascade-select the serial number.
+  - Rendered a pill-style **Client | Network** toggle at the top of the Create Reactive Maintenance modal's left column, above the Title field, visually matching the screenshot design: active pill fills `#E23151` (Client) or `#8c8c8c` (Network); inactive side remains `#f0f0f0` with dark text.
+  - When **Network** (default): the form shows `Charging Station` (required) and `Charge Point` fields — exactly the existing behaviour.
+  - When **Client**: the form shows `Client Name` (required, dropdown of client names) and `Serial Number` (required, cascaded dropdown — disabled and showing `Select a client first` until a client is chosen, then populated with that client's serial numbers).
+  - Serial number options are keyed per client: TechCorp Solutions, Mike Chen, Lisa Rodriguez, Metro Transit Authority, Acme Logistics Pvt Ltd, Sun Mobility Pvt Ltd, GreenFleet India each have 2–4 realistic serial numbers.
+  - Switching the toggle resets both client/serial and station/chargepoint fields via `createWorkForm.setFieldsValue(...)`.
+  - `handleCloseCreateWorkModal` resets `chargerOperationType` back to `'Network'` and clears `selectedClientName`.
+  - `finishCreateWork` updated: `location` now resolves from `clientName` first, then `chargingStation`; `charger` resolves from `chargePoint` first, then `serialNumber`.
+  - `handleCreateWork` updated: `stationFromValues` now falls back through `clientName → chargingStation → selectedChargingStation`.
+
+---
+
+## Commit: bb4d7fc
+**Date:** 2026-09-25 12:15:24 +0530
+**Message:** fix(checklist): align all kebab action dots in straight vertical line
+
+**Files Modified:**
+- src/components/ChecklistModal/ChecklistModal.css
+
+**Summary:**
+- **Aligned Kebab Action Dots Vertically Across All Tasks (`ChecklistModal.css`)**:
+  - Prevented premature row-wrapping on task rows (`.checklist-work-task--row .checklist-work-task-header`) by setting `flex-wrap: nowrap; gap: 16px; width: 100%;` and giving the task title `flex: 1 1 auto; min-width: 0;` so title and options stay on one line on desktop views while gracefully allowing long titles to wrap internally.
+  - Added `margin-left: auto;` to `.checklist-work-task-header-actions` and `.checklist-work-task--row .checklist-work-task-header-actions` to firmly dock kebab action dots to the right edge.
+  - Removed 4px right padding discrepancy (`padding-right: 0`) from `.checklist-work-sections--document .checklist-work-nest-header` to guarantee pixel-perfect vertical alignment with section and checklist headers.
+  - Normalized `.checklist-work-task-more-btn` with fixed 24px square dimensions (`width: 24px`, `height: 24px`, `padding: 0`), preventing slight offset variations.
+  - Added responsive wrapping under `@media (max-width: 576px)` with `justify-content: space-between` to maintain straight vertical alignment of kebab action buttons even on mobile viewports.
+
+---
+
+## Commit: 1663925
+**Date:** 2026-09-25 11:38:23 +0530
+**Message:** feat(solar): add solar reactive maintenance works and wire solar inspection images in PM and RM
+
+**Files Modified:**
+- src/components/ChecklistModal/ChecklistModal.tsx
+- src/components/WorkDetailsModal/WorkDetailsModal.tsx
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+- src/utils/mediaRemarks.ts
+
+**Summary:**
+- **Solar Images in Reactive Maintenance & Dynamic Solar Context (`mediaRemarks.ts`)**:
+  - Enhanced `isSolarEvidenceItem`, `exampleAttachmentValues`, and `exampleAttachmentRemarks` to accept an optional `context?: { isSolar?: boolean }` parameter.
+  - Added dedicated mappings for Reactive Maintenance tasks (`rm_t_1_7`, `rm_t_4_5`, `rm_t_5_7`) when executed in solar context to use authentic solar photos (`solar-dusty.jpg`, `solar-clean.jpg`, `solar-structure-torque.jpg`, `solar-structure-mount.jpg`, `solar-weed-control.jpg`) with detailed technical remarks, eliminating all EV charger image fallbacks for solar work orders.
+- **Solar Reactive Maintenance Works Added (`ReactiveMaintenancePage.tsx`)**:
+  - Added 3 realistic solar reactive work orders to `serviceWorksData`:
+    - `RM103`: "Solar Inverter Grid Trip & String DC Disconnect Rectification" at "Bhadla Solar Park - Array Block 1", Rajasthan (Working / Urgent) with Sungrow SG250HX Inverter.
+    - `RM104`: "Solar PV Tracker Alignment & Actuator Drive Motor Repair" at "Charanka Solar Park - Row 12", Gujarat (Unassigned / High) with Nextracker Horizon Drive.
+    - `RM105`: "Solar Module Hotspot & Cracked Glass String Rectification" at "Pavagada Solar Park - Sector 4", Karnataka (Completed / Medium) with Trina Solar Vertex 670W.
+  - Updated `chargingStationTreeData` and table filters to automatically group solar plants and generate clean `SOL-ARR-RM10x` asset IDs instead of charger `CP00...` IDs.
+  - Updated table column headers to "Charging station / Site" and "Asset / Charger Details", and wired ID click directly to open `WorkDetailsModal`.
+- **Solar Context in WorkDetailsModal & ChecklistModal (`WorkDetailsModal.tsx`, `ChecklistModal.tsx`)**:
+  - Updated `WorkDetailsModal.tsx` to detect solar works and provide realistic solar comments ("Solar array inspection and inverter diagnostics completed...") instead of charger firmware update comments.
+  - Passed `{ isSolar }` flag into `exampleAttachmentValues` and `exampleAttachmentRemarks` when building reactive checklists and when switching templates in `ChecklistModal.tsx`.
+  - Adapted labels dynamically in `ChecklistModal.tsx` for solar works: displays "Plant / Site Name", "Array / Asset ID", and "Site Contact" with zero charger terminology.
+- **Preventive Maintenance Fix (`PreventiveMaintenance.tsx`)**:
+  - Passed `{ isSolar: isSolarTask }` into `exampleAttachmentRemarks` and `exampleAttachmentValues` when viewing PM checklists, ensuring solar template tasks use solar photos.
+
+---
+
+## Commit: 818f64c
+**Date:** 2026-09-25 11:21:14 +0530
+**Message:** feat(solar): integrate authentic solar images, remove charger references, and add Solar PM policy
+
+**Files Modified:**
+- public/images/solar/solar-clean.jpg
+- public/images/solar/solar-dusty.jpg
+- public/images/solar/solar-structure-mount.jpg
+- public/images/solar/solar-structure-torque.jpg
+- public/images/solar/solar-weed-control.jpg
+- public/images/solar/solar-weed-spray.jpg
+- src/utils/mediaRemarks.ts
+- src/utils/policyManagement.ts
+- src/pages/MasterData/PolicyTab.tsx
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+- src/components/ChecklistModal/ChecklistModal.tsx
+
+**Summary:**
+- **Added Dedicated Solar Imagery (`public/images/solar/`)**:
+  - Added high-resolution authentic solar maintenance photos: `solar-dusty.jpg`, `solar-clean.jpg`, `solar-weed-spray.jpg`, `solar-weed-control.jpg`, `solar-structure-torque.jpg`, and `solar-structure-mount.jpg`.
+- **Wired Solar Media & Remarks (`mediaRemarks.ts`)**:
+  - Created `SOLAR_DEMO_PHOTOS` and `isSolarEvidenceItem` detection helper.
+  - Mapped solar tasks (`smc_t_3_3`, `swm_t_3_2`, `ssm_t_3_3`) to solar before/after cleaning, weed spraying, and structure torque verification photos with contextual remarks instead of EV charger media.
+- **Removed Charger References from Solar Templates (`PreventiveMaintenance.tsx`)**:
+  - Added `TMP_SOLAR_01`, `TMP_SOLAR_02`, `TMP_SOLAR_03` to `usePmWorkChecklist` in `handleViewWork`, loading their actual structured sections and checklists.
+  - Replaced charger dummy fallback with solar inspection tasks and solar photos for solar works.
+  - Set `workType: 'Station'` for solar plant tasks (keys 12, 13, 14) in `stationWorkKeys`.
+  - Bumped PM localStorage cache key to `pm_tasks_state_v20`.
+- **Added Solar Maintenance & Approver Policies (`policyManagement.ts`, `PolicyTab.tsx`)**:
+  - Updated `POL-006` to `Solar Plant Preventive Maintenance Policy` covering `Solar Module Cleaning` (2 weeks), `Solar Plant Weed Management` (3 months), and `Solar Module Structure Maintenance` (6 months) linked directly to `TMP_SOLAR_01`, `TMP_SOLAR_02`, and `TMP_SOLAR_03`.
+  - Added `POL-012` `Solar Plant O&M Policy` to `INITIAL_PM_POLICIES` with dedicated solar lead/assignees and solar reactive scopes.
+  - Bumped policy keys to `approver-policies-v10` and `pm-policies-list-v8` with automatic localStorage migration in `PolicyTab.tsx`.
+- **Solar Context in Checklist Modal (`ChecklistModal.tsx`)**:
+  - Adapted field labels dynamically to "Plant / Site Name" and "Array / Asset ID" instead of "Charge Station Name" and "Charge Point" for solar works.
+  - Connected `SOLAR_DEMO_PHOTOS` to modal attachment fallback.
+
+---
+
+## Commit: 763f689
+**Date:** 2026-09-25 10:43:09 +0530
+**Message:** fix(pm): update localStorage cache key from v18 to v19
+
+**Files Modified:**
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+
+**Summary:**
+- Bumped localStorage cache key from `pm_tasks_state_v18` to `pm_tasks_state_v19` across the Preventive Maintenance page (`src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`) to trigger fresh state initialization and ensure newly seeded Solar PM tasks are properly loaded.
+
+---
+
+## Commit: 9bdc87f
+**Date:** 2026-09-24 14:37:20 +0530
+**Message:** feat(templates): add structured Section and Checklist hierarchy for Solar PM templates in master data
+
+**Files Modified:**
+- src/data/solarPmWorkTemplates.ts
+- src/data/mockTemplateData.ts
+- src/utils/templateChecklistGroups.ts
+
+**Summary:**
+- **Created Dedicated Solar PM Template Definitions (`solarPmWorkTemplates.ts`)**:
+  - **A. Solar Module Cleaning (`TMP_SOLAR_01`)**:
+    - Section: `Preventive Maintenance – Module Cleaning`
+    - Checklist 1 – Pre-Cleaning Inspection (5 tasks: visible damage check, cracked/broken modules, heavy dust accumulation, bird droppings/contamination, abnormal condition notes).
+    - Checklist 2 – Cleaning Activity (4 tasks: clean module surface, surface safety assurance, water quality suitability check, visible dirt removal verification).
+    - Checklist 3 – Post-Cleaning Inspection (4 tasks: cleaned module inspection, cleaning damage verification, before/after photo capture, completion details).
+  - **B. Solar Plant Weed Management (`TMP_SOLAR_02`)**:
+    - Section: `Preventive Maintenance – Weed Spraying`
+    - Checklist 1 – Area Inspection (4 tasks: designated plant area inspection, excessive vegetation identification, structure vegetation check, electrical equipment vegetation check).
+    - Checklist 2 – Weed Spraying (4 tasks: designated weed spraying execution, safe distance from electrical equipment, chemical handling procedure compliance, chemical/material record).
+    - Checklist 3 – Post-Activity Inspection (3 tasks: treated area verification, activity photo capture, observation notes).
+  - **C. Solar Module Structure Maintenance (`TMP_SOLAR_03`)**:
+    - Section: `Preventive Maintenance – Structure Tightening`
+    - Checklist 1 – Structure Inspection (4 tasks: mounting structures inspection, loose fasteners check, corrosion check, structural alignment check).
+    - Checklist 2 – Tightening (3 tasks: loose fasteners tightening, torque verification, damaged fasteners replacement).
+    - Checklist 3 – Final Inspection (4 tasks: tightened structures verification, module alignment check, structure photo capture, observation notes).
+- **Master Data & Template Builder Integration (`mockTemplateData.ts`, `templateChecklistGroups.ts`)**:
+  - Connected the 3 solar templates in `buildMockTemplateData` to use `SOLAR_MODULE_CLEANING_WORK_TASKS`, `SOLAR_WEED_MANAGEMENT_WORK_TASKS`, and `SOLAR_STRUCTURE_MAINTENANCE_WORK_TASKS`.
+  - Added the solar templates to `MASTER_TEMPLATES` in `templateChecklistGroups.ts`.
+  - Added template title and section aliases (`Preventive Maintenance – Module Cleaning`, `Preventive Maintenance – Weed Spraying`, `Preventive Maintenance – Structure Tightening`) to `resolveWorkTemplateByRef` and `TEMPLATE_ALIASES`.
+
+---
+
+## Commit: c280419
+**Date:** 2026-09-24 14:33:14 +0530
+**Message:** feat(templates): add Default Template – Reactive Maintenance to template master data and reactive module
+
+**Files Modified:**
+- src/data/reactiveMaintenanceWorkTemplate.ts
+- src/data/mockTemplateData.ts
+- src/utils/templateChecklistGroups.ts
+- src/pages/MasterData/MasterDataPage.tsx
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+- **Created Dedicated Work Template (`reactiveMaintenanceWorkTemplate.ts`)**:
+  - Defined `Default Template – Reactive Maintenance` (`TMP_REACTIVE_01`) with 6 hierarchical sections, 6 checklists, and 39 tasks matching the exact specification:
+    - **Section 1 – Initial Issue Assessment** (Checklist: Initial Issue Assessment — 7 tasks: asset ID, asset type dropdown, breakdown datetime, report datetime, symptom/problem, error/alarm code, asset photos).
+    - **Section 2 – Safety & Isolation** (Checklist: Safety Inspection — 5 tasks: safe work area radio, hazard identification, equipment isolation, isolation verification, PPE confirmation).
+    - **Section 3 – Diagnosis** (Checklist: Fault Diagnosis — 7 tasks: visible damage inspection, alarm/fault history check, I/O condition check, cables/terminals inspection, protection devices check, root cause identification, diagnostic findings).
+    - **Section 4 – Corrective Maintenance** (Checklist: Rectification — 6 tasks: corrective action performed, component replacement, spare/consumable used, quantity used, completed repair photos, additional observations).
+    - **Section 5 – Testing & Restoration** (Checklist: Equipment Restoration — 7 tasks: remove tools/connections, restore operating condition, verify operation, active alarms check, normal parameters verification, availability confirmation, post-maintenance evidence).
+    - **Section 6 – Closure** (Checklist: Work Closure — 7 tasks: final root cause, corrective action performed, downtime, spare replacement required radio, further maintenance required radio, final observations, handback confirmation to O&M team).
+- **Template Master Data Integration (`mockTemplateData.ts`, `templateChecklistGroups.ts`, `MasterDataPage.tsx`)**:
+  - Prepended `Default Template – Reactive Maintenance` to `WORK_MOCK_TEMPLATES` and `MASTER_TEMPLATES`.
+  - Added resolution aliases (`Default Template - Reactive Maintenance`, `Reactive Maintenance`, `Default Reactive Maintenance`) in `resolveWorkTemplateByRef` and `TEMPLATE_ALIASES`.
+  - Wired task data in `buildMockTemplateData` so all 6 sections and 39 tasks render in Template Builder, Work Details, and Checklist modals.
+  - Added the template (and solar templates) to `templatesData` in `MasterDataPage.tsx` so they appear in Master Data -> Templates table.
+- **Reactive Maintenance Module Integration (`ReactiveMaintenancePage.tsx`)**:
+  - Added 2 reactive maintenance work orders (`RM101` and `RM102`) to `serviceWorksData` using `Default Template – Reactive Maintenance` across Unassigned and Working stages.
+  - Set `Default Template – Reactive Maintenance` as the automatic default selection when opening the Create Work modal in Reactive Maintenance.
+
+---
+
+## Commit: eebec85
+**Date:** 2026-09-24 14:21:13 +0530
+**Message:** feat(asset): change terminology from configure columns to edit fields and preserve stable field keys
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+- **Terminology Update**:
+  - Replaced "Configure Columns" with "Edit Fields" across sidebar tooltips, section action buttons, modal titles, and empty states in `AssetTab.tsx`.
+  - Replaced "Columns" / "Column Name" with "Fields" / "Field Name" in the modal table header, placeholders, and action buttons.
+- **Data Protection (Stable Field Keys)**:
+  - Preserved each field's internal unique `name` / slug when editing labels in `handleSaveModal`, preventing loss of existing asset record values when field labels are renamed.
+
+---
+
+## Commit: e92b59d
+**Date:** 2026-09-24 14:21:06 +0530
+**Message:** feat(pm): add Solar Module Cleaning, Weed Management, and Structure Maintenance to PM module table
+
+**Files Modified:**
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+
+**Summary:**
+- Added 3 Solar PM work rows to the PM module's `maintenanceTasks` seed data (keys `12`, `13`, `14`):
+  - **WID:1658** — Solar Module Cleaning (TMP_SOLAR_01) — Solar Plant Alpha, Rajasthan, Unassigned
+  - **WID:1659** — Solar Plant Weed Management (TMP_SOLAR_02) — Solar Plant Beta, Gujarat, Assigned
+  - **WID:1660** — Solar Module Structure Maintenance (TMP_SOLAR_03) — Solar Plant Gamma, Tamil Nadu, Working
+- Updated `ALLOWED_PM_TITLES` set to include the 3 Solar template titles.
+- Bumped `PM_SEED_COUNT` from 12 to 15.
+- Updated localStorage key from `pm_tasks_state_v17` → `pm_tasks_state_v18` (forces re-seed in browser).
+- Added Solar template IDs to `isPmTemplate` resolver check.
+- Added `taskOffsets` for keys 12 (5 days), 13 (15 days), 14 (40 days).
+
+---
+
+
+**Date:** 2026-09-24 14:14:23 +0530
+**Message:** feat(asset): enable adding dropdown options dynamically on Enter in column setup and record form
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/data/mockTemplateData.ts
+
+**Summary:**
+- **Dynamic Tag-based Options in Column Config (`AssetTab.tsx`)**:
+  - Replaced text input in the column configuration modal with `<Select mode="tags">` so typing text and pressing Enter (or comma) instantly adds options as interactive chips.
+  - Styled tags inside the input to match the grey chip design (`#f1f5f9` background, `#cbd5e1` border, `#334155` text) with individual remove buttons.
+  - Added pending blur handler to ensure typed text is saved even if Enter is not pressed before clicking Save.
+- **On-the-fly Option Creation in Record Modal (`AssetTab.tsx`)**:
+  - Enhanced record modal dropdowns with `showSearch`, `onInputKeyDown` (Enter key commits new options), and a `dropdownRender` footer input (`Add option & press Enter` + `Add` button).
+  - Automatically updates and persists the section's custom column definitions when a new option is added during record entry.
+- **Solar PM Templates Added to Work TemplateBuilder (`mockTemplateData.ts`)**:
+  - Prepended 3 new Preventive Maintenance templates at the top of `WORK_MOCK_TEMPLATES`: `Solar Module Cleaning` (TMP_SOLAR_01), `Solar Plant Weed Management` (TMP_SOLAR_02), `Solar Module Structure Maintenance` (TMP_SOLAR_03).
+  - Each template has 3 checklists with 3–5 tasks each (checkbox, textarea, image data types).
+  - Added corresponding `buildMockTemplateData` cases so each template renders its full task list when opened.
+
+---
+
+## Commit: 11027c1
+**Date:** 2026-09-24 13:03:43 +0530
+**Message:** feat(asset): render dropdown column values as grey chips in table
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/utils/assetManagement.ts
+
+**Summary:**
+- Rendered values for any column configured with `dropdown` (or `select`) data type as subtle grey chips (`Tag` with `#f1f5f9` background, `#cbd5e1` border, `#334155` text) inside the asset records table.
+- Updated `EV_CHARGER_DEFAULT_COLUMNS` in `assetManagement.ts` so the `Type` column has `dataType: 'dropdown'` with options `['DC', 'AC']`.
+
+---
+
+## Commit: e54514e
+**Date:** 2026-09-24 12:54:14 +0530
+**Message:** feat(asset): update top Add Asset button text to Add New Asset
+
+**Files Modified:**
+- src/pages/MasterData/MasterDataPage.tsx
+
+**Summary:**
+- Updated the header button text in `MasterDataPage.tsx` from `Add Asset` to `Add New Asset` when the Asset tab is active (`getAddButtonText`).
+
+---
+
+## Commit: df47296
+**Date:** 2026-09-24 12:39:33 +0530
+**Message:** feat(asset): add dropdown data type with dynamic options input in place of unit
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/pages/MasterData/AssetTab.css
+- src/utils/assetManagement.ts
+
+**Summary:**
+Added Dropdown data type support and dynamic options input to Asset Column Configuration:
+- **Custom Column Data Type (`assetManagement.ts`)**:
+  - Added `'dropdown'` to `CustomColumnDataType` alongside `'text'`, `'number'`, and `'date'`.
+  - Updated legacy loader normalization to preserve dropdown columns and map legacy select types to dropdown.
+- **Dynamic Options Input (`AssetTab.tsx`, `AssetTab.css`)**:
+  - Added `Dropdown` to `DATA_TYPE_OPTIONS` in the Column Configuration modal.
+  - Dynamically switched the 3rd column field: displays `Add options (e.g. Option 1, Option 2)` text input when `dataType === 'dropdown'`, and the standard `Unit` input for `text` and `number` (disabled for `date`).
+  - Updated header to `Unit / Options` and expanded grid column proportions (`1.1fr 130px 1.4fr 65px 36px`) and modal width (`780px`) for comfortable option editing.
+- **Asset Record Form Integration (`AssetTab.tsx`)**:
+  - Configured the Add/Edit Asset record modal to render an Ant Design `<Select>` dropdown populated with the configured options for dropdown columns.
+  - Added fallback selection for dropdown column data in the table view.
+
+---
+
+## Commit: a7d8eea
+**Date:** 2026-09-24 12:26:14 +0530
+**Message:** style(asset): remove sidebar dot and dark line, style active state matching role management side nav
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/pages/MasterData/AssetTab.css
+
+**Summary:**
+Aligned the asset secondary sidebar styling with the User Management and Role Creation navigation:
+- **Removed Bullets / Dots (`AssetTab.tsx`, `AssetTab.css`)**:
+  - Removed `.asset-sidebar-item-dot` from each sidebar item.
+- **Removed Dark/Red Left Border (`AssetTab.css`)**:
+  - Removed `border-left` indicator from `.asset-sidebar-item` and `.asset-sidebar-item.active`.
+- **Role Creation Matching Active State (`AssetTab.css`)**:
+  - Styled the selected sidebar item with solid primary `#E23151` background and crisp white text (`color: #ffffff`), matching `.module-category.active` from `RoleManagement`.
+  - Configured active item count badge with translucent white pill styling (`background: rgba(255, 255, 255, 0.25)`).
+  - Configured hover action buttons to display in white with subtle highlight on active item hover.
+
+---
+
+## Commit: c101f3a
+**Date:** 2026-09-24 12:21:58 +0530
+**Message:** feat(asset): remove Add button from bottom of section table
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+Removed the footer add button from the bottom of the section asset table:
+- **Table Footer Cleanup (`AssetTab.tsx`)**:
+  - Removed the `footer` prop from the section asset `<Table>`, removing the redundant "+ Add Asset to [Section Name]" button at the bottom of the table.
+  - Asset record creation remains clearly positioned via the header "+ Add Asset" action button.
+
+---
+
+## Commit: ab0b416
+**Date:** 2026-09-24 12:11:09 +0530
+**Message:** feat(asset): remove count pills and add section Delete button with popconfirm
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+Updated the section content header in the Asset tab:
+- **Removed Count Pills (`AssetTab.tsx`)**:
+  - Removed the `[# Assets]` and `[# Columns]` pill badges from the section content header.
+- **Added Delete Button with Confirmation Pop-up (`AssetTab.tsx`)**:
+  - Placed a `Delete` danger button at the far right corner of the section header actions bar.
+  - Wrapped with an Ant Design `Popconfirm` featuring title, description, and Yes/No buttons (`okButtonProps={{ danger: true }}`) to safely confirm section removal.
+
+---
+
+## Commit: 3177ba4
+**Date:** 2026-09-24 12:07:18 +0530
+**Message:** feat(asset): remove sidebar plus button and render asset type in Tag
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+Cleaned up sidebar header actions and rendered asset type in an Ant Design Tag:
+- **Left Sidebar Header (`AssetTab.tsx`)**:
+  - Removed the `+` icon button on the right side of the Asset Types sidebar title row to keep the layout minimal and avoid duplicate creation entry points.
+- **Asset Table Type Column (`AssetTab.tsx`)**:
+  - Rendered `Type` column values inside an Ant Design `<Tag>` component (blue for DC, cyan for AC) with clean padding and rounded corners, matching the application's design system.
+
+---
+
+## Commit: 86556b4
+**Date:** 2026-09-24 11:52:22 +0530
+**Message:** feat(asset): replace accordion with left side secondary sidebar navigation
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/pages/MasterData/AssetTab.css
+
+**Summary:**
+Replaced the accordion/collapse sections layout in the Asset tab with a clean, responsive left-side secondary sidebar navigation layout:
+- **Left Secondary Sidebar (`AssetTab.tsx`, `AssetTab.css`)**:
+  - Implemented a dedicated sidebar displaying all asset types/sections (`EV Charger`, `Solar Inverter`, `Battery Energy Storage System`, `Transformer`, `Solar PV Modules`, etc.).
+  - Sidebar header includes section count badge, quick "+ Add New Asset Type" action button, and an instant search box to filter sections.
+  - Sidebar items display a colored dot indicator, active selection state with primary `#E23151` accent border and soft background, asset count badge, and hover action buttons ("Configure Columns" and "Delete Section" with confirmation).
+- **Main Right Content Area**:
+  - Displays the currently selected section header with title, asset count, column count, "Configure Columns" outline button, and primary "+ Add Asset" button.
+  - Interactive table displaying the assets of the selected section with sorting, pagination, and edit/delete actions.
+  - Table footer with convenient "+ Add Asset to [Section Name]" button.
+  - Clean empty state if a section has no assets or if no sections exist.
+
+---
+
+## Commit: d6920f6
+**Date:** 2026-09-23 15:07:46 +0530
+**Message:** feat(master-data): remove Chargers tab from master data
+
+**Files Modified:**
+- src/pages/MasterData/MasterDataPage.tsx
+
+**Summary:**
+Removed the "Chargers" tab from the Master Data page:
+- **Tabs Cleanup (`MasterDataPage.tsx`)**:
+  - Removed the `chargers` tab item from the `Tabs` items configuration.
+  - Removed obsolete `chargers` tab references from `getAddButtonText` and `handleAddClick`.
+  - Master Data now displays the remaining active tabs: Asset, Templates, Spares, Milestone Templates, Rules, etc.
+
+---
+
+## Commit: 1d55dae
+**Date:** 2026-09-23 14:51:23 +0530
+**Message:** feat(asset): remove Add Section button from top bar, keeping only Expand all / Collapse all
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+Removed the "Add Section" button from the top right bar of the Asset tab:
+- **Cleaned Top Bar (`AssetTab.tsx`)**:
+  - Removed the redundant "+ Add Section" link button from the top action bar since section/asset creation is handled via the page header "+ Add Asset" button.
+  - Kept only the right-aligned "Expand all" / "Collapse all" toggle button with its dynamic label and clean link styling.
+
+---
+
+## Commit: edff59c
+**Date:** 2026-09-23 12:56:39 +0530
+**Message:** feat(asset): render Connectors column as plain number without icons or chips
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+Updated the Connectors column rendering in the section tables:
+- **Plain Number Rendering (`AssetTab.tsx`)**:
+  - Removed connector SVG icons and blue count chip tag from the Connectors column.
+  - Connectors now render cleanly as a plain numeric value matching other standard numeric columns (e.g. `Power (kW)`).
+
+---
+
+## Commit: c181b40
+**Date:** 2026-09-23 12:51:42 +0530
+**Message:** feat(asset): match collapse all and expand UI with custom columns Project Details page
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+Aligned the "Expand all" / "Collapse all" and section actions top bar UI in the Asset tab to match the Custom Columns > Project Details page:
+- **Top Action Bar Layout (`AssetTab.tsx`)**:
+  - Replaced the single-link button header with the standard Project Details top bar layout: `Add Section` link button (with `+` icon) alongside the `Expand all` / `Collapse all` toggle button with `gap: 12px` and right alignment.
+  - Applied the exact styling: `type="link"`, `size="small"`, `padding: 0`, `height: auto`, and brand primary color `#E23151`.
+- **Toggle State Logic Alignment (`AssetTab.tsx`)**:
+  - Updated toggle calculation: `areAllSectionsCollapsed = sections.length === 0 || sections.every(s => !activeKeys.includes(s.name))`.
+  - Displays `Expand all` when all sections are collapsed, and `Collapse all` when any or all sections are open, matching the behavior and label conventions of Project Details.
+
+---
+
+## Commit: 459804f
+**Date:** 2026-09-23 12:45:51 +0530
+**Message:** feat(asset): update EV Charger to exact 5 columns with real models and connector counts
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/utils/assetManagement.ts
+
+**Summary:**
+Configured the EV Charger section table to strictly match the requested 5 columns (`OEM`, `Model`, `Type`, `Power (kW)`, `Connectors`) with real market charger specifications and verified connector counts:
+- **EV Charger Column Schema (`EV_CHARGER_DEFAULT_COLUMNS`)**:
+  - Restricted EV Charger schema to exactly 5 columns: `OEM` (`text`), `Model` (`text`), `Type` (`text`), `Power (kW)` (`number`, unit kW), and `Connectors` (`number`).
+  - Removed obsolete columns (`Connector Types`, `Warranty Duration (Months)`, `SLA Duration (Days)`).
+- **Real Market EV Chargers & Accurate Connector Counts (`INITIAL_ASSET_RECORDS`)**:
+  - Populated EV Charger records with verified real models:
+    - `ABB` - `Terra 54` (DC, 50 kW, 2 connectors)
+    - `ABB` - `TerraDCWallBox24KW` (DC, 24 kW, 2 connectors)
+    - `Exicom` - `EVDC Harmony 60kW.` (DC, 60 kW, 2 connectors)
+    - `Exicom` - `EVDC Harmony 30kW` (DC, 33 kW, 2 connectors)
+    - `TellusPower` - `Green Fast Charger TP` (DC, 60 kW, 2 connectors)
+    - `ADORDigatron` - `Quench 60` (DC, 60 kW, 2 connectors)
+    - `ABB` - `Terra54HV` (DC, 50 kW, 1 connector)
+    - `ABB` - `TerraACWallbox22KW` (AC, 22 kW, 1 connector)
+    - `ABB` - `Terra54HVCJG` (DC, 50 kW, 3 connectors)
+- **Table Cell Rendering (`AssetTab.tsx`)**:
+  - Enhanced `OEM` column with medium bold typography (`fontWeight: 500`).
+  - Enhanced `Connectors` column to display connector SVG icons (`/connectors/css2.svg`, `type2.svg`, `chademo.svg`) along with the numeric badge count matching the catalog layout.
+- **Storage Migration (`assetManagement.ts`)**:
+  - Automatically resets cached EV Charger schema in `localStorage` to the 5 standard columns and backfills existing records with real specifications and connector counts.
+
+---
+
+## Commit: ca21314
+**Date:** 2026-09-23 12:35:43 +0530
+**Message:** style(theme): enforce application primary color on primary buttons across application
+
+**Files Modified:**
+- src/App.css
+- src/App.tsx
+- src/pages/MasterData/AssetTab.css
+- src/styles/theme.ts
+
+**Summary:**
+Standardized and enforced the application primary color (`#E23151`) on all primary buttons and modals across the application:
+- **Button Theme Tokens (`App.tsx`)**:
+  - Corrected `Button.primaryColor` to `#ffffff` (text color token for solid primary buttons) to eliminate red-on-red text issues in Ant Design 5.
+- **Shared Button Style (`theme.ts`)**:
+  - Added `backgroundColor: colors.primary.main` and `borderColor: colors.primary.main` to `primaryButtonStyle` so all components and modals inheriting this object render with `#E23151`.
+- **Global & Modal Primary Button CSS (`App.css` & `AssetTab.css`)**:
+  - Added global styling for `.ant-btn-primary:not(:disabled):not(.ant-btn-dangerous)` with `#E23151` background/border, `#F04161` on hover/focus, and `#D12141` on active states.
+  - Specifically targeted `.ant-modal .ant-modal-footer .ant-btn-primary` and `.asset-tab-container .ant-btn-primary` to guarantee consistent primary branding across modals and asset tab views.
+
+---
+
+## Commit: 4ab72ce
+**Date:** 2026-09-23 12:30:36 +0530
+**Message:** feat(asset): remove configure columns button from section table footer
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+Removed the "Configure Columns" button from the bottom footer of each asset section table:
+- **Cleaned Section Table Footer (`AssetTab.tsx`)**:
+  - Removed the secondary "Configure Columns" button from the table footer, keeping only the prominent "+ Add Field" button.
+  - Column schema customization and management remain accessible via the edit icon in each section's header bar.
+
+---
+
+## Commit: 8bc030e
+**Date:** 2026-09-23 12:28:51 +0530
+**Message:** feat(asset): add solar energy asset types, custom columns, and sample records
+
+**Files Modified:**
+- src/utils/assetManagement.ts
+
+**Summary:**
+Added solar energy asset types, custom schema columns, and rich populated asset records to Master Data > Assets:
+- **Solar Energy Asset Types (`INITIAL_ASSET_TYPES`)**:
+  - `Solar Inverter`: Configured with Capacity (kW), MPPT Trackers, Efficiency (%), and Grid Connection.
+  - `Solar PV Module`: Configured with Peak Power (Wp), Cell Technology, Efficiency (%), and Warranty (Years).
+  - `Battery Storage (BESS)`: Configured with Storage Capacity (kWh), Battery Chemistry, Nominal Voltage (V), and Round-Trip Efficiency (%).
+  - `Solar Combiner Box`: Configured with Input Strings, Max DC Voltage (V), and Surge Protection.
+- **Rich Initial Asset Records (`INITIAL_ASSET_RECORDS`)**:
+  - Added 15 comprehensive solar asset records (`ast-022` through `ast-036`) covering all 4 solar sections with realistic OEMs (SMA Solar, Huawei, Sungrow, Longi Solar, Canadian Solar, JinkoSolar, Tesla Energy, BYD Energy, Fluence, ABB Solar, Phoenix Contact, Eaton) and fully populated column values with no empty cells.
+- **Smart Storage Migration & Backfill (`loadAssetTypesFromStorage` & `loadAssetsFromStorage`)**:
+  - Automatically merges any missing default solar asset types and asset records into existing `localStorage` on initial load.
+  - Generates asset code prefixes for solar categories: `AST-INV` (Solar Inverter), `AST-PVM` (Solar PV Module), `AST-BES` (Battery Storage BESS), and `AST-SCB` (Solar Combiner Box).
+
+---
+
+## Commit: be56371
+**Date:** 2026-09-23 12:25:27 +0530
+**Message:** feat(asset): populate all columns across all asset records with no empty cells
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/utils/assetManagement.ts
+
+**Summary:**
+Fully populated every column with realistic data across all asset records to ensure zero empty cells:
+- **Comprehensive Mock Asset Records (`assetManagement.ts`)**:
+  - Expanded `INITIAL_ASSET_RECORDS` to 21 comprehensive records covering all sections (`EV Charger`, `Transformer`, `Charging Gun / Connector`, `Energy Meter`, `Switchgear`).
+  - Filled every configured attribute (e.g. `powerRatingKva`, `primaryVoltageKv`, `secondaryVoltageV`, `coolingType`, `maxOilTempC`, `standard`, `ratedCurrentA`, `cableLengthM`, `liquidCooled`, `accuracyClass`, `ctPtRatio`, `modbusAddress`, `amrEnabled`, `busbarRatingA`, `incomerBreakerType`, `breakingCapacityKa`, `relayModel`).
+- **Storage Backfilling & Migration (`assetManagement.ts`)**:
+  - Enhanced `loadAssetsFromStorage()` to automatically merge newly added default records for any sections lacking records in `localStorage`.
+  - Added attribute backfilling to guarantee that every loaded asset record has all its corresponding section column attributes populated with valid values and re-persisted to `localStorage`.
+- **Render Fallbacks (`AssetTab.tsx`)**:
+  - Updated `buildSectionAssetTableColumns` column render function to provide automatic fallback derivation for any custom or missing column values based on column data type and row index, guaranteeing that no table cell displays `—` or empty whitespace.
+
+---
+
+## Commit: 04322eb
+**Date:** 2026-09-23 12:21:11 +0530
+**Message:** feat(asset): render configured columns in section table and open configured fields modal on Add Field
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+Implemented dynamic section tables whose columns match the configured schema of each asset type, and wired "Add Field" to open a record modal with inputs for all configured fields:
+- **Dynamic Section Table Columns Matching Asset Schema (`AssetTab.tsx`)**:
+  - Replaced the column metadata list with an interactive asset records `<Table>` whose columns are dynamically built from `section.customColumns` (`OEM`, `Model`, `Type`, `Power (kW)`, `Connectors`, etc.) plus an `Actions` column.
+  - Added sorters (`▲▼`) on every column (numeric or string) matching the catalog design screenshot.
+  - Linked data rows to `assets` (`AssetRecord[]`) loaded from and persisted to `localStorage`.
+- **Configured Fields Modal on "Add Field" (`AssetTab.tsx`)**:
+  - In each section's footer, clicking `Add Field` opens an asset creation modal (`isRecordModalOpen`) populated with input fields for every column configured in that section.
+  - Supports `number` (with unit suffix), `date`, and `text` data types, enforcing mandatory constraints for required columns.
+  - Submitting appends a new `AssetRecord` with dynamic `customAttributes` and refreshes the section table immediately.
+- **Record Edit & Delete Actions (`AssetTab.tsx`)**:
+  - In each table row's `Actions` column, clicking Edit opens the modal pre-filled with the asset's current values for modification, and clicking Delete removes the record with confirmation.
+- **Section Column Schema Management**:
+  - Added `Configure Columns` in the table footer alongside `Add Field`, and preserved the Edit icon on section accordion headers to allow editing/adding/removing columns schema anytime.
+
+---
+
+## Commit: 9bb08ec
+**Date:** 2026-09-23 12:16:39 +0530
+**Message:** feat(asset): limit data types to text, number, date and remove data type column from table
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/utils/assetManagement.ts
+
+**Summary:**
+Streamlined column data type options and simplified the section view table:
+- **Data Type Chooser (`AssetTab.tsx`)**:
+  - Removed `Dropdown` (`select`) and `Yes / No` (`boolean`) from `DATA_TYPE_OPTIONS`.
+  - Retained clean options: `Text`, `Number`, and `Date`.
+  - Removed dropdown options secondary input and dropdown validation from modal column builder.
+- **Section View Table (`AssetTab.tsx`)**:
+  - Removed `Data Type` column from the accordion section `<Table>` definition (`buildSectionTableColumns`).
+  - Removed redundant `Options` column from the table.
+  - Adjusted column widths (`#`: 55px, `Column Name`: 45%, `Unit / Suffix`: 25%, `Mandatory`: 20%, `Action`: 90px) for balanced display.
+- **Default Asset Schemas & Storage Migration (`assetManagement.ts`)**:
+  - Converted `select` data types across default asset types (`EV Charger`, `Transformer`, `Charging Gun / Connector`, `Energy Meter`, `Switchgear`) to `text`.
+  - Added automatic legacy migration in `loadAssetTypesFromStorage()` to convert any stored `select` or `boolean` data types to `text`.
+
+---
+
+## Commit: 7b193b3
+**Date:** 2026-09-23 12:10:29 +0530
+**Message:** feat(asset): purge Common for all section from state and storage
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/utils/assetManagement.ts
+
+**Summary:**
+Thoroughly purged the "Common for all" section from local state initialization, storage loader, and persisted `localStorage`:
+- **State Initialization (`AssetTab.tsx`)**:
+  - Initialized `sections` and `activeKeys` with explicit filters to drop any section with `isCommon` or containing `common` in its name.
+- **Storage Sanitization (`assetManagement.ts`)**:
+  - Enhanced `loadAssetTypesFromStorage()` to case-insensitively purge any section matching `sec.isCommon || sec.name.toLowerCase().includes('common')`.
+  - Automatically re-persists the cleaned asset types list back to `localStorage` immediately upon detection of legacy data to permanently prevent reappearance across sessions.
+
+---
+
+## Commit: 35696bd
+**Date:** 2026-09-23 12:06:30 +0530
+**Message:** feat(asset): remove Common for all section, tag, and subtitles completely
+
+**Files Modified:**
+- src/utils/assetManagement.ts
+- src/pages/MasterData/AssetTab.tsx
+- src/pages/MasterData/AssetTab.css
+
+**Summary:**
+Completely removed the "Common for all" section, "Shared across all Asset Types" tag, and explanatory subtitles across the entire application:
+- **Clean Schema & Restored EV Charger Columns (`assetManagement.ts`)**:
+  - Removed `COMMON_SECTION_NAME` and `COMMON_ASSET_DEFAULT_COLUMNS`.
+  - Restored `OEM` and `Model` directly into `EV_CHARGER_DEFAULT_COLUMNS` as its default initial columns.
+  - Removed the `type-common` section from `INITIAL_ASSET_TYPES`.
+  - Updated `loadAssetTypesFromStorage()` to filter out any stored `Common for all` section and ensure `EV Charger` retains `OEM` and `Model` columns.
+- **Section Accordion & Modal Simplification (`AssetTab.tsx`)**:
+  - Removed `isCommonSection` logic and the `Common to all Asset Types` tag badge.
+  - Simplified `buildSectionTableColumns` to take only `sectionName`.
+  - In `handleSaveModal`, eliminated all special-case `Common for all` conditions, standardizing save and duplicate-name validation for all asset types uniformly.
+  - Updated accordion items so every section has uniform Edit and Delete actions.
+- **Style Cleanup (`AssetTab.css`)**:
+  - Removed `.asset-common-tag` and unused modal card/title/subtitle classes.
+
+---
+
+## Commit: 52017f3
+**Date:** 2026-09-23 12:00:25 +0530
+**Message:** fix(asset): align column headers and input fields in straight line with matching widths
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.css
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+Aligned the column headers and input fields with identical widths and straight vertical alignment using CSS Grid:
+- **CSS Grid Track Sizing (`AssetTab.css`)**:
+  - Replaced inconsistent flexbox track sizing with a synchronized CSS Grid layout (`grid-template-columns: 1fr 140px 100px 70px 36px; gap: 10px; align-items: center;`) on both `.simple-columns-header-row` and `.simple-column-main-row`.
+  - Matched outer padding (`8px 12px`), borders (`1px solid #e2e8f0`), and `box-sizing: border-box` across header cards and row items.
+  - Removed body-level `padding-right: 4px` that was causing subtle horizontal offsets.
+- **Component Cell Standardization (`AssetTab.tsx`)**:
+  - Converted header elements from inline `span` tags (which ignore fixed widths) to structured `.simple-col-header` grid cells.
+  - Set `width: 100%` on all inputs and select components to cleanly fill their assigned grid tracks.
+  - Centered the "Required" header text directly above the centered checkbox and the action trash button.
+
+---
+
+## Commit: b2945b5
+**Date:** 2026-09-23 11:57:45 +0530
+**Message:** feat(asset): streamline create asset modal to only asset type and add column
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+Streamlined the Create Asset / Edit modal to a clean, minimal design focused strictly on the Asset Type and Columns table with Add Column:
+- **Simplified Modal Layout (`AssetTab.tsx`)**:
+  - Removed the "Common for all" section card, separate selector dropdowns, explanatory text, tags, and dividers from the modal.
+  - Set the modal structure to only two clean components:
+    1. **Asset Type \*** input field (prefilled when editing, empty and auto-focused when creating).
+    2. **Columns** table with inline fields (Column Name, Data Type, Unit, Required, trash icon) and the `+ Add Column` button.
+- **Unified State & Column Handlers (`AssetTab.tsx`)**:
+  - Replaced separate `commonColumnsList` and `typeColumnsList` with a single unified `columnsList` and helpers (`handleAddColumn`, `handleRemoveColumn`, `handleUpdateColumn`).
+  - Simplified `handleSaveModal` to save the asset type and its defined columns cleanly into `sections` and `activeKeys`.
+
+---
+
+## Commit: c33b806
+**Date:** 2026-09-23 11:49:56 +0530
+**Message:** feat(asset): open modal on section edit allowing columns removal, editing, and renaming
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+Replaced accordion inline section title editing with opening the full configuration modal on section Edit click, enabling comprehensive column editing, column removal, column addition, and section renaming:
+- **Section Edit Action Trigger (`AssetTab.tsx`)**:
+  - Removed accordion header inline renaming input and action icons (`faCheck`, `faXmark`), ensuring clicking the Edit icon on any section header or table action column invokes `handleOpenEditSectionModal(sectionName)` to open the configuration modal directly.
+- **Column Removal & Editing in Modal (`AssetTab.tsx`)**:
+  - In `renderColumnsTable`:
+    - Updated each column row with interactive inputs for Name, Data Type, Unit, Required checkbox, and a trash icon button with tooltip "Remove Column" that immediately removes the column.
+    - Added an empty state placeholder card (`"No columns defined. Click '+ Add Column' below to add columns."`) when all columns are removed, allowing deletion down to 0 columns without UI breakage.
+- **Section Renaming & Saving (`AssetTab.tsx`)**:
+  - In modal Section 2 (Asset Type section):
+    - Rendered an editable `Section Name *` input prefilled with the current section name.
+    - Updated column header to dynamically display `Columns in "<Section Name>"`.
+    - Added subtitle: "Columns can be edited, removed using the delete icon, or added below."
+  - In `handleSaveModal`:
+    - Supported renaming existing sections while detecting name collisions with other sections.
+    - Updated both the `sections` state and `activeKeys` to keep accordion expand/collapse state in sync when a section is renamed.
+    - Handled column updates, additions, and removals cleanly.
+
+---
+
+## Commit: 97255a1
+**Date:** 2026-09-23 11:42:50 +0530
+**Message:** feat(asset): add Common for all section and dynamic asset type section in Add Asset modal
+
+**Files Modified:**
+- src/utils/assetManagement.ts
+- src/pages/MasterData/AssetTab.tsx
+- src/pages/MasterData/MasterDataPage.tsx
+- src/pages/MasterData/AssetTab.css
+
+**Summary:**
+Introduced a permanent "Common for all" section for global asset columns and updated the Add Asset modal so common columns are presented at the top and a dedicated dynamic section is created below for the specific Asset Type:
+- **Global Common Columns Schema (`assetManagement.ts`)**:
+  - Defined `COMMON_SECTION_NAME = 'Common for all'` and `COMMON_ASSET_DEFAULT_COLUMNS` (`OEM`, `Model`).
+  - Added `isCommon?: boolean` to `AssetTypeConfig`.
+  - Positioned "Common for all" as the first section in `INITIAL_ASSET_TYPES`.
+  - Updated `loadAssetTypesFromStorage()` with backward compatibility migration to automatically ensure the "Common for all" section exists at the top and clean up any duplicate OEM/Model definitions from EV Charger.
+- **Add Asset Modal with Top Common & Dynamic Bottom Section (`AssetTab.tsx`)**:
+  - Reorganized the Add Asset modal into two structured cards:
+    1. **Common for all (Top)**: Lists shared columns standard to all assets (`OEM`, `Model`), with "+ Add Common Column" button.
+    2. **Asset Type Section (Below)**: Allows selecting an existing Asset Type or typing a new Asset Type name, accompanied by its dedicated type-specific column builder and "+ Add Column" button.
+  - When saving a new Asset Type, appends a new section in the Asset tab accordion below "Common for all" and existing sections, auto-expanding it with immediate visual feedback.
+  - Provided focused mode when clicking Edit or "+ Add Field" on "Common for all" directly.
+- **Asset Tab Accordion Updates (`AssetTab.tsx`, `AssetTab.css`)**:
+  - Displayed "Common for all" as the first section with a distinct `Common to all Asset Types` blue badge.
+  - Protected "Common for all" section from deletion while preserving Edit and "+ Add Field" actions.
+  - Styled modal section cards with `.modal-section-card`, `.modal-section-header`, and clean visual dividers.
+- **Header Button Integration (`MasterDataPage.tsx`)**:
+  - Configured top-right "Add Asset" button to open the modal in Add Asset Type mode (`openAddSectionModal`), ready to create a new section below Common for all.
+
+---
+
+## Commit: 41caba8
+**Date:** 2026-09-22 15:46:18 +0530
+**Message:** feat(asset): open modal on section edit showing existing columns and allowing column additions
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+
+**Summary:**
+Updated section edit action to open the modal with existing columns pre-populated and allow dynamic additions.
+
+---
+
+## Commit: b9ff7ed
+**Date:** 2026-09-22 15:38:14 +0530
+**Message:** fix(asset): remove fields count badge chip from section headers
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/pages/MasterData/AssetTab.css
+
+**Summary:**
+Removed the field count chip badge (`5 fields` / `X columns`) displayed next to section titles in the Asset accordion headers, creating a cleaner, distraction-free section header layout.
+
+---
+
+## Commit: f72ca22
+**Date:** 2026-09-22 15:36:36 +0530
+**Message:** feat(asset): align EV Charger columns with Charger Master Data schema
+
+**Files Modified:**
+- src/utils/assetManagement.ts
+
+**Summary:**
+Aligned the default columns for the `EV Charger` asset section to match the schema of the Charger Master Data ("Chargers" tab):
+- **Columns Configured (`EV_CHARGER_DEFAULT_COLUMNS`)**:
+  - `OEM` (Text, Mandatory)
+  - `Model` (Text, Mandatory)
+  - `Type` (Dropdown: `DC`, `AC`, Mandatory)
+  - `Power (kW)` (Number, Unit: `kW`, Mandatory)
+  - `Connectors` (Number, Mandatory)
+  - `Connector Types` (Dropdown: `Dual CCS2`, `CCS2 + Type 2`, `CHAdeMO + CCS2`, `GB/T`)
+  - `Warranty Duration (Months)` (Number, Unit: `Months`)
+  - `SLA Duration (Days)` (Number, Unit: `Days`)
+- **Storage & Migration**:
+  - Updated `INITIAL_ASSET_TYPES` with the new column definitions.
+  - Added seamless migration in `loadAssetTypesFromStorage()` to automatically upgrade any existing `EV Charger` records in `localStorage` that lack the `OEM` column.
+  - Aligned default `INITIAL_ASSET_RECORDS` custom attributes for EV Charger mock assets.
+
+---
+
+## Commit: 3620c0d
+**Date:** 2026-09-22 15:33:11 +0530
+**Message:** feat(asset): simplify custom columns modal matching template creation row layout with data type chooser
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/pages/MasterData/AssetTab.css
+
+**Summary:**
+Redesigned the Asset custom columns modal into a clean, simple row-based layout matching Template Creation:
+- **Streamlined Template-Creation-Style Layout (`AssetTab.tsx`)**:
+  - Replaced bulky nested cards and separate schema tables with a clean, flat table row structure.
+  - Each column row includes:
+    - `Column Name` input field
+    - `Data Type` selector dropdown (`Text`, `Number`, `Date`, `Dropdown`, `Yes / No`)
+    - `Unit` input (e.g., `kW`, `V`)
+    - `Required` checkbox
+    - `Delete` icon action to remove rows
+    - Inline dropdown options input (shown when Data Type is `Dropdown`)
+- **Direct Sequential Addition**:
+  - Added a clean full-width dashed `+ Add Column` button beneath the rows to append new column rows on demand.
+  - When opening via "+ Add Field" below any section, existing columns are loaded into the rows and an empty column row is automatically appended ready for typing.
+- **Styling (`AssetTab.css`)**:
+  - Added clean `.simple-columns-container`, `.simple-columns-header-row`, and `.simple-column-item` styles matching the template builder aesthetic.
+
+---
+
+## Commit: 2c96e87
+**Date:** 2026-09-22 15:29:11 +0530
+**Message:** fix(asset): remove Add Section button and left summary counter from Asset tab top bar
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/pages/MasterData/AssetTab.css
+
+**Summary:**
+Removed the left-side section counter summary (`5 Asset Sections • 22 Custom Fields`) and the redundant `+ Add Section` link button from the Asset tab top bar:
+- Kept the right-aligned `Collapse all` / `Expand all` toggle control for the section-wise accordion.
+- Cleaned up unused styles and icon imports in `AssetTab.tsx` and `AssetTab.css`.
+
+---
+
+## Commit: 2b09b28
+**Date:** 2026-09-22 15:26:40 +0530
+**Message:** feat(asset): streamline Asset modal to Asset Type and dynamic sequential custom columns
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/pages/MasterData/AssetTab.css
+
+**Summary:**
+Streamlined the Asset modal in Master Data to exclusively feature Asset Type selection and a dynamic custom columns builder that allows adding columns sequentially one by one:
+- **Simplified Modal Scope (`AssetTab.tsx`)**:
+  - Removed all extraneous and operational inputs (no `Asset id`, `Operational Status`, `Station`, `Manufacturer`, or `Installation Date`).
+  - Focused the modal exclusively on: (1) Asset Type name, (2) Overview of existing columns already configured in that section, and (3) Dynamic Custom Columns builder.
+- **Sequential Custom Columns Builder ("one column by one another")**:
+  - Added a dynamic multi-column builder supporting multiple custom columns in a single modal session.
+  - Users can configure each column with: `Column Name`, `Data Type` (Text, Number, Date, Dropdown, Yes/No), `Unit / Suffix` (e.g. kW, V, A, m), `Mandatory` switch, and `Dropdown Options` (if Dropdown).
+  - Provided prominent `+ Add Another Column` actions at the top header and bottom of the list to effortlessly add columns one after another.
+  - Supported inline removal of draft column cards before saving.
+- **Asset Type Selection & Schema Previews (`AssetTab.tsx`, `AssetTab.css`)**:
+  - Pre-populates the target Asset Type when launched from a table's footer `+ Add Field` button.
+  - Enables switching between existing Asset Types or choosing `+ Create New Asset Type...` to declare a new section.
+  - Renders a clean card of "Columns already created in [Asset Type]" with current schema breakdown.
+  - On save, appends all valid custom columns to the Asset Type in state and `localStorage`, refreshing the section table immediately.
+
+---
+
+## Commit: bed5121
+**Date:** 2026-09-22 15:22:28 +0530
+**Message:** feat(asset): reorganize Asset tab section-wise like Project Details with existing fields display in Add Field modal
+
+**Files Modified:**
+- src/pages/MasterData/AssetTab.tsx
+- src/pages/MasterData/AssetTab.css
+- src/pages/MasterData/MasterDataPage.tsx
+
+**Summary:**
+Reorganized the Asset Master Data tab into a section-wise layout matching Project Details in Custom Fields:
+- **Section-Wise Layout (`AssetTab.tsx`, `AssetTab.css`)**:
+  - Structured the tab using an Ant Design borderless `Collapse` accordion where each panel represents an Asset Section / Type (e.g., `EV Charger`, `Transformer`, `Charging Gun / Connector`, `Energy Meter`, `Switchgear`).
+  - Added a top summary bar with `Add Section` and `Expand All` / `Collapse All` toggle controls.
+  - Each section header displays the section name, live field count badge (`5 fields`), inline section name editing, and delete actions.
+- **Table Below Each Section with Footer "Add Field" Action**:
+  - Each section contains a clean table listing its configured custom fields (`#`, `Name`, `Type`, `Unit / Suffix`, `Mandatory`, `Options`, `Action`).
+  - Below each table, a right-aligned footer button `+ Add Field` opens the modal specifically targeted to that section.
+- **Add Field Modal with Existing Section Details**:
+  - When opening "Add Field" below any section table, the modal displays a dedicated top section: `"Fields already created in [Section Name] (X)"` with a structured list of existing fields, types, units, and requirements.
+  - Below the existing fields overview, the form allows configuring the new field (`Field Name`, `Data Type`, `Unit / Suffix`, `Dropdown Options`, `Mandatory` switch, and `Placeholder`).
+- **Master Data Page Integration (`MasterDataPage.tsx`)**:
+  - Linked header Add button to call `openAddFieldModal()` for the active asset section.
+
+---
+
+## Commit: 60416b3
+**Date:** 2026-09-22 15:06:57 +0530
+**Message:** feat(master-data): add Asset as the first tab with dynamic custom columns builder and asset management
+
+**Files Modified:**
+- src/pages/MasterData/MasterDataPage.tsx
+- src/pages/MasterData/AssetTab.tsx
+- src/pages/MasterData/AssetTab.css
+- src/utils/assetManagement.ts
+
+**Summary:**
+Implemented the **Asset** tab as the first tab in Master Data with dynamic custom columns based on Asset Type:
+- **First Tab in Master Data (`MasterDataPage.tsx`)**: Placed `Asset` (`key: 'asset'`) as the first tab in the Master Data navigation, set as default active tab with customized header search placeholder and "+ Add Asset" primary button integration.
+- **Dynamic Custom Column Builder (`AssetTab.tsx`, `assetManagement.ts`)**:
+  - In the "Add Asset" / "Edit Asset" modal, users can select an Asset Type (e.g. EV Charger, Transformer, Charging Gun / Connector, Energy Meter, Switchgear) or create custom asset types.
+  - Dynamically builds custom input fields matching the schema for that Asset Type.
+  - Integrated inline **"+ Add Custom Column"** action allowing users to define new columns on the fly (specifying Label, Data Type [Text, Number, Date, Dropdown, Yes/No], Unit/Suffix, and Dropdown Options). Added columns are immediately appended to that Asset Type and rendered as active input fields.
+- **Asset Table with Adaptive Columns (`AssetTab.tsx`)**:
+  - Filtering by a specific Asset Type dynamically adapts the table columns to show all custom columns configured for that type with units and formatting.
+  - Selecting "All Assets" displays summarized custom attribute badges and expandable rows.
+  - Added "Configure Columns" modal for direct asset type column schema management.
+- **UI & Theme Alignment (`AssetTab.css`)**:
+  - Styled with `#E23151` primary branding, IBM Plex Sans typography, rounded chip filters with live asset count badges, and matching modal form styles.
+
+---
+
+## Commit: d14a03f
+**Date:** 2026-09-22 14:56:40 +0530
+**Message:** feat(spares): add common spares and consumables section and inventory items
+
+**Files Modified:**
+- src/pages/SpareManagement/SpareManagementPage.tsx
+- src/pages/SpareManagement/SpareManagementPage.css
+- src/pages/MasterData/MasterDataPage.tsx
+
+**Summary:**
+Added the "Common spares and consumables" section and standard inventory items to the Spares Management module:
+- **Top Card & Interactive Filter Chips (`SpareManagementPage.tsx`, `SpareManagementPage.css`)**:
+  - Embedded a card at the top of the Spares Management module with the heading: `"Common spares and consumables include:"` and subtitle `"Click an item to filter inventory"`.
+  - Added chips with item names, category tags, and current stock counts for:
+    - **MCCB** (Circuit Breaker • 24 in stock)
+    - **Cables** (Cables • 120 m in stock)
+    - **Cable ties** (Consumables • 500 nos)
+    - **Foam** (Consumables • 85 m in stock)
+    - **Connectors** (Connectors • 35 nos)
+  - Clicking any chip filters both the "All" and "Stock" tabs by that part name, and clicking again or clicking "Clear filter" resets the filter.
+- **Top Inventory Records (`SpareManagementPage.tsx`, `MasterDataPage.tsx`)**:
+  - Positioned the 5 common items at the very top of `sparePartsData` in both `SpareManagementPage` and `MasterDataPage` (Spares tab) complete with realistic part numbers, serial series, categories, stock, unit costs, locations, and movement histories.
+- **Form Select Options (`SpareManagementPage.tsx`)**:
+  - Expanded `categoryOptions`, `partOptions`, and `getSizeUnitOptions` to support MCCB, Cables, Cable ties, Foam, Connectors, Consumables, and Electrical Components.
+  - Added 'Consumables' and 'Electrical Components' to the Category column table filters.
+
+---
+
+## Commit: d498a89
+**Date:** 2026-09-22 14:41:51 +0530
+**Message:** feat(policy): rename station PM policy to Preventive Maintenance policy for station level
+
+**Files Modified:**
+- src/utils/policyManagement.ts
+
+**Summary:**
+Renamed the Station-level PM policy (`POL-006`):
+- Updated `policyName` to `'Preventive Maintenance policy for station level'`.
+- Bumped `MAINTENANCE_POLICY_STORAGE_KEY` to `'pm-policies-list-v7'` so all active browser sessions refresh with the exact updated name immediately.
+
+---
+
+## Commit: 66300c1
+**Date:** 2026-09-22 14:39:57 +0530
+**Message:** feat(policy): add station-level PM policy with module cleaning, weed spraying, and structure tightening
+
+**Files Modified:**
+- src/utils/policyManagement.ts
+
+**Summary:**
+Added a Station-level Preventive Maintenance (PM) policy (`POL-006`: "Station Level Preventive Maintenance Policy"):
+- Configured 3 works with custom frequencies:
+  - **Work 1:** `Module cleaning` – twice a month (`2 weeks`, `frequencyValue: 2`, `frequencyUnit: 'weeks'`)
+  - **Work 2:** `Weed spraying` – quarterly (`3 months`, `frequencyValue: 3`, `frequencyUnit: 'months'`)
+  - **Work 3:** `Structure tightening` – half yearly (`6 months`, `frequencyValue: 6`, `frequencyUnit: 'months'`)
+- Set `workType: 'Station'` and assigned relevant checklist templates for each work item.
+- Bumped `MAINTENANCE_POLICY_STORAGE_KEY` to `pm-policies-list-v6` so the updated initial policies are loaded immediately across browser sessions without stale local storage cache.
+
+---
+
+## Commit: 3081bf3
+**Date:** 2026-09-22 14:37:31 +0530
+**Message:** style(policy): match height, padding, font-size, and borders of frequency input and dropdown
+
+**Files Modified:**
+- src/components/PMPolicyManagementModal/PMPolicyManagementModal.css
+- src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx
+- src/pages/MasterData/MasterDataPage.css
+- src/pages/MasterData/PolicyTab.css
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Unified the height, padding, font size, and border alignment between the frequency numeric input and unit select dropdown:
+- Added `.pm-frequency-compact` styling enforcing identical heights (`32px`), inner line-height (`30px`), padding (`0 11px`), and font size (`13px`) for both the `InputNumber` and `Select` components.
+- Seamlessly joined borders (`border-radius: 6px 0 0 6px` for the left input with no right border, and `border-radius: 0 6px 6px 0` for the right dropdown).
+- Updated grid column width in `MasterDataPage.css` from `minmax(130px, 1fr)` to `minmax(180px, 1.1fr)` to prevent text truncation ("Months" to "Mont...").
+
+---
+
+## Commit: e8411fe
+**Date:** 2026-09-22 14:25:57 +0530
+**Message:** style(policy): equalize width of frequency value and unit select controls
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.tsx
+- src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx
+
+**Summary:**
+Set both the numeric input and unit select dropdown inside the PM frequency `Space.Compact` control to exactly 50% width each (`width: '50%', flex: 1`) so both halves share equal proportions seamlessly.
+
+---
+
+## Commit: 1765574
+**Date:** 2026-09-22 14:23:19 +0530
+**Message:** feat(policy): add days, weeks, and months options for PM policy frequency
+
+**Files Modified:**
+- src/utils/policyManagement.ts
+- src/pages/MasterData/PolicyTab.css
+- src/pages/MasterData/PolicyTab.tsx
+- src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx
+- src/components/PMPolicyManagementModal/PMPolicyManagementModal.tsx
+
+**Summary:**
+Added support for selecting frequency units ("Days", "Weeks", "Months") across Preventive Maintenance (PM) policies:
+- **Type Definitions & Utilities (`policyManagement.ts`)**: Added `PmFrequencyUnit` (`'days' | 'weeks' | 'months'`), updated `PMPolicy` and `MaintenancePolicy` to support `frequencyValue`, `frequencyUnit`, and `frequencyMonths`. Enhanced `formatPmFrequency` / `formatPmFrequencyMonths` and introduced `parsePmFrequency` to parse and format durations with days, weeks, or months while maintaining backwards compatibility with legacy numeric values.
+- **PM Policy Creation & Edit UI (`PolicyTab.tsx` & `PolicyTab.css`)**: In the "Add work to policy" section of the PM policy editor drawer/modal, replaced the single integer month input with an Ant Design `Space.Compact` control featuring a numeric `InputNumber` and a unit `<Select>` with "Days", "Weeks", and "Months" options. Expanded grid column widths to accommodate the combined inputs.
+- **Data Mapping & Pre-fills (`PolicyTab.tsx`)**: Form handlers (`handleEditMaintenancePolicy`, `handleMaintenanceFormSubmit`, `handleCreatePolicy`, and unassigned coverage click pre-fills) now initialize, submit, and persist `frequencyValue`, `frequencyUnit`, formatted `frequency` strings, and approximate `frequencyMonths`.
+- **Policy Management Modal (`PMPolicyManagementModal.tsx`)**: Replaced the fixed "months" addon with the `Space.Compact` numeric input and Days/Weeks/Months unit dropdown.
+- **Hover Cards & Policy Details**: Updated `renderWorkHoverCard`, `PolicyDetailsModal`, and `getWorksForTaskPolicy` in `PreventiveMaintenance.tsx` to display formatted frequency strings with their respective units (e.g., "15 days", "2 weeks", "3 months").
+
+---
+
+## Commit: 77bd014
+**Date:** 2026-09-22 14:04:29 +0530
+**Message:** style(policy): set policy name to primary color and remove info icon in approver table
+
+**Files Modified:**
+- src/pages/MasterData/PolicyTab.css
+- src/pages/MasterData/PolicyTab.tsx
+
+**Summary:**
+Updated the Policy Name column in the Approver and Assignee policy table:
+- Changed the policy name text color from `#1890ff` (blue) to the primary brand color `#E23151` with hover effect (`#c91e3a` + underline).
+- Removed the `InfoCircleOutlined` info icon (`ⓘ`) and its tooltip from next to each policy name, allowing clicking directly on the primary-colored policy name to open policy details.
+
+---
+
 ## Commit: 9889d4d
 **Date:** 2026-09-22 11:31:38 +0530
 **Message:** fix(policy): replace '4 chargers' with location hierarchy level '2 Stations' in coverage gap warning
