@@ -3913,84 +3913,8 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
           style={{ color: '#666666' }}
         />
         <div className="inventory-header-top">
-          <div className="inventory-header-title-actions">
-            <div className="inventory-header-title">
-              <h1>Inventory Management</h1>
-            </div>
-            <div className="inventory-header-secondary-actions">
-              <Popover
-                content={requestPopoverContent}
-                title={
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text strong style={{ fontSize: 16 }}>Charger Requests</Text>
-                    <Badge
-                      count={requestNotifications.length}
-                      style={{ backgroundColor: requestNotifications.length > 0 ? colors.primary.main : '#d9d9d9' }}
-                    />
-                  </div>
-                }
-                trigger="click"
-                placement="bottomRight"
-                overlayClassName="inventory-request-popover"
-                open={isRequestPopoverOpen}
-                onOpenChange={setIsRequestPopoverOpen}
-              >
-                <div style={{ cursor: 'pointer', position: 'relative' }}>
-                  <Badge
-                    count={requestNotifications.length}
-                    size="small"
-                    offset={[-2, 2]}
-                    style={{ backgroundColor: colors.primary.main }}
-                  >
-                    <Button
-                      icon={<FontAwesomeIcon icon={faBell} />}
-                      className={`inventory-notification-btn ${isRequestPopoverOpen ? 'active' : ''}`}
-                      style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 10,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        border: '1px solid #e5e5e5',
-                        backgroundColor: isRequestPopoverOpen ? colors.primary.light : '#fff',
-                        color: isRequestPopoverOpen ? colors.primary.main : '#666',
-                      }}
-                    />
-                  </Badge>
-                </div>
-              </Popover>
-              <Dropdown
-                menu={{
-                  items: [
-                    {
-                      key: '1',
-                      label: 'Download report',
-                      onClick: () => message.info('Downloading report...')
-                    },
-                    {
-                      key: '2',
-                      label: 'Download stock report',
-                      onClick: () => message.info('Downloading stock report...')
-                    },
-                    {
-                      key: '3',
-                      label: 'Charger allocation report',
-                      onClick: () => setIsExportModalVisible(true)
-                    }
-                  ]
-                }}
-                placement="bottomRight"
-              >
-                <Button type="default" className="inventory-download-btn">
-                  <Space>
-                    <FontAwesomeIcon icon={faDownload} />
-                    <span className="inventory-download-text">Download reports</span>
-                    <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: '12px', marginLeft: '4px' }} />
-                  </Space>
-                </Button>
-              </Dropdown>
-            </div>
+          <div className="inventory-header-title">
+            <h1>Inventory Management</h1>
           </div>
           
           <div className="inventory-header-search">
@@ -3998,35 +3922,105 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
               placeholder="Search for chargers, warehouses, clients, etc."
               value={searchText}
               onChange={setSearchText}
-              maxWidth="100%"
-              minWidth="0"
+              maxWidth={400}
             />
           </div>
 
-          {(activeTab === 'warehouse' || activeTab === 'client') && (
-            <div className="inventory-header-primary-actions">
-              {activeTab === 'warehouse' && (
-                <Button
-                  type="primary"
-                  icon={<FontAwesomeIcon icon={faPlus} />}
-                  onClick={() => setIsWarehouseModalOpen(true)}
-                  className="inventory-add-charger-btn"
+          <div className="inventory-header-actions">
+            <Popover
+              content={requestPopoverContent}
+              title={
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text strong style={{ fontSize: 16 }}>Charger Requests</Text>
+                  <Badge
+                    count={requestNotifications.length}
+                    style={{ backgroundColor: requestNotifications.length > 0 ? colors.primary.main : '#d9d9d9' }}
+                  />
+                </div>
+              }
+              trigger="click"
+              placement="bottomRight"
+              overlayClassName="inventory-request-popover"
+              open={isRequestPopoverOpen}
+              onOpenChange={setIsRequestPopoverOpen}
+            >
+              <div style={{ cursor: 'pointer', position: 'relative' }}>
+                <Badge
+                  count={requestNotifications.length}
+                  size="small"
+                  offset={[-2, 2]}
+                  style={{ backgroundColor: colors.primary.main }}
                 >
-                  Add Charger
-                </Button>
-              )}
-              {activeTab === 'client' && (
-                <Button
-                  type="primary"
-                  icon={<FontAwesomeIcon icon={faPlus} />}
-                  onClick={() => setIsClientModalOpen(true)}
-                  className="inventory-add-charger-btn"
-                >
-                  Add Charger
-                </Button>
-              )}
-            </div>
-          )}
+                  <Button
+                    icon={<FontAwesomeIcon icon={faBell} />}
+                    className={`inventory-notification-btn ${isRequestPopoverOpen ? 'active' : ''}`}
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 10,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      border: '1px solid #e5e5e5',
+                      backgroundColor: isRequestPopoverOpen ? colors.primary.light : '#fff',
+                      color: isRequestPopoverOpen ? colors.primary.main : '#666',
+                    }}
+                  />
+                </Badge>
+              </div>
+            </Popover>
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    key: '1',
+                    label: 'Download report',
+                    onClick: () => message.info('Downloading report...')
+                  },
+                  {
+                    key: '2',
+                    label: 'Download stock report',
+                    onClick: () => message.info('Downloading stock report...')
+                  },
+                  {
+                    key: '3',
+                    label: 'Charger allocation report',
+                    onClick: () => setIsExportModalVisible(true)
+                  }
+                ]
+              }}
+              placement="bottomRight"
+            >
+              <Button type="default" className="inventory-download-btn">
+                <Space>
+                  <FontAwesomeIcon icon={faDownload} />
+                  <span className="inventory-download-text">Download reports</span>
+                  <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: '12px', marginLeft: '4px' }} />
+                </Space>
+              </Button>
+            </Dropdown>
+
+            {activeTab === 'warehouse' && (
+              <Button
+                type="primary"
+                icon={<FontAwesomeIcon icon={faPlus} />}
+                onClick={() => setIsWarehouseModalOpen(true)}
+                className="inventory-add-charger-btn"
+              >
+                Add Charger
+              </Button>
+            )}
+            {activeTab === 'client' && (
+              <Button
+                type="primary"
+                icon={<FontAwesomeIcon icon={faPlus} />}
+                onClick={() => setIsClientModalOpen(true)}
+                className="inventory-add-charger-btn"
+              >
+                Add Charger
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -4251,81 +4245,6 @@ const getDateOnFilter = (dataIndex: string) => (value: any, record: any) => {
                   activeBgColor="#bae7ff"
                   isActive={activeTab === 'client' && cardFilter?.key === 'type' && cardFilter?.value === 'DC'}
                   onClick={(isActive) => { setActiveTab('client'); setCardFilter(isActive ? null : { key: 'type', value: 'DC' }); }}
-                  labelSize={11}
-                  valueSize={13}
-                />
-              </div>
-            </div>
-          </Card>
-
-          {/* Charger Requests Card */}
-          <Card
-            className="inventory-metric-card"
-            style={{
-              backgroundColor: '#f9f0ff',
-              border: '1px solid #d3adf7'
-            }}
-            styles={{ body: {
-              padding: '8px 10px',
-              backgroundColor: '#f9f0ff',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center'
-            } }}
-          >
-            <div className="inventory-card-content">
-              <div className="inventory-card-header">
-                <div 
-                  style={{ fontSize: 13, color: '#722ed1', fontWeight: 600, cursor: 'pointer' }}
-                  onClick={() => { setActiveTab('requests'); setCardFilter(null); }}
-                >
-                  Charger Requests
-                </div>
-                <div 
-                  style={{ fontSize: 16, color: '#722ed1', fontWeight: 'bold', lineHeight: 1, cursor: 'pointer' }}
-                  onClick={() => { setActiveTab('requests'); setCardFilter(null); }}
-                >
-                  {chargerRequestsData.length}
-                </div>
-              </div>
-              <div className="inventory-card-metrics-grid">
-                <MetricButton 
-                  label="Requested" 
-                  value={chargerRequestsData.filter(c => c.status === 'Requested').length}
-                  color="#722ed1"
-                  activeBgColor="#efdbff"
-                  isActive={activeTab === 'requests' && cardFilter?.key === 'status' && cardFilter?.value === 'Requested'}
-                  onClick={(isActive) => { setActiveTab('requests'); setCardFilter(isActive ? null : { key: 'status', value: 'Requested' }); }}
-                  labelSize={11}
-                  valueSize={13}
-                />
-                <MetricButton 
-                  label="AC" 
-                  value={chargerRequestsData.filter(c => c.type === 'AC').length}
-                  color="#722ed1"
-                  activeBgColor="#efdbff"
-                  isActive={activeTab === 'requests' && cardFilter?.key === 'type' && cardFilter?.value === 'AC'}
-                  onClick={(isActive) => { setActiveTab('requests'); setCardFilter(isActive ? null : { key: 'type', value: 'AC' }); }}
-                  labelSize={11}
-                  valueSize={13}
-                />
-                <MetricButton 
-                  label="Approved" 
-                  value={chargerRequestsData.filter(c => c.status === 'Approved').length}
-                  color="#52c41a"
-                  activeBgColor="#d9f7be"
-                  isActive={activeTab === 'requests' && cardFilter?.key === 'status' && cardFilter?.value === 'Approved'}
-                  onClick={(isActive) => { setActiveTab('requests'); setCardFilter(isActive ? null : { key: 'status', value: 'Approved' }); }}
-                  labelSize={11}
-                  valueSize={13}
-                />
-                <MetricButton 
-                  label="DC" 
-                  value={chargerRequestsData.filter(c => c.type === 'DC').length}
-                  color="#722ed1"
-                  activeBgColor="#efdbff"
-                  isActive={activeTab === 'requests' && cardFilter?.key === 'type' && cardFilter?.value === 'DC'}
-                  onClick={(isActive) => { setActiveTab('requests'); setCardFilter(isActive ? null : { key: 'type', value: 'DC' }); }}
                   labelSize={11}
                   valueSize={13}
                 />
