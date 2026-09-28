@@ -2,6 +2,27 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 0ddf193
+**Date:** 2026-09-28 11:05:30 +0530
+**Message:** refactor(inventory): remove Charger Requests metric card and center search bar
+
+**Files Modified:**
+- src/pages/Inventory/Inventory.css
+- src/pages/Inventory/Inventory.tsx
+
+**Summary:**
+- **Removed Charger Requests Metric Card (`Inventory.tsx`, `Inventory.css`)**:
+  - Removed the purple Charger Requests metric card from the top metric cards grid.
+  - Updated the metrics grid from `repeat(4, 1fr)` to `repeat(3, 1fr)` so the remaining 3 cards (Network Inventory, Warehouse Inventory, and Client Inventory) evenly span the full container width.
+- **Center-Aligned Search Bar & Consolidated Actions (`Inventory.tsx`, `Inventory.css`)**:
+  - Re-architected the header to match other modules (e.g., Charging Stations, Reactive/Preventive Maintenance, Spare Management):
+    - Left: Title `<h1>Inventory Management</h1>`
+    - Center: `<CommonSearchInput />` centered via flex (`justify-content: center`, `flex: 1`, `maxWidth={400}`)
+    - Right: Unified `.inventory-header-actions` grouping notifications Popover (bell), Download reports Dropdown, and "+ Add Charger" button.
+  - Updated responsive media queries (992px, 768px, 576px, 480px) to handle `.inventory-header-actions` and 3-card grid seamlessly.
+
+---
+
 ## Commit: 67e3373
 **Date:** 2026-09-25 17:59:06 +0530
 **Message:** refactor(work-order): remove Cancel Template button in favor of Select clear icon
