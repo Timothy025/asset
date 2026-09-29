@@ -2,6 +2,23 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: b83e3fe
+**Date:** 2026-09-29 17:26:07 +0530
+**Message:** feat(installation): remove charger details custom fields from table and column config
+
+**Files Modified:**
+- src/pages/Installation/Installation.tsx
+
+**Summary:**
+- **Removed Charger Details Columns from Installation Table (`Installation.tsx`)**:
+  - Removed the `Charger Details` column group and individual charger detail custom field columns from the main Installation Project table.
+  - Retained `Project details` and `Charging Stations` column groups with all mock and custom field data intact.
+- **Removed from Column Configuration & Visibility Defaults (`Installation.tsx`)**:
+  - Removed `chargerDetails` from `BASE_COLUMN_CONFIG_OPTIONS`, `groupedColumnConfigOptions`, `defaultVisibleColumnKeys`, and `availableColumnOptions`.
+  - Added auto-cleanse in column migration `useEffect` to safely prune any stored `chargerDetails` or `field-cd-*` keys from existing browser `localStorage`.
+
+---
+
 ## Commit: 831701d
 **Date:** 2026-09-29 14:35:10 +0530
 **Message:** feat(installation): separate custom field column groups and populate mock data
