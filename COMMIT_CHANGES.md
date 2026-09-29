@@ -2,6 +2,32 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: e93b3a1
+**Date:** 2026-09-29 17:40:14 +0530
+**Message:** feat(installation): add datatype-based sorting and filtering to custom fields and project detail columns
+
+**Files Modified:**
+- src/pages/Installation/Installation.tsx
+
+**Summary:**
+- **Dynamic Sorting & Filtering for Custom Fields (`Installation.tsx`)**:
+  - Implemented `getCustomFieldColumnDefinition` helper that dynamically configures Ant Design `sorter`, `filters`, `filterIcon`, `filterSearch`, `filteredValue`, and `onFilter` based on `field.datatype`:
+    - `date`: Chronological sorting (`getDateSortValue`), distinct formatted date filters (`D MMM YYYY`), and exact date matching in `onFilter`.
+    - `number`: Numeric comparison sorting, unique sorted numeric filters, and numeric match in `onFilter`.
+    - `checkbox`: Boolean sort order, binary `Yes`/`No` filter options, and boolean matching.
+    - `select` / `multiselect` / `radio`: Alphabetical sorting, unique options aggregated from `field.options` and row values, and array/equality matching in `onFilter`.
+    - `text` / `textarea` / default: Case-insensitive alphabetical sorting, distinct non-empty text filters, and case-insensitive substring matching in `onFilter`.
+  - Applied to all columns in `projectDetailCustomFields` and `stationCustomFields`.
+- **Sorting & Filtering for Project Detail Date Columns (`Installation.tsx`)**:
+  - Added filter dropdowns with unique formatted dates, search, and matching to `projectPlannedStart`, `projectActualStart`, `projectPlannedEnd`, `projectActualEnd`, and `signatureDate`.
+- **Enhanced Table Filter State & Matching (`Installation.tsx`)**:
+  - Updated `handleTableFilterChange` to support both single and multi-selection filters.
+  - Updated `filteredProjects` memo to filter rows by active custom field values and base project detail date filters.
+- **Deduplication & Scope Clean Up (`Installation.tsx`)**:
+  - Cleaned up shadowed duplicate functions (`getDateSortValue`, `getSignatureDate`, `getMilestoneDateValue`, `getFieldValue`) in component render body and consolidated them at module scope.
+
+---
+
 ## Commit: b83e3fe
 **Date:** 2026-09-29 17:26:07 +0530
 **Message:** feat(installation): remove charger details custom fields from table and column config
