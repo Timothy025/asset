@@ -740,8 +740,130 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
     });
 }
 
+type MilestoneDateKind = 'plannedStart' | 'actualStart' | 'plannedEnd' | 'actualEnd';
 
+const getDateSortValue = (date?: string | null) => {
+    if (!date) return 0;
+    const parsedDate = dayjs(date);
+    return parsedDate.isValid() ? parsedDate.valueOf() : 0;
+};
 
+const getSignatureDate = (record: any) =>
+    record.signatureDate || record.customFields?.['field-2'];
+
+const getMilestoneDateValue = (milestone: any, kind: MilestoneDateKind) => {
+    if (!milestone) return undefined;
+
+    switch (kind) {
+        case 'plannedStart':
+            return milestone.plannedStart || milestone.plannedStartDate || milestone.startDatePlanned || milestone.startDate || milestone.date;
+        case 'actualStart':
+            return milestone.actualStart || milestone.actualStartDate || milestone.startDateActual || milestone.startedAt || (milestone.date ? dayjs(milestone.date).subtract(3, 'day').format('YYYY-MM-DD') : undefined);
+        case 'plannedEnd':
+            return milestone.plannedEnd || milestone.plannedEndDate || milestone.endDatePlanned || milestone.endDate || (milestone.date ? dayjs(milestone.date).add(14, 'day').format('YYYY-MM-DD') : undefined);
+        case 'actualEnd':
+            return milestone.actualEnd || milestone.actualEndDate || milestone.endDateActual || milestone.completedAt || milestone.completionDate || (milestone.date ? dayjs(milestone.date).add(10, 'day').format('YYYY-MM-DD') : undefined);
+        default:
+            return undefined;
+    }
+};
+
+const getFieldValue = (field: MasterDataCustomField, record: any) => {
+    let value: any = undefined;
+    const customFields = record.customFields as any;
+
+    if (Array.isArray(customFields)) {
+        const item = customFields.find((f: any) => f.id === field.id || f.key === field.id || f.title === field.title);
+        if (item !== undefined) value = item.value;
+    } else if (customFields && typeof customFields === 'object') {
+        value = customFields[field.id] !== undefined ? customFields[field.id] : customFields[field.title];
+    }
+
+    if (value === undefined && record[field.id] !== undefined) {
+        value = record[field.id];
+    }
+
+    // Special mappings for well-known master data fields
+    if (value === undefined) {
+        if (field.id === 'field-2' && (record.signatureDate || record.customFields?.['field-2'])) {
+            value = record.signatureDate || record.customFields?.['field-2'];
+        } else if (field.id === 'field-pd-1' && (record.foc || record.customFields?.['field-pd-1'])) {
+            value = record.foc || record.customFields?.['field-pd-1'];
+        } else if (field.id === 'field-pd-2' && (record.cod || record.customFields?.['field-pd-2'])) {
+            value = record.cod || record.customFields?.['field-pd-2'];
+        } else if (field.id === 'field-14') {
+            value = record.status || record.lifecycleStatus;
+        } else if (field.id === 'field-3' && (record.landlord || record.customFields?.['field-3'])) {
+            value = record.landlord || record.customFields?.['field-3'];
+        } else if (field.id === 'field-15' && record.assignees) {
+            value = Array.isArray(record.assignees) ? record.assignees.join(', ') : record.assignees;
+        } else if (field.id === 'field-16') {
+            value = record.pm || (Array.isArray(record.assignees) ? record.assignees[0] : record.assignees);
+        } else if (field.id === 'field-21') {
+            value = record.serialNumber || record.serial || (record.key ? `SN-${String(record.key).padStart(4, '0')}` : undefined);
+        } else if (field.id === 'field-22') {
+            value = record.manufacturer || (record.chargers && record.chargers[0]?.make) || (typeof record.charger === 'string' ? record.charger.split(' ')[0] : undefined);
+        } else if (field.id === 'field-23') {
+            value = record.model || (record.chargers && record.chargers[0]?.model) || record.charger;
+        } else if (field.id === 'field-24') {
+            value = record.powerRating || (record.chargers && record.chargers[0]?.capacity);
+        } else if (field.id === 'field-25') {
+            value = record.installationDate || record.actualStart || record.plannedStart;
+        }
+    }
+
+    if (value === undefined && field.value !== undefined && field.value !== null && field.value !== '') {
+        value = field.value;
+    }
+
+    // Deterministic fallback generator so no custom field cell ever renders empty
+    if (value === undefined || value === null || value === '') {
+        const keySeed = String(record.key || record.id || '1') + field.id + field.title;
+        const hash = keySeed.split('').reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0);
+        const baseDate = record.plannedStart || '2025-06-15';
+
+        if (field.datatype === 'date') {
+            value = dayjs(baseDate).add((hash % 40) - 10, 'day').format('YYYY-MM-DD');
+        } else if (field.datatype === 'select' || field.datatype === 'multiselect') {
+            if (field.options && field.options.length > 0) {
+                value = field.options[hash % field.options.length];
+            } else {
+                value = hash % 2 === 0 ? 'SI' : 'NO';
+            }
+        } else if (field.datatype === 'number') {
+            value = ((hash % 12) + 1) * 25;
+        } else if (field.datatype === 'checkbox') {
+            value = hash % 2 === 0;
+        } else {
+            const titleLower = field.title.toLowerCase();
+            if (titleLower.includes('warehouse')) {
+                value = ['Main Warehouse - Downtown', 'North Distribution Center', 'South Storage Facility'][hash % 3];
+            } else if (titleLower.includes('accessor')) {
+                value = ['Cable', 'RFID Card', 'Pedestal', 'Cable, RFID Card'][hash % 4];
+            } else if (titleLower.includes('code') || titleLower.includes('comessa') || titleLower.includes('operation')) {
+                value = `OP-2025-${String(1000 + (hash % 9000))}`;
+            } else if (titleLower.includes('serial')) {
+                value = `SN-${String(10000 + (hash % 90000))}`;
+            } else if (titleLower.includes('landlord')) {
+                value = ['Penny Market Italia S.r.l.', 'Comune di Poggio Rusco', 'Conad Centro Nord', 'Immobiliare Retail Nord S.p.A.'][hash % 4];
+            } else if (titleLower.includes('hubspot')) {
+                value = 10000 + (hash % 90000);
+            } else if (titleLower.includes('dico') || titleLower.includes('stellantis') || titleLower.includes('cpi')) {
+                value = hash % 2 === 0 ? 'SI' : 'NO';
+            } else if (titleLower.includes('pod')) {
+                value = hash % 2 === 0 ? 'DEDICATED' : 'SHARED';
+            } else if (titleLower.includes('parcheggio')) {
+                value = hash % 2 === 0 ? 'PUBBLICO' : 'PRIVATO';
+            } else if (titleLower.includes('ko')) {
+                value = hash % 6 === 0 ? 'Valutazione tecnica in corso' : 'Nessuna anomalia';
+            } else {
+                value = `${field.title} #${(hash % 99) + 1}`;
+            }
+        }
+    }
+
+    return value;
+};
 
 const Installation: React.FC = () => {
     const navigate = useNavigate();
@@ -1235,7 +1357,7 @@ const Installation: React.FC = () => {
         // Convert Ant Design filter format to our format
         Object.keys(filters).forEach(key => {
             if (filters[key] && filters[key].length > 0) {
-                newTableFilters[key as keyof TableFilters] = filters[key][0];
+                newTableFilters[key as keyof TableFilters] = filters[key].length === 1 ? filters[key][0] : filters[key];
             }
         });
 
@@ -1271,10 +1393,20 @@ const Installation: React.FC = () => {
             const stageProcessMatch = !selectedStageProcess || true; // Simplified for now
 
             // Table filters (keys match column keys from Table onChange: stationName, assignees, etc.)
-            const projectNameMatch = !(tableFilters.stationName ?? tableFilters.projectName) || project.stationName === (tableFilters.stationName ?? tableFilters.projectName);
-            const assigneeMatch = !(tableFilters.assignees ?? tableFilters.assignee) || (project.assignees && project.assignees.includes((tableFilters.assignees ?? tableFilters.assignee)!));
+            const stationFilterVal = tableFilters.stationName ?? tableFilters.projectName;
+            const projectNameMatch = !stationFilterVal ||
+                (Array.isArray(stationFilterVal) ? stationFilterVal.includes(project.stationName) : project.stationName === stationFilterVal);
+
+            const assigneeFilterVal = tableFilters.assignees ?? tableFilters.assignee;
+            const assigneeMatch = !assigneeFilterVal || (project.assignees && (
+                Array.isArray(assigneeFilterVal)
+                    ? assigneeFilterVal.some(a => project.assignees.includes(a))
+                    : project.assignees.includes(assigneeFilterVal)
+            ));
+
             const teamLeadMatch = !tableFilters.teamLead || (project.assignees?.[0] === tableFilters.teamLead);
-            const tableStatusMatch = !tableFilters.status || project.status === tableFilters.status;
+            const tableStatusMatch = !tableFilters.status ||
+                (Array.isArray(tableFilters.status) ? tableFilters.status.includes(project.status) : project.status === tableFilters.status);
             const tableProgramMatch = !tableFilters.program || programsData.find(p => p.name === tableFilters.program)?.projects.some(proj => proj.key === project.key);
             const stageFilterMatch = !tableFilters.stage || Object.values(project.stages).some((stage: any) =>
                 stage.isCompleted || (stage.progress > 0 && !stage.isCompleted)
@@ -1392,13 +1524,63 @@ const Installation: React.FC = () => {
                 return true;
             })();
 
+            // Project Detail Date Filters
+            const checkDateFilter = (filterVal: any, dateVal: any) => {
+                if (!filterVal || (Array.isArray(filterVal) && filterVal.length === 0)) return true;
+                if (!dateVal) return false;
+                const formatted = dayjs(dateVal).isValid() ? dayjs(dateVal).format('D MMM YYYY') : String(dateVal);
+                if (Array.isArray(filterVal)) {
+                    return filterVal.some(f => f === formatted || f === dateVal);
+                }
+                return filterVal === formatted || filterVal === dateVal;
+            };
+
+            const plannedStartMatch = checkDateFilter(tableFilters.projectPlannedStart, project.plannedStart);
+            const actualStartMatch = checkDateFilter(tableFilters.projectActualStart, project.actualStart);
+            const plannedEndMatch = checkDateFilter(tableFilters.projectPlannedEnd, project.plannedEnd);
+            const actualEndMatch = checkDateFilter(tableFilters.projectActualEnd, project.actualEnd || (project.lifecycleStatus === 'completed' ? project.plannedEnd : undefined));
+            const signatureDateMatch = checkDateFilter(tableFilters.signatureDate, getSignatureDate(project));
+
+            // Custom fields matching across project details & charging stations
+            const allCustomFields = [...projectDetailCustomFields, ...stationCustomFields];
+            const customFieldsMatch = allCustomFields.every(field => {
+                const filterVal = tableFilters[field.id];
+                if (!filterVal || (Array.isArray(filterVal) && filterVal.length === 0)) return true;
+                const recordVal = getFieldValue(field, project);
+
+                if (field.datatype === 'date') {
+                    return checkDateFilter(filterVal, recordVal);
+                }
+                if (field.datatype === 'checkbox') {
+                    const isYes = recordVal === true || recordVal === 'true' || recordVal === 'Yes' || recordVal === 'SI' || recordVal === 1 || recordVal === '1';
+                    const targetYes = Array.isArray(filterVal) ? filterVal.includes('Yes') : filterVal === 'Yes';
+                    const targetNo = Array.isArray(filterVal) ? filterVal.includes('No') : filterVal === 'No';
+                    if (targetYes && targetNo) return true;
+                    if (targetYes) return isYes;
+                    if (targetNo) return !isYes;
+                    return true;
+                }
+                if (field.datatype === 'number') {
+                    const filterArr = Array.isArray(filterVal) ? filterVal : [filterVal];
+                    return filterArr.some(f => String(f) === String(recordVal));
+                }
+                if (Array.isArray(recordVal)) {
+                    const filterArr = Array.isArray(filterVal) ? filterVal : [filterVal];
+                    return filterArr.some(f => recordVal.some(v => String(v).toLowerCase() === String(f).toLowerCase()));
+                }
+                const filterArr = Array.isArray(filterVal) ? filterVal : [filterVal];
+                return filterArr.some(f => String(recordVal ?? '').toLowerCase().includes(String(f).toLowerCase()));
+            });
+
             return statusMatch && stageMatch && programMatch && searchMatch && stageProcessMatch &&
                 projectNameMatch && assigneeMatch && teamLeadMatch && tableStatusMatch && tableProgramMatch &&
                 stageFilterMatch && chargerTypeMatch && priorityMatch && financeStatusMatch &&
                 stage1Match && stage2Match && stage3Match && stage4Match && stage5Match &&
-                stage6Match && stage7Match && stage8Match && stage9Match && liveChargerMatch;
+                stage6Match && stage7Match && stage8Match && stage9Match && liveChargerMatch &&
+                plannedStartMatch && actualStartMatch && plannedEndMatch && actualEndMatch && signatureDateMatch &&
+                customFieldsMatch;
         });
-    }, [projectsData, statusFilter, stageFilter, programFilter, programsData, searchTerm, selectedStageProcess, tableFilters]);
+    }, [projectsData, statusFilter, stageFilter, programFilter, programsData, searchTerm, selectedStageProcess, tableFilters, projectDetailCustomFields, stationCustomFields]);
 
     // Filtered programsData for group view
     const filteredProgramsData = useMemo(() => {
@@ -3858,372 +4040,438 @@ const Installation: React.FC = () => {
                                                 );
                                             };
 
-                                            type MilestoneDateKind = 'plannedStart' | 'actualStart' | 'plannedEnd' | 'actualEnd';
+                                             const renderDateCell = (date?: string | null) => {
+                                                 if (!date) {
+                                                     return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+                                                 }
 
-                                            const getDateSortValue = (date?: string | null) => {
-                                                if (!date) return 0;
-                                                const parsedDate = dayjs(date);
-                                                return parsedDate.isValid() ? parsedDate.valueOf() : 0;
-                                            };
+                                                 const parsedDate = dayjs(date);
+                                                 if (!parsedDate.isValid()) {
+                                                     return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+                                                 }
 
-                                            const renderDateCell = (date?: string | null) => {
-                                                if (!date) {
-                                                    return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
-                                                }
+                                                 return (
+                                                     <span style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap' }}>
+                                                         {parsedDate.format('D MMM YYYY')}
+                                                     </span>
+                                                 );
+                                             };
 
-                                                const parsedDate = dayjs(date);
-                                                if (!parsedDate.isValid()) {
-                                                    return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
-                                                }
+                                             const getMilestoneDateItems = (record: any, kind: MilestoneDateKind) =>
+                                                 (record.milestoneHistory || [])
+                                                     .map((milestone: any, index: number) => {
+                                                         const date = getMilestoneDateValue(milestone, kind);
+                                                         if (!date) return null;
+                                                         return {
+                                                             label: getMilestoneFCLabel(milestone) || `Milestone ${index + 1}`,
+                                                             date
+                                                         };
+                                                     })
+                                                     .filter(Boolean) as Array<{ label: string; date: string }>;
 
-                                                return (
-                                                    <span style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap' }}>
-                                                        {parsedDate.format('D MMM YYYY')}
-                                                    </span>
-                                                );
-                                            };
+                                             const renderMilestoneDateValueCell = (record: any, matchTexts: string[], kind: MilestoneDateKind) => {
+                                                 let milestone = (record.milestoneHistory || []).find((m: any) => {
+                                                     const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                     return matchTexts.some(t => texts.includes(t));
+                                                 });
 
-                                            const getSignatureDate = (record: any) =>
-                                                record.signatureDate || record.customFields?.['field-2'];
+                                                 if (!milestone && (record.milestoneHistory || []).length > 0) {
+                                                     milestone = record.milestoneHistory[0];
+                                                 }
 
-                                            const getMilestoneDateValue = (milestone: any, kind: MilestoneDateKind) => {
-                                                if (!milestone) return undefined;
+                                                 if (!milestone) return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
 
-                                                switch (kind) {
-                                                    case 'plannedStart':
-                                                        return milestone.plannedStart || milestone.plannedStartDate || milestone.startDatePlanned || milestone.startDate || milestone.date;
-                                                    case 'actualStart':
-                                                        return milestone.actualStart || milestone.actualStartDate || milestone.startDateActual || milestone.startedAt || (milestone.date ? dayjs(milestone.date).subtract(3, 'day').format('YYYY-MM-DD') : undefined);
-                                                    case 'plannedEnd':
-                                                        return milestone.plannedEnd || milestone.plannedEndDate || milestone.endDatePlanned || milestone.endDate || (milestone.date ? dayjs(milestone.date).add(14, 'day').format('YYYY-MM-DD') : undefined);
-                                                    case 'actualEnd':
-                                                        return milestone.actualEnd || milestone.actualEndDate || milestone.endDateActual || milestone.completedAt || milestone.completionDate || (milestone.date ? dayjs(milestone.date).add(10, 'day').format('YYYY-MM-DD') : undefined);
-                                                    default:
-                                                        return undefined;
-                                                }
-                                            };
+                                                 const date = getMilestoneDateValue(milestone, kind) || milestone.date || record.plannedStart;
+                                                 return renderDateCell(date);
+                                             };
 
-                                            const getMilestoneDateItems = (record: any, kind: MilestoneDateKind) =>
-                                                (record.milestoneHistory || [])
-                                                    .map((milestone: any, index: number) => {
-                                                        const date = getMilestoneDateValue(milestone, kind);
-                                                        if (!date) return null;
-                                                        return {
-                                                            label: getMilestoneFCLabel(milestone) || `Milestone ${index + 1}`,
-                                                            date
-                                                        };
-                                                    })
-                                                    .filter(Boolean) as Array<{ label: string; date: string }>;
+                                             const renderCustomFieldCell = (field: MasterDataCustomField, record: any) => {
+                                                 let value = getFieldValue(field, record);
+                                                 if (value === undefined || value === null || value === '') {
+                                                     return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+                                                 }
+                                                 if (field.datatype === 'date') {
+                                                     return renderDateCell(value);
+                                                 }
+                                                 if (field.datatype === 'number' && typeof value === 'string') {
+                                                     const num = parseFloat(value.replace(/[^0-9.-]+/g, ''));
+                                                     if (!isNaN(num)) value = num;
+                                                 }
+                                                 if (Array.isArray(value)) {
+                                                     return <span style={{ fontSize: '13px', color: '#666666' }}>{value.join(', ')}</span>;
+                                                 }
+                                                 if (typeof value === 'boolean') {
+                                                     return <span style={{ fontSize: '13px', color: '#666666' }}>{value ? 'Yes' : 'No'}</span>;
+                                                 }
+                                                 return <span style={{ fontSize: '13px', color: '#666666' }}>{String(value)}</span>;
+                                             };
 
-                                            const renderMilestoneDateValueCell = (record: any, matchTexts: string[], kind: MilestoneDateKind) => {
-                                                let milestone = (record.milestoneHistory || []).find((m: any) => {
-                                                    const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
-                                                    return matchTexts.some(t => texts.includes(t));
-                                                });
+                                             const getCustomFieldColumnDefinition = (field: MasterDataCustomField) => {
+                                                 let sorter: any = (a: any, b: any) => {
+                                                     const valA = getFieldValue(field, a);
+                                                     const valB = getFieldValue(field, b);
+                                                     const strA = Array.isArray(valA) ? valA.join(', ') : String(valA ?? '');
+                                                     const strB = Array.isArray(valB) ? valB.join(', ') : String(valB ?? '');
+                                                     return strA.localeCompare(strB);
+                                                 };
 
-                                                if (!milestone && (record.milestoneHistory || []).length > 0) {
-                                                    milestone = record.milestoneHistory[0];
-                                                }
+                                                 let filters: Array<{ text: string; value: any }> = [];
+                                                 let onFilter: any = (value: boolean | React.Key, record: any) => {
+                                                     const val = getFieldValue(field, record);
+                                                     if (val === undefined || val === null || val === '') return false;
+                                                     return String(val).toLowerCase().includes(String(value).toLowerCase());
+                                                 };
 
-                                                if (!milestone) return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
-
-                                                const date = getMilestoneDateValue(milestone, kind) || milestone.date || record.plannedStart;
-                                                return renderDateCell(date);
-                                            };
-
-                                            const getFieldValue = (field: MasterDataCustomField, record: any) => {
-                                                let value: any = undefined;
-                                                const customFields = record.customFields as any;
-
-                                                if (Array.isArray(customFields)) {
-                                                    const item = customFields.find((f: any) => f.id === field.id || f.key === field.id || f.title === field.title);
-                                                    if (item !== undefined) value = item.value;
-                                                } else if (customFields && typeof customFields === 'object') {
-                                                    value = customFields[field.id] !== undefined ? customFields[field.id] : customFields[field.title];
-                                                }
-
-                                                if (value === undefined && record[field.id] !== undefined) {
-                                                    value = record[field.id];
-                                                }
-
-                                                // Special mappings for well-known master data fields
-                                                if (value === undefined) {
-                                                    if (field.id === 'field-2' && (record.signatureDate || record.customFields?.['field-2'])) {
-                                                        value = record.signatureDate || record.customFields?.['field-2'];
-                                                    } else if (field.id === 'field-pd-1' && (record.foc || record.customFields?.['field-pd-1'])) {
-                                                        value = record.foc || record.customFields?.['field-pd-1'];
-                                                    } else if (field.id === 'field-pd-2' && (record.cod || record.customFields?.['field-pd-2'])) {
-                                                        value = record.cod || record.customFields?.['field-pd-2'];
-                                                    } else if (field.id === 'field-14') {
-                                                        value = record.status || record.lifecycleStatus;
-                                                    } else if (field.id === 'field-3' && (record.landlord || record.customFields?.['field-3'])) {
-                                                        value = record.landlord || record.customFields?.['field-3'];
-                                                    } else if (field.id === 'field-15' && record.assignees) {
-                                                        value = Array.isArray(record.assignees) ? record.assignees.join(', ') : record.assignees;
-                                                    } else if (field.id === 'field-16') {
-                                                        value = record.pm || (Array.isArray(record.assignees) ? record.assignees[0] : record.assignees);
-                                                    } else if (field.id === 'field-21') {
-                                                        value = record.serialNumber || record.serial || (record.key ? `SN-${String(record.key).padStart(4, '0')}` : undefined);
-                                                    } else if (field.id === 'field-22') {
-                                                        value = record.manufacturer || (record.chargers && record.chargers[0]?.make) || (typeof record.charger === 'string' ? record.charger.split(' ')[0] : undefined);
-                                                    } else if (field.id === 'field-23') {
-                                                        value = record.model || (record.chargers && record.chargers[0]?.model) || record.charger;
-                                                    } else if (field.id === 'field-24') {
-                                                        value = record.powerRating || (record.chargers && record.chargers[0]?.capacity);
-                                                    } else if (field.id === 'field-25') {
-                                                        value = record.installationDate || record.actualStart || record.plannedStart;
-                                                    } else if (field.id === 'field-cd-1') {
-                                                        value = record.eta || record.plannedStart;
-                                                    } else if (field.id === 'field-cd-2') {
-                                                        value = record.destinationWarehouse || record.warehouse || record.warehouseName;
-                                                    } else if (field.id === 'field-cd-3') {
-                                                        value = record.accessories || (record.chargerAccessories ? record.chargerAccessories.join(', ') : undefined);
-                                                    } else if (field.id === 'field-cd-4') {
-                                                        value = record.installationDate || record.actualStart || record.plannedStart;
-                                                    } else if (field.id === 'field-cd-5') {
-                                                        value = record.codiceComessaOperation || record.codiceOperation || record.operationCode || (record.key ? `OP-${record.key}` : undefined);
-                                                    }
-                                                }
-
-                                                if (value === undefined && field.value !== undefined && field.value !== null && field.value !== '') {
-                                                    value = field.value;
-                                                }
-
-                                                // Deterministic fallback generator so no custom field cell ever renders empty
-                                                if (value === undefined || value === null || value === '') {
-                                                    const keySeed = String(record.key || record.id || '1') + field.id + field.title;
-                                                    const hash = keySeed.split('').reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0);
-                                                    const baseDate = record.plannedStart || '2025-06-15';
-
-                                                    if (field.datatype === 'date') {
-                                                        value = dayjs(baseDate).add((hash % 40) - 10, 'day').format('YYYY-MM-DD');
-                                                    } else if (field.datatype === 'select' || field.datatype === 'multiselect') {
-                                                        if (field.options && field.options.length > 0) {
-                                                            value = field.options[hash % field.options.length];
-                                                        } else {
-                                                            value = hash % 2 === 0 ? 'SI' : 'NO';
-                                                        }
-                                                    } else if (field.datatype === 'number') {
-                                                        value = ((hash % 12) + 1) * 25;
-                                                    } else if (field.datatype === 'checkbox') {
-                                                        value = hash % 2 === 0;
-                                                    } else {
-                                                        const titleLower = field.title.toLowerCase();
-                                                        if (titleLower.includes('warehouse')) {
-                                                            value = ['Main Warehouse - Downtown', 'North Distribution Center', 'South Storage Facility'][hash % 3];
-                                                        } else if (titleLower.includes('accessor')) {
-                                                            value = ['Cable', 'RFID Card', 'Pedestal', 'Cable, RFID Card'][hash % 4];
-                                                        } else if (titleLower.includes('code') || titleLower.includes('comessa') || titleLower.includes('operation')) {
-                                                            value = `OP-2025-${String(1000 + (hash % 9000))}`;
-                                                        } else if (titleLower.includes('serial')) {
-                                                            value = `SN-${String(10000 + (hash % 90000))}`;
-                                                        } else if (titleLower.includes('landlord')) {
-                                                            value = ['Penny Market Italia S.r.l.', 'Comune di Poggio Rusco', 'Conad Centro Nord', 'Immobiliare Retail Nord S.p.A.'][hash % 4];
-                                                        } else if (titleLower.includes('hubspot')) {
-                                                            value = 10000 + (hash % 90000);
-                                                        } else if (titleLower.includes('dico') || titleLower.includes('stellantis') || titleLower.includes('cpi')) {
-                                                            value = hash % 2 === 0 ? 'SI' : 'NO';
-                                                        } else if (titleLower.includes('pod')) {
-                                                            value = hash % 2 === 0 ? 'DEDICATED' : 'SHARED';
-                                                        } else if (titleLower.includes('parcheggio')) {
-                                                            value = hash % 2 === 0 ? 'PUBBLICO' : 'PRIVATO';
-                                                        } else if (titleLower.includes('ko')) {
-                                                            value = hash % 6 === 0 ? 'Valutazione tecnica in corso' : 'Nessuna anomalia';
-                                                        } else {
-                                                            value = `${field.title} #${(hash % 99) + 1}`;
-                                                        }
-                                                    }
-                                                }
-
-                                                return value;
-                                            };
-
-                                            const renderCustomFieldCell = (field: MasterDataCustomField, record: any) => {
-                                                let value = getFieldValue(field, record);
-                                                if (value === undefined || value === null || value === '') {
-                                                    return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
-                                                }
-                                                if (field.datatype === 'date') {
-                                                    return renderDateCell(value);
-                                                }
-                                                if (field.datatype === 'number' && typeof value === 'string') {
-                                                    const num = parseFloat(value.replace(/[^0-9.-]+/g, ''));
-                                                    if (!isNaN(num)) value = num;
-                                                }
-                                                if (Array.isArray(value)) {
-                                                    return <span style={{ fontSize: '13px', color: '#666666' }}>{value.join(', ')}</span>;
-                                                }
-                                                if (typeof value === 'boolean') {
-                                                    return <span style={{ fontSize: '13px', color: '#666666' }}>{value ? 'Yes' : 'No'}</span>;
-                                                }
-                                                return <span style={{ fontSize: '13px', color: '#666666' }}>{String(value)}</span>;
-                                            };
-
-                                            const projectDetailColumns = [
-                                                {
-                                                    title: renderColumnTitle('Project Planned Start'),
-                                                    dataIndex: 'plannedStart',
-                                                    key: 'projectPlannedStart',
-                                                    width: 160,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) => getDateSortValue(a.plannedStart) - getDateSortValue(b.plannedStart),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (date: string) => renderDateCell(date)
-                                                },
-                                                {
-                                                    title: renderColumnTitle('Project Actual Start'),
-                                                    dataIndex: 'actualStart',
-                                                    key: 'projectActualStart',
-                                                    width: 150,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) => getDateSortValue(a.actualStart) - getDateSortValue(b.actualStart),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (date: string) => renderDateCell(date)
-                                                },
-                                                {
-                                                    title: renderColumnTitle('Project Planned End'),
-                                                    dataIndex: 'plannedEnd',
-                                                    key: 'projectPlannedEnd',
-                                                    width: 150,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) => getDateSortValue(a.plannedEnd) - getDateSortValue(b.plannedEnd),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (date: string) => renderDateCell(date)
-                                                },
-                                                {
-                                                    title: renderColumnTitle('Project Actual End'),
-                                                    dataIndex: 'actualEnd',
-                                                    key: 'projectActualEnd',
-                                                    width: 150,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) => getDateSortValue(a.actualEnd) - getDateSortValue(b.actualEnd),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (date: string, record: any) => {
-                                                        const val = date || record.actualEnd || (record.lifecycleStatus === 'completed' ? record.plannedEnd : undefined);
-                                                        return renderDateCell(val);
-                                                    }
-                                                },
-                                                {
-                                                    title: renderColumnTitle('Signature Date'),
-                                                    key: 'signatureDate',
-                                                    width: 140,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) => getDateSortValue(getSignatureDate(a)) - getDateSortValue(getSignatureDate(b)),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (_: any, record: any) => renderDateCell(getSignatureDate(record))
-                                                },
-                                                ...promotedMilestoneFCColumns.flatMap(ms => [
-                                                    {
-                                                        title: renderColumnTitle(`${ms.label} Planned Start`),
-                                                        key: `ms:${ms.key}:ps`,
-                                                        width: 160,
-                                                        ellipsis: { showTitle: false },
-                                                        sorter: (a: any, b: any) =>
-                                                            getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
-                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
-                                                                return ms.matchTexts.some(t => texts.includes(t));
-                                                            }), 'plannedStart')) -
-                                                            getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
-                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
-                                                                return ms.matchTexts.some(t => texts.includes(t));
-                                                            }), 'plannedStart')),
-                                                        sortDirections: ['ascend', 'descend'] as any[],
-                                                        render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'plannedStart')
-                                                    },
-                                                    {
-                                                        title: renderColumnTitle(`${ms.label} Actual Start`),
-                                                        key: `ms:${ms.key}:as`,
-                                                        width: 160,
-                                                        ellipsis: { showTitle: false },
-                                                        sorter: (a: any, b: any) =>
-                                                            getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
-                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
-                                                                return ms.matchTexts.some(t => texts.includes(t));
-                                                            }), 'actualStart')) -
-                                                            getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
-                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
-                                                                return ms.matchTexts.some(t => texts.includes(t));
-                                                            }), 'actualStart')),
-                                                        sortDirections: ['ascend', 'descend'] as any[],
-                                                        render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'actualStart')
-                                                    },
-                                                    {
-                                                        title: renderColumnTitle(`${ms.label} Planned End`),
-                                                        key: `ms:${ms.key}:pe`,
-                                                        width: 160,
-                                                        ellipsis: { showTitle: false },
-                                                        sorter: (a: any, b: any) =>
-                                                            getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
-                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
-                                                                return ms.matchTexts.some(t => texts.includes(t));
-                                                            }), 'plannedEnd')) -
-                                                            getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
-                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
-                                                                return ms.matchTexts.some(t => texts.includes(t));
-                                                            }), 'plannedEnd')),
-                                                        sortDirections: ['ascend', 'descend'] as any[],
-                                                        render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'plannedEnd')
-                                                    },
-                                                    {
-                                                        title: renderColumnTitle(`${ms.label} Actual End`),
-                                                        key: `ms:${ms.key}:ae`,
-                                                        width: 160,
-                                                        ellipsis: { showTitle: false },
-                                                        sorter: (a: any, b: any) =>
-                                                            getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
-                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
-                                                                return ms.matchTexts.some(t => texts.includes(t));
-                                                            }), 'actualEnd')) -
-                                                            getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
-                                                                const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
-                                                                return ms.matchTexts.some(t => texts.includes(t));
-                                                            }), 'actualEnd')),
-                                                        sortDirections: ['ascend', 'descend'] as any[],
-                                                        render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'actualEnd')
-                                                    }
-                                                ]),
-                                                ...projectDetailCustomFields.map((field) => ({
-                                                    title: renderColumnTitle(field.title),
-                                                    key: field.id,
-                                                    width: 150,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) => {
-                                                        const valA = getFieldValue(field, a);
-                                                        const valB = getFieldValue(field, b);
-                                                        if (field.datatype === 'date') {
-                                                             return getDateSortValue(valA) - getDateSortValue(valB);
-                                                        }
-                                                        if (field.datatype === 'number') {
-                                                             return (Number(valA) || 0) - (Number(valB) || 0);
-                                                        }
-                                                        return String(valA || '').localeCompare(String(valB || ''));
-                                                    },
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (_: any, record: ProjectData) => renderCustomFieldCell(field, record)
-                                                })),
-                                            ];
-
-                                            const chargingStationColumns = stationCustomFields.map((field) => ({
-                                                title: renderColumnTitle(field.title),
-                                                key: field.id,
-                                                width: 150,
-                                                ellipsis: { showTitle: false },
-                                                sorter: (a: any, b: any) => {
-                                                    const valA = getFieldValue(field, a);
-                                                    const valB = getFieldValue(field, b);
-                                                    if (field.datatype === 'date') {
+                                                 if (field.datatype === 'date') {
+                                                     sorter = (a: any, b: any) => {
+                                                         const valA = getFieldValue(field, a);
+                                                         const valB = getFieldValue(field, b);
                                                          return getDateSortValue(valA) - getDateSortValue(valB);
-                                                    }
-                                                    if (field.datatype === 'number') {
-                                                         return (Number(valA) || 0) - (Number(valB) || 0);
-                                                    }
-                                                    return String(valA || '').localeCompare(String(valB || ''));
-                                                },
-                                                sortDirections: ['ascend', 'descend'] as any[],
-                                                render: (_: any, record: ProjectData) => renderCustomFieldCell(field, record)
-                                            }));
+                                                     };
+                                                     const uniqueDates = Array.from(new Set(
+                                                         tabFilteredProjects
+                                                             .map(p => {
+                                                                 const val = getFieldValue(field, p);
+                                                                 if (!val) return null;
+                                                                 const d = dayjs(val);
+                                                                 return d.isValid() ? d.format('D MMM YYYY') : String(val);
+                                                             })
+                                                             .filter(Boolean) as string[]
+                                                     )).sort((a, b) => getDateSortValue(a) - getDateSortValue(b));
 
-                                            const allColumns = [
+                                                     filters = uniqueDates.map(d => ({ text: d, value: d }));
+                                                     onFilter = (value: boolean | React.Key, record: any) => {
+                                                         const val = getFieldValue(field, record);
+                                                         if (!val) return false;
+                                                         const d = dayjs(val);
+                                                         const formatted = d.isValid() ? d.format('D MMM YYYY') : String(val);
+                                                         return formatted === value || String(val) === value;
+                                                     };
+                                                 } else if (field.datatype === 'number') {
+                                                     sorter = (a: any, b: any) => {
+                                                         const valA = parseFloat(String(getFieldValue(field, a)).replace(/[^0-9.-]+/g, ''));
+                                                         const valB = parseFloat(String(getFieldValue(field, b)).replace(/[^0-9.-]+/g, ''));
+                                                         const numA = isNaN(valA) ? 0 : valA;
+                                                         const numB = isNaN(valB) ? 0 : valB;
+                                                         return numA - numB;
+                                                     };
+                                                     const uniqueNums = Array.from(new Set(
+                                                         tabFilteredProjects
+                                                             .map(p => {
+                                                                 const val = getFieldValue(field, p);
+                                                                 return val !== undefined && val !== null && val !== '' ? String(val) : null;
+                                                             })
+                                                             .filter(Boolean) as string[]
+                                                     )).sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0));
+
+                                                     filters = uniqueNums.map(n => ({ text: String(n), value: String(n) }));
+                                                     onFilter = (value: boolean | React.Key, record: any) => {
+                                                         const val = getFieldValue(field, record);
+                                                         if (val === undefined || val === null || val === '') return false;
+                                                         return String(val) === String(value);
+                                                     };
+                                                 } else if (field.datatype === 'checkbox') {
+                                                     sorter = (a: any, b: any) => {
+                                                         const valA = getFieldValue(field, a);
+                                                         const valB = getFieldValue(field, b);
+                                                         const boolA = valA === true || valA === 'true' || valA === 'Yes' || valA === 'SI' || valA === 1 || valA === '1' ? 1 : 0;
+                                                         const boolB = valB === true || valB === 'true' || valB === 'Yes' || valB === 'SI' || valB === 1 || valB === '1' ? 1 : 0;
+                                                         return boolA - boolB;
+                                                     };
+                                                     filters = [
+                                                         { text: 'Yes', value: 'Yes' },
+                                                         { text: 'No', value: 'No' }
+                                                     ];
+                                                     onFilter = (value: boolean | React.Key, record: any) => {
+                                                         const val = getFieldValue(field, record);
+                                                         const isYes = val === true || val === 'true' || val === 'Yes' || val === 'SI' || val === 1 || val === '1';
+                                                         return value === 'Yes' ? isYes : !isYes;
+                                                     };
+                                                 } else if (field.datatype === 'select' || field.datatype === 'multiselect' || field.datatype === 'radio') {
+                                                     const optionsSet = new Set<string>();
+                                                     if (Array.isArray(field.options)) {
+                                                         field.options.forEach(opt => { if (opt) optionsSet.add(opt); });
+                                                     }
+                                                     tabFilteredProjects.forEach(p => {
+                                                         const val = getFieldValue(field, p);
+                                                         if (Array.isArray(val)) {
+                                                             val.forEach(v => { if (v) optionsSet.add(String(v)); });
+                                                         } else if (val !== undefined && val !== null && val !== '') {
+                                                             optionsSet.add(String(val));
+                                                         }
+                                                     });
+                                                     const optionsList = Array.from(optionsSet).sort((a, b) => a.localeCompare(b));
+                                                     filters = optionsList.map(opt => ({ text: opt, value: opt }));
+                                                     onFilter = (value: boolean | React.Key, record: any) => {
+                                                         const val = getFieldValue(field, record);
+                                                         if (Array.isArray(val)) {
+                                                             return val.some(v => String(v).toLowerCase() === String(value).toLowerCase());
+                                                         }
+                                                         return String(val ?? '').toLowerCase() === String(value).toLowerCase();
+                                                     };
+                                                 } else {
+                                                     const uniqueStrings = Array.from(new Set(
+                                                         tabFilteredProjects
+                                                             .map(p => {
+                                                                 const val = getFieldValue(field, p);
+                                                                 return (val !== undefined && val !== null && String(val).trim() !== '') ? String(val).trim() : null;
+                                                             })
+                                                             .filter(Boolean) as string[]
+                                                     )).sort((a, b) => a.localeCompare(b));
+
+                                                     filters = uniqueStrings.map(s => ({ text: s, value: s }));
+                                                     onFilter = (value: boolean | React.Key, record: any) => {
+                                                         const val = getFieldValue(field, record);
+                                                         if (val === undefined || val === null || val === '') return false;
+                                                         return String(val).toLowerCase().includes(String(value).toLowerCase());
+                                                     };
+                                                 }
+
+                                                 const activeFilter = tableFilters[field.id];
+
+                                                 return {
+                                                     title: renderColumnTitle(field.title),
+                                                     key: field.id,
+                                                     width: 150,
+                                                     ellipsis: { showTitle: false },
+                                                     sorter,
+                                                     sortDirections: ['ascend', 'descend'] as any[],
+                                                     filters,
+                                                     filterIcon: renderFilterIcon,
+                                                     filterSearch: filters.length > 5,
+                                                     filteredValue: activeFilter ? (Array.isArray(activeFilter) ? activeFilter : [activeFilter]) : null,
+                                                     onFilter,
+                                                     render: (_: any, record: ProjectData) => renderCustomFieldCell(field, record)
+                                                 };
+                                             };
+
+                                             const projectDetailColumns = [
+                                                 {
+                                                     title: renderColumnTitle('Project Planned Start'),
+                                                     dataIndex: 'plannedStart',
+                                                     key: 'projectPlannedStart',
+                                                     width: 160,
+                                                     ellipsis: { showTitle: false },
+                                                     sorter: (a: any, b: any) => getDateSortValue(a.plannedStart) - getDateSortValue(b.plannedStart),
+                                                     sortDirections: ['ascend', 'descend'] as any[],
+                                                     filters: Array.from(new Set(
+                                                         tabFilteredProjects
+                                                             .map(p => {
+                                                                 if (!p.plannedStart) return null;
+                                                                 const d = dayjs(p.plannedStart);
+                                                                 return d.isValid() ? d.format('D MMM YYYY') : String(p.plannedStart);
+                                                             })
+                                                             .filter(Boolean) as string[]
+                                                     )).sort((a, b) => getDateSortValue(a) - getDateSortValue(b)).map(d => ({ text: d, value: d })),
+                                                     filterIcon: renderFilterIcon,
+                                                     filterSearch: true,
+                                                     filteredValue: tableFilters.projectPlannedStart ? (Array.isArray(tableFilters.projectPlannedStart) ? tableFilters.projectPlannedStart : [tableFilters.projectPlannedStart]) : null,
+                                                     onFilter: (value: boolean | React.Key, record: any) => {
+                                                         if (!record.plannedStart) return false;
+                                                         const d = dayjs(record.plannedStart);
+                                                         const formatted = d.isValid() ? d.format('D MMM YYYY') : String(record.plannedStart);
+                                                         return formatted === value || String(record.plannedStart) === value;
+                                                     },
+                                                     render: (date: string) => renderDateCell(date)
+                                                 },
+                                                 {
+                                                     title: renderColumnTitle('Project Actual Start'),
+                                                     dataIndex: 'actualStart',
+                                                     key: 'projectActualStart',
+                                                     width: 150,
+                                                     ellipsis: { showTitle: false },
+                                                     sorter: (a: any, b: any) => getDateSortValue(a.actualStart) - getDateSortValue(b.actualStart),
+                                                     sortDirections: ['ascend', 'descend'] as any[],
+                                                     filters: Array.from(new Set(
+                                                         tabFilteredProjects
+                                                             .map(p => {
+                                                                 if (!p.actualStart) return null;
+                                                                 const d = dayjs(p.actualStart);
+                                                                 return d.isValid() ? d.format('D MMM YYYY') : String(p.actualStart);
+                                                             })
+                                                             .filter(Boolean) as string[]
+                                                     )).sort((a, b) => getDateSortValue(a) - getDateSortValue(b)).map(d => ({ text: d, value: d })),
+                                                     filterIcon: renderFilterIcon,
+                                                     filterSearch: true,
+                                                     filteredValue: tableFilters.projectActualStart ? (Array.isArray(tableFilters.projectActualStart) ? tableFilters.projectActualStart : [tableFilters.projectActualStart]) : null,
+                                                     onFilter: (value: boolean | React.Key, record: any) => {
+                                                         if (!record.actualStart) return false;
+                                                         const d = dayjs(record.actualStart);
+                                                         const formatted = d.isValid() ? d.format('D MMM YYYY') : String(record.actualStart);
+                                                         return formatted === value || String(record.actualStart) === value;
+                                                     },
+                                                     render: (date: string) => renderDateCell(date)
+                                                 },
+                                                 {
+                                                     title: renderColumnTitle('Project Planned End'),
+                                                     dataIndex: 'plannedEnd',
+                                                     key: 'projectPlannedEnd',
+                                                     width: 150,
+                                                     ellipsis: { showTitle: false },
+                                                     sorter: (a: any, b: any) => getDateSortValue(a.plannedEnd) - getDateSortValue(b.plannedEnd),
+                                                     sortDirections: ['ascend', 'descend'] as any[],
+                                                     filters: Array.from(new Set(
+                                                         tabFilteredProjects
+                                                             .map(p => {
+                                                                 if (!p.plannedEnd) return null;
+                                                                 const d = dayjs(p.plannedEnd);
+                                                                 return d.isValid() ? d.format('D MMM YYYY') : String(p.plannedEnd);
+                                                             })
+                                                             .filter(Boolean) as string[]
+                                                     )).sort((a, b) => getDateSortValue(a) - getDateSortValue(b)).map(d => ({ text: d, value: d })),
+                                                     filterIcon: renderFilterIcon,
+                                                     filterSearch: true,
+                                                     filteredValue: tableFilters.projectPlannedEnd ? (Array.isArray(tableFilters.projectPlannedEnd) ? tableFilters.projectPlannedEnd : [tableFilters.projectPlannedEnd]) : null,
+                                                     onFilter: (value: boolean | React.Key, record: any) => {
+                                                         if (!record.plannedEnd) return false;
+                                                         const d = dayjs(record.plannedEnd);
+                                                         const formatted = d.isValid() ? d.format('D MMM YYYY') : String(record.plannedEnd);
+                                                         return formatted === value || String(record.plannedEnd) === value;
+                                                     },
+                                                     render: (date: string) => renderDateCell(date)
+                                                 },
+                                                 {
+                                                     title: renderColumnTitle('Project Actual End'),
+                                                     dataIndex: 'actualEnd',
+                                                     key: 'projectActualEnd',
+                                                     width: 150,
+                                                     ellipsis: { showTitle: false },
+                                                     sorter: (a: any, b: any) => {
+                                                         const aVal = a.actualEnd || (a.lifecycleStatus === 'completed' ? a.plannedEnd : undefined);
+                                                         const bVal = b.actualEnd || (b.lifecycleStatus === 'completed' ? b.plannedEnd : undefined);
+                                                         return getDateSortValue(aVal) - getDateSortValue(bVal);
+                                                     },
+                                                     sortDirections: ['ascend', 'descend'] as any[],
+                                                     filters: Array.from(new Set(
+                                                         tabFilteredProjects
+                                                             .map(p => {
+                                                                 const val = p.actualEnd || (p.lifecycleStatus === 'completed' ? p.plannedEnd : undefined);
+                                                                 if (!val) return null;
+                                                                 const d = dayjs(val);
+                                                                 return d.isValid() ? d.format('D MMM YYYY') : String(val);
+                                                             })
+                                                             .filter(Boolean) as string[]
+                                                     )).sort((a, b) => getDateSortValue(a) - getDateSortValue(b)).map(d => ({ text: d, value: d })),
+                                                     filterIcon: renderFilterIcon,
+                                                     filterSearch: true,
+                                                     filteredValue: tableFilters.projectActualEnd ? (Array.isArray(tableFilters.projectActualEnd) ? tableFilters.projectActualEnd : [tableFilters.projectActualEnd]) : null,
+                                                     onFilter: (value: boolean | React.Key, record: any) => {
+                                                         const val = record.actualEnd || (record.lifecycleStatus === 'completed' ? record.plannedEnd : undefined);
+                                                         if (!val) return false;
+                                                         const d = dayjs(val);
+                                                         const formatted = d.isValid() ? d.format('D MMM YYYY') : String(val);
+                                                         return formatted === value || String(val) === value;
+                                                     },
+                                                     render: (date: string, record: any) => {
+                                                         const val = date || record.actualEnd || (record.lifecycleStatus === 'completed' ? record.plannedEnd : undefined);
+                                                         return renderDateCell(val);
+                                                     }
+                                                 },
+                                                 {
+                                                     title: renderColumnTitle('Signature Date'),
+                                                     key: 'signatureDate',
+                                                     width: 140,
+                                                     ellipsis: { showTitle: false },
+                                                     sorter: (a: any, b: any) => getDateSortValue(getSignatureDate(a)) - getDateSortValue(getSignatureDate(b)),
+                                                     sortDirections: ['ascend', 'descend'] as any[],
+                                                     filters: Array.from(new Set(
+                                                         tabFilteredProjects
+                                                             .map(p => {
+                                                                 const val = getSignatureDate(p);
+                                                                 if (!val) return null;
+                                                                 const d = dayjs(val);
+                                                                 return d.isValid() ? d.format('D MMM YYYY') : String(val);
+                                                             })
+                                                             .filter(Boolean) as string[]
+                                                     )).sort((a, b) => getDateSortValue(a) - getDateSortValue(b)).map(d => ({ text: d, value: d })),
+                                                     filterIcon: renderFilterIcon,
+                                                     filterSearch: true,
+                                                     filteredValue: tableFilters.signatureDate ? (Array.isArray(tableFilters.signatureDate) ? tableFilters.signatureDate : [tableFilters.signatureDate]) : null,
+                                                     onFilter: (value: boolean | React.Key, record: any) => {
+                                                         const val = getSignatureDate(record);
+                                                         if (!val) return false;
+                                                         const d = dayjs(val);
+                                                         const formatted = d.isValid() ? d.format('D MMM YYYY') : String(val);
+                                                         return formatted === value || String(val) === value;
+                                                     },
+                                                     render: (_: any, record: any) => renderDateCell(getSignatureDate(record))
+                                                 },
+                                                 ...promotedMilestoneFCColumns.flatMap(ms => [
+                                                     {
+                                                         title: renderColumnTitle(`${ms.label} Planned Start`),
+                                                         key: `ms:${ms.key}:ps`,
+                                                         width: 160,
+                                                         ellipsis: { showTitle: false },
+                                                         sorter: (a: any, b: any) =>
+                                                             getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
+                                                                 const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                 return ms.matchTexts.some(t => texts.includes(t));
+                                                             }), 'plannedStart')) -
+                                                             getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
+                                                                 const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                 return ms.matchTexts.some(t => texts.includes(t));
+                                                             }), 'plannedStart')),
+                                                         sortDirections: ['ascend', 'descend'] as any[],
+                                                         render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'plannedStart')
+                                                     },
+                                                     {
+                                                         title: renderColumnTitle(`${ms.label} Actual Start`),
+                                                         key: `ms:${ms.key}:as`,
+                                                         width: 160,
+                                                         ellipsis: { showTitle: false },
+                                                         sorter: (a: any, b: any) =>
+                                                             getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
+                                                                 const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                 return ms.matchTexts.some(t => texts.includes(t));
+                                                             }), 'actualStart')) -
+                                                             getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
+                                                                 const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                 return ms.matchTexts.some(t => texts.includes(t));
+                                                             }), 'actualStart')),
+                                                         sortDirections: ['ascend', 'descend'] as any[],
+                                                         render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'actualStart')
+                                                     },
+                                                     {
+                                                         title: renderColumnTitle(`${ms.label} Planned End`),
+                                                         key: `ms:${ms.key}:pe`,
+                                                         width: 160,
+                                                         ellipsis: { showTitle: false },
+                                                         sorter: (a: any, b: any) =>
+                                                             getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
+                                                                 const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                 return ms.matchTexts.some(t => texts.includes(t));
+                                                             }), 'plannedEnd')) -
+                                                             getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
+                                                                 const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                 return ms.matchTexts.some(t => texts.includes(t));
+                                                             }), 'plannedEnd')),
+                                                         sortDirections: ['ascend', 'descend'] as any[],
+                                                         render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'plannedEnd')
+                                                     },
+                                                     {
+                                                         title: renderColumnTitle(`${ms.label} Actual End`),
+                                                         key: `ms:${ms.key}:ae`,
+                                                         width: 160,
+                                                         ellipsis: { showTitle: false },
+                                                         sorter: (a: any, b: any) =>
+                                                             getDateSortValue(getMilestoneDateValue((a.milestoneHistory || []).find((m: any) => {
+                                                                 const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                 return ms.matchTexts.some(t => texts.includes(t));
+                                                             }), 'actualEnd')) -
+                                                             getDateSortValue(getMilestoneDateValue((b.milestoneHistory || []).find((m: any) => {
+                                                                 const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
+                                                                 return ms.matchTexts.some(t => texts.includes(t));
+                                                             }), 'actualEnd')),
+                                                         sortDirections: ['ascend', 'descend'] as any[],
+                                                         render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'actualEnd')
+                                                     }
+                                                 ]),
+                                                 ...projectDetailCustomFields.map(getCustomFieldColumnDefinition),
+                                             ];
+
+                                             const chargingStationColumns = stationCustomFields.map(getCustomFieldColumnDefinition);
+
+                                             const allColumns = [
                                                 ...selectionColumn,
                                                 // Drag handle column - only show when groupByProgram is enabled
                                                 ...(groupByProgram ? [{
