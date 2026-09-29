@@ -2,6 +2,28 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 831701d
+**Date:** 2026-09-29 14:35:10 +0530
+**Message:** feat(installation): separate custom field column groups and populate mock data
+
+**Files Modified:**
+- src/pages/Installation/Installation.tsx
+- src/pages/MasterData/MasterDataPage.tsx
+
+**Summary:**
+- **Separate Custom Field Groups in Installation Table (`Installation.tsx`)**:
+  - Organized custom fields into three distinct, dedicated grouped column headers: `Project details`, `Charging Stations`, and `Charger Details`, matching Master Data structure.
+  - Excluded media data types (`media`, `image`, `video`, `document`) from table columns.
+  - Added `status` to `DEFAULT_VISIBLE_COLUMN_KEYS` and `BASE_COLUMN_CONFIG_OPTIONS`, and ensured column migration applies to existing `localStorage`.
+- **Complete Mock Data Population (`Installation.tsx`)**:
+  - Enriched `castProjectsFromJson` to seed comprehensive, realistic mock data for all project details, charging station, and charger details fields, ensuring no empty `-` values appear.
+  - Added smart context-aware fallback generator in `getFieldValue` for dates, options/selects, numbers, text, and booleans, ensuring resilience even for newly created Master Data custom fields.
+  - Updated milestone dates and actual end date rendering fallbacks.
+- **Master Data Charger Details Auto-Migration (`MasterDataPage.tsx`)**:
+  - Added default custom fields and auto-migration helpers (`withDefaultChargerDetailsFields` and `withDefaultChargingStationsFields`) so older `localStorage` configurations automatically restore the missing Charger Details and Charging Stations custom fields.
+
+---
+
 ## Commit: 0ddf193
 **Date:** 2026-09-28 11:05:30 +0530
 **Message:** refactor(inventory): remove Charger Requests metric card and center search bar
