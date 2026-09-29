@@ -2,6 +2,30 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: b61c55e
+**Date:** 2026-09-29 17:57:58 +0530
+**Message:** fix(notifications): resolve build errors and unify custom fields notification filter
+
+**Files Modified:**
+- src/data/notificationCatalog.ts
+- src/hooks/useNotificationInbox.ts
+- src/pages/Notifications/NotificationsPage.tsx
+- src/components/Header/Header.tsx
+
+**Summary:**
+- **Notification Catalog & Types Alignment (`notificationCatalog.ts`)**:
+  - Updated keys 47 and 48 in `notificationCatalog` to set `module: 'Custom Fields'` with actions `'ETA'` and `'Installation date'` (derived via `as const` into `NotificationCatalogItem['module']` and `NotificationCatalogItem['action']`).
+  - This resolved 4 TypeScript compilation errors in `src/hooks/useNotificationInbox.ts` where `'Custom Fields'`, `'ETA'`, and `'Installation date'` were previously not assignable to catalog types.
+- **Module Metadata in Notifications Page (`NotificationsPage.tsx`)**:
+  - Added `'Custom Fields'` mapping to `MODULE_META` with info-themed colors and icon (`faListCheck`) so notifications with module `'Custom Fields'` render their module tag and icon cleanly.
+- **Custom Fields Filter Matching (`Header.tsx`, `NotificationsPage.tsx`)**:
+  - Updated filter tree selection in both `Header.tsx` and `NotificationsPage.tsx` to display a single unified "Custom fields" filter option.
+  - Corrected filter matching logic to strictly match `notification.module === 'Custom Fields'` instead of returning `true` for all items when the filter is active.
+- **Seed Notifications (`useNotificationInbox.ts`)**:
+  - Added seed notifications for Custom Fields (`ETA` and `Installation date`) to verify custom fields filtering and notification display.
+
+---
+
 ## Commit: e93b3a1
 **Date:** 2026-09-29 17:40:14 +0530
 **Message:** feat(installation): add datatype-based sorting and filtering to custom fields and project detail columns
