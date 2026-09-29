@@ -150,7 +150,6 @@ const BASE_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     { key: 'stationName', label: 'Station Name' },
     { key: 'projectDetails', label: 'Project details', children: PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN },
     { key: 'chargingStations', label: 'Charging Stations' },
-    { key: 'chargerDetails', label: 'Charger Details' },
     { key: 'status', label: 'Status' },
     { key: 'chargers', label: 'Charger' },
     { key: 'assignees', label: 'Assignees' },
@@ -790,7 +789,6 @@ const Installation: React.FC = () => {
     const [masterDataMilestoneTemplates, setMasterDataMilestoneTemplates] = useState<MasterDataMilestoneTemplateSnapshot[]>([]);
     const [projectDetailCustomFields, setProjectDetailCustomFields] = useState<MasterDataCustomField[]>([]);
     const [stationCustomFields, setStationCustomFields] = useState<MasterDataCustomField[]>([]);
-    const [chargerDetailCustomFields, setChargerDetailCustomFields] = useState<MasterDataCustomField[]>([]);
 
     const loadMasterDataMilestoneTemplates = useCallback(() => {
         try {
@@ -860,7 +858,6 @@ const Installation: React.FC = () => {
             if (!storedCustomFields) {
                 setProjectDetailCustomFields(DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
                 setStationCustomFields(DEFAULT_STATION_CUSTOM_FIELDS);
-                setChargerDetailCustomFields(DEFAULT_CHARGER_DETAIL_CUSTOM_FIELDS);
                 return;
             }
 
@@ -895,13 +892,9 @@ const Installation: React.FC = () => {
                 const stationFiltered = updatedParsed.filter(
                     (f: any) => f.category === 'charging-stations' && !isMediaCustomField(f.datatype)
                 );
-                const chargerFiltered = updatedParsed.filter(
-                    (f: any) => f.category === 'charger-details' && !isMediaCustomField(f.datatype)
-                );
 
                 setProjectDetailCustomFields(projectFiltered.length > 0 ? projectFiltered : DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
                 setStationCustomFields(stationFiltered.length > 0 ? stationFiltered : DEFAULT_STATION_CUSTOM_FIELDS);
-                setChargerDetailCustomFields(chargerFiltered.length > 0 ? chargerFiltered : DEFAULT_CHARGER_DETAIL_CUSTOM_FIELDS);
                 return;
             }
         } catch (error) {
@@ -910,7 +903,6 @@ const Installation: React.FC = () => {
 
         setProjectDetailCustomFields(DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
         setStationCustomFields(DEFAULT_STATION_CUSTOM_FIELDS);
-        setChargerDetailCustomFields(DEFAULT_CHARGER_DETAIL_CUSTOM_FIELDS);
     }, []);
 
     useEffect(() => {
@@ -1862,11 +1854,6 @@ const Installation: React.FC = () => {
         [stationCustomFields]
     );
 
-    const chargerDetailCustomFieldsColumnConfigChildren = useMemo<NonNullable<ColumnConfigOption['children']>>(
-        () => chargerDetailCustomFields.map((field) => ({ key: field.id, label: field.title })),
-        [chargerDetailCustomFields]
-    );
-
     const defaultVisibleColumnKeys = useMemo(
         () => Array.from(new Set([
             ...DEFAULT_VISIBLE_COLUMN_KEYS,
@@ -1877,15 +1864,12 @@ const Installation: React.FC = () => {
             ...projectDetailCustomFieldsColumnConfigChildren.map((child) => child.key),
             'chargingStations',
             ...stationCustomFieldsColumnConfigChildren.map((child) => child.key),
-            'chargerDetails',
-            ...chargerDetailCustomFieldsColumnConfigChildren.map((child) => child.key),
         ])),
         [
             fcColumnConfigChildren,
             milestoneColumnConfigChildren,
             projectDetailCustomFieldsColumnConfigChildren,
-            stationCustomFieldsColumnConfigChildren,
-            chargerDetailCustomFieldsColumnConfigChildren
+            stationCustomFieldsColumnConfigChildren
         ]
     );
 
@@ -1905,11 +1889,6 @@ const Installation: React.FC = () => {
                 label: 'Charging Stations',
                 children: stationCustomFieldsColumnConfigChildren
             }] : []),
-            ...(chargerDetailCustomFields.length > 0 ? [{
-                key: 'chargerDetails',
-                label: 'Charger Details',
-                children: chargerDetailCustomFieldsColumnConfigChildren
-            }] : []),
             { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
             { key: 'fc', label: 'Forecast', children: fcColumnConfigChildren }
         ],
@@ -1918,9 +1897,7 @@ const Installation: React.FC = () => {
             milestoneColumnConfigChildren,
             projectDetailCustomFieldsColumnConfigChildren,
             stationCustomFields,
-            stationCustomFieldsColumnConfigChildren,
-            chargerDetailCustomFields,
-            chargerDetailCustomFieldsColumnConfigChildren
+            stationCustomFieldsColumnConfigChildren
         ]
     );
 
@@ -1945,6 +1922,12 @@ const Installation: React.FC = () => {
         // Remove old projectDelayPercentage
         if (newKeys.includes('projectDelayPercentage')) {
             newKeys = newKeys.filter(k => k !== 'projectDelayPercentage');
+            changed = true;
+        }
+
+        // Cleanse chargerDetails and its child keys if present in localStorage
+        if (newKeys.includes('chargerDetails') || newKeys.some(k => k.startsWith('field-cd-'))) {
+            newKeys = newKeys.filter(k => k !== 'chargerDetails' && !k.startsWith('field-cd-'));
             changed = true;
         }
         
@@ -1980,24 +1963,11 @@ const Installation: React.FC = () => {
             changed = true;
         }
 
-        // Ensure chargerDetails is in visible keys if not present
-        if (!newKeys.includes('chargerDetails') && chargerDetailCustomFields.length > 0) {
-            const chargingStationsIndex = newKeys.indexOf('chargingStations');
-            const insertIndex = chargingStationsIndex !== -1 ? chargingStationsIndex : newKeys.indexOf('projectDetails');
-            if (insertIndex !== -1) {
-                newKeys.splice(insertIndex + 1, 0, 'chargerDetails');
-            } else {
-                newKeys.push('chargerDetails');
-            }
-            changed = true;
-        }
-
         // Ensure status is in visible keys if not present
         if (!newKeys.includes('status')) {
-            const chargerDetailsIndex = newKeys.indexOf('chargerDetails');
             const chargingStationsIndex = newKeys.indexOf('chargingStations');
             const projectDetailsIndex = newKeys.indexOf('projectDetails');
-            const insertIndex = chargerDetailsIndex !== -1 ? chargerDetailsIndex + 1 : (chargingStationsIndex !== -1 ? chargingStationsIndex + 1 : (projectDetailsIndex !== -1 ? projectDetailsIndex + 1 : -1));
+            const insertIndex = chargingStationsIndex !== -1 ? chargingStationsIndex + 1 : (projectDetailsIndex !== -1 ? projectDetailsIndex + 1 : -1);
             if (insertIndex !== -1) {
                 newKeys.splice(insertIndex, 0, 'status');
             } else {
@@ -2010,8 +1980,7 @@ const Installation: React.FC = () => {
         const initialRequiredKeys = [
             ...PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN.map(c => c.key),
             ...projectDetailCustomFieldsColumnConfigChildren.map(c => c.key),
-            ...stationCustomFieldsColumnConfigChildren.map(c => c.key),
-            ...chargerDetailCustomFieldsColumnConfigChildren.map(c => c.key)
+            ...stationCustomFieldsColumnConfigChildren.map(c => c.key)
         ];
         initialRequiredKeys.forEach(key => {
             if (!newKeys.includes(key)) {
@@ -2026,9 +1995,7 @@ const Installation: React.FC = () => {
     }, [
         projectDetailCustomFieldsColumnConfigChildren,
         stationCustomFields,
-        stationCustomFieldsColumnConfigChildren,
-        chargerDetailCustomFields,
-        chargerDetailCustomFieldsColumnConfigChildren
+        stationCustomFieldsColumnConfigChildren
     ]);
 
     useEffect(() => {
@@ -2062,12 +2029,6 @@ const Installation: React.FC = () => {
                         children: stationCustomFieldsColumnConfigChildren
                     };
                 }
-                if (option.key === 'chargerDetails') {
-                    return {
-                        ...option,
-                        children: chargerDetailCustomFieldsColumnConfigChildren
-                    };
-                }
                 if (option.key === 'fc') {
                     return {
                         ...option,
@@ -2078,7 +2039,6 @@ const Installation: React.FC = () => {
             })
             .filter((option) => {
                 if (option.key === 'chargingStations' && stationCustomFields.length === 0) return false;
-                if (option.key === 'chargerDetails' && chargerDetailCustomFields.length === 0) return false;
                 if (option.key === 'stage') return selectedTab !== 'completed' && selectedTab !== 'draft';
                 if (option.key === 'financeStatus') return selectedTab === 'in-progress' || selectedTab === 'completed';
                 if (option.key === 'archivedDate') return selectedTab === 'archived';
@@ -2092,9 +2052,7 @@ const Installation: React.FC = () => {
         milestoneColumnConfigChildren,
         projectDetailCustomFieldsColumnConfigChildren,
         stationCustomFields,
-        stationCustomFieldsColumnConfigChildren,
-        chargerDetailCustomFields,
-        chargerDetailCustomFieldsColumnConfigChildren
+        stationCustomFieldsColumnConfigChildren
     ]);
 
     const handleColumnOptionToggle = useCallback((option: ColumnConfigOption, checked: boolean) => {
@@ -4265,26 +4223,6 @@ const Installation: React.FC = () => {
                                                 render: (_: any, record: ProjectData) => renderCustomFieldCell(field, record)
                                             }));
 
-                                            const chargerDetailColumns = chargerDetailCustomFields.map((field) => ({
-                                                title: renderColumnTitle(field.title),
-                                                key: field.id,
-                                                width: 150,
-                                                ellipsis: { showTitle: false },
-                                                sorter: (a: any, b: any) => {
-                                                    const valA = getFieldValue(field, a);
-                                                    const valB = getFieldValue(field, b);
-                                                    if (field.datatype === 'date') {
-                                                         return getDateSortValue(valA) - getDateSortValue(valB);
-                                                    }
-                                                    if (field.datatype === 'number') {
-                                                         return (Number(valA) || 0) - (Number(valB) || 0);
-                                                    }
-                                                    return String(valA || '').localeCompare(String(valB || ''));
-                                                },
-                                                sortDirections: ['ascend', 'descend'] as any[],
-                                                render: (_: any, record: ProjectData) => renderCustomFieldCell(field, record)
-                                            }));
-
                                             const allColumns = [
                                                 ...selectionColumn,
                                                 // Drag handle column - only show when groupByProgram is enabled
@@ -4367,12 +4305,6 @@ const Installation: React.FC = () => {
                                                     key: 'chargingStations',
                                                     width: chargingStationColumns.reduce((sum, column) => sum + column.width, 0),
                                                     children: chargingStationColumns
-                                                }] : []),
-                                                ...(chargerDetailCustomFields.length > 0 ? [{
-                                                    title: 'Charger Details',
-                                                    key: 'chargerDetails',
-                                                    width: chargerDetailColumns.reduce((sum, column) => sum + column.width, 0),
-                                                    children: chargerDetailColumns
                                                 }] : []),
                                                 {
                                                     title: t('status'),
