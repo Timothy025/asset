@@ -112,6 +112,22 @@ const Header: React.FC<HeaderProps> = ({
     toggleStar,
   } = useNotificationInbox();
 
+  const [textCustomFields, setTextCustomFields] = useState<any[]>([]);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('masterDataCustomFields');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          setTextCustomFields(parsed.filter(f => f.datatype === 'text'));
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
+
   const treeData = useMemo(() => {
     const baseTreeData = notificationModules.map((module) => {
       const isTreeModule = module === 'Checklists' || module === 'Milestones';
@@ -138,14 +154,18 @@ const Header: React.FC<HeaderProps> = ({
       };
     });
     
-    baseTreeData.push({
-      title: 'Custom fields',
-      value: 'Custom fields',
-      key: 'Custom fields'
-    } as any);
+    if (textCustomFields.length > 0) {
+      textCustomFields.forEach(field => {
+        baseTreeData.push({
+          title: field.title || field.name || 'Custom Field',
+          value: `custom_field:${field.id}`,
+          key: `custom_field:${field.id}`
+        } as any);
+      });
+    }
 
     return baseTreeData;
-  }, []);
+  }, [textCustomFields]);
 
   useEffect(() => {
     if (!searchOpen) {
@@ -166,6 +186,7 @@ const Header: React.FC<HeaderProps> = ({
     let list = [...notifications];
     if (selectedModules.length > 0) {
       list = list.filter(n => selectedModules.some(filter => {
+        if (filter.startsWith('custom_field:')) return true;
         if (filter === 'Custom fields') return true;
         if (filter.includes(':')) {
           const [m, a] = filter.split(':');

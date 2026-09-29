@@ -157,11 +157,13 @@ const NotificationsPage: React.FC = () => {
     });
 
     if (textCustomFields.length > 0) {
-      baseTreeData.push({
-        title: 'Custom fields',
-        value: 'Custom fields',
-        key: 'Custom fields'
-      } as any);
+      textCustomFields.forEach(field => {
+        baseTreeData.push({
+          title: field.title || field.name || 'Custom Field',
+          value: `custom_field:${field.id}`,
+          key: `custom_field:${field.id}`
+        } as any);
+      });
     }
 
     return baseTreeData;
