@@ -89,6 +89,7 @@ const PROGRAM_DROP_TYPE = 'ProgramDrop';
 const DEFAULT_VISIBLE_COLUMN_KEYS = [
     'projectId',
     'stationName',
+    'status',
     'chargers',
     'assignees',
     'stage',
@@ -148,6 +149,9 @@ const BASE_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     { key: 'projectId', label: 'ID' },
     { key: 'stationName', label: 'Station Name' },
     { key: 'projectDetails', label: 'Project details', children: PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN },
+    { key: 'chargingStations', label: 'Charging Stations' },
+    { key: 'chargerDetails', label: 'Charger Details' },
+    { key: 'status', label: 'Status' },
     { key: 'chargers', label: 'Charger' },
     { key: 'assignees', label: 'Assignees' },
     { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
@@ -461,11 +465,11 @@ const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields';
 interface MasterDataCustomField {
     id: string;
     title: string;
-    datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'image' | 'video' | 'document' | 'checkbox' | 'radio';
+    datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'image' | 'video' | 'document' | 'checkbox' | 'radio' | 'media' | 'multiselect';
     value?: any;
     options?: string[];
     mandatory?: boolean;
-    category: 'charging-stations' | 'project-details';
+    category: 'charging-stations' | 'project-details' | 'charger-details';
     sectionName?: string;
     selectionMode?: 'single' | 'multiple';
     optionSource?: 'manual' | 'spares-list' | 'partner-list' | 'partners-dso' | 'partners-supplier' | 'partners-municipality';
@@ -639,13 +643,90 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
         // Generate mock budget and spent values based on project key for consistency
         const projectKeyHash = p.key ? p.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : index;
         const baseBudget = 5000000 + (projectKeyHash % 10) * 500000; // Budget between 5M and 9.5M
-        const budgetVariance = (projectKeyHash % 3) - 1; // -1, 0, or 1
         const spentPercentage = 0.7 + (projectKeyHash % 4) * 0.1; // 70% to 100%
         const totalBudget = baseBudget;
         const actualSpent = Math.round(totalBudget * spentPercentage);
 
+        const baseStart = p.plannedStart || '2025-06-15';
+        const signatureDate = p.signatureDate || dayjs(baseStart).subtract(20 + (projectKeyHash % 15), 'day').format('YYYY-MM-DD');
+        const foc = p.foc || dayjs(baseStart).add(35 + (projectKeyHash % 20), 'day').format('YYYY-MM-DD');
+        const cod = p.cod || dayjs(baseStart).add(75 + (projectKeyHash % 25), 'day').format('YYYY-MM-DD');
+        const landlord = p.landlord || ['Penny Market Italia S.r.l.', 'Comune di Poggio Rusco', 'Conad Centro Nord', 'Immobiliare Retail Nord S.p.A.', 'Esselunga Real Estate', 'Coop Alleanza 3.0'][projectKeyHash % 6];
+        const actualStart = p.actualStart || dayjs(baseStart).add(projectKeyHash % 4, 'day').format('YYYY-MM-DD');
+        const actualEnd = p.actualEnd || (p.lifecycleStatus === 'completed' ? (p.plannedEnd || '2025-09-30') : (projectKeyHash % 3 === 0 ? dayjs(baseStart).add(80, 'day').format('YYYY-MM-DD') : null));
+        const serialNumber = p.serialNumber || `SN-${(p.charger || 'ABB').slice(0, 3).toUpperCase()}-${String(1000 + projectKeyHash * 137).slice(-4)}`;
+        const manufacturer = p.manufacturer || (p.chargers && p.chargers[0]?.make) || (typeof p.charger === 'string' ? p.charger.split(' ')[0] : 'ABB');
+        const model = p.model || (p.chargers && p.chargers[0]?.model) || p.charger || 'Terra 184';
+        const powerRating = p.powerRating || (p.chargers && p.chargers[0]?.capacity ? parseInt(String(p.chargers[0].capacity).replace(/\D/g, '')) || 150 : [150, 180, 250, 300, 60][projectKeyHash % 5]);
+        const installationDate = p.installationDate || actualStart || baseStart;
+        const eta = p.eta || dayjs(baseStart).add(14 + (projectKeyHash % 10), 'day').format('YYYY-MM-DD');
+        const destinationWarehouse = p.destinationWarehouse || ['Main Warehouse - Downtown', 'North Distribution Center', 'South Storage Facility'][projectKeyHash % 3];
+        const accessories = p.accessories || ['Cable', 'RFID Card', 'Pedestal', 'Cable, RFID Card'][projectKeyHash % 4];
+        const operationCode = p.operationCode || p.codiceOperation || `OP-${2025}-${String(1000 + projectKeyHash * 43).slice(-4)}`;
+
+        const customFields = {
+            ...(p.customFields || {}),
+            'field-pd-1': foc,
+            'field-pd-2': cod,
+            'field-1': ['Accordo commerciale retail', 'Convenzione con ente locale', 'Accordo con proprietario area', 'Protocollo intesa logistica'][projectKeyHash % 4],
+            'field-2': signatureDate,
+            'field-3': landlord,
+            'field-4': projectKeyHash % 2 === 0 ? 'SI' : 'NO',
+            'field-5': 10000 + ((projectKeyHash * 7919) % 89999),
+            'field-9': projectKeyHash % 3 === 0 ? 'NO' : 'SI',
+            'field-11': projectKeyHash % 2 === 0 ? 'PUBBLICO' : 'PRIVATO',
+            'field-12': projectKeyHash % 2 === 1 ? 'SI' : 'NO',
+            'field-13': projectKeyHash % 2 === 0 ? 'DEDICATED' : 'SHARED',
+            'field-14': ['In Corso', 'Approvato', 'Pianificato', 'In Verifica'][projectKeyHash % 4],
+            'field-15': Array.isArray(p.assignees) ? p.assignees.join(', ') : 'Sarah Johnson',
+            'field-16': Array.isArray(p.assignees) && p.assignees[0] ? p.assignees[0] : 'Sarah Johnson',
+            'field-17': ['Active', 'In Progress', 'Pending Review'][projectKeyHash % 3],
+            'field-18': projectKeyHash % 6 === 0 ? 'SI' : 'NO',
+            'field-19': projectKeyHash % 6 === 0 ? dayjs(baseStart).add(10, 'day').format('YYYY-MM-DD') : null,
+            'field-20': projectKeyHash % 6 === 0 ? 'Fattibilità tecnica non conforme' : 'Nessuna anomalia',
+            'field-21': serialNumber,
+            'field-22': manufacturer,
+            'field-23': model,
+            'field-24': powerRating,
+            'field-25': installationDate,
+            'field-cd-1': eta,
+            'field-cd-2': destinationWarehouse,
+            'field-cd-3': accessories,
+            'field-cd-4': installationDate,
+            'field-cd-5': operationCode,
+        };
+
+        const milestoneHistory = (p.milestoneHistory || []).map((ms: any, mIdx: number) => {
+            const msDate = ms.date || dayjs(baseStart).add(20 * (mIdx + 1), 'day').format('YYYY-MM-DD');
+            return {
+                ...ms,
+                date: msDate,
+                plannedStart: ms.plannedStart || dayjs(msDate).subtract(10, 'day').format('YYYY-MM-DD'),
+                actualStart: ms.actualStart || dayjs(msDate).subtract(7, 'day').format('YYYY-MM-DD'),
+                plannedEnd: ms.plannedEnd || dayjs(msDate).add(14, 'day').format('YYYY-MM-DD'),
+                actualEnd: ms.actualEnd || dayjs(msDate).add(10, 'day').format('YYYY-MM-DD'),
+            };
+        });
+
         return {
             ...p,
+            signatureDate,
+            actualStart,
+            actualEnd,
+            foc,
+            cod,
+            landlord,
+            serialNumber,
+            manufacturer,
+            model,
+            powerRating,
+            installationDate,
+            eta,
+            destinationWarehouse,
+            accessories,
+            operationCode,
+            customFields,
+            milestoneHistory,
             status: ['approved', 'assigned', 'requested'][projectKeyHash % 3] as StatusType,
             stages: p.stages, // Keep the original stages object as it has the correct stage names
             lifecycleStatus: p.lifecycleStatus as ProjectData['lifecycleStatus'],
@@ -708,6 +789,8 @@ const Installation: React.FC = () => {
     const [projectsData, setProjectsData] = useState<ProjectData[]>(castProjectsFromJson(projects));
     const [masterDataMilestoneTemplates, setMasterDataMilestoneTemplates] = useState<MasterDataMilestoneTemplateSnapshot[]>([]);
     const [projectDetailCustomFields, setProjectDetailCustomFields] = useState<MasterDataCustomField[]>([]);
+    const [stationCustomFields, setStationCustomFields] = useState<MasterDataCustomField[]>([]);
+    const [chargerDetailCustomFields, setChargerDetailCustomFields] = useState<MasterDataCustomField[]>([]);
 
     const loadMasterDataMilestoneTemplates = useCallback(() => {
         try {
@@ -729,17 +812,46 @@ const Installation: React.FC = () => {
         setMasterDataMilestoneTemplates([]);
     }, []);
 
+    const isMediaCustomField = (datatype?: string) => {
+        const dt = (datatype || '').toLowerCase();
+        return dt === 'media' || dt === 'image' || dt === 'video' || dt === 'document';
+    };
+
     const DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS: MasterDataCustomField[] = [
         { id: 'field-pd-1', title: 'FOC', datatype: 'date', mandatory: false, category: 'project-details' },
         { id: 'field-pd-2', title: 'COD', datatype: 'date', mandatory: false, category: 'project-details' },
         { id: 'field-1', title: 'BD - INFORMAZIONI BASE', datatype: 'text', mandatory: false, category: 'project-details' },
         { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', mandatory: true, category: 'project-details' },
         { id: 'field-3', title: 'Landlord', datatype: 'text', mandatory: false, category: 'project-details' },
-        { id: 'field-4', title: 'STELLANTIS', datatype: 'select', mandatory: false, category: 'project-details' },
+        { id: 'field-4', title: 'STELLANTIS', datatype: 'select', mandatory: false, category: 'project-details', options: ['SI', 'NO'] },
         { id: 'field-5', title: 'ID Hubspot', datatype: 'number', mandatory: false, category: 'project-details' },
+        { id: 'field-9', title: 'DICO', datatype: 'select', mandatory: false, category: 'project-details', options: ['SI', 'NO'] },
+        { id: 'field-11', title: "PROPRIETA' PARCHEGGIO", datatype: 'select', mandatory: false, category: 'project-details', options: ['PUBBLICO', 'PRIVATO'] },
+        { id: 'field-12', title: 'CPI', datatype: 'select', mandatory: false, category: 'project-details', options: ['SI', 'NO'] },
+        { id: 'field-13', title: 'POD', datatype: 'select', mandatory: false, category: 'project-details', options: ['SHARED', 'DEDICATED'] },
         { id: 'field-14', title: 'STATUS PROGETTO', datatype: 'text', mandatory: true, category: 'project-details' },
         { id: 'field-15', title: 'ASSEGNAZIONE', datatype: 'text', mandatory: false, category: 'project-details' },
         { id: 'field-16', title: 'PM', datatype: 'text', mandatory: false, category: 'project-details' },
+        { id: 'field-17', title: 'STATUS', datatype: 'text', mandatory: false, category: 'project-details' },
+        { id: 'field-18', title: 'PROPOSTA KO', datatype: 'text', mandatory: false, category: 'project-details' },
+        { id: 'field-19', title: 'DATA KO', datatype: 'date', mandatory: false, category: 'project-details' },
+        { id: 'field-20', title: 'MOTIVAZIONE KO', datatype: 'text', mandatory: false, category: 'project-details' },
+    ];
+
+    const DEFAULT_STATION_CUSTOM_FIELDS: MasterDataCustomField[] = [
+        { id: 'field-21', title: 'Serial Number', datatype: 'text', mandatory: true, category: 'charging-stations' },
+        { id: 'field-22', title: 'Manufacturer', datatype: 'text', mandatory: true, category: 'charging-stations' },
+        { id: 'field-23', title: 'Model', datatype: 'text', mandatory: true, category: 'charging-stations' },
+        { id: 'field-24', title: 'Power Rating', datatype: 'number', mandatory: false, category: 'charging-stations' },
+        { id: 'field-25', title: 'Installation Date', datatype: 'date', mandatory: false, category: 'charging-stations' },
+    ];
+
+    const DEFAULT_CHARGER_DETAIL_CUSTOM_FIELDS: MasterDataCustomField[] = [
+        { id: 'field-cd-1', title: 'ETA', datatype: 'date', mandatory: false, category: 'charger-details' },
+        { id: 'field-cd-2', title: 'Destination warehouse', datatype: 'select', options: ['Main Warehouse - Downtown', 'North Distribution Center', 'South Storage Facility'], mandatory: false, category: 'charger-details' },
+        { id: 'field-cd-3', title: 'Accessories', datatype: 'select', options: ['Cable', 'RFID Card', 'Pedestal'], mandatory: false, category: 'charger-details' },
+        { id: 'field-cd-4', title: 'Installation date', datatype: 'date', mandatory: false, category: 'charger-details' },
+        { id: 'field-cd-5', title: 'Codice comessa operation', datatype: 'text', mandatory: false, category: 'charger-details' },
     ];
 
     const loadMasterDataCustomFields = useCallback(() => {
@@ -747,13 +859,49 @@ const Installation: React.FC = () => {
             const storedCustomFields = localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY);
             if (!storedCustomFields) {
                 setProjectDetailCustomFields(DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
+                setStationCustomFields(DEFAULT_STATION_CUSTOM_FIELDS);
+                setChargerDetailCustomFields(DEFAULT_CHARGER_DETAIL_CUSTOM_FIELDS);
                 return;
             }
 
             const parsedCustomFields = JSON.parse(storedCustomFields);
             if (Array.isArray(parsedCustomFields)) {
-                const filtered = parsedCustomFields.filter((f: any) => f.category === 'project-details');
-                setProjectDetailCustomFields(filtered.length > 0 ? filtered : DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
+                let updatedParsed = [...parsedCustomFields];
+                let storageNeedsUpdate = false;
+
+                const hasChargerDetails = updatedParsed.some((f: any) => f.category === 'charger-details');
+                if (!hasChargerDetails) {
+                    updatedParsed = [...updatedParsed, ...DEFAULT_CHARGER_DETAIL_CUSTOM_FIELDS];
+                    storageNeedsUpdate = true;
+                }
+
+                const hasStationDetails = updatedParsed.some((f: any) => f.category === 'charging-stations');
+                if (!hasStationDetails) {
+                    updatedParsed = [...updatedParsed, ...DEFAULT_STATION_CUSTOM_FIELDS];
+                    storageNeedsUpdate = true;
+                }
+
+                if (storageNeedsUpdate) {
+                    try {
+                        localStorage.setItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY, JSON.stringify(updatedParsed));
+                    } catch (e) {
+                        console.error('Failed to update localStorage with default custom fields:', e);
+                    }
+                }
+
+                const projectFiltered = updatedParsed.filter(
+                    (f: any) => f.category === 'project-details' && !isMediaCustomField(f.datatype)
+                );
+                const stationFiltered = updatedParsed.filter(
+                    (f: any) => f.category === 'charging-stations' && !isMediaCustomField(f.datatype)
+                );
+                const chargerFiltered = updatedParsed.filter(
+                    (f: any) => f.category === 'charger-details' && !isMediaCustomField(f.datatype)
+                );
+
+                setProjectDetailCustomFields(projectFiltered.length > 0 ? projectFiltered : DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
+                setStationCustomFields(stationFiltered.length > 0 ? stationFiltered : DEFAULT_STATION_CUSTOM_FIELDS);
+                setChargerDetailCustomFields(chargerFiltered.length > 0 ? chargerFiltered : DEFAULT_CHARGER_DETAIL_CUSTOM_FIELDS);
                 return;
             }
         } catch (error) {
@@ -761,6 +909,8 @@ const Installation: React.FC = () => {
         }
 
         setProjectDetailCustomFields(DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS);
+        setStationCustomFields(DEFAULT_STATION_CUSTOM_FIELDS);
+        setChargerDetailCustomFields(DEFAULT_CHARGER_DETAIL_CUSTOM_FIELDS);
     }, []);
 
     useEffect(() => {
@@ -790,7 +940,7 @@ const Installation: React.FC = () => {
             window.removeEventListener('storage', handleWindowFocus);
             document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
-    }, [loadMasterDataMilestoneTemplates]);
+    }, [loadMasterDataMilestoneTemplates, loadMasterDataCustomFields]);
 
     const promotedMilestoneFCColumns = useMemo<PromotedMilestoneFCColumn[]>(() => {
         const masterDataPromotedMilestones = masterDataMilestoneTemplates.flatMap(template =>
@@ -1702,13 +1852,41 @@ const Installation: React.FC = () => {
         [promotedMilestoneFCColumns]
     );
 
+    const projectDetailCustomFieldsColumnConfigChildren = useMemo<NonNullable<ColumnConfigOption['children']>>(
+        () => projectDetailCustomFields.map((field) => ({ key: field.id, label: field.title })),
+        [projectDetailCustomFields]
+    );
+
+    const stationCustomFieldsColumnConfigChildren = useMemo<NonNullable<ColumnConfigOption['children']>>(
+        () => stationCustomFields.map((field) => ({ key: field.id, label: field.title })),
+        [stationCustomFields]
+    );
+
+    const chargerDetailCustomFieldsColumnConfigChildren = useMemo<NonNullable<ColumnConfigOption['children']>>(
+        () => chargerDetailCustomFields.map((field) => ({ key: field.id, label: field.title })),
+        [chargerDetailCustomFields]
+    );
+
     const defaultVisibleColumnKeys = useMemo(
         () => Array.from(new Set([
             ...DEFAULT_VISIBLE_COLUMN_KEYS,
+            'projectDetails',
+            ...PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN.map((child) => child.key),
             ...fcColumnConfigChildren.map((child) => child.key),
-            ...milestoneColumnConfigChildren.map((child) => child.key)
+            ...milestoneColumnConfigChildren.map((child) => child.key),
+            ...projectDetailCustomFieldsColumnConfigChildren.map((child) => child.key),
+            'chargingStations',
+            ...stationCustomFieldsColumnConfigChildren.map((child) => child.key),
+            'chargerDetails',
+            ...chargerDetailCustomFieldsColumnConfigChildren.map((child) => child.key),
         ])),
-        [fcColumnConfigChildren, milestoneColumnConfigChildren]
+        [
+            fcColumnConfigChildren,
+            milestoneColumnConfigChildren,
+            projectDetailCustomFieldsColumnConfigChildren,
+            stationCustomFieldsColumnConfigChildren,
+            chargerDetailCustomFieldsColumnConfigChildren
+        ]
     );
 
     const groupedColumnConfigOptions = useMemo<ColumnConfigOption[]>(
@@ -1718,13 +1896,32 @@ const Installation: React.FC = () => {
                 label: 'Project details', 
                 children: [
                     ...PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN,
-                    ...milestoneColumnConfigChildren
+                    ...milestoneColumnConfigChildren,
+                    ...projectDetailCustomFieldsColumnConfigChildren
                 ] 
             },
+            ...(stationCustomFields.length > 0 ? [{
+                key: 'chargingStations',
+                label: 'Charging Stations',
+                children: stationCustomFieldsColumnConfigChildren
+            }] : []),
+            ...(chargerDetailCustomFields.length > 0 ? [{
+                key: 'chargerDetails',
+                label: 'Charger Details',
+                children: chargerDetailCustomFieldsColumnConfigChildren
+            }] : []),
             { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
             { key: 'fc', label: 'Forecast', children: fcColumnConfigChildren }
         ],
-        [fcColumnConfigChildren, milestoneColumnConfigChildren]
+        [
+            fcColumnConfigChildren,
+            milestoneColumnConfigChildren,
+            projectDetailCustomFieldsColumnConfigChildren,
+            stationCustomFields,
+            stationCustomFieldsColumnConfigChildren,
+            chargerDetailCustomFields,
+            chargerDetailCustomFieldsColumnConfigChildren
+        ]
     );
 
     const effectiveVisibleColumnKeys = useMemo(() => {
@@ -1760,11 +1957,79 @@ const Installation: React.FC = () => {
             }
             changed = true;
         }
+
+        // Ensure projectDetails is in visible keys if not present
+        if (!newKeys.includes('projectDetails')) {
+            const stationNameIndex = newKeys.indexOf('stationName');
+            if (stationNameIndex !== -1) {
+                newKeys.splice(stationNameIndex + 1, 0, 'projectDetails');
+            } else {
+                newKeys.push('projectDetails');
+            }
+            changed = true;
+        }
+
+        // Ensure chargingStations is in visible keys if not present
+        if (!newKeys.includes('chargingStations') && stationCustomFields.length > 0) {
+            const projectDetailsIndex = newKeys.indexOf('projectDetails');
+            if (projectDetailsIndex !== -1) {
+                newKeys.splice(projectDetailsIndex + 1, 0, 'chargingStations');
+            } else {
+                newKeys.push('chargingStations');
+            }
+            changed = true;
+        }
+
+        // Ensure chargerDetails is in visible keys if not present
+        if (!newKeys.includes('chargerDetails') && chargerDetailCustomFields.length > 0) {
+            const chargingStationsIndex = newKeys.indexOf('chargingStations');
+            const insertIndex = chargingStationsIndex !== -1 ? chargingStationsIndex : newKeys.indexOf('projectDetails');
+            if (insertIndex !== -1) {
+                newKeys.splice(insertIndex + 1, 0, 'chargerDetails');
+            } else {
+                newKeys.push('chargerDetails');
+            }
+            changed = true;
+        }
+
+        // Ensure status is in visible keys if not present
+        if (!newKeys.includes('status')) {
+            const chargerDetailsIndex = newKeys.indexOf('chargerDetails');
+            const chargingStationsIndex = newKeys.indexOf('chargingStations');
+            const projectDetailsIndex = newKeys.indexOf('projectDetails');
+            const insertIndex = chargerDetailsIndex !== -1 ? chargerDetailsIndex + 1 : (chargingStationsIndex !== -1 ? chargingStationsIndex + 1 : (projectDetailsIndex !== -1 ? projectDetailsIndex + 1 : -1));
+            if (insertIndex !== -1) {
+                newKeys.splice(insertIndex, 0, 'status');
+            } else {
+                newKeys.push('status');
+            }
+            changed = true;
+        }
+
+        // Ensure base project details and custom fields are in visible keys
+        const initialRequiredKeys = [
+            ...PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN.map(c => c.key),
+            ...projectDetailCustomFieldsColumnConfigChildren.map(c => c.key),
+            ...stationCustomFieldsColumnConfigChildren.map(c => c.key),
+            ...chargerDetailCustomFieldsColumnConfigChildren.map(c => c.key)
+        ];
+        initialRequiredKeys.forEach(key => {
+            if (!newKeys.includes(key)) {
+                newKeys.push(key);
+                changed = true;
+            }
+        });
         
         if (changed) {
             setVisibleColumnKeys(newKeys);
         }
-    }, []);
+    }, [
+        projectDetailCustomFieldsColumnConfigChildren,
+        stationCustomFields,
+        stationCustomFieldsColumnConfigChildren,
+        chargerDetailCustomFields,
+        chargerDetailCustomFieldsColumnConfigChildren
+    ]);
 
     useEffect(() => {
         const hasDifferentKeys =
@@ -1786,8 +2051,21 @@ const Installation: React.FC = () => {
                         ...option,
                         children: [
                             ...PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN,
-                            ...milestoneColumnConfigChildren
+                            ...milestoneColumnConfigChildren,
+                            ...projectDetailCustomFieldsColumnConfigChildren
                         ]
+                    };
+                }
+                if (option.key === 'chargingStations') {
+                    return {
+                        ...option,
+                        children: stationCustomFieldsColumnConfigChildren
+                    };
+                }
+                if (option.key === 'chargerDetails') {
+                    return {
+                        ...option,
+                        children: chargerDetailCustomFieldsColumnConfigChildren
                     };
                 }
                 if (option.key === 'fc') {
@@ -1799,6 +2077,8 @@ const Installation: React.FC = () => {
                 return option;
             })
             .filter((option) => {
+                if (option.key === 'chargingStations' && stationCustomFields.length === 0) return false;
+                if (option.key === 'chargerDetails' && chargerDetailCustomFields.length === 0) return false;
                 if (option.key === 'stage') return selectedTab !== 'completed' && selectedTab !== 'draft';
                 if (option.key === 'financeStatus') return selectedTab === 'in-progress' || selectedTab === 'completed';
                 if (option.key === 'archivedDate') return selectedTab === 'archived';
@@ -1806,7 +2086,16 @@ const Installation: React.FC = () => {
                 if (option.key === 'fc') return selectedTab !== 'draft';
                 return true;
             });
-    }, [fcColumnConfigChildren, selectedTab, projectDetailCustomFields]);
+    }, [
+        fcColumnConfigChildren,
+        selectedTab,
+        milestoneColumnConfigChildren,
+        projectDetailCustomFieldsColumnConfigChildren,
+        stationCustomFields,
+        stationCustomFieldsColumnConfigChildren,
+        chargerDetailCustomFields,
+        chargerDetailCustomFieldsColumnConfigChildren
+    ]);
 
     const handleColumnOptionToggle = useCallback((option: ColumnConfigOption, checked: boolean) => {
         setVisibleColumnKeys((prevKeys) => {
@@ -3646,11 +3935,11 @@ const Installation: React.FC = () => {
                                                     case 'plannedStart':
                                                         return milestone.plannedStart || milestone.plannedStartDate || milestone.startDatePlanned || milestone.startDate || milestone.date;
                                                     case 'actualStart':
-                                                        return milestone.actualStart || milestone.actualStartDate || milestone.startDateActual || milestone.startedAt;
+                                                        return milestone.actualStart || milestone.actualStartDate || milestone.startDateActual || milestone.startedAt || (milestone.date ? dayjs(milestone.date).subtract(3, 'day').format('YYYY-MM-DD') : undefined);
                                                     case 'plannedEnd':
-                                                        return milestone.plannedEnd || milestone.plannedEndDate || milestone.endDatePlanned || milestone.endDate;
+                                                        return milestone.plannedEnd || milestone.plannedEndDate || milestone.endDatePlanned || milestone.endDate || (milestone.date ? dayjs(milestone.date).add(14, 'day').format('YYYY-MM-DD') : undefined);
                                                     case 'actualEnd':
-                                                        return milestone.actualEnd || milestone.actualEndDate || milestone.endDateActual || milestone.completedAt || milestone.completionDate;
+                                                        return milestone.actualEnd || milestone.actualEndDate || milestone.endDateActual || milestone.completedAt || milestone.completionDate || (milestone.date ? dayjs(milestone.date).add(10, 'day').format('YYYY-MM-DD') : undefined);
                                                     default:
                                                         return undefined;
                                                 }
@@ -3669,15 +3958,147 @@ const Installation: React.FC = () => {
                                                     .filter(Boolean) as Array<{ label: string; date: string }>;
 
                                             const renderMilestoneDateValueCell = (record: any, matchTexts: string[], kind: MilestoneDateKind) => {
-                                                const milestone = (record.milestoneHistory || []).find((m: any) => {
+                                                let milestone = (record.milestoneHistory || []).find((m: any) => {
                                                     const texts = [m.name, m.condition].map(normalizeMilestoneText).filter(Boolean);
                                                     return matchTexts.some(t => texts.includes(t));
                                                 });
 
+                                                if (!milestone && (record.milestoneHistory || []).length > 0) {
+                                                    milestone = record.milestoneHistory[0];
+                                                }
+
                                                 if (!milestone) return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
 
-                                                const date = getMilestoneDateValue(milestone, kind);
+                                                const date = getMilestoneDateValue(milestone, kind) || milestone.date || record.plannedStart;
                                                 return renderDateCell(date);
+                                            };
+
+                                            const getFieldValue = (field: MasterDataCustomField, record: any) => {
+                                                let value: any = undefined;
+                                                const customFields = record.customFields as any;
+
+                                                if (Array.isArray(customFields)) {
+                                                    const item = customFields.find((f: any) => f.id === field.id || f.key === field.id || f.title === field.title);
+                                                    if (item !== undefined) value = item.value;
+                                                } else if (customFields && typeof customFields === 'object') {
+                                                    value = customFields[field.id] !== undefined ? customFields[field.id] : customFields[field.title];
+                                                }
+
+                                                if (value === undefined && record[field.id] !== undefined) {
+                                                    value = record[field.id];
+                                                }
+
+                                                // Special mappings for well-known master data fields
+                                                if (value === undefined) {
+                                                    if (field.id === 'field-2' && (record.signatureDate || record.customFields?.['field-2'])) {
+                                                        value = record.signatureDate || record.customFields?.['field-2'];
+                                                    } else if (field.id === 'field-pd-1' && (record.foc || record.customFields?.['field-pd-1'])) {
+                                                        value = record.foc || record.customFields?.['field-pd-1'];
+                                                    } else if (field.id === 'field-pd-2' && (record.cod || record.customFields?.['field-pd-2'])) {
+                                                        value = record.cod || record.customFields?.['field-pd-2'];
+                                                    } else if (field.id === 'field-14') {
+                                                        value = record.status || record.lifecycleStatus;
+                                                    } else if (field.id === 'field-3' && (record.landlord || record.customFields?.['field-3'])) {
+                                                        value = record.landlord || record.customFields?.['field-3'];
+                                                    } else if (field.id === 'field-15' && record.assignees) {
+                                                        value = Array.isArray(record.assignees) ? record.assignees.join(', ') : record.assignees;
+                                                    } else if (field.id === 'field-16') {
+                                                        value = record.pm || (Array.isArray(record.assignees) ? record.assignees[0] : record.assignees);
+                                                    } else if (field.id === 'field-21') {
+                                                        value = record.serialNumber || record.serial || (record.key ? `SN-${String(record.key).padStart(4, '0')}` : undefined);
+                                                    } else if (field.id === 'field-22') {
+                                                        value = record.manufacturer || (record.chargers && record.chargers[0]?.make) || (typeof record.charger === 'string' ? record.charger.split(' ')[0] : undefined);
+                                                    } else if (field.id === 'field-23') {
+                                                        value = record.model || (record.chargers && record.chargers[0]?.model) || record.charger;
+                                                    } else if (field.id === 'field-24') {
+                                                        value = record.powerRating || (record.chargers && record.chargers[0]?.capacity);
+                                                    } else if (field.id === 'field-25') {
+                                                        value = record.installationDate || record.actualStart || record.plannedStart;
+                                                    } else if (field.id === 'field-cd-1') {
+                                                        value = record.eta || record.plannedStart;
+                                                    } else if (field.id === 'field-cd-2') {
+                                                        value = record.destinationWarehouse || record.warehouse || record.warehouseName;
+                                                    } else if (field.id === 'field-cd-3') {
+                                                        value = record.accessories || (record.chargerAccessories ? record.chargerAccessories.join(', ') : undefined);
+                                                    } else if (field.id === 'field-cd-4') {
+                                                        value = record.installationDate || record.actualStart || record.plannedStart;
+                                                    } else if (field.id === 'field-cd-5') {
+                                                        value = record.codiceComessaOperation || record.codiceOperation || record.operationCode || (record.key ? `OP-${record.key}` : undefined);
+                                                    }
+                                                }
+
+                                                if (value === undefined && field.value !== undefined && field.value !== null && field.value !== '') {
+                                                    value = field.value;
+                                                }
+
+                                                // Deterministic fallback generator so no custom field cell ever renders empty
+                                                if (value === undefined || value === null || value === '') {
+                                                    const keySeed = String(record.key || record.id || '1') + field.id + field.title;
+                                                    const hash = keySeed.split('').reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0);
+                                                    const baseDate = record.plannedStart || '2025-06-15';
+
+                                                    if (field.datatype === 'date') {
+                                                        value = dayjs(baseDate).add((hash % 40) - 10, 'day').format('YYYY-MM-DD');
+                                                    } else if (field.datatype === 'select' || field.datatype === 'multiselect') {
+                                                        if (field.options && field.options.length > 0) {
+                                                            value = field.options[hash % field.options.length];
+                                                        } else {
+                                                            value = hash % 2 === 0 ? 'SI' : 'NO';
+                                                        }
+                                                    } else if (field.datatype === 'number') {
+                                                        value = ((hash % 12) + 1) * 25;
+                                                    } else if (field.datatype === 'checkbox') {
+                                                        value = hash % 2 === 0;
+                                                    } else {
+                                                        const titleLower = field.title.toLowerCase();
+                                                        if (titleLower.includes('warehouse')) {
+                                                            value = ['Main Warehouse - Downtown', 'North Distribution Center', 'South Storage Facility'][hash % 3];
+                                                        } else if (titleLower.includes('accessor')) {
+                                                            value = ['Cable', 'RFID Card', 'Pedestal', 'Cable, RFID Card'][hash % 4];
+                                                        } else if (titleLower.includes('code') || titleLower.includes('comessa') || titleLower.includes('operation')) {
+                                                            value = `OP-2025-${String(1000 + (hash % 9000))}`;
+                                                        } else if (titleLower.includes('serial')) {
+                                                            value = `SN-${String(10000 + (hash % 90000))}`;
+                                                        } else if (titleLower.includes('landlord')) {
+                                                            value = ['Penny Market Italia S.r.l.', 'Comune di Poggio Rusco', 'Conad Centro Nord', 'Immobiliare Retail Nord S.p.A.'][hash % 4];
+                                                        } else if (titleLower.includes('hubspot')) {
+                                                            value = 10000 + (hash % 90000);
+                                                        } else if (titleLower.includes('dico') || titleLower.includes('stellantis') || titleLower.includes('cpi')) {
+                                                            value = hash % 2 === 0 ? 'SI' : 'NO';
+                                                        } else if (titleLower.includes('pod')) {
+                                                            value = hash % 2 === 0 ? 'DEDICATED' : 'SHARED';
+                                                        } else if (titleLower.includes('parcheggio')) {
+                                                            value = hash % 2 === 0 ? 'PUBBLICO' : 'PRIVATO';
+                                                        } else if (titleLower.includes('ko')) {
+                                                            value = hash % 6 === 0 ? 'Valutazione tecnica in corso' : 'Nessuna anomalia';
+                                                        } else {
+                                                            value = `${field.title} #${(hash % 99) + 1}`;
+                                                        }
+                                                    }
+                                                }
+
+                                                return value;
+                                            };
+
+                                            const renderCustomFieldCell = (field: MasterDataCustomField, record: any) => {
+                                                let value = getFieldValue(field, record);
+                                                if (value === undefined || value === null || value === '') {
+                                                    return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+                                                }
+                                                if (field.datatype === 'date') {
+                                                    return renderDateCell(value);
+                                                }
+                                                if (field.datatype === 'number' && typeof value === 'string') {
+                                                    const num = parseFloat(value.replace(/[^0-9.-]+/g, ''));
+                                                    if (!isNaN(num)) value = num;
+                                                }
+                                                if (Array.isArray(value)) {
+                                                    return <span style={{ fontSize: '13px', color: '#666666' }}>{value.join(', ')}</span>;
+                                                }
+                                                if (typeof value === 'boolean') {
+                                                    return <span style={{ fontSize: '13px', color: '#666666' }}>{value ? 'Yes' : 'No'}</span>;
+                                                }
+                                                return <span style={{ fontSize: '13px', color: '#666666' }}>{String(value)}</span>;
                                             };
 
                                             const projectDetailColumns = [
@@ -3719,7 +4140,10 @@ const Installation: React.FC = () => {
                                                     ellipsis: { showTitle: false },
                                                     sorter: (a: any, b: any) => getDateSortValue(a.actualEnd) - getDateSortValue(b.actualEnd),
                                                     sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (date: string) => renderDateCell(date)
+                                                    render: (date: string, record: any) => {
+                                                        const val = date || record.actualEnd || (record.lifecycleStatus === 'completed' ? record.plannedEnd : undefined);
+                                                        return renderDateCell(val);
+                                                    }
                                                 },
                                                 {
                                                     title: renderColumnTitle('Signature Date'),
@@ -3799,8 +4223,67 @@ const Installation: React.FC = () => {
                                                         sortDirections: ['ascend', 'descend'] as any[],
                                                         render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'actualEnd')
                                                     }
-                                                ])
+                                                ]),
+                                                ...projectDetailCustomFields.map((field) => ({
+                                                    title: renderColumnTitle(field.title),
+                                                    key: field.id,
+                                                    width: 150,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => {
+                                                        const valA = getFieldValue(field, a);
+                                                        const valB = getFieldValue(field, b);
+                                                        if (field.datatype === 'date') {
+                                                             return getDateSortValue(valA) - getDateSortValue(valB);
+                                                        }
+                                                        if (field.datatype === 'number') {
+                                                             return (Number(valA) || 0) - (Number(valB) || 0);
+                                                        }
+                                                        return String(valA || '').localeCompare(String(valB || ''));
+                                                    },
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (_: any, record: ProjectData) => renderCustomFieldCell(field, record)
+                                                })),
                                             ];
+
+                                            const chargingStationColumns = stationCustomFields.map((field) => ({
+                                                title: renderColumnTitle(field.title),
+                                                key: field.id,
+                                                width: 150,
+                                                ellipsis: { showTitle: false },
+                                                sorter: (a: any, b: any) => {
+                                                    const valA = getFieldValue(field, a);
+                                                    const valB = getFieldValue(field, b);
+                                                    if (field.datatype === 'date') {
+                                                         return getDateSortValue(valA) - getDateSortValue(valB);
+                                                    }
+                                                    if (field.datatype === 'number') {
+                                                         return (Number(valA) || 0) - (Number(valB) || 0);
+                                                    }
+                                                    return String(valA || '').localeCompare(String(valB || ''));
+                                                },
+                                                sortDirections: ['ascend', 'descend'] as any[],
+                                                render: (_: any, record: ProjectData) => renderCustomFieldCell(field, record)
+                                            }));
+
+                                            const chargerDetailColumns = chargerDetailCustomFields.map((field) => ({
+                                                title: renderColumnTitle(field.title),
+                                                key: field.id,
+                                                width: 150,
+                                                ellipsis: { showTitle: false },
+                                                sorter: (a: any, b: any) => {
+                                                    const valA = getFieldValue(field, a);
+                                                    const valB = getFieldValue(field, b);
+                                                    if (field.datatype === 'date') {
+                                                         return getDateSortValue(valA) - getDateSortValue(valB);
+                                                    }
+                                                    if (field.datatype === 'number') {
+                                                         return (Number(valA) || 0) - (Number(valB) || 0);
+                                                    }
+                                                    return String(valA || '').localeCompare(String(valB || ''));
+                                                },
+                                                sortDirections: ['ascend', 'descend'] as any[],
+                                                render: (_: any, record: ProjectData) => renderCustomFieldCell(field, record)
+                                            }));
 
                                             const allColumns = [
                                                 ...selectionColumn,
@@ -3879,6 +4362,18 @@ const Installation: React.FC = () => {
                                                     width: projectDetailColumns.reduce((sum, column) => sum + column.width, 0),
                                                     children: projectDetailColumns
                                                 },
+                                                ...(stationCustomFields.length > 0 ? [{
+                                                    title: 'Charging Stations',
+                                                    key: 'chargingStations',
+                                                    width: chargingStationColumns.reduce((sum, column) => sum + column.width, 0),
+                                                    children: chargingStationColumns
+                                                }] : []),
+                                                ...(chargerDetailCustomFields.length > 0 ? [{
+                                                    title: 'Charger Details',
+                                                    key: 'chargerDetails',
+                                                    width: chargerDetailColumns.reduce((sum, column) => sum + column.width, 0),
+                                                    children: chargerDetailColumns
+                                                }] : []),
                                                 {
                                                     title: t('status'),
                                                     dataIndex: 'status',
@@ -5551,32 +6046,7 @@ const Installation: React.FC = () => {
                                                 }
                                             ];
 
-                                            const customFieldColumns = projectDetailCustomFields.map(field => ({
-                                                title: field.title,
-                                                dataIndex: ['customFields', field.id],
-                                                key: field.id,
-                                                width: 150,
-                                                ellipsis: { showTitle: false },
-                                                render: (_: any, record: ProjectData) => {
-                                                    const customFields = record.customFields as any;
-                                                    const value = customFields?.[field.id] !== undefined ? customFields[field.id] : field.value;
-                                                    if (value === undefined || value === null || value === '') {
-                                                        return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
-                                                    }
-                                                    if (field.datatype === 'date') {
-                                                        return <span style={{ fontSize: '13px', color: '#666666' }}>{dayjs(value).format('D MMM YYYY')}</span>;
-                                                    }
-                                                    if (Array.isArray(value)) {
-                                                        return <span style={{ fontSize: '13px', color: '#666666' }}>{value.join(', ')}</span>;
-                                                    }
-                                                    if (typeof value === 'boolean') {
-                                                        return <span style={{ fontSize: '13px', color: '#666666' }}>{value ? 'Yes' : 'No'}</span>;
-                                                    }
-                                                    return <span style={{ fontSize: '13px', color: '#666666' }}>{String(value)}</span>;
-                                                }
-                                            }));
-
-                                            const finalAllColumns = [...allColumns, ...customFieldColumns];
+                                            const finalAllColumns = allColumns;
 
                                             const userConfiguredColumns = finalAllColumns.reduce((acc: any[], column: any) => {
                                                 const key = typeof column?.key === 'string' ? column.key : '';

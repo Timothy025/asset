@@ -508,6 +508,68 @@ const withDefaultPartnersSectionFields = (fields: CustomField[]): CustomField[] 
   ]
 }
 
+const DEFAULT_CHARGING_STATIONS_FIELDS: CustomField[] = [
+  { id: 'field-21', title: 'Serial Number', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
+  { id: 'field-22', title: 'Manufacturer', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
+  { id: 'field-23', title: 'Model', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
+  { id: 'field-24', title: 'Power Rating', datatype: 'number', value: undefined, mandatory: false, category: 'charging-stations' },
+  { id: 'field-25', title: 'Installation Date', datatype: 'date', value: null, mandatory: false, category: 'charging-stations' },
+]
+
+const withDefaultChargingStationsFields = (fields: CustomField[]): CustomField[] => {
+  const normalizedValue = (value?: string): string => (value || '').trim().toLowerCase()
+
+  const missingDefaultFields = DEFAULT_CHARGING_STATIONS_FIELDS.filter((defaultField) => {
+    return !fields.some((field) =>
+      field.category === 'charging-stations' &&
+      (field.id === defaultField.id || normalizedValue(field.title) === normalizedValue(defaultField.title))
+    )
+  })
+
+  if (missingDefaultFields.length === 0) {
+    return fields
+  }
+
+  return [
+    ...fields,
+    ...missingDefaultFields.map(defaultField => ({
+      ...defaultField,
+      options: defaultField.options ? [...defaultField.options] : undefined
+    }))
+  ]
+}
+
+const DEFAULT_CHARGER_DETAILS_FIELDS: CustomField[] = [
+  { id: 'field-cd-1', title: 'ETA', datatype: 'date', value: null, mandatory: false, category: 'charger-details' },
+  { id: 'field-cd-2', title: 'Destination warehouse', datatype: 'select', options: ['Main Warehouse - Downtown', 'North Distribution Center', 'South Storage Facility'], value: undefined, mandatory: false, category: 'charger-details' },
+  { id: 'field-cd-3', title: 'Accessories', datatype: 'select', value: undefined, options: ['Cable', 'RFID Card', 'Pedestal'], mandatory: false, category: 'charger-details' },
+  { id: 'field-cd-4', title: 'Installation date', datatype: 'date', value: null, mandatory: false, category: 'charger-details' },
+  { id: 'field-cd-5', title: 'Codice comessa operation', datatype: 'text', value: '', mandatory: false, category: 'charger-details' },
+]
+
+const withDefaultChargerDetailsFields = (fields: CustomField[]): CustomField[] => {
+  const normalizedValue = (value?: string): string => (value || '').trim().toLowerCase()
+
+  const missingDefaultFields = DEFAULT_CHARGER_DETAILS_FIELDS.filter((defaultField) => {
+    return !fields.some((field) =>
+      field.category === 'charger-details' &&
+      (field.id === defaultField.id || normalizedValue(field.title) === normalizedValue(defaultField.title))
+    )
+  })
+
+  if (missingDefaultFields.length === 0) {
+    return fields
+  }
+
+  return [
+    ...fields,
+    ...missingDefaultFields.map(defaultField => ({
+      ...defaultField,
+      options: defaultField.options ? [...defaultField.options] : undefined
+    }))
+  ]
+}
+
 interface EmailTemplate {
   key: string
   id: string
@@ -854,9 +916,12 @@ const MasterDataPage: React.FC = () => {
       const parsedCustomFields = JSON.parse(storedCustomFields)
       if (Array.isArray(parsedCustomFields) && parsedCustomFields.length > 0) {
         const isPartnersSectionSeeded = localStorage.getItem(MASTER_DATA_PARTNERS_SECTION_SEED_STORAGE_KEY) === '1'
-        const mergedCustomFields = isPartnersSectionSeeded
+        let mergedCustomFields = isPartnersSectionSeeded
           ? (parsedCustomFields as CustomField[])
           : withDefaultPartnersSectionFields(parsedCustomFields as CustomField[])
+
+        mergedCustomFields = withDefaultChargingStationsFields(mergedCustomFields)
+        mergedCustomFields = withDefaultChargerDetailsFields(mergedCustomFields)
 
         setCustomFields(mergedCustomFields)
 
