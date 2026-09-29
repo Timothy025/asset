@@ -6297,3 +6297,17 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 
 
 
+
+## Commit: c5dd93f
+**Date:** 2026-09-29 17:29:59 +0530
+**Message:** feat: show custom field names in notification filters instead of generic title
+
+**Files Modified:**
+- src/components/Header/Header.tsx
+- src/pages/Notifications/NotificationsPage.tsx
+
+**Summary:**
+- **Updated Custom Field Filter Titles (`NotificationsPage.tsx`, `Header.tsx`)**:
+  - Replaced the single, generic "Custom fields" filter option in the notification tree select dropdown with a dynamically generated list of actual text custom field names (e.g., "Charger", "ETA").
+  - Mapped over `textCustomFields` (loaded from `masterDataCustomFields` in `localStorage`) to push individual nodes with `title: field.title` and `value: custom_field:ID`.
+  - Updated the filter matching logic to correctly identify and match notifications using the `custom_field:` prefix.
