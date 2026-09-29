@@ -60,6 +60,34 @@ const mapNotificationTitle = (value: unknown) => {
 
 const seedNotifications: NotificationInboxItem[] = [
   {
+    id: '100',
+    module: 'Custom Fields',
+    event: 'ETA',
+    title: 'ETA',
+    description: 'ETA was updated for charger C-1234.',
+    reference: 'CHG-1234',
+    area: 'Installation',
+    timestamp: dayjs().subtract(10, 'minute').toISOString(),
+    isRead: false,
+    isStarred: false,
+    tone: 'info',
+    path: '/installation'
+  },
+  {
+    id: '101',
+    module: 'Custom Fields',
+    event: 'Installation date',
+    title: 'Installation date',
+    description: 'Installation date was set for Project Downtown.',
+    reference: 'PROJ-DVR-102',
+    area: 'Project Controls',
+    timestamp: dayjs().subtract(2, 'hour').toISOString(),
+    isRead: true,
+    isStarred: true,
+    tone: 'success',
+    path: '/installation/project/102'
+  },
+  {
     id: '1',
     module: 'Projects',
     event: 'Project has been created',

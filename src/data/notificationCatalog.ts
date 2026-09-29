@@ -54,8 +54,8 @@ export const notificationCatalog = [
   { key: '28', module: 'Other Alerts', action: 'DSO deadline reached', daysParameter: 'Yes', notes: 'Relative to the DSO deadline' },
   { key: '29', module: 'Other Alerts', action: 'Charger warranty expired', daysParameter: 'Yes', notes: 'Relative to the charger warranty end date' },
   { key: '46', module: 'Other Alerts', action: 'Franchisee charger warranty expiration approaching', daysParameter: 'Yes', notes: 'Alert before franchisee charger warranty expires (e.g. 30 days before)' },
-  { key: '47', module: 'Other Alerts', action: 'Send notifications when the ETA is added or updated (Date custom field)', daysParameter: 'No', notes: 'Alert when ETA is added or updated' },
-  { key: '48', module: 'Other Alerts', action: 'Send notifications when installation date is added or updated. (Date custom field)', daysParameter: 'No', notes: 'Alert when installation date is added or updated' }
+  { key: '47', module: 'Custom Fields', action: 'ETA', daysParameter: 'No', notes: 'Alert when ETA is added or updated' },
+  { key: '48', module: 'Custom Fields', action: 'Installation date', daysParameter: 'No', notes: 'Alert when installation date is added or updated' }
 ] as const;
 
 export type NotificationCatalogItem = (typeof notificationCatalog)[number];

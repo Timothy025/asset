@@ -155,13 +155,11 @@ const Header: React.FC<HeaderProps> = ({
     });
     
     if (textCustomFields.length > 0) {
-      textCustomFields.forEach(field => {
-        baseTreeData.push({
-          title: field.title || field.name || 'Custom Field',
-          value: `custom_field:${field.id}`,
-          key: `custom_field:${field.id}`
-        } as any);
-      });
+      baseTreeData.push({
+        title: 'Custom fields',
+        value: 'Custom fields',
+        key: 'Custom fields'
+      } as any);
     }
 
     return baseTreeData;
@@ -186,8 +184,8 @@ const Header: React.FC<HeaderProps> = ({
     let list = [...notifications];
     if (selectedModules.length > 0) {
       list = list.filter(n => selectedModules.some(filter => {
-        if (filter.startsWith('custom_field:')) return true;
-        if (filter === 'Custom fields') return true;
+        if (filter.startsWith('custom_field:')) return n.module === 'Custom Fields';
+        if (filter === 'Custom fields') return n.module === 'Custom Fields';
         if (filter.includes(':')) {
           const [m, a] = filter.split(':');
           return n.module === m && n.event === a;

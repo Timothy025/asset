@@ -95,6 +95,11 @@ const MODULE_META: Record<NotificationModule, ModuleMeta> = {
     icon: faShieldHalved,
     accent: colors.semantic.error.main,
     surface: colors.semantic.error.light
+  },
+  'Custom Fields': {
+    icon: faListCheck,
+    accent: colors.semantic.info.dark,
+    surface: colors.semantic.info.light
   }
 };
 
@@ -157,13 +162,11 @@ const NotificationsPage: React.FC = () => {
     });
 
     if (textCustomFields.length > 0) {
-      textCustomFields.forEach(field => {
-        baseTreeData.push({
-          title: field.title || field.name || 'Custom Field',
-          value: `custom_field:${field.id}`,
-          key: `custom_field:${field.id}`
-        } as any);
-      });
+      baseTreeData.push({
+        title: 'Custom fields',
+        value: 'Custom fields',
+        key: 'Custom fields'
+      } as any);
     }
 
     return baseTreeData;
@@ -193,12 +196,10 @@ const NotificationsPage: React.FC = () => {
         const matchesFilters =
           selectedFilters.length === 0 || selectedFilters.some(filter => {
             if (filter.startsWith('custom_field:')) {
-              // Dummy logic for custom fields: match if description contains the custom field ID or title?
-              // Or just always true if the user simply wants to see the option in the UI
-              return true; 
+              return notification.module === 'Custom Fields';
             }
             if (filter === 'Custom fields') {
-              return true;
+              return notification.module === 'Custom Fields';
             }
             if (filter.includes(':')) {
               const [m, a] = filter.split(':');
