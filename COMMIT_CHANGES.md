@@ -2,6 +2,25 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 9229a02 (r-one_mob)
+**Date:** 2026-09-30 11:50:09 +0530
+**Message:** style(tasks): remove numberOfLines text truncation and ellipsis across task and checklist titles
+
+**Files Modified:**
+- r-one_mob: src/screens/TaskDetailScreen.tsx
+
+**Summary:**
+- **Removed Ellipsis and Line Truncation on Task and Checklist Titles**:
+  - In `TaskDetailScreen.tsx`, removed `numberOfLines={2}` and `numberOfLines={3}` restrictions from:
+    - Collapsible checklist banner titles (`styles.formGroupTitle`), allowing long checklist titles to wrap fully across all lines without `...` truncation.
+    - Section headers (`styles.sectionHeaderText` and `styles.formSectionTitle`).
+    - Flat checklist headers (`styles.checklistHeaderText`).
+    - Media attachment slot labels and placeholders.
+    - Incomplete mandatory task modal titles and location breadcrumbs.
+  - Refactored `formFieldLabelWrapper` to nest inline text elements inside a single `<Text style={styles.formFieldLabel}>`, enabling full natural multi-line wrapping for long task labels and instructions without clipping or ellipsis.
+
+---
+
 ## Commit: 19b196b (r-one_mob)
 **Date:** 2026-09-30 08:46:49 +0530
 **Message:** feat(tasks): remove numbering for child tasks under checklists
