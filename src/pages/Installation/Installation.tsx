@@ -950,7 +950,7 @@ const Installation: React.FC = () => {
         { id: 'field-12', title: 'CPI', datatype: 'select', mandatory: false, category: 'project-details', options: ['SI', 'NO'] },
         { id: 'field-13', title: 'POD', datatype: 'select', mandatory: false, category: 'project-details', options: ['SHARED', 'DEDICATED'] },
         { id: 'field-14', title: 'STATUS PROGETTO', datatype: 'text', mandatory: true, category: 'project-details' },
-        { id: 'field-15', title: 'ASSEGNAZIONE', datatype: 'text', mandatory: false, category: 'project-details' },
+        { id: 'field-15', title: 'ASSEGNAZIONE', datatype: 'multiselect', mandatory: false, category: 'project-details' },
         { id: 'field-16', title: 'PM', datatype: 'text', mandatory: false, category: 'project-details' },
         { id: 'field-17', title: 'STATUS', datatype: 'text', mandatory: false, category: 'project-details' },
         { id: 'field-18', title: 'PROPOSTA KO', datatype: 'text', mandatory: false, category: 'project-details' },
@@ -4116,23 +4116,28 @@ const Installation: React.FC = () => {
                                                      const num = parseFloat(value.replace(/[^0-9.-]+/g, ''));
                                                      if (!isNaN(num)) value = num;
                                                  }
-                                                 if (field.datatype === 'multiselect' || field.datatype === 'multi-select' || Array.isArray(value)) {
-                                                     const items = Array.isArray(value) ? value : String(value).split(', ');
+                                                 const isSpecialMultiField = field.title.toLowerCase() === 'assegnazione' || field.title.toLowerCase().includes('stakeholder');
+                                                 if (field.datatype === 'multiselect' || field.datatype === 'multi-select' || Array.isArray(value) || (isSpecialMultiField && typeof value === 'string' && value.includes(','))) {
+                                                     const items = Array.isArray(value) ? value : String(value).split(',').map(s => s.trim()).filter(Boolean);
                                                      if (items.length === 0) return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
                                                      if (items.length === 1) return <span style={{ fontSize: '13px', color: '#666666' }}>{items[0]}</span>;
                                                      
                                                      const first = items[0];
                                                      const rest = items.slice(1);
                                                      return (
-                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                                             <span style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{first}</span>
-                                                             <Tooltip title={
-                                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                                                     {rest.map((r: string | number) => <span key={r}>{r}</span>)}
-                                                                 </div>
-                                                             }>
-                                                                 <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
-                                                             </Tooltip>
+                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap', maxWidth: '100%', minWidth: 0 }}>
+                                                             <span style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: '0 1 auto', minWidth: 0 }}>
+                                                                 {first}
+                                                             </span>
+                                                             <div style={{ flexShrink: 0 }}>
+                                                                 <Tooltip title={
+                                                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                                                         {rest.map((r: string | number) => <span key={r}>{r}</span>)}
+                                                                     </div>
+                                                                 }>
+                                                                     <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
+                                                                 </Tooltip>
+                                                             </div>
                                                          </div>
                                                      );
                                                  }

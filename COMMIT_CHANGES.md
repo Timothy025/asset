@@ -6626,3 +6626,9 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - Added a new default custom field `"All stakeholders involved"` of type `multiselect` to `DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS` and the default localStorage seed.
   - Added this field (`field-pd-multi-1`) to `DEFAULT_VISIBLE_COLUMN_KEYS` so it displays in the main Project Installation table by default.
   - Seeded the first 5 mock projects in `prototypeData.json` with sample multi-select values to immediately demonstrate the compact `+N` badge rendering logic.
+
+**Message:** fix: enforce single-line text truncation with +N badge for ASSEGNAZIONE and stakeholder custom fields
+- **Updates (`Installation.tsx`)**:
+  - Changed default `ASSEGNAZIONE` field `datatype` from `text` to `multiselect` in `DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS`.
+  - Updated `renderCustomFieldCell` to automatically split comma-separated strings for "ASSEGNAZIONE" and "All stakeholders" fields, enabling the `+N` badge view even if they were originally saved as text.
+  - Implemented CSS flex rules (`flexWrap: 'nowrap'`, `flex: '0 1 auto'`, `textOverflow: 'ellipsis'`) in the `+N` badge renderer to ensure the first text item truncates with an ellipsis and the `+N` badge stays inline on a single row, preventing ugly line breaks in narrow columns.
