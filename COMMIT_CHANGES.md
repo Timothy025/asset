@@ -2,6 +2,27 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: ac9db3b (r-one_mob)
+**Date:** 2026-09-30 07:50:16 +0530
+**Message:** feat(checklists): display checklist numbers and task order identically to web
+
+**Files Modified:**
+- r-one_mob: src/data/fieldDemo.ts
+- r-one_mob: src/screens/TaskDetailScreen.tsx
+
+**Summary:**
+- **Checklist and Task Sequential Numbering & Order Parity with Web**:
+  - `TaskDetailScreen.tsx`:
+    - Updated `taskNumbers` useMemo calculation so checklist headers are sequentially numbered across sections (`1..14` for EV Charger, `1..48` for EV Infra, `1..22` for HT Yard) without resetting on section headers.
+    - Updated child tasks within each checklist block to be numbered `1, 2, 3, 4, ...` starting from 1 for each checklist, matching web structure (`1. Visual Check`, `2. Remarks: <instruction>`, `3. Upload 3 photos`, `4. Remarks`).
+    - Fixed checklist header banner to render the sequential number prefix `{num ? `${num}. ` : ''}` and task count badge `({blockTasks.length} tasks)`.
+    - Enabled `renderTaskCard` to display `{num}.` for every task item within each checklist block.
+  - `fieldDemo.ts`:
+    - Removed `showWhenFieldId` and `showWhenEquals` conditional visibility constraints from `instructionRow`, `media`, `numericFields`, and `remarks` across `evInfraChecklist`, `evChargerChecklist`, `htYardChecklist`, and `REACTIVE_FAULT_CHECKLIST`.
+    - Ensures instruction rows (`Remarks: ...`), photo upload slots, and remarks are always directly visible in the exact sequence identical to the web app.
+
+---
+
 ## Commit: 5ca4e4b
 **Date:** 2026-09-30 07:33:00 +0530
 **Message:** feat(scheduledPmWorks): move geofenced preventive work PM-1000 to last position among primary PM works
