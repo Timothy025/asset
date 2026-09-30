@@ -1265,15 +1265,17 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           if (items.length <= 1) return <span style={{ fontSize: '13px' }}>{text}</span>;
           const rest = items.slice(1);
           return (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{items[0]}</span>
-              <Tooltip title={
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  {rest.map(r => <span key={r}>{r}</span>)}
-                </div>
-              }>
-                <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
-              </Tooltip>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap', maxWidth: '100%', minWidth: 0 }}>
+              <span style={{ fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: '0 1 auto', minWidth: 0 }}>{items[0]}</span>
+              <div style={{ flexShrink: 0 }}>
+                <Tooltip title={
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    {rest.map(r => <span key={r}>{r}</span>)}
+                  </div>
+                }>
+                  <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
+                </Tooltip>
+              </div>
             </div>
           );
         }
@@ -1409,15 +1411,17 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                   if (items.length <= 1) return <span style={{ fontSize: '13px' }}>{val}</span>;
                   const rest = items.slice(1);
                   return (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span style={{ fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{items[0]}</span>
-                      <Tooltip title={
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                          {rest.map((r: string) => <span key={r}>{r}</span>)}
-                        </div>
-                      }>
-                        <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
-                      </Tooltip>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap', maxWidth: '100%', minWidth: 0 }}>
+                      <span style={{ fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: '0 1 auto', minWidth: 0 }}>{items[0]}</span>
+                      <div style={{ flexShrink: 0 }}>
+                        <Tooltip title={
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                            {rest.map((r: string) => <span key={r}>{r}</span>)}
+                          </div>
+                        }>
+                          <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
+                        </Tooltip>
+                      </div>
                     </div>
                   );
                 }

@@ -6632,3 +6632,7 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - Changed default `ASSEGNAZIONE` field `datatype` from `text` to `multiselect` in `DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS`.
   - Updated `renderCustomFieldCell` to automatically split comma-separated strings for "ASSEGNAZIONE" and "All stakeholders" fields, enabling the `+N` badge view even if they were originally saved as text.
   - Implemented CSS flex rules (`flexWrap: 'nowrap'`, `flex: '0 1 auto'`, `textOverflow: 'ellipsis'`) in the `+N` badge renderer to ensure the first text item truncates with an ellipsis and the `+N` badge stays inline on a single row, preventing ugly line breaks in narrow columns.
+
+**Message:** fix: enforce single-line +N badge formatting across all tables including charger details
+- **Updates (`ProjectDetailChargerTable.tsx`)**:
+  - Applied the strict single-line CSS flex logic (`flexWrap: 'nowrap'`, `flex: '0 1 auto'`, `textOverflow: 'ellipsis'`) to the multiselect custom fields and Accessories read-only renderer inside the Charger Details table. This ensures complete consistency across the entire app so tags never wrap onto a second line.
