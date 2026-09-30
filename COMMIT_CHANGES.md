@@ -6644,3 +6644,10 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/pages/Installation/Installation.tsx`
   - `src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx`
 - **Summary**: Updated the flex layout for multi-select custom fields in both the main installation table and charger details table. Replaced `flexShrink` with explicit `flex: 1 1 0%` and `width: 100%` containers to guarantee the text truncates properly and the `+N` badge stays perfectly inline on a single row, fixing a wrapping bug in Ant Design table cells. Removed temporary debug files accidentally pushed.
+
+### Commit `7e60236` (main) / `26de6ee` (powy_oct)
+- **Date**: 2026-09-30
+- **Message**: fix(notifications): display field name in custom field notification titles
+- **Files Modified**: 
+  - `src/hooks/useNotificationInbox.ts`
+- **Summary**: Updated mock notification data titles to dynamically display the custom field name ("Estimated Time of Arrival Date Updated" and "Installation Date Updated") instead of the generic "Charger Custom Field Date Updated", as requested by user feedback matching new UI mockups.
