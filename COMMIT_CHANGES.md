@@ -6553,3 +6553,55 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/screens/TaskDetailScreen.tsx`
 - **Summary**: Removed the `+ Add Another Slot` button and trash can delete icons (`trash-o`) from multi-response entry items on mobile. Predefined checklist template slots (such as `EP-1 Value (Ohms)` and `EP-2 Value (Ohms)`) are fixed to match the template defined in the web portal, preventing the field team from adding custom slots or removing required checklist slots during execution.
 
+
+**Message:** fix(charger-details): prevent multi-select dropdowns from expanding row height
+- **Updates (`ProjectDetailChargerTable.tsx`)**:
+  - Added `maxTagCount="responsive"` to the `Accessories` multi-select dropdown to prevent it from rendering multiple lines of tags and expanding the table row vertically.
+  - Implemented the `multi-select` datatype renderer for dynamic charger custom fields, explicitly setting `maxTagCount="responsive"` so that future multi-select custom fields will cleanly collapse their tags and preserve uniform row heights.
+
+**Message:** fix(charger-details): fix multi-select dropdown closing on select and improve read-only display
+- **Updates (`ProjectDetailChargerTable.tsx`)**:
+  - Changed `maxTagCount="responsive"` to `maxTagCount={1}` for both the `Accessories` column and the dynamic `multi-select` custom fields. This stabilizes the dropdown layout within the table cell, preventing it from incorrectly closing each time an option is selected.
+  - Implemented a collapsed `+N` badge view for the read-only display of multi-select fields (e.g. displaying "Option A", and a "+2" tag). 
+  - Added a `Tooltip` that reveals the remaining selected items when hovering over the `+N` tag, keeping the row height compact even after saving.
+
+**Message:** fix(settings): render missing catalog custom fields in settings accordion
+- **Updates (`SettingsPage.tsx`)**:
+  - The previous refactor moved standard date custom fields (`ETA` and `Installation date`) from "Other Alerts" to the "Custom Fields" module in the catalog. Since `SettingsPage.tsx` explicitly renders dynamic Custom Fields from local storage in its own panel (bypassing the catalog map), the standard date custom fields were inadvertently hidden.
+  - Re-integrated the standard custom fields back into the Custom Fields accordion section by injecting `notificationCatalog.filter(d => d.module === 'Custom Fields')` immediately before mapping the dynamic fields.
+
+**Message:** fix(notifications): update date custom field labels to match exact phrasing
+- **Updates (`notificationCatalog.ts`, `useNotificationInbox.ts`)**:
+  - Renamed `ETA` to `Estimated Time of Arrival` and `Installation date` to `Installation Date` across the catalog and mock data to ensure exact parity with the dynamic custom fields configured by the user.
+
+**Message:** chore(mock-data): populate additional mock custom fields and match notification appearance
+- **Updates (`notificationCatalog.ts`, `useNotificationInbox.ts`, `SettingsPage.tsx`)**:
+  - Added additional standard mock custom fields to the notification catalog (`Data richiesta di allaccio`, `Scadenza preventivo`, etc.) to match the provided layout requirements.
+  - Adjusted default checkbox selection states in the Settings panel so only `Estimated Time of Arrival` and `Installation Date` are selected by default.
+  - Updated the mock notifications in the inbox to explicitly display the title `"Charger Custom Field Date Updated"` with the exact description body provided in the reference designs.
+
+---
+
+## Commit: `0e09c7d`
+- **Date**: Wed Sep 30 12:15:58 2026 +0530
+- **Message**: `feat(templates): integrate remarks input into instruction tasks and remove separate remarks tasks`
+- **Files Modified**:
+  - `src/data/evChargerPmWorkTemplate.ts`
+  - `src/data/htYardPmWorkTemplate.ts`
+  - `src/data/sowOmWorkTemplate.ts`
+- **Summary**: Stripped the "Remarks:" / "Instruction:" prefix from instruction task descriptions across all preventive maintenance templates (`Monthly PM for EV Charger`, `Half yearly PM for HT Yard`, `Monthly PM for EV Infra`). Changed the instruction task `dataType` from `'none'` to `'text'` to embed the remarks input directly within the instruction task. Removed the redundant standalone `inputRemarksTask` ("Remarks") from the end of all checklists. Updated total task count constants accordingly.
+
+---
+
+### Mobile Repository (`r-one_mob`) Commit: `85f0111`
+- **Date**: Wed Sep 30 12:15:24 2026 +0530
+- **Message**: `feat(checklists): integrate remarks input into instruction tasks and remove separate remarks tasks`
+- **Files Modified**:
+  - `src/data/fieldDemo.ts`
+  - `src/screens/TaskDetailScreen.tsx`
+- **Summary**:
+  - Stripped the "Remarks:" prefix in `cleanInstructionLabel` so instruction labels display clean text (e.g., "Check for cuts, cracks or discoloration at cable ends and sleeves.") without "Remarks:" prefix.
+  - Converted `instructionRow` from `type: 'none'` / `dataType: 'None'` to `type: 'text'` / `dataType: 'Short text'`, embedding the remarks text input box directly within the instruction task.
+  - Removed the separate `Remarks` (`Short text`) task from under all checklists across `PREVENTIVE_EV_CHARGER_MONTHLY_CHECKLIST`, `PREVENTIVE_EV_INFRA_MONTHLY_CHECKLIST`, `PREVENTIVE_HT_YARD_CHECKLIST`, and `REACTIVE_FAULT_CHECKLIST`.
+  - Set default single-line text input placeholder to `"Enter remarks..."` in `TaskDetailScreen.tsx` (`MultiResponseEntryItem` and `getChecklistPlaceholder`).
+
