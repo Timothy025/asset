@@ -6636,3 +6636,11 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 **Message:** fix: enforce single-line +N badge formatting across all tables including charger details
 - **Updates (`ProjectDetailChargerTable.tsx`)**:
   - Applied the strict single-line CSS flex logic (`flexWrap: 'nowrap'`, `flex: '0 1 auto'`, `textOverflow: 'ellipsis'`) to the multiselect custom fields and Accessories read-only renderer inside the Charger Details table. This ensures complete consistency across the entire app so tags never wrap onto a second line.
+
+### Commit `e338ccf` & `17719ba` (main) / `135e6ec` & `6fe7dd2` (powy_oct)
+- **Date**: 2026-09-30
+- **Message**: fix(ui): use more robust flex layout to ensure single-line text truncation with +N badges & chore: remove accidental test files
+- **Files Modified**: 
+  - `src/pages/Installation/Installation.tsx`
+  - `src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx`
+- **Summary**: Updated the flex layout for multi-select custom fields in both the main installation table and charger details table. Replaced `flexShrink` with explicit `flex: 1 1 0%` and `width: 100%` containers to guarantee the text truncates properly and the `+N` badge stays perfectly inline on a single row, fixing a wrapping bug in Ant Design table cells. Removed temporary debug files accidentally pushed.
