@@ -6658,3 +6658,10 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**: 
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Cherry-picked an earlier commit from `main` to `powy_oct` that properly separates custom fields into "Project fields" and "Station fields" expandable column groups in the Installation table config, placing them directly after "Project details" and renaming the old "Charging Stations" label.
+
+### Commit `7251117` (main) / `32038a9` (powy_oct)
+- **Date**: 2026-09-30
+- **Message**: fix(installation): swap order of Station fields and Project fields in table configuration
+- **Files Modified**: 
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Swapped the order of "Station fields" and "Project fields" in the Column Configuration dropdown and the actual table layout, so that "Station fields" appears first, as requested.
