@@ -6651,3 +6651,10 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**: 
   - `src/hooks/useNotificationInbox.ts`
 - **Summary**: Updated mock notification data titles to dynamically display the custom field name ("Estimated Time of Arrival Date Updated" and "Installation Date Updated") instead of the generic "Charger Custom Field Date Updated", as requested by user feedback matching new UI mockups.
+
+### Commit `17561d9` (powy_oct)
+- **Date**: 2026-09-30
+- **Message**: feat(installation): separate project and station custom fields into their own column groups
+- **Files Modified**: 
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Cherry-picked an earlier commit from `main` to `powy_oct` that properly separates custom fields into "Project fields" and "Station fields" expandable column groups in the Installation table config, placing them directly after "Project details" and renaming the old "Charging Stations" label.
