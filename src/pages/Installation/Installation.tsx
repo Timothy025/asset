@@ -148,8 +148,8 @@ const BASE_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     { key: 'projectId', label: 'ID' },
     { key: 'stationName', label: 'Station Name' },
     { key: 'projectDetails', label: 'Project details', children: PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN },
-    { key: 'projectFields', label: 'Project fields' },
     { key: 'stationFields', label: 'Station fields' },
+    { key: 'projectFields', label: 'Project fields' },
     { key: 'status', label: 'Status' },
     { key: 'chargers', label: 'Charger' },
     { key: 'assignees', label: 'Assignees' },
@@ -2072,15 +2072,15 @@ const Installation: React.FC = () => {
                     ...milestoneColumnConfigChildren
                 ] 
             },
-            ...(projectDetailCustomFields.length > 0 ? [{
-                key: 'projectFields',
-                label: 'Project fields',
-                children: projectDetailCustomFieldsColumnConfigChildren
-            }] : []),
             ...(stationCustomFields.length > 0 ? [{
                 key: 'stationFields',
                 label: 'Station fields',
                 children: stationCustomFieldsColumnConfigChildren
+            }] : []),
+            ...(projectDetailCustomFields.length > 0 ? [{
+                key: 'projectFields',
+                label: 'Project fields',
+                children: projectDetailCustomFieldsColumnConfigChildren
             }] : []),
             { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
             { key: 'fc', label: 'Forecast', children: fcColumnConfigChildren }
@@ -4589,17 +4589,17 @@ const Installation: React.FC = () => {
                                                     width: projectDetailColumns.reduce((sum, column) => sum + column.width, 0),
                                                     children: projectDetailColumns
                                                 },
-                                                ...(projectDetailCustomFields.length > 0 ? [{
-                                                    title: 'Project fields',
-                                                    key: 'projectFields',
-                                                    width: projectFieldsColumns.reduce((sum, column) => sum + column.width, 0),
-                                                    children: projectFieldsColumns
-                                                }] : []),
                                                 ...(stationCustomFields.length > 0 ? [{
                                                     title: 'Station fields',
                                                     key: 'stationFields',
                                                     width: chargingStationColumns.reduce((sum, column) => sum + column.width, 0),
                                                     children: chargingStationColumns
+                                                }] : []),
+                                                ...(projectDetailCustomFields.length > 0 ? [{
+                                                    title: 'Project fields',
+                                                    key: 'projectFields',
+                                                    width: projectFieldsColumns.reduce((sum, column) => sum + column.width, 0),
+                                                    children: projectFieldsColumns
                                                 }] : []),
                                                 {
                                                     title: t('status'),
