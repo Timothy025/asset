@@ -2,6 +2,20 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 19b196b (r-one_mob)
+**Date:** 2026-09-30 08:46:49 +0530
+**Message:** feat(tasks): remove numbering for child tasks under checklists
+
+**Files Modified:**
+- r-one_mob: src/screens/TaskDetailScreen.tsx
+
+**Summary:**
+- **Removed Task Numbering for Checklist Children**:
+  - In `TaskDetailScreen.tsx`, updated `taskNumbers` `useMemo` so that when `hasChecklistHeaders` is true, sequential numbering is applied strictly to checklist headers and not to child tasks inside checklists.
+  - Checklist headers retain their numbering (`1. Check cables for cuts or discoloration`, `2. MCB/MCCB is not burnt and working`, etc.), while individual child tasks display cleanly without task numbers (`Visual Check`, `Remarks: ...`, `Upload 3 photos`, `Remarks`), matching web display.
+
+---
+
 ## Commit: ac9db3b (r-one_mob)
 **Date:** 2026-09-30 07:50:16 +0530
 **Message:** feat(checklists): display checklist numbers and task order identically to web
