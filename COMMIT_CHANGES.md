@@ -6527,3 +6527,29 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - Replaced the single, generic "Custom fields" filter option in the notification tree select dropdown with a dynamically generated list of actual text custom field names (e.g., "Charger", "ETA").
   - Mapped over `textCustomFields` (loaded from `masterDataCustomFields` in `localStorage`) to push individual nodes with `title: field.title` and `value: custom_field:ID`.
   - Updated the filter matching logic to correctly identify and match notifications using the `custom_field:` prefix.
+
+---
+
+## Commit: 8e774f3
+**Date:** Wed Sep 30 11:56:56 2026 +0530
+**Message:** feat(installation): separate project and station custom fields into their own column groups
+
+**Files Modified:**
+- src/pages/Installation/Installation.tsx
+
+**Summary:**
+- **Updates (`Installation.tsx`)**:
+  - Extracted project custom fields from `Project details` into a new `Project fields` top-level option.
+  - Renamed the `Charging Stations` column option to `Station fields` for consistency and clarity.
+  - Reordered the `Configure columns` menu so that `Project fields` and `Station fields` immediately follow `Project details`.
+  - Applied the same grouping and labeling separation to the main table header groups.
+
+---
+
+### Mobile Repository (`r-one_mob`) Commit: `0858c5a`
+- **Date**: Wed Sep 30 11:55:23 2026 +0530
+- **Message**: `feat(tasks): remove add another slot and delete slot options for field team`
+- **Files Modified**:
+  - `src/screens/TaskDetailScreen.tsx`
+- **Summary**: Removed the `+ Add Another Slot` button and trash can delete icons (`trash-o`) from multi-response entry items on mobile. Predefined checklist template slots (such as `EP-1 Value (Ohms)` and `EP-2 Value (Ohms)`) are fixed to match the template defined in the web portal, preventing the field team from adding custom slots or removing required checklist slots during execution.
+
