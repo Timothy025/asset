@@ -149,7 +149,8 @@ const BASE_COLUMN_CONFIG_OPTIONS: ColumnConfigOption[] = [
     { key: 'projectId', label: 'ID' },
     { key: 'stationName', label: 'Station Name' },
     { key: 'projectDetails', label: 'Project details', children: PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN },
-    { key: 'chargingStations', label: 'Charging Stations' },
+    { key: 'projectFields', label: 'Project fields' },
+    { key: 'stationFields', label: 'Station fields' },
     { key: 'status', label: 'Status' },
     { key: 'chargers', label: 'Charger' },
     { key: 'assignees', label: 'Assignees' },
@@ -2044,7 +2045,7 @@ const Installation: React.FC = () => {
             ...fcColumnConfigChildren.map((child) => child.key),
             ...milestoneColumnConfigChildren.map((child) => child.key),
             ...projectDetailCustomFieldsColumnConfigChildren.map((child) => child.key),
-            'chargingStations',
+            'stationFields',
             ...stationCustomFieldsColumnConfigChildren.map((child) => child.key),
         ])),
         [
@@ -2062,13 +2063,17 @@ const Installation: React.FC = () => {
                 label: 'Project details', 
                 children: [
                     ...PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN,
-                    ...milestoneColumnConfigChildren,
-                    ...projectDetailCustomFieldsColumnConfigChildren
+                    ...milestoneColumnConfigChildren
                 ] 
             },
+            ...(projectDetailCustomFields.length > 0 ? [{
+                key: 'projectFields',
+                label: 'Project fields',
+                children: projectDetailCustomFieldsColumnConfigChildren
+            }] : []),
             ...(stationCustomFields.length > 0 ? [{
-                key: 'chargingStations',
-                label: 'Charging Stations',
+                key: 'stationFields',
+                label: 'Station fields',
                 children: stationCustomFieldsColumnConfigChildren
             }] : []),
             { key: 'stage', label: 'Stage', children: STAGE_COLUMN_CONFIG_CHILDREN },
@@ -2078,6 +2083,7 @@ const Installation: React.FC = () => {
             fcColumnConfigChildren,
             milestoneColumnConfigChildren,
             projectDetailCustomFieldsColumnConfigChildren,
+            projectDetailCustomFields,
             stationCustomFields,
             stationCustomFieldsColumnConfigChildren
         ]
@@ -2134,22 +2140,22 @@ const Installation: React.FC = () => {
             changed = true;
         }
 
-        // Ensure chargingStations is in visible keys if not present
-        if (!newKeys.includes('chargingStations') && stationCustomFields.length > 0) {
+        // Ensure stationFields is in visible keys if not present
+        if (!newKeys.includes('stationFields') && stationCustomFields.length > 0) {
             const projectDetailsIndex = newKeys.indexOf('projectDetails');
             if (projectDetailsIndex !== -1) {
-                newKeys.splice(projectDetailsIndex + 1, 0, 'chargingStations');
+                newKeys.splice(projectDetailsIndex + 1, 0, 'stationFields');
             } else {
-                newKeys.push('chargingStations');
+                newKeys.push('stationFields');
             }
             changed = true;
         }
 
         // Ensure status is in visible keys if not present
         if (!newKeys.includes('status')) {
-            const chargingStationsIndex = newKeys.indexOf('chargingStations');
+            const stationFieldsIndex = newKeys.indexOf('stationFields');
             const projectDetailsIndex = newKeys.indexOf('projectDetails');
-            const insertIndex = chargingStationsIndex !== -1 ? chargingStationsIndex + 1 : (projectDetailsIndex !== -1 ? projectDetailsIndex + 1 : -1);
+            const insertIndex = stationFieldsIndex !== -1 ? stationFieldsIndex + 1 : (projectDetailsIndex !== -1 ? projectDetailsIndex + 1 : -1);
             if (insertIndex !== -1) {
                 newKeys.splice(insertIndex, 0, 'status');
             } else {
@@ -2200,12 +2206,17 @@ const Installation: React.FC = () => {
                         ...option,
                         children: [
                             ...PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN,
-                            ...milestoneColumnConfigChildren,
-                            ...projectDetailCustomFieldsColumnConfigChildren
+                            ...milestoneColumnConfigChildren
                         ]
                     };
                 }
-                if (option.key === 'chargingStations') {
+                if (option.key === 'projectFields') {
+                    return {
+                        ...option,
+                        children: projectDetailCustomFieldsColumnConfigChildren
+                    };
+                }
+                if (option.key === 'stationFields') {
                     return {
                         ...option,
                         children: stationCustomFieldsColumnConfigChildren
@@ -2220,7 +2231,8 @@ const Installation: React.FC = () => {
                 return option;
             })
             .filter((option) => {
-                if (option.key === 'chargingStations' && stationCustomFields.length === 0) return false;
+                if (option.key === 'projectFields' && projectDetailCustomFields.length === 0) return false;
+                if (option.key === 'stationFields' && stationCustomFields.length === 0) return false;
                 if (option.key === 'stage') return selectedTab !== 'completed' && selectedTab !== 'draft';
                 if (option.key === 'financeStatus') return selectedTab === 'in-progress' || selectedTab === 'completed';
                 if (option.key === 'archivedDate') return selectedTab === 'archived';
@@ -2233,6 +2245,7 @@ const Installation: React.FC = () => {
         selectedTab,
         milestoneColumnConfigChildren,
         projectDetailCustomFieldsColumnConfigChildren,
+        projectDetailCustomFields,
         stationCustomFields,
         stationCustomFieldsColumnConfigChildren
     ]);
@@ -4465,10 +4478,10 @@ const Installation: React.FC = () => {
                                                          sortDirections: ['ascend', 'descend'] as any[],
                                                          render: (_: any, record: any) => renderMilestoneDateValueCell(record, ms.matchTexts, 'actualEnd')
                                                      }
-                                                 ]),
-                                                 ...projectDetailCustomFields.map(getCustomFieldColumnDefinition),
+                                                 ])
                                              ];
 
+                                             const projectFieldsColumns = projectDetailCustomFields.map(getCustomFieldColumnDefinition);
                                              const chargingStationColumns = stationCustomFields.map(getCustomFieldColumnDefinition);
 
                                              const allColumns = [
@@ -4548,9 +4561,15 @@ const Installation: React.FC = () => {
                                                     width: projectDetailColumns.reduce((sum, column) => sum + column.width, 0),
                                                     children: projectDetailColumns
                                                 },
+                                                ...(projectDetailCustomFields.length > 0 ? [{
+                                                    title: 'Project fields',
+                                                    key: 'projectFields',
+                                                    width: projectFieldsColumns.reduce((sum, column) => sum + column.width, 0),
+                                                    children: projectFieldsColumns
+                                                }] : []),
                                                 ...(stationCustomFields.length > 0 ? [{
-                                                    title: 'Charging Stations',
-                                                    key: 'chargingStations',
+                                                    title: 'Station fields',
+                                                    key: 'stationFields',
                                                     width: chargingStationColumns.reduce((sum, column) => sum + column.width, 0),
                                                     children: chargingStationColumns
                                                 }] : []),
