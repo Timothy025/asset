@@ -4117,7 +4117,7 @@ const Installation: React.FC = () => {
                                                      if (!isNaN(num)) value = num;
                                                  }
                                                  const isSpecialMultiField = field.title.toLowerCase() === 'assegnazione' || field.title.toLowerCase().includes('stakeholder');
-                                                 if (field.datatype === 'multiselect' || field.datatype === 'multi-select' || Array.isArray(value) || (isSpecialMultiField && typeof value === 'string' && value.includes(','))) {
+                                                 if (field.datatype === 'multiselect' || Array.isArray(value) || (isSpecialMultiField && typeof value === 'string' && value.includes(','))) {
                                                      const items = Array.isArray(value) ? value : String(value).split(',').map(s => s.trim()).filter(Boolean);
                                                      if (items.length === 0) return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
                                                      if (items.length === 1) return <span style={{ fontSize: '13px', color: '#666666' }}>{items[0]}</span>;
