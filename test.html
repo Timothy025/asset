@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  .cell {
+    width: 80px; /* Force narrow column */
+    border: 1px solid red;
+  }
+</style>
+</head>
+<body>
+  <div class="cell">
+    <div style="display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; max-width: 100%; min-width: 0;">
+      <span style="font-size: 13px; color: #666666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0;">
+        Dr. Michael Chang
+      </span>
+      <div style="flex-shrink: 0;">
+        <span style="border: 1px solid #ccc; border-radius: 4px; padding: 0 4px; font-size: 12px; line-height: 18px; display: inline-block;">+1</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+--- src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx
++++ src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx
+@@ -1264,6 +1264,7 @@
+           const items = text.split(', ');
+           if (items.length <= 1) return <span style={{ fontSize: '13px' }}>{text}</span>;
+           const rest = items.slice(1);
++          return (
+             <div style={{ display: 'flex', alignItems: 'center', width: '100%', overflow: 'hidden', flexWrap: 'nowrap' }}>
+               <div style={{ flex: '1 1 0%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                 <span style={{ fontSize: '13px' }}>{items[0]}</span>
+@@ -1276,6 +1277,7 @@
+                 </Tooltip>
+               </div>
+             </div>
++          );
+         }
+       }] : []),
+       ...(visibleColumns.includes('installationDate') ? [{
