@@ -2,6 +2,22 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 70a9a84
+**Date:** 2026-09-30 06:21:00 +0530
+**Message:** feat(maintenance): align reactive and preventive works with mobile app 3 templates and stations
+
+**Files Modified:**
+- src/data/scheduledPmWorksData.ts
+- src/pages/ReactiveMaintenance/ReactiveMaintenancePage.tsx
+
+**Summary:**
+- **Aligned 4 Reactive Works & 4 Preventive Works (`ReactiveMaintenancePage.tsx`, `scheduledPmWorksData.ts`)**:
+  - Aligned Reactive work `SW003` to `Monthly PM for EV Charger` at `Moto Services - Highway` under template `Monthly PM for EV Charger` (completing 4 Reactive works across Pune Central Station, Shell Recharge, Tesco Extra, and Moto Services).
+  - Aligned Preventive work `PM-1003` to `Monthly PM for EV Charger` at `Moto Services` under template `Monthly PM for EV Charger` (completing 4 Preventive works across Pune Central Station, Shell Recharge, Tesco Extra, and Moto Services).
+  - Ensures full 1:1 parity between web and mobile repositories across the 3 conditional checklist work templates (`Monthly PM for EV Infra`, `Monthly PM for EV Charger`, and `Half yearly PM for HT Yard`).
+
+---
+
 ## Commit: b61c55e
 **Date:** 2026-09-29 17:57:58 +0530
 **Message:** fix(notifications): resolve build errors and unify custom fields notification filter
