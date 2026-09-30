@@ -2,6 +2,25 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: c31fca1 (r-one_mob)
+**Date:** 2026-09-30 07:14:09 +0530
+**Message:** fix: align mobile checklist sections and tasks with web and remove duplicate remarks text
+
+**Files Modified:**
+- r-one_mob: src/data/fieldDemo.ts
+- r-one_mob: src/screens/TaskDetailScreen.tsx
+
+**Summary:**
+- **Eliminated Duplicate Remarks Text (`TaskDetailScreen.tsx`)**:
+  - Filtered out `item.type === 'none'` and `item.dataType === 'None'` from `item.isReadOnly` body rendering paths (both fill-only and standard views) so instruction headings render only once in the header with no duplicate italic caption underneath.
+  - Set `marginBottom: 2` on instruction headers without child options for a compact, clean layout.
+- **Full Checklist Structure Parity with Web App (`fieldDemo.ts`)**:
+  - Aligned `PREVENTIVE_EV_CHARGER_MONTHLY_CHECKLIST` to exactly mirror `EV_CHARGER_PM_WORK_TASKS` (TMP011): 1 section (`EV Charger`), 14 checklists, with `Upload 3 photos` only on required photo checkpoints, `Record Values` numeric entry on Checklist 11, and removed fake instruction/media from Checklist 1.
+  - Aligned `PREVENTIVE_EV_INFRA_MONTHLY_CHECKLIST` (TMP010): 10 sections, 48 checklists, with `Upload 3 photos` strictly conditioned on `photoRequired = true`.
+  - Aligned `PREVENTIVE_HT_YARD_CHECKLIST` (TMP012): 4 sections, 22 checklists, with `Upload 3 photos` only on Checklist 14 (`Capture the HT meter reading`) and `Record Values` numeric entries on Checklists 2 and 19.
+
+---
+
 ## Commit: 70a9a84
 **Date:** 2026-09-30 06:21:00 +0530
 **Message:** feat(maintenance): align reactive and preventive works with mobile app 3 templates and stations
