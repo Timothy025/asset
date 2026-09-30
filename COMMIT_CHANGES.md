@@ -2,6 +2,38 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 5ca4e4b
+**Date:** 2026-09-30 07:33:00 +0530
+**Message:** feat(scheduledPmWorks): move geofenced preventive work PM-1000 to last position among primary PM works
+
+**Files Modified:**
+- src/data/scheduledPmWorksData.ts
+
+**Summary:**
+- **Reordered Primary Preventive Works**:
+  - Moved `PM-1000` (Pune Central Station, Monthly PM for EV Infra) to the 4th position (last among the 4 primary preventive works) with priority 4.
+  - Placed `PM-1001` (Shell Recharge), `PM-1002` (Tesco Extra), and `PM-1003` (Moto Services) in positions 1 to 3 with priorities 1, 2, and 3.
+  - Aligned with mobile app ordering where the geofenced work `PM-1000` is positioned at the end of the preventive works list.
+
+---
+
+## Commit: a946433 (r-one_mob)
+**Date:** 2026-09-30 07:32:35 +0530
+**Message:** feat(workOrders): move geofenced preventive work PM-1000 to last position
+
+**Files Modified:**
+- r-one_mob: src/data/fieldDemo.ts
+- r-one_mob: src/screens/CreateTaskScreen.tsx
+- r-one_mob: src/screens/ProjectDetailScreen.tsx
+
+**Summary:**
+- **Preventive Work Ordering with Geofencing at Last**:
+  - Reordered `WORK_ORDERS` in `fieldDemo.ts` so `PM-1000` (Pune Central Station - geofenced) is positioned at the end of the 4 preventive works (`PM-1001`, `PM-1002`, `PM-1003`, `PM-1000`).
+  - Updated `calculateSmartRouteScore` in `ProjectDetailScreen.tsx` with dedicated ranking scores (`PM-1001`: 1000000, `PM-1002`: 999500, `PM-1003`: 999000, `PM-1000`: 998500) so `PM-1000` is displayed at the last position in the worklist view.
+  - Reordered mock PM works list in `CreateTaskScreen.tsx`.
+
+---
+
 ## Commit: c94a77e
 **Date:** 2026-09-30 07:28:00 +0530
 **Message:** feat(templates): enable media upload across all checklists and align photo options with mobile
