@@ -141,7 +141,13 @@
           "model": "Supercharger V3",
           "capacity": "250kW"
         }
-      ]
+      ],
+      "customFields": {
+        "field-pd-multi-1": [
+          "Municipality",
+          "DSO"
+        ]
+      }
     },
     {
       "key": "2",
@@ -248,7 +254,14 @@
           "model": "Supercharger V3",
           "capacity": "250kW"
         }
-      ]
+      ],
+      "customFields": {
+        "field-pd-multi-1": [
+          "Supplier",
+          "Contractor",
+          "Municipality"
+        ]
+      }
     },
     {
       "key": "3",
@@ -338,7 +351,15 @@
           "model": "Terra 54",
           "capacity": "50kW"
         }
-      ]
+      ],
+      "customFields": {
+        "field-pd-multi-1": [
+          "DSO",
+          "Supplier",
+          "Contractor",
+          "Municipality"
+        ]
+      }
     },
     {
       "key": "4",
@@ -433,7 +454,12 @@
           "model": "Terra 54",
           "capacity": "50kW"
         }
-      ]
+      ],
+      "customFields": {
+        "field-pd-multi-1": [
+          "DSO"
+        ]
+      }
     },
     {
       "key": "5",
@@ -514,7 +540,13 @@
           "model": "Terra 54",
           "capacity": "50kW"
         }
-      ]
+      ],
+      "customFields": {
+        "field-pd-multi-1": [
+          "Municipality",
+          "Contractor"
+        ]
+      }
     },
     {
       "key": "6",
@@ -1585,7 +1617,7 @@
     },
     {
       "key": "19",
-      "stationName": "Università La Sapienza - Roma",
+      "stationName": "Universit\u00e0 La Sapienza - Roma",
       "status": "delayed",
       "assignees": [
         "Ivy Nguyen"

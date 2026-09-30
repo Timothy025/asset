@@ -89,14 +89,13 @@ const PROGRAM_DROP_TYPE = 'ProgramDrop';
 const DEFAULT_VISIBLE_COLUMN_KEYS = [
     'projectId',
     'stationName',
-    'status',
+    'projectPlannedStart',
+    'projectActualStart',
+    'projectPlannedEnd',
+    'projectActualEnd',
+    'field-2',
+    'field-pd-multi-1',
     'chargers',
-    'assignees',
-    'stage',
-    'stage1',
-    'stage2',
-    'stage3',
-    'stage4',
     'stage5',
     'stage6',
     'stage7',
@@ -957,6 +956,7 @@ const Installation: React.FC = () => {
         { id: 'field-18', title: 'PROPOSTA KO', datatype: 'text', mandatory: false, category: 'project-details' },
         { id: 'field-19', title: 'DATA KO', datatype: 'date', mandatory: false, category: 'project-details' },
         { id: 'field-20', title: 'MOTIVAZIONE KO', datatype: 'text', mandatory: false, category: 'project-details' },
+        { id: 'field-pd-multi-1', title: 'All stakeholders involved', datatype: 'multiselect', mandatory: false, category: 'project-details', options: ['Municipality', 'DSO', 'Supplier', 'Contractor'] },
     ];
 
     const DEFAULT_STATION_CUSTOM_FIELDS: MasterDataCustomField[] = [
@@ -998,6 +998,12 @@ const Installation: React.FC = () => {
                 const hasStationDetails = updatedParsed.some((f: any) => f.category === 'charging-stations');
                 if (!hasStationDetails) {
                     updatedParsed = [...updatedParsed, ...DEFAULT_STATION_CUSTOM_FIELDS];
+                    storageNeedsUpdate = true;
+                }
+                
+                const hasAllStakeholders = updatedParsed.some((f: any) => f.id === 'field-pd-multi-1');
+                if (!hasAllStakeholders) {
+                    updatedParsed.push({ id: 'field-pd-multi-1', title: 'All stakeholders involved', datatype: 'multiselect', mandatory: false, category: 'project-details', options: ['Municipality', 'DSO', 'Supplier', 'Contractor'] });
                     storageNeedsUpdate = true;
                 }
 
@@ -4110,8 +4116,25 @@ const Installation: React.FC = () => {
                                                      const num = parseFloat(value.replace(/[^0-9.-]+/g, ''));
                                                      if (!isNaN(num)) value = num;
                                                  }
-                                                 if (Array.isArray(value)) {
-                                                     return <span style={{ fontSize: '13px', color: '#666666' }}>{value.join(', ')}</span>;
+                                                 if (field.datatype === 'multiselect' || field.datatype === 'multi-select' || Array.isArray(value)) {
+                                                     const items = Array.isArray(value) ? value : String(value).split(', ');
+                                                     if (items.length === 0) return <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>;
+                                                     if (items.length === 1) return <span style={{ fontSize: '13px', color: '#666666' }}>{items[0]}</span>;
+                                                     
+                                                     const first = items[0];
+                                                     const rest = items.slice(1);
+                                                     return (
+                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                             <span style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{first}</span>
+                                                             <Tooltip title={
+                                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                                                     {rest.map((r: string | number) => <span key={r}>{r}</span>)}
+                                                                 </div>
+                                                             }>
+                                                                 <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
+                                                             </Tooltip>
+                                                         </div>
+                                                     );
                                                  }
                                                  if (typeof value === 'boolean') {
                                                      return <span style={{ fontSize: '13px', color: '#666666' }}>{value ? 'Yes' : 'No'}</span>;

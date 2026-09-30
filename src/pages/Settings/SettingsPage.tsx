@@ -572,6 +572,25 @@ const SettingsPage: React.FC = () => {
                     className="settings-notification-module-panel"
                   >
                     <div style={{ padding: '0 20px' }}>
+                      {/* Render hardcoded catalog custom fields */}
+                      {notificationCatalog.filter(d => d.module === 'Custom Fields').map((item, idx, arr) => (
+                        <div key={item.key} style={{ borderBottom: (idx === arr.length - 1 && customFields.length === 0) ? 'none' : '1px solid #f5f5f5' }}>
+                          <div className="settings-notification-row">
+                            <div className="settings-notification-row-title">
+                              <Text style={{ fontSize: '14px', color: '#262626' }}>{item.action}</Text>
+                            </div>
+                            <div className="settings-notification-row-actions">
+                              <div className="settings-notification-offset-controls" style={{ display: 'flex', justifyContent: 'center', width: '248px' }}>
+                                <CheckOutlined style={{ color: colors.primary.main, fontSize: '16px' }} />
+                              </div>
+                              <div className="settings-notification-checkbox-cell">
+                                <Checkbox defaultChecked={item.action === 'Estimated Time of Arrival' || item.action === 'Installation Date'} onChange={markDirty} />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                      {/* Render dynamic local storage custom fields */}
                       {customFields.map((field, idx, arr) => (
                         <div key={field.id} style={{ borderBottom: idx === arr.length - 1 ? 'none' : '1px solid #f5f5f5' }}>
                           <div className="settings-notification-row">

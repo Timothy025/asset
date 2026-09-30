@@ -54,8 +54,15 @@ export const notificationCatalog = [
   { key: '28', module: 'Other Alerts', action: 'DSO deadline reached', daysParameter: 'Yes', notes: 'Relative to the DSO deadline' },
   { key: '29', module: 'Other Alerts', action: 'Charger warranty expired', daysParameter: 'Yes', notes: 'Relative to the charger warranty end date' },
   { key: '46', module: 'Other Alerts', action: 'Franchisee charger warranty expiration approaching', daysParameter: 'Yes', notes: 'Alert before franchisee charger warranty expires (e.g. 30 days before)' },
-  { key: '47', module: 'Custom Fields', action: 'ETA', daysParameter: 'No', notes: 'Alert when ETA is added or updated' },
-  { key: '48', module: 'Custom Fields', action: 'Installation date', daysParameter: 'No', notes: 'Alert when installation date is added or updated' }
+  { key: '47', module: 'Custom Fields', action: 'Estimated Time of Arrival', daysParameter: 'No', notes: 'Alert when ETA is added or updated' },
+  { key: '48', module: 'Custom Fields', action: 'Installation Date', daysParameter: 'No', notes: 'Alert when installation date is added or updated' },
+  { key: '55', module: 'Custom Fields', action: 'Data richiesta di allaccio', daysParameter: 'No', notes: 'Alert when field is updated' },
+  { key: '56', module: 'Custom Fields', action: 'Scadenza preventivo', daysParameter: 'No', notes: 'Alert when field is updated' },
+  { key: '57', module: 'Custom Fields', action: 'Preventivo ricevuto data', daysParameter: 'No', notes: 'Alert when field is updated' },
+  { key: '58', module: 'Custom Fields', action: 'Preventivo accettato data', daysParameter: 'No', notes: 'Alert when field is updated' },
+  { key: '59', module: 'Custom Fields', action: 'POD posato data', daysParameter: 'No', notes: 'Alert when field is updated' },
+  { key: '60', module: 'Custom Fields', action: 'POD attivo data', daysParameter: 'No', notes: 'Alert when field is updated' },
+  { key: '61', module: 'Custom Fields', action: 'Station Signature Date', daysParameter: 'No', notes: 'Alert when field is updated' }
 ] as const;
 
 export type NotificationCatalogItem = (typeof notificationCatalog)[number];

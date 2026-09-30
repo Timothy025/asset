@@ -6605,3 +6605,24 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - Removed the separate `Remarks` (`Short text`) task from under all checklists across `PREVENTIVE_EV_CHARGER_MONTHLY_CHECKLIST`, `PREVENTIVE_EV_INFRA_MONTHLY_CHECKLIST`, `PREVENTIVE_HT_YARD_CHECKLIST`, and `REACTIVE_FAULT_CHECKLIST`.
   - Set default single-line text input placeholder to `"Enter remarks..."` in `TaskDetailScreen.tsx` (`MultiResponseEntryItem` and `getChecklistPlaceholder`).
 
+
+**Message:** revert(notifications): restore field name titles and custom tag text based on original logic request
+- **Updates (`notificationCatalog.ts`, `useNotificationInbox.ts`, `NotificationsPage.tsx`)**:
+  - Reverted the hardcoded Italian mock fields that were added to match the image, ensuring the catalog logic stays focused on the core functionality.
+  - Reverted the notification titles to natively display the field name (e.g. `ETA`, `Installation date`) instead of statically forcing "Charger Custom Field Date Updated".
+  - Updated the tag renderer in `NotificationsPage.tsx` so that when a notification belongs to the `Custom Fields` module, it does not display the text "Custom Fields" (which was redundant), but instead displays its relational target area (e.g., "Charger" or "Project") as requested.
+
+**Message:** chore(mock-data): remove specific client name from mock notifications
+- **Updates (`useNotificationInbox.ts`)**:
+  - Replaced specific client references ("Powy UAT") in mock notification descriptions with a generic "System Administrator".
+
+**Message:** feat(installation): implement compact `+N` badge view for multi-select custom fields in Project table
+- **Updates (`Installation.tsx`)**:
+  - Updated `renderCustomFieldCell` to render multi-select custom field values (either arrays or comma-separated strings) as a collapsed `+N` badge format.
+  - The first selected item is displayed in-line with an ellipsis, followed by a dynamically generated `+N` tag for any overflow options. Hovering over the tag reveals the hidden items in a tooltip, keeping the row height compact and consistent with other columns.
+
+**Message:** feat(mock-data): add default multi-select custom field to project table
+- **Updates (`Installation.tsx`, `prototypeData.json`)**:
+  - Added a new default custom field `"All stakeholders involved"` of type `multiselect` to `DEFAULT_PROJECT_DETAIL_CUSTOM_FIELDS` and the default localStorage seed.
+  - Added this field (`field-pd-multi-1`) to `DEFAULT_VISIBLE_COLUMN_KEYS` so it displays in the main Project Installation table by default.
+  - Seeded the first 5 mock projects in `prototypeData.json` with sample multi-select values to immediately demonstrate the compact `+N` badge rendering logic.
