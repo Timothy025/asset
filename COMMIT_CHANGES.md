@@ -2,6 +2,38 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: c94a77e
+**Date:** 2026-09-30 07:28:00 +0530
+**Message:** feat(templates): enable media upload across all checklists and align photo options with mobile
+
+**Files Modified:**
+- src/data/evChargerPmWorkTemplate.ts
+- src/data/htYardPmWorkTemplate.ts
+- src/data/sowOmWorkTemplate.ts
+
+**Summary:**
+- **Full Media Upload Parity Across All 84 Checklists**:
+  - `evChargerPmWorkTemplate.ts`: Set `photoRequired = true` by default and configured descriptive photo options across all 14 checklists (`Overview of cable condition`, `Close-up of connector sleeve`, `Terminations`, etc.) matching mobile 1:1. Updated `EV_CHARGER_PM_TASK_COUNT` to 57.
+  - `htYardPmWorkTemplate.ts`: Set `photoRequired = true` by default so all 22 checklists include `Upload 3 photos` (including checklists 2 and 19). Updated `HT_YARD_PM_TASK_COUNT` to 91.
+  - `sowOmWorkTemplate.ts`: Set `photoRequired = true` by default so all 48 checklists include `uploadPhotosTask`. Updated `SOW_OM_TASK_COUNT` to 186.
+
+---
+
+## Commit: 827be51 (r-one_mob)
+**Date:** 2026-09-30 07:27:30 +0530
+**Message:** feat(fieldDemo): ensure media upload is present across all checklists with descriptive photo options
+
+**Files Modified:**
+- r-one_mob: src/data/fieldDemo.ts
+
+**Summary:**
+- **Media Upload Enabled Across All Checklists**:
+  - `evChargerChecklist`: Set `photoRequired = true` by default and added `photoOptions` parameter. Updated `PREVENTIVE_EV_CHARGER_MONTHLY_CHECKLIST` (all 14 checklists) to include `Upload 3 photos` with descriptive checkpoints matching web.
+  - `evInfraChecklist`: Set `photoRequired = true` by default so all 48 checklists include `Upload 3 photos`.
+  - `htYardChecklist`: Set `photoRequired = true` by default so all 22 checklists include `Upload 3 photos` (including checklists 2 and 19).
+
+---
+
 ## Commit: 18512a2 (r-one_mob)
 **Date:** 2026-09-30 07:19:10 +0530
 **Message:** style(fieldDemo): exact match on section 6 string with web

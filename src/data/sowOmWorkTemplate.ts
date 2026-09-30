@@ -57,14 +57,14 @@ const pmChecklist = (
   sno: string,
   title: string,
   remarks?: string,
-  photoRequired = false
+  photoRequired = true
 ): WorkTemplateItem => {
   const children: WorkTemplateItem[] = [visualCheckTask(`sow_om_t_${sno}_visual`)]
   const trimmedRemarks = (remarks || '').trim()
   if (trimmedRemarks) {
     children.push(remarksTask(`sow_om_t_${sno}_remarks_instruction`, trimmedRemarks))
   }
-  if (photoRequired) {
+  if (photoRequired !== false) {
     children.push(uploadPhotosTask(`sow_om_t_${sno}_media`))
   }
   children.push(inputRemarksTask(`sow_om_t_${sno}_remarks_input`))
@@ -162,4 +162,4 @@ export const SOW_OM_WORK_TASKS: WorkTemplateItem[] = [
 ]
 
 export const SOW_OM_CHECKLIST_COUNT = 48
-export const SOW_OM_TASK_COUNT = 115
+export const SOW_OM_TASK_COUNT = 186

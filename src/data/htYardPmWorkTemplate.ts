@@ -67,7 +67,7 @@ const pmChecklist = (
   sno: string,
   title: string,
   remarks?: string | string[],
-  photoRequired = false,
+  photoRequired = true,
   numericFields?: string[]
 ): WorkTemplateItem => {
   const children: WorkTemplateItem[] = [visualCheckTask(`ht_yard_pm_t_${sno}_visual`)]
@@ -81,7 +81,7 @@ const pmChecklist = (
       }
     });
   }
-  if (photoRequired) {
+  if (photoRequired !== false) {
     children.push(uploadPhotosTask(`ht_yard_pm_t_${sno}_media`))
   }
   if (numericFields && numericFields.length > 0) {
@@ -110,7 +110,7 @@ const pmSection = (key: string, title: string, checklists: WorkTemplateItem[]): 
 export const HT_YARD_PM_WORK_TASKS: WorkTemplateItem[] = [
   pmSection('1', 'HT / DP - INSTALLATION', [
     pmChecklist('1', 'Check that all equipments-Lighting arrestor (LA\'s) Gang operated switch are properly opeartional', ['LA and GOS is operational with AB Switch ,No burnt mark and disclaration at termination', 'All LA should be healthy without physical damage']),
-    pmChecklist('2', 'Check that earthing resistance and termination are not corroded', 'ensure HT power supply is OFF before testing', false, ['EP-1 Value (Ohms)', 'EP-2 Value (Ohms)']),
+    pmChecklist('2', 'Check that earthing resistance and termination are not corroded', 'ensure HT power supply is OFF before testing', true, ['EP-1 Value (Ohms)', 'EP-2 Value (Ohms)']),
   ]),
   pmSection('2', 'RING MAIN UNIT', [
     pmChecklist('3', 'RMU Panel and Switch gears are properly operational and double earthed.', 'Double and independent earthing for meter box'),
@@ -133,7 +133,7 @@ export const HT_YARD_PM_WORK_TASKS: WorkTemplateItem[] = [
     pmChecklist('16', 'Check the Oil level in the conservator', 'Should be above the Half Level in the Sight glass and to be Topped up'),
     pmChecklist('17', 'Check for any oil leakage in the transformer unit', 'No oil leakage should be there'),
     pmChecklist('18', 'Check the breather for good silica gel condition', 'Colour should be blue or replace it'),
-    pmChecklist('19', 'Check the transformer neutral is solidly earthed & earthing electrode for transformer neutral.', '2 nos electodes / Earth Pit and Interconnected, Not rusted and in good condition with marking', false, ['NEE-1 Value (Ohms)', 'NEE-2 Value (Ohms)']),
+    pmChecklist('19', 'Check the transformer neutral is solidly earthed & earthing electrode for transformer neutral.', '2 nos electodes / Earth Pit and Interconnected, Not rusted and in good condition with marking', true, ['NEE-1 Value (Ohms)', 'NEE-2 Value (Ohms)']),
     pmChecklist('20', 'Check the statutory "Danger Notice"is Displayed', 'To be fixed on Fencing facing customer area near gate'),
     pmChecklist('21', 'Oil filtration', 'This would be on call basis and in coordination with DISCOM'),
     pmChecklist('22', 'BDV Test', 'This would be on call basis and in coordination with DISCOM'),
@@ -141,4 +141,4 @@ export const HT_YARD_PM_WORK_TASKS: WorkTemplateItem[] = [
 ]
 
 export const HT_YARD_PM_CHECKLIST_COUNT = 22
-export const HT_YARD_PM_TASK_COUNT = 70
+export const HT_YARD_PM_TASK_COUNT = 91
