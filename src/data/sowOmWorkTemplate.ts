@@ -24,12 +24,14 @@ const visualCheckTask = (id: string): WorkTemplateItem => ({
   itemKind: 'task'
 })
 
+const cleanInstructionText = (remarks: string): string => {
+  return remarks.trim().replace(/^remarks:\s*/i, '').replace(/^instruction:\s*/i, '').trim();
+};
+
 const remarksTask = (id: string, remarks: string): WorkTemplateItem => ({
   id,
-  description: remarks.trim().toLowerCase().startsWith('remarks:')
-    ? remarks.trim()
-    : `Remarks: ${remarks.trim()}`,
-  dataType: 'none',
+  description: cleanInstructionText(remarks),
+  dataType: 'text',
   required: false,
   itemKind: 'task'
 })
@@ -67,7 +69,6 @@ const pmChecklist = (
   if (photoRequired !== false) {
     children.push(uploadPhotosTask(`sow_om_t_${sno}_media`))
   }
-  children.push(inputRemarksTask(`sow_om_t_${sno}_remarks_input`))
   return {
     id: `sow_om_cl_${sno}`,
     description: title,
@@ -162,4 +163,4 @@ export const SOW_OM_WORK_TASKS: WorkTemplateItem[] = [
 ]
 
 export const SOW_OM_CHECKLIST_COUNT = 48
-export const SOW_OM_TASK_COUNT = 186
+export const SOW_OM_TASK_COUNT = 138

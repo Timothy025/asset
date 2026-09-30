@@ -24,12 +24,14 @@ const visualCheckTask = (id: string): WorkTemplateItem => ({
   itemKind: 'task'
 })
 
+const cleanInstructionText = (remarks: string): string => {
+  return remarks.trim().replace(/^remarks:\s*/i, '').replace(/^instruction:\s*/i, '').trim();
+};
+
 const remarksTask = (id: string, remarks: string): WorkTemplateItem => ({
   id,
-  description: remarks.trim().toLowerCase().startsWith('remarks:')
-    ? remarks.trim()
-    : `Remarks: ${remarks.trim()}`,
-  dataType: 'none',
+  description: cleanInstructionText(remarks),
+  dataType: 'text',
   required: false,
   itemKind: 'task'
 })
@@ -87,7 +89,6 @@ const pmChecklist = (
   if (numericFields && numericFields.length > 0) {
     children.push(inputNumberTask(`ht_yard_pm_t_${sno}_nums`, 'Record Values', numericFields));
   }
-  children.push(inputRemarksTask(`ht_yard_pm_t_${sno}_remarks_input`))
   return {
     id: `ht_yard_pm_cl_${sno}`,
     description: title,
@@ -141,4 +142,4 @@ export const HT_YARD_PM_WORK_TASKS: WorkTemplateItem[] = [
 ]
 
 export const HT_YARD_PM_CHECKLIST_COUNT = 22
-export const HT_YARD_PM_TASK_COUNT = 91
+export const HT_YARD_PM_TASK_COUNT = 69
