@@ -1265,11 +1265,11 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           if (items.length <= 1) return <span style={{ fontSize: '13px' }}>{text}</span>;
           const rest = items.slice(1);
           return (
-            <div style={{ display: 'flex', alignItems: 'center', width: '100%', overflow: 'hidden', flexWrap: 'nowrap' }}>
-              <div style={{ flex: '1 1 0%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <span style={{ display: 'flex', alignItems: 'center', width: '100%', overflow: 'hidden', flexWrap: 'nowrap' }}>
+              <span style={{ flex: '1 1 0%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 <span style={{ fontSize: '13px' }}>{items[0]}</span>
-              </div>
-              <div style={{ flex: '0 0 auto', marginLeft: '4px' }}>
+              </span>
+              <span style={{ flex: '0 0 auto', marginLeft: '4px' }}>
                 <Popover content={
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     {rest.map(r => <span key={r}>{r}</span>)}
@@ -1277,8 +1277,8 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 }>
                   <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
                 </Popover>
-              </div>
-            </div>
+              </span>
+            </span>
           );
         }
       }] : []),
@@ -1413,11 +1413,11 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                   if (items.length <= 1) return <span style={{ fontSize: '13px' }}>{val}</span>;
                   const rest = items.slice(1);
                   return (
-                    <div style={{ display: 'flex', alignItems: 'center', width: '100%', overflow: 'hidden', flexWrap: 'nowrap' }}>
-                      <div style={{ flex: '1 1 0%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', width: '100%', overflow: 'hidden', flexWrap: 'nowrap' }}>
+                      <span style={{ flex: '1 1 0%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         <span style={{ fontSize: '13px' }}>{items[0]}</span>
-                      </div>
-                      <div style={{ flex: '0 0 auto', marginLeft: '4px' }}>
+                      </span>
+                      <span style={{ flex: '0 0 auto', marginLeft: '4px' }}>
                         <Popover content={
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                             {rest.map((r: string) => <span key={r}>{r}</span>)}
@@ -1425,8 +1425,8 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                         }>
                           <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
                         </Popover>
-                      </div>
-                    </div>
+                      </span>
+                    </span>
                   );
                 }
                 if (field.datatype === 'text') {
