@@ -75,6 +75,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const [isAssignCpidModalVisible, setIsAssignCpidModalVisible] = useState(false);
   const [assignCpidRecord, setAssignCpidRecord] = useState<ChargerData | null>(null);
   const [assignCpidValue, setAssignCpidValue] = useState('');
+  const [accessoriesModalVisible, setAccessoriesModalVisible] = useState(false);
+  const [accessoriesModalData, setAccessoriesModalData] = useState<string[]>([]);
+
 
 
   const userListForRequest = [
@@ -1270,21 +1273,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 <span style={{ fontSize: '13px' }}>{items[0]}</span>
               </span>
               <span style={{ flex: '0 0 auto', marginLeft: '4px' }}>
-                <Popover 
-                  trigger="click"
-                  overlayInnerStyle={{ padding: 0, border: '1px solid #e8e8e8' }}
-                  content={
-                    <Table 
-                      dataSource={items.map((item, idx) => ({ key: idx, accessory: item }))}
-                      columns={[{ title: 'Accessories', dataIndex: 'accessory', key: 'accessory', width: 200 }]}
-                      pagination={false}
-                      size="small"
-                      bordered={false}
-                      style={{ margin: 0 }}
-                    />
-                  }>
-                  <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px', cursor: 'pointer' }}>+{rest.length}</Tag>
-                </Popover>
+                <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px', cursor: 'pointer' }} onClick={() => { setAccessoriesModalData(items); setAccessoriesModalVisible(true); }}>+{rest.length}</Tag>
               </span>
             </span>
           );
@@ -1737,6 +1726,27 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           }
         }}
       />
+
+            <Modal
+        title="Accessories"
+        open={accessoriesModalVisible}
+        onCancel={() => setAccessoriesModalVisible(false)}
+        footer={[
+          <Button key="close" onClick={() => setAccessoriesModalVisible(false)}>
+            Close
+          </Button>
+        ]}
+        width={400}
+        bodyStyle={{ padding: 0 }}
+      >
+        <Table 
+          dataSource={accessoriesModalData.map((item, idx) => ({ key: idx, accessory: item }))}
+          columns={[{ title: 'Accessory Name', dataIndex: 'accessory', key: 'accessory' }]}
+          pagination={false}
+          size="small"
+          bordered={false}
+        />
+      </Modal>
 
       {/* Delete Confirmation Modal */}
       <Modal
