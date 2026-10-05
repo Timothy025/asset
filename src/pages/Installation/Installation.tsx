@@ -4182,7 +4182,7 @@ const Installation: React.FC = () => {
                                                      filterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
                                                             <div style={{ padding: 8 }}>
                                                                 <DatePicker.RangePicker
-                                                                    style={{ marginBottom: 8, display: 'block' }}
+                                                                    style={{ marginBottom: 8, display: 'flex', width: '280px' }}
                                                                     onChange={(dates) => {
                                                                         if (!dates) {
                                                                             setSelectedKeys([]);
@@ -5713,7 +5713,7 @@ const Installation: React.FC = () => {
                                                         filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
                                                             <div style={{ padding: 8 }}>
                                                                 <DatePicker.RangePicker
-                                                                    style={{ marginBottom: 8, display: 'block' }}
+                                                                    style={{ marginBottom: 8, display: 'flex', width: '280px' }}
                                                                     onChange={(dates) => {
                                                                         if (!dates) {
                                                                             setSelectedKeys([]);
@@ -5883,7 +5883,7 @@ const Installation: React.FC = () => {
                                                             </Dropdown>
                                                             <Popover
                                                                  content={
-                                                                     <div style={{ padding: '8px', width: '250px' }}>
+                                                                     <div style={{ padding: '8px', width: '280px' }}>
                                                                          <div style={{ marginBottom: '12px' }}>
                                                                              <div style={{ fontWeight: 500, marginBottom: '4px', fontSize: '12px' }}>Filter by Status</div>
                                                                              <Select
@@ -6143,7 +6143,7 @@ const Installation: React.FC = () => {
                                                             filterDropdown: ({ setSelectedKeys, confirm, clearFilters }: any) => (
                                                                 <div style={{ padding: 8 }}>
                                                                     <DatePicker.RangePicker
-                                                                        style={{ marginBottom: 8, display: 'block' }}
+                                                                    style={{ marginBottom: 8, display: 'flex', width: '280px' }}
                                                                         onChange={(dates) => {
                                                                             if (!dates) {
                                                                                 setSelectedKeys([]);
@@ -6283,7 +6283,7 @@ const Installation: React.FC = () => {
                                                             filterDropdown: ({ setSelectedKeys, confirm, clearFilters }: any) => (
                                                                 <div style={{ padding: 8 }}>
                                                                     <DatePicker.RangePicker
-                                                                        style={{ marginBottom: 8, display: 'block' }}
+                                                                    style={{ marginBottom: 8, display: 'flex', width: '280px' }}
                                                                         onChange={(dates) => {
                                                                             if (!dates) {
                                                                                 setSelectedKeys([]);
