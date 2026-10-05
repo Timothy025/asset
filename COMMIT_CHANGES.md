@@ -6687,3 +6687,11 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/pages/Installation/Installation.tsx`
   - `src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx`
 - **Summary**: Changed the tooltip component rendering extra multi-select values (e.g., `+2` badge) from `<Tooltip>` to `<Popover>` so that the overlay adopts a white background and popover styling, while still exclusively displaying just the list of names inside.
+
+### Commit `0984687` (main) / `fce1e39` (powy_oct)
+- **Date**: 2026-10-05
+- **Message**: fix(ui): bypass global flex-direction column override by changing div to span in custom field renderers
+- **Files Modified**: 
+  - `src/pages/Installation/Installation.tsx`
+  - `src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx`
+- **Summary**: Investigated an issue where the `+N` badges on custom fields (e.g. `ASSEGNAZIONE`) were wrapping to the next line despite inline flexbox constraints. Discovered a global CSS override (`td>div { flex-direction: column !important }`) in `Installation.css`. Refactored the custom field renderer to use `<span>` flex containers instead of `<div>` to successfully bypass this override and ensure the items remain strictly on a single line.
