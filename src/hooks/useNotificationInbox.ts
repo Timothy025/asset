@@ -60,7 +60,7 @@ const mapNotificationTitle = (value: unknown) => {
 
 const seedNotifications: NotificationInboxItem[] = [
   {
-    id: '100',
+    id: 'cf-100',
     module: 'Custom Fields',
     event: 'Estimated Time of Arrival',
     title: '"Estimated Time of Arrival" Date Updated',
@@ -74,7 +74,7 @@ const seedNotifications: NotificationInboxItem[] = [
     path: '/installation'
   },
   {
-    id: '101',
+    id: 'cf-101',
     module: 'Custom Fields',
     event: 'Installation Date',
     title: '"Installation Date" Date Updated',
@@ -632,7 +632,65 @@ const readNotifications = (): NotificationInboxItem[] => {
       return defaultNotifications;
     }
 
-    const normalizedStoredNotifications = parsedValue.map(normalizeNotification);
+    let hasFixedCustomFields = false;
+    const sanitizedParsedValue = parsedValue.map((item: any, index: number) => {
+      // Check if this item is the custom field ETA notification
+      const isCustomFieldEta =
+        item.id === 'cf-100' ||
+        (item.module === 'Custom Fields' && item.event === 'Estimated Time of Arrival') ||
+        item.title?.toLowerCase().includes('estimated time of arrival') ||
+        item.description?.toLowerCase().includes('estimated time of arrival');
+
+      // Check if this item is the custom field Installation Date notification
+      const isCustomFieldInstall =
+        item.id === 'cf-101' ||
+        (item.module === 'Custom Fields' && item.event === 'Installation Date') ||
+        item.title?.toLowerCase().includes('installation date') ||
+        item.description?.toLowerCase().includes('installation date');
+
+      // Detect if index 0 or index 1 was corrupted from Custom Fields into duplicate Checklist/Milestone accepted
+      const isCorruptedIndex0 =
+        index === 0 &&
+        (item.id === '100' || item.event === 'Checklist moved to accepted status') &&
+        parsedValue.some((other: any, i: number) => i > 0 && (other.id === '100' || other.event === 'Checklist moved to accepted status'));
+
+      const isCorruptedIndex1 =
+        index === 1 &&
+        (item.id === '101' || item.event === 'Milestone moved to accepted status') &&
+        parsedValue.some((other: any, i: number) => i > 1 && (other.id === '101' || other.event === 'Milestone moved to accepted status'));
+
+      if (isCustomFieldEta || isCorruptedIndex0) {
+        hasFixedCustomFields = true;
+        const defaultCf = defaultNotificationMap.get('cf-100');
+        return {
+          ...(defaultCf ?? {}),
+          ...item,
+          id: 'cf-100',
+          module: 'Custom Fields',
+          event: 'Estimated Time of Arrival',
+          title: defaultCf?.title ?? '"Estimated Time of Arrival" Date Updated',
+          description: defaultCf?.description ?? item.description
+        };
+      }
+
+      if (isCustomFieldInstall || isCorruptedIndex1) {
+        hasFixedCustomFields = true;
+        const defaultCf = defaultNotificationMap.get('cf-101');
+        return {
+          ...(defaultCf ?? {}),
+          ...item,
+          id: 'cf-101',
+          module: 'Custom Fields',
+          event: 'Installation Date',
+          title: defaultCf?.title ?? '"Installation Date" Date Updated',
+          description: defaultCf?.description ?? item.description
+        };
+      }
+
+      return item;
+    });
+
+    const normalizedStoredNotifications = sanitizedParsedValue.map(normalizeNotification);
     const storedNotificationIds = new Set(
       normalizedStoredNotifications.map((notification) => notification.id)
     );
@@ -640,7 +698,13 @@ const readNotifications = (): NotificationInboxItem[] => {
       (notification) => !storedNotificationIds.has(notification.id)
     );
 
-    return [...normalizedStoredNotifications, ...missingDefaultNotifications];
+    const mergedNotifications = [...normalizedStoredNotifications, ...missingDefaultNotifications];
+
+    if (hasFixedCustomFields || missingDefaultNotifications.length > 0) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedNotifications));
+    }
+
+    return mergedNotifications;
   } catch (error) {
     console.warn(`Failed to read notification inbox:`, error);
     return defaultNotifications;

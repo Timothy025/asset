@@ -161,7 +161,8 @@ const NotificationsPage: React.FC = () => {
       };
     });
 
-    if (textCustomFields.length > 0) {
+    const hasCustomFields = textCustomFields.length > 0 || notificationCatalog.some(item => item.module === 'Custom Fields');
+    if (hasCustomFields) {
       baseTreeData.push({
         title: 'Custom fields',
         value: 'Custom fields',
@@ -195,10 +196,7 @@ const NotificationsPage: React.FC = () => {
 
         const matchesFilters =
           selectedFilters.length === 0 || selectedFilters.some(filter => {
-            if (filter.startsWith('custom_field:')) {
-              return notification.module === 'Custom Fields';
-            }
-            if (filter === 'Custom fields') {
+            if (filter.startsWith('custom_field:') || filter.toLowerCase() === 'custom fields') {
               return notification.module === 'Custom Fields';
             }
             if (filter.includes(':')) {
