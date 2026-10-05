@@ -1269,7 +1269,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           const rest = items.slice(1);
           return (
             <span style={{ display: 'flex', alignItems: 'center', width: '100%', overflow: 'hidden', flexWrap: 'nowrap' }}>
-              <span style={{ flex: '1 1 0%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ flex: '0 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 <span style={{ fontSize: '13px' }}>{items[0]}</span>
               </span>
               <span style={{ flex: '0 0 auto', marginLeft: '4px' }}>
@@ -1411,7 +1411,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                   const rest = items.slice(1);
                   return (
                     <span style={{ display: 'flex', alignItems: 'center', width: '100%', overflow: 'hidden', flexWrap: 'nowrap' }}>
-                      <span style={{ flex: '1 1 0%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span style={{ flex: '0 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         <span style={{ fontSize: '13px' }}>{items[0]}</span>
                       </span>
                       <span style={{ flex: '0 0 auto', marginLeft: '4px' }}>
@@ -1728,7 +1728,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       />
 
             <Modal
-        title="Accessories"
+        title={`Accessories (${accessoriesModalData.length})`}
         open={accessoriesModalVisible}
         onCancel={() => setAccessoriesModalVisible(false)}
         footer={[
@@ -1745,6 +1745,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           pagination={false}
           size="small"
           bordered={false}
+          scroll={{ y: 300 }}
         />
       </Modal>
 

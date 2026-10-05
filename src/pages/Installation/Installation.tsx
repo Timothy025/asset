@@ -4121,7 +4121,7 @@ const Installation: React.FC = () => {
                                                      const rest = items.slice(1);
                                                      return (
                                                          <span style={{ display: 'flex', alignItems: 'center', width: '100%', overflow: 'hidden', flexWrap: 'nowrap' }}>
-                                                             <span style={{ flex: '1 1 0%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                             <span style={{ flex: '0 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                                  <span style={{ fontSize: '13px', color: '#666666' }}>{first}</span>
                                                              </span>
                                                              <span style={{ flex: '0 0 auto', marginLeft: '4px' }}>
