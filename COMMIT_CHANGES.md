@@ -6695,3 +6695,10 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/pages/Installation/Installation.tsx`
   - `src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx`
 - **Summary**: Investigated an issue where the `+N` badges on custom fields (e.g. `ASSEGNAZIONE`) were wrapping to the next line despite inline flexbox constraints. Discovered a global CSS override (`td>div { flex-direction: column !important }`) in `Installation.css`. Refactored the custom field renderer to use `<span>` flex containers instead of `<div>` to successfully bypass this override and ensure the items remain strictly on a single line.
+
+### Commit `b985454` (main) / `e3e2449` (powy_oct)
+- **Date**: 2026-10-05
+- **Message**: feat: display custom field filters based on data type (dropdown/multiselect = searchable, date = range, number = range, text = sort only)
+- **Files Modified**: 
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Updated `getCustomFieldColumnDefinition` in the Installation module to render specific filter types according to the custom field's data type, fulfilling the user's requirements: Dropdown/Multiselect fields now explicitly enable `filterSearch`, Date fields render a `DatePicker.RangePicker` dropdown with logic to evaluate range overlaps, Number fields render `NumberFilterDropdown` with min/max filtering, and Text fields have filters entirely disabled (leaving only the sorter).
