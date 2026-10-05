@@ -4148,6 +4148,7 @@ const Installation: React.FC = () => {
                                              };
 
                                              const getCustomFieldColumnDefinition = (field: MasterDataCustomField) => {
+
                                                  let sorter: any = (a: any, b: any) => {
                                                      const valA = getFieldValue(field, a);
                                                      const valB = getFieldValue(field, b);
@@ -4156,7 +4157,10 @@ const Installation: React.FC = () => {
                                                      return strA.localeCompare(strB);
                                                  };
 
-                                                 let filters: Array<{ text: string; value: any }> = [];
+                                                 let filters: Array<{ text: string; value: any }> | undefined = [];
+                                                 let filterDropdown: any = undefined;
+                                                 let filterSearch: boolean | undefined = undefined;
+
                                                  let onFilter: any = (value: boolean | React.Key, record: any) => {
                                                      const val = getFieldValue(field, record);
                                                      if (val === undefined || val === null || val === '') return false;
@@ -4169,24 +4173,64 @@ const Installation: React.FC = () => {
                                                          const valB = getFieldValue(field, b);
                                                          return getDateSortValue(valA) - getDateSortValue(valB);
                                                      };
-                                                     const uniqueDates = Array.from(new Set(
-                                                         tabFilteredProjects
-                                                             .map(p => {
-                                                                 const val = getFieldValue(field, p);
-                                                                 if (!val) return null;
-                                                                 const d = dayjs(val);
-                                                                 return d.isValid() ? d.format('D MMM YYYY') : String(val);
-                                                             })
-                                                             .filter(Boolean) as string[]
-                                                     )).sort((a, b) => getDateSortValue(a) - getDateSortValue(b));
+                                                     
+                                                     filters = undefined;
+                                                     
+                                                     filterDropdown = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                            <div style={{ padding: 8 }}>
+                                                                <DatePicker.RangePicker
+                                                                    style={{ marginBottom: 8, display: 'block' }}
+                                                                    onChange={(dates) => {
+                                                                        if (!dates) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        const [start, end] = dates;
+                                                                        if (!start || !end) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        setSelectedKeys([JSON.stringify({
+                                                                            start: start.startOf('day').toISOString(),
+                                                                            end: end.endOf('day').toISOString()
+                                                                        })]);
+                                                                        confirm({ closeDropdown: false });
+                                                                    }}
+                                                                />
+                                                                <Space>
+                                                                    <Button
+                                                                        type="link"
+                                                                        size="small"
+                                                                        onClick={() => {
+                                                                            clearFilters?.();
+                                                                            confirm();
+                                                                        }}
+                                                                    >
+                                                                        Reset
+                                                                    </Button>
+                                                                    <Button
+                                                                        type="primary"
+                                                                        size="small"
+                                                                        onClick={() => confirm()}
+                                                                    >
+                                                                        OK
+                                                                    </Button>
+                                                                </Space>
+                                                            </div>
+                                                        );
 
-                                                     filters = uniqueDates.map(d => ({ text: d, value: d }));
                                                      onFilter = (value: boolean | React.Key, record: any) => {
                                                          const val = getFieldValue(field, record);
                                                          if (!val) return false;
-                                                         const d = dayjs(val);
-                                                         const formatted = d.isValid() ? d.format('D MMM YYYY') : String(val);
-                                                         return formatted === value || String(val) === value;
+                                                         try {
+                                                             const { start, end } = JSON.parse(String(value));
+                                                             const recordDate = dayjs(val).valueOf();
+                                                             return recordDate >= dayjs(start).valueOf() && recordDate <= dayjs(end).valueOf();
+                                                         } catch (e) {
+                                                             return false;
+                                                         }
                                                      };
                                                  } else if (field.datatype === 'number') {
                                                      sorter = (a: any, b: any) => {
@@ -4196,21 +4240,29 @@ const Installation: React.FC = () => {
                                                          const numB = isNaN(valB) ? 0 : valB;
                                                          return numA - numB;
                                                      };
-                                                     const uniqueNums = Array.from(new Set(
-                                                         tabFilteredProjects
-                                                             .map(p => {
-                                                                 const val = getFieldValue(field, p);
-                                                                 return val !== undefined && val !== null && val !== '' ? String(val) : null;
-                                                             })
-                                                             .filter(Boolean) as string[]
-                                                     )).sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0));
+                                                     
+                                                     filters = undefined;
+                                                     filterDropdown = (props: any) => <NumberFilterDropdown {...props} title={field.title} />;
 
-                                                     filters = uniqueNums.map(n => ({ text: String(n), value: String(n) }));
                                                      onFilter = (value: boolean | React.Key, record: any) => {
                                                          const val = getFieldValue(field, record);
                                                          if (val === undefined || val === null || val === '') return false;
-                                                         return String(val) === String(value);
+                                                         const numVal = parseFloat(String(val).replace(/[^0-9.-]+/g, ''));
+                                                         if (isNaN(numVal)) return false;
+                                                         
+                                                         try {
+                                                             const { min, max } = JSON.parse(String(value));
+                                                             if (min !== undefined && numVal < min) return false;
+                                                             if (max !== undefined && numVal > max) return false;
+                                                             return true;
+                                                         } catch (e) {
+                                                             return false;
+                                                         }
                                                      };
+                                                 } else if (field.datatype === 'text') {
+                                                     sorter = undefined;
+                                                     filters = undefined;
+                                                     onFilter = undefined;
                                                  } else if (field.datatype === 'checkbox') {
                                                      sorter = (a: any, b: any) => {
                                                          const valA = getFieldValue(field, a);
@@ -4243,6 +4295,7 @@ const Installation: React.FC = () => {
                                                      });
                                                      const optionsList = Array.from(optionsSet).sort((a, b) => a.localeCompare(b));
                                                      filters = optionsList.map(opt => ({ text: opt, value: opt }));
+                                                     filterSearch = true;
                                                      onFilter = (value: boolean | React.Key, record: any) => {
                                                          const val = getFieldValue(field, record);
                                                          if (Array.isArray(val)) {
@@ -4261,6 +4314,7 @@ const Installation: React.FC = () => {
                                                      )).sort((a, b) => a.localeCompare(b));
 
                                                      filters = uniqueStrings.map(s => ({ text: s, value: s }));
+                                                     filterSearch = filters.length > 5;
                                                      onFilter = (value: boolean | React.Key, record: any) => {
                                                          const val = getFieldValue(field, record);
                                                          if (val === undefined || val === null || val === '') return false;
@@ -4269,21 +4323,38 @@ const Installation: React.FC = () => {
                                                  }
 
                                                  const activeFilter = tableFilters[field.id];
-
-                                                 return {
+                                                 
+                                                 const columnDef: any = {
                                                      title: renderColumnTitle(field.title),
                                                      key: field.id,
                                                      width: 150,
                                                      ellipsis: { showTitle: false },
-                                                     sorter,
-                                                     sortDirections: ['ascend', 'descend'] as any[],
-                                                     filters,
-                                                     filterIcon: renderFilterIcon,
-                                                     filterSearch: filters.length > 5,
                                                      filteredValue: activeFilter ? (Array.isArray(activeFilter) ? activeFilter : [activeFilter]) : null,
-                                                     onFilter,
+                                                     
                                                      render: (_: any, record: ProjectData) => renderCustomFieldCell(field, record)
                                                  };
+
+                                                 if (sorter !== undefined) {
+                                                     columnDef.sorter = sorter;
+                                                     columnDef.sortDirections = ['ascend', 'descend'];
+                                                 }
+                                                 
+                                                 if (filters !== undefined) {
+                                                     columnDef.filters = filters;
+                                                     columnDef.filterSearch = filterSearch !== undefined ? filterSearch : (filters && filters.length > 5);
+                                                     columnDef.onFilter = onFilter;
+                                                 }
+                                                 
+                                                 if (filterDropdown !== undefined) {
+                                                     columnDef.filterDropdown = filterDropdown;
+                                                     columnDef.onFilter = onFilter;
+                                                 }
+                                                 
+                                                 if (filters !== undefined || filterDropdown !== undefined) {
+                                                     columnDef.filterIcon = renderFilterIcon;
+                                                 }
+
+                                                 return columnDef;
                                              };
 
                                              const projectDetailColumns = [
