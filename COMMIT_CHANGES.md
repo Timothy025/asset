@@ -2,6 +2,26 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 0c4a6fb
+**Date:** 2026-10-05 15:03:51 +0530
+**Message:** fix(notifications): restore Custom Fields notification data and resolve ID collision
+
+**Files Modified:** 3 files changed, 74 insertions(+), 12 deletions(-)
+- `src/hooks/useNotificationInbox.ts`:
+  - Replaced duplicate IDs `100` and `101` for Custom Fields seed notifications with unique IDs `cf-100` and `cf-101`, preventing collision with Checklists and Milestones accepted status notifications in `defaultNotificationMap`.
+  - Added migration and sanitization in `readNotifications` to automatically repair stored localStorage notification lists, restoring corrupted or missing Custom Fields notifications and deduplicating collisions.
+- `src/pages/Notifications/NotificationsPage.tsx`:
+  - Made the "Custom fields" filter option in the tree select permanently visible when Custom Fields catalog items exist, regardless of dynamic text custom fields state.
+  - Enhanced filter matching to case-insensitively match "Custom fields" and "custom_field:" tags to `Custom Fields` module notifications.
+- `src/components/Header/Header.tsx`:
+  - Aligned tree select options and case-insensitive filter matching for Custom Fields with `NotificationsPage`.
+
+**Summary:**
+- Restored missing Custom Fields notifications in the notifications inbox and fixed empty filter results when selecting "Custom fields".
+- Verified TypeScript compilation and production build.
+
+---
+
 ## Commit: 9229a02 (r-one_mob)
 **Date:** 2026-09-30 11:50:09 +0530
 **Message:** style(tasks): remove numberOfLines text truncation and ellipsis across task and checklist titles
