@@ -6717,3 +6717,11 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/pages/Installation/Installation.tsx`
   - `src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx`
 - **Summary**: Addressed user feedback by updating the `+N` popover styling for custom fields to have a solid black border (`overlayInnerStyle={{ border: '1px solid black', padding: 0 }}`) and adding separator lines between each individual item in the popover dropdown for better readability and clear visual separation.
+
+### Commit `c19a280` (main) / `151c20d` (powy_oct)
+- **Date**: 2026-10-05
+- **Message**: fix(ui): expand width of DatePicker.RangePicker in table filters so start and end dates render on a single line
+- **Files Modified**: 
+  - `src/pages/Installation/Installation.tsx`
+  - `src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx`
+- **Summary**: Updated all `DatePicker.RangePicker` components used in table column filters (including custom date fields, built-in date fields, and live charger date filter) to force `width: '280px'` instead of letting it adapt automatically, which previously caused the start and end date inputs to awkwardly wrap across two lines.
