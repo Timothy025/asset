@@ -6725,3 +6725,10 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
   - `src/pages/Installation/Installation.tsx`
   - `src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx`
 - **Summary**: Updated all `DatePicker.RangePicker` components used in table column filters (including custom date fields, built-in date fields, and live charger date filter) to force `width: '280px'` instead of letting it adapt automatically, which previously caused the start and end date inputs to awkwardly wrap across two lines.
+
+### Commit `f5fdb76` (main) / `d323be1` (powy_oct)
+- **Date**: 2026-10-05
+- **Message**: feat(ui): replace checkbox list filters with DatePicker.RangePicker for all built-in date columns
+- **Files Modified**: 
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Refactored the built-in date columns (`Project Planned Start`, `Project Actual Start`, `Project Planned End`, `Project Actual End`, and `Signature Date`) to use a `DatePicker.RangePicker` dropdown for filtering, replacing the default Ant Design checkbox list array filter. This ensures a consistent date range filtering experience across all date-based fields (custom and built-in) in the Installation module table.
