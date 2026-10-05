@@ -93,8 +93,6 @@ const DEFAULT_VISIBLE_COLUMN_KEYS = [
     'projectActualStart',
     'projectPlannedEnd',
     'projectActualEnd',
-    'field-2',
-    'field-pd-multi-1',
     'chargers',
     'stage5',
     'stage6',
@@ -2050,9 +2048,6 @@ const Installation: React.FC = () => {
             ...PROJECT_DETAILS_COLUMN_CONFIG_CHILDREN.map((child) => child.key),
             ...fcColumnConfigChildren.map((child) => child.key),
             ...milestoneColumnConfigChildren.map((child) => child.key),
-            ...projectDetailCustomFieldsColumnConfigChildren.map((child) => child.key),
-            'stationFields',
-            ...stationCustomFieldsColumnConfigChildren.map((child) => child.key),
         ])),
         [
             fcColumnConfigChildren,
