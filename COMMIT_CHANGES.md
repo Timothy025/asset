@@ -6702,3 +6702,10 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**: 
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Updated `getCustomFieldColumnDefinition` in the Installation module to render specific filter types according to the custom field's data type, fulfilling the user's requirements: Dropdown/Multiselect fields now explicitly enable `filterSearch`, Date fields render a `DatePicker.RangePicker` dropdown with logic to evaluate range overlaps, Number fields render `NumberFilterDropdown` with min/max filtering, and Text fields have filters entirely disabled (leaving only the sorter).
+
+### Commit `254114d` (main) / `27ea6b7` (powy_oct)
+- **Date**: 2026-10-05
+- **Message**: fix(ui): clicking reset in column config no longer selects custom station and project fields by default
+- **Files Modified**: 
+  - `src/pages/Installation/Installation.tsx`
+- **Summary**: Removed custom station fields (`stationCustomFieldsColumnConfigChildren`), custom project fields (`projectDetailCustomFieldsColumnConfigChildren`), and mock custom fields (`field-2`, `field-pd-multi-1`) from `defaultVisibleColumnKeys` and `DEFAULT_VISIBLE_COLUMN_KEYS`. Now when the user clicks the "Reset" button in the column configuration popover, "Station fields" and "Project fields" correctly default to unselected.
