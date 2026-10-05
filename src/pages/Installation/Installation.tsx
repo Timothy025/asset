@@ -4125,11 +4125,19 @@ const Installation: React.FC = () => {
                                                                  <span style={{ fontSize: '13px', color: '#666666' }}>{first}</span>
                                                              </span>
                                                              <span style={{ flex: '0 0 auto', marginLeft: '4px' }}>
-                                                                 <Popover content={
-                                                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                                                         {rest.map((r: string | number) => <span key={r}>{r}</span>)}
-                                                                     </div>
-                                                                 }>
+                                                                 <Popover 
+                                                                     overlayInnerStyle={{ border: '1px solid black', padding: 0 }}
+                                                                     content={
+                                                                         <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                                             {rest.map((r: string | number, index: number) => (
+                                                                                 <React.Fragment key={r}>
+                                                                                     {index > 0 && <div style={{ height: '1px', backgroundColor: '#e8e8e8', width: '100%' }} />}
+                                                                                     <span style={{ padding: '8px 12px' }}>{r}</span>
+                                                                                 </React.Fragment>
+                                                                             ))}
+                                                                         </div>
+                                                                     }
+                                                                 >
                                                                      <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
                                                                  </Popover>
                                                              </span>

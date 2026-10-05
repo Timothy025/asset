@@ -1270,9 +1270,16 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 <span style={{ fontSize: '13px' }}>{items[0]}</span>
               </span>
               <span style={{ flex: '0 0 auto', marginLeft: '4px' }}>
-                <Popover content={
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    {rest.map(r => <span key={r}>{r}</span>)}
+                <Popover 
+                  overlayInnerStyle={{ border: '1px solid black', padding: 0 }}
+                  content={
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    {rest.map((r, index) => (
+                      <React.Fragment key={r}>
+                        {index > 0 && <div style={{ height: '1px', backgroundColor: '#e8e8e8', width: '100%' }} />}
+                        <span style={{ padding: '8px 12px' }}>{r}</span>
+                      </React.Fragment>
+                    ))}
                   </div>
                 }>
                   <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
@@ -1418,9 +1425,16 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                         <span style={{ fontSize: '13px' }}>{items[0]}</span>
                       </span>
                       <span style={{ flex: '0 0 auto', marginLeft: '4px' }}>
-                        <Popover content={
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                            {rest.map((r: string) => <span key={r}>{r}</span>)}
+                        <Popover 
+                          overlayInnerStyle={{ border: '1px solid black', padding: 0 }}
+                          content={
+                          <div style={{ display: 'flex', flexDirection: 'column' }}>
+                            {rest.map((r: string, index: number) => (
+                              <React.Fragment key={r}>
+                                {index > 0 && <div style={{ height: '1px', backgroundColor: '#e8e8e8', width: '100%' }} />}
+                                <span style={{ padding: '8px 12px' }}>{r}</span>
+                              </React.Fragment>
+                            ))}
                           </div>
                         }>
                           <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
