@@ -6665,3 +6665,10 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**: 
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Swapped the order of "Station fields" and "Project fields" in the Column Configuration dropdown and the actual table layout, so that "Station fields" appears first, as requested.
+
+### Commit `ae61907` (main) / `8a57d54` (powy_oct)
+- **Date**: 2026-10-05
+- **Message**: fix(notifications): remove 'custom' word from charger field update descriptions
+- **Files Modified**: 
+  - `src/hooks/useNotificationInbox.ts`
+- **Summary**: Removed the word "custom" from the description of mock notification data. The text now reads `charger field "Estimated Time of Arrival"` instead of `charger custom field`.
