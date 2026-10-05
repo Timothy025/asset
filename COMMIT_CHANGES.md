@@ -6672,3 +6672,10 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**: 
   - `src/hooks/useNotificationInbox.ts`
 - **Summary**: Removed the word "custom" from the description of mock notification data. The text now reads `charger field "Estimated Time of Arrival"` instead of `charger custom field`.
+
+### Commit `958e3a2` (main) / `3d7804f` (powy_oct)
+- **Date**: 2026-10-05
+- **Message**: fix(notifications): strictly format custom field mock data titles and descriptions according to rules
+- **Files Modified**: 
+  - `src/hooks/useNotificationInbox.ts`
+- **Summary**: Adjusted mock notification titles and descriptions to strictly include quotes around the field names and updater names (e.g. `"[Field Name]" Date Updated`) to perfectly match the notification formatting rules table.
