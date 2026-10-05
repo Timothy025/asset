@@ -1270,13 +1270,13 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 <span style={{ fontSize: '13px' }}>{items[0]}</span>
               </div>
               <div style={{ flex: '0 0 auto', marginLeft: '4px' }}>
-                <Tooltip title={
+                <Popover content={
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     {rest.map(r => <span key={r}>{r}</span>)}
                   </div>
                 }>
                   <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
-                </Tooltip>
+                </Popover>
               </div>
             </div>
           );
@@ -1418,13 +1418,13 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                         <span style={{ fontSize: '13px' }}>{items[0]}</span>
                       </div>
                       <div style={{ flex: '0 0 auto', marginLeft: '4px' }}>
-                        <Tooltip title={
+                        <Popover content={
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                             {rest.map((r: string) => <span key={r}>{r}</span>)}
                           </div>
                         }>
                           <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
-                        </Tooltip>
+                        </Popover>
                       </div>
                     </div>
                   );

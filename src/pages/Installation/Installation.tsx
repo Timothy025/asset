@@ -4130,13 +4130,13 @@ const Installation: React.FC = () => {
                                                                  <span style={{ fontSize: '13px', color: '#666666' }}>{first}</span>
                                                              </div>
                                                              <div style={{ flex: '0 0 auto', marginLeft: '4px' }}>
-                                                                 <Tooltip title={
+                                                                 <Popover content={
                                                                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                                                                          {rest.map((r: string | number) => <span key={r}>{r}</span>)}
                                                                      </div>
                                                                  }>
                                                                      <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
-                                                                 </Tooltip>
+                                                                 </Popover>
                                                              </div>
                                                          </div>
                                                      );
