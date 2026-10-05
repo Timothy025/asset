@@ -6709,3 +6709,11 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**: 
   - `src/pages/Installation/Installation.tsx`
 - **Summary**: Removed custom station fields (`stationCustomFieldsColumnConfigChildren`), custom project fields (`projectDetailCustomFieldsColumnConfigChildren`), and mock custom fields (`field-2`, `field-pd-multi-1`) from `defaultVisibleColumnKeys` and `DEFAULT_VISIBLE_COLUMN_KEYS`. Now when the user clicks the "Reset" button in the column configuration popover, "Station fields" and "Project fields" correctly default to unselected.
+
+### Commit `2248986` (main) / `18ee1ad` (powy_oct)
+- **Date**: 2026-10-05
+- **Message**: style(ui): add solid black border and item separators to +N multiselect popovers
+- **Files Modified**: 
+  - `src/pages/Installation/Installation.tsx`
+  - `src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx`
+- **Summary**: Addressed user feedback by updating the `+N` popover styling for custom fields to have a solid black border (`overlayInnerStyle={{ border: '1px solid black', padding: 0 }}`) and adding separator lines between each individual item in the popover dropdown for better readability and clear visual separation.
