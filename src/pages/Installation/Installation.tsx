@@ -4369,23 +4369,60 @@ const Installation: React.FC = () => {
                                                      ellipsis: { showTitle: false },
                                                      sorter: (a: any, b: any) => getDateSortValue(a.plannedStart) - getDateSortValue(b.plannedStart),
                                                      sortDirections: ['ascend', 'descend'] as any[],
-                                                     filters: Array.from(new Set(
-                                                         tabFilteredProjects
-                                                             .map(p => {
-                                                                 if (!p.plannedStart) return null;
-                                                                 const d = dayjs(p.plannedStart);
-                                                                 return d.isValid() ? d.format('D MMM YYYY') : String(p.plannedStart);
-                                                             })
-                                                             .filter(Boolean) as string[]
-                                                     )).sort((a, b) => getDateSortValue(a) - getDateSortValue(b)).map(d => ({ text: d, value: d })),
-                                                     filterIcon: renderFilterIcon,
-                                                     filterSearch: true,
-                                                     filteredValue: tableFilters.projectPlannedStart ? (Array.isArray(tableFilters.projectPlannedStart) ? tableFilters.projectPlannedStart : [tableFilters.projectPlannedStart]) : null,
+                                                     filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                            <div style={{ padding: 8 }}>
+                                                                <DatePicker.RangePicker
+                                                                    style={{ marginBottom: 8, display: 'flex', width: '280px' }}
+                                                                    onChange={(dates) => {
+                                                                        if (!dates) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        const [start, end] = dates;
+                                                                        if (!start || !end) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        setSelectedKeys([JSON.stringify({
+                                                                            start: start.startOf('day').toISOString(),
+                                                                            end: end.endOf('day').toISOString()
+                                                                        })]);
+                                                                        confirm({ closeDropdown: false });
+                                                                    }}
+                                                                />
+                                                                <Space>
+                                                                    <Button
+                                                                        type="link"
+                                                                        size="small"
+                                                                        onClick={() => {
+                                                                            clearFilters?.();
+                                                                            confirm();
+                                                                        }}
+                                                                    >
+                                                                        Reset
+                                                                    </Button>
+                                                                    <Button
+                                                                        type="primary"
+                                                                        size="small"
+                                                                        onClick={() => confirm()}
+                                                                    >
+                                                                        OK
+                                                                    </Button>
+                                                                </Space>
+                                                            </div>
+                                                        ),
                                                      onFilter: (value: boolean | React.Key, record: any) => {
-                                                         if (!record.plannedStart) return false;
-                                                         const d = dayjs(record.plannedStart);
-                                                         const formatted = d.isValid() ? d.format('D MMM YYYY') : String(record.plannedStart);
-                                                         return formatted === value || String(record.plannedStart) === value;
+                                                         const val = record.plannedStart;
+                                                         if (!val) return false;
+                                                         try {
+                                                             const { start, end } = JSON.parse(String(value));
+                                                             const recordDate = dayjs(val).valueOf();
+                                                             return recordDate >= dayjs(start).valueOf() && recordDate <= dayjs(end).valueOf();
+                                                         } catch (e) {
+                                                             return false;
+                                                         }
                                                      },
                                                      render: (date: string) => renderDateCell(date)
                                                  },
@@ -4397,23 +4434,60 @@ const Installation: React.FC = () => {
                                                      ellipsis: { showTitle: false },
                                                      sorter: (a: any, b: any) => getDateSortValue(a.actualStart) - getDateSortValue(b.actualStart),
                                                      sortDirections: ['ascend', 'descend'] as any[],
-                                                     filters: Array.from(new Set(
-                                                         tabFilteredProjects
-                                                             .map(p => {
-                                                                 if (!p.actualStart) return null;
-                                                                 const d = dayjs(p.actualStart);
-                                                                 return d.isValid() ? d.format('D MMM YYYY') : String(p.actualStart);
-                                                             })
-                                                             .filter(Boolean) as string[]
-                                                     )).sort((a, b) => getDateSortValue(a) - getDateSortValue(b)).map(d => ({ text: d, value: d })),
-                                                     filterIcon: renderFilterIcon,
-                                                     filterSearch: true,
-                                                     filteredValue: tableFilters.projectActualStart ? (Array.isArray(tableFilters.projectActualStart) ? tableFilters.projectActualStart : [tableFilters.projectActualStart]) : null,
+                                                     filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                            <div style={{ padding: 8 }}>
+                                                                <DatePicker.RangePicker
+                                                                    style={{ marginBottom: 8, display: 'flex', width: '280px' }}
+                                                                    onChange={(dates) => {
+                                                                        if (!dates) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        const [start, end] = dates;
+                                                                        if (!start || !end) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        setSelectedKeys([JSON.stringify({
+                                                                            start: start.startOf('day').toISOString(),
+                                                                            end: end.endOf('day').toISOString()
+                                                                        })]);
+                                                                        confirm({ closeDropdown: false });
+                                                                    }}
+                                                                />
+                                                                <Space>
+                                                                    <Button
+                                                                        type="link"
+                                                                        size="small"
+                                                                        onClick={() => {
+                                                                            clearFilters?.();
+                                                                            confirm();
+                                                                        }}
+                                                                    >
+                                                                        Reset
+                                                                    </Button>
+                                                                    <Button
+                                                                        type="primary"
+                                                                        size="small"
+                                                                        onClick={() => confirm()}
+                                                                    >
+                                                                        OK
+                                                                    </Button>
+                                                                </Space>
+                                                            </div>
+                                                        ),
                                                      onFilter: (value: boolean | React.Key, record: any) => {
-                                                         if (!record.actualStart) return false;
-                                                         const d = dayjs(record.actualStart);
-                                                         const formatted = d.isValid() ? d.format('D MMM YYYY') : String(record.actualStart);
-                                                         return formatted === value || String(record.actualStart) === value;
+                                                         const val = record.actualStart;
+                                                         if (!val) return false;
+                                                         try {
+                                                             const { start, end } = JSON.parse(String(value));
+                                                             const recordDate = dayjs(val).valueOf();
+                                                             return recordDate >= dayjs(start).valueOf() && recordDate <= dayjs(end).valueOf();
+                                                         } catch (e) {
+                                                             return false;
+                                                         }
                                                      },
                                                      render: (date: string) => renderDateCell(date)
                                                  },
@@ -4425,23 +4499,60 @@ const Installation: React.FC = () => {
                                                      ellipsis: { showTitle: false },
                                                      sorter: (a: any, b: any) => getDateSortValue(a.plannedEnd) - getDateSortValue(b.plannedEnd),
                                                      sortDirections: ['ascend', 'descend'] as any[],
-                                                     filters: Array.from(new Set(
-                                                         tabFilteredProjects
-                                                             .map(p => {
-                                                                 if (!p.plannedEnd) return null;
-                                                                 const d = dayjs(p.plannedEnd);
-                                                                 return d.isValid() ? d.format('D MMM YYYY') : String(p.plannedEnd);
-                                                             })
-                                                             .filter(Boolean) as string[]
-                                                     )).sort((a, b) => getDateSortValue(a) - getDateSortValue(b)).map(d => ({ text: d, value: d })),
-                                                     filterIcon: renderFilterIcon,
-                                                     filterSearch: true,
-                                                     filteredValue: tableFilters.projectPlannedEnd ? (Array.isArray(tableFilters.projectPlannedEnd) ? tableFilters.projectPlannedEnd : [tableFilters.projectPlannedEnd]) : null,
+                                                     filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                            <div style={{ padding: 8 }}>
+                                                                <DatePicker.RangePicker
+                                                                    style={{ marginBottom: 8, display: 'flex', width: '280px' }}
+                                                                    onChange={(dates) => {
+                                                                        if (!dates) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        const [start, end] = dates;
+                                                                        if (!start || !end) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        setSelectedKeys([JSON.stringify({
+                                                                            start: start.startOf('day').toISOString(),
+                                                                            end: end.endOf('day').toISOString()
+                                                                        })]);
+                                                                        confirm({ closeDropdown: false });
+                                                                    }}
+                                                                />
+                                                                <Space>
+                                                                    <Button
+                                                                        type="link"
+                                                                        size="small"
+                                                                        onClick={() => {
+                                                                            clearFilters?.();
+                                                                            confirm();
+                                                                        }}
+                                                                    >
+                                                                        Reset
+                                                                    </Button>
+                                                                    <Button
+                                                                        type="primary"
+                                                                        size="small"
+                                                                        onClick={() => confirm()}
+                                                                    >
+                                                                        OK
+                                                                    </Button>
+                                                                </Space>
+                                                            </div>
+                                                        ),
                                                      onFilter: (value: boolean | React.Key, record: any) => {
-                                                         if (!record.plannedEnd) return false;
-                                                         const d = dayjs(record.plannedEnd);
-                                                         const formatted = d.isValid() ? d.format('D MMM YYYY') : String(record.plannedEnd);
-                                                         return formatted === value || String(record.plannedEnd) === value;
+                                                         const val = record.plannedEnd;
+                                                         if (!val) return false;
+                                                         try {
+                                                             const { start, end } = JSON.parse(String(value));
+                                                             const recordDate = dayjs(val).valueOf();
+                                                             return recordDate >= dayjs(start).valueOf() && recordDate <= dayjs(end).valueOf();
+                                                         } catch (e) {
+                                                             return false;
+                                                         }
                                                      },
                                                      render: (date: string) => renderDateCell(date)
                                                  },
@@ -4457,25 +4568,60 @@ const Installation: React.FC = () => {
                                                          return getDateSortValue(aVal) - getDateSortValue(bVal);
                                                      },
                                                      sortDirections: ['ascend', 'descend'] as any[],
-                                                     filters: Array.from(new Set(
-                                                         tabFilteredProjects
-                                                             .map(p => {
-                                                                 const val = p.actualEnd || (p.lifecycleStatus === 'completed' ? p.plannedEnd : undefined);
-                                                                 if (!val) return null;
-                                                                 const d = dayjs(val);
-                                                                 return d.isValid() ? d.format('D MMM YYYY') : String(val);
-                                                             })
-                                                             .filter(Boolean) as string[]
-                                                     )).sort((a, b) => getDateSortValue(a) - getDateSortValue(b)).map(d => ({ text: d, value: d })),
-                                                     filterIcon: renderFilterIcon,
-                                                     filterSearch: true,
-                                                     filteredValue: tableFilters.projectActualEnd ? (Array.isArray(tableFilters.projectActualEnd) ? tableFilters.projectActualEnd : [tableFilters.projectActualEnd]) : null,
+                                                     filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                            <div style={{ padding: 8 }}>
+                                                                <DatePicker.RangePicker
+                                                                    style={{ marginBottom: 8, display: 'flex', width: '280px' }}
+                                                                    onChange={(dates) => {
+                                                                        if (!dates) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        const [start, end] = dates;
+                                                                        if (!start || !end) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        setSelectedKeys([JSON.stringify({
+                                                                            start: start.startOf('day').toISOString(),
+                                                                            end: end.endOf('day').toISOString()
+                                                                        })]);
+                                                                        confirm({ closeDropdown: false });
+                                                                    }}
+                                                                />
+                                                                <Space>
+                                                                    <Button
+                                                                        type="link"
+                                                                        size="small"
+                                                                        onClick={() => {
+                                                                            clearFilters?.();
+                                                                            confirm();
+                                                                        }}
+                                                                    >
+                                                                        Reset
+                                                                    </Button>
+                                                                    <Button
+                                                                        type="primary"
+                                                                        size="small"
+                                                                        onClick={() => confirm()}
+                                                                    >
+                                                                        OK
+                                                                    </Button>
+                                                                </Space>
+                                                            </div>
+                                                        ),
                                                      onFilter: (value: boolean | React.Key, record: any) => {
                                                          const val = record.actualEnd || (record.lifecycleStatus === 'completed' ? record.plannedEnd : undefined);
                                                          if (!val) return false;
-                                                         const d = dayjs(val);
-                                                         const formatted = d.isValid() ? d.format('D MMM YYYY') : String(val);
-                                                         return formatted === value || String(val) === value;
+                                                         try {
+                                                             const { start, end } = JSON.parse(String(value));
+                                                             const recordDate = dayjs(val).valueOf();
+                                                             return recordDate >= dayjs(start).valueOf() && recordDate <= dayjs(end).valueOf();
+                                                         } catch (e) {
+                                                             return false;
+                                                         }
                                                      },
                                                      render: (date: string, record: any) => {
                                                          const val = date || record.actualEnd || (record.lifecycleStatus === 'completed' ? record.plannedEnd : undefined);
@@ -4489,25 +4635,60 @@ const Installation: React.FC = () => {
                                                      ellipsis: { showTitle: false },
                                                      sorter: (a: any, b: any) => getDateSortValue(getSignatureDate(a)) - getDateSortValue(getSignatureDate(b)),
                                                      sortDirections: ['ascend', 'descend'] as any[],
-                                                     filters: Array.from(new Set(
-                                                         tabFilteredProjects
-                                                             .map(p => {
-                                                                 const val = getSignatureDate(p);
-                                                                 if (!val) return null;
-                                                                 const d = dayjs(val);
-                                                                 return d.isValid() ? d.format('D MMM YYYY') : String(val);
-                                                             })
-                                                             .filter(Boolean) as string[]
-                                                     )).sort((a, b) => getDateSortValue(a) - getDateSortValue(b)).map(d => ({ text: d, value: d })),
-                                                     filterIcon: renderFilterIcon,
-                                                     filterSearch: true,
-                                                     filteredValue: tableFilters.signatureDate ? (Array.isArray(tableFilters.signatureDate) ? tableFilters.signatureDate : [tableFilters.signatureDate]) : null,
+                                                     filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                            <div style={{ padding: 8 }}>
+                                                                <DatePicker.RangePicker
+                                                                    style={{ marginBottom: 8, display: 'flex', width: '280px' }}
+                                                                    onChange={(dates) => {
+                                                                        if (!dates) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        const [start, end] = dates;
+                                                                        if (!start || !end) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        setSelectedKeys([JSON.stringify({
+                                                                            start: start.startOf('day').toISOString(),
+                                                                            end: end.endOf('day').toISOString()
+                                                                        })]);
+                                                                        confirm({ closeDropdown: false });
+                                                                    }}
+                                                                />
+                                                                <Space>
+                                                                    <Button
+                                                                        type="link"
+                                                                        size="small"
+                                                                        onClick={() => {
+                                                                            clearFilters?.();
+                                                                            confirm();
+                                                                        }}
+                                                                    >
+                                                                        Reset
+                                                                    </Button>
+                                                                    <Button
+                                                                        type="primary"
+                                                                        size="small"
+                                                                        onClick={() => confirm()}
+                                                                    >
+                                                                        OK
+                                                                    </Button>
+                                                                </Space>
+                                                            </div>
+                                                        ),
                                                      onFilter: (value: boolean | React.Key, record: any) => {
                                                          const val = getSignatureDate(record);
                                                          if (!val) return false;
-                                                         const d = dayjs(val);
-                                                         const formatted = d.isValid() ? d.format('D MMM YYYY') : String(val);
-                                                         return formatted === value || String(val) === value;
+                                                         try {
+                                                             const { start, end } = JSON.parse(String(value));
+                                                             const recordDate = dayjs(val).valueOf();
+                                                             return recordDate >= dayjs(start).valueOf() && recordDate <= dayjs(end).valueOf();
+                                                         } catch (e) {
+                                                             return false;
+                                                         }
                                                      },
                                                      render: (_: any, record: any) => renderDateCell(getSignatureDate(record))
                                                  },
