@@ -1271,18 +1271,19 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
               </span>
               <span style={{ flex: '0 0 auto', marginLeft: '4px' }}>
                 <Popover 
-                  overlayInnerStyle={{ border: '1px solid black', padding: 0 }}
+                  trigger="click"
+                  overlayInnerStyle={{ padding: 0, border: '1px solid #e8e8e8' }}
                   content={
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    {rest.map((r, index) => (
-                      <React.Fragment key={r}>
-                        {index > 0 && <div style={{ height: '1px', backgroundColor: '#e8e8e8', width: '100%' }} />}
-                        <span style={{ padding: '8px 12px' }}>{r}</span>
-                      </React.Fragment>
-                    ))}
-                  </div>
-                }>
-                  <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px' }}>+{rest.length}</Tag>
+                    <Table 
+                      dataSource={items.map((item, idx) => ({ key: idx, accessory: item }))}
+                      columns={[{ title: 'Accessories', dataIndex: 'accessory', key: 'accessory', width: 200 }]}
+                      pagination={false}
+                      size="small"
+                      bordered={false}
+                      style={{ margin: 0 }}
+                    />
+                  }>
+                  <Tag style={{ margin: 0, padding: '0 4px', fontSize: '12px', lineHeight: '18px', cursor: 'pointer' }}>+{rest.length}</Tag>
                 </Popover>
               </span>
             </span>
