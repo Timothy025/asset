@@ -6679,3 +6679,11 @@ Increased the width of `PolicyPreviewModal` from `860px` to `1050px` to provide 
 - **Files Modified**: 
   - `src/hooks/useNotificationInbox.ts`
 - **Summary**: Adjusted mock notification titles and descriptions to strictly include quotes around the field names and updater names (e.g. `"[Field Name]" Date Updated`) to perfectly match the notification formatting rules table.
+
+### Commit `c2ec15b` (main) / `4541cf3` (powy_oct)
+- **Date**: 2026-10-05
+- **Message**: fix(ui): use Popover instead of Tooltip for custom field multi-select dropdowns
+- **Files Modified**: 
+  - `src/pages/Installation/Installation.tsx`
+  - `src/components/ChargerDetailsTable/ProjectDetailChargerTable.tsx`
+- **Summary**: Changed the tooltip component rendering extra multi-select values (e.g., `+2` badge) from `<Tooltip>` to `<Popover>` so that the overlay adopts a white background and popover styling, while still exclusively displaying just the list of names inside.
