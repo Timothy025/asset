@@ -316,7 +316,6 @@ const RoleDetail: React.FC = () => {
       modal_attachments: true,
       modal_attachments_camera: true,
       modal_attachments_gallery: true,
-      modal_edit_details: true,
       approvals_module: true,
       manage_approvals: true,
       fc_module: true,
@@ -339,7 +338,6 @@ const RoleDetail: React.FC = () => {
       svc_wd_attachments: true,
       svc_wd_attachments_camera: true,
       svc_wd_attachments_gallery: true,
-      svc_wd_approvals: true,
       svc_reports: true,
       svc_rep_workpack: true,
       svc_rep_monitoring: true,
@@ -355,7 +353,6 @@ const RoleDetail: React.FC = () => {
       pm_wd_attachments: true,
       pm_wd_attachments_camera: true,
       pm_wd_attachments_gallery: true,
-      pm_wd_approvals: true,
       pm_reports: true,
       pm_rep_workpack: true,
       pm_rep_monitoring: true,
@@ -1143,7 +1140,6 @@ const RoleDetail: React.FC = () => {
                                             { key: 'modal_attachments_gallery', action: 'Gallery and files' },
                                           ]
                                         },
-                                        { key: 'modal_edit_details', action: 'Edit Details' },
                                       ]
                                     },
                                     {
@@ -1206,7 +1202,6 @@ const RoleDetail: React.FC = () => {
                                             { key: `${prefix}wd_attachments_gallery`, action: 'Gallery and files' },
                                           ]
                                         },
-                                        { key: `${prefix}wd_approvals`, action: 'Approvals' },
                                       ]
                                     },
                                     {
