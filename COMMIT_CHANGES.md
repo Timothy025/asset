@@ -2,6 +2,22 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 00a4916
+**Date:** 2026-10-13 16:56:04 +0530
+**Message:** feat(role-management): make in-app camera and gallery direct children of attachments
+
+**Files Modified:** 1 file changed, 4 insertions(+), 22 deletions(-)
+- `src/pages/RoleManagement/RoleDetail.tsx`:
+  - Removed the intermediate "Allowed attachment sources" grouping node under `Attachments` in Installation (`modal_attachments`), Reactive Maintenance (`svc_wd_attachments`), and Preventive Maintenance (`pm_wd_attachments`).
+  - Flattened `In app camera` (`modal_attachments_camera`, `svc_wd_attachments_camera`, `pm_wd_attachments_camera`) and `Gallery and files` (`modal_attachments_gallery`, `svc_wd_attachments_gallery`, `pm_wd_attachments_gallery`) to be direct children of `Attachments`.
+  - Updated `normalizeRoleActions` to clean up the intermediate source grouping key while preserving full recursive synchronization.
+
+**Summary:**
+- Simplified Attachments tree in Role Management to directly nest "In app camera" and "Gallery and files" under "Attachments".
+- Verified clean build (`npm run build`).
+
+---
+
 ## Commit: cfa5e32
 **Date:** 2026-10-13 16:45:36 +0530
 **Message:** feat(role-management): add attachment source permissions for installation, reactive, and preventive modules
