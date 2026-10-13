@@ -236,6 +236,160 @@ const RoleDetail: React.FC = () => {
     items: PermissionItem[];
   }
 
+  interface ActionItem {
+    key: string;
+    action: string;
+    children?: ActionItem[];
+  }
+
+  const getAllDescendantKeys = (item: ActionItem): string[] => {
+    const keys = [item.key];
+    if (item.children && item.children.length > 0) {
+      item.children.forEach((child) => {
+        keys.push(...getAllDescendantKeys(child));
+      });
+    }
+    return keys;
+  };
+
+  const getLeafKeys = (item: ActionItem): string[] => {
+    if (!item.children || item.children.length === 0) {
+      return [item.key];
+    }
+    return item.children.flatMap((child) => getLeafKeys(child));
+  };
+
+  const isItemChecked = (item: ActionItem, actions: Record<string, boolean> | undefined): boolean => {
+    if (!item.children || item.children.length === 0) {
+      return !!actions?.[item.key];
+    }
+    return item.children.every((child) => isItemChecked(child, actions));
+  };
+
+  const isItemIndeterminate = (item: ActionItem, actions: Record<string, boolean> | undefined): boolean => {
+    if (!item.children || item.children.length === 0) {
+      return false;
+    }
+    const isAllChecked = isItemChecked(item, actions);
+    if (isAllChecked) return false;
+
+    return item.children.some((child) => {
+      if (child.children && child.children.length > 0) {
+        return isItemChecked(child, actions) || isItemIndeterminate(child, actions);
+      }
+      return !!actions?.[child.key];
+    });
+  };
+
+  const syncParentActionKeys = (items: ActionItem[], actions: Record<string, boolean>) => {
+    items.forEach((item) => {
+      if (item.children && item.children.length > 0) {
+        syncParentActionKeys(item.children, actions);
+        actions[item.key] = item.children.every((child) => {
+          if (child.children && child.children.length > 0) {
+            return actions[child.key];
+          }
+          return !!actions[child.key];
+        });
+      }
+    });
+  };
+
+  const normalizeRoleActions = (actions?: Record<string, boolean>): Record<string, boolean> => {
+    const defaultTrueActions: Record<string, boolean> = {
+      // Installation
+      kanban_module: true,
+      kanban_assignee: true,
+      kanban_approver: true,
+      kanban_checklist_date: true,
+      kanban_dependency: true,
+      kanban_drag_drop: true,
+      timeline_module: true,
+      timeline_dependency: true,
+      timeline_drag_drop: true,
+      project_details_module: true,
+      modal_station_details: true,
+      modal_team_details: true,
+      modal_charger_details: true,
+      modal_dso_details: true,
+      modal_custom_sections: true,
+      modal_attachments: true,
+      modal_allowed_attachment_sources: true,
+      modal_attachments_camera: true,
+      modal_attachments_gallery: true,
+      modal_edit_details: true,
+      approvals_module: true,
+      manage_approvals: true,
+      fc_module: true,
+      activity_module: true,
+      activity_comments: true,
+      activity_log: true,
+      actions_module: true,
+      action_completed: true,
+      action_archive: true,
+      action_baseline: true,
+      action_take_live: true,
+      // Reactive Maintenance
+      svc_work_details: true,
+      svc_wd_geofenced_access: true,
+      svc_wd_scheduled_date: true,
+      svc_wd_assignee: true,
+      svc_wd_description: true,
+      svc_wd_comments: true,
+      svc_wd_activity: true,
+      svc_wd_attachments: true,
+      svc_wd_allowed_attachment_sources: true,
+      svc_wd_attachments_camera: true,
+      svc_wd_attachments_gallery: true,
+      svc_wd_approvals: true,
+      svc_reports: true,
+      svc_rep_workpack: true,
+      svc_rep_monitoring: true,
+      // Preventive Maintenance
+      pm_work_details: true,
+      pm_wd_geofenced_access: true,
+      pm_wd_request_work: true,
+      pm_wd_scheduled_date: true,
+      pm_wd_assignee: true,
+      pm_wd_description: true,
+      pm_wd_comments: true,
+      pm_wd_activity: true,
+      pm_wd_attachments: true,
+      pm_wd_allowed_attachment_sources: true,
+      pm_wd_attachments_camera: true,
+      pm_wd_attachments_gallery: true,
+      pm_wd_approvals: true,
+      pm_reports: true,
+      pm_rep_workpack: true,
+      pm_rep_monitoring: true,
+    };
+
+    if (!actions) {
+      return defaultTrueActions;
+    }
+
+    const normalized = { ...defaultTrueActions, ...actions };
+
+    // If parent attachment permission is set, inherit to sources if not explicitly set
+    if (normalized.modal_attachments) {
+      if (normalized.modal_allowed_attachment_sources === undefined) normalized.modal_allowed_attachment_sources = true;
+      if (normalized.modal_attachments_camera === undefined) normalized.modal_attachments_camera = true;
+      if (normalized.modal_attachments_gallery === undefined) normalized.modal_attachments_gallery = true;
+    }
+    if (normalized.svc_wd_attachments) {
+      if (normalized.svc_wd_allowed_attachment_sources === undefined) normalized.svc_wd_allowed_attachment_sources = true;
+      if (normalized.svc_wd_attachments_camera === undefined) normalized.svc_wd_attachments_camera = true;
+      if (normalized.svc_wd_attachments_gallery === undefined) normalized.svc_wd_attachments_gallery = true;
+    }
+    if (normalized.pm_wd_attachments) {
+      if (normalized.pm_wd_allowed_attachment_sources === undefined) normalized.pm_wd_allowed_attachment_sources = true;
+      if (normalized.pm_wd_attachments_camera === undefined) normalized.pm_wd_attachments_camera = true;
+      if (normalized.pm_wd_attachments_gallery === undefined) normalized.pm_wd_attachments_gallery = true;
+    }
+
+    return normalized;
+  };
+
   const sanitizeFcActionChildren = (children?: Array<{ key: string; action: string }>) => {
     if (!children) return undefined;
 
@@ -492,6 +646,7 @@ const RoleDetail: React.FC = () => {
         user_settings: { view: true, create: false, modify: true, delete: false },
         admin_settings: { view: false, create: false, modify: false, delete: false }
       },
+      actions: normalizeRoleActions(),
       userCount: 2,
       status: 'active',
       createdAt: '2024-01-15',
@@ -527,6 +682,7 @@ const RoleDetail: React.FC = () => {
         user_settings: { view: true, create: false, modify: true, delete: false },
         admin_settings: { view: false, create: false, modify: false, delete: false }
       },
+      actions: normalizeRoleActions(),
       userCount: 5,
       status: 'active',
       createdAt: '2024-01-15',
@@ -542,8 +698,12 @@ const RoleDetail: React.FC = () => {
       try {
         const foundRole = mockRoles.find(r => r.id === id);
         if (foundRole) {
-          setRole(foundRole);
-          form.setFieldsValue(foundRole);
+          const roleWithActions = {
+            ...foundRole,
+            actions: normalizeRoleActions(foundRole.actions)
+          };
+          setRole(roleWithActions);
+          form.setFieldsValue(roleWithActions);
         } else {
           message.error('Role not found');
           navigate('/role-management');
@@ -565,6 +725,7 @@ const RoleDetail: React.FC = () => {
         name: '',
         hierarchy: [],
         accessControl: {},
+        actions: {},
         userCount: 0,
         status: 'active',
         createdAt: new Date().toISOString(),
@@ -948,62 +1109,10 @@ const RoleDetail: React.FC = () => {
                           {/* Actions Section */}
                           <div className="actions-section">
                             <Title level={4} style={{ marginBottom: 12, marginTop: 12 }}>Actions</Title>
-                            <Table
-                              columns={[
-                                {
-                                  title: 'Actions',
-                                  dataIndex: 'action',
-                                  key: 'action',
-                                  width: '80%',
-                                  render: (text: string, record: any) => (
-                                    <span style={{ fontWeight: record.children ? 600 : 400 }}>{text}</span>
-                                  ),
-                                },
-                                {
-                                  title: 'Permission',
-                                  key: 'allow',
-                                  width: '20%',
-                                  render: (_: any, record: any) => {
-                                    const isChecked = record.children
-                                      ? record.children.every((child: any) => role?.actions?.[child.key])
-                                      : !!role?.actions?.[record.key];
-
-                                    const isIndeterminate = record.children &&
-                                      !isChecked &&
-                                      record.children.some((child: any) => role?.actions?.[child.key]);
-
-                                    return (
-                                      <Checkbox
-                                        checked={isChecked}
-                                        indeterminate={isIndeterminate}
-                                        onChange={(e) => {
-                                          const newValue = e.target.checked;
-                                          const currentActions = { ...(form.getFieldValue('actions') || {}) };
-
-                                          if (record.children) {
-                                            record.children.forEach((child: any) => {
-                                              currentActions[child.key] = newValue;
-                                            });
-                                          } else {
-                                            currentActions[record.key] = newValue;
-                                          }
-
-                                          form.setFieldValue('actions', currentActions);
-
-                                          // Update role state
-                                          setRole(prev => prev ? {
-                                            ...prev,
-                                            actions: currentActions
-                                          } : null);
-                                        }}
-                                      />
-                                    );
-                                  },
-                                },
-                              ]}
-                              dataSource={(() => {
-                                if (selectedCategory === 'installation') {
-                                  const installationActions = [
+                            {(() => {
+                              const getActionDataSource = (category: string): ActionItem[] => {
+                                if (category === 'installation') {
+                                  const installationActions: ActionItem[] = [
                                     {
                                       key: 'kanban_module',
                                       action: 'Checklists',
@@ -1032,7 +1141,20 @@ const RoleDetail: React.FC = () => {
                                         { key: 'modal_charger_details', action: 'Charger Details' },
                                         { key: 'modal_dso_details', action: 'DSO Details' },
                                         { key: 'modal_custom_sections', action: 'Custom Sections' },
-                                        { key: 'modal_attachments', action: 'Attachments' },
+                                        {
+                                          key: 'modal_attachments',
+                                          action: 'Attachments',
+                                          children: [
+                                            {
+                                              key: 'modal_allowed_attachment_sources',
+                                              action: 'Allowed attachment sources',
+                                              children: [
+                                                { key: 'modal_attachments_camera', action: 'In app camera' },
+                                                { key: 'modal_attachments_gallery', action: 'Gallery and files' },
+                                              ]
+                                            }
+                                          ]
+                                        },
                                         { key: 'modal_edit_details', action: 'Edit Details' },
                                       ]
                                     },
@@ -1067,15 +1189,15 @@ const RoleDetail: React.FC = () => {
                                     }
                                   ];
 
-                                  return installationActions.map((item: any) => {
+                                  return installationActions.map((item) => {
                                     if (item.key !== 'fc_module') return item;
 
-                                    const sanitizedChildren = sanitizeFcActionChildren(item.children);
+                                    const sanitizedChildren = sanitizeFcActionChildren(item.children as any);
                                     return sanitizedChildren ? { ...item, children: sanitizedChildren } : { key: item.key, action: item.action };
                                   });
-                                } else if (selectedCategory === 'service' || selectedCategory === 'preventive_maintenance') {
-                                  const prefix = selectedCategory === 'service' ? 'svc_' : 'pm_';
-                                  const isPreventive = selectedCategory === 'preventive_maintenance';
+                                } else if (category === 'service' || category === 'reactive_maintenance' || category === 'preventive_maintenance') {
+                                  const prefix = (category === 'service' || category === 'reactive_maintenance') ? 'svc_' : 'pm_';
+                                  const isPreventive = category === 'preventive_maintenance';
                                   return [
                                     {
                                       key: `${prefix}work_details`,
@@ -1088,7 +1210,20 @@ const RoleDetail: React.FC = () => {
                                         { key: `${prefix}wd_description`, action: 'Description' },
                                         { key: `${prefix}wd_comments`, action: 'Comments' },
                                         { key: `${prefix}wd_activity`, action: 'Activity' },
-                                        { key: `${prefix}wd_attachments`, action: 'Attachments' },
+                                        {
+                                          key: `${prefix}wd_attachments`,
+                                          action: 'Attachments',
+                                          children: [
+                                            {
+                                              key: `${prefix}wd_allowed_attachment_sources`,
+                                              action: 'Allowed attachment sources',
+                                              children: [
+                                                { key: `${prefix}wd_attachments_camera`, action: 'In app camera' },
+                                                { key: `${prefix}wd_attachments_gallery`, action: 'Gallery and files' },
+                                              ]
+                                            }
+                                          ]
+                                        },
                                         { key: `${prefix}wd_approvals`, action: 'Approvals' },
                                       ]
                                     },
@@ -1101,14 +1236,14 @@ const RoleDetail: React.FC = () => {
                                       ]
                                     }
                                   ];
-                                } else if (selectedCategory === 'inventory') {
+                                } else if (category === 'inventory') {
                                   return [
                                     { key: 'inv_export_charger_report', action: 'Export Charger Report' },
                                     { key: 'inv_export_stock_report', action: 'Export Stock Report' },
                                     { key: 'inv_export_charger_allocation_report', action: 'Export Charger Allocation Report' },
                                     { key: 'inv_move_to_client_inventory', action: 'Move to Client Inventory' }
                                   ];
-                                } else if (selectedCategory === 'field_team_management') {
+                                } else if (category === 'field_team_management') {
                                   return [
                                     { key: 'ftm_field_person_location', action: 'Field person location' }
                                   ];
@@ -1119,25 +1254,80 @@ const RoleDetail: React.FC = () => {
                                   { key: 'timeline', action: 'Timeline', children: [] },
                                   { key: 'details', action: 'Details', children: [] }
                                 ];
-                              })()}
-                              pagination={false}
-                              rowKey="key"
-                              className="actions-table"
-                              size="small"
-                              expandable={{
-                                defaultExpandAllRows: true,
-                                expandIcon: ({ expanded, onExpand, record }) =>
-                                  record.children ? (
-                                    <FontAwesomeIcon
-                                      icon={expanded ? faCaretDown : faCaretRight}
-                                      onClick={e => onExpand(record, e as any)}
-                                      style={{ marginRight: 8, cursor: 'pointer', fontSize: '10px' }}
-                                    />
-                                  ) : (
-                                    <span style={{ marginRight: 18 }} />
-                                  )
-                              }}
-                            />
+                              };
+
+                              const actionDataSource = getActionDataSource(selectedCategory);
+
+                              return (
+                                <Table<ActionItem>
+                                  key={selectedCategory}
+                                  columns={[
+                                    {
+                                      title: 'Actions',
+                                      dataIndex: 'action',
+                                      key: 'action',
+                                      width: '80%',
+                                      render: (text: string, record: ActionItem) => (
+                                        <span style={{ fontWeight: record.children && record.children.length > 0 ? 600 : 400 }}>{text}</span>
+                                      ),
+                                    },
+                                    {
+                                      title: 'Permission',
+                                      key: 'allow',
+                                      width: '20%',
+                                      render: (_: any, record: ActionItem) => {
+                                        const isChecked = isItemChecked(record, role?.actions);
+                                        const isIndeterminate = isItemIndeterminate(record, role?.actions);
+
+                                        return (
+                                          <Checkbox
+                                            checked={isChecked}
+                                            indeterminate={isIndeterminate}
+                                            onChange={(e) => {
+                                              const newValue = e.target.checked;
+                                              const currentActions = { ...(form.getFieldValue('actions') || {}) };
+                                              const descendantKeys = getAllDescendantKeys(record);
+
+                                              descendantKeys.forEach((key: string) => {
+                                                currentActions[key] = newValue;
+                                              });
+
+                                              syncParentActionKeys(actionDataSource, currentActions);
+
+                                              form.setFieldValue('actions', currentActions);
+
+                                              // Update role state
+                                              setRole(prev => prev ? {
+                                                ...prev,
+                                                actions: currentActions
+                                              } : null);
+                                            }}
+                                          />
+                                        );
+                                      },
+                                    },
+                                  ]}
+                                  dataSource={actionDataSource}
+                                  pagination={false}
+                                  rowKey="key"
+                                  className="actions-table"
+                                  size="small"
+                                  expandable={{
+                                    defaultExpandAllRows: true,
+                                    expandIcon: ({ expanded, onExpand, record }) =>
+                                      record.children && record.children.length > 0 ? (
+                                        <FontAwesomeIcon
+                                          icon={expanded ? faCaretDown : faCaretRight}
+                                          onClick={e => onExpand(record, e as any)}
+                                          style={{ marginRight: 8, cursor: 'pointer', fontSize: '10px' }}
+                                        />
+                                      ) : (
+                                        <span style={{ marginRight: 18 }} />
+                                      )
+                                  }}
+                                />
+                              );
+                            })()}
                           </div>
                         </div>
                       );

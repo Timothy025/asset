@@ -997,6 +997,14 @@
     border-color: #E23151;
 }
 
+.role-management-page .actions-table .ant-checkbox-indeterminate .ant-checkbox-inner {
+    border-color: #E23151;
+}
+
+.role-management-page .actions-table .ant-checkbox-indeterminate .ant-checkbox-inner::after {
+    background-color: #E23151;
+}
+
 .role-management-page .actions-table .ant-checkbox:hover .ant-checkbox-inner {
     border-color: #E23151;
 }
