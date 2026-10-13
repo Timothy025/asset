@@ -2,6 +2,34 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: cfa5e32
+**Date:** 2026-10-13 16:45:36 +0530
+**Message:** feat(role-management): add attachment source permissions for installation, reactive, and preventive modules
+
+**Files Modified:** 2 files changed, 284 insertions(+), 86 deletions(-)
+- `src/pages/RoleManagement/RoleDetail.tsx`:
+  - Expanded `Attachments` actions in Installation (`modal_attachments`), Reactive Maintenance (`svc_wd_attachments`), and Preventive Maintenance (`pm_wd_attachments`) to configure attachment source permissions.
+  - Added nested action children for `Allowed attachment sources` containing:
+    - `In app camera` (`modal_attachments_camera`, `svc_wd_attachments_camera`, `pm_wd_attachments_camera`)
+    - `Gallery and files` (`modal_attachments_gallery`, `svc_wd_attachments_gallery`, `pm_wd_attachments_gallery`)
+  - Added recursive permission management helpers:
+    - `getAllDescendantKeys`: Gathers all child and sub-child keys for cascading toggles when a parent is clicked.
+    - `getLeafKeys`: Retrieves leaf permission keys.
+    - `isItemChecked`: Recursively checks whether all descendant leaves are enabled.
+    - `isItemIndeterminate`: Dynamically determines indeterminate state across multiple tree depths.
+    - `syncParentActionKeys`: Keeps parent/ancestor permission keys synchronized with child selections.
+    - `normalizeRoleActions`: Ensures backward compatibility and sets sensible defaults for attachment source permissions.
+  - Configured Actions Table with `key={selectedCategory}` and `defaultExpandAllRows: true` so nested source permissions are expanded and accessible across all categories.
+- `src/pages/RoleManagement/RoleManagement.css`:
+  - Added `.role-management-page .actions-table .ant-checkbox-indeterminate` styling with `#E23151` primary red border and indicator to maintain brand consistency.
+
+**Summary:**
+- Added "Allowed attachment sources" with "In app camera" and "Gallery and files" permissions under Attachments in Role Management for Installation, Reactive Maintenance, and Preventive Maintenance modules.
+- Implemented multi-depth recursive tree checking and indeterminate state synchronization.
+- Verified TypeScript compilation and production build (`npm run build`).
+
+---
+
 ## Commit: 0c4a6fb
 **Date:** 2026-10-05 15:03:51 +0530
 **Message:** fix(notifications): restore Custom Fields notification data and resolve ID collision
