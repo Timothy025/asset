@@ -2,6 +2,21 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 37912f5
+**Date:** 2026-10-13 17:04:31 +0530
+**Message:** feat(role-management): rename attachments header to Allowed attachment sources
+
+**Files Modified:** 1 file changed, 2 insertions(+), 2 deletions(-)
+- `src/pages/RoleManagement/RoleDetail.tsx`:
+  - Renamed the header action label from `Attachments` to `Allowed attachment sources` in Installation (`modal_attachments`) and Reactive / Preventive Maintenance (`${prefix}wd_attachments`).
+  - Preserved direct child actions `In app camera` and `Gallery and files` with their existing permission keys and state handling intact.
+
+**Summary:**
+- Renamed the Attachments header label in Role Management to "Allowed attachment sources" across Installation, Reactive Maintenance, and Preventive Maintenance.
+- Verified clean build (`npm run build`).
+
+---
+
 ## Commit: 00a4916
 **Date:** 2026-10-13 16:56:04 +0530
 **Message:** feat(role-management): make in-app camera and gallery direct children of attachments
