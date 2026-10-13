@@ -2,6 +2,21 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 6577a1f
+**Date:** 2026-10-13 17:17:51 +0530
+**Message:** fix(role-management): remove Edit Details from installation and Approvals from maintenance modules
+
+**Files Modified:** 1 file changed, 5 deletions(-)
+- `src/pages/RoleManagement/RoleDetail.tsx`:
+  - Removed `Edit Details` (`modal_edit_details`) from Installation Project Details actions and default actions.
+  - Removed `Approvals` (`svc_wd_approvals`, `pm_wd_approvals`) from Reactive Maintenance and Preventive Maintenance Work Details actions and default actions.
+
+**Summary:**
+- Removed extra "Edit Details" permission from Installation and "Approvals" from Reactive / Preventive Maintenance modules in Role Management.
+- Verified clean build (`npm run build`).
+
+---
+
 ## Commit: 37912f5
 **Date:** 2026-10-13 17:04:31 +0530
 **Message:** feat(role-management): rename attachments header to Allowed attachment sources
