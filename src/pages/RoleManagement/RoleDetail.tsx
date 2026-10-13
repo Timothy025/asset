@@ -1137,7 +1137,7 @@ const RoleDetail: React.FC = () => {
                                         { key: 'modal_custom_sections', action: 'Custom Sections' },
                                         {
                                           key: 'modal_attachments',
-                                          action: 'Attachments',
+                                          action: 'Allowed attachment sources',
                                           children: [
                                             { key: 'modal_attachments_camera', action: 'In app camera' },
                                             { key: 'modal_attachments_gallery', action: 'Gallery and files' },
@@ -1200,7 +1200,7 @@ const RoleDetail: React.FC = () => {
                                         { key: `${prefix}wd_activity`, action: 'Activity' },
                                         {
                                           key: `${prefix}wd_attachments`,
-                                          action: 'Attachments',
+                                          action: 'Allowed attachment sources',
                                           children: [
                                             { key: `${prefix}wd_attachments_camera`, action: 'In app camera' },
                                             { key: `${prefix}wd_attachments_gallery`, action: 'Gallery and files' },
