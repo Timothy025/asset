@@ -314,7 +314,6 @@ const RoleDetail: React.FC = () => {
       modal_dso_details: true,
       modal_custom_sections: true,
       modal_attachments: true,
-      modal_allowed_attachment_sources: true,
       modal_attachments_camera: true,
       modal_attachments_gallery: true,
       modal_edit_details: true,
@@ -338,7 +337,6 @@ const RoleDetail: React.FC = () => {
       svc_wd_comments: true,
       svc_wd_activity: true,
       svc_wd_attachments: true,
-      svc_wd_allowed_attachment_sources: true,
       svc_wd_attachments_camera: true,
       svc_wd_attachments_gallery: true,
       svc_wd_approvals: true,
@@ -355,7 +353,6 @@ const RoleDetail: React.FC = () => {
       pm_wd_comments: true,
       pm_wd_activity: true,
       pm_wd_attachments: true,
-      pm_wd_allowed_attachment_sources: true,
       pm_wd_attachments_camera: true,
       pm_wd_attachments_gallery: true,
       pm_wd_approvals: true,
@@ -372,17 +369,14 @@ const RoleDetail: React.FC = () => {
 
     // If parent attachment permission is set, inherit to sources if not explicitly set
     if (normalized.modal_attachments) {
-      if (normalized.modal_allowed_attachment_sources === undefined) normalized.modal_allowed_attachment_sources = true;
       if (normalized.modal_attachments_camera === undefined) normalized.modal_attachments_camera = true;
       if (normalized.modal_attachments_gallery === undefined) normalized.modal_attachments_gallery = true;
     }
     if (normalized.svc_wd_attachments) {
-      if (normalized.svc_wd_allowed_attachment_sources === undefined) normalized.svc_wd_allowed_attachment_sources = true;
       if (normalized.svc_wd_attachments_camera === undefined) normalized.svc_wd_attachments_camera = true;
       if (normalized.svc_wd_attachments_gallery === undefined) normalized.svc_wd_attachments_gallery = true;
     }
     if (normalized.pm_wd_attachments) {
-      if (normalized.pm_wd_allowed_attachment_sources === undefined) normalized.pm_wd_allowed_attachment_sources = true;
       if (normalized.pm_wd_attachments_camera === undefined) normalized.pm_wd_attachments_camera = true;
       if (normalized.pm_wd_attachments_gallery === undefined) normalized.pm_wd_attachments_gallery = true;
     }
@@ -1145,14 +1139,8 @@ const RoleDetail: React.FC = () => {
                                           key: 'modal_attachments',
                                           action: 'Attachments',
                                           children: [
-                                            {
-                                              key: 'modal_allowed_attachment_sources',
-                                              action: 'Allowed attachment sources',
-                                              children: [
-                                                { key: 'modal_attachments_camera', action: 'In app camera' },
-                                                { key: 'modal_attachments_gallery', action: 'Gallery and files' },
-                                              ]
-                                            }
+                                            { key: 'modal_attachments_camera', action: 'In app camera' },
+                                            { key: 'modal_attachments_gallery', action: 'Gallery and files' },
                                           ]
                                         },
                                         { key: 'modal_edit_details', action: 'Edit Details' },
@@ -1214,14 +1202,8 @@ const RoleDetail: React.FC = () => {
                                           key: `${prefix}wd_attachments`,
                                           action: 'Attachments',
                                           children: [
-                                            {
-                                              key: `${prefix}wd_allowed_attachment_sources`,
-                                              action: 'Allowed attachment sources',
-                                              children: [
-                                                { key: `${prefix}wd_attachments_camera`, action: 'In app camera' },
-                                                { key: `${prefix}wd_attachments_gallery`, action: 'Gallery and files' },
-                                              ]
-                                            }
+                                            { key: `${prefix}wd_attachments_camera`, action: 'In app camera' },
+                                            { key: `${prefix}wd_attachments_gallery`, action: 'Gallery and files' },
                                           ]
                                         },
                                         { key: `${prefix}wd_approvals`, action: 'Approvals' },
