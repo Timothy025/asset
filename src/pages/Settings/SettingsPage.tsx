@@ -218,9 +218,9 @@ const SettingsPage: React.FC = () => {
     }
   }, []);
 
-  // Both Offset and On-update are independently selectable for custom field notifications
+  // Both Offset and On-update are independently selectable; On-update is selected by default
   const [customFieldOnUpdate, setCustomFieldOnUpdate] = useState<Record<string, boolean>>({});
-  const isCustomFieldOnUpdate = (fieldId: string) => customFieldOnUpdate[fieldId] ?? false;
+  const isCustomFieldOnUpdate = (fieldId: string) => customFieldOnUpdate[fieldId] ?? true;
 
   const allNotificationModules = [...notificationModules, 'Custom Fields'];
   const [expandedModules, setExpandedModules] = useState<string[]>(allNotificationModules)
