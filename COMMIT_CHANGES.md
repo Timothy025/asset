@@ -2,6 +2,14 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: d2292fa
+**Date:** 2026-11-25 13:11:02 +0530
+**Message:** feat(settings): custom field notification Offset and On-update both enabled by default
+
+**Files Modified:** 1 file changed, 2 insertions(+), 2 deletions(-)
+- `src/pages/Settings/SettingsPage.tsx`:
+  - Changed `isCustomFieldOnUpdate` default from `true` to `false` so both Offset and On-update are enabled/available by default for custom field notifications (ticking On-update disables the offset).
+
 ## Commit: 176b740
 **Date:** 2026-11-25 12:04:42 +0530
 **Message:** feat(project): rejection comment with image attachment below the approval comment
