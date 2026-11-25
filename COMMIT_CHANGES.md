@@ -2,6 +2,14 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 176b740
+**Date:** 2026-11-25 12:04:42 +0530
+**Message:** feat(project): rejection comment with image attachment below the approval comment
+
+**Files Modified:** 3 files changed, 56 insertions(+), 9 deletions(-)
+- `ChecklistModal.tsx/.css`: completed and archived checklists show a seeded "Rejection comment" (with an image attachment) just below the "Approval comment"; comments can carry image attachments, shown as thumbnails with preview.
+- `ProjectDetail.tsx`: task comment type gains optional `attachments`.
+
 ## Commit: a4f227a
 **Date:** 2026-11-25 11:53:44 +0530
 **Message:** feat(project): approval/rejection comment chip next to the name; approval comment on completed and archived checklists
