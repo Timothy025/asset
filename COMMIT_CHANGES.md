@@ -2,6 +2,14 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: e48c5f4
+**Date:** 2026-11-25 14:00:55 +0530
+**Message:** fix(settings): allow both Offset and On-update to be selectable under Custom Fields notifications
+
+**Files Modified:** 1 file changed, 3 insertions(+), 7 deletions(-)
+- `src/pages/Settings/SettingsPage.tsx`:
+  - Removed `disabled={isCustomFieldOnUpdate(...)}` from the Offset `Radio.Group`, `InputNumber`, and `Days` label under Custom Fields notifications so both Offset and On-update are independently selectable.
+
 ## Commit: d2292fa
 **Date:** 2026-11-25 13:11:02 +0530
 **Message:** feat(settings): custom field notification Offset and On-update both enabled by default
