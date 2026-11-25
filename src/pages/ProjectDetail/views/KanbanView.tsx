@@ -2055,6 +2055,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
           user: 'TIM JERRY',
           avatar: 'T',
           content: comment.trim(),
+          approvalAction: (action === 'approve' ? 'approved' : 'rejected') as 'approved' | 'rejected',
           timestamp: new Date().toISOString()
         };
         updatedComments = [newComment, ...updatedComments];
@@ -2722,8 +2723,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         onTaskUpdate={onTaskUpdate}
         onMarkNotApplicable={handleMarkChecklistNotApplicable}
         onMarkApplicable={handleMarkChecklistApplicable}
-        onApprove={(taskId) => handleApproval(taskId, 'approve')}
-        onReject={(taskId) => handleApproval(taskId, 'reject')}
+        onApprove={(taskId, comment) => handleApproval(taskId, 'approve', comment)}
+        onReject={(taskId, comment) => handleApproval(taskId, 'reject', comment)}
         isChecklistNotApplicable={selectedTask ? notApplicableTaskIds.has(selectedTask.id) : false}
         reducedMargins={true}
         readOnly={false}

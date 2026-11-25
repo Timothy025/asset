@@ -381,6 +381,31 @@
   border-color: #91caff !important;
 }
 
+.checklist-work-timeline-status--approved,
+.checklist-work-comment-approval--approved {
+  color: #389e0d !important;
+  background: #f6ffed !important;
+  border-color: #b7eb8f !important;
+}
+
+.checklist-work-timeline-status--rejected,
+.checklist-work-comment-approval--rejected {
+  color: #cf1322 !important;
+  background: #fff1f0 !important;
+  border-color: #ffa39e !important;
+}
+
+/* Approval / rejection chip shown above a checklist comment */
+.checklist-work-comment-approval {
+  display: inline-flex !important;
+  align-items: center;
+  margin: 0 0 6px 0 !important;
+  font-size: 11px !important;
+  font-weight: 600;
+  line-height: 18px !important;
+  border-radius: 4px !important;
+}
+
 .checklist-work-comment {
   display: flex;
   align-items: flex-start;

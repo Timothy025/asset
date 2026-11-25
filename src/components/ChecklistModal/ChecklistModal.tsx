@@ -961,8 +961,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       type: 'comment' as const,
       user: comment.user,
       avatar: comment.avatar || initialsFor(comment.user),
-      action: 'commented',
+      action: comment.approvalAction ? comment.approvalAction : 'commented',
       timestamp: comment.timestamp,
+      status: comment.approvalAction === 'approved' ? 'Approved' : comment.approvalAction === 'rejected' ? 'Rejected' : undefined,
       commentText: comment.content || comment.text
     }));
     return sortActivityItems([...seededActivities, ...sessionActivities, ...commentItems]);
@@ -4610,10 +4611,20 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           {comment.avatar || comment.user?.slice(0, 1)}
                         </Avatar>
                         <div className="checklist-work-comment-body">
+                          {comment.approvalAction && (
+                            <Tag
+                              className={`checklist-work-comment-approval checklist-work-comment-approval--${comment.approvalAction}`}
+                              icon={<FontAwesomeIcon icon={comment.approvalAction === 'approved' ? faCheckCircle : faTimesCircle} style={{ marginRight: 4 }} />}
+                            >
+                              {comment.approvalAction === 'approved' ? 'Approved' : 'Rejected'}
+                            </Tag>
+                          )}
                           <div className="checklist-work-comment-header">
                             <div className="checklist-work-comment-author">
                               <Text className="checklist-work-comment-name">{comment.user}</Text>
-                              <span className="checklist-work-comment-action">commented</span>
+                              <span className="checklist-work-comment-action">
+                                {comment.approvalAction === 'approved' ? 'approved the checklist' : comment.approvalAction === 'rejected' ? 'rejected the checklist' : 'commented'}
+                              </span>
                             </div>
                             <Text className="checklist-work-comment-time">
                               {formatTimestamp(comment.timestamp)}

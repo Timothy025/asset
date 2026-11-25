@@ -1466,31 +1466,31 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     // Here you would typically save the checklist to your backend
   }
 
-  const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
+  const handleApproval = (taskId: string, action: 'approve' | 'reject', comment?: string) => {
+    if (comment?.trim()) {
+      // Approved/rejected from the checklist modal, which already collected the comment
+      submitApproval(taskId, action, comment.trim())
+      return
+    }
     setApprovalTaskId(taskId)
     setApprovalAction(action)
     setApprovalComment('')
     setApprovalModalVisible(true)
   }
 
-  const handleConfirmApproval = () => {
-    if (!approvalTaskId || !approvalAction || !approvalComment.trim()) {
-      message.warning('Please enter a comment for the approval action.')
-      return
-    }
-
+  const submitApproval = (taskId: string, action: 'approve' | 'reject', comment: string) => {
     setIsSubmittingApproval(true)
     
     // Simulate API delay
     setTimeout(() => {
-      const task = underReviewTasks.find(t => t.id === approvalTaskId)
+      const task = underReviewTasks.find(t => t.id === taskId)
       const currentStage = task?.stage || 'installation'
       
-      if (approvalAction === 'approve') {
-        console.log('Approving task:', approvalTaskId, task?.title)
+      if (action === 'approve') {
+        console.log('Approving task:', taskId, task?.title)
         
         if (onTaskUpdate) {
-          onTaskUpdate(approvalTaskId, { 
+          onTaskUpdate(taskId, { 
             completed: true,
             comments: [
               ...(task?.comments || []),
@@ -1498,7 +1498,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                 id: `approval-${Date.now()}`,
                 user: currentUserName,
                 avatar: '',
-                content: `Approved: ${approvalComment}`,
+                content: comment,
+                approvalAction: 'approved' as const,
                 timestamp: new Date().toISOString()
               }
             ]
@@ -1506,15 +1507,15 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         }
         if (onTaskMove) {
           // Stay in current stage but set status to completed
-          onTaskMove(approvalTaskId, currentStage, 'completed')
+          onTaskMove(taskId, currentStage, 'completed')
         }
         
         message.success('Task approved successfully.')
       } else {
-        console.log('Rejecting task:', approvalTaskId, task?.title)
+        console.log('Rejecting task:', taskId, task?.title)
         
         if (onTaskUpdate) {
-          onTaskUpdate(approvalTaskId, { 
+          onTaskUpdate(taskId, { 
             completed: false,
             comments: [
               ...(task?.comments || []),
@@ -1522,7 +1523,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                 id: `rejection-${Date.now()}`,
                 user: currentUserName,
                 avatar: '',
-                content: `Rejected: ${approvalComment}`,
+                content: comment,
+                approvalAction: 'rejected' as const,
                 timestamp: new Date().toISOString()
               }
             ]
@@ -1530,7 +1532,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         }
         if (onTaskMove) {
           // Move back to working status in current stage
-          onTaskMove(approvalTaskId, currentStage, 'working')
+          onTaskMove(taskId, currentStage, 'working')
         }
         
         message.error('Task rejected.')
@@ -1542,6 +1544,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       setApprovalAction(null)
       setApprovalComment('')
     }, 600)
+  }
+
+  const handleConfirmApproval = () => {
+    if (!approvalTaskId || !approvalAction || !approvalComment.trim()) {
+      message.warning('Please enter a comment for the approval action.')
+      return
+    }
+    submitApproval(approvalTaskId, approvalAction, approvalComment)
   }
 
   const renderTaskCard = (task: Task) => {
@@ -2461,8 +2471,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         onSave={handleChecklistSave}
         onTaskUpdate={onTaskUpdate}
         isCompletedState={true}
-        onApprove={(taskId) => handleApproval(taskId, 'approve')}
-        onReject={(taskId) => handleApproval(taskId, 'reject')}
+        onApprove={(taskId, comment) => handleApproval(taskId, 'approve', comment)}
+        onReject={(taskId, comment) => handleApproval(taskId, 'reject', comment)}
         project={project}
         onProjectUpdate={onProjectUpdate}
         allTasks={tasks}

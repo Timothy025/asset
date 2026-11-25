@@ -236,6 +236,8 @@ export interface Task {
     avatar: string;
     content: string;
     timestamp: string;
+    /** Set when the comment was written while approving or rejecting the checklist */
+    approvalAction?: 'approved' | 'rejected';
   }>;
 }
 

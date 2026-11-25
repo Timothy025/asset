@@ -19,7 +19,7 @@ import {
   Modal
 } from 'antd'
 
-import { HomeOutlined, CheckOutlined } from '@ant-design/icons'
+import { HomeOutlined } from '@ant-design/icons'
 import type { UploadProps } from 'antd'
 import { colors } from '../../styles/theme'
 import { notificationCatalog, notificationModules } from '../../data/notificationCatalog'
@@ -217,6 +217,10 @@ const SettingsPage: React.FC = () => {
       } catch (e) {}
     }
   }, []);
+
+  // Custom field notifications fire on update by default; turning that off enables the offset
+  const [customFieldOnUpdate, setCustomFieldOnUpdate] = useState<Record<string, boolean>>({});
+  const isCustomFieldOnUpdate = (fieldId: string) => customFieldOnUpdate[fieldId] ?? true;
 
   const allNotificationModules = [...notificationModules, 'Custom Fields'];
   const [expandedModules, setExpandedModules] = useState<string[]>(allNotificationModules)
@@ -564,7 +568,8 @@ const SettingsPage: React.FC = () => {
                       <div className="settings-notification-module-header">
                         <Text strong className="settings-notification-module-title">Custom Fields</Text>
                         <div className="settings-notification-module-columns">
-                          <Text className="settings-notification-column-label settings-notification-column-label-offset">On-update</Text>
+                          <Text className="settings-notification-column-label settings-notification-column-label-offset">Offset</Text>
+                          <Text className="settings-notification-column-label">On-update</Text>
                           <Text className="settings-notification-column-label">In product</Text>
                         </div>
                       </div>
@@ -580,8 +585,37 @@ const SettingsPage: React.FC = () => {
                               <Text style={{ fontSize: '14px', color: '#262626' }}>{item.action}</Text>
                             </div>
                             <div className="settings-notification-row-actions">
-                              <div className="settings-notification-offset-controls" style={{ display: 'flex', justifyContent: 'center', width: '248px' }}>
-                                <CheckOutlined style={{ color: colors.primary.main, fontSize: '16px' }} />
+                              <div className="settings-notification-offset-controls">
+                                <Radio.Group
+                                  defaultValue="after"
+                                  size="small"
+                                  className="timing-radio-group"
+                                  disabled={isCustomFieldOnUpdate(item.key)}
+                                  onChange={markDirty}
+                                >
+                                  <Radio.Button value="before">Before</Radio.Button>
+                                  <Radio.Button value="after">After</Radio.Button>
+                                </Radio.Group>
+                                <div className="settings-notification-offset-days">
+                                  <InputNumber
+                                    min={1}
+                                    defaultValue={1}
+                                    size="small"
+                                    style={{ width: '60px' }}
+                                    disabled={isCustomFieldOnUpdate(item.key)}
+                                    onChange={markDirty}
+                                  />
+                                  <Text style={{ fontSize: '13px', color: isCustomFieldOnUpdate(item.key) ? '#bfbfbf' : undefined }}>Days</Text>
+                                </div>
+                              </div>
+                              <div className="settings-notification-checkbox-cell">
+                                <Checkbox
+                                  checked={isCustomFieldOnUpdate(item.key)}
+                                  onChange={(e) => {
+                                    setCustomFieldOnUpdate((prev) => ({ ...prev, [item.key]: e.target.checked }));
+                                    markDirty();
+                                  }}
+                                />
                               </div>
                               <div className="settings-notification-checkbox-cell">
                                 <Checkbox defaultChecked={item.action === 'Estimated Time of Arrival' || item.action === 'Installation Date'} onChange={markDirty} />
@@ -598,8 +632,37 @@ const SettingsPage: React.FC = () => {
                               <Text style={{ fontSize: '14px', color: '#262626' }}>{field.title}</Text>
                             </div>
                             <div className="settings-notification-row-actions">
-                              <div className="settings-notification-offset-controls" style={{ display: 'flex', justifyContent: 'center', width: '248px' }}>
-                                <CheckOutlined style={{ color: colors.primary.main, fontSize: '16px' }} />
+                              <div className="settings-notification-offset-controls">
+                                <Radio.Group
+                                  defaultValue="after"
+                                  size="small"
+                                  className="timing-radio-group"
+                                  disabled={isCustomFieldOnUpdate(field.id)}
+                                  onChange={markDirty}
+                                >
+                                  <Radio.Button value="before">Before</Radio.Button>
+                                  <Radio.Button value="after">After</Radio.Button>
+                                </Radio.Group>
+                                <div className="settings-notification-offset-days">
+                                  <InputNumber
+                                    min={1}
+                                    defaultValue={1}
+                                    size="small"
+                                    style={{ width: '60px' }}
+                                    disabled={isCustomFieldOnUpdate(field.id)}
+                                    onChange={markDirty}
+                                  />
+                                  <Text style={{ fontSize: '13px', color: isCustomFieldOnUpdate(field.id) ? '#bfbfbf' : undefined }}>Days</Text>
+                                </div>
+                              </div>
+                              <div className="settings-notification-checkbox-cell">
+                                <Checkbox
+                                  checked={isCustomFieldOnUpdate(field.id)}
+                                  onChange={(e) => {
+                                    setCustomFieldOnUpdate((prev) => ({ ...prev, [field.id]: e.target.checked }));
+                                    markDirty();
+                                  }}
+                                />
                               </div>
                               <div className="settings-notification-checkbox-cell">
                                 <Checkbox defaultChecked onChange={markDirty} />
