@@ -238,6 +238,8 @@ export interface Task {
     timestamp: string;
     /** Set when the comment was written while approving or rejecting the checklist */
     approvalAction?: 'approved' | 'rejected';
+    /** Images attached to the comment */
+    attachments?: Array<{ name: string; url: string }>;
   }>;
 }
 

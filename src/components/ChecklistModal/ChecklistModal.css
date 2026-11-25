@@ -1791,3 +1791,17 @@
   width: 100%;
 }
 
+
+/* Image attachments on a checklist comment */
+.checklist-work-comment-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.checklist-work-comment-attachment-image {
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #f0f0f0;
+}

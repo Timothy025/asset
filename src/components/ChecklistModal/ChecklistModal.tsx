@@ -21,7 +21,8 @@ import {
   Row,
   Col,
   Divider,
-  Timeline
+  Timeline,
+  Image
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {   faImage, faVideo, faFile, faPaperclip, faPaperPlane, faCaretDown, faPlus, faXmark, faTrash, faComment, faHistory, faCheckCircle, faTimesCircle, faCircleInfo, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan , faEllipsisVertical, faEdit , faCircleXmark, faShareNodes, faCheck, faSearch, faLocationDot } from '@fortawesome/free-solid-svg-icons';
@@ -920,15 +921,29 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       const isTaskCompleted = Boolean(isTaskCompletedProp || isProjectClosed || task.completed || task.status === 'completed');
       const hasApprovalComment = baseComments.some((comment: any) => comment.approvalAction);
       // Completed checklists were approved before this modal existed, so show that approval as a comment
+      // ...after an earlier rejection that asked for a fresh photo (shown just below the approval)
+      const approver = project?.manager || 'Sarah Johnson';
+      const seededAt = Date.now();
       const approvalComment = isTaskCompleted && !hasApprovalComment
-        ? [{
-            id: `approval-seed-${task.id}`,
-            user: project?.manager || 'Sarah Johnson',
-            avatar: initialsFor(project?.manager || 'Sarah Johnson'),
-            content: 'All checklist items verified. Approved.',
-            approvalAction: 'approved' as const,
-            timestamp: new Date().toISOString()
-          }]
+        ? [
+            {
+              id: `approval-seed-${task.id}`,
+              user: approver,
+              avatar: initialsFor(approver),
+              content: 'All checklist items verified. Approved.',
+              approvalAction: 'approved' as const,
+              timestamp: new Date(seededAt + 2000).toISOString()
+            },
+            {
+              id: `rejection-seed-${task.id}`,
+              user: approver,
+              avatar: initialsFor(approver),
+              content: 'Cable termination photo is unclear and the earthing reading is missing. Please re-upload and resubmit.',
+              approvalAction: 'rejected' as const,
+              attachments: [{ name: 'cable-termination.jpg', url: '/images/pm/pm-5.jpg' }],
+              timestamp: new Date(seededAt + 1000).toISOString()
+            }
+          ]
         : [];
       setComments([...approvalComment, ...baseComments]);
     }
@@ -4647,6 +4662,22 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           <p className="checklist-work-comment-text">
                             {comment.content || comment.text}
                           </p>
+                          {Array.isArray(comment.attachments) && comment.attachments.length > 0 && (
+                            <div className="checklist-work-comment-attachments">
+                              <Image.PreviewGroup>
+                                {comment.attachments.map((attachment: { name: string; url: string }) => (
+                                  <Image
+                                    key={attachment.url}
+                                    src={attachment.url}
+                                    alt={attachment.name}
+                                    width={72}
+                                    height={72}
+                                    className="checklist-work-comment-attachment-image"
+                                  />
+                                ))}
+                              </Image.PreviewGroup>
+                            </div>
+                          )}
                         </div>
                       </article>
                     ))}
