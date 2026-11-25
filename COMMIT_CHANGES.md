@@ -2,6 +2,14 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 61b3509
+**Date:** 2026-11-25 15:50:50 +0530
+**Message:** fix(settings): default On-update checkbox to selected under Custom Fields notifications
+
+**Files Modified:** 1 file changed, 2 insertions(+), 2 deletions(-)
+- `src/pages/Settings/SettingsPage.tsx`:
+  - Changed `isCustomFieldOnUpdate` default from `false` to `true` so the On-update checkbox is always selected by default under Custom Fields notifications while both Offset and On-update remain independently selectable.
+
 ## Commit: e48c5f4
 **Date:** 2026-11-25 14:00:55 +0530
 **Message:** fix(settings): allow both Offset and On-update to be selectable under Custom Fields notifications
