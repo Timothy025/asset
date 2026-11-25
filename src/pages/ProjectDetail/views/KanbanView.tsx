@@ -2729,6 +2729,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         reducedMargins={true}
         readOnly={false}
         isCompletedState={selectedTask ? getTaskStatus(selectedTask) === 'under-review' : false}
+        isTaskCompleted={selectedTask ? getTaskStatus(selectedTask) === 'completed' : false}
         project={project}
         allTasks={tasks}
         onProjectUpdate={onProjectUpdate}

@@ -347,7 +347,7 @@ export interface ProjectDetailData {
   stationName?: string;
   description: string;
   status: 'active' | 'completed' | 'on-hold' | 'cancelled' | any;
-  lifecycleStatus?: 'not-started' | 'in-progress' | 'completed' | 'delayed';
+  lifecycleStatus?: 'not-started' | 'in-progress' | 'completed' | 'delayed' | 'archived';
   startDate: string;
   endDate: string;
   plannedStart?: string;
@@ -741,6 +741,9 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
         stationName: prototypeProject.stationName,
         description: '',
         status: prototypeProject.lifecycleStatus === 'completed' ? 'completed' : 'active',
+        lifecycleStatus: prototypeProject.lifecycleStatus === 'archived' || isArchived
+          ? 'archived'
+          : prototypeProject.lifecycleStatus === 'completed' ? 'completed' : undefined,
         startDate: prototypeProject.plannedStart || '2024-01-15',
         endDate: prototypeProject.plannedEnd || '2024-12-31',
         plannedStart: prototypeProject.plannedStart,

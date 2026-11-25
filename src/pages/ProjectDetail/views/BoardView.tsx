@@ -862,6 +862,7 @@ const BoardView: React.FC<BoardViewProps> = ({
         visible={isChecklistModalVisible}
         onClose={() => setIsChecklistModalVisible(false)}
         task={selectedTask}
+        isTaskCompleted={selectedTask ? getTaskStatus(selectedTask) === 'completed' : false}
         checklist={selectedChecklist}
         onSave={handleChecklistSave}
         onTaskUpdate={onTaskUpdate}

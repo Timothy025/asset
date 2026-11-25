@@ -230,6 +230,8 @@ interface ChecklistModalProps {
   modalWidth?: number | string;
   readOnly?: boolean;
   isCompletedState?: boolean;
+  /** The checklist is completed (approved); used to show its approval comment */
+  isTaskCompleted?: boolean;
   onApprove?: (taskId: string, comment?: string) => void;
   onReject?: (taskId: string, comment?: string) => void;
   onWorkStatusChange?: (status: string) => void;
@@ -476,6 +478,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   modalWidth,
   readOnly = false,
   isCompletedState = false,
+  isTaskCompleted: isTaskCompletedProp = false,
   onApprove,
   onReject,
   onWorkStatusChange,
@@ -911,13 +914,25 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   useEffect(() => {
     if (task) {
-      if (task.comments && task.comments.length > 0) {
-        setComments(task.comments);
-      } else {
-        setComments(defaultComments);
-      }
+      const baseComments = task.comments && task.comments.length > 0 ? task.comments : defaultComments;
+      // Every checklist of a completed or archived project has been signed off
+      const isProjectClosed = project?.status === 'completed' || project?.lifecycleStatus === 'completed' || project?.lifecycleStatus === 'archived';
+      const isTaskCompleted = Boolean(isTaskCompletedProp || isProjectClosed || task.completed || task.status === 'completed');
+      const hasApprovalComment = baseComments.some((comment: any) => comment.approvalAction);
+      // Completed checklists were approved before this modal existed, so show that approval as a comment
+      const approvalComment = isTaskCompleted && !hasApprovalComment
+        ? [{
+            id: `approval-seed-${task.id}`,
+            user: project?.manager || 'Sarah Johnson',
+            avatar: initialsFor(project?.manager || 'Sarah Johnson'),
+            content: 'All checklist items verified. Approved.',
+            approvalAction: 'approved' as const,
+            timestamp: new Date().toISOString()
+          }]
+        : [];
+      setComments([...approvalComment, ...baseComments]);
     }
-  }, [task, defaultComments]);
+  }, [task, defaultComments, project?.manager, project?.status, project?.lifecycleStatus, isTaskCompletedProp]);
 
   const sortedComments = useMemo(() =>
     [...comments].sort((a, b) =>
@@ -961,9 +976,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       type: 'comment' as const,
       user: comment.user,
       avatar: comment.avatar || initialsFor(comment.user),
-      action: comment.approvalAction ? comment.approvalAction : 'commented',
+      action: 'commented',
       timestamp: comment.timestamp,
-      status: comment.approvalAction === 'approved' ? 'Approved' : comment.approvalAction === 'rejected' ? 'Rejected' : undefined,
+      status: comment.approvalAction === 'approved' ? 'Approval comment' : comment.approvalAction === 'rejected' ? 'Rejection comment' : undefined,
       commentText: comment.content || comment.text
     }));
     return sortActivityItems([...seededActivities, ...sessionActivities, ...commentItems]);
@@ -4611,20 +4626,19 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           {comment.avatar || comment.user?.slice(0, 1)}
                         </Avatar>
                         <div className="checklist-work-comment-body">
-                          {comment.approvalAction && (
-                            <Tag
-                              className={`checklist-work-comment-approval checklist-work-comment-approval--${comment.approvalAction}`}
-                              icon={<FontAwesomeIcon icon={comment.approvalAction === 'approved' ? faCheckCircle : faTimesCircle} style={{ marginRight: 4 }} />}
-                            >
-                              {comment.approvalAction === 'approved' ? 'Approved' : 'Rejected'}
-                            </Tag>
-                          )}
                           <div className="checklist-work-comment-header">
                             <div className="checklist-work-comment-author">
                               <Text className="checklist-work-comment-name">{comment.user}</Text>
-                              <span className="checklist-work-comment-action">
-                                {comment.approvalAction === 'approved' ? 'approved the checklist' : comment.approvalAction === 'rejected' ? 'rejected the checklist' : 'commented'}
-                              </span>
+                              {comment.approvalAction ? (
+                                <Tag
+                                  className={`checklist-work-comment-approval checklist-work-comment-approval--${comment.approvalAction}`}
+                                  icon={<FontAwesomeIcon icon={comment.approvalAction === 'approved' ? faCheckCircle : faTimesCircle} style={{ marginRight: 4 }} />}
+                                >
+                                  {comment.approvalAction === 'approved' ? 'Approval comment' : 'Rejection comment'}
+                                </Tag>
+                              ) : (
+                                <span className="checklist-work-comment-action">commented</span>
+                              )}
                             </div>
                             <Text className="checklist-work-comment-time">
                               {formatTimestamp(comment.timestamp)}
