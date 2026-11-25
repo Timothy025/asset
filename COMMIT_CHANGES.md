@@ -2,6 +2,15 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: a4f227a
+**Date:** 2026-11-25 11:53:44 +0530
+**Message:** feat(project): approval/rejection comment chip next to the name; approval comment on completed and archived checklists
+
+**Files Modified:** 5 files changed, 42 insertions(+), 23 deletions(-)
+- `ChecklistModal.tsx/.css`: completed checklists, and every checklist in a completed or archived project, show a seeded approval comment; approval/rejection comments show an "Approval comment" / "Rejection comment" chip next to the author's name (replacing "commented").
+- `KanbanView.tsx`, `BoardView.tsx`: pass `isTaskCompleted` to the checklist modal for checklists in the Completed column.
+- `ProjectDetail.tsx`: project data carries `lifecycleStatus` (`completed` / `archived`).
+
 ## Commit: ecce2e6
 **Date:** 2026-11-25 11:40:05 +0530
 **Message:** feat: approval/rejection chip in checklist comments; Offset + On-update for custom field notifications
