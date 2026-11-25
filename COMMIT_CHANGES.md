@@ -2,6 +2,16 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: ecce2e6
+**Date:** 2026-11-25 11:40:05 +0530
+**Message:** feat: approval/rejection chip in checklist comments; Offset + On-update for custom field notifications
+
+**Files Modified:** 6 files changed, 141 insertions(+), 29 deletions(-)
+- `ChecklistModal.tsx/.css`: approval/rejection comments are saved to the checklist's Comments with a green "Approved" / red "Rejected" chip and shown in the All timeline.
+- `KanbanView.tsx`, `ActivityModal.tsx`: the comment typed in the checklist modal is passed through on Approve/Reject (activity modal no longer re-asks); comments carry `approvalAction`.
+- `ProjectDetail.tsx`: task comment type gains optional `approvalAction`.
+- `SettingsPage.tsx`: Notifications > Custom Fields gets an Offset column (Before/After + days) and an On-update checkbox; the offset is disabled while On-update is checked.
+
 ## Commit: 6577a1f
 **Date:** 2026-10-13 17:17:51 +0530
 **Message:** fix(role-management): remove Edit Details from installation and Approvals from maintenance modules
