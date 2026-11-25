@@ -218,9 +218,9 @@ const SettingsPage: React.FC = () => {
     }
   }, []);
 
-  // Custom field notifications fire on update by default; turning that off enables the offset
+  // Offset and On-update are both available by default; ticking On-update disables the offset
   const [customFieldOnUpdate, setCustomFieldOnUpdate] = useState<Record<string, boolean>>({});
-  const isCustomFieldOnUpdate = (fieldId: string) => customFieldOnUpdate[fieldId] ?? true;
+  const isCustomFieldOnUpdate = (fieldId: string) => customFieldOnUpdate[fieldId] ?? false;
 
   const allNotificationModules = [...notificationModules, 'Custom Fields'];
   const [expandedModules, setExpandedModules] = useState<string[]>(allNotificationModules)
