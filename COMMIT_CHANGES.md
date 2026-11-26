@@ -2,6 +2,14 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 64c46ba
+**Date:** 2026-11-26 10:25:32 +0530
+**Message:** feat(settings): make Custom Fields notification Offset off by default with enable checkbox
+
+**Files Modified:** 1 file changed, 25 insertions(+), 5 deletions(-)
+- `src/pages/Settings/SettingsPage.tsx`:
+  - Added an Offset enable checkbox (`customFieldOffsetEnabled`, default `false`) under Notifications > Custom Fields so Offset is off by default and users can enable it to configure `Before`/`After` and `Days` rules while `On-update` remains selected by default.
+
 ## Commit: 61b3509
 **Date:** 2026-11-25 15:50:50 +0530
 **Message:** fix(settings): default On-update checkbox to selected under Custom Fields notifications
