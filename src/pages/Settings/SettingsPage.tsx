@@ -218,9 +218,11 @@ const SettingsPage: React.FC = () => {
     }
   }, []);
 
-  // Both Offset and On-update are independently selectable; On-update is selected by default
+  // Both Offset and On-update are independently selectable; On-update is selected by default, Offset is off by default
   const [customFieldOnUpdate, setCustomFieldOnUpdate] = useState<Record<string, boolean>>({});
   const isCustomFieldOnUpdate = (fieldId: string) => customFieldOnUpdate[fieldId] ?? true;
+  const [customFieldOffsetEnabled, setCustomFieldOffsetEnabled] = useState<Record<string, boolean>>({});
+  const isCustomFieldOffsetEnabled = (fieldId: string) => customFieldOffsetEnabled[fieldId] ?? false;
 
   const allNotificationModules = [...notificationModules, 'Custom Fields'];
   const [expandedModules, setExpandedModules] = useState<string[]>(allNotificationModules)
@@ -586,10 +588,18 @@ const SettingsPage: React.FC = () => {
                             </div>
                             <div className="settings-notification-row-actions">
                               <div className="settings-notification-offset-controls">
+                                <Checkbox
+                                  checked={isCustomFieldOffsetEnabled(item.key)}
+                                  onChange={(e) => {
+                                    setCustomFieldOffsetEnabled((prev) => ({ ...prev, [item.key]: e.target.checked }));
+                                    markDirty();
+                                  }}
+                                />
                                 <Radio.Group
                                   defaultValue="after"
                                   size="small"
                                   className="timing-radio-group"
+                                  disabled={!isCustomFieldOffsetEnabled(item.key)}
                                   onChange={markDirty}
                                 >
                                   <Radio.Button value="before">Before</Radio.Button>
@@ -600,10 +610,11 @@ const SettingsPage: React.FC = () => {
                                     min={1}
                                     defaultValue={1}
                                     size="small"
-                                    style={{ width: '60px' }}
+                                    style={{ width: '56px' }}
+                                    disabled={!isCustomFieldOffsetEnabled(item.key)}
                                     onChange={markDirty}
                                   />
-                                  <Text style={{ fontSize: '13px' }}>Days</Text>
+                                  <Text style={{ fontSize: '13px', color: !isCustomFieldOffsetEnabled(item.key) ? '#bfbfbf' : undefined }}>Days</Text>
                                 </div>
                               </div>
                               <div className="settings-notification-checkbox-cell">
@@ -631,10 +642,18 @@ const SettingsPage: React.FC = () => {
                             </div>
                             <div className="settings-notification-row-actions">
                               <div className="settings-notification-offset-controls">
+                                <Checkbox
+                                  checked={isCustomFieldOffsetEnabled(field.id)}
+                                  onChange={(e) => {
+                                    setCustomFieldOffsetEnabled((prev) => ({ ...prev, [field.id]: e.target.checked }));
+                                    markDirty();
+                                  }}
+                                />
                                 <Radio.Group
                                   defaultValue="after"
                                   size="small"
                                   className="timing-radio-group"
+                                  disabled={!isCustomFieldOffsetEnabled(field.id)}
                                   onChange={markDirty}
                                 >
                                   <Radio.Button value="before">Before</Radio.Button>
@@ -645,10 +664,11 @@ const SettingsPage: React.FC = () => {
                                     min={1}
                                     defaultValue={1}
                                     size="small"
-                                    style={{ width: '60px' }}
+                                    style={{ width: '56px' }}
+                                    disabled={!isCustomFieldOffsetEnabled(field.id)}
                                     onChange={markDirty}
                                   />
-                                  <Text style={{ fontSize: '13px' }}>Days</Text>
+                                  <Text style={{ fontSize: '13px', color: !isCustomFieldOffsetEnabled(field.id) ? '#bfbfbf' : undefined }}>Days</Text>
                                 </div>
                               </div>
                               <div className="settings-notification-checkbox-cell">
