@@ -1938,7 +1938,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             <AttachmentGallery
               attachments={activity.attachments.map(att => ({
                 id: att.id,
-                url: att.url,
+                url: (att.url && att.url !== '#') ? att.url : (att.thumbnail || att.url),
                 fileName: att.name,
                 name: att.name,
                 fileType: att.type,
