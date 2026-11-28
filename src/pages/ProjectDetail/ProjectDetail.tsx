@@ -1181,6 +1181,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
     subContractorDetails: boolean;
     chargersDetails: boolean;
     partnersSectionDetails: boolean;
+    teamDetails: boolean;
   }>({
     stationDetails: false,
     dsoDetails: false,
@@ -1189,8 +1190,10 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
     contractorDetails: false,
     subContractorDetails: false,
     chargersDetails: false,
-    partnersSectionDetails: false
+    partnersSectionDetails: false,
+    teamDetails: false
   });
+  const [teamLeadBackup, setTeamLeadBackup] = useState<string>('');
   const [editableData, setEditableData] = useState({
     stationName: 'Sri Saravana Bhavan',
     serialNumber: 'Abb-10199',
@@ -1231,6 +1234,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
     contactNumber: '+43 27299282777',
     createdBy: 'James on 12 Oct 2024',
     assignedBy: 'Marcus Hale on 14 Oct 2024',
+    teamLead: 'Liam',
     assignedTo: ['Liam', 'Sofia', 'Zara', 'Ethan'],
     connectionOwnership: 'Company',
     voltageType: 'Low Voltage',
@@ -2488,22 +2492,29 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
     setIsEditing(true);
   };
 
-  const handleSectionEdit = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails') => {
+  const handleSectionEdit = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails' | 'teamDetails') => {
+    if (section === 'teamDetails') {
+      setTeamLeadBackup(editableData.teamLead);
+    }
     setEditingSections(prev => ({ ...prev, [section]: true }));
   };
 
-  const handleSectionSave = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails') => {
+  const handleSectionSave = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails' | 'teamDetails') => {
     setEditingSections(prev => ({ ...prev, [section]: false }));
     const sectionName = section === 'stationDetails' ? 'Project' :
       section === 'partnerDetails' ? 'DSO' :
         section === 'contractorDetails' ? 'Contractor' :
           section === 'subContractorDetails' ? 'Sub Contractor' :
             section === 'chargersDetails' ? 'Chargers' :
-              section === 'partnersSectionDetails' ? 'Partners' : 'Other';
+              section === 'partnersSectionDetails' ? 'Partners' :
+                section === 'teamDetails' ? 'Team' : 'Other';
     message.success(`${sectionName} details updated successfully`);
   };
 
-  const handleSectionCancel = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails') => {
+  const handleSectionCancel = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails' | 'teamDetails') => {
+    if (section === 'teamDetails') {
+      setEditableData(prev => ({ ...prev, teamLead: teamLeadBackup }));
+    }
     setEditingSections(prev => ({ ...prev, [section]: false }));
   };
 
@@ -4244,68 +4255,153 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Members</span>
                     <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
-                      4 assigned
+                      {editableData.assignedTo.length} assigned
                     </span>
+                    {!editingSections.teamDetails ? (
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faEdit} />}
+                        onClick={() => handleSectionEdit('teamDetails')}
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          padding: '0',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#6b778c'
+                        }}
+                      />
+                    ) : (
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faCheck} />}
+                          onClick={() => handleSectionSave('teamDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#52c41a'
+                          }}
+                        />
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faXmark} />}
+                          onClick={() => handleSectionCancel('teamDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#ff4d4f'
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 <div style={{ padding: '0 12px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.4fr', gap: '12px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Created By</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>James on 12 Oct 2024</span>
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.createdBy}</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Assigned By</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Marcus Hale on 14 Oct 2024</span>
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.assignedBy}</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '8px' }}>Assigned To</span>
-                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                        <Tag style={{
-                          fontSize: '11px',
-                          padding: '4px 8px',
-                          backgroundColor: '#1890ff',
-                          color: 'white',
-                          border: 'none',
-                          borderRadius: '4px',
-                          fontWeight: 500
-                        }}>
-                          Liam
-                        </Tag>
-                        <Tag style={{
-                          fontSize: '11px',
-                          padding: '4px 8px',
-                          backgroundColor: '#f5f5f5',
-                          color: '#666',
-                          border: '1px solid #f0f0f0',
-                          borderRadius: '4px',
-                          fontWeight: 500
-                        }}>
-                          Sofia
-                        </Tag>
-                        <Tag style={{
-                          fontSize: '11px',
-                          padding: '4px 8px',
-                          backgroundColor: '#f5f5f5',
-                          color: '#666',
-                          border: '1px solid #f0f0f0',
-                          borderRadius: '4px',
-                          fontWeight: 500
-                        }}>
-                          Zara
-                        </Tag>
-                        <Tag style={{
-                          fontSize: '11px',
-                          padding: '4px 8px',
-                          backgroundColor: '#f5f5f5',
-                          color: '#666',
-                          border: '1px solid #f0f0f0',
-                          borderRadius: '4px',
-                          fontWeight: 500
-                        }}>
-                          Ethan
-                        </Tag>
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        {editingSections.teamDetails ? (
+                          <Select
+                            showSearch
+                            size="small"
+                            value={editableData.teamLead}
+                            dropdownStyle={{ zIndex: 2000, minWidth: 160 }}
+                            onChange={(value) => {
+                              setEditableData(prev => ({
+                                ...prev,
+                                teamLead: value,
+                                assignedTo: prev.assignedTo.includes(value)
+                                  ? prev.assignedTo
+                                  : [value, ...prev.assignedTo]
+                              }));
+                            }}
+                            style={{ minWidth: 150, fontSize: '12px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                            placeholder="Select team lead"
+                            optionFilterProp="label"
+                            options={[
+                              ...Array.from(new Set([
+                                ...editableData.assignedTo,
+                                'Liam',
+                                'Sofia',
+                                'Zara',
+                                'Ethan',
+                                'Sarah Johnson',
+                                'Mike Chen',
+                                'Emma Davis',
+                                'David Wilson',
+                                'Lisa Rodriguez',
+                                'Alex Thompson',
+                                'Maria Garcia',
+                                'John Smith',
+                                'Anna Lee',
+                                'Robert Brown',
+                                'Jessica Kim',
+                                'Tim',
+                                'Manoj Tiwari',
+                                'Rohit Mehta',
+                                'Karthik Raman'
+                              ]))
+                            ].map(name => ({ label: name, value: name }))}
+                          />
+                        ) : (
+                          <Tooltip title="Team Lead (click edit to change)">
+                            <Tag
+                              onClick={() => handleSectionEdit('teamDetails')}
+                              style={{
+                                fontSize: '11px',
+                                padding: '4px 8px',
+                                backgroundColor: '#1890ff',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '4px',
+                                fontWeight: 500,
+                                cursor: 'pointer',
+                                margin: 0
+                              }}
+                            >
+                              {editableData.teamLead}
+                            </Tag>
+                          </Tooltip>
+                        )}
+                        {editableData.assignedTo
+                          .filter(member => member !== editableData.teamLead)
+                          .map(member => (
+                            <Tag key={member} style={{
+                              fontSize: '11px',
+                              padding: '4px 8px',
+                              backgroundColor: '#f5f5f5',
+                              color: '#666',
+                              border: '1px solid #f0f0f0',
+                              borderRadius: '4px',
+                              fontWeight: 500,
+                              margin: 0
+                            }}>
+                              {member}
+                            </Tag>
+                          ))}
                       </div>
                     </div>
                   </div>
