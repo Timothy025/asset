@@ -62,7 +62,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   openFCModalForMilestone
 }) => {
   const [activeTab, setActiveTab] = useState('approvals')
-  const [activityCategoryFilter, setActivityCategoryFilter] = useState<'all' | 'milestone' | 'projects'>('all') // Chip filter for Activity tab
+  const [activityCategoryFilter, setActivityCategoryFilter] = useState<Array<'milestone' | 'projects'>>([]) // Multi-select chip filter for All & Activity tabs
+  const toggleActivityCategory = (cat: 'milestone' | 'projects') => {
+    setActivityCategoryFilter(prev => prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat])
+  }
   const [commentText, setCommentText] = useState('')
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
   const [editingCommentText, setEditingCommentText] = useState('')
@@ -1376,10 +1379,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     if (type === 'all') {
       let filtered = allActivities
       if (activeTab === 'all') {
-        if (activityCategoryFilter === 'milestone') {
-          filtered = filtered.filter(activity => activity.category === 'milestone')
-        } else if (activityCategoryFilter === 'projects') {
-          filtered = filtered.filter(activity => activity.category !== 'milestone')
+        if (activityCategoryFilter.length > 0) {
+          filtered = filtered.filter(activity => {
+            const isMilestone = activity.category === 'milestone'
+            return (
+              (activityCategoryFilter.includes('milestone') && isMilestone) ||
+              (activityCategoryFilter.includes('projects') && !isMilestone)
+            )
+          })
         }
         if (selectedChecklistFilter.length > 0) {
           filtered = filtered.filter(activity =>
@@ -1401,12 +1408,16 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     }
     if (type === 'timeline') {
       let filtered = allActivities.filter(activity => ['timeline', 'baseline', 'status'].includes(activity.type))
-      // Apply Milestone / Projects chip filter if in Activity tab
+      // Apply Milestone / Projects multi-select chip filter if in Activity tab
       if (activeTab === 'timeline') {
-        if (activityCategoryFilter === 'milestone') {
-          filtered = filtered.filter(activity => activity.category === 'milestone')
-        } else if (activityCategoryFilter === 'projects') {
-          filtered = filtered.filter(activity => activity.category !== 'milestone')
+        if (activityCategoryFilter.length > 0) {
+          filtered = filtered.filter(activity => {
+            const isMilestone = activity.category === 'milestone'
+            return (
+              (activityCategoryFilter.includes('milestone') && isMilestone) ||
+              (activityCategoryFilter.includes('projects') && !isMilestone)
+            )
+          })
         }
         if (selectedChecklistFilter.length > 0) {
           filtered = filtered.filter(activity =>
@@ -2201,7 +2212,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               setActiveTab(key)
               // Reset filters when switching tabs
               if (key !== 'all' && key !== 'timeline') {
-                setActivityCategoryFilter('all')
+                setActivityCategoryFilter([])
               }
               if (key !== 'all' && key !== 'comments' && key !== 'timeline') {
                 setSelectedChecklistFilter([])
@@ -2319,12 +2330,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               <Button
                 type="default"
                 size="small"
-                onClick={() => setActivityCategoryFilter(prev => prev === 'milestone' ? 'all' : 'milestone')}
+                onClick={() => toggleActivityCategory('milestone')}
                 style={{
                   fontSize: '12px',
                   height: '28px',
                   padding: '0 12px',
-                  ...(activityCategoryFilter === 'milestone' ? {
+                  ...(activityCategoryFilter.includes('milestone') ? {
                     borderColor: '#E23151',
                     color: '#E23151',
                     backgroundColor: '#fff1f2',
@@ -2337,12 +2348,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               <Button
                 type="default"
                 size="small"
-                onClick={() => setActivityCategoryFilter(prev => prev === 'projects' ? 'all' : 'projects')}
+                onClick={() => toggleActivityCategory('projects')}
                 style={{
                   fontSize: '12px',
                   height: '28px',
                   padding: '0 12px',
-                  ...(activityCategoryFilter === 'projects' ? {
+                  ...(activityCategoryFilter.includes('projects') ? {
                     borderColor: '#E23151',
                     color: '#E23151',
                     backgroundColor: '#fff1f2',
