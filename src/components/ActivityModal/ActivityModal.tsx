@@ -1375,10 +1375,17 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   const filterActivitiesByType = (type: string) => {
     if (type === 'all') {
       let filtered = allActivities
-      if (activeTab === 'all' && selectedChecklistFilter.length > 0) {
-        filtered = filtered.filter(activity =>
-          activity.checklistName && selectedChecklistFilter.includes(activity.checklistName)
-        )
+      if (activeTab === 'all') {
+        if (activityCategoryFilter === 'milestone') {
+          filtered = filtered.filter(activity => activity.category === 'milestone')
+        } else if (activityCategoryFilter === 'projects') {
+          filtered = filtered.filter(activity => activity.category !== 'milestone')
+        }
+        if (selectedChecklistFilter.length > 0) {
+          filtered = filtered.filter(activity =>
+            activity.checklistName && selectedChecklistFilter.includes(activity.checklistName)
+          )
+        }
       }
       return filtered
     }
@@ -2193,7 +2200,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             onChange={(key) => {
               setActiveTab(key)
               // Reset filters when switching tabs
-              if (key !== 'timeline') {
+              if (key !== 'all' && key !== 'timeline') {
                 setActivityCategoryFilter('all')
               }
               if (key !== 'all' && key !== 'comments' && key !== 'timeline') {
@@ -2307,30 +2314,40 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           gap: '10px',
           flexShrink: 0
         }}>
-          {activeTab === 'timeline' && (
+          {(activeTab === 'all' || activeTab === 'timeline') && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Button
-                type={activityCategoryFilter === 'milestone' ? 'primary' : 'default'}
+                type="default"
                 size="small"
                 onClick={() => setActivityCategoryFilter(prev => prev === 'milestone' ? 'all' : 'milestone')}
                 style={{
                   fontSize: '12px',
                   height: '28px',
                   padding: '0 12px',
-                  borderRadius: '14px'
+                  ...(activityCategoryFilter === 'milestone' ? {
+                    borderColor: '#E23151',
+                    color: '#E23151',
+                    backgroundColor: '#fff1f2',
+                    fontWeight: 500
+                  } : {})
                 }}
               >
                 Milestone
               </Button>
               <Button
-                type={activityCategoryFilter === 'projects' ? 'primary' : 'default'}
+                type="default"
                 size="small"
                 onClick={() => setActivityCategoryFilter(prev => prev === 'projects' ? 'all' : 'projects')}
                 style={{
                   fontSize: '12px',
                   height: '28px',
                   padding: '0 12px',
-                  borderRadius: '14px'
+                  ...(activityCategoryFilter === 'projects' ? {
+                    borderColor: '#E23151',
+                    color: '#E23151',
+                    backgroundColor: '#fff1f2',
+                    fontWeight: 500
+                  } : {})
                 }}
               >
                 Projects
