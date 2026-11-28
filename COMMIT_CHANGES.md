@@ -2,6 +2,41 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: ebf7773
+**Date:** 2026-11-28 12:58:24 +0530
+**Message:** feat(project): allow changing project team lead via inline dropdown in Project Details modal
+
+**Files Modified:** 1 file changed, 150 insertions(+), 54 deletions(-)
+- `src/pages/ProjectDetail/ProjectDetail.tsx`
+
+## Commit: 9e2c428
+**Date:** 2026-11-28 12:58:24 +0530
+**Message:** feat(activity): allow multi-selecting Milestone and Projects filter buttons
+
+**Files Modified:** 1 file changed, 26 insertions(+), 15 deletions(-)
+- `src/components/ActivityModal/ActivityModal.tsx`
+
+## Commit: b4227aa
+**Date:** 2026-11-28 12:58:24 +0530
+**Message:** fix(activity): show Milestone and Projects buttons in All and Activity tabs with original radius and non-blue active style
+
+**Files Modified:** 1 file changed, 27 insertions(+), 10 deletions(-)
+- `src/components/ActivityModal/ActivityModal.tsx`
+
+## Commit: 463af00
+**Date:** 2026-11-28 12:58:24 +0530
+**Message:** feat(activity): add checklist filter to All and Activity tabs and Projects chip in Activity tab
+
+**Files Modified:** 1 file changed, 91 insertions(+), 71 deletions(-)
+- `src/components/ActivityModal/ActivityModal.tsx`
+
+## Commit: 2766d75
+**Date:** 2026-11-28 12:58:24 +0530
+**Message:** fix(activity): render image attachment thumbnails by falling back from '#' url to thumbnail path
+
+**Files Modified:** 1 file changed, 1 insertion(+), 1 deletion(-)
+- `src/components/ActivityModal/ActivityModal.tsx`
+
 ## Commit: 64c46ba
 **Date:** 2026-11-26 10:25:32 +0530
 **Message:** feat(settings): make Custom Fields notification Offset off by default with enable checkbox
