@@ -2,6 +2,15 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: fd75d49
+**Date:** 2026-11-30 12:48:59 +0530
+**Message:** feat(policy): sync Master Data Policies design and Coverage Report from demo/powy
+
+**Files Modified:** 3 files changed, 765 insertions(+), 921 deletions(-)
+- `src/components/PolicyPreviewModal/PolicyPreviewModal.tsx`
+- `src/pages/MasterData/PolicyTab.tsx`
+- `src/utils/policyManagement.ts`
+
 ## Commit: ebf7773
 **Date:** 2026-11-28 12:58:24 +0530
 **Message:** feat(project): allow changing project team lead via inline dropdown in Project Details modal
