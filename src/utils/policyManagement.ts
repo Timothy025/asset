@@ -55,6 +55,9 @@ export interface PMPolicy {
   }>
   assetCarePlan?: Array<{
     work: string
+    frequency?: number | string
+    frequencyValue?: number
+    frequencyUnit?: PmFrequencyUnit
     frequencyMonths?: number
     templateId?: string
     templateTitle?: string
@@ -71,7 +74,9 @@ export interface PMPolicy {
   pairRanks?: PolicyPairRank[]
   createdAt: string
   /** Legacy PM-frequency fields kept so older stored rows still type-check. */
-  frequency?: number
+  frequency?: number | string
+  frequencyValue?: number
+  frequencyUnit?: PmFrequencyUnit
   templateId?: string
   templateTitle?: string
   targetType?: 'Station' | 'Asset'
@@ -81,8 +86,8 @@ export interface PMPolicy {
   oems?: string[]
 }
 
-export const POLICY_STORAGE_KEY = 'approver-policies-v9'
-export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v5'
+export const POLICY_STORAGE_KEY = 'approver-policies-v10'
+export const MAINTENANCE_POLICY_STORAGE_KEY = 'pm-policies-list-v6'
 
 export interface MaintenancePolicy {
   id: string
@@ -102,6 +107,9 @@ export interface MaintenancePolicy {
   createdAt: string
   assetCarePlan?: Array<{
     work: string
+    frequency?: number | string
+    frequencyValue?: number
+    frequencyUnit?: PmFrequencyUnit
     frequencyMonths?: number
     templateId?: string
     templateTitle?: string
@@ -124,11 +132,11 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     templateId: 'work-template-1',
     templateTitle: 'Standard AC Charger PM Checklist',
     workType: 'Station',
-    hierarchyKey: 'country_India',
-    hierarchyKeys: ['country_India'],
-    hierarchyLabel: 'India',
+    hierarchyKey: 'country_Italy',
+    hierarchyKeys: ['country_Italy'],
+    hierarchyLabel: 'Italy',
     hierarchyLevel: 'country',
-    hierarchyPath: 'India',
+    hierarchyPath: 'Italy',
     conditions: [],
     assetCarePlan: [
       { work: 'AC Station Routine Inspection', frequencyMonths: 3, templateId: 'work-template-1' },
@@ -138,18 +146,18 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
   },
   {
     id: 'POL-005',
-    policyName: 'Monthly India Charger Fleet PM',
+    policyName: 'Monthly Italy Charger Fleet PM',
     name: 'Monthly PM for EV Infra',
     workNames: ['Monthly PM for EV Infra', 'Transformer & Switchgear Check'],
     frequency: 1,
     templateId: 'TMP010',
     templateTitle: 'Monthly PM for EV Infra',
     workType: 'Charger',
-    hierarchyKey: 'country_India',
-    hierarchyKeys: ['country_India'],
-    hierarchyLabel: 'India',
+    hierarchyKey: 'country_Italy',
+    hierarchyKeys: ['country_Italy'],
+    hierarchyLabel: 'Italy',
     hierarchyLevel: 'country',
-    hierarchyPath: 'India',
+    hierarchyPath: 'Italy',
     conditions: [],
     assetCarePlan: [
       { work: 'Monthly PM for EV Infra', frequencyMonths: 1, templateId: 'TMP010' },
@@ -166,14 +174,14 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
     templateId: 'work-template-2',
     templateTitle: 'DC Fast Charger PM Routine',
     workType: 'Charger',
-    hierarchyKey: 'region_South',
-    hierarchyKeys: ['region_South'],
-    hierarchyLabel: 'South',
+    hierarchyKey: 'region_North',
+    hierarchyKeys: ['region_North'],
+    hierarchyLabel: 'North',
     hierarchyLevel: 'region',
-    hierarchyPath: 'India → South',
+    hierarchyPath: 'Italy → North',
     conditions: [
       { field: 'chargerType', operator: 'is', values: ['DC'] },
-      { field: 'oem', operator: 'is', values: ['ABB', 'Delta', 'Tritium'] }
+      { field: 'oem', operator: 'is', values: ['ABB', 'Delta', 'Alpitronic'] }
     ],
     assetCarePlan: [
       { work: 'DC Fast Charger PM Routine', frequencyMonths: 6, templateId: 'work-template-2' },
@@ -184,18 +192,18 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
   },
   {
     id: 'POL-003',
-    policyName: 'Monthly Spare Parts & Cable Inspection',
+    policyName: 'Monthly Spare Parts & Cable Inspection - Lombardy',
     name: 'Monthly Spare Parts & Cable Inspection',
     workNames: ['Monthly Spare Parts & Cable Inspection'],
     frequency: 1,
     templateId: 'work-template-3',
     templateTitle: 'Transformer & Switchgear Check',
     workType: 'Station',
-    hierarchyKey: 'state_Tamil_Nadu',
-    hierarchyKeys: ['state_Tamil_Nadu'],
-    hierarchyLabel: 'Tamil Nadu',
+    hierarchyKey: 'state_Lombardy',
+    hierarchyKeys: ['state_Lombardy'],
+    hierarchyLabel: 'Lombardy',
     hierarchyLevel: 'state',
-    hierarchyPath: 'India → South → Tamil Nadu',
+    hierarchyPath: 'Italy → North → Lombardy',
     conditions: [],
     assetCarePlan: [
       { work: 'Monthly Spare Parts & Cable Inspection', frequencyMonths: 1, templateId: 'work-template-3' }
@@ -204,18 +212,18 @@ export const INITIAL_MAINTENANCE_POLICIES: MaintenancePolicy[] = [
   },
   {
     id: 'POL-004',
-    policyName: 'Updated Frequency Example PM',
+    policyName: 'Updated Frequency Example PM - Milano',
     name: 'Updated Frequency Example PM',
     workNames: ['Updated Frequency Example PM'],
     frequency: 6,
     templateId: 'work-template-1',
     templateTitle: 'Standard AC Charger PM Checklist',
     workType: 'Station',
-    hierarchyKey: 'city_Coimbatore',
-    hierarchyKeys: ['city_Coimbatore'],
-    hierarchyLabel: 'Coimbatore',
+    hierarchyKey: 'city_Milano',
+    hierarchyKeys: ['city_Milano'],
+    hierarchyLabel: 'Milano',
     hierarchyLevel: 'city',
-    hierarchyPath: 'India → South → Tamil Nadu → Coimbatore',
+    hierarchyPath: 'Italy → North → Lombardy → Milano',
     conditions: [],
     assetCarePlan: [
       { work: 'Updated Frequency Example PM', frequencyMonths: 6, templateId: 'work-template-1' }
@@ -277,116 +285,56 @@ export const POLICY_NARROW_FIELDS: { label: string; value: PolicyNarrowField }[]
 export const POLICY_NARROW_OPERATORS = [{ label: 'is', value: 'is' as const }]
 
 export const POLICY_HIERARCHY_TREE: PolicyHierarchyNode[] = [
+  {
+    title: 'Italy',
+    key: 'country_Italy',
+    value: 'Italy',
+    level: 'country',
+    children: [
       {
-        title: 'India',
-        key: 'country_India',
-        value: 'India',
-        level: 'country',
+        title: 'North',
+        key: 'region_North',
+        value: 'North',
+        level: 'region',
         children: [
           {
-            title: 'South',
-            key: 'region_South',
-            value: 'South',
-            level: 'region',
+            title: 'Lombardy',
+            key: 'state_Lombardy',
+            value: 'Lombardy',
+            level: 'state',
             children: [
               {
-                title: 'Tamil Nadu',
-                key: 'state_Tamil_Nadu',
-                value: 'Tamil Nadu',
-                level: 'state',
+                title: 'Milano',
+                key: 'city_Milano',
+                value: 'Milano',
+                level: 'city',
                 children: [
                   {
-                    title: 'Coimbatore',
-                    key: 'city_Coimbatore',
-                    value: 'Coimbatore',
-                    level: 'city',
+                    title: 'Stazione FS Milano Centrale',
+                    key: 'station_Milano_Centrale',
+                    value: 'Stazione FS Milano Centrale',
+                    level: 'station',
                     children: [
-                      {
-                        title: 'PSG College of Technology',
-                        key: 'station_PSG',
-                        value: 'PSG College of Technology',
-                        level: 'station',
-                        children: [
-                          { title: 'CP001', key: 'cp_CP001', value: 'CP001', level: 'chargePoint' },
-                          { title: 'CP002', key: 'cp_CP002', value: 'CP002', level: 'chargePoint' }
-                        ]
-                      },
-                      {
-                        title: 'Coimbatore Airport',
-                        key: 'station_CBE_Airport',
-                        value: 'Coimbatore Airport',
-                        level: 'station',
-                        children: [
-                          { title: 'CP003', key: 'cp_CP003', value: 'CP003', level: 'chargePoint' }
-                        ]
-                      }
+                      { title: 'CP001', key: 'cp_CP001', value: 'CP001', level: 'chargePoint' },
+                      { title: 'CP002', key: 'cp_CP002', value: 'CP002', level: 'chargePoint' }
                     ]
                   },
                   {
-                    title: 'Chennai',
-                    key: 'city_Chennai',
-                    value: 'Chennai',
-                    level: 'city',
+                    title: 'Parcheggio Duomo',
+                    key: 'station_Parcheggio_Duomo',
+                    value: 'Parcheggio Duomo',
+                    level: 'station',
                     children: [
-                      {
-                        title: 'KMCH',
-                        key: 'station_KMCH',
-                        value: 'KMCH',
-                        level: 'station',
-                        children: [
-                          { title: 'CS001', key: 'cp_CS001', value: 'CS001', level: 'chargePoint' }
-                        ]
-                      }
+                      { title: 'CP003', key: 'cp_CP003', value: 'CP003', level: 'chargePoint' }
                     ]
-                  }
-                ]
-              },
-              {
-                title: 'Kerala',
-                key: 'state_Kerala',
-                value: 'Kerala',
-                level: 'state',
-                children: [
+                  },
                   {
-                    title: 'Kollam',
-                    key: 'city_Kollam',
-                    value: 'Kollam',
-                    level: 'city',
+                    title: 'Aeroporto Malpensa T2',
+                    key: 'station_Malpensa_T2',
+                    value: 'Aeroporto Malpensa T2',
+                    level: 'station',
                     children: [
-                      {
-                        title: 'Kollam | Service Co-Op',
-                        key: 'station_Kollam',
-                        value: 'Kollam | Service Co-Op',
-                        level: 'station',
-                        children: [
-                          { title: 'CP007', key: 'cp_CP007', value: 'CP007', level: 'chargePoint' }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                title: 'Karnataka',
-                key: 'state_Karnataka',
-                value: 'Karnataka',
-                level: 'state',
-                children: [
-                  {
-                    title: 'Bangalore',
-                    key: 'city_Bangalore',
-                    value: 'Bangalore',
-                    level: 'city',
-                    children: [
-                      {
-                        title: 'Bangalore Tech Park',
-                        key: 'station_BTP',
-                        value: 'Bangalore Tech Park',
-                        level: 'station',
-                        children: [
-                          { title: 'CP008', key: 'cp_CP008', value: 'CP008', level: 'chargePoint' }
-                        ]
-                      }
+                      { title: 'CP004', key: 'cp_CP004', value: 'CP004', level: 'chargePoint' }
                     ]
                   }
                 ]
@@ -394,54 +342,127 @@ export const POLICY_HIERARCHY_TREE: PolicyHierarchyNode[] = [
             ]
           },
           {
-            title: 'West',
-            key: 'region_West',
-            value: 'West',
-            level: 'region',
+            title: 'Piedmont',
+            key: 'state_Piedmont',
+            value: 'Piedmont',
+            level: 'state',
             children: [
               {
-                title: 'Goa',
-                key: 'state_Goa',
-                value: 'Goa',
-                level: 'state',
+                title: 'Torino',
+                key: 'city_Torino',
+                value: 'Torino',
+                level: 'city',
                 children: [
                   {
-                    title: 'North Goa',
-                    key: 'city_North_Goa',
-                    value: 'North Goa',
-                    level: 'city',
+                    title: 'Powy Hub Torino Centro',
+                    key: 'station_Torino_Centro',
+                    value: 'Powy Hub Torino Centro',
+                    level: 'station',
                     children: [
-                      {
-                        title: 'Goa | Azora by Ayatana',
-                        key: 'station_Goa_Azora',
-                        value: 'Goa | Azora by Ayatana',
-                        level: 'station',
-                        children: [
-                          { title: 'CS002', key: 'cp_CS002', value: 'CS002', level: 'chargePoint' }
-                        ]
-                      }
+                      { title: 'CP005', key: 'cp_CP005', value: 'CP005', level: 'chargePoint' }
+                    ]
+                  },
+                  {
+                    title: 'Lingotto Fiere',
+                    key: 'station_Lingotto_Fiere',
+                    value: 'Lingotto Fiere',
+                    level: 'station',
+                    children: [
+                      { title: 'CP006', key: 'cp_CP006', value: 'CP006', level: 'chargePoint' }
                     ]
                   }
                 ]
-              },
+              }
+            ]
+          },
+          {
+            title: 'Emilia-Romagna',
+            key: 'state_Emilia_Romagna',
+            value: 'Emilia-Romagna',
+            level: 'state',
+            children: [
               {
-                title: 'Maharashtra',
-                key: 'state_Maharashtra',
-                value: 'Maharashtra',
-                level: 'state',
+                title: 'Bologna',
+                key: 'city_Bologna',
+                value: 'Bologna',
+                level: 'city',
                 children: [
                   {
-                    title: 'Mumbai',
-                    key: 'city_Mumbai',
-                    value: 'Mumbai',
-                    level: 'city',
+                    title: 'Autostrada A1 Area Servizio',
+                    key: 'station_Autostrada_A1',
+                    value: 'Autostrada A1 Area Servizio',
+                    level: 'station',
                     children: [
-                      {
-                        title: 'Mumbai Central Hub',
-                        key: 'station_Mumbai',
-                        value: 'Mumbai Central Hub',
-                        level: 'station'
-                      }
+                      { title: 'CP007', key: 'cp_CP007', value: 'CP007', level: 'chargePoint' },
+                      { title: 'CP008', key: 'cp_CP008', value: 'CP008', level: 'chargePoint' }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        title: 'Central',
+        key: 'region_Central',
+        value: 'Central',
+        level: 'region',
+        children: [
+          {
+            title: 'Lazio',
+            key: 'state_Lazio',
+            value: 'Lazio',
+            level: 'state',
+            children: [
+              {
+                title: 'Roma',
+                key: 'city_Roma',
+                value: 'Roma',
+                level: 'city',
+                children: [
+                  {
+                    title: 'Aeroporto di Roma Fiumicino',
+                    key: 'station_Roma_Fiumicino',
+                    value: 'Aeroporto di Roma Fiumicino',
+                    level: 'station',
+                    children: [
+                      { title: 'CP009', key: 'cp_CP009', value: 'CP009', level: 'chargePoint' },
+                      { title: 'CP010', key: 'cp_CP010', value: 'CP010', level: 'chargePoint' }
+                    ]
+                  },
+                  {
+                    title: 'Stazione Termini',
+                    key: 'station_Roma_Termini',
+                    value: 'Stazione Termini',
+                    level: 'station',
+                    children: [
+                      { title: 'CP011', key: 'cp_CP011', value: 'CP011', level: 'chargePoint' }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: 'Tuscany',
+            key: 'state_Tuscany',
+            value: 'Tuscany',
+            level: 'state',
+            children: [
+              {
+                title: 'Firenze',
+                key: 'city_Firenze',
+                value: 'Firenze',
+                level: 'city',
+                children: [
+                  {
+                    title: 'Centro Commerciale Firenze Nord',
+                    key: 'station_Firenze_Nord',
+                    value: 'Centro Commerciale Firenze Nord',
+                    level: 'station',
+                    children: [
+                      { title: 'CP012', key: 'cp_CP012', value: 'CP012', level: 'chargePoint' }
                     ]
                   }
                 ]
@@ -450,6 +471,8 @@ export const POLICY_HIERARCHY_TREE: PolicyHierarchyNode[] = [
           }
         ]
       }
+    ]
+  }
 ]
 
 const HIERARCHY_LEVEL_LABEL: Record<PolicyHierarchyLevel, string> = {
@@ -487,7 +510,7 @@ export function getHierarchyMeta(key?: string): {
   level: PolicyHierarchyLevel
   path: string
 } {
-  const resolvedKey = key === 'root' ? 'country_India' : key
+  const resolvedKey = key === 'root' ? 'country_Italy' : key
   const entry = FLAT_HIERARCHY.find((item) => item.node.key === resolvedKey)
   if (!entry) {
     return { label: '', level: 'country', path: '' }
@@ -553,7 +576,7 @@ export function getPolicyHierarchyKeys(
     : (policy.hierarchyKey ? [policy.hierarchyKey] : [])
   return Array.from(new Set(
     raw
-      .map((key) => (key === 'root' ? 'country_India' : key))
+      .map((key) => (key === 'root' ? 'country_Italy' : key))
       .filter((key): key is string => Boolean(key))
   ))
 }
@@ -598,7 +621,7 @@ export function formatHierarchyNodeLabel(key: string): string {
 }
 
 export function formatHierarchyBreadcrumb(key?: string): string {
-  const resolvedKey = key === 'root' ? 'country_India' : key
+  const resolvedKey = key === 'root' ? 'country_Italy' : key
   if (!resolvedKey) return ''
   const entry = FLAT_HIERARCHY.find((item) => item.node.key === resolvedKey)
   if (!entry) {
@@ -677,7 +700,7 @@ export function expandHierarchyKeys(keys: string[]): string[] {
   const expanded = new Set<string>()
   keys.forEach((key) => {
     if (!key) return
-    const resolved = key === 'root' ? 'country_India' : key
+    const resolved = key === 'root' ? 'country_Italy' : key
     expanded.add(resolved)
     getDescendantKeys(resolved).forEach((descendant) => expanded.add(descendant))
   })
@@ -698,7 +721,7 @@ export type MaintenanceTaskPolicyMatchInput = {
   chargerType?: string
 }
 
-/** Map a task state name to a hierarchy key (falls back to country for unknown Indian states). */
+/** Map a task state name to a hierarchy key (falls back to country for unknown states). */
 export function resolveTaskHierarchyKey(task: MaintenanceTaskPolicyMatchInput): string | undefined {
   const stateName = (task.state || '').trim()
   if (!stateName) return undefined
@@ -710,8 +733,8 @@ export function resolveTaskHierarchyKey(task: MaintenanceTaskPolicyMatchInput): 
   )
   if (stateEntry) return stateEntry.node.key
 
-  // Unknown state still sits under India so country-level policies can cover it.
-  return 'country_India'
+  // Unknown state still sits under Italy so country-level policies can cover it.
+  return 'country_Italy'
 }
 
 /**
@@ -963,7 +986,7 @@ export function filterHierarchyTree(
 export const INITIAL_PM_POLICIES: PMPolicy[] = [
   {
     id: 'POL-001',
-    name: 'Global default',
+    name: 'Italy National Default',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'J. Carter',
     approver2: 'S. Hayes',
@@ -971,8 +994,8 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     assignee: ['Mike Chen', 'Emma Davis'],
     reactiveApprover1: 'Marcus Vance',
     reactiveApprover2: 'Helen Cho',
-    reactiveLeadAssignee: 'Vikram Malhotra',
-    reactiveAssignee: ['Kavita Rao', 'Arun Patel'],
+    reactiveLeadAssignee: 'Marco Rossi',
+    reactiveAssignee: ['Matteo Bianchi', 'Sofia Ricci'],
     works: [
       { name: 'Quarterly General Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 },
       { name: 'Emergency Stop & Safety Interlock Check', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
@@ -982,11 +1005,11 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
       { scope: 'Cable & Connector Physical Damage', priority: 'High', sla: '4 Hours Response', workflow: 'Lead assigns on-call field technician' },
       { scope: 'Payment Terminal & Screen Unresponsive', priority: 'Medium', sla: '8 Hours Response', workflow: 'Standard ticket validation and technician assignment' }
     ],
-    hierarchyKey: 'country_India',
-    hierarchyKeys: ['country_India'],
-    hierarchyLabel: 'India',
+    hierarchyKey: 'country_Italy',
+    hierarchyKeys: ['country_Italy'],
+    hierarchyLabel: 'Italy',
     hierarchyLevel: 'country',
-    hierarchyPath: 'India',
+    hierarchyPath: 'Italy',
     conditions: [],
     status: 'fallback',
     isDefault: true,
@@ -994,7 +1017,7 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
   },
   {
     id: 'POL-002',
-    name: 'South default',
+    name: 'North Italy Regional Policy',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'S. Hayes',
     approver2: 'A. Brooks',
@@ -1002,8 +1025,8 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     assignee: ['Lisa Rodriguez'],
     reactiveApprover1: 'Andrea Meuschke',
     reactiveApprover2: 'Carlos Mendez',
-    reactiveLeadAssignee: 'Rajesh Nair',
-    reactiveAssignee: ['Sanjay Kumar', 'Deepa Nair'],
+    reactiveLeadAssignee: 'Alessandro Ferrari',
+    reactiveAssignee: ['Luca Romano', 'Giulia Colombo'],
     works: [
       { name: 'Monthly Regional Fleet Health Check', templateTitle: 'Standard AC Charger PM Checklist', frequency: 1 },
       { name: 'Quarterly Power Distribution Audit', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
@@ -1013,18 +1036,18 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
       { scope: 'Charger Dispenser Gun Jam / Lock Failure', priority: 'High', sla: '4 Hours Response', workflow: 'Rapid dispatch to station field engineer' },
       { scope: 'Network Connectivity Drop & Modem Fault', priority: 'Medium', sla: '6 Hours Response', workflow: 'Remote diagnostic & local sim replacement' }
     ],
-    hierarchyKey: 'region_South',
-    hierarchyKeys: ['region_South'],
-    hierarchyLabel: 'South',
+    hierarchyKey: 'region_North',
+    hierarchyKeys: ['region_North'],
+    hierarchyLabel: 'North',
     hierarchyLevel: 'region',
-    hierarchyPath: 'India → South',
+    hierarchyPath: 'Italy → North',
     conditions: [],
     status: 'active',
     createdAt: '2026-01-20'
   },
   {
     id: 'POL-003',
-    name: 'Tamil Nadu default',
+    name: 'Lombardy Regional Policy',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'M. Rivera',
     approver2: 'Andrea Meuschke',
@@ -1032,10 +1055,10 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     assignee: ['Maria Garcia', 'John Smith', 'Anna Lee'],
     reactiveApprover1: 'S. Hayes',
     reactiveApprover2: 'J. Carter',
-    reactiveLeadAssignee: 'Priya Sundaram',
-    reactiveAssignee: ['Karthik Raja', 'M. Anitha'],
+    reactiveLeadAssignee: 'Francesco Conti',
+    reactiveAssignee: ['Davide Bruno', 'Chiara Gallo'],
     works: [
-      { name: 'Tamil Nadu State Routine PM Audit', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 },
+      { name: 'Lombardy Region Routine PM Audit', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 },
       { name: 'Earth Pit & Surge Protection Check', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
     ],
     reactiveWorkScopes: [
@@ -1044,18 +1067,18 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
       { scope: 'Power Module & Inverter Failure', priority: 'Critical', sla: '3 Hours Response', workflow: 'OEM power stack diagnostic & module replacement' },
       { scope: 'OCPP Network & Controller Communication Fault', priority: 'Medium', sla: '8 Hours Response', workflow: 'Modem, SIM & controller reset / firmware reload' }
     ],
-    hierarchyKey: 'state_Tamil_Nadu',
-    hierarchyKeys: ['state_Tamil_Nadu'],
-    hierarchyLabel: 'Tamil Nadu',
+    hierarchyKey: 'state_Lombardy',
+    hierarchyKeys: ['state_Lombardy'],
+    hierarchyLabel: 'Lombardy',
     hierarchyLevel: 'state',
-    hierarchyPath: 'India → South → Tamil Nadu',
+    hierarchyPath: 'Italy → North → Lombardy',
     conditions: [],
     status: 'active',
     createdAt: '2026-02-01'
   },
   {
     id: 'POL-004',
-    name: 'Exicom — Tamil Nadu AMC',
+    name: 'Alpitronic & ABB — Lombardy AMC',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'Emily Davis',
     approver2: 'David Kim',
@@ -1063,10 +1086,10 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     assignee: ['Nurse Sarah Park', 'Mike Chen'],
     reactiveApprover1: 'Sarah Connor',
     reactiveApprover2: 'Alex Vance',
-    reactiveLeadAssignee: 'Gordon Freeman',
-    reactiveAssignee: ['Elena Fisher', 'Nathan Drake'],
+    reactiveLeadAssignee: 'Giorgio Moretti',
+    reactiveAssignee: ['Elena Costa', 'Roberto Fontana'],
     works: [
-      { name: 'Exicom OEM Routine Check', templateTitle: 'Exicom OEM Routine Check', frequency: 3 },
+      { name: 'Alpitronic OEM Routine Check', templateTitle: 'Exicom OEM Routine Check', frequency: 3 },
       { name: 'Power Module & Thermal Inspection', templateTitle: 'DC Fast Charger PM Routine', frequency: 6 }
     ],
     reactiveWorkScopes: [
@@ -1075,18 +1098,18 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
       { scope: 'Power Module & Inverter Failure', priority: 'Critical', sla: '3 Hours Response', workflow: 'OEM power stack diagnostic & module replacement' },
       { scope: 'OCPP Network & Controller Communication Fault', priority: 'Medium', sla: '8 Hours Response', workflow: 'Modem, SIM & controller reset / firmware reload' }
     ],
-    hierarchyKey: 'state_Tamil_Nadu',
-    hierarchyKeys: ['state_Tamil_Nadu'],
-    hierarchyLabel: 'Tamil Nadu',
+    hierarchyKey: 'state_Lombardy',
+    hierarchyKeys: ['state_Lombardy'],
+    hierarchyLabel: 'Lombardy',
     hierarchyLevel: 'state',
-    hierarchyPath: 'India → South → Tamil Nadu',
-    conditions: [{ field: 'oem', operator: 'is', values: ['Exicom'] }],
+    hierarchyPath: 'Italy → North → Lombardy',
+    conditions: [{ field: 'oem', operator: 'is', values: ['Alpitronic'] }],
     status: 'active',
     createdAt: '2026-02-10'
   },
   {
     id: 'POL-005',
-    name: 'Karnataka Fast Charger Policy',
+    name: 'Emilia-Romagna Fast Charger Policy',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'Andrea Meuschke',
     approver2: 'Alex Rodriguez',
@@ -1094,8 +1117,8 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     assignee: ['Sophie Turner', 'Ryan Adams'],
     reactiveApprover1: 'A. Brooks',
     reactiveApprover2: 'Emily Davis',
-    reactiveLeadAssignee: 'Chetan Gowda',
-    reactiveAssignee: ['Naveen Prasad', 'Pooja Hegde'],
+    reactiveLeadAssignee: 'Enrico Santoro',
+    reactiveAssignee: ['Paolo Rinaldi', 'Martina Caruso'],
     works: [
       { name: 'DC Fast Charger Bi-Monthly Service', templateTitle: 'DC Fast Charger PM Routine', frequency: 2 },
       { name: 'Cooling Loop & Liquid Chiller Inspection', templateTitle: 'DC Fast Charger PM Routine', frequency: 4 }
@@ -1104,18 +1127,18 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
       { scope: 'High Voltage DC Isolation Fault', priority: 'Critical', sla: '2 Hours Response', workflow: 'Rapid dispatch of certified DC fast charging specialist' },
       { scope: 'CCS2 Connector Temperature Sensor Error', priority: 'High', sla: '3 Hours Response', workflow: 'Connector handle thermistor diagnostic & swap' }
     ],
-    hierarchyKey: 'state_Karnataka',
-    hierarchyKeys: ['state_Karnataka'],
-    hierarchyLabel: 'Karnataka',
+    hierarchyKey: 'state_Emilia_Romagna',
+    hierarchyKeys: ['state_Emilia_Romagna'],
+    hierarchyLabel: 'Emilia-Romagna',
     hierarchyLevel: 'state',
-    hierarchyPath: 'India → South → Karnataka',
+    hierarchyPath: 'Italy → North → Emilia-Romagna',
     conditions: [{ field: 'chargerType', operator: 'is', values: ['DC'] }],
     status: 'active',
     createdAt: '2026-02-15'
   },
   {
     id: 'POL-006',
-    name: 'Bangalore Tech Park Dedicated',
+    name: 'Milano Centrale Transit Hub Policy',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'J. Carter',
     approver2: 'S. Hayes',
@@ -1123,26 +1146,26 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     assignee: ['Jessica Kim'],
     reactiveApprover1: 'M. Rivera',
     reactiveApprover2: 'David Kim',
-    reactiveLeadAssignee: 'Anand Rao',
-    reactiveAssignee: ['Sunil Shetty'],
+    reactiveLeadAssignee: 'Fabio Ferrara',
+    reactiveAssignee: ['Alessio De Luca'],
     works: [
       { name: 'Tech Park Charger Bi-Weekly Audit', templateTitle: 'Standard AC Charger PM Checklist', frequency: 1 }
     ],
     reactiveWorkScopes: [
       { scope: 'Fleet Hub Unscheduled Power Outage', priority: 'Critical', sla: '1 Hour Response', workflow: 'Dedicated on-campus technician emergency dispatch' }
     ],
-    hierarchyKey: 'station_BTP',
-    hierarchyKeys: ['station_BTP'],
-    hierarchyLabel: 'Bangalore Tech Park',
+    hierarchyKey: 'station_Milano_Centrale',
+    hierarchyKeys: ['station_Milano_Centrale'],
+    hierarchyLabel: 'Stazione FS Milano Centrale',
     hierarchyLevel: 'station',
-    hierarchyPath: 'India → South → Karnataka → Bangalore → Bangalore Tech Park',
+    hierarchyPath: 'Italy → North → Lombardy → Milano → Stazione FS Milano Centrale',
     conditions: [],
     status: 'active',
     createdAt: '2026-02-20'
   },
   {
     id: 'POL-007',
-    name: 'West Region Hub Policy',
+    name: 'Central Italy Corridor Policy',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'A. Brooks',
     approver2: 'M. Rivera',
@@ -1150,54 +1173,55 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     assignee: ['Daniel Lee', 'Rachel Green'],
     reactiveApprover1: 'S. Hayes',
     reactiveApprover2: 'Andrea Meuschke',
-    reactiveLeadAssignee: 'Nikhil Patil',
-    reactiveAssignee: ['Sneha Joshi', 'Rahul Deshmukh'],
+    reactiveLeadAssignee: 'Simone Leone',
+    reactiveAssignee: ['Federico Villa', 'Silvia Longo'],
     works: [
-      { name: 'Western Corridor Monthly PM', templateTitle: 'Standard AC Charger PM Checklist', frequency: 1 },
+      { name: 'Central Corridor Monthly PM', templateTitle: 'Standard AC Charger PM Checklist', frequency: 1 },
       { name: 'Substation Transformer Periodic Inspection', templateTitle: 'Transformer & Switchgear Check', frequency: 6 }
     ],
     reactiveWorkScopes: [
-      { scope: 'Western Hub Grid Drop & Emergency Repair', priority: 'Critical', sla: '2 Hours Response', workflow: 'West Region Approver immediate sign-off' }
+      { scope: 'Central Hub Grid Drop & Emergency Repair', priority: 'Critical', sla: '2 Hours Response', workflow: 'Central Region Approver immediate sign-off' }
     ],
-    hierarchyKey: 'region_West',
-    hierarchyKeys: ['region_West'],
-    hierarchyLabel: 'West',
+    hierarchyKey: 'region_Central',
+    hierarchyKeys: ['region_Central'],
+    hierarchyLabel: 'Central',
     hierarchyLevel: 'region',
-    hierarchyPath: 'India → West',
+    hierarchyPath: 'Italy → Central',
     conditions: [],
     status: 'active',
     createdAt: '2026-02-25'
   },
   {
     id: 'POL-008',
-    name: 'Goa Azora Station Maintenance',
+    name: 'Roma Fiumicino Airport PM Policy',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
-    approver1: 'M. Rivera',
-    approver2: 'Emily Davis',
-    leadAssignee: 'Kevin Martinez',
-    assignee: ['Lisa Wang'],
-    reactiveApprover1: 'Alex Rodriguez',
-    reactiveApprover2: 'Carlos Mendez',
-    reactiveLeadAssignee: 'Rohan Fernandes',
-    reactiveAssignee: ['Denzil Dias'],
+    approver1: 'Emily Davis',
+    approver2: 'A. Brooks',
+    leadAssignee: 'Zoe Martin',
+    assignee: ['Karthik Raman'],
+    reactiveApprover1: 'Sarah Connor',
+    reactiveApprover2: 'Andrea Meuschke',
+    reactiveLeadAssignee: 'Daniele Martinelli',
+    reactiveAssignee: ['Gianluca Gatti'],
     works: [
-      { name: 'Coastal Station Salt-Air & Corrosion Check', templateTitle: 'Standard AC Charger PM Checklist', frequency: 1 }
+      { name: 'Airport Fleet Rapid Charger Service', templateTitle: 'DC Fast Charger PM Routine', frequency: 1 },
+      { name: 'Surge Protection & Earthing Verification', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
     ],
     reactiveWorkScopes: [
-      { scope: 'Severe Ground Leakage Current Tripping', priority: 'Critical', sla: '2 Hours Response', workflow: 'Local Goa engineer priority dispatch' }
+      { scope: 'Airport VIP Bay Charger Down', priority: 'Critical', sla: '1 Hour Response', workflow: 'Immediate dispatch with airport apron security clearance' }
     ],
-    hierarchyKey: 'station_Goa_Azora',
-    hierarchyKeys: ['station_Goa_Azora'],
-    hierarchyLabel: 'Goa | Azora by Ayatana',
+    hierarchyKey: 'station_Roma_Fiumicino',
+    hierarchyKeys: ['station_Roma_Fiumicino'],
+    hierarchyLabel: 'Aeroporto di Roma Fiumicino',
     hierarchyLevel: 'station',
-    hierarchyPath: 'India → West → Goa → North Goa → Goa | Azora by Ayatana',
+    hierarchyPath: 'Italy → Central → Lazio → Roma → Aeroporto di Roma Fiumicino',
     conditions: [],
     status: 'active',
     createdAt: '2026-03-01'
   },
   {
     id: 'POL-009',
-    name: 'Mumbai Central High-Power Policy',
+    name: 'Torino High-Power DC Policy',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
     approver1: 'Alex Rodriguez',
     approver2: 'David Kim',
@@ -1205,8 +1229,8 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     assignee: ['Patricia Davis', 'Steve Wilson', 'Karen Brown'],
     reactiveApprover1: 'Sarah Johnson',
     reactiveApprover2: 'Marcus Vance',
-    reactiveLeadAssignee: 'Siddharth Roy',
-    reactiveAssignee: ['Tanvi Shinde', 'Mahesh Mane'],
+    reactiveLeadAssignee: 'Riccardo Barbieri',
+    reactiveAssignee: ['Lorenzo Serra', 'Camilla Marchetti'],
     works: [
       { name: 'Ultra-Fast Charger Liquid Cooling Service', templateTitle: 'DC Fast Charger PM Routine', frequency: 2 },
       { name: 'Heavy Duty Cable Assembly Test', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
@@ -1215,18 +1239,18 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
       { scope: 'Chiller Unit Pump Failure & Overheat', priority: 'Critical', sla: '1 Hour Response', workflow: 'High-Power DC certified rapid response crew' },
       { scope: 'Emergency Stop Activated / Button Jammed', priority: 'High', sla: '2 Hours Response', workflow: 'On-site verification and electrical reset' }
     ],
-    hierarchyKey: 'station_Mumbai',
-    hierarchyKeys: ['station_Mumbai'],
-    hierarchyLabel: 'Mumbai Central Hub',
+    hierarchyKey: 'station_Torino_Centro',
+    hierarchyKeys: ['station_Torino_Centro'],
+    hierarchyLabel: 'Powy Hub Torino Centro',
     hierarchyLevel: 'station',
-    hierarchyPath: 'India → West → Maharashtra → Mumbai → Mumbai Central Hub',
+    hierarchyPath: 'Italy → North → Piedmont → Torino → Powy Hub Torino Centro',
     conditions: [{ field: 'chargerType', operator: 'is', values: ['DC'] }],
     status: 'active',
     createdAt: '2026-03-05'
   },
   {
     id: 'POL-010',
-    name: 'Kollam Service Co-Op Policy',
+    name: 'Firenze Nord Commercial Fleet Policy',
     appliesTo: ['Reactive Maintenance', 'Preventive Maintenance'],
     approver1: 'David Kim',
     approver2: 'J. Carter',
@@ -1234,47 +1258,46 @@ export const INITIAL_PM_POLICIES: PMPolicy[] = [
     assignee: ['George Mathew'],
     reactiveApprover1: 'Helen Cho',
     reactiveApprover2: 'S. Hayes',
-    reactiveLeadAssignee: 'Anupama Varma',
-    reactiveAssignee: ['Manoj Nair'],
+    reactiveLeadAssignee: 'Vincenzo Vitale',
+    reactiveAssignee: ['Stefano Galli'],
     works: [
-      { name: 'Kerala Hub Quarterly PM Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 }
+      { name: 'Tuscany Hub Quarterly PM Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 }
     ],
     reactiveWorkScopes: [
-      { scope: 'Monsoon Water Ingress & Ground Fault', priority: 'Critical', sla: '2 Hours Response', workflow: 'Enclosure water tightness inspection and seal repair' }
+      { scope: 'Severe Ground Leakage Current Tripping', priority: 'Critical', sla: '2 Hours Response', workflow: 'Local Firenze engineer priority dispatch' }
     ],
-    hierarchyKey: 'station_Kollam',
-    hierarchyKeys: ['station_Kollam'],
-    hierarchyLabel: 'Kollam | Service Co-Op',
+    hierarchyKey: 'station_Firenze_Nord',
+    hierarchyKeys: ['station_Firenze_Nord'],
+    hierarchyLabel: 'Centro Commerciale Firenze Nord',
     hierarchyLevel: 'station',
-    hierarchyPath: 'India → South → Kerala → Kollam → Kollam | Service Co-Op',
+    hierarchyPath: 'Italy → Central → Tuscany → Firenze → Centro Commerciale Firenze Nord',
     conditions: [],
     status: 'active',
     createdAt: '2026-03-10'
   },
   {
     id: 'POL-011',
-    name: 'Coimbatore Airport Fast Charging',
+    name: 'Autostrada A1 Highway PM Policy',
     appliesTo: ['Preventive Maintenance', 'Reactive Maintenance'],
-    approver1: 'Emily Davis',
-    approver2: 'A. Brooks',
-    leadAssignee: 'Zoe Martin',
-    assignee: ['Karthik Raman'],
-    reactiveApprover1: 'Sarah Connor',
-    reactiveApprover2: 'Andrea Meuschke',
-    reactiveLeadAssignee: 'Senthil Nathan',
-    reactiveAssignee: ['Balaji Prasad'],
+    approver1: 'M. Rivera',
+    approver2: 'Emily Davis',
+    leadAssignee: 'Kevin Martinez',
+    assignee: ['Lisa Wang'],
+    reactiveApprover1: 'Alex Rodriguez',
+    reactiveApprover2: 'Carlos Mendez',
+    reactiveLeadAssignee: 'Massimo Grassi',
+    reactiveAssignee: ['Claudio Monti'],
     works: [
-      { name: 'Airport Fleet Rapid Charger Service', templateTitle: 'DC Fast Charger PM Routine', frequency: 1 },
-      { name: 'Surge Protection & Earthing Verification', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
+      { name: 'Highway Fast Charging Rigorous Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 1 }
     ],
     reactiveWorkScopes: [
-      { scope: 'Airport VIP Bay Charger Down', priority: 'Critical', sla: '1 Hour Response', workflow: 'Immediate dispatch with airport apron security clearance' }
+      { scope: 'Corridor Fast Charger Breakdown', priority: 'Critical', sla: '1 Hour Response', workflow: 'Motorway field crew emergency dispatch' }
     ],
-    hierarchyKey: 'station_CBE_Airport',
-    hierarchyKeys: ['station_CBE_Airport'],
-    hierarchyLabel: 'Coimbatore Airport',
+    hierarchyKey: 'station_Autostrada_A1',
+    hierarchyKeys: ['station_Autostrada_A1'],
+    hierarchyLabel: 'Autostrada A1 Area Servizio',
     hierarchyLevel: 'station',
-    hierarchyPath: 'India → South → Tamil Nadu → Coimbatore → Coimbatore Airport',
+    hierarchyPath: 'Italy → North → Emilia-Romagna → Bologna → Autostrada A1 Area Servizio',
     conditions: [],
     status: 'active',
     createdAt: '2026-03-12'
@@ -1313,4 +1336,22 @@ export const parsePmFrequencyMonths = (frequency: number | string | undefined): 
     Annual: 12
   }
   return legacy[trimmed]
+}
+
+export type PmFrequencyUnit = 'days' | 'weeks' | 'months'
+
+export const parsePmFrequency = (
+  frequency: number | string | undefined
+): { value: number; unit: PmFrequencyUnit } | undefined => {
+  const months = parsePmFrequencyMonths(frequency)
+  if (months !== undefined) return { value: months, unit: 'months' }
+  if (typeof frequency === 'string') {
+    const m = frequency.trim().match(/^(\d+(?:\.\d+)?)\s*(days?|weeks?|months?)$/i)
+    if (m) {
+      const u = m[2].toLowerCase()
+      const unit: PmFrequencyUnit = u.startsWith('day') ? 'days' : u.startsWith('week') ? 'weeks' : 'months'
+      return { value: parseFloat(m[1]), unit }
+    }
+  }
+  return undefined
 }

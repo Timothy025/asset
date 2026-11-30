@@ -149,308 +149,192 @@ const renderPolicyHoverCard = (policyNames: string[] | string) => {
 // ── Multi-level Cascader Hierarchy Data using REAL Country Names and REAL Application Policies ──
 const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
   {
-    id: 'country_India',
-    name: 'India',
+    id: 'country_Italy',
+    name: 'Italy',
     level: 'country',
     policyName: undefined,
     isCovered: false,
-    coveredCount: 49,
-    totalCount: 53,
-    uncoveredCount: 4,
+    coveredCount: 16,
+    totalCount: 18,
+    uncoveredCount: 2,
     children: [
-      {
-        id: 'region_South',
-        name: 'South',
-        level: 'region',
-        policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-        isCovered: false,
-        coveredCount: 34,
-        totalCount: 38,
-        uncoveredCount: 4,
-        children: [
-          {
-            id: 'state_Tamil_Nadu',
-            name: 'Tamil Nadu',
-            level: 'state',
-            policyName: 'Monthly Spare Parts & Cable Inspection',
-            isCovered: true,
-            coveredCount: 24,
-            totalCount: 27,
-            uncoveredCount: 3,
-            children: [
-              {
-                id: 'ct_ac_tn',
-                name: 'AC Charger',
-                level: 'chargerType',
-                policyName: undefined,
-                isCovered: false,
-                coveredCount: 15,
-                totalCount: 16,
-                uncoveredCount: 1,
-                children: [
-                  {
-                    id: 'oem_delta_ac',
-                    name: 'Delta',
-                    level: 'oem',
-                    policyName: undefined,
-                    isCovered: false,
-                    coveredCount: 0,
-                    totalCount: 1,
-                    uncoveredCount: 1,
-                    chargers: 1
-                  },
-                  {
-                    id: 'oem_abb_ac',
-                    name: 'ABB',
-                    level: 'oem',
-                    policyName: 'Quarterly AC Station General PM',
-                    isCovered: true,
-                    coveredCount: 15,
-                    totalCount: 15,
-                    uncoveredCount: 0,
-                    chargers: 15
-                  },
-                  {
-                    id: 'oem_schneider_ac',
-                    name: 'Schneider Electric',
-                    level: 'oem',
-                    policyName: 'AC Charger Fleet Maintenance',
-                    isCovered: true,
-                    coveredCount: 8,
-                    totalCount: 8,
-                    uncoveredCount: 0,
-                    chargers: 8
-                  }
-                ]
-              },
-              {
-                id: 'ct_dc_tn',
-                name: 'DC Fast Charger',
-                level: 'chargerType',
-                policyName: undefined,
-                isCovered: false,
-                coveredCount: 26,
-                totalCount: 28,
-                uncoveredCount: 2,
-                children: [
-                  {
-                    id: 'oem_kempower_dc',
-                    name: 'Kempower',
-                    level: 'oem',
-                    policyName: undefined,
-                    isCovered: false,
-                    coveredCount: 0,
-                    totalCount: 2,
-                    uncoveredCount: 2,
-                    chargers: 2
-                  },
-                  {
-                    id: 'oem_exicom_dc',
-                    name: 'Exicom',
-                    level: 'oem',
-                    policyName: 'Exicom — Tamil Nadu AMC',
-                    isCovered: true,
-                    coveredCount: 18,
-                    totalCount: 18,
-                    uncoveredCount: 0,
-                    chargers: 18
-                  },
-                  {
-                    id: 'oem_abb_dc',
-                    name: 'ABB',
-                    level: 'oem',
-                    policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-                    isCovered: true,
-                    coveredCount: 14,
-                    totalCount: 14,
-                    uncoveredCount: 0,
-                    chargers: 14
-                  },
-                  {
-                    id: 'oem_tellus_dc',
-                    name: 'TellusPower',
-                    level: 'oem',
-                    policyName: 'DC Fast Charger General PM',
-                    isCovered: true,
-                    coveredCount: 12,
-                    totalCount: 12,
-                    uncoveredCount: 0,
-                    chargers: 12
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            id: 'state_Karnataka',
-            name: 'Karnataka',
-            level: 'state',
-            policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-            isCovered: false,
-            coveredCount: 10,
-            totalCount: 11,
-            uncoveredCount: 1,
-            children: [
-              {
-                id: 'ct_dc_ka',
-                name: 'DC Fast Charger',
-                level: 'chargerType',
-                policyName: undefined,
-                isCovered: false,
-                coveredCount: 10,
-                totalCount: 11,
-                uncoveredCount: 1,
-                children: [
-                  {
-                    id: 'oem_kempower_ka',
-                    name: 'Kempower',
-                    level: 'oem',
-                    policyName: undefined,
-                    isCovered: false,
-                    coveredCount: 0,
-                    totalCount: 1,
-                    uncoveredCount: 1,
-                    chargers: 1
-                  },
-                  {
-                    id: 'oem_abb_ka',
-                    name: 'ABB',
-                    level: 'oem',
-                    policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-                    isCovered: true,
-                    coveredCount: 10,
-                    totalCount: 10,
-                    uncoveredCount: 0,
-                    chargers: 10
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            id: 'state_Kerala',
-            name: 'Kerala',
-            level: 'state',
-            policyName: 'Quarterly AC Station General PM',
-            isCovered: true,
-            coveredCount: 8,
-            totalCount: 8,
-            uncoveredCount: 0,
-            children: [
-              {
-                id: 'ct_ac_kl',
-                name: 'AC Charger',
-                level: 'chargerType',
-                policyName: 'Quarterly AC Station General PM',
-                isCovered: true,
-                coveredCount: 8,
-                totalCount: 8,
-                uncoveredCount: 0,
-                children: [
-                  {
-                    id: 'oem_schneider_kl',
-                    name: 'Schneider Electric',
-                    level: 'oem',
-                    policyName: 'Quarterly AC Station General PM',
-                    isCovered: true,
-                    coveredCount: 8,
-                    totalCount: 8,
-                    uncoveredCount: 0,
-                    chargers: 8
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'region_West',
-        name: 'West',
-        level: 'region',
-        policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-        isCovered: true,
-        coveredCount: 15,
-        totalCount: 15,
-        uncoveredCount: 0,
-        children: [
-          {
-            id: 'state_Maharashtra',
-            name: 'Maharashtra',
-            level: 'state',
-            policyName: 'Monthly India Charger Fleet PM',
-            isCovered: true,
-            coveredCount: 15,
-            totalCount: 15,
-            uncoveredCount: 0,
-            children: [
-              {
-                id: 'ct_dc_mh',
-                name: 'DC Fast Charger',
-                level: 'chargerType',
-                policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-                isCovered: true,
-                coveredCount: 15,
-                totalCount: 15,
-                uncoveredCount: 0,
-                children: [
-                  {
-                    id: 'oem_abb_mh',
-                    name: 'ABB',
-                    level: 'oem',
-                    policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
-                    isCovered: true,
-                    coveredCount: 15,
-                    totalCount: 15,
-                    uncoveredCount: 0,
-                    chargers: 15
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
       {
         id: 'region_North',
         name: 'North',
         level: 'region',
-        policyName: 'Monthly India Charger Fleet PM',
-        isCovered: true,
-        coveredCount: 12,
-        totalCount: 12,
-        uncoveredCount: 0,
+        policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+        isCovered: false,
+        coveredCount: 10,
+        totalCount: 11,
+        uncoveredCount: 1,
         children: [
           {
-            id: 'state_Delhi',
-            name: 'Delhi',
+            id: 'state_Lombardy',
+            name: 'Lombardy',
             level: 'state',
-            policyName: 'Monthly India Charger Fleet PM',
-            isCovered: true,
-            coveredCount: 12,
-            totalCount: 12,
-            uncoveredCount: 0,
+            policyName: 'Alpitronic — Lombardy AMC',
+            isCovered: false,
+            coveredCount: 5,
+            totalCount: 6,
+            uncoveredCount: 1,
             children: [
               {
-                id: 'ct_dc_dl',
+                id: 'ct_ac_lombardy',
+                name: 'AC Charger',
+                level: 'chargerType',
+                policyName: undefined,
+                isCovered: false,
+                coveredCount: 2,
+                totalCount: 3,
+                uncoveredCount: 1,
+                children: [
+                  {
+                    id: 'oem_delta_lombardy',
+                    name: 'Delta',
+                    level: 'oem',
+                    policyName: undefined,
+                    isCovered: false,
+                    coveredCount: 0,
+                    totalCount: 1,
+                    uncoveredCount: 1,
+                    chargers: 1
+                  },
+                  {
+                    id: 'oem_abb_ac_lombardy',
+                    name: 'ABB',
+                    level: 'oem',
+                    policyName: 'Quarterly AC Station General PM',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  },
+                  {
+                    id: 'oem_schneider_ac_lombardy',
+                    name: 'Schneider Electric',
+                    level: 'oem',
+                    policyName: 'AC Charger Fleet Maintenance',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  }
+                ]
+              },
+              {
+                id: 'ct_dc_lombardy',
                 name: 'DC Fast Charger',
                 level: 'chargerType',
-                policyName: 'Monthly India Charger Fleet PM',
+                policyName: undefined,
                 isCovered: true,
-                coveredCount: 12,
-                totalCount: 12,
+                coveredCount: 3,
+                totalCount: 3,
                 uncoveredCount: 0,
                 children: [
                   {
-                    id: 'oem_exicom_dl',
-                    name: 'Exicom',
+                    id: 'oem_alpitronic_dc_lombardy',
+                    name: 'Alpitronic',
                     level: 'oem',
-                    policyName: 'Monthly India Charger Fleet PM',
+                    policyName: 'Alpitronic — Lombardy AMC',
                     isCovered: true,
-                    coveredCount: 12,
-                    totalCount: 12,
+                    coveredCount: 2,
+                    totalCount: 2,
                     uncoveredCount: 0,
-                    chargers: 12
+                    chargers: 2
+                  },
+                  {
+                    id: 'oem_abb_dc_lombardy',
+                    name: 'ABB',
+                    level: 'oem',
+                    policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'state_Piedmont',
+            name: 'Piedmont',
+            level: 'state',
+            policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+            isCovered: true,
+            coveredCount: 3,
+            totalCount: 3,
+            uncoveredCount: 0,
+            children: [
+              {
+                id: 'ct_dc_piedmont',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+                isCovered: true,
+                coveredCount: 3,
+                totalCount: 3,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'oem_alpitronic_dc_piedmont',
+                    name: 'Alpitronic',
+                    level: 'oem',
+                    policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+                    isCovered: true,
+                    coveredCount: 2,
+                    totalCount: 2,
+                    uncoveredCount: 0,
+                    chargers: 2
+                  },
+                  {
+                    id: 'oem_abb_dc_piedmont',
+                    name: 'ABB',
+                    level: 'oem',
+                    policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'state_Emilia_Romagna',
+            name: 'Emilia-Romagna',
+            level: 'state',
+            policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+            isCovered: true,
+            coveredCount: 2,
+            totalCount: 2,
+            uncoveredCount: 0,
+            children: [
+              {
+                id: 'ct_dc_er',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+                isCovered: true,
+                coveredCount: 2,
+                totalCount: 2,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'oem_alpitronic_dc_er',
+                    name: 'Alpitronic',
+                    level: 'oem',
+                    policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+                    isCovered: true,
+                    coveredCount: 2,
+                    totalCount: 2,
+                    uncoveredCount: 0,
+                    chargers: 2
                   }
                 ]
               }
@@ -459,45 +343,148 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
         ]
       },
       {
-        id: 'region_East',
-        name: 'East',
+        id: 'region_Central',
+        name: 'Central',
         level: 'region',
-        policyName: 'Monthly India Charger Fleet PM',
-        isCovered: true,
-        coveredCount: 4,
-        totalCount: 4,
-        uncoveredCount: 0,
+        policyName: 'Monthly Italy Charger Fleet PM',
+        isCovered: false,
+        coveredCount: 6,
+        totalCount: 7,
+        uncoveredCount: 1,
         children: [
           {
-            id: 'state_West_Bengal',
-            name: 'West Bengal',
+            id: 'state_Lazio',
+            name: 'Lazio',
             level: 'state',
-            policyName: 'Monthly India Charger Fleet PM',
-            isCovered: true,
+            policyName: 'Monthly Italy Charger Fleet PM',
+            isCovered: false,
             coveredCount: 4,
-            totalCount: 4,
-            uncoveredCount: 0,
+            totalCount: 5,
+            uncoveredCount: 1,
             children: [
               {
-                id: 'ct_dc_wb',
-                name: 'DC Fast Charger',
+                id: 'ct_ac_lazio',
+                name: 'AC Charger',
                 level: 'chargerType',
-                policyName: 'Monthly India Charger Fleet PM',
+                policyName: 'Monthly Italy Charger Fleet PM',
                 isCovered: true,
-                coveredCount: 4,
-                totalCount: 4,
+                coveredCount: 2,
+                totalCount: 2,
                 uncoveredCount: 0,
                 children: [
                   {
-                    id: 'oem_delta_wb',
-                    name: 'Delta',
+                    id: 'oem_abb_ac_lazio',
+                    name: 'ABB',
                     level: 'oem',
-                    policyName: 'Monthly India Charger Fleet PM',
+                    policyName: 'Monthly Italy Charger Fleet PM',
                     isCovered: true,
-                    coveredCount: 4,
-                    totalCount: 4,
+                    coveredCount: 1,
+                    totalCount: 1,
                     uncoveredCount: 0,
-                    chargers: 4
+                    chargers: 1
+                  },
+                  {
+                    id: 'oem_enelx_ac_lazio',
+                    name: 'Enel X',
+                    level: 'oem',
+                    policyName: 'Monthly Italy Charger Fleet PM',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  }
+                ]
+              },
+              {
+                id: 'ct_dc_lazio',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: undefined,
+                isCovered: false,
+                coveredCount: 2,
+                totalCount: 3,
+                uncoveredCount: 1,
+                children: [
+                  {
+                    id: 'oem_alpitronic_dc_lazio',
+                    name: 'Alpitronic',
+                    level: 'oem',
+                    policyName: 'Monthly Italy Charger Fleet PM',
+                    isCovered: true,
+                    coveredCount: 2,
+                    totalCount: 2,
+                    uncoveredCount: 0,
+                    chargers: 2
+                  },
+                  {
+                    id: 'oem_enelx_dc_lazio',
+                    name: 'Enel X',
+                    level: 'oem',
+                    policyName: undefined,
+                    isCovered: false,
+                    coveredCount: 0,
+                    totalCount: 1,
+                    uncoveredCount: 1,
+                    chargers: 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'state_Tuscany',
+            name: 'Tuscany',
+            level: 'state',
+            policyName: 'Monthly Italy Charger Fleet PM',
+            isCovered: true,
+            coveredCount: 2,
+            totalCount: 2,
+            uncoveredCount: 0,
+            children: [
+              {
+                id: 'ct_ac_tuscany',
+                name: 'AC Charger',
+                level: 'chargerType',
+                policyName: 'Monthly Italy Charger Fleet PM',
+                isCovered: true,
+                coveredCount: 1,
+                totalCount: 1,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'oem_abb_ac_tuscany',
+                    name: 'ABB',
+                    level: 'oem',
+                    policyName: 'Monthly Italy Charger Fleet PM',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  }
+                ]
+              },
+              {
+                id: 'ct_dc_tuscany',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Monthly Italy Charger Fleet PM',
+                isCovered: true,
+                coveredCount: 1,
+                totalCount: 1,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'oem_enelx_dc_tuscany',
+                    name: 'Enel X',
+                    level: 'oem',
+                    policyName: 'Monthly Italy Charger Fleet PM',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
                   }
                 ]
               }
@@ -617,7 +604,7 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
     id: 'country_UK',
     name: 'United Kingdom',
     level: 'country',
-    policyName: 'Monthly India Charger Fleet PM',
+    policyName: 'Monthly Italy Charger Fleet PM',
     isCovered: true,
     coveredCount: 18,
     totalCount: 18,
@@ -627,7 +614,7 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
         id: 'r_uk_eng',
         name: 'England',
         level: 'region',
-        policyName: 'Monthly India Charger Fleet PM',
+        policyName: 'Monthly Italy Charger Fleet PM',
         isCovered: true,
         coveredCount: 18,
         totalCount: 18,
@@ -637,7 +624,7 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
             id: 'st_uk_ldn',
             name: 'Greater London',
             level: 'state',
-            policyName: 'Monthly India Charger Fleet PM',
+            policyName: 'Monthly Italy Charger Fleet PM',
             isCovered: true,
             coveredCount: 18,
             totalCount: 18,
@@ -647,7 +634,7 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                 id: 'ct_uk_dc',
                 name: 'DC Fast Charger',
                 level: 'chargerType',
-                policyName: 'Monthly India Charger Fleet PM',
+                policyName: 'Monthly Italy Charger Fleet PM',
                 isCovered: true,
                 coveredCount: 18,
                 totalCount: 18,
@@ -657,7 +644,7 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
                     id: 'oem_uk_abb',
                     name: 'ABB',
                     level: 'oem',
-                    policyName: 'Monthly India Charger Fleet PM',
+                    policyName: 'Monthly Italy Charger Fleet PM',
                     isCovered: true,
                     coveredCount: 18,
                     totalCount: 18,
@@ -875,30 +862,30 @@ const PM_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
 
 const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
   {
-    id: 'country_India',
-    name: 'India',
+    id: 'country_Italy',
+    name: 'Italy',
     level: 'country',
     policyName: undefined,
     isCovered: false,
     coveredCount: 4,
-    totalCount: 6,
-    uncoveredCount: 2,
+    totalCount: 5,
+    uncoveredCount: 1,
     children: [
       {
-        id: 'region_South',
-        name: 'South',
+        id: 'region_North',
+        name: 'North',
         level: 'region',
         policyName: 'Quarterly AC Station General PM',
         isCovered: true,
-        coveredCount: 2,
+        coveredCount: 3,
         totalCount: 3,
-        uncoveredCount: 1,
+        uncoveredCount: 0,
         children: [
           {
-            id: 'state_Tamil_Nadu',
-            name: 'Tamil Nadu',
+            id: 'state_Lombardy',
+            name: 'Lombardy',
             level: 'state',
-            policyName: 'Monthly Spare Parts & Cable Inspection',
+            policyName: 'Monthly Spare Parts & Cable Inspection - Lombardy',
             isCovered: true,
             coveredCount: 1,
             totalCount: 1,
@@ -906,21 +893,21 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             children: []
           },
           {
-            id: 'state_Kerala',
-            name: 'Kerala',
+            id: 'state_Piedmont',
+            name: 'Piedmont',
             level: 'state',
-            policyName: undefined,
-            isCovered: false,
-            coveredCount: 0,
+            policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+            isCovered: true,
+            coveredCount: 1,
             totalCount: 1,
-            uncoveredCount: 1,
+            uncoveredCount: 0,
             children: []
           },
           {
-            id: 'state_Karnataka',
-            name: 'Karnataka',
+            id: 'state_Emilia_Romagna',
+            name: 'Emilia-Romagna',
             level: 'state',
-            policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+            policyName: 'Quarterly AC Station General PM',
             isCovered: true,
             coveredCount: 1,
             totalCount: 1,
@@ -930,20 +917,20 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
         ]
       },
       {
-        id: 'region_West',
-        name: 'West',
+        id: 'region_Central',
+        name: 'Central',
         level: 'region',
-        policyName: 'Monthly India Charger Fleet PM',
+        policyName: 'Monthly Italy Charger Fleet PM',
         isCovered: false,
         coveredCount: 1,
         totalCount: 2,
         uncoveredCount: 1,
         children: [
           {
-            id: 'state_Maharashtra',
-            name: 'Maharashtra',
+            id: 'state_Lazio',
+            name: 'Lazio',
             level: 'state',
-            policyName: 'Bi-Annual DC Fast Charger OEM Maintenance',
+            policyName: 'Quarterly AC Station General PM',
             isCovered: true,
             coveredCount: 1,
             totalCount: 1,
@@ -951,37 +938,14 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             children: []
           },
           {
-            id: 'state_Goa',
-            name: 'Goa',
+            id: 'state_Tuscany',
+            name: 'Tuscany',
             level: 'state',
             policyName: undefined,
             isCovered: false,
             coveredCount: 0,
             totalCount: 1,
             uncoveredCount: 1,
-            children: []
-          }
-        ]
-      },
-      {
-        id: 'region_North',
-        name: 'North',
-        level: 'region',
-        policyName: 'Monthly India Charger Fleet PM',
-        isCovered: true,
-        coveredCount: 1,
-        totalCount: 1,
-        uncoveredCount: 0,
-        children: [
-          {
-            id: 'state_Delhi',
-            name: 'Delhi',
-            level: 'state',
-            policyName: 'Monthly India Charger Fleet PM',
-            isCovered: true,
-            coveredCount: 1,
-            totalCount: 1,
-            uncoveredCount: 0,
             children: []
           }
         ]
@@ -1027,7 +991,7 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
     id: 'country_UK',
     name: 'United Kingdom',
     level: 'country',
-    policyName: 'Monthly India Charger Fleet PM',
+    policyName: 'Monthly Italy Charger Fleet PM',
     isCovered: true,
     coveredCount: 1,
     totalCount: 1,
@@ -1037,7 +1001,7 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
         id: 'r_uk_eng',
         name: 'England',
         level: 'region',
-        policyName: 'Monthly India Charger Fleet PM',
+        policyName: 'Monthly Italy Charger Fleet PM',
         isCovered: true,
         coveredCount: 1,
         totalCount: 1,
@@ -1047,7 +1011,7 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             id: 'st_uk_ldn',
             name: 'Greater London',
             level: 'state',
-            policyName: 'Monthly India Charger Fleet PM',
+            policyName: 'Monthly Italy Charger Fleet PM',
             isCovered: true,
             coveredCount: 1,
             totalCount: 1,
@@ -1189,296 +1153,152 @@ const PM_STATION_CASCADER_DATA: CascaderLevelNode[] = [
 
 const APPROVER_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
   {
-    id: 'country_India',
-    name: 'India',
+    id: 'country_Italy',
+    name: 'Italy',
     level: 'country',
     policyName: undefined,
     isCovered: false,
-    coveredCount: 10,
-    totalCount: 11,
+    coveredCount: 9,
+    totalCount: 10,
     uncoveredCount: 1,
     children: [
       {
-        id: 'region_South',
-        name: 'South',
+        id: 'region_North',
+        name: 'North',
         level: 'region',
-        policyName: 'South default',
+        policyName: 'North default',
         isCovered: true,
         coveredCount: 6,
         totalCount: 6,
         uncoveredCount: 0,
         children: [
           {
-            id: 'state_Tamil_Nadu',
-            name: 'Tamil Nadu',
+            id: 'state_Lombardy',
+            name: 'Lombardy',
             level: 'state',
-            policyName: 'Tamil Nadu default',
+            policyName: 'Lombardy default',
             isCovered: true,
             coveredCount: 4,
             totalCount: 4,
             uncoveredCount: 0,
             children: [
               {
-                id: 'ct_ac_tn',
+                id: 'ct_ac_lombardy',
                 name: 'AC Charger',
                 level: 'chargerType',
-                policyName: 'Tamil Nadu default',
+                policyName: 'Lombardy default',
                 isCovered: true,
                 coveredCount: 2,
                 totalCount: 2,
                 uncoveredCount: 0,
                 children: [
                   {
-                    id: 'ap_tn_exicom',
-                    name: 'Exicom',
-                    level: 'oem',
-                    policyName: 'Exicom — Tamil Nadu AMC',
-                    approver: 'Emily Davis / David Kim',
-                    isCovered: true,
-                    coveredCount: 1,
-                    totalCount: 1,
-                    uncoveredCount: 0,
-                    chargers: 18
-                  },
-                  {
-                    id: 'ap_tn_schneider',
-                    name: 'Schneider Electric',
-                    level: 'oem',
-                    policyName: 'Tamil Nadu default',
-                    approver: 'M. Rivera / Andrea Meuschke',
-                    isCovered: true,
-                    coveredCount: 1,
-                    totalCount: 1,
-                    uncoveredCount: 0,
-                    chargers: 8
-                  }
-                ]
-              },
-              {
-                id: 'ct_dc_tn',
-                name: 'DC Fast Charger',
-                level: 'chargerType',
-                policyName: 'Tamil Nadu default',
-                isCovered: true,
-                coveredCount: 2,
-                totalCount: 2,
-                uncoveredCount: 0,
-                children: [
-                  {
-                    id: 'ap_tn_tellus',
-                    name: 'TellusPower',
-                    level: 'oem',
-                    policyName: 'South default',
-                    approver: 'S. Hayes / A. Brooks',
-                    isCovered: true,
-                    coveredCount: 1,
-                    totalCount: 1,
-                    uncoveredCount: 0,
-                    chargers: 12
-                  },
-                  {
-                    id: 'ap_tn_delta',
-                    name: 'Delta',
-                    level: 'oem',
-                    policyName: 'Tamil Nadu default',
-                    approver: 'M. Rivera / Andrea Meuschke',
-                    isCovered: true,
-                    coveredCount: 1,
-                    totalCount: 1,
-                    uncoveredCount: 0,
-                    chargers: 6
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            id: 'state_Karnataka',
-            name: 'Karnataka',
-            level: 'state',
-            policyName: 'Karnataka Fast Charger Policy',
-            isCovered: true,
-            coveredCount: 2,
-            totalCount: 2,
-            uncoveredCount: 0,
-            children: [
-              {
-                id: 'ct_dc_kar',
-                name: 'DC Fast Charger',
-                level: 'chargerType',
-                policyName: 'Karnataka Fast Charger Policy',
-                isCovered: true,
-                coveredCount: 2,
-                totalCount: 2,
-                uncoveredCount: 0,
-                children: [
-                  {
-                    id: 'ap_kar_kempower',
-                    name: 'Kempower',
-                    level: 'oem',
-                    policyName: 'Karnataka Fast Charger Policy',
-                    approver: 'Andrea Meuschke / Alex Rodriguez',
-                    isCovered: true,
-                    coveredCount: 1,
-                    totalCount: 1,
-                    uncoveredCount: 0,
-                    chargers: 10
-                  },
-                  {
-                    id: 'ap_kar_delta',
-                    name: 'Delta',
-                    level: 'oem',
-                    policyName: 'Karnataka Fast Charger Policy',
-                    approver: 'Andrea Meuschke / Alex Rodriguez',
-                    isCovered: true,
-                    coveredCount: 1,
-                    totalCount: 1,
-                    uncoveredCount: 0,
-                    chargers: 8
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'region_West',
-        name: 'West',
-        level: 'region',
-        policyName: 'West Region Hub Policy',
-        isCovered: true,
-        coveredCount: 3,
-        totalCount: 3,
-        uncoveredCount: 0,
-        children: [
-          {
-            id: 'state_Maharashtra',
-            name: 'Maharashtra',
-            level: 'state',
-            policyName: 'West Region Hub Policy',
-            isCovered: true,
-            coveredCount: 2,
-            totalCount: 2,
-            uncoveredCount: 0,
-            children: [
-              {
-                id: 'ct_dc_mh',
-                name: 'DC Fast Charger',
-                level: 'chargerType',
-                policyName: 'West Region Hub Policy',
-                isCovered: true,
-                coveredCount: 2,
-                totalCount: 2,
-                uncoveredCount: 0,
-                children: [
-                  {
-                    id: 'ap_mh_alpitronic',
-                    name: 'Alpitronic',
-                    level: 'oem',
-                    policyName: 'Mumbai Central High-Power Policy',
-                    approver: 'Alex Rodriguez / David Kim',
-                    isCovered: true,
-                    coveredCount: 1,
-                    totalCount: 1,
-                    uncoveredCount: 0,
-                    chargers: 14
-                  },
-                  {
-                    id: 'ap_mh_abb',
+                    id: 'oem_abb_ac_lombardy',
                     name: 'ABB',
                     level: 'oem',
-                    policyName: 'West Region Hub Policy',
-                    approver: 'A. Brooks / M. Rivera',
-                    isCovered: true,
-                    coveredCount: 1,
-                    totalCount: 1,
-                    uncoveredCount: 0,
-                    chargers: 8
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            id: 'state_Goa',
-            name: 'Goa',
-            level: 'state',
-            policyName: 'Goa Azora Station Maintenance',
-            isCovered: true,
-            coveredCount: 1,
-            totalCount: 1,
-            uncoveredCount: 0,
-            children: [
-              {
-                id: 'ct_dc_goa',
-                name: 'DC Fast Charger',
-                level: 'chargerType',
-                policyName: 'Goa Azora Station Maintenance',
-                isCovered: true,
-                coveredCount: 1,
-                totalCount: 1,
-                uncoveredCount: 0,
-                children: [
-                  {
-                    id: 'ap_goa_delta',
-                    name: 'Delta',
-                    level: 'oem',
-                    policyName: 'Goa Azora Station Maintenance',
-                    approver: 'M. Rivera / Emily Davis',
-                    isCovered: true,
-                    coveredCount: 1,
-                    totalCount: 1,
-                    uncoveredCount: 0,
-                    chargers: 4
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'region_North',
-        name: 'North',
-        level: 'region',
-        policyName: 'Global default',
-        isCovered: true,
-        coveredCount: 1,
-        totalCount: 1,
-        uncoveredCount: 0,
-        children: [
-          {
-            id: 'state_Delhi',
-            name: 'Delhi',
-            level: 'state',
-            policyName: 'Global default',
-            isCovered: true,
-            coveredCount: 1,
-            totalCount: 1,
-            uncoveredCount: 0,
-            children: [
-              {
-                id: 'ct_dc_del',
-                name: 'DC Fast Charger',
-                level: 'chargerType',
-                policyName: 'Global default',
-                isCovered: true,
-                coveredCount: 1,
-                totalCount: 1,
-                uncoveredCount: 0,
-                children: [
-                  {
-                    id: 'ap_del_abb',
-                    name: 'ABB',
-                    level: 'oem',
-                    policyName: 'Global default',
+                    policyName: 'Lombardy default',
                     approver: 'J. Carter / S. Hayes',
                     isCovered: true,
                     coveredCount: 1,
                     totalCount: 1,
                     uncoveredCount: 0,
-                    chargers: 12
+                    chargers: 1
+                  },
+                  {
+                    id: 'oem_schneider_ac_lombardy',
+                    name: 'Schneider Electric',
+                    level: 'oem',
+                    policyName: 'Lombardy default',
+                    approver: 'J. Carter / S. Hayes',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  }
+                ]
+              },
+              {
+                id: 'ct_dc_lombardy',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Lombardy default',
+                isCovered: true,
+                coveredCount: 2,
+                totalCount: 2,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'oem_alpitronic_dc_lombardy',
+                    name: 'Alpitronic',
+                    level: 'oem',
+                    policyName: 'Alpitronic — Lombardy AMC',
+                    approver: 'J. Carter / Sarah Johnson',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  },
+                  {
+                    id: 'oem_abb_dc_lombardy',
+                    name: 'ABB',
+                    level: 'oem',
+                    policyName: 'Lombardy default',
+                    approver: 'J. Carter / S. Hayes',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'state_Piedmont',
+            name: 'Piedmont',
+            level: 'state',
+            policyName: 'Piedmont default',
+            isCovered: true,
+            coveredCount: 2,
+            totalCount: 2,
+            uncoveredCount: 0,
+            children: [
+              {
+                id: 'ct_dc_piedmont',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Piedmont default',
+                isCovered: true,
+                coveredCount: 2,
+                totalCount: 2,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'oem_alpitronic_dc_piedmont',
+                    name: 'Alpitronic',
+                    level: 'oem',
+                    policyName: 'Piedmont default',
+                    approver: 'A. Brooks / Mike Wilson',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  },
+                  {
+                    id: 'oem_abb_dc_piedmont',
+                    name: 'ABB',
+                    level: 'oem',
+                    policyName: 'Piedmont default',
+                    approver: 'A. Brooks / Mike Wilson',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
                   }
                 ]
               }
@@ -1487,38 +1307,98 @@ const APPROVER_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
         ]
       },
       {
-        id: 'region_East',
-        name: 'East',
+        id: 'region_Central',
+        name: 'Central',
         level: 'region',
-        policyName: undefined,
+        policyName: 'Central default',
         isCovered: false,
-        coveredCount: 0,
-        totalCount: 1,
+        coveredCount: 3,
+        totalCount: 4,
         uncoveredCount: 1,
         children: [
           {
-            id: 'state_West_Bengal',
-            name: 'West Bengal',
+            id: 'state_Lazio',
+            name: 'Lazio',
+            level: 'state',
+            policyName: 'Lazio default',
+            isCovered: true,
+            coveredCount: 2,
+            totalCount: 2,
+            uncoveredCount: 0,
+            children: [
+              {
+                id: 'ct_dc_lazio',
+                name: 'DC Fast Charger',
+                level: 'chargerType',
+                policyName: 'Lazio default',
+                isCovered: true,
+                coveredCount: 2,
+                totalCount: 2,
+                uncoveredCount: 0,
+                children: [
+                  {
+                    id: 'oem_alpitronic_dc_lazio',
+                    name: 'Alpitronic',
+                    level: 'oem',
+                    policyName: 'Lazio default',
+                    approver: 'M. Rivera / Andrea Meuschke',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  },
+                  {
+                    id: 'oem_enelx_dc_lazio',
+                    name: 'Enel X',
+                    level: 'oem',
+                    policyName: 'Lazio default',
+                    approver: 'M. Rivera / Andrea Meuschke',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'state_Tuscany',
+            name: 'Tuscany',
             level: 'state',
             policyName: undefined,
             isCovered: false,
-            coveredCount: 0,
-            totalCount: 1,
+            coveredCount: 1,
+            totalCount: 2,
             uncoveredCount: 1,
             children: [
               {
-                id: 'ct_dc_wb',
+                id: 'ct_dc_tuscany',
                 name: 'DC Fast Charger',
                 level: 'chargerType',
                 policyName: undefined,
                 isCovered: false,
-                coveredCount: 0,
-                totalCount: 1,
+                coveredCount: 1,
+                totalCount: 2,
                 uncoveredCount: 1,
                 children: [
                   {
-                    id: 'ap_east_delta',
-                    name: 'Delta',
+                    id: 'oem_abb_dc_tuscany',
+                    name: 'ABB',
+                    level: 'oem',
+                    policyName: 'Central default',
+                    approver: 'M. Rivera / Andrea Meuschke',
+                    isCovered: true,
+                    coveredCount: 1,
+                    totalCount: 1,
+                    uncoveredCount: 0,
+                    chargers: 1
+                  },
+                  {
+                    id: 'oem_enelx_dc_tuscany',
+                    name: 'Enel X',
                     level: 'oem',
                     policyName: undefined,
                     approver: 'Unassigned',
@@ -1841,30 +1721,78 @@ const APPROVER_CHARGER_CASCADER_DATA: CascaderLevelNode[] = [
 // ── Multi-level Cascader Hierarchy Data for Approver & Assignee Station Level (till States, NO Chargers) ──
 const APPROVER_STATION_CASCADER_DATA: CascaderLevelNode[] = [
   {
-    id: 'country_India',
-    name: 'India',
+    id: 'country_Italy',
+    name: 'Italy',
     level: 'country',
     policyName: undefined,
     isCovered: false,
-    coveredCount: 5,
-    totalCount: 6,
+    coveredCount: 4,
+    totalCount: 5,
     uncoveredCount: 1,
     children: [
       {
-        id: 'region_South',
-        name: 'South',
+        id: 'region_North',
+        name: 'North',
         level: 'region',
-        policyName: 'South default',
+        policyName: 'North Station Policy',
         isCovered: true,
-        coveredCount: 2,
-        totalCount: 2,
+        coveredCount: 3,
+        totalCount: 3,
         uncoveredCount: 0,
         children: [
           {
-            id: 'state_Tamil_Nadu',
-            name: 'Tamil Nadu',
+            id: 'state_Lombardy',
+            name: 'Lombardy',
             level: 'state',
-            policyName: 'Tamil Nadu default',
+            policyName: 'PM Lombardy Regional Policy',
+            approver: 'J. Carter / Sarah Johnson',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          },
+          {
+            id: 'state_Piedmont',
+            name: 'Piedmont',
+            level: 'state',
+            policyName: 'PM Piedmont Regional Policy',
+            approver: 'A. Brooks / Mike Wilson',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          },
+          {
+            id: 'state_Emilia_Romagna',
+            name: 'Emilia-Romagna',
+            level: 'state',
+            policyName: 'PM Emilia-Romagna & Tuscany Policy',
+            approver: 'M. Rivera / Andrea Meuschke',
+            isCovered: true,
+            coveredCount: 1,
+            totalCount: 1,
+            uncoveredCount: 0,
+            children: []
+          }
+        ]
+      },
+      {
+        id: 'region_Central',
+        name: 'Central',
+        level: 'region',
+        policyName: 'Central Station Policy',
+        isCovered: false,
+        coveredCount: 1,
+        totalCount: 2,
+        uncoveredCount: 1,
+        children: [
+          {
+            id: 'state_Lazio',
+            name: 'Lazio',
+            level: 'state',
+            policyName: 'PM Lazio Regional Policy',
             approver: 'M. Rivera / Andrea Meuschke',
             isCovered: true,
             coveredCount: 1,
@@ -1873,92 +1801,8 @@ const APPROVER_STATION_CASCADER_DATA: CascaderLevelNode[] = [
             children: []
           },
           {
-            id: 'state_Karnataka',
-            name: 'Karnataka',
-            level: 'state',
-            policyName: 'Karnataka Fast Charger Policy',
-            approver: 'Andrea Meuschke / Alex Rodriguez',
-            isCovered: true,
-            coveredCount: 1,
-            totalCount: 1,
-            uncoveredCount: 0,
-            children: []
-          }
-        ]
-      },
-      {
-        id: 'region_West',
-        name: 'West',
-        level: 'region',
-        policyName: 'West Region Hub Policy',
-        isCovered: true,
-        coveredCount: 2,
-        totalCount: 2,
-        uncoveredCount: 0,
-        children: [
-          {
-            id: 'state_Maharashtra',
-            name: 'Maharashtra',
-            level: 'state',
-            policyName: 'West Region Hub Policy',
-            approver: 'A. Brooks / M. Rivera',
-            isCovered: true,
-            coveredCount: 1,
-            totalCount: 1,
-            uncoveredCount: 0,
-            children: []
-          },
-          {
-            id: 'state_Goa',
-            name: 'Goa',
-            level: 'state',
-            policyName: 'Goa Azora Station Maintenance',
-            approver: 'M. Rivera / Emily Davis',
-            isCovered: true,
-            coveredCount: 1,
-            totalCount: 1,
-            uncoveredCount: 0,
-            children: []
-          }
-        ]
-      },
-      {
-        id: 'region_North',
-        name: 'North',
-        level: 'region',
-        policyName: 'Global default',
-        isCovered: true,
-        coveredCount: 1,
-        totalCount: 1,
-        uncoveredCount: 0,
-        children: [
-          {
-            id: 'state_Delhi',
-            name: 'Delhi',
-            level: 'state',
-            policyName: 'Global default',
-            approver: 'J. Carter / S. Hayes',
-            isCovered: true,
-            coveredCount: 1,
-            totalCount: 1,
-            uncoveredCount: 0,
-            children: []
-          }
-        ]
-      },
-      {
-        id: 'region_East',
-        name: 'East',
-        level: 'region',
-        policyName: undefined,
-        isCovered: false,
-        coveredCount: 0,
-        totalCount: 1,
-        uncoveredCount: 1,
-        children: [
-          {
-            id: 'state_West_Bengal',
-            name: 'West Bengal',
+            id: 'state_Tuscany',
+            name: 'Tuscany',
             level: 'state',
             policyName: undefined,
             approver: 'Unassigned',
@@ -2157,31 +2001,31 @@ const APPROVER_STATION_CASCADER_DATA: CascaderLevelNode[] = [
 // ── Multi-level Cascader Hierarchy Data for Approver & Assignee Reactive Maintenance (till States, NO Chargers) ──
 const APPROVER_REACTIVE_CASCADER_DATA: CascaderLevelNode[] = [
   {
-    id: 'country_India',
-    name: 'India',
+    id: 'country_Italy',
+    name: 'Italy',
     level: 'country',
     policyName: undefined,
     isCovered: false,
-    coveredCount: 5,
-    totalCount: 6,
+    coveredCount: 4,
+    totalCount: 5,
     uncoveredCount: 1,
     children: [
       {
-        id: 'region_South',
-        name: 'South',
+        id: 'region_North',
+        name: 'North',
         level: 'region',
-        policyName: 'South Reactive Default',
+        policyName: 'North Reactive Default',
         isCovered: true,
-        coveredCount: 2,
-        totalCount: 2,
+        coveredCount: 3,
+        totalCount: 3,
         uncoveredCount: 0,
         children: [
           {
-            id: 'state_Tamil_Nadu',
-            name: 'Tamil Nadu',
+            id: 'state_Lombardy',
+            name: 'Lombardy',
             level: 'state',
-            policyName: 'Tamil Nadu Reactive Policy',
-            approver: 'M. Rivera / Andrea Meuschke',
+            policyName: 'Lombardy Reactive Policy',
+            approver: 'J. Carter / Sarah Johnson',
             isCovered: true,
             coveredCount: 1,
             totalCount: 1,
@@ -2189,35 +2033,11 @@ const APPROVER_REACTIVE_CASCADER_DATA: CascaderLevelNode[] = [
             children: []
           },
           {
-            id: 'state_Karnataka',
-            name: 'Karnataka',
+            id: 'state_Piedmont',
+            name: 'Piedmont',
             level: 'state',
-            policyName: 'Karnataka Fast Charger Reactive',
-            approver: 'Andrea Meuschke / Alex Rodriguez',
-            isCovered: true,
-            coveredCount: 1,
-            totalCount: 1,
-            uncoveredCount: 0,
-            children: []
-          }
-        ]
-      },
-      {
-        id: 'region_West',
-        name: 'West',
-        level: 'region',
-        policyName: 'West Reactive Hub Policy',
-        isCovered: true,
-        coveredCount: 2,
-        totalCount: 2,
-        uncoveredCount: 0,
-        children: [
-          {
-            id: 'state_Maharashtra',
-            name: 'Maharashtra',
-            level: 'state',
-            policyName: 'West Region Breakdown Policy',
-            approver: 'A. Brooks / M. Rivera',
+            policyName: 'Piedmont Reactive Hub Policy',
+            approver: 'A. Brooks / Mike Wilson',
             isCovered: true,
             coveredCount: 1,
             totalCount: 1,
@@ -2225,10 +2045,10 @@ const APPROVER_REACTIVE_CASCADER_DATA: CascaderLevelNode[] = [
             children: []
           },
           {
-            id: 'state_Goa',
-            name: 'Goa',
+            id: 'state_Emilia_Romagna',
+            name: 'Emilia-Romagna',
             level: 'state',
-            policyName: 'Goa Emergency Response Policy',
+            policyName: 'Emilia-Romagna Emergency Policy',
             approver: 'M. Rivera / Emily Davis',
             isCovered: true,
             coveredCount: 1,
@@ -2239,42 +2059,30 @@ const APPROVER_REACTIVE_CASCADER_DATA: CascaderLevelNode[] = [
         ]
       },
       {
-        id: 'region_North',
-        name: 'North',
+        id: 'region_Central',
+        name: 'Central',
         level: 'region',
-        policyName: 'Global Reactive Default',
-        isCovered: true,
+        policyName: undefined,
+        isCovered: false,
         coveredCount: 1,
-        totalCount: 1,
-        uncoveredCount: 0,
+        totalCount: 2,
+        uncoveredCount: 1,
         children: [
           {
-            id: 'state_Delhi',
-            name: 'Delhi',
+            id: 'state_Lazio',
+            name: 'Lazio',
             level: 'state',
-            policyName: 'Global Reactive Default',
-            approver: 'J. Carter / S. Hayes',
+            policyName: 'Lazio Reactive Policy',
+            approver: 'M. Rivera / Andrea Meuschke',
             isCovered: true,
             coveredCount: 1,
             totalCount: 1,
             uncoveredCount: 0,
             children: []
-          }
-        ]
-      },
-      {
-        id: 'region_East',
-        name: 'East',
-        level: 'region',
-        policyName: undefined,
-        isCovered: false,
-        coveredCount: 0,
-        totalCount: 1,
-        uncoveredCount: 1,
-        children: [
+          },
           {
-            id: 'state_Odisha',
-            name: 'Odisha',
+            id: 'state_Tuscany',
+            name: 'Tuscany',
             level: 'state',
             policyName: undefined,
             approver: 'Unassigned',
@@ -2882,7 +2690,7 @@ const PolicyPreviewModal: React.FC<PolicyPreviewModalProps> = ({
     }
     return pmLevel === 'station'
       ? ['Quarterly AC Station General PM']
-      : ['Monthly India Charger Fleet PM'];
+      : ['Monthly Italy Charger Fleet PM'];
   };
 
   // Render the Covered status badge alongside the circular info icon with hover popover

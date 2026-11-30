@@ -875,21 +875,21 @@ const CoveragePreviewPanel: React.FC<{
 
   if (isStationWork) {
     // ── Station Work Type Resolution ──
-    const polIndiaStation = findPolicyObj('All', 'All', 'Quarterly AC Station General PM', 'Standard AC Charger PM Checklist', 3, 'Station', [
+    const polItalyStation = findPolicyObj('All', 'All', 'Quarterly AC Station General PM', 'Standard AC Charger PM Checklist', 3, 'Station', [
       { name: 'AC Station Routine Inspection', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 },
       { name: 'Earth Pit & Surge Protection Check', templateTitle: 'Transformer & Switchgear Check', frequency: 3 }
     ]);
-    const polTamilNaduStation = findPolicyObj('All', 'All', 'Monthly Spare Parts & Cable Inspection', 'Transformer & Switchgear Check', 1, 'Station', [
+    const polLombardyStation = findPolicyObj('All', 'All', 'Monthly Spare Parts & Cable Inspection - Lombardy', 'Transformer & Switchgear Check', 1, 'Station', [
       { name: 'Monthly Spare Parts & Cable Inspection', templateTitle: 'Transformer & Switchgear Check', frequency: 1 },
       { name: 'Station Enclosure & Earthing Audit', templateTitle: 'Standard AC Charger PM Checklist', frequency: 3 }
     ]);
-    const polCoimbatoreStation = findPolicyObj('All', 'All', 'Updated Frequency Example PM', 'Standard AC Charger PM Checklist', 6, 'Station', [
+    const polMilanoStation = findPolicyObj('All', 'All', 'Updated Frequency Example PM - Milano', 'Standard AC Charger PM Checklist', 6, 'Station', [
       { name: 'Updated Frequency Example PM', templateTitle: 'Standard AC Charger PM Checklist', frequency: 6 },
       { name: 'Semi-Annual Cable Integrity Test', templateTitle: 'Transformer & Switchgear Check', frequency: 6 }
     ]);
 
-    const isStateLevel = rawHierarchy.includes('Tamil Nadu') && !rawHierarchy.includes('Coimbatore');
-    const isCityLevel = rawHierarchy.includes('Coimbatore');
+    const isStateLevel = rawHierarchy.includes('Lombardy') && !rawHierarchy.includes('Milano');
+    const isCityLevel = rawHierarchy.includes('Milano');
 
     if (isCityLevel) {
       outcomeHeadline = `Applies to all stations in ${shortHierarchy}.`;
@@ -899,45 +899,45 @@ const CoveragePreviewPanel: React.FC<{
           Switches from{' '}
           <a
             className="overlap-policy-link"
-            onClick={(e) => { e.preventDefault(); setViewingPolicy(polTamilNaduStation); }}
+            onClick={(e) => { e.preventDefault(); setViewingPolicy(polLombardyStation); }}
           >
-            {polTamilNaduStation.name}
+            {polLombardyStation.name}
           </a>{' '}
           (more specific), while remaining stations stay on{' '}
           <a
             className="overlap-policy-link"
-            onClick={(e) => { e.preventDefault(); setViewingPolicy(polTamilNaduStation); }}
+            onClick={(e) => { e.preventDefault(); setViewingPolicy(polLombardyStation); }}
           >
-            {polTamilNaduStation.name}
+            {polLombardyStation.name}
           </a>.
         </span>
       ];
     } else if (isStateLevel) {
-      outcomeHeadline = `Applies to all stations in ${shortHierarchy}, except Coimbatore.`;
+      outcomeHeadline = `Applies to all stations in ${shortHierarchy}, except Milano.`;
       outcomeCount = '14 stations';
       subExplanations = [
         <span key="sub-1">
-          Coimbatore stations stay on{' '}
+          Milano stations stay on{' '}
           <a
             className="overlap-policy-link"
-            onClick={(e) => { e.preventDefault(); setViewingPolicy(polCoimbatoreStation); }}
+            onClick={(e) => { e.preventDefault(); setViewingPolicy(polMilanoStation); }}
           >
-            {polCoimbatoreStation.name}
+            {polMilanoStation.name}
           </a>{' '}
           (more specific).
         </span>
       ];
     } else {
-      outcomeHeadline = `Applies to all stations in ${shortHierarchy}, except Tamil Nadu.`;
+      outcomeHeadline = `Applies to all stations in ${shortHierarchy}, except Lombardy.`;
       outcomeCount = '28 stations';
       subExplanations = [
         <span key="sub-1">
-          Tamil Nadu stations stay on{' '}
+          Lombardy stations stay on{' '}
           <a
             className="overlap-policy-link"
-            onClick={(e) => { e.preventDefault(); setViewingPolicy(polTamilNaduStation); }}
+            onClick={(e) => { e.preventDefault(); setViewingPolicy(polLombardyStation); }}
           >
-            {polTamilNaduStation.name}
+            {polLombardyStation.name}
           </a>{' '}
           (more specific).
         </span>
@@ -953,18 +953,18 @@ const CoveragePreviewPanel: React.FC<{
 
     const activeOems = selectedOems.filter(o => o !== 'All');
     const isAllOems = selectedOems.length === 0 || selectedOems.includes('All') || activeOems.length === 0;
-    const hasExicom = activeOems.includes('Exicom');
+    const hasAlpitronic = activeOems.includes('Alpitronic');
     const specificOemsLabel = activeOems.length > 0 ? activeOems.join(', ') : 'All';
 
-    const polExicomAMC = findPolicyObj(
+    const polAlpitronicAMC = findPolicyObj(
       'All',
-      'Exicom',
-      'Exicom — Tamil Nadu AMC',
-      'Exicom OEM Routine Check',
+      'Alpitronic',
+      'Alpitronic — Lombardy AMC',
+      'Alpitronic OEM Routine Check',
       3,
       'Charger',
       [
-        { name: 'Exicom OEM Routine Check', templateTitle: 'Exicom OEM Routine Check', frequency: 3 },
+        { name: 'Alpitronic OEM Routine Check', templateTitle: 'Alpitronic OEM Routine Check', frequency: 3 },
         { name: 'Power Module & Thermal Inspection', templateTitle: 'DC Fast Charger PM Routine', frequency: 6 }
       ]
     );
@@ -999,31 +999,31 @@ const CoveragePreviewPanel: React.FC<{
       ? ' for Preventive & Reactive Maintenance'
       : '';
 
-    if (isSingleType && hasExicom) {
-      // Narrower Policy on specific charger type + Exicom (e.g. AC, DC, HPC)
+    if (isSingleType && hasAlpitronic) {
+      // Narrower Policy on specific charger type + Alpitronic (e.g. AC, DC, HPC)
       const count = currentType === 'AC' ? 24 : currentType === 'DC' ? 18 : 12;
-      outcomeHeadline = `Applies to all Exicom ${currentType} chargers in ${shortHierarchy}${forTypeSuffix}.`;
+      outcomeHeadline = `Applies to all Alpitronic ${currentType} chargers in ${shortHierarchy}${forTypeSuffix}.`;
       outcomeCount = `${count} chargers`;
       subExplanations = [
         <span key="sub-1">
           Switches from{' '}
           <a
             className="overlap-policy-link"
-            onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
+            onClick={(e) => { e.preventDefault(); setViewingPolicy(polAlpitronicAMC); }}
           >
-            {polExicomAMC.name}
+            {polAlpitronicAMC.name}
           </a>{' '}
-          (more specific), while other Exicom chargers stay on{' '}
+          (more specific), while other Alpitronic chargers stay on{' '}
           <a
             className="overlap-policy-link"
-            onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
+            onClick={(e) => { e.preventDefault(); setViewingPolicy(polAlpitronicAMC); }}
           >
-            {polExicomAMC.name}
+            {polAlpitronicAMC.name}
           </a>.
         </span>
       ];
-    } else if (activeOems.length > 0 && !hasExicom) {
-      // Narrower policy on other specific OEMs (e.g. ABB, Delta)
+    } else if (activeOems.length > 0 && !hasAlpitronic) {
+      // Narrower policy on other specific OEMs (e.g. ABB, Enel X)
       const multiplier = currentType === 'DC' ? 14 : currentType === 'HPC' ? 10 : 16;
       const chargerCount = activeOems.length * multiplier;
       const parentPol = currentType === 'DC' || currentType === 'HPC' ? polDCGeneral : polACGeneral;
@@ -1052,16 +1052,16 @@ const CoveragePreviewPanel: React.FC<{
       const isAc = currentType === 'AC';
       const count = isAc ? 36 : currentType === 'DC' ? 42 : 24;
 
-      outcomeHeadline = `Applies to all ${currentType} chargers in ${shortHierarchy}${forTypeSuffix}, except Exicom ${currentType} chargers.`;
+      outcomeHeadline = `Applies to all ${currentType} chargers in ${shortHierarchy}${forTypeSuffix}, except Alpitronic ${currentType} chargers.`;
       outcomeCount = `${count} chargers`;
       subExplanations = [
         <span key="sub-1">
-          Exicom {currentType} chargers stay on{' '}
+          Alpitronic {currentType} chargers stay on{' '}
           <a
             className="overlap-policy-link"
-            onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
+            onClick={(e) => { e.preventDefault(); setViewingPolicy(polAlpitronicAMC); }}
           >
-            {polExicomAMC.name}
+            {polAlpitronicAMC.name}
           </a>{' '}
           (more specific).
         </span>
@@ -1070,23 +1070,23 @@ const CoveragePreviewPanel: React.FC<{
         tieBreakBanner = (
           <div className="overlap-tie-break-banner">
             <span>
-              <strong>Tie-break:</strong> Make-specific policy (<a className="overlap-policy-link" onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}>{polExicomAMC.name}</a>) takes precedence over charger type.
+              <strong>Tie-break:</strong> Make-specific policy (<a className="overlap-policy-link" onClick={(e) => { e.preventDefault(); setViewingPolicy(polAlpitronicAMC); }}>{polAlpitronicAMC.name}</a>) takes precedence over charger type.
             </span>
           </div>
         );
       }
     } else {
-      // Broader Policy (e.g. Tamil Nadu -> All types -> All makes)
-      outcomeHeadline = `Applies to all chargers in ${shortHierarchy}${forTypeSuffix}, except Exicom AC chargers.`;
+      // Broader Policy (e.g. Lombardy -> All types -> All makes)
+      outcomeHeadline = `Applies to all chargers in ${shortHierarchy}${forTypeSuffix}, except Alpitronic AC chargers.`;
       outcomeCount = '78 chargers';
       subExplanations = [
         <span key="sub-1">
-          Exicom AC chargers stay on{' '}
+          Alpitronic AC chargers stay on{' '}
           <a
             className="overlap-policy-link"
-            onClick={(e) => { e.preventDefault(); setViewingPolicy(polExicomAMC); }}
+            onClick={(e) => { e.preventDefault(); setViewingPolicy(polAlpitronicAMC); }}
           >
-            {polExicomAMC.name}
+            {polAlpitronicAMC.name}
           </a>{' '}
           (more specific).
         </span>
@@ -1339,67 +1339,64 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
   const maintenanceHierarchyWatch = Form.useWatch('hierarchyKeys', maintenanceForm)
   const policyHierarchyWatch = Form.useWatch('hierarchyKeys', policyForm)
 
-  // Check if there are Station PM coverage gaps (Kerala, Goa states)
+  // Check if there are Station PM coverage gaps (Tuscany, Piedmont regions)
   const hasPmStationGaps = useMemo(() => {
-    const hasKeralaCoverage = maintenancePolicies.some(p =>
+    const hasTuscanyCoverage = maintenancePolicies.some(p =>
       (p.workType === 'Station' || !p.workType) && (
-        p.hierarchyKeys?.some(k => k.includes('Kerala') || k.includes('state_Kerala')) ||
-        p.conditions?.some(c => c.values?.some(v => typeof v === 'string' && v.includes('Kerala')))
+        p.hierarchyKeys?.some(k => k.includes('Tuscany') || k.includes('state_Tuscany')) ||
+        p.conditions?.some(c => c.values?.some(v => typeof v === 'string' && v.includes('Tuscany')))
       )
     )
-    const hasGoaCoverage = maintenancePolicies.some(p =>
+    const hasPiedmontCoverage = maintenancePolicies.some(p =>
       (p.workType === 'Station' || !p.workType) && (
-        p.hierarchyKeys?.some(k => k.includes('Goa') || k.includes('state_Goa')) ||
-        p.conditions?.some(c => c.values?.some(v => typeof v === 'string' && v.includes('Goa')))
+        p.hierarchyKeys?.some(k => k.includes('Piedmont') || k.includes('state_Piedmont')) ||
+        p.conditions?.some(c => c.values?.some(v => typeof v === 'string' && v.includes('Piedmont')))
       )
     )
-    return !(hasKeralaCoverage && hasGoaCoverage)
+    return !(hasTuscanyCoverage && hasPiedmontCoverage)
   }, [maintenancePolicies])
 
-  // Check if there are Charger PM coverage gaps across multiple states (Tamil Nadu, Karnataka)
+  // Check if there are Charger PM coverage gaps across multiple regions (Lombardy, Emilia-Romagna)
   const hasPmChargerGaps = useMemo(() => {
     const hasDeltaCoverage = maintenancePolicies.some(p =>
       p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Delta') || c.values.includes('All'))) &&
       p.conditions?.some(c => c.field === 'chargerType' && (c.values.includes('AC') || c.values.includes('All')))
     )
-    const hasKempowerCoverage = maintenancePolicies.some(p =>
-      p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Kempower') || c.values.includes('All')))
+    const hasAlpitronicCoverage = maintenancePolicies.some(p =>
+      p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Alpitronic') || c.values.includes('All')))
     )
-    const hasKarnatakaCoverage = maintenancePolicies.some(p =>
-      p.hierarchyKeys?.some(k => k.includes('Karnataka') || k.includes('state_Karnataka')) &&
-      p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Kempower') || c.values.includes('All')))
+    const hasLombardyCoverage = maintenancePolicies.some(p =>
+      p.hierarchyKeys?.some(k => k.includes('Lombardy') || k.includes('state_Lombardy')) &&
+      p.conditions?.some(c => c.field === 'oem' && (c.values.includes('Alpitronic') || c.values.includes('All')))
     )
-    return !(hasDeltaCoverage && hasKempowerCoverage && hasKarnatakaCoverage)
+    return !(hasDeltaCoverage && hasAlpitronicCoverage && hasLombardyCoverage)
   }, [maintenancePolicies])
 
   const hasPmGaps = useMemo(() => {
     return hasPmStationGaps || hasPmChargerGaps
   }, [hasPmStationGaps, hasPmChargerGaps])
 
-  // Check if there are Approver coverage gaps (West Bengal for Preventive, Odisha for Reactive)
+  // Check if there are Approver coverage gaps (Lazio for Preventive, Tuscany for Reactive)
   const hasApproverPmGaps = useMemo(() => {
-    const hasEastDeltaCoverage = pmPolicies.some(p => {
+    const hasLazioCoverage = pmPolicies.some(p => {
       const applies = !p.appliesTo?.length || p.appliesTo.includes('Preventive Maintenance')
       if (!applies) return false
-      const hasWestBengal = p.name?.toLowerCase().includes('delta east') ||
-        p.name?.toLowerCase().includes('east territory') ||
-        p.name?.toLowerCase().includes('west bengal') ||
-        (p.conditions?.some(c => c.field === 'oem' && c.values.includes('Delta')) &&
-         p.hierarchyKeys?.some(k => k.toLowerCase().includes('east') || k.toLowerCase().includes('west_bengal')))
-      return Boolean(hasWestBengal && (p.approver1 || p.approver2))
+      const hasLazio = p.name?.toLowerCase().includes('lazio') ||
+        p.hierarchyKeys?.some(k => k.toLowerCase().includes('lazio') || k.toLowerCase().includes('state_lazio'))
+      return Boolean(hasLazio && (p.approver1 || p.approver2))
     })
-    return !hasEastDeltaCoverage
+    return !hasLazioCoverage
   }, [pmPolicies])
 
   const hasApproverReactiveGaps = useMemo(() => {
-    const hasOdishaCoverage = pmPolicies.some(p => {
+    const hasTuscanyCoverage = pmPolicies.some(p => {
       const applies = !p.appliesTo?.length || p.appliesTo.includes('Reactive Maintenance')
       if (!applies) return false
-      const hasOdisha = p.name?.toLowerCase().includes('odisha') ||
-        p.hierarchyKeys?.some(k => k.toLowerCase().includes('odisha') || k.toLowerCase().includes('state_odisha'))
-      return Boolean(hasOdisha && (p.reactiveApprover1 || p.reactiveApprover2))
+      const hasTuscany = p.name?.toLowerCase().includes('tuscany') ||
+        p.hierarchyKeys?.some(k => k.toLowerCase().includes('tuscany') || k.toLowerCase().includes('state_tuscany'))
+      return Boolean(hasTuscany && (p.reactiveApprover1 || p.reactiveApprover2))
     })
-    return !hasOdishaCoverage
+    return !hasTuscanyCoverage
   }, [pmPolicies])
 
   const hasApproverGaps = useMemo(() => {
@@ -1880,20 +1877,18 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
         const policyName = record.policyName || text || record.name || ''
 
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%' }}>
-            <Text
-              style={{ fontSize: '13px', color: '#1890ff', fontWeight: 500, cursor: 'pointer' }}
-              onClick={() => setTablePolicyDetails(record)}
-            >
-              {policyName}
-            </Text>
-            <Tooltip title="View Policy Details">
-              <InfoCircleOutlined
-                style={{ color: '#1890ff', fontSize: 13, cursor: 'pointer' }}
-                onClick={() => setTablePolicyDetails(record)}
-              />
-            </Tooltip>
-          </span>
+          <Text
+            style={{ fontSize: '13px', color: '#E23151', fontWeight: 500, cursor: 'pointer' }}
+            onClick={() => setTablePolicyDetails(record)}
+            onMouseEnter={(e: any) => {
+              e.currentTarget.style.textDecoration = 'underline'
+            }}
+            onMouseLeave={(e: any) => {
+              e.currentTarget.style.textDecoration = 'none'
+            }}
+          >
+            {policyName}
+          </Text>
         )
       }
     },
@@ -2329,7 +2324,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
 
         return (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%' }}>
-            <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 600 }}>
+            <Text style={{ fontSize: '13px', color: '#E23151', fontWeight: 600 }}>
               {policyName}
             </Text>
           </span>
@@ -2626,7 +2621,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Station
                               </Tag>{' '}
-                              <strong>2 States</strong> (Kerala, Goa) and{' '}
+                              <strong>2 Regions</strong> (Tuscany, Piedmont) and{' '}
                               <Tag
                                 style={{
                                   margin: '0 2px 0 4px',
@@ -2641,7 +2636,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Charger
                               </Tag>{' '}
-                              <strong>2 Stations</strong> across <strong>2 States</strong> (Tamil Nadu: 1 Station, Karnataka: 1 Station) are currently not covered under any active policy.
+                              <strong>2 Stations</strong> across <strong>2 Regions</strong> (Lombardy: 1 Station, Piedmont: 1 Station) are currently not covered under any active policy.
                             </>
                           ) : hasPmStationGaps ? (
                             <>
@@ -2659,7 +2654,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Station
                               </Tag>{' '}
-                              <strong>2 States</strong> (Kerala, Goa) are currently not covered under any active station policy.
+                              <strong>2 Regions</strong> (Tuscany, Piedmont) are currently not covered under any active station policy.
                             </>
                           ) : (
                             <>
@@ -2677,7 +2672,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Charger
                               </Tag>{' '}
-                              <strong>2 Stations</strong> across <strong>2 States</strong> (Tamil Nadu: 1 Station, Karnataka: 1 Station) are currently not covered under any active charger policy.
+                              <strong>2 Stations</strong> across <strong>2 Regions</strong> (Lombardy: 1 Station, Piedmont: 1 Station) are currently not covered under any active charger policy.
                             </>
                           )}
                         </span>
@@ -2779,7 +2774,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Preventive
                               </Tag>{' '}
-                              <strong>1 State</strong> (West Bengal) and{' '}
+                              <strong>1 Region</strong> (Lazio) and{' '}
                               <Tag
                                 style={{
                                   margin: '0 2px 0 4px',
@@ -2795,7 +2790,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Reactive
                               </Tag>{' '}
-                              <strong>1 State</strong> (Odisha) have unassigned workflow approvers.
+                              <strong>1 Region</strong> (Tuscany) have unassigned workflow approvers.
                             </>
                           ) : hasApproverPmGaps ? (
                             <>
@@ -2814,7 +2809,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Preventive
                               </Tag>{' '}
-                              <strong>1 State</strong> (West Bengal) has unassigned workflow approvers.
+                              <strong>1 Region</strong> (Lazio) has unassigned workflow approvers.
                             </>
                           ) : (
                             <>
@@ -2833,7 +2828,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                               >
                                 Reactive
                               </Tag>{' '}
-                              <strong>1 State</strong> (Odisha) has unassigned workflow approvers.
+                              <strong>1 Region</strong> (Tuscany) has unassigned workflow approvers.
                             </>
                           )}
                         </span>
@@ -2949,7 +2944,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
             rules={[{ required: true, message: 'Please enter a policy name' }]}
             style={{ marginBottom: 16 }}
           >
-            <Input placeholder="e.g. India Fleet PM Policy" />
+            <Input placeholder="e.g. Italy Fleet PM Policy" />
           </Form.Item>
 
           {/* Asset Care Plan - Link Multiple Works */}
@@ -3116,7 +3111,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                 name="name"
                 rules={[{ required: true, message: 'Please enter policy name' }]}
               >
-                <Input placeholder="e.g. Exicom — Tamil Nadu AMC" />
+                <Input placeholder="e.g. Alpitronic — Lombardy AMC" />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -3298,15 +3293,15 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                 { work: 'Quarterly Station Infrastructure Audit', frequencyMonths: 3, templateId: 'TMP011' }
               ]
               maintenanceForm.setFieldsValue({
-                policyName: 'Kerala Station PM Policy',
-                name: 'Kerala Station PM Policy',
+                policyName: 'Tuscany Station PM Policy',
+                name: 'Tuscany Station PM Policy',
                 workType: 'Station',
-                hierarchyKeys: ['state_Kerala'],
+                hierarchyKeys: ['state_Tuscany'],
                 conditions: getAlignedConditions([]),
                 assetCarePlan: prefilledCarePlan
               })
               setIsMaintenanceEditorOpen(true)
-              message.info('PM policy editor opened with fields pre-filled for uncovered state')
+              message.info('PM policy editor opened with fields pre-filled for uncovered region')
             } else {
               let oemValues = ['Delta', 'Kempower']
               let typeValues = ['AC', 'DC']
@@ -3339,7 +3334,7 @@ const PolicyTab = forwardRef<PolicyTabHandle, PolicyTabProps>(function PolicyTab
                 policyName,
                 name: policyName,
                 workType: 'Charger',
-                hierarchyKeys: ['state_Tamil_Nadu'],
+                hierarchyKeys: ['state_Lombardy'],
                 conditions: getAlignedConditions(prefilledConditions),
                 assetCarePlan: prefilledCarePlan
               })
