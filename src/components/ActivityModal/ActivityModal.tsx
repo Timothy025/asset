@@ -62,7 +62,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   openFCModalForMilestone
 }) => {
   const [activeTab, setActiveTab] = useState('approvals')
-  const [showProjectsOnly, setShowProjectsOnly] = useState<boolean>(false)
+  const [scopeFilter, setScopeFilter] = useState<'all' | 'checklist' | 'projects'>('all')
   const [filterPopoverOpen, setFilterPopoverOpen] = useState<boolean>(false)
   const [commentText, setCommentText] = useState('')
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
@@ -1377,8 +1377,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     if (type === 'all') {
       let filtered = allActivities
       if (activeTab === 'all') {
-        if (showProjectsOnly) {
-          filtered = filtered.filter(activity => activity.category !== 'milestone')
+        if (scopeFilter === 'projects') {
+          filtered = filtered.filter(activity => !activity.checklistName && activity.category !== 'milestone')
+        } else if (scopeFilter === 'checklist') {
+          filtered = filtered.filter(activity => Boolean(activity.checklistName))
         }
         if (selectedChecklistFilter.length > 0) {
           filtered = filtered.filter(activity =>
@@ -1401,8 +1403,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     if (type === 'timeline') {
       let filtered = allActivities.filter(activity => ['timeline', 'baseline', 'status'].includes(activity.type))
       if (activeTab === 'timeline') {
-        if (showProjectsOnly) {
-          filtered = filtered.filter(activity => activity.category !== 'milestone')
+        if (scopeFilter === 'projects') {
+          filtered = filtered.filter(activity => !activity.checklistName && activity.category !== 'milestone')
+        } else if (scopeFilter === 'checklist') {
+          filtered = filtered.filter(activity => Boolean(activity.checklistName))
         }
         if (selectedChecklistFilter.length > 0) {
           filtered = filtered.filter(activity =>
@@ -2211,7 +2215,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               setActiveTab(key)
               // Reset filters when switching tabs
               if (key !== 'all' && key !== 'timeline') {
-                setShowProjectsOnly(false)
+                setScopeFilter('all')
               }
               if (key !== 'all' && key !== 'comments' && key !== 'timeline') {
                 setSelectedChecklistFilter([])
@@ -2293,7 +2297,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               {(activeTab === 'all' || activeTab === 'comments' || activeTab === 'timeline') && (() => {
                 const activeFilterCount =
-                  ((activeTab === 'all' || activeTab === 'timeline') && showProjectsOnly ? 1 : 0) +
+                  ((activeTab === 'all' || activeTab === 'timeline') && scopeFilter !== 'all' ? 1 : 0) +
                   selectedChecklistFilter.length;
                 return (
                   <Popover
@@ -2311,7 +2315,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                               type="link"
                               size="small"
                               onClick={() => {
-                                setShowProjectsOnly(false);
+                                setScopeFilter('all');
                                 setSelectedChecklistFilter([]);
                               }}
                               style={{ padding: 0, height: 'auto', fontSize: '12px', color: '#E23151' }}
@@ -2327,23 +2331,22 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                               Scope
                             </Text>
                             <Radio.Group
-                              size="small"
-                              value={showProjectsOnly ? 'projects' : 'all'}
+                              value={scopeFilter === 'all' ? undefined : scopeFilter}
                               onChange={(e) => {
-                                const isProjects = e.target.value === 'projects';
-                                setShowProjectsOnly(isProjects);
-                                if (isProjects) {
+                                const val = e.target.value as 'checklist' | 'projects';
+                                setScopeFilter(val);
+                                if (val === 'projects') {
                                   setSelectedChecklistFilter([]);
                                 }
                               }}
                             >
-                              <Radio.Button value="all">All</Radio.Button>
-                              <Radio.Button value="projects">Projects</Radio.Button>
+                              <Radio value="checklist">Checklist</Radio>
+                              <Radio value="projects">Projects</Radio>
                             </Radio.Group>
                           </div>
                         )}
 
-                        {!((activeTab === 'all' || activeTab === 'timeline') && showProjectsOnly) && (
+                        {!((activeTab === 'all' || activeTab === 'timeline') && scopeFilter === 'projects') && (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                             <Text style={{ fontSize: '12px', color: '#6b778c', fontWeight: 500 }}>
                               Checklist (by Stage)
@@ -2419,7 +2422,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       {/* Active filter pills bar (shown only when filters are applied) */}
       {(activeTab === 'all' || activeTab === 'comments' || activeTab === 'timeline') &&
-        (((activeTab === 'all' || activeTab === 'timeline') && showProjectsOnly) || selectedChecklistFilter.length > 0) && (
+        (((activeTab === 'all' || activeTab === 'timeline') && scopeFilter !== 'all') || selectedChecklistFilter.length > 0) && (
         <div style={{
           backgroundColor: '#fafafa',
           borderBottom: '1px solid #e1e5e9',
@@ -2433,13 +2436,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           <Text style={{ fontSize: '11.5px', color: '#6b778c', fontWeight: 500, marginRight: '4px' }}>
             Active filters:
           </Text>
-          {(activeTab === 'all' || activeTab === 'timeline') && showProjectsOnly && (
+          {(activeTab === 'all' || activeTab === 'timeline') && scopeFilter !== 'all' && (
             <Tag
               closable
-              onClose={() => setShowProjectsOnly(false)}
+              onClose={() => setScopeFilter('all')}
               style={{ margin: 0, fontSize: '11.5px', borderColor: '#E23151', color: '#E23151', backgroundColor: '#fff1f2' }}
             >
-              Projects
+              {scopeFilter === 'checklist' ? 'Checklist' : 'Projects'}
             </Tag>
           )}
           {selectedChecklistFilter.map(name => (
@@ -2456,7 +2459,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             type="link"
             size="small"
             onClick={() => {
-              setShowProjectsOnly(false);
+              setScopeFilter('all');
               setSelectedChecklistFilter([]);
             }}
             style={{ fontSize: '11.5px', padding: '0 4px', height: 'auto', color: '#E23151' }}
