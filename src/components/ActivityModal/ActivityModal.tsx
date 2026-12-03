@@ -2329,7 +2329,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                             <Radio.Group
                               size="small"
                               value={showProjectsOnly ? 'projects' : 'all'}
-                              onChange={(e) => setShowProjectsOnly(e.target.value === 'projects')}
+                              onChange={(e) => {
+                                const isProjects = e.target.value === 'projects';
+                                setShowProjectsOnly(isProjects);
+                                if (isProjects) {
+                                  setSelectedChecklistFilter([]);
+                                }
+                              }}
                             >
                               <Radio.Button value="all">All</Radio.Button>
                               <Radio.Button value="projects">Projects</Radio.Button>
@@ -2337,26 +2343,28 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                           </div>
                         )}
 
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                          <Text style={{ fontSize: '12px', color: '#6b778c', fontWeight: 500 }}>
-                            Checklist (by Stage)
-                          </Text>
-                          <TreeSelect
-                            treeData={stageChecklistTreeData}
-                            value={selectedChecklistFilter}
-                            onChange={(values: string[]) => setSelectedChecklistFilter(values || [])}
-                            treeCheckable
-                            showCheckedStrategy={TreeSelect.SHOW_CHILD}
-                            treeDefaultExpandAll
-                            allowClear
-                            showSearch
-                            placeholder="All Stages & Checklists"
-                            maxTagCount="responsive"
-                            size="small"
-                            style={{ width: '100%' }}
-                            dropdownStyle={{ maxHeight: 320, overflow: 'auto', zIndex: 2000 }}
-                          />
-                        </div>
+                        {!((activeTab === 'all' || activeTab === 'timeline') && showProjectsOnly) && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            <Text style={{ fontSize: '12px', color: '#6b778c', fontWeight: 500 }}>
+                              Checklist (by Stage)
+                            </Text>
+                            <TreeSelect
+                              treeData={stageChecklistTreeData}
+                              value={selectedChecklistFilter}
+                              onChange={(values: string[]) => setSelectedChecklistFilter(values || [])}
+                              treeCheckable
+                              showCheckedStrategy={TreeSelect.SHOW_CHILD}
+                              treeDefaultExpandAll
+                              allowClear
+                              showSearch
+                              placeholder="All Stages & Checklists"
+                              maxTagCount="responsive"
+                              size="small"
+                              style={{ width: '100%' }}
+                              dropdownStyle={{ maxHeight: 320, overflow: 'auto', zIndex: 2000 }}
+                            />
+                          </div>
+                        )}
                       </div>
                     }
                   >
