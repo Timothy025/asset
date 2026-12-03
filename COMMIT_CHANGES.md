@@ -2,6 +2,14 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 4d9be16
+**Date:** 2026-12-03 12:07:37 +0530
+**Message:** fix(activity): hide Checklist (by Stage) filter when Projects scope is selected
+
+**Files Modified:** 1 file changed, 29 insertions(+), 21 deletions(-)
+- `src/components/ActivityModal/ActivityModal.tsx`:
+  - Hid and cleared the **Checklist (by Stage)** `TreeSelect` filter whenever **Projects** is selected under **Scope**.
+
 ## Commit: 1a7ed8c
 **Date:** 2026-12-03 11:32:29 +0530
 **Message:** feat(activity): replace filter bar with Filter popover, Stage->Checklist TreeSelect, and remove Milestone chip
