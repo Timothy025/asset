@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react'
-import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown, Select, message, Tooltip } from 'antd'
+import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown, Select, message, Tooltip, Popover, TreeSelect, Radio } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faUser, faClock, faCircleCheck, faBell, faHistory, faSquareCheck, faComment, faEdit, faFileLines, faCaretDown, faCircleXmark, faEllipsisVertical, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
+import { faUser, faClock, faCircleCheck, faBell, faHistory, faSquareCheck, faComment, faEdit, faFileLines, faCaretDown, faCircleXmark, faEllipsisVertical, faCheckCircle, faTimesCircle, faFilter } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs';
 import ChecklistModal from '../ChecklistModal/ChecklistModal'
 import { Task, ProjectStage, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail'
@@ -62,10 +62,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   openFCModalForMilestone
 }) => {
   const [activeTab, setActiveTab] = useState('approvals')
-  const [activityCategoryFilter, setActivityCategoryFilter] = useState<Array<'milestone' | 'projects'>>([]) // Multi-select chip filter for All & Activity tabs
-  const toggleActivityCategory = (cat: 'milestone' | 'projects') => {
-    setActivityCategoryFilter(prev => prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat])
-  }
+  const [showProjectsOnly, setShowProjectsOnly] = useState<boolean>(false)
+  const [filterPopoverOpen, setFilterPopoverOpen] = useState<boolean>(false)
   const [commentText, setCommentText] = useState('')
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
   const [editingCommentText, setEditingCommentText] = useState('')
@@ -1379,14 +1377,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     if (type === 'all') {
       let filtered = allActivities
       if (activeTab === 'all') {
-        if (activityCategoryFilter.length > 0) {
-          filtered = filtered.filter(activity => {
-            const isMilestone = activity.category === 'milestone'
-            return (
-              (activityCategoryFilter.includes('milestone') && isMilestone) ||
-              (activityCategoryFilter.includes('projects') && !isMilestone)
-            )
-          })
+        if (showProjectsOnly) {
+          filtered = filtered.filter(activity => activity.category !== 'milestone')
         }
         if (selectedChecklistFilter.length > 0) {
           filtered = filtered.filter(activity =>
@@ -1408,16 +1400,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     }
     if (type === 'timeline') {
       let filtered = allActivities.filter(activity => ['timeline', 'baseline', 'status'].includes(activity.type))
-      // Apply Milestone / Projects multi-select chip filter if in Activity tab
       if (activeTab === 'timeline') {
-        if (activityCategoryFilter.length > 0) {
-          filtered = filtered.filter(activity => {
-            const isMilestone = activity.category === 'milestone'
-            return (
-              (activityCategoryFilter.includes('milestone') && isMilestone) ||
-              (activityCategoryFilter.includes('projects') && !isMilestone)
-            )
-          })
+        if (showProjectsOnly) {
+          filtered = filtered.filter(activity => activity.category !== 'milestone')
         }
         if (selectedChecklistFilter.length > 0) {
           filtered = filtered.filter(activity =>
@@ -1431,13 +1416,47 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     return allActivities
   }
 
-  // Get unique checklist names across activities
-  const getUniqueChecklistNames = () => {
-    const checklistNames = allActivities
-      .map(activity => activity.checklistName)
-      .filter((name): name is string => !!name)
-    return Array.from(new Set(checklistNames)).sort()
-  }
+  // Build hierarchical Stage -> Checklist tree data matching template structure
+  const stageChecklistTreeData = useMemo(() => {
+    const stageOrder = [
+      'Executive Project',
+      'Permitting',
+      'Installation Planning',
+      'In Installation',
+      'Take Station Live',
+      'Operational'
+    ]
+    const stageMap = new Map<string, Set<string>>()
+
+    allActivities.forEach(activity => {
+      if (!activity.checklistName) return
+      const stageName = activity.stage || 'General'
+      if (!stageMap.has(stageName)) stageMap.set(stageName, new Set())
+      stageMap.get(stageName)!.add(activity.checklistName)
+    })
+
+    const sortedStages = Array.from(stageMap.keys()).sort((a, b) => {
+      const idxA = stageOrder.indexOf(a)
+      const idxB = stageOrder.indexOf(b)
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB
+      if (idxA !== -1) return -1
+      if (idxB !== -1) return 1
+      return a.localeCompare(b)
+    })
+
+    return sortedStages.map(stageName => ({
+      title: stageName,
+      value: `__stage__:${stageName}`,
+      key: `__stage__:${stageName}`,
+      children: Array.from(stageMap.get(stageName) || [])
+        .sort()
+        .map(checklistName => ({
+          title: checklistName,
+          value: checklistName,
+          key: checklistName
+        }))
+    }))
+  }, [allActivities])
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const quickActions = [
@@ -1810,26 +1829,6 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             >
               {getActivityTypeLabel(activity.type)}
             </Tag>
-            {activity.category === 'milestone' && (
-              <Tag
-                style={{
-                  fontSize: '10px',
-                  padding: '0 8px',
-                  height: '18px',
-                  lineHeight: '16px',
-                  margin: 0,
-                  backgroundColor: '#722ed1',
-                  border: '1px solid #722ed1',
-                  color: '#ffffff',
-                  borderRadius: '4px',
-                  textTransform: 'uppercase',
-                  fontWeight: 600,
-                  flexShrink: 0
-                }}
-              >
-                Milestone
-              </Tag>
-            )}
 
             {/* 3 Dots Menu for Comments */}
             {activity.type === 'comment' && (
@@ -2212,7 +2211,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               setActiveTab(key)
               // Reset filters when switching tabs
               if (key !== 'all' && key !== 'timeline') {
-                setActivityCategoryFilter([])
+                setShowProjectsOnly(false)
               }
               if (key !== 'all' && key !== 'comments' && key !== 'timeline') {
                 setSelectedChecklistFilter([])
@@ -2291,105 +2290,171 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               }))}
             />
           ) : (
-            <Dropdown
-              menu={{
-                items: [
-                  { key: 'newest', label: 'Newest first' },
-                  { key: 'oldest', label: 'Oldest first' }
-                ]
-              }}
-              trigger={['click']}
-            >
-              <Button
-                type="text"
-                size="small"
-                icon={<FontAwesomeIcon icon={faCaretDown} />}
-                style={{ color: '#6b778c' }}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {(activeTab === 'all' || activeTab === 'comments' || activeTab === 'timeline') && (() => {
+                const activeFilterCount =
+                  ((activeTab === 'all' || activeTab === 'timeline') && showProjectsOnly ? 1 : 0) +
+                  selectedChecklistFilter.length;
+                return (
+                  <Popover
+                    open={filterPopoverOpen}
+                    onOpenChange={setFilterPopoverOpen}
+                    trigger="click"
+                    placement="bottomRight"
+                    zIndex={1500}
+                    content={
+                      <div style={{ width: 320, display: 'flex', flexDirection: 'column', gap: '12px', padding: '4px 0' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <Text strong style={{ fontSize: '13px', color: '#172b4d' }}>Filters</Text>
+                          {activeFilterCount > 0 && (
+                            <Button
+                              type="link"
+                              size="small"
+                              onClick={() => {
+                                setShowProjectsOnly(false);
+                                setSelectedChecklistFilter([]);
+                              }}
+                              style={{ padding: 0, height: 'auto', fontSize: '12px', color: '#E23151' }}
+                            >
+                              Clear all
+                            </Button>
+                          )}
+                        </div>
+
+                        {(activeTab === 'all' || activeTab === 'timeline') && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            <Text style={{ fontSize: '12px', color: '#6b778c', fontWeight: 500 }}>
+                              Scope
+                            </Text>
+                            <Radio.Group
+                              size="small"
+                              value={showProjectsOnly ? 'projects' : 'all'}
+                              onChange={(e) => setShowProjectsOnly(e.target.value === 'projects')}
+                            >
+                              <Radio.Button value="all">All</Radio.Button>
+                              <Radio.Button value="projects">Projects</Radio.Button>
+                            </Radio.Group>
+                          </div>
+                        )}
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          <Text style={{ fontSize: '12px', color: '#6b778c', fontWeight: 500 }}>
+                            Checklist (by Stage)
+                          </Text>
+                          <TreeSelect
+                            treeData={stageChecklistTreeData}
+                            value={selectedChecklistFilter}
+                            onChange={(values: string[]) => setSelectedChecklistFilter(values || [])}
+                            treeCheckable
+                            showCheckedStrategy={TreeSelect.SHOW_CHILD}
+                            treeDefaultExpandAll
+                            allowClear
+                            showSearch
+                            placeholder="All Stages & Checklists"
+                            maxTagCount="responsive"
+                            size="small"
+                            style={{ width: '100%' }}
+                            dropdownStyle={{ maxHeight: 320, overflow: 'auto', zIndex: 2000 }}
+                          />
+                        </div>
+                      </div>
+                    }
+                  >
+                    <Button
+                      type="default"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faFilter} style={{ fontSize: '11px' }} />}
+                      style={{
+                        fontSize: '12px',
+                        height: '28px',
+                        padding: '0 10px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        ...(activeFilterCount > 0 ? {
+                          borderColor: '#E23151',
+                          color: '#E23151',
+                          backgroundColor: '#fff1f2',
+                          fontWeight: 500
+                        } : {
+                          color: '#595959'
+                        })
+                      }}
+                    >
+                      Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+                    </Button>
+                  </Popover>
+                );
+              })()}
+              <Dropdown
+                menu={{
+                  items: [
+                    { key: 'newest', label: 'Newest first' },
+                    { key: 'oldest', label: 'Oldest first' }
+                  ]
+                }}
+                trigger={['click']}
               >
-                Sort
-              </Button>
-            </Dropdown>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faCaretDown} />}
+                  style={{ color: '#6b778c' }}
+                >
+                  Sort
+                </Button>
+              </Dropdown>
+            </div>
           )}
         </div>
       </div>
 
-      {/* Filter bar for All, Comments, and Activity tabs */}
-      {(activeTab === 'all' || activeTab === 'comments' || activeTab === 'timeline') && (
+      {/* Active filter pills bar (shown only when filters are applied) */}
+      {(activeTab === 'all' || activeTab === 'comments' || activeTab === 'timeline') &&
+        (((activeTab === 'all' || activeTab === 'timeline') && showProjectsOnly) || selectedChecklistFilter.length > 0) && (
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: '#fafafa',
           borderBottom: '1px solid #e1e5e9',
-          padding: '12px 20px',
+          padding: '8px 20px',
           display: 'flex',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '10px',
+          gap: '6px',
           flexShrink: 0
         }}>
-          {(activeTab === 'all' || activeTab === 'timeline') && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Button
-                type="default"
-                size="small"
-                onClick={() => toggleActivityCategory('milestone')}
-                style={{
-                  fontSize: '12px',
-                  height: '28px',
-                  padding: '0 12px',
-                  ...(activityCategoryFilter.includes('milestone') ? {
-                    borderColor: '#E23151',
-                    color: '#E23151',
-                    backgroundColor: '#fff1f2',
-                    fontWeight: 500
-                  } : {})
-                }}
-              >
-                Milestone
-              </Button>
-              <Button
-                type="default"
-                size="small"
-                onClick={() => toggleActivityCategory('projects')}
-                style={{
-                  fontSize: '12px',
-                  height: '28px',
-                  padding: '0 12px',
-                  ...(activityCategoryFilter.includes('projects') ? {
-                    borderColor: '#E23151',
-                    color: '#E23151',
-                    backgroundColor: '#fff1f2',
-                    fontWeight: 500
-                  } : {})
-                }}
-              >
-                Projects
-              </Button>
-            </div>
-          )}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: '240px' }}>
-            <Text style={{ fontSize: '12px', color: '#6b778c', fontWeight: 500, whiteSpace: 'nowrap' }}>
-              Filter by Checklist:
-            </Text>
-            <Select
-              mode="multiple"
-              placeholder="All Checklists"
-              value={selectedChecklistFilter}
-              onChange={(value) => setSelectedChecklistFilter(value)}
-              allowClear
-              maxTagCount="responsive"
-              style={{
-                minWidth: '200px',
-                fontSize: '12px',
-                flex: 1
-              }}
-              size="small"
+          <Text style={{ fontSize: '11.5px', color: '#6b778c', fontWeight: 500, marginRight: '4px' }}>
+            Active filters:
+          </Text>
+          {(activeTab === 'all' || activeTab === 'timeline') && showProjectsOnly && (
+            <Tag
+              closable
+              onClose={() => setShowProjectsOnly(false)}
+              style={{ margin: 0, fontSize: '11.5px', borderColor: '#E23151', color: '#E23151', backgroundColor: '#fff1f2' }}
             >
-              {getUniqueChecklistNames().map(checklistName => (
-                <Select.Option key={checklistName} value={checklistName}>
-                  {checklistName}
-                </Select.Option>
-              ))}
-            </Select>
-          </div>
+              Projects
+            </Tag>
+          )}
+          {selectedChecklistFilter.map(name => (
+            <Tag
+              key={name}
+              closable
+              onClose={() => setSelectedChecklistFilter(prev => prev.filter(n => n !== name))}
+              style={{ margin: 0, fontSize: '11.5px', borderColor: '#d9d9d9', color: '#262626', backgroundColor: '#ffffff' }}
+            >
+              {name}
+            </Tag>
+          ))}
+          <Button
+            type="link"
+            size="small"
+            onClick={() => {
+              setShowProjectsOnly(false);
+              setSelectedChecklistFilter([]);
+            }}
+            style={{ fontSize: '11.5px', padding: '0 4px', height: 'auto', color: '#E23151' }}
+          >
+            Clear all
+          </Button>
         </div>
       )}
 
