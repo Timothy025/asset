@@ -2,6 +2,16 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 1a7ed8c
+**Date:** 2026-12-03 11:32:29 +0530
+**Message:** feat(activity): replace filter bar with Filter popover, Stage->Checklist TreeSelect, and remove Milestone chip
+
+**Files Modified:** 1 file changed, 201 insertions(+), 136 deletions(-)
+- `src/components/ActivityModal/ActivityModal.tsx`:
+  - Removed the Milestone filter option and purple `MILESTONE` chip from activity items.
+  - Replaced the inline filter bar with a clean **Filter** popover next to **Sort** featuring Scope (`All` / `Projects`) and a hierarchical **Stage -> Checklist** `TreeSelect` (`stageChecklistTreeData`) matching template stages.
+  - Added an active filters bar with removable tags and `Clear all` when filters are active.
+
 ## Commit: fd75d49
 **Date:** 2026-11-30 12:48:59 +0530
 **Message:** feat(policy): sync Master Data Policies design and Coverage Report from demo/powy
