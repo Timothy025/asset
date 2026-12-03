@@ -2,6 +2,15 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 10d72d8
+**Date:** 2026-12-03 12:25:01 +0530
+**Message:** feat(activity): change Scope All to Checklist and use standard Radio buttons
+
+**Files Modified:** 1 file changed, 24 insertions(+), 21 deletions(-)
+- `src/components/ActivityModal/ActivityModal.tsx`:
+  - Replaced **Scope** `All` / `Projects` `Radio.Button` pills with standard `<Radio>` radio buttons for **Checklist** and **Projects**.
+  - Selecting **Checklist** filters to checklist-linked items and keeps **Checklist (by Stage)** visible; selecting **Projects** filters to project-level items and hides/clears **Checklist (by Stage)**.
+
 ## Commit: 4d9be16
 **Date:** 2026-12-03 12:07:37 +0530
 **Message:** fix(activity): hide Checklist (by Stage) filter when Projects scope is selected
