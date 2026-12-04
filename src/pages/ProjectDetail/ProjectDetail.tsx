@@ -1171,6 +1171,27 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
   const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
   const [isFCConfirmModalVisible, setIsFCConfirmModalVisible] = useState(false);
   const [tempSelectedFCDate, setTempSelectedFCDate] = useState<string>('');
+  const projectDetailRef = useRef<HTMLDivElement>(null);
+  const projectHeaderRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const headerEl = projectHeaderRef.current;
+    const detailEl = projectDetailRef.current;
+    if (!headerEl || !detailEl) return;
+    const updateOffset = () => {
+      const h = headerEl.getBoundingClientRect().height;
+      detailEl.style.setProperty('--project-header-bottom', `${64 + h}px`);
+    };
+    updateOffset();
+    const observer = new ResizeObserver(updateOffset);
+    observer.observe(headerEl);
+    window.addEventListener('resize', updateOffset);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateOffset);
+    };
+  }, [project]);
+
   const [isEditing, setIsEditing] = useState(false);
   const [editingSections, setEditingSections] = useState<{
     stationDetails: boolean;
@@ -2825,9 +2846,9 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project: propsProject, on
   }
 
   return (
-    <div className="project-detail">
+    <div ref={projectDetailRef} className="project-detail">
       {/* Header */}
-      <div className="project-header" style={{ marginBottom: '0px' }}>
+      <div ref={projectHeaderRef} className="project-header" style={{ marginBottom: '0px' }}>
         <Space direction="vertical" size="small" style={{ width: '100%' }}>
           <Breadcrumb 
             style={{ color: '#666666' }} 

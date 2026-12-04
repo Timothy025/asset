@@ -2181,152 +2181,161 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
   return (
     <>
-
-      {/* Expand All Button */}
-      <div style={{
-        marginBottom: '0px',
-        marginTop: '4px',
-        display: 'flex',
-        justifyContent: 'flex-end'
-      }}>
-        <div
-          onClick={handleExpandAll}
-          style={{
-            color: '#E23151',
-            fontSize: '12px',
-            padding: '0px',
-            cursor: 'pointer',
-            textDecoration: 'underline',
-            fontWeight: '500'
-          }}
-        >
-          {expandedStages.size === stageOrder.length ? 'Collapse All' : 'Expand All'}
-        </div>
-      </div>
-
-      {/* Bulk Action Links */}
-      {selectedTasks.size > 0 && (
-        <div style={{
-          marginBottom: '8px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '4px 0'
-        }}>
-          <Text strong style={{ fontSize: '14px', color: '#262626' }}>
-            {selectedTasks.size} task(s) selected
-          </Text>
-          <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-            <Text
-              onClick={() => handleBulkStatusChange('unassigned')}
-              style={{
-                color: '#E23151',
-                fontSize: '12px',
-                cursor: 'pointer'
-              }}
-            >
-              Move to Unassigned
-            </Text>
-            <Text
-              onClick={() => handleBulkStatusChange('assigned')}
-              style={{
-                color: '#E23151',
-                fontSize: '12px',
-                cursor: 'pointer'
-              }}
-            >
-              Move to Assigned
-            </Text>
-            <Text
-              onClick={() => handleBulkStatusChange('accepted')}
-              style={{
-                color: '#E23151',
-                fontSize: '12px',
-                cursor: 'pointer'
-              }}
-            >
-              Move to Accepted
-            </Text>
-            <Text
-              onClick={() => handleBulkStatusChange('working')}
-              style={{
-                color: '#E23151',
-                fontSize: '12px',
-                cursor: 'pointer'
-              }}
-            >
-              Move to Working
-            </Text>
-            <Text
-              onClick={() => handleBulkStatusChange('under-review')}
-              style={{
-                color: '#E23151',
-                fontSize: '12px',
-                cursor: 'pointer'
-              }}
-            >
-              Move to Under Review
-            </Text>
-            <Text
-              onClick={() => handleBulkStatusChange('completed')}
-              style={{
-                color: '#E23151',
-                fontSize: '12px',
-                cursor: 'pointer'
-              }}
-            >
-              Move to Completed
-            </Text>
-            <Text
-              onClick={clearSelection}
-              style={{
-                color: '#E23151',
-                fontSize: '12px',
-                cursor: 'pointer',
-                fontWeight: 'bold'
-              }}
-            >
-              Clear
-            </Text>
-          </div>
-        </div>
-      )}
-
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragEnd={handleDragEnd}
       >
-        {/* Status Headers - Always Visible */}
+        {/* Sticky Kanban Header: Expand All + Bulk Actions + Status Headers */}
         <div style={{
-          display: 'grid',
-          gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
-          gap: '8px',
-          marginBottom: '4px',
-          marginTop: '0px'
+          position: 'sticky',
+          top: 'var(--project-header-bottom, 144px)',
+          zIndex: 15,
+          backgroundColor: 'var(--background-color, #F5F5F5)',
+          paddingTop: '4px',
+          paddingBottom: '4px'
         }}>
-          {statusOrder.map((status) => (
+          {/* Expand All Button */}
+          <div style={{
+            marginBottom: '0px',
+            marginTop: '0px',
+            display: 'flex',
+            justifyContent: 'flex-end'
+          }}>
             <div
-              key={status}
+              onClick={handleExpandAll}
               style={{
-                textAlign: 'center',
-                height: '38px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderBottom: `3px solid ${statusColors[status]}`,
-                paddingBottom: '8px'
+                color: '#E23151',
+                fontSize: '12px',
+                padding: '0px',
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                fontWeight: '500'
               }}
             >
-              <Text strong style={{
-                fontSize: '14px',
-                color: '#666666',
-                textTransform: 'uppercase'
-              }}>
-                {statusLabels[status]} <span style={{ color: statusColors[status], fontWeight: 'bold', marginLeft: '8px' }}>{tasksByStatus[status]?.length || 0}</span>
-              </Text>
+              {expandedStages.size === stageOrder.length ? 'Collapse All' : 'Expand All'}
             </div>
-          ))}
+          </div>
+
+          {/* Bulk Action Links */}
+          {selectedTasks.size > 0 && (
+            <div style={{
+              marginBottom: '8px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              padding: '4px 0'
+            }}>
+              <Text strong style={{ fontSize: '14px', color: '#262626' }}>
+                {selectedTasks.size} task(s) selected
+              </Text>
+              <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+                <Text
+                  onClick={() => handleBulkStatusChange('unassigned')}
+                  style={{
+                    color: '#E23151',
+                    fontSize: '12px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Move to Unassigned
+                </Text>
+                <Text
+                  onClick={() => handleBulkStatusChange('assigned')}
+                  style={{
+                    color: '#E23151',
+                    fontSize: '12px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Move to Assigned
+                </Text>
+                <Text
+                  onClick={() => handleBulkStatusChange('accepted')}
+                  style={{
+                    color: '#E23151',
+                    fontSize: '12px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Move to Accepted
+                </Text>
+                <Text
+                  onClick={() => handleBulkStatusChange('working')}
+                  style={{
+                    color: '#E23151',
+                    fontSize: '12px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Move to Working
+                </Text>
+                <Text
+                  onClick={() => handleBulkStatusChange('under-review')}
+                  style={{
+                    color: '#E23151',
+                    fontSize: '12px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Move to Under Review
+                </Text>
+                <Text
+                  onClick={() => handleBulkStatusChange('completed')}
+                  style={{
+                    color: '#E23151',
+                    fontSize: '12px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Move to Completed
+                </Text>
+                <Text
+                  onClick={clearSelection}
+                  style={{
+                    color: '#E23151',
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                    fontWeight: 'bold'
+                  }}
+                >
+                  Clear
+                </Text>
+              </div>
+            </div>
+          )}
+
+          {/* Status Headers - Always Visible */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
+            gap: '8px',
+            marginBottom: '0px',
+            marginTop: '0px'
+          }}>
+            {statusOrder.map((status) => (
+              <div
+                key={status}
+                style={{
+                  textAlign: 'center',
+                  height: '38px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderBottom: `3px solid ${statusColors[status]}`,
+                  paddingBottom: '8px'
+                }}
+              >
+                <Text strong style={{
+                  fontSize: '14px',
+                  color: '#666666',
+                  textTransform: 'uppercase'
+                }}>
+                  {statusLabels[status]} <span style={{ color: statusColors[status], fontWeight: 'bold', marginLeft: '8px' }}>{tasksByStatus[status]?.length || 0}</span>
+                </Text>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Stages Container */}
