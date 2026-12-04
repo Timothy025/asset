@@ -3376,9 +3376,25 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   />
                 </div>
               ) : (
-                <Title level={5} style={{ margin: 0 }}>
-                  {task?.title || 'Checklist'}
-                </Title>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                  <Title level={5} style={{ margin: 0 }}>
+                    {task?.title || 'Checklist'}
+                  </Title>
+                  {project?.name && (
+                    <span style={{
+                      background: '#E23151',
+                      color: '#fff',
+                      borderRadius: 4,
+                      padding: '2px 8px',
+                      fontWeight: 500,
+                      fontSize: 11,
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0
+                    }}>
+                      {project.name}
+                    </span>
+                  )}
+                </div>
               )}
               <Space size="small">
 
