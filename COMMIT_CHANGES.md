@@ -2,6 +2,30 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 8e69916
+**Date:** 2026-12-04 13:59:22 +0530
+**Message:** fix(attachments): point image attachments to valid /images assets
+
+**Files Modified:** 4 files changed, 8 insertions(+), 8 deletions(-)
+- `src/components/AttachmentModal/AttachmentModal.tsx`, `src/pages/ProjectDetail/ProjectDetail.tsx`, `src/pages/ProjectDetail/views/BoardView.tsx`, `src/pages/ProjectDetail/views/KanbanView.tsx`:
+  - Mapped `url: att.thumbnail || att.url` in `AttachmentModal` and updated mock image attachment `url`s to valid `/images/...` assets.
+
+## Commit: 1b5530e
+**Date:** 2026-12-04 13:56:33 +0530
+**Message:** fix(attachments): wrap items in AttachmentModal instead of horizontal scrolling
+
+**Files Modified:** 1 file changed, 1 insertion(+)
+- `src/components/AttachmentModal/AttachmentModal.tsx`:
+  - Passed `wrap={true}` to `AttachmentGallery` so attachment thumbnails wrap across rows instead of horizontal scrolling.
+
+## Commit: f6ec621
+**Date:** 2026-12-04 13:27:58 +0530
+**Message:** fix(project): make project header and Kanban status headers sticky on scroll
+
+**Files Modified:** 3 files changed, 179 insertions(+), 138 deletions(-)
+- `src/pages/ProjectDetail/ProjectDetail.css`, `src/pages/ProjectDetail/ProjectDetail.tsx`, `src/pages/ProjectDetail/views/KanbanView.tsx`:
+  - Made `.project-header` and Kanban status headers (`Expand All`, bulk actions, status columns) sticky while scrolling.
+
 ## Commit: 86bd776
 **Date:** 2026-12-04 13:19:59 +0530
 **Message:** feat(checklist): show project name chip in ChecklistModal header
