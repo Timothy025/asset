@@ -2,6 +2,14 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 86bd776
+**Date:** 2026-12-04 13:19:59 +0530
+**Message:** feat(checklist): show project name chip in ChecklistModal header
+
+**Files Modified:** 1 file changed, 19 insertions(+), 3 deletions(-)
+- `src/components/ChecklistModal/ChecklistModal.tsx`:
+  - Added a project name chip (`project?.name`) next to the checklist title in the modal header when opened in the Project / Installation module.
+
 ## Commit: 10d72d8
 **Date:** 2026-12-03 12:25:01 +0530
 **Message:** feat(activity): change Scope All to Checklist and use standard Radio buttons
