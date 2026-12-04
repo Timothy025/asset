@@ -69,6 +69,7 @@ const AttachmentModal: React.FC<AttachmentModalProps> = ({
         onDelete={onDelete}
         simpleMode={false}
         showDetails={true}
+        wrap={true}
       />
     </Modal>
   );
