@@ -33,7 +33,7 @@ const AttachmentModal: React.FC<AttachmentModalProps> = ({
   // Convert old attachment format to new format
   const convertedAttachments: AttachmentGalleryAttachment[] = attachments.map(att => ({
     id: att.id,
-    url: att.url,
+    url: att.thumbnail || att.url,
     fileName: att.name,
     name: att.name,
     fileType: att.type,
