@@ -47,7 +47,8 @@
 }
 
 .checklist-work-activity-panel {
-  width: 400px;
+  width: 480px;
+  max-width: 45%;
   min-width: 0;
   flex-shrink: 0;
   display: flex;
