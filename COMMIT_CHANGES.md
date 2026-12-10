@@ -2,6 +2,14 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: ffbce54
+**Date:** 2026-12-10 11:04:59 +0530
+**Message:** chore(checklist): remove top-bar Attachments icon button
+
+**Files Modified:** 1 file changed, 32 deletions(-)
+- `src/components/ChecklistModal/ChecklistModal.tsx`:
+  - Removed the redundant paperclip **Attachments** icon button from the modal header toolbar (Attachments are now shown in the right-side panel tab).
+
 ## Commit: e51a43e
 **Date:** 2026-12-10 10:52:11 +0530
 **Message:** style(checklist): increase right panel width to 480px
