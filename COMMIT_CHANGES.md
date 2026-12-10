@@ -2,6 +2,32 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: e51a43e
+**Date:** 2026-12-10 10:52:11 +0530
+**Message:** style(checklist): increase right panel width to 480px
+
+**Files Modified:** 1 file changed, 2 insertions(+), 1 deletion(-)
+- `src/components/ChecklistModal/ChecklistModal.css`:
+  - Increased `.checklist-work-activity-panel` width from `400px` to `480px` (`max-width: 45%`).
+
+## Commit: 719796c
+**Date:** 2026-12-10 10:49:18 +0530
+**Message:** feat(checklist): add Attachments tab after Activity in right panel
+
+**Files Modified:** 2 files changed, 31 insertions(+), 5 deletions(-)
+- `src/components/ChecklistModal/ChecklistModal.tsx`:
+  - Added an **Attachments** tab right after **Activity** in the right-side `.checklist-work-activity-panel` tabs and rendered `AttachmentGallery` (`wrap={true}`, `showDetails={true}`).
+- `src/components/ChecklistModal/ChecklistModal.css`:
+  - Tightened `.checklist-work-activity-tabs` gap to `12px`.
+
+## Commit: 22fccd9
+**Date:** 2026-12-07 10:34:52 +0530
+**Message:** docs: add PACKAGES_AND_SETUP.md with required files and packages
+
+**Files Modified:** 1 file changed, 188 insertions(+)
+- `PACKAGES_AND_SETUP.md`:
+  - Documented required configuration/setup files, installation instructions (`legacy-peer-deps=true`), npm scripts, overrides, and all runtime and development dependencies.
+
 ## Commit: 8e69916
 **Date:** 2026-12-04 13:59:22 +0530
 **Message:** fix(attachments): point image attachments to valid /images assets
