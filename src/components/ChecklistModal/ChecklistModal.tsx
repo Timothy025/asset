@@ -29,6 +29,7 @@ import {   faImage, faVideo, faFile, faPaperclip, faPaperPlane, faCaretDown, faP
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
+import AttachmentGallery, { Attachment as AttachmentGalleryAttachment } from '../AttachmentGallery';
 import DateChangeConfirmationModal from '../DateChangeConfirmationModal';
 import PriorityDisplay from '../PriorityDisplay';
 import { validateDateRange, analyzeDependencyImpact, analyzeProjectDateImpact } from '../../utils/dependencyUtils';
@@ -739,6 +740,21 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
     return list;
   }, [effectiveChecklist, task]);
+
+  const convertedChecklistAttachments: AttachmentGalleryAttachment[] = useMemo(
+    () =>
+      checklistAttachments.map((att) => ({
+        id: att.id,
+        url: att.thumbnail || att.url,
+        fileName: att.name,
+        name: att.name,
+        fileType: att.type,
+        fileSize: parseFloat(att.size) * 1024 * 1024,
+        createdAt: att.uploadedAt,
+        updatedBy: att.uploadedBy,
+      })),
+    [checklistAttachments]
+  );
   const [editingDateField, setEditingDateField] = useState<'start' | 'end' | 'range' | null>(null);
   const [pendingDateChange, setPendingDateChange] = useState<{
     field: 'start' | 'end';
@@ -4124,9 +4140,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <aside className="checklist-work-activity-panel">
               <div className="checklist-work-activity-header">
                 <div className="checklist-work-activity-title">
-                  <span>{activeTab === 'details' ? 'Details' : 'Activity'}</span>
+                  <span>{activeTab === 'details' ? 'Details' : activeTab === 'attachments' ? 'Attachments' : 'Activity'}</span>
                 </div>
-                {activeTab !== 'details' && (
+                {activeTab !== 'details' && activeTab !== 'attachments' && (
                   <Dropdown
                     menu={{
                       items: [
@@ -4155,7 +4171,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   { key: 'details', label: 'Details', count: undefined as number | undefined },
                   { key: 'all', label: 'All', count: allActivities.length },
                   { key: 'comments', label: 'Comments', count: currentComments.length },
-                  { key: 'timeline', label: 'Activity', count: workActivities.length }
+                  { key: 'timeline', label: 'Activity', count: workActivities.length },
+                  { key: 'attachments', label: 'Attachments', count: checklistAttachments.length }
                 ].map((tab) => (
                   <button
                     key={tab.key}
@@ -4639,6 +4656,15 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   renderWorkTimeline(workActivities)
                 ) : activeTab === 'all' ? (
                   renderWorkTimeline(allActivities)
+                ) : activeTab === 'attachments' ? (
+                  <AttachmentGallery
+                    attachments={convertedChecklistAttachments}
+                    title=""
+                    emptyMessage="No attachments found"
+                    simpleMode={false}
+                    showDetails={true}
+                    wrap={true}
+                  />
                 ) : currentComments.length === 0 ? (
                   <div className="checklist-work-activity-empty">
                     <span className="checklist-work-activity-empty-icon">
@@ -4701,7 +4727,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 )}
               </div>
 
-              {activeTab !== 'details' && activeTab !== 'timeline' && (
+              {activeTab !== 'details' && activeTab !== 'timeline' && activeTab !== 'attachments' && (
               <form
                 className="checklist-work-comment-composer"
                 onSubmit={(event) => {
