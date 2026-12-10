@@ -3413,38 +3413,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 </div>
               )}
               <Space size="small">
-
-                <Tooltip title="Attachments">
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faPaperclip} style={{ fontSize: '16px' }} />}
-                    onClick={() => {
-                      setIsAttachmentModalVisible(true);
-                    }}
-                    style={{
-                      width: '32px',
-                      height: '32px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '6px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #fa8c16';
-                      e.currentTarget.style.backgroundColor = '#fff7e6';
-                      e.currentTarget.style.color = '#fa8c16';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
-                </Tooltip>
                 {!hidePriority && (
                   <div style={{ marginLeft: '8px' }}>
                     <PriorityDisplay priority={task?.priority || 'medium'} />
