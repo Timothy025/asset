@@ -2,6 +2,14 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: a034414
+**Date:** 2026-12-18 10:38:49 +0530
+**Message:** feat(templates): open Work template in preview view when clicked
+
+**Files Modified:** 1 file changed, 5 insertions(+), 2 deletions(-)
+- `src/pages/TemplateBuilder/TemplateBuilderPage.tsx`:
+  - Updated Work template rendering so view mode (`!isEditMode`) renders `WorkTemplatePreview` instead of `WorkTemplateCanvas` (matching the **Preview** button view), and ensured clicking **Edit Template** resets `isWorkPreviewMode` to `false` before entering edit mode.
+
 ## Commit: ffbce54
 **Date:** 2026-12-10 11:04:59 +0530
 **Message:** chore(checklist): remove top-bar Attachments icon button
