@@ -3791,7 +3791,10 @@ const TemplateBuilderPage: React.FC = () => {
             )}
             {!isEditMode && location.state?.templateData ? (
               <Button
-                onClick={() => setIsEditMode(true)}
+                onClick={() => {
+                  setIsWorkPreviewMode(false)
+                  setIsEditMode(true)
+                }}
                 type="primary"
                 icon={<FontAwesomeIcon icon={faEdit} />}
                 style={{
@@ -3821,7 +3824,7 @@ const TemplateBuilderPage: React.FC = () => {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%', minWidth: 0 }}>
         {isTaskOnlyTemplate ? (
           <div className="work-template-wrap">
-            {isWorkPreviewMode ? (
+            {(!isEditMode || isWorkPreviewMode) ? (
               <WorkTemplatePreview tasks={flatTasks} />
             ) : (
               <WorkTemplateCanvas
