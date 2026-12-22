@@ -58,9 +58,9 @@ const AttachmentModal: React.FC<AttachmentModalProps> = ({
       onCancel={onClose}
       maskClosable={true}
       footer={null}
-      width={1150}
+      width="90vw"
       destroyOnHidden
-      style={{ top: 20 }}
+      style={{ top: 20, maxWidth: 1440 }}
     >
       <AttachmentGallery
         attachments={convertedAttachments}
