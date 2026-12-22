@@ -2,6 +2,22 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: 16118ab
+**Date:** 2026-12-22 10:37:34 +0530
+**Message:** style(attachments): widen AttachmentModal to 90vw (max 1440px)
+
+**Files Modified:** 1 file changed, 2 insertions(+), 2 deletions(-)
+- `src/components/AttachmentModal/AttachmentModal.tsx`:
+  - Increased `AttachmentModal` `<Modal>` `width` from `1150` to `90vw` with `maxWidth: 1440`.
+
+## Commit: e75481b
+**Date:** 2026-12-22 10:36:04 +0530
+**Message:** style(attachments): increase AttachmentModal width to 1150px
+
+**Files Modified:** 1 file changed, 1 insertion(+), 1 deletion(-)
+- `src/components/AttachmentModal/AttachmentModal.tsx`:
+  - Increased `AttachmentModal` `<Modal>` `width` from `900` to `1150` across the Program / Installation and Project Detail modules.
+
 ## Commit: a034414
 **Date:** 2026-12-18 10:38:49 +0530
 **Message:** feat(templates): open Work template in preview view when clicked
