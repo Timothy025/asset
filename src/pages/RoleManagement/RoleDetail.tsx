@@ -304,6 +304,7 @@ const RoleDetail: React.FC = () => {
       kanban_checklist_date: true,
       kanban_dependency: true,
       kanban_drag_drop: true,
+      kanban_allow_task_updates_outside_working: true,
       timeline_module: true,
       timeline_dependency: true,
       timeline_drag_drop: true,
@@ -1113,6 +1114,7 @@ const RoleDetail: React.FC = () => {
                                         { key: 'kanban_checklist_date', action: 'Checklist Date' },
                                         { key: 'kanban_dependency', action: 'Dependency' },
                                         { key: 'kanban_drag_drop', action: 'Drag N Drop' },
+                                        { key: 'kanban_allow_task_updates_outside_working', action: 'Allow task updates outside Working' },
                                       ]
                                     },
                                     {
