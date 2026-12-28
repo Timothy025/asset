@@ -1116,6 +1116,7 @@ const RoleDetail: React.FC = () => {
                                         { key: 'kanban_dependency', action: 'Dependency' },
                                         { key: 'kanban_drag_drop', action: 'Drag N Drop' },
                                         { key: 'kanban_allow_task_updates_outside_working', action: 'Allow task updates outside Working' },
+                                        { key: 'capture_location_on_media_upload', action: 'Capture location on media upload' },
                                       ]
                                     },
                                     {
@@ -1173,10 +1174,6 @@ const RoleDetail: React.FC = () => {
                                         { key: 'action_baseline', action: 'Baseline' },
                                         { key: 'action_take_live', action: 'Take Live' },
                                       ]
-                                    },
-                                    {
-                                      key: 'capture_location_on_media_upload',
-                                      action: 'Capture location on media upload'
                                     }
                                   ];
 
