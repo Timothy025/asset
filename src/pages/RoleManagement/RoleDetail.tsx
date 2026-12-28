@@ -328,6 +328,7 @@ const RoleDetail: React.FC = () => {
       action_archive: true,
       action_baseline: true,
       action_take_live: true,
+      capture_location_on_media_upload: true,
       // Reactive Maintenance
       svc_work_details: true,
       svc_wd_geofenced_access: true,
@@ -1172,6 +1173,10 @@ const RoleDetail: React.FC = () => {
                                         { key: 'action_baseline', action: 'Baseline' },
                                         { key: 'action_take_live', action: 'Take Live' },
                                       ]
+                                    },
+                                    {
+                                      key: 'capture_location_on_media_upload',
+                                      action: 'Capture location on media upload'
                                     }
                                   ];
 
