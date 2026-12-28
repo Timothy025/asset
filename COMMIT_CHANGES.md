@@ -2,6 +2,30 @@
 
 This document maintains a chronological record of all commits, changed files, and technical summaries for this repository.
 
+## Commit: c89ee38
+**Date:** 2026-12-28 10:29:58 +0530
+**Message:** fix(rbac): move Capture location on media upload under Installation Checklists
+
+**Files Modified:** 1 file changed, 1 insertion(+), 4 deletions(-)
+- `src/pages/RoleManagement/RoleDetail.tsx`:
+  - Moved **Capture location on media upload** (`capture_location_on_media_upload`) under **Installation > Actions > Checklists** (right after **Allow task updates outside Working**).
+
+## Commit: 85b9383
+**Date:** 2026-12-28 10:22:34 +0530
+**Message:** feat(rbac): add Capture location on media upload permission in Installation Actions
+
+**Files Modified:** 1 file changed, 5 insertions(+)
+- `src/pages/RoleManagement/RoleDetail.tsx`:
+  - Added `capture_location_on_media_upload: true` to `normalizeRoleActions`.
+
+## Commit: f47ba1d
+**Date:** 2026-12-24 10:19:39 +0530
+**Message:** feat(rbac): add Allow task updates outside Working permission under Installation Checklists
+
+**Files Modified:** 1 file changed, 2 insertions(+)
+- `src/pages/RoleManagement/RoleDetail.tsx`:
+  - Added `kanban_allow_task_updates_outside_working: true` to `normalizeRoleActions` and **Allow task updates outside Working** under **Installation > Actions > Checklists**.
+
 ## Commit: 16118ab
 **Date:** 2026-12-22 10:37:34 +0530
 **Message:** style(attachments): widen AttachmentModal to 90vw (max 1440px)
